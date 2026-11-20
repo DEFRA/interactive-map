@@ -153,91 +153,80 @@ const datasetFloodZones = {
   ]
 }
 
+<<<<<<< HEAD
 let depthsKey = null
 const extentsStyle = {
   fill: { outdoor: nonFloodZoneLight, dark: nonFloodZoneDark },
   stroke: { outdoor: nonFloodZoneLight, dark: nonFloodZoneDark },
+=======
+let graduatedDepthsKey = null
+const flatExtentsStyle = { 
+  fill: { outdoor: nonFloodZoneLight, dark: nonFloodZoneDark }, 
+  stroke: { outdoor: nonFloodZoneLight, dark: nonFloodZoneDark }, 
+>>>>>>> 35e807d9 (FCRM-7209 Got the keys working for a unified SW in esri-datasets)
 }
 
 const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep}) => {
   const visibleWhenMenu = { dataset: ['surfacewater'], timeframe, aep }
 
-  const extentsDataset = {
-    id: `${id}-extents`,
-    label: 'Surface Water',
-    groupLabel: 'Surface Water',
-    tiles: `https://tiles.arcgis.com/tiles/JZM7qJpmv7vJ0Hzx/arcgis/rest/services/${tileName}/VectorTileServer`,
-    showInKey: true,
-    sourceLayer,
-    style: extentsStyle,
-    visibleWhen: { menu: visibleWhenMenu },
-    sublayers: [
+  const flatExtentsSublayers = [{
+      id: 'extentsOver2300',
+      esriStyleLayerId: `${sourceLayer}/>2300mm/1`,
+      showInKey: false,
+      style: flatExtentsStyle,
+      visibleWhen: { menu: {...visibleWhenMenu, depth: ['extentsFull', 'extentsOver150', 'extentsOver300', 'extentsOver600', 'extentsOver900', 'extentsOver1200', 'extentsOver2300'] } },
+    },
+    {
+      id: 'extentsOver1200',
+      esriStyleLayerId: `${sourceLayer}/1200-2300mm/1`,
+      showInKey: false,
+      style: flatExtentsStyle,
+      visibleWhen: { menu: {...visibleWhenMenu, depth: ['extentsFull', 'extentsOver150', 'extentsOver300', 'extentsOver600', 'extentsOver900', 'extentsOver1200'] } },
+    },
+    {
+      id: 'extentsOver900',
+      esriStyleLayerId: `${sourceLayer}/900-1200mm/1`,
+      showInKey: false,
+      style: flatExtentsStyle,
+      visibleWhen: { menu: {...visibleWhenMenu, depth: ['extentsFull', 'extentsOver150', 'extentsOver300', 'extentsOver600', 'extentsOver900'] } },
+    },
+    {
+      id: 'extentsOver600',
+      esriStyleLayerId: `${sourceLayer}/600-900mm/1`,
+      showInKey: false,
+      style: flatExtentsStyle,
+      visibleWhen: { menu: {...visibleWhenMenu, depth: ['extentsFull', 'extentsOver150', 'extentsOver300', 'extentsOver600'] } },
+    },
+    {
+      id: 'extentsOver300',
+      esriStyleLayerId: `${sourceLayer}/300-600mm/1`,
+      showInKey: false,
+      style: flatExtentsStyle,
+      visibleWhen: { menu: {...visibleWhenMenu, depth: ['extentsFull', 'extentsOver150', 'extentsOver300'] } },
+    },
+    {
+      id: 'extentsOver150',
+      esriStyleLayerId: `${sourceLayer}/150-300mm/1`,
+      showInKey: false,
+      style: flatExtentsStyle,
+      visibleWhen: { menu: {...visibleWhenMenu, depth: ['extentsFull', 'extentsOver150'] } },
+    },
+    {
+      id: 'extentsFull',
+      esriStyleLayerId: `${sourceLayer}/<150mm/1`,
+      showInKey: false,
+      style: flatExtentsStyle,
+      visibleWhen: { menu: {...visibleWhenMenu, depth: ['extentsFull'] } },
+    },
+  ]
+
+  const graduatedDepthsVisibleWhen = { menu: {...visibleWhenMenu, depth: ['depthAll'] } }
+  const graduatedDepthSublayers = [
       {
         id: 'depthOver2300',
         esriStyleLayerId: `${sourceLayer}/>2300mm/1`,
-        showInKey: false,
-        style: extentsStyle,
-        visibleWhen: { menu: {...visibleWhenMenu, depth: ['depth150', 'depth300', 'depth600', 'depth900', 'depth1200', 'depth2300', 'depthOver2300'] } },
-
-      },
-      {
-        id: 'depth2300',
-        esriStyleLayerId: `${sourceLayer}/1200-2300mm/1`,
-        showInKey: false,
-        style: extentsStyle,
-        visibleWhen: { menu: {...visibleWhenMenu, depth: ['depth150', 'depth300', 'depth600', 'depth900', 'depth1200', 'depth2300'] } },
-      },
-      {
-        id: 'depth1200',
-        esriStyleLayerId: `${sourceLayer}/900-1200mm/1`,
-        showInKey: false,
-        style: extentsStyle,
-        visibleWhen: { menu: {...visibleWhenMenu, depth: ['depth150', 'depth300', 'depth600', 'depth900', 'depth1200'] } },
-      },
-      {
-        id: 'depth900',
-        esriStyleLayerId: `${sourceLayer}/600-900mm/1`,
-        showInKey: false,
-        style: extentsStyle,
-        visibleWhen: { menu: {...visibleWhenMenu, depth: ['depth150', 'depth300', 'depth600', 'depth900'] } },
-      },
-      {
-        id: 'depth600',
-        esriStyleLayerId: `${sourceLayer}/300-600mm/1`,
-        showInKey: false,
-        style: extentsStyle,
-        visibleWhen: { menu: {...visibleWhenMenu, depth: ['depth150', 'depth300', 'depth600'] } },
-      },
-      {
-        id: 'depth300',
-        esriStyleLayerId: `${sourceLayer}/150-300mm/1`,
-        showInKey: false,
-        style: extentsStyle,
-        visibleWhen: { menu: {...visibleWhenMenu, depth: ['depth150', 'depth300'] } },
-      },
-      {
-        id: 'depth150',
-        esriStyleLayerId: `${sourceLayer}/<150mm/1`,
-        showInKey: false,
-        style: extentsStyle,
-        visibleWhen: { menu: {...visibleWhenMenu, depth: ['depth150'] } },
-      },
-    ]
-  }
-
-  const depthDataset = {
-    id: `${id}-depths`,
-    label: 'Surface Water Depth All',
-    groupLabel: 'Surface Water',
-    tiles: `https://tiles.arcgis.com/tiles/JZM7qJpmv7vJ0Hzx/arcgis/rest/services/${tileName}/VectorTileServer`,
-    showInKey: false,
-    sourceLayer,
-    visibleWhen: { menu: {...visibleWhenMenu, depth: ['depthAll'] } },
-    sublayers: [
-      {
-        id: 'depthOver2300',
-        esriStyleLayerId: `${sourceLayer}/>2300mm/1`,
-        label: 'Extent over 2300mm X',
+        label: 'Extent over 2300mm',
+        visibleWhen: graduatedDepthsVisibleWhen,
         style: {
           fill: { outdoor: nonFloodZoneDepthBandsLight[0], dark: nonFloodZoneDepthBandsDark[0] },
           stroke: { outdoor: nonFloodZoneDepthBandsLight[0], dark: nonFloodZoneDepthBandsDark[0] },
@@ -247,6 +236,7 @@ const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep
         id: 'depth2300',
         esriStyleLayerId: `${sourceLayer}/1200-2300mm/1`,
         label: 'Extent over 1200mm',
+        visibleWhen: graduatedDepthsVisibleWhen,
         style: {
           fill: { outdoor: nonFloodZoneDepthBandsLight[1], dark: nonFloodZoneDepthBandsDark[1] },
           stroke: { outdoor: nonFloodZoneDepthBandsLight[1], dark: nonFloodZoneDepthBandsDark[1] },
@@ -256,6 +246,7 @@ const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep
         id: 'depth1200',
         esriStyleLayerId: `${sourceLayer}/900-1200mm/1`,
         label: 'Extent over 900mm',
+        visibleWhen: graduatedDepthsVisibleWhen,
         style: {
           fill: { outdoor: nonFloodZoneDepthBandsLight[2], dark: nonFloodZoneDepthBandsDark[2] },
           stroke: { outdoor: nonFloodZoneDepthBandsLight[2], dark: nonFloodZoneDepthBandsDark[2] },
@@ -265,6 +256,7 @@ const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep
         id: 'depth900',
         esriStyleLayerId: `${sourceLayer}/600-900mm/1`,
         label: 'Extent over 600mm',
+        visibleWhen: graduatedDepthsVisibleWhen,
         style: {
           fill: { outdoor: nonFloodZoneDepthBandsLight[3], dark: nonFloodZoneDepthBandsDark[3] },
           stroke: { outdoor: nonFloodZoneDepthBandsLight[3], dark: nonFloodZoneDepthBandsDark[3] },
@@ -274,6 +266,7 @@ const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep
         id: 'depth600',
         esriStyleLayerId: `${sourceLayer}/300-600mm/1`,
         label: 'Extent over 300mm',
+        visibleWhen: graduatedDepthsVisibleWhen,
         style: {
           fill: { outdoor: nonFloodZoneDepthBandsLight[4], dark: nonFloodZoneDepthBandsDark[4] },
           stroke: { outdoor: nonFloodZoneDepthBandsLight[4], dark: nonFloodZoneDepthBandsDark[4] },
@@ -283,6 +276,7 @@ const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep
         id: 'depth300',
         esriStyleLayerId: `${sourceLayer}/150-300mm/1`,
         label: 'Extent over 150mm',
+        visibleWhen: graduatedDepthsVisibleWhen,
         style: {
           fill: { outdoor: nonFloodZoneDepthBandsLight[5], dark: nonFloodZoneDepthBandsDark[5] },
           stroke: { outdoor: nonFloodZoneDepthBandsLight[5], dark: nonFloodZoneDepthBandsDark[5] },
@@ -292,89 +286,112 @@ const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep
         id: 'depth150',
         esriStyleLayerId: `${sourceLayer}/<150mm/1`,
         label: 'Extent up to 150mm',
+        visibleWhen: graduatedDepthsVisibleWhen,
         style: {
           fill: { outdoor: nonFloodZoneDepthBandsLight[6], dark: nonFloodZoneDepthBandsDark[6] },
           stroke: { outdoor: nonFloodZoneDepthBandsLight[6], dark: nonFloodZoneDepthBandsDark[6] },
         }
       },
     ]
+
+  // const depthDataset = {
+  //   id: `${id}-depths`,
+  //   label: 'Surface Water Depth All',
+  //   groupLabel: 'Surface Water',
+  //   tiles: `https://tiles.arcgis.com/tiles/JZM7qJpmv7vJ0Hzx/arcgis/rest/services/${tileName}/VectorTileServer`,
+  //   showInKey: false,
+  //   sourceLayer,
+  //   visibleWhen: graduatedDepthsVisibleWhen,
+  //   sublayers: [...graduatedDepthSublayers] 
+  // }
+  const surfaceWaterDataset = {
+    id: `${id}-extents`,
+    label: 'Surface Water',
+    groupLabel: 'Surface Water',
+    tiles: `https://tiles.arcgis.com/tiles/JZM7qJpmv7vJ0Hzx/arcgis/rest/services/${tileName}/VectorTileServer`,
+    showInKey: false,
+    sourceLayer,
+    style: flatExtentsStyle,
+    visibleWhen: { menu: visibleWhenMenu },
+    sublayers: [...flatExtentsSublayers, ...graduatedDepthSublayers]
   }
-  if (depthsKey) {
-    return [extentsDataset, depthDataset]
+    
+  if (graduatedDepthsKey) {
+    return [surfaceWaterDataset]
   }
   // We only need one depthsKey, so we only return it here if it isn't already defined
-  depthsKey = {
+  graduatedDepthsKey = {
     id: 'depths-key',
     groupId: 'surface-water-depth-in-millimetres',
     showInKey: true,
-    visibleWhen: { menu: { dataset: ['surfacewater'], depth: ['depthAll'] } },
-    sublayers: depthDataset.sublayers.map((sublayer) => {
+    sublayers: [...graduatedDepthSublayers.map((sublayer) => {
       return {
         ...sublayer,
+        visibleWhen: { menu: { dataset: ['surfacewater'], depth: ['depthAll'] } },
         esriStyleLayerId: null,
         label: sublayer.label.match(/[0-9]+/)[0],
       }
-    })
-  }
-  return [depthsKey, extentsDataset, depthDataset]
+    })]
+  }  
+  return [graduatedDepthsKey, surfaceWaterDataset]
 }
 
-const surfaceWaterExtentsKey = {
+const surfaceWaterFlatExtentsKey = {
   id: 'surfacewater-extents-key',
   label: 'Surface Water',
   groupLabel: 'Surface Water',
   showInKey: true,
-  style: extentsStyle,
+  style: flatExtentsStyle,
   visibleWhen: { menu: { dataset: ['surfacewater'] } },
   sublayers: [
     {
       id: 'key-150',
       label: 'Full extend of flooding',
       showInKey: true,
-      style: extentsStyle,
-      visibleWhen: { menu: { dataset: ['surfacewater'], depth: ['depth150'] } }
+      style: flatExtentsStyle,
+      visibleWhen: { menu: { dataset: ['surfacewater'], depth: ['extentsFull'] } }
     },
     {
       id: 'key-300',
       label: 'Extent over 150mm',
       showInKey: true,
-      style: extentsStyle,
-      visibleWhen: { menu: { dataset: ['surfacewater'], depth: ['depth300'] } }
+      style: flatExtentsStyle,
+      visibleWhen: { menu: { dataset: ['surfacewater'], depth: ['extentsOver150'] } }
     },
     {
       id: 'key-600',
       label: 'Extent over 300mm',
       showInKey: true,
-      style: extentsStyle,
-      visibleWhen: { menu: { dataset: ['surfacewater'], depth: ['depth600'] } }
+      style: flatExtentsStyle,
+      visibleWhen: { menu: { dataset: ['surfacewater'], depth: ['extentsOver300'] } }
     },
     {
       id: 'key-900',
       label: 'Extent over 600mm',
       showInKey: true,
-      style: extentsStyle,
-      visibleWhen: { menu: { dataset: ['surfacewater'], depth: ['depth900'] } }
+      style: flatExtentsStyle,
+      visibleWhen: { menu: { dataset: ['surfacewater'], depth: ['extentsOver600'] } }
     },
     {
       id: 'key-1200',
       label: 'Extent over 900mm',
       showInKey: true,
-      style: extentsStyle,
-      visibleWhen: { menu: { dataset: ['surfacewater'], depth: ['depth1200'] } }
+      style: flatExtentsStyle,
+      visibleWhen: { menu: { dataset: ['surfacewater'], depth: ['extentsOver900'] } }
     },
     {
       id: 'key-2300',
       label: 'Extent over 1200mm',
       showInKey: true,
-      style: extentsStyle,
-      visibleWhen: { menu: { dataset: ['surfacewater'], depth: ['depth2300'] } }
+      style: flatExtentsStyle,
+      visibleWhen: { menu: { dataset: ['surfacewater'], depth: ['extentsOver1200'] } }
     },
     {
       id: 'key-over-2300',
       label: 'Extent over 2300mm',
       showInKey: true,
-      style: extentsStyle,
-      visibleWhen: { menu: { dataset: ['surfacewater'], depth: ['depthOver2300'] } }
+      style: flatExtentsStyle,
+      visibleWhen: { menu: { dataset: ['surfacewater'], depth: ['extentsOver2300'] } }
     }
   ]
 }
@@ -461,7 +478,7 @@ const datasetFloodDefences = {
 const datasets = [
   datasetFloodZonesCC,
   datasetFloodZones,
-  surfaceWaterExtentsKey,
+  surfaceWaterFlatExtentsKey,
   // Surface Water Present Day
   ...surfaceWaterDatasetGenerator({
     id: 'surfacewater-presentday-low',
@@ -561,13 +578,13 @@ const menu = [
     value: 'depthAll',
     items: [
       { id: 'depthAll', label: 'All depths', },
-      { id: 'depth150', label: 'Full extent of flooding', },
-      { id: 'depth300', label: 'Extent over 150mm', },
-      { id: 'depth600', label: 'Extent over 300mm', },
-      { id: 'depth900', label: 'Extent over 600mm', },
-      { id: 'depth1200', label: 'Extent over 900mm', },
-      { id: 'depth2300', label: 'Extent over 1200mm', },
-      { id: 'depthOver2300', label: 'Extent over 2300mm', },
+      { id: 'extentsFull', label: 'Full extent of flooding', },
+      { id: 'extentsOver150', label: 'Extent over 150mm', },
+      { id: 'extentsOver300', label: 'Extent over 300mm', },
+      { id: 'extentsOver600', label: 'Extent over 600mm', },
+      { id: 'extentsOver900', label: 'Extent over 900mm', },
+      { id: 'extentsOver1200', label: 'Extent over 1200mm', },
+      { id: 'extentsOver2300', label: 'Extent over 2300mm', },
     ]
   }, {
     id: 'features',
@@ -609,6 +626,9 @@ const mapKeyPlugin = createMapKeyPlugin({
     'surface-water-depth-in-millimetres': {
       groupLabel: 'Surface water depth in millimetres',
       groupStyle: 'ramp'
+    },
+    'surface-water-extents': {
+      groupLabel: 'Surface water',
     }
   },
   manifest: {
