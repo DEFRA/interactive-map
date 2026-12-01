@@ -1,15 +1,19 @@
 import { mergePolygons } from '../utils/spatial.js'
 
 /**
- * Merge multiple contiguous polygons into a single polygon.
+ * @import { Feature } from 'geojson'
+ * @import { PluginContext } from '../../../../src/types.js'
+ */
+
+/**
+ * Merge contiguous polygons into one.
  *
- * Pure computation, like split — this does not touch the feature store. The
- * caller is responsible for deleting the original features and adding the
- * merged result (see the draw:merge event).
+ * Like `split`, merging doesn't change the map. Use the returned feature, or listen for `draw:merge`,
+ * then call `deleteFeature` and `addFeature` yourself.
  *
- * @param {object} context - plugin context
- * @param {string[]} featureIds - IDs of the polygons to merge
- * @returns {object|null} the merged GeoJSON feature, or null if the merge failed
+ * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {string[]} featureIds - IDs of the polygons to merge.
+ * @returns {Feature | null} The merged feature, or `null` if the polygons can't be merged, e.g. because they aren't contiguous.
  */
 export const merge = ({ mapProvider, services }, featureIds) => {
   const { draw } = mapProvider

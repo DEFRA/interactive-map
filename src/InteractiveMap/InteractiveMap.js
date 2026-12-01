@@ -1,6 +1,7 @@
 // src/InteractiveMap/InteractiveMap.js
 
 /**
+ * @typedef {import('../types.js').ApplicationModeOptions} ApplicationModeOptions
  * @typedef {import('../types.js').ButtonDefinition} ButtonDefinition
  * @typedef {import('../types.js').ControlDefinition} ControlDefinition
  * @typedef {import('../types.js').HintOptions} HintOptions

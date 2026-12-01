@@ -1013,3 +1013,6 @@
  * @property {number} [zoomDelta=1]
  * Amount to change zoom level for standard zoom interactions.
  */
+
+// Makes this file a module, so other files can import its types
+export {}

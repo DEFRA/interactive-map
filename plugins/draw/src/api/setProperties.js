@@ -4,13 +4,21 @@ import { isEditMode } from '../utils/drawModes.js'
 import { logger } from '../../../../src/services/logger.js'
 
 /**
- * Merge data properties into an existing feature. See mergeFeatureProperties for the rules:
- * a shallow merge, undefined left out, null kept, internal and style properties refused.
+ * @import { PluginContext } from '../../../../src/types.js'
+ */
+
+/**
+ * Add or change a feature's own properties, such as details from a form. They're kept on the
+ * feature, so later `draw:edited` events include them, and cancelling an edit keeps them.
  *
- * @param {object} context - plugin context
- * @param {string} featureId
- * @param {object} properties
- * @returns {boolean} false if the feature doesn't exist
+ * New values replace old ones with the same name, and objects are replaced, not merged. `undefined`
+ * values are skipped, and `null` is kept, to clear a property. Style and draw's internal properties are
+ * ignored, with a warning: use `setStyle` for style.
+ *
+ * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {string} featureId - ID of the feature to change.
+ * @param {Record<string, any>} [properties] - Properties to add or change.
+ * @returns {boolean} `false` if the feature doesn't exist.
  */
 export const setProperties = ({ pluginState, mapState, mapProvider, services }, featureId, properties = {}) => {
   const { draw } = mapProvider

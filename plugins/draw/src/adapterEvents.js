@@ -90,6 +90,8 @@ export const CHANGE_PHASE = 'change'
  *   it again with phase 'create' or 'edit-finish'
  * @property {object} [properties] - `onGeometryFinish` only, on a passing result: merged
  *   into the finished shape's properties (utils/mergeFeatureProperties.js)
+ * @property {boolean} [reopen] - `onGeometryFinish` only, on a passing result for phase
+ *   'create': reopen the new shape in edit mode, valid, instead of creating it
  */
 
 /**

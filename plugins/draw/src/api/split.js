@@ -2,6 +2,10 @@ import { splitPolygon } from '../utils/spatial.js'
 import { ADAPTER_EVENTS, CHANGE_PHASE } from '../adapterEvents.js'
 import { getCommitChecks } from '../validation/commitChecks.js'
 
+/**
+ * @import { PluginContext } from '../../../../src/types.js'
+ */
+
 const INVALID_REASON = 'Line does not split the shape into two parts'
 const MIN_LINE_VERTICES = 2
 const SPLITTER_ID = '_splitter'
@@ -46,11 +50,15 @@ const createSplitCommitValidator = ({ draw, dispatch, polygonFeature }) => ({ fe
   phase === CHANGE_PHASE ? toResult(applySplitCommit({ draw, dispatch, polygonFeature, feature })) : { valid: true }
 
 /**
- * Start drawing a split line for a polygon.
+ * Start drawing a line across a polygon to split it in two. It always snaps to the polygon's own
+ * outline, as well as any `snapLayers`.
  *
- * @param {object} context - plugin context
- * @param {string} featureId - ID of the polygon to split
- * @param {object} options - Options including snapLayers.
+ * Splitting doesn't change the map: it doesn't remove the polygon or add the two new ones. Listen for
+ * `draw:split`, then call `deleteFeature` and `addFeature` yourself.
+ *
+ * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {string} featureId - ID of the polygon to split.
+ * @param {{ snapLayers?: string[] }} [options] - More layers to snap to, as well as the polygon's own outline.
  */
 export const split = ({ appState, appConfig, pluginState, mapState, mapProvider, services }, featureId, options = {}) => {
   const { dispatch } = pluginState

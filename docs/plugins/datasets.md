@@ -684,11 +684,11 @@ datasetsPlugin.setOpacity(0.5, { datasetId: 'my-parcels', sublayerId: 'active' }
 
 ### `getOpacity(scope?)`
 
-Returns the current opacity for a dataset or sublayer. When called without arguments, returns the first dataset's opacity — useful for initialising a global slider. Returns `null` if not found.
+Returns the current opacity for a dataset or sublayer. When called without arguments, returns the global opacity set with `setOpacity` (`1` until it's set) — useful for initialising a global slider. Returns `null` if not found.
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `scope.datasetId` | `string` | Optional. When omitted, returns the first dataset's opacity |
+| `scope.datasetId` | `string` | Optional. When omitted, returns the global opacity |
 | `scope.sublayerId` | `string` | Optional. When provided alongside `datasetId`, returns the sublayer's opacity |
 
 ```js

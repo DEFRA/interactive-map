@@ -1,6 +1,20 @@
 import { DEFAULT } from '../config.js'
 import { convertFeatureToBounds, getFeatureAspectRatio } from '../utils.js'
 
+/**
+ * @import { Feature } from 'geojson'
+ * @import { PluginContext } from '../../../../src/types.js'
+ * @import { FrameConfig } from '../index.js'
+ */
+
+/**
+ * Show a frame fitted to an existing feature, with the feature's aspect ratio, and fit the map to it.
+ * Done emits `frame:done` with the framed area as a polygon feature with the same ID.
+ *
+ * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {Feature} feature - The polygon feature to frame. Its ID is `feature.id`, or else `feature.properties.id`.
+ * @param {FrameConfig} [config] - The frame's size, overriding the plugin options. Its `aspectRatio` is ignored.
+ */
 export const editFeature = ({ pluginConfig, pluginState, mapProvider, services }, feature, config = {}) => {
   const { dispatch } = pluginState
   const { eventBus } = services

@@ -166,7 +166,45 @@ Accessible description of the symbol shown alongside its key entry.
 
 ## Methods
 
-This plugin does not expose any public methods.
+Methods are called on the plugin instance after the map is ready. Entries added with them are shown alongside the entries from the [Datasets](./datasets.md) plugin, and only while it's in use.
+
+---
+
+### `addSymbol(symbolDefinition)`
+
+Add an entry to the key.
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `symbolDefinition.id` | `string` | **Required.** Unique identifier for the entry. Used to remove it |
+| `symbolDefinition.label` | `string` | Text shown beside the entry's symbol |
+| `symbolDefinition.groupLabel` | `string` | Heading of the group to show the entry in |
+| `symbolDefinition.groupId` | `string` | Id of the group to show the entry in. Defaults to `groupLabel` in lower case with spaces replaced by hyphens, so the entry joins a dataset group with the same id |
+| `symbolDefinition.style` | `Object` | How the entry's symbol looks. Accepts the same properties as a dataset's [`style`](./datasets.md#style) |
+
+```js
+mapKeyPlugin.addSymbol({
+  id: 'site-boundary',
+  label: 'Site boundary',
+  style: { stroke: { outdoor: '#d4351c', dark: '#ffffff' }, strokeWidth: 2 }
+})
+```
+
+---
+
+### `removeSymbol(symbolDefinition)`
+
+Remove an entry added with `addSymbol`, matched by its `id`.
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `symbolDefinition.id` | `string` | **Required.** ID of the entry to remove |
+
+```js
+mapKeyPlugin.removeSymbol({ id: 'site-boundary' })
+```
+
+---
 
 ## Events
 
