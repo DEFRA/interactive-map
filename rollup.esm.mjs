@@ -146,7 +146,7 @@ const babelPlugin = () => babel({
   // This avoids transpiling classes, arrow functions, async/await etc.
   // into verbose ES5 — the single biggest driver of ESM bundle size.
   presets: [
-    ['@babel/preset-env', { targets: { chrome: '92', edge: '92', firefox: '90', safari: '15.4', ios: '15.4' }, bugfixes: true }],
+    ['@babel/preset-env', { targets: { chrome: '92', edge: '92', firefox: '90', safari: '15.4', ios: '15.4' } }],
     ['@babel/preset-react', { runtime: 'automatic' }]
   ]
 })
