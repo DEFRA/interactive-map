@@ -1,6 +1,8 @@
 # Menu Plugin
 
-Shows groups of radios and checkboxes in a Layers panel. The choices control which [datasets](./datasets.md) are shown, through each dataset's [`visibleWhen`](./datasets.md#visiblewhen), and are kept in the page URL so they survive a reload or a shared link.
+Shows groups of radios and checkboxes that control which [datasets](./datasets.md) are shown, and keeps the choices in the URL.
+
+The groups are shown in a Layers panel. Datasets are shown or hidden by the choices through their own [`visibleWhen`](./datasets.md#visiblewhen). Keeping the choices in the URL means they survive a reload or a shared link.
 
 > [!NOTE]
 > This plugin is in early development. Its options and behaviour may change.
@@ -53,13 +55,13 @@ Options are passed to the factory function when creating the plugin.
 **Type:** `MenuGroup[]`
 **Required**
 
-The menu's groups of options.
+The menu's groups of options. Datasets can be shown or hidden by the selected options with their own [`visibleWhen`](./datasets.md#visiblewhen).
 
 #### `MenuGroup` properties
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `id` | `string` | **Required.** Unique identifier for the group. Also the name of its URL parameter |
+| `id` | `string` | **Required.** Unique identifier for the group, also used as its URL parameter |
 | `label` | `string` | The group's legend |
 | `type` | `'radio' \| 'checkbox'` | **Required.** Whether one option (radio) or any number of options (checkbox) can be selected |
 | `value` | `string` | Radio groups only. The `id` of the option selected when the URL doesn't set the group |
@@ -79,7 +81,7 @@ The menu's groups of options.
 
 **Type:** `boolean | { menu?: Record<string, string[]> }`
 
-`true` or `false`, or `{ menu: { groupId: values } }` to show the group or option only while each listed group's selected value is one of its values.
+`true` or `false`, or `{ menu: { groupId: values } }` to show it only while every listed group's selected value is one of its values.
 
 ---
 

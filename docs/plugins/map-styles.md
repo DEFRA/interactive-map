@@ -1,6 +1,6 @@
 # Map Styles Plugin
 
-Adds a UI control for switching between basemap styles and, where supported by the map provider, adjusting the map size.
+Adds a control for switching between basemap styles and, where the map provider supports it, changing the map size. The chosen style and size are saved in `localStorage`.
 
 ## Usage
 
@@ -39,7 +39,7 @@ Options are passed to the factory function when creating the plugin.
 **Type:** `MapStyleConfig[]`
 **Required**
 
-Array of map style configurations. Each style appears as an option in the style switcher UI.
+The basemap styles to choose from. Each style appears as an option in the style switcher.
 
 See [MapStyleConfig](../api/map-style-config.md) for full details.
 

@@ -1,6 +1,6 @@
 # Search Plugin
 
-Location search with autocomplete. Supports the OS Names API out of the box, and can be extended with custom datasets for searching addresses, features, or other geographic data.
+Location search with autocomplete, using the OS Names API and any custom datasets. Custom datasets let you search addresses, features, or other geographic data.
 
 ## Usage
 
@@ -27,7 +27,7 @@ Options are passed to the factory function when creating the plugin.
 ### `osNamesURL`
 **Type:** `string`
 
-URL for the OS Names API, with a `{query}` placeholder. When provided, the plugin uses this as the primary search source.
+URL for the OS Names API, with a `{query}` placeholder. When provided, it's the primary search source.
 
 ```js
 searchPlugin({
@@ -40,7 +40,9 @@ searchPlugin({
 ### `transformRequest`
 **Type:** `(request: { url, options }, query: string) => { url, options } | Promise<{ url, options }>`
 
-Called before each search request is sent, except requests built by a custom dataset's [`buildRequest`](#buildrequest). Use this to add authentication headers or modify the request. Receives the default request config — the `url` and the `options` passed to `fetch` — and the query string, and returns a (modified) request config. Can be async.
+Called before each search request that isn't built by a dataset's [`buildRequest`](#buildrequest). Use it to add authentication headers or modify the request.
+
+It receives the default request config — the `url` and the `options` passed to `fetch` — and the query string, and returns a (modified) request config. Can be async.
 
 ```js
 searchPlugin({
@@ -60,7 +62,7 @@ searchPlugin({
 **Type:** `string[]`
 **Default:** `['england', 'scotland', 'wales']`
 
-Filters OS Names results to the specified UK regions. Values are matched case-insensitively against the country field in OS Names results.
+UK regions to keep OS Names results from, matched case-insensitively against each result's country.
 
 ```js
 searchPlugin({
@@ -73,7 +75,7 @@ searchPlugin({
 ### `customDatasets`
 **Type:** `CustomDataset[]`
 
-Array of custom dataset configurations to extend or replace the built-in OS Names search. Each dataset defines how to fetch and parse results for a particular type of query.
+Custom search sources to extend or replace the built-in OS Names search. Each defines how to fetch and parse results for a particular type of query.
 
 See [Custom datasets](#custom-datasets) below for full details.
 
@@ -96,7 +98,9 @@ Whether to place a marker on the map when a search result is selected.
 ### `marker`
 **Type:** `MarkerOptions`
 
-Appearance of the marker placed when a search result is selected. Accepts the same properties as [`MarkerOptions`](../api/marker-config.md#markeroptions). See [Symbol Config](../api/symbol-config.md) for the full property reference.
+Appearance of the marker placed when a search result is selected. When not set, the marker inherits from the constructor's `symbolDefaults`.
+
+Accepts the same properties as [`MarkerOptions`](../api/marker-config.md#markeroptions). See [Symbol Config](../api/symbol-config.md) for the full property reference.
 
 ```js
 searchPlugin({
@@ -108,14 +112,12 @@ searchPlugin({
 })
 ```
 
-When not set, the marker inherits from the constructor `symbolDefaults` cascade.
-
 ---
 
 ### `width`
 **Type:** `string`
 
-CSS width of the search input on tablet and desktop. For example `'300px'`.
+CSS width of the search input on tablet and desktop, for example `'300px'`.
 
 ---
 
@@ -123,7 +125,7 @@ CSS width of the search input on tablet and desktop. For example `'300px'`.
 **Type:** `string`
 **Default:** `'Search'`
 
-Placeholder text shown in the search input when it is empty.
+Placeholder text shown in the search input when it's empty.
 
 ```js
 searchPlugin({
@@ -137,7 +139,7 @@ searchPlugin({
 **Type:** `boolean`
 **Default:** `false`
 
-Controls whether the search input is always visible or hidden behind an open button.
+When `true`, the search input is always shown and there's no open button.
 
 - **Mobile** — the search form always lives in the `header` slot, above the top row. By default it's collapsed behind a button tap; setting `expanded: true` shows it inline at all times and removes the open button.
 - **Tablet and desktop** — the search always sits in the `top-left` slot regardless of this setting, but setting `expanded: true` removes the open button so the input is immediately visible without interaction.
@@ -148,7 +150,7 @@ Controls whether the search input is always visible or hidden behind an open but
 **Type:** `number`
 **Default:** `3`
 
-Minimum number of characters the user must type before a search is triggered.
+Minimum number of characters typed before a search starts.
 
 ```js
 searchPlugin({
@@ -162,7 +164,7 @@ searchPlugin({
 **Type:** `number`
 **Default:** `8`
 
-Maximum number of suggestions shown in the autocomplete list. Applies to OS Names results; custom datasets control their own result counts via `parseResults`.
+Maximum number of OS Names suggestions shown. Custom datasets control their own counts, in `parseResults`.
 
 ```js
 searchPlugin({
@@ -176,7 +178,7 @@ searchPlugin({
 **Type:** `string`
 **Default:** `'No results available'`
 
-Message shown below the search input when a query returns no results.
+Message shown when a query returns no results. It's shown below the search input.
 
 ```js
 searchPlugin({
@@ -190,7 +192,7 @@ searchPlugin({
 **Type:** `string`
 **Default:** `'Sorry, there was a problem with search'`
 
-Message shown below the search input when one or more datasets returns an error response. Shown in place of `noResultsMessage` when an error occurs.
+Message shown when a dataset returns an error response, in place of `noResultsMessage`. It's shown below the search input.
 
 ```js
 searchPlugin({
@@ -249,9 +251,9 @@ Unique identifier for the dataset. Included as the `type` property in the `searc
 #### `buildRequest`
 **Type:** `(query: string) => { url, options } | Request`
 
-Function that takes the search query and returns a `{ url, options }` fetch config object (the URL and the options passed to `fetch`) or a `Request`. Use this when you need custom URL construction or fetch options. The plugin's `transformRequest` isn't applied to requests built here.
+Builds the request for a query. If omitted, `urlTemplate` is used instead.
 
-If omitted, `urlTemplate` is used instead.
+Return a `{ url, options }` fetch config object (the URL and the options passed to `fetch`) or a `Request`. Use it when you need custom URL construction or fetch options. The plugin's `transformRequest` isn't applied to requests built here.
 
 ```js
 buildRequest: (query) => ({
@@ -265,7 +267,7 @@ buildRequest: (query) => ({
 #### `urlTemplate`
 **Type:** `string`
 
-URL template with a `{query}` placeholder. A simpler alternative to `buildRequest` for straightforward GET requests.
+URL template with a `{query}` placeholder. A simpler alternative to `buildRequest` for GET requests.
 
 ```js
 urlTemplate: 'https://api.example.com/search?q={query}'
@@ -277,7 +279,7 @@ urlTemplate: 'https://api.example.com/search?q={query}'
 **Type:** `(json: any, query: string) => SearchSuggestion[]`
 **Required**
 
-Function that receives the parsed JSON response and the original query string, and returns an array of suggestion objects. Return an empty array if there are no results.
+Turns the parsed JSON response into suggestions. Return an empty array if there are no results. It receives the parsed JSON response and the original query string.
 
 Each `SearchSuggestion` must have:
 
@@ -285,10 +287,10 @@ Each `SearchSuggestion` must have:
 |----------|------|-------------|
 | `id` | `string` | Unique identifier for the suggestion |
 | `text` | `string` | Display text shown in the autocomplete list |
-| `marked` | `string` | Optional. Label text with query terms wrapped in `<mark>` tags. Any other markup is shown as text, not rendered as HTML. If omitted, the suggestion label will be blank |
+| `marked` | `string` | Optional. Label text with query terms wrapped in `<mark>` tags. Any other markup is shown as text. If omitted, the suggestion label is blank |
 | `point` | `[x, y]` | Centre coordinate for placing a marker |
 | `bounds` | `[minX, minY, maxX, maxY]` | Bounding box to fit the map to when selected |
-| `type` | `string` | Optional. Value to include in the `search:match` payload to identify the source dataset |
+| `type` | `string` | Optional. Value included in the `search:match` payload to identify the source dataset |
 
 Any additional properties on the suggestion object are passed through in the `search:match` event payload.
 
@@ -297,21 +299,21 @@ Any additional properties on the suggestion object are passed through in the `se
 #### `includeRegex`
 **Type:** `RegExp`
 
-If provided, the dataset is only queried when the input matches this pattern. Useful for datasets that only apply to specific input formats (e.g. grid references, parcel IDs).
+When set, the dataset is only queried when the input matches this pattern. Useful for datasets that only apply to specific input formats (e.g. grid references, parcel IDs).
 
 ---
 
 #### `excludeRegex`
 **Type:** `RegExp`
 
-If provided, the dataset is skipped when the input matches this pattern.
+When set, the dataset is skipped when the input matches this pattern.
 
 ---
 
 #### `exclusive`
 **Type:** `boolean`
 
-When `true`, if this dataset returns results no other datasets will be queried. Useful for high-confidence lookups where you want to suppress the OS Names fallback.
+When `true`, if this dataset returns results no other datasets are queried. Useful for high-confidence lookups where you want to suppress the OS Names fallback.
 
 ---
 

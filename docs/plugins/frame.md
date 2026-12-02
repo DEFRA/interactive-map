@@ -1,6 +1,6 @@
 # Frame Plugin
 
-Adds a regular shaped frame over the map. The user positions an area by moving the map under the frame, then presses Done. Use it to choose an area for a report, or as the starting shape for a drawn feature.
+Adds a regular shaped frame to the map, for the user to position an area by moving the map, e.g. to make a report or draw a feature. The user presses Done when the area is in the frame.
 
 ## Usage
 
@@ -84,7 +84,7 @@ Show a frame over the centre of the map, for the user to position by moving the 
 | Argument | Type | Description |
 |----------|------|-------------|
 | `featureId` | `string` | **Required.** ID to give the framed area's feature |
-| `config` | `FrameConfig` | Optional. `aspectRatio`, `mobileWidth`, `tabletWidth` or `desktopWidth` for this frame, overriding the plugin options |
+| `config` | `FrameConfig` | Optional. The frame's shape and size, overriding the plugin options |
 
 ```js
 framePlugin.addFrame('report-area', { aspectRatio: 210 / 297 })
@@ -94,12 +94,12 @@ framePlugin.addFrame('report-area', { aspectRatio: 210 / 297 })
 
 ### `editFeature(feature, config?)`
 
-Show a frame fitted to an existing polygon feature, with the feature's aspect ratio, and fit the map to it. Done emits [`frame:done`](#framedone) with the framed area as a polygon feature with the same ID.
+Show a frame fitted to an existing feature, with the feature's aspect ratio, and fit the map to it. Done emits [`frame:done`](#framedone) with the framed area as a polygon feature with the same ID.
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `feature` | `GeoJSON.Feature` | **Required.** The polygon to frame. Its ID is `feature.id`, or else `feature.properties.id` |
-| `config` | `FrameConfig` | Optional. The frame's widths, overriding the plugin options. Its `aspectRatio` is ignored, as the feature's is used |
+| `feature` | `GeoJSON.Feature` | **Required.** The polygon feature to frame. Its ID is `feature.id`, or else `feature.properties.id` |
+| `config` | `FrameConfig` | Optional. The frame's size, overriding the plugin options. Its `aspectRatio` is ignored |
 
 ```js
 framePlugin.editFeature(savedArea)

@@ -1,6 +1,6 @@
 # Use Location Plugin
 
-Adds a "Use your location" button that centres the map on the user's current location, at zoom 12. If their location can't be found, for example because they've denied permission, a panel explains why.
+Lets users centre the map on their current location. It adds a "Use your location" button that centres the map there, at zoom 12. If their location can't be found, for example because they've denied permission, a panel explains why.
 
 The button is hidden in browsers without geolocation.
 

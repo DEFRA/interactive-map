@@ -1,6 +1,6 @@
 # Map Key Plugin
 
-Renders a key of symbols present on the map, in a key panel.
+Shows a key of the symbols on the map in a panel. Its entries come from the [Datasets](./datasets.md) plugin's datasets and sublayers with `showInKey: true`, and from [`addSymbol`](#addsymbolsymboldefinition).
 
 Today, the [Datasets](./datasets.md) plugin is wired up to it via a dedicated hook — datasets and sublayers configured with `showInKey: true` feed their styled symbols into the key panel automatically. Other plugins may hook into the key panel in future, but that isn't built yet; Datasets is currently the only integration.
 
@@ -102,7 +102,7 @@ createMapKeyPlugin({ noKeyItemText: 'No layers to show' })
 
 **Type:** `Record<string, MapKeyGroupConfig>`
 
-Display options for groups of key entries, keyed by group id.
+Display options for key groups, keyed by group id.
 
 A dataset's group id is its `groupId`, or otherwise its group label in lower case with spaces replaced by hyphens. Sublayers are grouped under their parent dataset, so a dataset labelled `'Land covers'` with sublayers has the group id `'land-covers'`.
 
@@ -180,15 +180,15 @@ Methods are called on the plugin instance after the map is ready. Entries added 
 
 ### `addSymbol(symbolDefinition)`
 
-Add an entry to the key. `symbolDefinition` is a `MapKeySymbolDefinition`.
+Add an entry to the key, shown alongside the entries from the datasets plugin. Entries are only shown while the datasets plugin is in use. `symbolDefinition` is a `MapKeySymbolDefinition`.
 
 | Argument | Type | Description |
 |----------|------|-------------|
 | `symbolDefinition.id` | `string` | **Required.** Unique identifier for the entry. Used to remove it |
 | `symbolDefinition.label` | `string` | Text shown beside the entry's symbol |
-| `symbolDefinition.groupLabel` | `string` | Heading of the group to show the entry in |
-| `symbolDefinition.groupId` | `string` | Id of the group to show the entry in. Defaults to `groupLabel` in lower case with spaces replaced by hyphens, so the entry joins a dataset group with the same id |
-| `symbolDefinition.style` | `DatasetStyle` | How the entry's symbol looks. Accepts the same properties as a dataset's [`style`](./datasets.md#style) |
+| `symbolDefinition.groupLabel` | `string` | Heading of the group to show the entry in. Entries with the same group are shown together |
+| `symbolDefinition.groupId` | `string` | Id of the group to show the entry in. Defaults to `groupLabel` in lower case, with spaces replaced by hyphens, so the entry joins a datasets group with the same id |
+| `symbolDefinition.style` | `DatasetStyle` | How the entry's symbol looks, using the same properties as a dataset's [`style`](./datasets.md#style): for example `stroke`, `strokeWidth`, `fill`, `fillPattern`, `symbol` and `symbolDescription` |
 
 ```js
 mapKeyPlugin.addSymbol({
@@ -206,7 +206,7 @@ Remove an entry added with `addSymbol`, matched by its `id`.
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `symbolDefinition.id` | `string` | **Required.** ID of the entry to remove |
+| `symbolDefinition.id` | `string` | **Required.** ID of the entry to remove. Only its `id` is used |
 
 ```js
 mapKeyPlugin.removeSymbol({ id: 'site-boundary' })

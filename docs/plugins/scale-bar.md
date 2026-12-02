@@ -1,6 +1,6 @@
 # Scale Bar Plugin
 
-Displays the current map scale. The scale bar automatically updates as the user zooms in and out.
+Displays the current map scale and updates as the user zooms.
 
 ## Usage
 
@@ -26,12 +26,7 @@ Options are passed to the factory function when creating the plugin.
 **Type:** `'metric' | 'imperial'`
 **Default:** `'metric'`
 
-The unit system used to display the scale.
-
-| Value | Description |
-|-------|-------------|
-| `'metric'` | Displays scale in metres and kilometres |
-| `'imperial'` | Displays scale in feet and miles |
+The unit system used to display the scale. `'metric'` shows metres and kilometres, `'imperial'` shows feet and miles.
 
 ```js
 createScaleBarPlugin({ units: 'imperial' })
