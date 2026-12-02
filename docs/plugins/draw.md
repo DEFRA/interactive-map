@@ -7,7 +7,7 @@ Hooks let you add your own checks at each stage: as vertices are placed, as the 
 It works the same with `@defra/interactive-map` (MapLibre) and `@defra/interactive-map-openlayers`.
 
 > [!NOTE]
-> `@defra/interactive-map-esri` has a separate draw plugin, imported the same way, with limited features. It only draws and edits polygons, and doesn't support the options, validation or most of the methods below.
+> `@defra/interactive-map-esri` has a separate draw plugin, imported the same way, with limited features. It only draws and edits polygons, and doesn't support the options, validation or most of the methods below. See [Esri draw plugin](#esri-draw-plugin).
 
 ## ESM usage
 
@@ -155,6 +155,14 @@ createDrawPlugin({
   snapRadius: 16
 })
 ```
+
+---
+
+### `manifest`
+
+**Type:** `Partial<PluginManifest>`
+
+Overrides for the plugin's buttons, panels and controls, matched by `id`. See [PluginDescriptor `manifest`](./plugin-descriptor.md#manifest).
 
 ## Validation
 
@@ -347,7 +355,7 @@ Start drawing a new polygon.
 | `options.stroke` | **Type:** `string \| Record<string, string>`<br />Stroke colour for this shape |
 | `options.fill` | **Type:** `string \| Record<string, string>`<br />Fill colour for this shape |
 | `options.strokeWidth` | **Type:** `number`<br />Stroke width in pixels for this shape |
-| `options.properties` | **Type:** `Object`<br />Custom GeoJSON properties to set on the finished feature |
+| `options.properties` | **Type:** `Record<string, any>`<br />Custom GeoJSON properties to set on the finished feature |
 
 ```js
 drawPlugin.newPolygon(crypto.randomUUID(), {
@@ -382,7 +390,7 @@ Start drawing a new point. Unlike `newPolygon`/`newLine`, it commits as soon as 
 | `options.onGeometryPreview` | **Type:** `Function`<br />Replaces the plugin-level `onGeometryPreview` for this session — see [Validation](#validation) |
 | `options.onGeometryChange` | **Type:** `Function`<br />Replaces the plugin-level `onGeometryChange` for this session — see [Validation](#validation) |
 | `options.onGeometryFinish` | **Type:** `Function`<br />Replaces the plugin-level `onGeometryFinish` for this session — see [Validation](#validation) |
-| `options.properties` | **Type:** `Object`<br />Custom GeoJSON properties to set on the finished feature |
+| `options.properties` | **Type:** `Record<string, any>`<br />Custom GeoJSON properties to set on the finished feature |
 | `options.symbol` | **Type:** `string`<br />Built-in symbol id — `'pin'`, `'circle'`, `'square'`, `'hexagon'`, `'triangle'`, or `'diamond'` |
 | `options.symbolSvgContent` | **Type:** `string`<br />Custom SVG markup, used instead of `symbol` |
 | `options.symbolBackgroundColor` | **Type:** `string \| Record<string, string>`<br />Symbol background colour |
@@ -416,6 +424,8 @@ Open an existing feature in edit mode — vertex-edit for a `Polygon`/`LineStrin
 | `options.onGeometryChange` | **Type:** `Function`<br />Replaces the plugin-level `onGeometryChange` for this session — see [Validation](#validation) |
 | `options.onGeometryFinish` | **Type:** `Function`<br />Replaces the plugin-level `onGeometryFinish` for this session — see [Validation](#validation) |
 
+**Returns:** `boolean`
+
 ```js
 const editSuccess = drawPlugin.editFeature(selectedFeatureId)
 if (!editSuccess) {
@@ -432,12 +442,12 @@ Add a `Point`, `LineString`, or `Polygon` feature directly to the map without a 
 | Argument | Description |
 |----------|-------------|
 | `feature.id` | **Type:** `string`<br />**Required**<br />Feature ID |
-| `feature.type` | **Type:** `string`<br />Defaults to `'Feature'` if omitted |
-| `feature.geometry` | **Type:** `GeoJSON.Geometry`<br />**Required**<br />`Point`, `LineString`, or `Polygon` geometry |
+| `feature.type` | **Type:** `'Feature'`<br />Defaults to `'Feature'` if omitted |
+| `feature.geometry` | **Type:** `GeoJSON.Point \| GeoJSON.LineString \| GeoJSON.Polygon`<br />**Required**<br />`Point`, `LineString`, or `Polygon` geometry |
 | `feature.stroke` | **Type:** `string \| Record<string, string>`<br />Stroke colour (`LineString`/`Polygon`). Replaces any stroke colours in `properties` |
 | `feature.fill` | **Type:** `string \| Record<string, string>`<br />Fill colour (`Polygon`). Replaces any fill colours in `properties` |
 | `feature.strokeWidth` | **Type:** `number`<br />Stroke width in pixels (`LineString`/`Polygon`). Replaces any stroke widths in `properties` |
-| `feature.properties` | **Type:** `Object`<br />Custom GeoJSON properties — a `Point`'s `symbol`-family properties go here (see `newPoint` above) |
+| `feature.properties` | **Type:** `Record<string, any>`<br />Custom GeoJSON properties — a `Point`'s `symbol`-family properties go here (see `newPoint` above) |
 
 A feature saved from [`draw:created`](#drawcreated) or [`draw:edited`](#drawedited) keeps its style in `properties`, so it can be added back as it is.
 
@@ -474,7 +484,9 @@ Setting `stroke`, `fill` or `strokeWidth` replaces all of its values, including 
 | Argument | Description |
 |----------|-------------|
 | `featureId` | **Type:** `string`<br />**Required**<br />ID of the feature to update |
-| `styleChanges` | **Type:** `Object`<br />**Required**<br />Any mix of `stroke`, `fill`, `strokeWidth`, or `symbol`-family properties |
+| `styleChanges` | **Type:** `{ stroke?, fill?, strokeWidth?, symbol?, symbolSvgContent?, … }`<br />**Required**<br />Any mix of `stroke`, `fill`, `strokeWidth`, or the `symbol`-family properties listed under `newPoint` |
+
+**Returns:** `boolean`
 
 ```js
 drawPlugin.setStyle('monument1', { symbolBackgroundColor: { outdoor: '#1d70b8', dark: '#4c9ed9' } })
@@ -489,7 +501,9 @@ Add or change a feature's own properties, such as details from a form or an ID f
 | Argument | Description |
 |----------|-------------|
 | `featureId` | **Type:** `string`<br />**Required**<br />ID of the feature to update |
-| `properties` | **Type:** `Object`<br />**Required**<br />Properties to add or change |
+| `properties` | **Type:** `Record<string, any>`<br />**Required**<br />Properties to add or change |
+
+**Returns:** `boolean`
 
 - New values replace old ones with the same name. Objects are replaced, not merged.
 - `undefined` values are skipped. `null` is kept, to clear a property.
@@ -510,10 +524,11 @@ Remove one or more features from the map.
 
 | Argument | Description |
 |----------|-------------|
-| `featureIds` | **Type:** `string[]`<br />IDs of the features to remove |
+| `featureIds` | **Type:** `string \| string[]`<br />ID of the feature to remove, or IDs of the features |
 
 ```js
-drawPlugin.deleteFeature(['test1234'])
+drawPlugin.deleteFeature('test1234')
+drawPlugin.deleteFeature(['test1234', 'test5678'])
 ```
 
 ---
@@ -555,7 +570,7 @@ Merge multiple contiguous polygons into one. Like `split`, this is a pure comput
 |----------|-------------|
 | `featureIds` | **Type:** `string[]`<br />IDs of the polygons to merge |
 
-**Returns:** the merged GeoJSON feature, or `null` if the merge failed (e.g. the polygons aren't actually contiguous).
+**Returns:** `GeoJSON.Feature | null` — the merged feature, or `null` if the merge failed (e.g. the polygons aren't actually contiguous).
 
 ```js
 drawPlugin.merge(selectedFeatureIds)
@@ -579,7 +594,9 @@ Replace the shape in the current edit session, for example with a corrected boun
 
 | Argument | Description |
 |----------|-------------|
-| `geometry` | **Type:** `GeoJSON.Geometry`<br />**Required**<br />The new geometry, of the same type as the shape being edited |
+| `geometry` | **Type:** `GeoJSON.Point \| GeoJSON.LineString \| GeoJSON.Polygon`<br />**Required**<br />The new geometry, of the same type as the shape being edited |
+
+**Returns:** `boolean`
 
 ```js
 drawPlugin.setGeometry(correctedBoundary)
@@ -594,6 +611,8 @@ Call `onGeometryChange` again for the current shape, unchanged, with phase `'rec
 | Argument | Description |
 |----------|-------------|
 | `detail` | **Type:** `any`<br />Passed to `onGeometryChange` as `event.detail`, for example to tell an ignored warning from a retry |
+
+**Returns:** `boolean`
 
 ```js
 const ignoredWarnings = new Set()
@@ -811,7 +830,7 @@ Emitted after `deleteFeature` removes a feature.
 
 | Property | Description |
 |----------|-------------|
-| `payload.featureId` | **Type:** `string[]`<br />The IDs passed to `deleteFeature` |
+| `payload.featureId` | **Type:** `string \| string[]`<br />The ID or IDs passed to `deleteFeature` |
 
 ---
 
@@ -874,3 +893,28 @@ interactiveMap.on('draw:geometryinvalid', ({ reason }) => {
   console.log('Validation failed:', reason)
 })
 ```
+
+## Esri draw plugin
+
+`@defra/interactive-map-esri` has its own draw plugin, built on the ArcGIS `SketchViewModel`. It draws and edits a single polygon at a time, with Done and Cancel buttons. It takes no options of its own apart from [`manifest`](#manifest), and has no snapping, validation callbacks, split or merge.
+
+### Methods
+
+| Method | Description |
+|--------|-------------|
+| `newPolygon(featureId)` | Start drawing a new polygon with this ID. When it's finished, it opens for reshaping until Done is pressed |
+| `editFeature(featureId)` | Reshape a polygon already added to the map, zooming to it |
+| `addFeature(feature)` | Add a polygon `GeoJSON.Feature` to the map. Returns `{ success: boolean }`: `false` if the geometry couldn't be drawn |
+| `deleteFeature(featureId)` | Remove a polygon, ending any draw or edit |
+
+### Events
+
+| Event | Payload |
+|-------|---------|
+| `draw:ready` | None |
+| `draw:created` | The new polygon, as a `GeoJSON.Feature`, when it's first finished |
+| `draw:updated` | The polygon, as a `GeoJSON.Feature`, after each reshape |
+| `draw:done` | `{ newFeature }`: the finished polygon, as a `GeoJSON.Feature` |
+| `draw:cancelled` | None. The polygon is put back as it was |
+| `draw:add` | The feature passed to `addFeature` |
+| `draw:delete` | `{ featureId }` |

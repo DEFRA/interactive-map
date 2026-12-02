@@ -70,6 +70,13 @@ createMapStylesPlugin({
 
 ---
 
+### `manifest`
+**Type:** `Partial<PluginManifest>`
+
+Overrides for the plugin's buttons, panels and controls, matched by `id`. See [PluginDescriptor `manifest`](./plugin-descriptor.md#manifest).
+
+---
+
 ## Map size
 
 When the active map provider supports map sizes (i.e. `mapProvider.capabilities.supportsMapSizes` is `true`), the panel also shows a map size control. This lets users choose between three size levels:

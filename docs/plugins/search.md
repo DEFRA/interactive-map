@@ -38,15 +38,18 @@ searchPlugin({
 ---
 
 ### `transformRequest`
-**Type:** `Function`
+**Type:** `(request: { url, options }, query: string) => { url, options } | Promise<{ url, options }>`
 
-Async function called before each search request is sent. Use this to add authentication headers or modify the request. Receives the default request config and the query string, and should return a (modified) request config.
+Called before each search request is sent, except requests built by a custom dataset's [`buildRequest`](#buildrequest). Use this to add authentication headers or modify the request. Receives the default request config — the `url` and the `options` passed to `fetch` — and the query string, and returns a (modified) request config. Can be async.
 
 ```js
 searchPlugin({
   transformRequest: async (request, query) => ({
     ...request,
-    headers: { Authorization: `Bearer ${token}` }
+    options: {
+      ...request.options,
+      headers: { Authorization: `Bearer ${token}` }
+    }
   })
 })
 ```
@@ -197,6 +200,13 @@ searchPlugin({
 
 ---
 
+### `manifest`
+**Type:** `Partial<PluginManifest>`
+
+Overrides for the plugin's buttons, panels and controls, matched by `id`. See [PluginDescriptor `manifest`](./plugin-descriptor.md#manifest).
+
+---
+
 ## Custom datasets
 
 Custom datasets let you add your own search sources alongside or instead of OS Names. Pass them via the `customDatasets` option as an array of dataset configuration objects.
@@ -205,7 +215,10 @@ Custom datasets let you add your own search sources alongside or instead of OS N
 const gridRefDataset = {
   name: 'gridref',
   includeRegex: /^[A-Z]{2}\d{6,10}$/i,
-  buildRequest: (query) => `https://api.example.com/gridref?q=${encodeURIComponent(query)}`,
+  buildRequest: (query) => ({
+    url: `https://api.example.com/gridref?q=${encodeURIComponent(query)}`,
+    options: { method: 'GET' }
+  }),
   parseResults: (json, query) => [{
     id: query,
     text: query,
@@ -234,9 +247,9 @@ Unique identifier for the dataset. Included as the `type` property in the `searc
 ---
 
 #### `buildRequest`
-**Type:** `Function`
+**Type:** `(query: string) => { url, options } | Request`
 
-Function that takes the search query and returns a URL string or a `{ url, options }` fetch config object. Use this when you need custom URL construction or fetch options.
+Function that takes the search query and returns a `{ url, options }` fetch config object (the URL and the options passed to `fetch`) or a `Request`. Use this when you need custom URL construction or fetch options. The plugin's `transformRequest` isn't applied to requests built here.
 
 If omitted, `urlTemplate` is used instead.
 
@@ -261,12 +274,12 @@ urlTemplate: 'https://api.example.com/search?q={query}'
 ---
 
 #### `parseResults`
-**Type:** `Function`
+**Type:** `(json: any, query: string) => SearchSuggestion[]`
 **Required**
 
 Function that receives the parsed JSON response and the original query string, and returns an array of suggestion objects. Return an empty array if there are no results.
 
-Each suggestion object must have:
+Each `SearchSuggestion` must have:
 
 | Property | Type | Description |
 |----------|------|-------------|

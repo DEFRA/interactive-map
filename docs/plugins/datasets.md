@@ -97,6 +97,30 @@ Shows the Layers button and LayersMenu panel. Set to `false` to leave them out, 
 
 ---
 
+### `globals`
+
+**Type:** `{ opacityMode?: 'dataset' | 'global' | 'multiply', opacity?: number, visible?: boolean }`
+**Default:** `{ opacityMode: 'dataset', opacity: 1, visible: true }`
+
+Starting state that applies across all datasets. Each can be changed later: `opacityMode` with [`setGlobals`](#setglobalsvalues), `opacity` with [`setOpacity`](#setopacityopacity-scope) and `visible` with [`setDatasetVisibility`](#setdatasetvisibilityvisible-scope), each without a scope.
+
+```js
+createDatasetsPlugin({
+  datasets,
+  globals: { opacityMode: 'multiply', opacity: 0.8 }
+})
+```
+
+---
+
+### `manifest`
+
+**Type:** `Partial<PluginManifest>`
+
+Overrides for the plugin's buttons, panels and controls, matched by `id`. See [PluginDescriptor `manifest`](./plugin-descriptor.md#manifest).
+
+---
+
 ## Dataset configuration
 
 Each entry in the `datasets` array describes one data source and how it should be rendered.
@@ -132,7 +156,7 @@ For data that needs authentication headers or viewport-based filtering, use `dyn
 
 ### `dynamicGeoJSON`
 
-**Type:** `Object`
+**Type:** `DynamicGeoJSONConfig`
 
 Enables dynamic, bbox-aware GeoJSON fetching — the plugin calls your API as the map pans and zooms, loading features for the current viewport and evicting distant ones. Configure this instead of `geojson` when your data is too large to load all at once. A feature that's already held is kept as it is when a later fetch returns it again; use [`refreshDataset`](#refreshdatasetdatasetid) to reload changed data.
 
@@ -140,7 +164,7 @@ Enables dynamic, bbox-aware GeoJSON fetching — the plugin calls your API as th
 |----------|------|-------------|
 | `url` | `string` | **Required.** Base URL for the GeoJSON API endpoint |
 | `idProperty` | `string` | **Required.** Property name that uniquely identifies each feature. Used to deduplicate features across viewport fetches, and to add and remove individual features as the map moves. A feature without this property is identified by its own `id` |
-| `transformRequest` | `Function` | Called before each fetch. Return a URL string or `{ url, headers }` object to add auth headers or modify the URL |
+| `transformRequest` | `(url, { bbox, zoom, dataset }) => string \| { url, headers? }` | Called before each fetch. Return a URL string or `{ url, headers }` object to add auth headers or modify the URL |
 | `maxFeatures` | `number` | Optional. Cap on features held in memory across all viewport fetches. Older out-of-viewport features are evicted when exceeded |
 
 **`transformRequest` signature:** `transformRequest(url, { bbox, zoom, dataset })`
@@ -150,7 +174,7 @@ Enables dynamic, bbox-aware GeoJSON fetching — the plugin calls your API as th
 | `url` | `string` | The base URL |
 | `bbox` | `number[]` | Current viewport bounds as `[west, south, east, north]` |
 | `zoom` | `number` | Current map zoom level |
-| `dataset` | `Object` | The full dataset configuration |
+| `dataset` | `Dataset` | The full dataset configuration |
 
 ```js
 {
@@ -295,6 +319,29 @@ Initial visibility of the dataset.
 
 ---
 
+### `visibleWhen`
+
+**Type:** `boolean | { mapStyleId?: string | string[], menu?: Record<string, Array<string | boolean>> }`
+
+Shows the dataset only for some map styles or menu choices. It applies on top of `visible`: the dataset is shown only when both allow it. Sublayers inherit it unless they set their own.
+
+An object's conditions must all be met:
+
+| Property | Description |
+|----------|-------------|
+| `mapStyleId` | The current map style's `id` is this, or one of these |
+| `menu` | For each key, the [menu](./menu.md) plugin's state is one of the listed values. For a radio group, the key is the group's `id` and the values are option `id`s. For a checkbox, the key is the checkbox's own `id` and the values are `true` or `false` |
+
+```js
+// Only on the dark basemap
+visibleWhen: { mapStyleId: 'dark' }
+
+// Only while the 'period' radio group has 'medieval' or 'roman' selected
+visibleWhen: { menu: { period: ['medieval', 'roman'] } }
+```
+
+---
+
 ### `showInKey`
 
 **Type:** `boolean`
@@ -326,9 +373,19 @@ Groups this dataset with others sharing the same `groupLabel` in the LayersMenu 
 
 ---
 
+### `groupId`
+
+**Type:** `string`
+
+ID of the dataset's group in the Key panel. It's matched by the [Map Key](./map-key.md) plugin's [`groups`](./map-key.md#groups) option and by the `groupId` of entries added with [`addSymbol`](./map-key.md#addsymbolsymboldefinition). Sublayers inherit it.
+
+Defaults to the group label in lower case, with spaces replaced by hyphens. The group label is `groupLabel`, or for sublayers, their dataset's `label`. So a dataset labelled `'Land covers'` with sublayers has the group ID `'land-covers'`.
+
+---
+
 ### `style`
 
-**Type:** `Object`
+**Type:** `DatasetStyle`
 
 Visual style for the dataset. All style properties must be nested within this object.
 
@@ -436,7 +493,7 @@ Sublayer styles merge over the parent's — the sublayer wins on any property it
 | `id` | `string` | **Required.** Unique identifier within the dataset |
 | `label` | `string` | Human-readable name shown in the LayersMenu and Key panels |
 | `filter` | `FilterExpression` | MapLibre-style filter expression to match features for this sublayer |
-| `style` | `Object` | Style overrides. Accepts the same properties as the dataset `style` object |
+| `style` | `DatasetStyle` | Style overrides. Accepts the same properties as the dataset `style` object |
 | `showInKey` | `boolean` | Shows this sublayer in the Key panel. Inherits from the dataset when not set; explicit `false` overrides a dataset-level `true` |
 | `showInMenu` | `boolean` | Shows this sublayer in the LayersMenu panel. Inherits from the dataset when not set; explicit `false` overrides a dataset-level `true` |
 
@@ -610,11 +667,11 @@ datasetsPlugin.setFeatureVisibility(true, ['ABC123'], {
 
 Update the visual style of a dataset or sublayer at runtime. When targeting a sublayer, only the properties specified are overridden — the sublayer inherits all other styles from the parent dataset.
 
-For symbol datasets, pass `symbol` as the style property to change the symbol config.
+For symbol datasets, pass `symbol` or any other `symbol*` property to change the symbol.
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `style` | `Object` | Style properties to apply. Accepts the same properties as `dataset.style`, plus `symbol` |
+| `style` | `DatasetStyle` | Style properties to apply. Accepts the same properties as `dataset.style` |
 | `scope.datasetId` | `string` | ID of the dataset |
 | `scope.sublayerId` | `string` | Optional. When provided, targets a single sublayer |
 
@@ -642,7 +699,9 @@ datasetsPlugin.setStyle(
 
 ### `getStyle(scope)`
 
-Returns the current style object for a dataset or sublayer, or `null` if not found.
+Returns the current style of a dataset or sublayer, or `null` if not found.
+
+**Returns:** `DatasetStyle | null`
 
 | Argument | Type | Description |
 |----------|------|-------------|
@@ -685,6 +744,8 @@ datasetsPlugin.setOpacity(0.5, { datasetId: 'my-parcels', sublayerId: 'active' }
 ### `getOpacity(scope?)`
 
 Returns the current opacity for a dataset or sublayer. When called without arguments, returns the global opacity set with `setOpacity` (`1` until it's set) — useful for initialising a global slider. Returns `null` if not found.
+
+**Returns:** `number | null`
 
 | Argument | Type | Description |
 |----------|------|-------------|
@@ -738,7 +799,7 @@ datasetsPlugin.refreshDataset('land-parcels')
 
 ### `setGlobals(values)`
 
-Set global state that applies across all datasets. Currently supports `opacityMode`.
+Set global state that applies across all datasets. Currently supports `opacityMode`. An invalid `opacityMode` is ignored, with a console warning.
 
 | Argument | Type | Description |
 |----------|------|-------------|

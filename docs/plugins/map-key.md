@@ -139,6 +139,14 @@ A ramp suits polygon entries. If any entry in the group has a `symbol` or `symbo
 
 ---
 
+### `manifest`
+
+**Type:** `Partial<PluginManifest>`
+
+Overrides for the plugin's buttons, panels and controls, matched by `id`. See [PluginDescriptor `manifest`](./plugin-descriptor.md#manifest).
+
+---
+
 ## Key display properties
 
 These properties control how an entry looks in the key panel — they have no effect on how a feature renders on the map itself. Today the only way to set them is via a dataset's [`style`](./datasets.md#style) object, since Datasets is the only plugin feeding this key panel.
@@ -172,7 +180,7 @@ Methods are called on the plugin instance after the map is ready. Entries added 
 
 ### `addSymbol(symbolDefinition)`
 
-Add an entry to the key.
+Add an entry to the key. `symbolDefinition` is a `MapKeySymbolDefinition`.
 
 | Argument | Type | Description |
 |----------|------|-------------|
@@ -180,7 +188,7 @@ Add an entry to the key.
 | `symbolDefinition.label` | `string` | Text shown beside the entry's symbol |
 | `symbolDefinition.groupLabel` | `string` | Heading of the group to show the entry in |
 | `symbolDefinition.groupId` | `string` | Id of the group to show the entry in. Defaults to `groupLabel` in lower case with spaces replaced by hyphens, so the entry joins a dataset group with the same id |
-| `symbolDefinition.style` | `Object` | How the entry's symbol looks. Accepts the same properties as a dataset's [`style`](./datasets.md#style) |
+| `symbolDefinition.style` | `DatasetStyle` | How the entry's symbol looks. Accepts the same properties as a dataset's [`style`](./datasets.md#style) |
 
 ```js
 mapKeyPlugin.addSymbol({

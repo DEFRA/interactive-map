@@ -7,7 +7,7 @@ Manifest defining a plugin's buttons, panels, controls, icons, API methods, and 
 ---
 
 ### `api`
-**Type:** `Object`
+**Type:** `Record<string, Function>`
 
 Public methods exposed by the plugin for external use. These methods can be called via the plugin instance:
 
@@ -31,7 +31,7 @@ Each function receives a [PluginContext](./plugin-context.md) as its first argum
 ---
 
 ### `applicationModes`
-**Type:** `Object<string, { include?: string[], exclude?: string[] }>`
+**Type:** `Object<string, { include?: string[] | null, exclude?: string[] | null }>`
 
 The [application modes](./plugin-context.md#setapplicationmode) your plugin enters, keyed by mode id, and what each one shows. Your plugin enters and leaves them with `setApplicationMode(id)` and `clearApplicationMode(id)`.
 
@@ -91,10 +91,10 @@ A React/Preact component rendered when the plugin loads. Use this for initialisa
 - Re-renders when [PluginContext](./plugin-context.md) state changes (e.g., `appState`, `pluginState`, `mapState`)
 - Typically returns `null` if no visible UI is needed
 
-```jsx
-const InitComponent = ({ context }) => {
-  const { appState, mapProvider, pluginState } = context
+It receives the [PluginContext](./plugin-context.md) properties as props:
 
+```jsx
+const InitComponent = ({ appState, mapProvider, pluginState }) => {
   useEffect(() => {
     // Run side effects when state changes
     console.log('Breakpoint:', appState.breakpoint)
@@ -127,7 +127,7 @@ See [PanelDefinition](../api/panel-definition.md) for full details.
 ---
 
 ### `reducer`
-**Type:** `Object`
+**Type:** `{ initialState: Record<string, any>, actions: Record<string, Function> }`
 
 Reducer configuration for plugin state management.
 

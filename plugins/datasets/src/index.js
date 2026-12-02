@@ -68,6 +68,17 @@ import './datasets.scss'
  */
 
 /**
+ * When a dataset is shown. `true` or `false`, or an object whose conditions must all be met:
+ *
+ * - `mapStyleId`: the current map style's id, or one of a list of ids
+ * - `menu`: for each key, the menu plugin's state for it is one of the values. A radio group's key
+ *   is its id, with the selected option's id as the value; a checkbox's key is its own id, with
+ *   `true` or `false` as the value
+ *
+ * @typedef {boolean | { mapStyleId?: string | string[], menu?: Record<string, Array<string | boolean>> }} DatasetVisibleWhen
+ */
+
+/**
  * A rule that partitions a dataset into a visually distinct group of features, rendered as its own
  * map layer. Its style is merged over the parent dataset's.
  *
@@ -129,6 +140,10 @@ import './datasets.scss'
  * @property {boolean} [visible=true]
  * Initial visibility of the dataset.
  *
+ * @property {DatasetVisibleWhen} [visibleWhen]
+ * Shows the dataset only for some map styles or menu choices. Applies on top of `visible`: both must
+ * allow it. Sublayers inherit it.
+ *
  * @property {boolean} [showInKey=false]
  * Shows the dataset in the Key panel, which needs the map key plugin. Sublayers inherit it.
  *
@@ -137,6 +152,11 @@ import './datasets.scss'
  *
  * @property {string} [groupLabel]
  * Groups this dataset with others that have the same `groupLabel` in the Layers menu.
+ *
+ * @property {string} [groupId]
+ * ID of the dataset's group in the Key panel, used to match `MapKeyPluginOptions.groups` and
+ * `addSymbol` entries. Defaults to the group label (`groupLabel`, else the dataset's `label` for its
+ * sublayers) in lower case, with spaces replaced by hyphens. Sublayers inherit it.
  *
  * @property {DatasetStyle} [style]
  * How the dataset looks.
@@ -155,6 +175,10 @@ import './datasets.scss'
  *
  * @property {boolean} [hasMenu=true]
  * Shows the Layers button and panel. Set to `false` when the layers are controlled by your own UI.
+ *
+ * @property {{ opacityMode?: 'dataset' | 'global' | 'multiply', opacity?: number, visible?: boolean }} [globals]
+ * Starting state that applies across all datasets, as later set by `setGlobals`, `setOpacity` and
+ * `setDatasetVisibility` without a scope. Defaults to `{ opacityMode: 'dataset', opacity: 1, visible: true }`.
  *
  * @property {Partial<PluginManifest>} [manifest]
  * Overrides for the plugin's buttons, panels and controls, matched by `id`.

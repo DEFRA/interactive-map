@@ -55,7 +55,7 @@ interactionModes: ['selectMarker', 'selectFeature', 'placeMarker'] // all intera
 ---
 
 ### `layers`
-**Type:** `Array<LayerConfig>`
+**Type:** `InteractLayerConfig[]`
 **Default:** `[]`
 
 Array of map layer configurations that are selectable. Each entry specifies which layer to watch and how to identify features.
@@ -67,7 +67,7 @@ layers: [
 ]
 ```
 
-#### `LayerConfig` properties
+#### `InteractLayerConfig` properties
 
 | Property | Type | Description |
 |----------|------|-------------|
@@ -78,6 +78,8 @@ layers: [
 | `selectedFill` | `string` | Overrides the selection fill colour for this layer. Defaults to `transparent` |
 | `selectedStrokeWidth` | `number` | Overrides the selection stroke width for this layer. Defaults to `3` |
 | `activeStroke` | `string` | Overrides the keyboard cursor ring colour for this layer. Defaults to `MapStyleConfig.activeColor` |
+
+> **Selection colours** — by default the selection stroke colour comes from `MapStyleConfig.selectedColor` (falling back to the `mapColorScheme` scheme default), so it stays consistent with the rest of the map theme. The fill defaults to `transparent`. Set `selectedStroke`, `selectedFill` and `selectedStrokeWidth` on a layer to override them for that layer.
 
 #### Finding layer IDs
 
@@ -96,6 +98,19 @@ If you're unsure of the layer IDs available at runtime, set `debug: true` in the
 **Default:** `false`
 
 When `true`, clicking additional features adds them to the selection rather than replacing it.
+
+---
+
+### `contiguous`
+**Type:** `boolean`
+**Default:** `false`
+
+With `multiSelect`, keeps the selected features touching each other, for example to select parcels that can be merged:
+
+- Clicking a feature that doesn't touch the selection starts a new selection with just that feature.
+- Unselecting a feature that joins two parts of the selection keeps only the part connected to the first selected feature.
+
+Has no effect without `multiSelect`. Whether the selection is contiguous is also sent with [`interact:selectionchange`](#interactselectionchange), whatever this option is set to.
 
 ---
 
@@ -163,13 +178,17 @@ When not set, the marker inherits from the constructor `symbolDefaults` cascade.
 
 ---
 
-### `selectedStrokeWidth`
-**Type:** `number`
-**Default:** `3`
+### `debug`
+**Type:** `boolean`
 
-Stroke width used to highlight selected features. Can be overridden per layer via `layers[].selectedStrokeWidth`.
+When `true`, logs the features under each click to the browser console, so you can query the map and inspect layer names. See [Finding layer IDs](#finding-layer-ids).
 
-> **Selection colours** — stroke and fill colours for selected features are not configured here. Stroke colour comes from `MapStyleConfig.selectedColor` (falling back to the `mapColorScheme` scheme default), ensuring the selection colour stays consistent with the rest of the map theme. Fill defaults to `transparent`. Both can be overridden per layer via `layers[].selectedStroke` and `layers[].selectedFill`.
+---
+
+### `manifest`
+**Type:** `Partial<PluginManifest>`
+
+Overrides for the plugin's buttons, panels and controls, matched by `id`. See [PluginDescriptor `manifest`](./plugin-descriptor.md#manifest).
 
 ---
 
@@ -185,7 +204,7 @@ Enable interaction mode. Shows action buttons and enables feature selection or m
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `options` | `Object` | Optional. Any factory options to apply for this session |
+| `options` | `InteractPluginOptions` | Optional. Any factory options to apply for this session |
 
 ```js
 interactiveMap.on('map:ready', () => {
@@ -210,7 +229,7 @@ interactPlugin.disable()
 
 ### `clear()`
 
-Clear all selected features and markers.
+Clear all selected features and markers, and remove the location marker.
 
 ```js
 interactPlugin.clear()

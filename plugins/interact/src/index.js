@@ -48,6 +48,11 @@
  * @property {boolean} [multiSelect=false]
  * When `true`, selecting more features adds them to the selection instead of replacing it.
  *
+ * @property {boolean} [contiguous=false]
+ * With `multiSelect`, keeps the selected features touching each other. Selecting a feature that
+ * doesn't touch the selection starts a new selection with it. Unselecting one that joins two parts
+ * keeps only the part connected to the first selected feature.
+ *
  * @property {boolean} [deselectOnClickOutside=false]
  * When `true`, clicking outside any selectable feature clears the selection.
  *

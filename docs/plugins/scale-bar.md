@@ -39,6 +39,13 @@ createScaleBarPlugin({ units: 'imperial' })
 
 ---
 
+### `manifest`
+**Type:** `Partial<PluginManifest>`
+
+Overrides for the plugin's buttons, panels and controls, matched by `id`. See [PluginDescriptor `manifest`](./plugin-descriptor.md#manifest).
+
+---
+
 ## Methods
 
 This plugin does not expose any public methods.
