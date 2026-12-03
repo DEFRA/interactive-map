@@ -1,5 +1,7 @@
 # PluginContext
 
+<!-- jsdoc-source src/types.js -->
+
 Plugin components and callbacks receive the base [Context](../api/context.md) plus the plugin-specific properties documented below.
 
 PluginContext is received by:
@@ -24,10 +26,12 @@ See [Context](../api/context.md) for the following properties available to all c
 
 ---
 
+<!-- jsdoc property PluginContext.pluginConfig -->
 ### `pluginConfig`
 **Type:** `Object`
 
-Plugin-specific configuration. Contains all properties from the [PluginDescriptor](./plugin-descriptor.md) except `id` and `load`.
+Plugin-specific configuration. Contains all properties from the [`PluginDescriptor`](./plugin-descriptor.md) except `id` and `load`.
+<!-- /jsdoc -->
 
 When using the factory function pattern, any options passed to the factory become available here:
 
@@ -43,10 +47,12 @@ See [Creating a Plugin Descriptor](./plugin-descriptor.md#creating-a-plugin-desc
 
 ---
 
+<!-- jsdoc property PluginContext.pluginState -->
 ### `pluginState`
 **Type:** `Object`
 
 Plugin-specific state managed by the plugin's reducer, plus utilities for updating state.
+<!-- /jsdoc -->
 
 ```js
 {
@@ -68,13 +74,21 @@ context.pluginState.dispatch({ type: 'setActive', payload: true })
 
 ---
 
+<!-- jsdoc property PluginContext.setApplicationMode -->
 ### `setApplicationMode`
-**Type:** `(id: string, options?: { include?: string[], exclude?: string[] }) => void`
+**Type:** `(id: string, options?: ApplicationModeOptions) => void`
 
+Plugin components only. Enters an application mode, putting it on top of the stack (or moving it to the top if it's already set). Its lists usually come from the manifest's applicationModes; options adjust them for this call, applied last.
+<!-- /jsdoc -->
+
+<!-- jsdoc property PluginContext.clearApplicationMode -->
 ### `clearApplicationMode`
 **Type:** `(id: string) => void`
 
-Available to plugin components (InitComponent, panel and control render components) as props.
+Plugin components only. Leaves an application mode, so the mode underneath (if any) takes over.
+<!-- /jsdoc -->
+
+Both are available to plugin components (InitComponent, panel and control render components) as props.
 
 Application modes let your plugin change what the interface shows while it's in a particular state, e.g. draw while drawing or search while its form is open. Declare the mode and what it shows in your manifest's [`applicationModes`](./plugin-manifest.md#applicationmodes), then enter and leave it. Modes form a stack: `setApplicationMode(id)` puts a mode on top (or moves it to the top if it's already set), and `clearApplicationMode(id)` removes it, so the mode underneath takes over.
 

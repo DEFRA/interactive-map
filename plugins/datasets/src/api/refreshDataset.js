@@ -1,7 +1,16 @@
 import { logger } from '../../../../src/services/logger.js'
 
 /**
- * Reload a dynamic GeoJSON dataset: clear the features it holds and fetch the current view again.
+ * @import { PluginContext } from '../../../../src/types.js'
+ */
+
+/**
+ * Reload a `dynamicGeoJSON` dataset: clear the features it holds and fetch the current viewport
+ * again. Use it when the data behind the API has changed, as features already held aren't replaced by
+ * later fetches. Has no effect on other datasets.
+ *
+ * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {string} datasetId - ID of the dataset to reload.
  */
 export const refreshDataset = ({ mapProvider }, datasetId) => {
   const dynamicSource = mapProvider.datasets?.dynamicSources?.get(datasetId)

@@ -2,6 +2,11 @@ import { flattenStyleProperties, toStyleChanges, definedOnly, mapStyleIds } from
 import { stripInternalProperties } from '../utils/stripInternalProperties.js'
 import { logger } from '../../../../src/services/logger.js'
 
+/**
+ * @import { PluginContext } from '../../../../src/types.js'
+ * @import { DrawFeatureInput } from '../index.js'
+ */
+
 const SUPPORTED_GEOMETRY_TYPES = new Set(['Point', 'LineString', 'Polygon'])
 
 // type: 'Feature' is defaulted below (both adapters mishandle it missing), but a missing or
@@ -9,6 +14,15 @@ const SUPPORTED_GEOMETRY_TYPES = new Set(['Point', 'LineString', 'Polygon'])
 const isValidFeature = (feature) =>
   SUPPORTED_GEOMETRY_TYPES.has(feature.geometry?.type) && feature.geometry?.coordinates !== undefined
 
+/**
+ * Add a `Point`, `LineString` or `Polygon` feature to the map without a draw session, e.g. to load
+ * existing shapes on `draw:ready`. A feature saved from {@link draw:created} or {@link draw:edited} keeps its style
+ * in `properties`, so it can be added back as it is. A feature with a missing or unsupported geometry is
+ * ignored, with a warning.
+ *
+ * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {DrawFeatureInput} feature - The feature to add.
+ */
 export const addFeature = ({ mapState, mapProvider, services }, feature) => {
   const { draw } = mapProvider
   const { eventBus } = services

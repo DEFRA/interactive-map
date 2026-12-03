@@ -40,11 +40,15 @@ Renders a key of symbols in a panel. Currently sourced from the Datasets plugin.
 
 Draw and edit polygon and line features, with snapping and validation; polygons can also be split and merged. Works with both the MapLibre and OpenLayers map providers.
 
-### Frame
+### [Frame](./plugins/frame.md)
 
 Add a regular shaped frame to the map and control its position. Use to generate reports or draw features.
 
-### Use Location
+### [Menu](./plugins/menu.md)
+
+Groups of radios and checkboxes, kept in the URL, that control which datasets are shown.
+
+### [Use Location](./plugins/use-location.md)
 
 Geolocation plugin that allows users to centre the map on their current location.
 

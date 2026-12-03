@@ -1,0 +1,911 @@
+#!/usr/bin/env node
+// Generates the reference parts of docs/**/*.md(x) from the JSDoc comments in the source.
+//
+// Generated content sits between markers, and everything outside them is hand-written:
+//
+//   <!-- jsdoc property Dataset.label -->    ### heading, Type, Default or Required, description
+//   <!-- jsdoc table Sublayer -->            Property | Type | Description table of a typedef
+//   <!-- jsdoc method setOpacity -->         ### signature, description, Returns, Argument table
+//   <!-- jsdoc summary addFeature,newPolygon -->  Method | Description table of functions
+//   <!-- jsdoc description Dataset -->       A typedef's or function's description only
+//   <!-- /jsdoc -->                          Ends a generated block
+//
+// Options follow the reference as key=value: `level=4` sets a heading's level, and
+// `exclude=a,b` leaves properties out of a table.
+//
+// References are looked up in the directories named by the page's `<!-- jsdoc-source dir -->`
+// comments first, then everywhere. A reference can name its file, e.g. `src/types.js#PluginContext`.
+//
+// Pages are kept complete: when a typedef has `property` blocks, a block is added for each of its
+// other properties, after the last of them. List any to leave out in `<!-- jsdoc-ignore A.b C.d -->`.
+//
+// In JSDoc text, `{@link Name}`, `{@link Name.member}` or `{@link Name text}` links to where that
+// typedef, property or function is documented.
+//
+// Usage: node scripts/generate-docs.mjs [--check]
+//   --check  Change nothing; exit 1 if any page is out of date or is missing a property.
+
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const SOURCE_ROOTS = ['src', 'plugins', 'providers']
+const DOCS_ROOT = 'docs'
+const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', '__mocks__'])
+
+const toPosix = (p) => p.split(path.sep).join('/')
+const rel = (abs) => toPosix(path.relative(ROOT, abs))
+
+const walk = (dir, test, out = []) => {
+  if (!fs.existsSync(dir)) {
+    return out
+  }
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const abs = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      if (!SKIP_DIRS.has(entry.name)) {
+        walk(abs, test, out)
+      }
+    } else if (test(entry.name)) {
+      out.push(abs)
+    }
+  }
+  return out
+}
+
+// ---------------------------------------------------------------------------------------------
+// JSDoc parsing
+// ---------------------------------------------------------------------------------------------
+
+// Reads a balanced {...} or [...] from the start of `text`. Returns [inner, rest] or null.
+const readBalanced = (text, open, close) => {
+  if (text[0] !== open) {
+    return null
+  }
+  let depth = 0
+  let quote = null
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]
+    if (quote) {
+      if (ch === quote && text[i - 1] !== '\\') {
+        quote = null
+      }
+    } else if (ch === '\'' || ch === '"' || ch === '`') {
+      quote = ch
+    } else if (ch === open || (open === '[' && ch === '{') || (open === '{' && ch === '[')) {
+      depth++
+    } else if (ch === close || (open === '[' && ch === '}') || (open === '{' && ch === ']')) {
+      depth--
+      if (depth === 0) {
+        return [text.slice(1, i), text.slice(i + 1)]
+      }
+    }
+  }
+  return null
+}
+
+const collapse = (text) => text.replace(/\s*\n\s*/g, ' ').trim()
+
+// Parses the text of a @param or @property tag: {type} [name=default] - description
+const parseNamedTag = (text) => {
+  let rest = text.trimStart()
+  let type = ''
+  const braced = readBalanced(rest, '{', '}')
+  if (braced) {
+    type = collapse(braced[0])
+    rest = braced[1].trimStart()
+  }
+  let name
+  let optional = false
+  let defaultValue
+  const bracketed = readBalanced(rest, '[', ']')
+  if (bracketed) {
+    optional = true
+    const inner = bracketed[0]
+    const eq = inner.indexOf('=')
+    name = (eq === -1 ? inner : inner.slice(0, eq)).trim()
+    defaultValue = eq === -1 ? undefined : collapse(inner.slice(eq + 1))
+    rest = bracketed[1]
+  } else {
+    const match = /^(\S+)/.exec(rest)
+    name = match ? match[1] : ''
+    rest = rest.slice(name.length)
+  }
+  const description = rest.replace(/^[ \t]*-?[ \t]*/, '').replace(/^\n/, '')
+  return { name, type, optional, defaultValue, description: description.trim() }
+}
+
+// Splits a comment into its description and tags.
+const parseComment = (body) => {
+  const lines = body.split('\n').map((line, i) => {
+    const stripped = i === 0 ? line : line.replace(/^\s*\*(?: |$)?/, '')
+    return stripped.replace(/\s+$/, '')
+  })
+  const description = []
+  const tags = []
+  let inFence = false
+  for (const line of lines) {
+    if (/^\s*```/.test(line)) {
+      inFence = !inFence
+    }
+    const tag = !inFence && /^\s*@(\w+)\s?(.*)$/.exec(line)
+    if (tag) {
+      tags.push({ tag: tag[1], lines: [tag[2]] })
+    } else if (tags.length) {
+      tags[tags.length - 1].lines.push(line)
+    } else {
+      description.push(line)
+    }
+  }
+  return {
+    description: description.join('\n').trim(),
+    tags: tags.map(({ tag, lines }) => ({ tag, text: lines.join('\n').trim() }))
+  }
+}
+
+const CODE_NAME_PATTERNS = [
+  /^\s*export\s+default\s+(?:async\s+)?function\s*\*?\s*(\w+)?/,
+  /^\s*export\s+(?:async\s+)?function\s*\*?\s*(\w+)/,
+  /^\s*(?:export\s+)?(?:const|let|var)\s+(\w+)\s*=/,
+  /^\s*(?:async\s+)?function\s*\*?\s*(\w+)/,
+  /^\s*(?:static\s+)?(?:async\s+)?(?!if\b|for\b|while\b|switch\b|return\b)(\w+)\s*\(/
+]
+
+const codeName = (after) => {
+  const firstLine = after.replace(/^\s*\n/, '').split('\n')[0]
+  for (const pattern of CODE_NAME_PATTERNS) {
+    const match = pattern.exec(firstLine)
+    if (match) {
+      return { name: match[1] || 'default', isDefault: /export\s+default/.test(firstLine) }
+    }
+  }
+  return null
+}
+
+// Symbols by file: { typedefs: Map<name, typedef>, functions: Map<name, fn>, geojson: Set<name> }
+const parseSource = (abs) => {
+  const text = fs.readFileSync(abs, 'utf8')
+  const file = rel(abs)
+  const typedefs = new Map()
+  const functions = new Map()
+  const geojson = new Set()
+  for (const match of text.matchAll(/@import\s*\{([^}]*)\}\s*from\s*['"]geojson['"]/g)) {
+    match[1].split(',').map((s) => s.trim()).filter(Boolean).forEach((n) => geojson.add(n))
+  }
+  for (const match of text.matchAll(/\/\*\*([\s\S]*?)\*\//g)) {
+    const { description, tags } = parseComment(match[1])
+    const typedefTag = tags.find((t) => t.tag === 'typedef')
+    if (typedefTag) {
+      const braced = readBalanced(typedefTag.text, '{', '}')
+      const type = braced ? collapse(braced[0]) : 'Object'
+      const name = (braced ? braced[1] : typedefTag.text).trim().split(/\s+/)[0]
+      const properties = tags
+        .filter((t) => t.tag === 'property' || t.tag === 'prop')
+        .map((t) => parseNamedTag(t.text))
+      typedefs.set(name, { kind: 'typedef', file, name, type, description, properties })
+      continue
+    }
+    if (!tags.some((t) => ['param', 'returns', 'return'].includes(t.tag)) && !description) {
+      continue
+    }
+    const found = codeName(text.slice(match.index + match[0].length))
+    if (!found) {
+      continue
+    }
+    const params = tags.filter((t) => t.tag === 'param').map((t) => parseNamedTag(t.text))
+    const returnsTag = tags.find((t) => t.tag === 'returns' || t.tag === 'return')
+    let returns
+    if (returnsTag) {
+      const braced = readBalanced(returnsTag.text.trimStart(), '{', '}')
+      returns = braced
+        ? { type: collapse(braced[0]), description: braced[1].replace(/^\s*-?\s*/, '').trim() }
+        : { type: '', description: returnsTag.text }
+    }
+    const fn = { kind: 'function', file, name: found.name, description, params, returns }
+    functions.set(found.name, fn)
+    if (found.isDefault) {
+      functions.set('default', fn)
+    }
+  }
+  return { file, typedefs, functions, geojson }
+}
+
+const loadSources = () => {
+  const files = SOURCE_ROOTS.flatMap((dir) =>
+    walk(path.join(ROOT, dir), (name) => /\.(m?js|jsx)$/.test(name) && !/\.test\./.test(name)))
+  const sources = new Map()
+  for (const abs of files) {
+    if (fs.readFileSync(abs, 'utf8').includes('/**')) {
+      const parsed = parseSource(abs)
+      if (parsed.typedefs.size || parsed.functions.size) {
+        sources.set(parsed.file, parsed)
+      }
+    }
+  }
+  return sources
+}
+
+// ---------------------------------------------------------------------------------------------
+// Symbol lookup
+// ---------------------------------------------------------------------------------------------
+
+class Lookup {
+  constructor (sources) {
+    this.sources = sources
+  }
+
+  // Finds a typedef or function by name, preferring the given directories. Returns the symbol.
+  find (name, kinds, scopes, explicitFile) {
+    const candidates = []
+    for (const [file, source] of this.sources) {
+      if (explicitFile && file !== explicitFile && !file.endsWith('/' + explicitFile)) {
+        continue
+      }
+      for (const kind of kinds) {
+        const symbol = source[kind].get(name)
+        if (symbol) {
+          candidates.push(symbol)
+        }
+      }
+    }
+    if (candidates.length <= 1) {
+      return candidates[0]
+    }
+    for (const scope of scopes) {
+      const scoped = candidates.filter((c) => c.file === scope || c.file.startsWith(scope + '/'))
+      if (scoped.length === 1) {
+        return scoped[0]
+      }
+      if (scoped.length > 1) {
+        // Prefer a public API file for a function, then the file nearest the scope root
+        const rank = (s) => (s.kind === 'function' && /\/api\//.test(s.file) ? 0 : 100) + s.file.split('/').length
+        return scoped.slice().sort((a, b) => rank(a) - rank(b))[0]
+      }
+    }
+    throw new Error(`"${name}" is ambiguous: ${candidates.map((c) => c.file).join(', ')}. Name its file.`)
+  }
+
+  // Resolves a marker reference, e.g. "Dataset.label", "setOpacity" or "src/types.js#PluginContext".
+  resolve (ref, kinds, scopes) {
+    const [explicitFile, name] = ref.includes('#') ? ref.split('#') : [null, ref]
+    const [symbolName, member] = kinds.includes('functions') && !kinds.includes('typedefs')
+      ? [name, undefined]
+      : splitMember(name)
+    const symbol = this.find(symbolName, kinds, scopes, explicitFile)
+    if (!symbol) {
+      throw new Error(`Can't find "${ref}" in the JSDoc`)
+    }
+    if (member === undefined) {
+      return { symbol }
+    }
+    const property = symbol.properties?.find((p) => p.name === member)
+    if (!property) {
+      throw new Error(`${symbol.name} (${symbol.file}) has no property "${member}"`)
+    }
+    return { symbol, property }
+  }
+
+  geojsonNames (file) {
+    return this.sources.get(file)?.geojson ?? new Set()
+  }
+}
+
+const splitMember = (name) => {
+  const dot = name.indexOf('.')
+  return dot === -1 ? [name, undefined] : [name.slice(0, dot), name.slice(dot + 1)]
+}
+
+// ---------------------------------------------------------------------------------------------
+// Rendering
+// ---------------------------------------------------------------------------------------------
+
+// GitHub-style heading slug, as Docusaurus makes them.
+const slug = (heading) => heading
+  .toLowerCase()
+  .replace(/[<>]/g, '')
+  .replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '')
+  .replace(/\s/g, '-')
+
+const headingSlugs = (markdown) => {
+  const counts = new Map()
+  const slugs = []
+  let inFence = false
+  markdown.split('\n').forEach((line, index) => {
+    if (/^\s*```/.test(line)) {
+      inFence = !inFence
+    }
+    const match = !inFence && /^(#{1,6})\s+(.*?)\s*(?:<!--.*-->)?\s*$/.exec(line)
+    if (match) {
+      const base = slug(match[2])
+      const count = counts.get(base) ?? 0
+      counts.set(base, count + 1)
+      slugs.push({ index, level: match[1].length, slug: count ? `${base}-${count}` : base })
+    }
+  })
+  return slugs
+}
+
+// Replaces type names outside quoted strings.
+const replaceNames = (type, replacer) => type.split(/('[^']*'|"[^"]*")/).map((chunk, i) =>
+  i % 2 ? chunk : chunk.replace(/\b[A-Z]\w*\b/g, (name, offset) => replacer(name, offset, chunk))).join('')
+
+// Union aliases such as `StyleColor` are shown as what they stand for, which readers can use
+// without looking it up.
+const expandAliases = (type, symbolFile, lookup) => replaceNames(type, (name, offset, chunk) => {
+  if (chunk[offset - 1] === '.') {
+    return name
+  }
+  let alias
+  try {
+    alias = lookup.find(name, ['typedefs'], [path.dirname(symbolFile)])
+  } catch {
+    return name
+  }
+  if (!alias || alias.properties.length || !alias.type.includes('|') || /^Object$/i.test(alias.type)) {
+    return name
+  }
+  const expanded = formatType(alias.type, alias.file, lookup)
+  const bare = chunk.trim() === name
+  const next = chunk[offset + name.length]
+  const prev = chunk.slice(0, offset).trimEnd().slice(-1)
+  return bare || !(next === '[' || prev === '&' || (next === ' ' && chunk.slice(offset + name.length).trimStart()[0] === '&'))
+    ? expanded
+    : `(${expanded})`
+})
+
+const formatType = (type, symbolFile, lookup) => {
+  const geojson = lookup.geojsonNames(symbolFile)
+  const out = replaceNames(
+    type
+      .replace(/import\(['"]geojson['"]\)\./g, 'GeoJSON.')
+      .replace(/import\(['"][^'"]+['"]\)\./g, ''),
+    (name, offset, chunk) => geojson.has(name) && chunk[offset - 1] !== '.' ? `GeoJSON.${name}` : name)
+  return expandAliases(out, symbolFile, lookup)
+}
+
+const escapeCell = (text) => text.replace(/[\\|]/g, '\\$&')
+
+const stripPeriod = (text) => text.replace(/(?<!\.)\.$/, '')
+
+// Turns JSDoc prose into markdown blocks, joining wrapped lines.
+const proseBlocks = (text) => {
+  const blocks = []
+  let current = null
+  let inFence = false
+  for (const line of text.split('\n')) {
+    if (/^\s*```/.test(line)) {
+      if (!inFence) {
+        current = { type: 'code', lines: [] }
+        blocks.push(current)
+      }
+      current.lines.push(line.trim())
+      inFence = !inFence
+      if (!inFence) {
+        current = null
+      }
+      continue
+    }
+    if (inFence) {
+      current.lines.push(line)
+      continue
+    }
+    const item = /^(\s*)[-*]\s+(.*)$/.exec(line)
+    if (!line.trim()) {
+      current = null
+    } else if (item) {
+      if (current?.type !== 'list') {
+        current = { type: 'list', items: [] }
+        blocks.push(current)
+      }
+      current.items.push(item[2].trim())
+    } else if (current?.type === 'list') {
+      current.items[current.items.length - 1] += ' ' + line.trim()
+    } else if (current?.type === 'paragraph') {
+      current.text += ' ' + line.trim()
+    } else {
+      current = { type: 'paragraph', text: line.trim() }
+      blocks.push(current)
+    }
+  }
+  return blocks
+}
+
+const renderProse = (text, linkify) => proseBlocks(text).map((block) => {
+  if (block.type === 'code') {
+    return block.lines.join('\n')
+  }
+  if (block.type === 'list') {
+    return block.items.map((item) => `- ${linkify(item)}`).join('\n')
+  }
+  return linkify(block.text)
+}).join('\n\n')
+
+const renderInline = (text, linkify) => proseBlocks(text).map((block) => {
+  if (block.type === 'code') {
+    return block.lines.slice(1, -1).map((l) => l.trim()).join(' ')
+  }
+  if (block.type === 'list') {
+    return block.items.map((item) => stripPeriod(linkify(item))).join('; ')
+  }
+  return linkify(block.text)
+}).join(' ')
+
+const required = (property) => !property.optional && property.defaultValue === undefined
+
+const propertyRows = (typedef, { include, exclude }, ctx) => {
+  const header = '| Property | Type | Description |\n|----------|------|-------------|'
+  const listed = include ? include.split(',') : null
+  const excluded = exclude ? exclude.split(',') : []
+  const rows = typedef.properties
+    .filter((p) => (!listed || listed.includes(p.name)) && !excluded.includes(p.name))
+    .map((p) => {
+      const parts = []
+      if (required(p)) {
+        parts.push('**Required.**')
+      }
+      if (p.description) {
+        parts.push(renderInline(p.description, ctx.linkify))
+      }
+      if (p.defaultValue !== undefined) {
+        parts.push(`**Default:** \`${p.defaultValue}\``)
+      }
+      return `| \`${p.name}\` | \`${escapeCell(formatType(p.type, typedef.file, ctx.lookup))}\` | ${escapeCell(stripPeriod(parts.join(' ')))} |`
+    })
+  return [header, ...rows].join('\n')
+}
+
+const renderProperty = ({ symbol, property }, opts, ctx) => {
+  const hashes = '#'.repeat(Number(opts.level ?? 3))
+  const lines = [`${hashes} \`${property.name}\``]
+  if (property.type) {
+    lines.push(`**Type:** \`${formatType(property.type, symbol.file, ctx.lookup)}\``)
+  }
+  if (property.defaultValue !== undefined) {
+    lines.push(`**Default:** \`${property.defaultValue}\``)
+  } else if (required(property)) {
+    lines.push('**Required**')
+  }
+  const description = renderProse(property.description, ctx.linkify)
+  return description ? `${lines.join('\n')}\n\n${description}` : lines.join('\n')
+}
+
+// Splits a type at its top-level occurrences of `separator`.
+const splitTopLevel = (type, separator) => {
+  const parts = []
+  let depth = 0
+  let start = 0
+  for (let i = 0; i < type.length; i++) {
+    const ch = type[i]
+    if ('{[(<'.includes(ch)) {
+      depth++
+    } else if ('}])>'.includes(ch) && type[i - 1] !== '=') {
+      depth--
+    } else if (ch === separator && depth === 0) {
+      parts.push(type.slice(start, i).trim())
+      start = i + 1
+    }
+  }
+  parts.push(type.slice(start).trim())
+  return parts.filter(Boolean)
+}
+
+// The properties of an object type: named typedefs, inline `{ a?: T }` objects, and intersections of
+// them. Inline properties have no description.
+const typeProperties = (type, file, lookup) => splitTopLevel(type.replace(/import\(['"][^'"]+['"]\)\./g, ''), '&').flatMap((part) => {
+  if (part.startsWith('{')) {
+    return splitTopLevel(part.slice(1, -1), ',').map((member) => {
+      const match = /^(\w+)(\?)?\s*:\s*([\s\S]+)$/.exec(member)
+      return match && { name: match[1], optional: !!match[2], type: match[3].trim(), description: '' }
+    }).filter(Boolean)
+  }
+  const typedef = lookup.find(part, ['typedefs'], [path.dirname(file)])
+  if (!typedef) {
+    throw new Error(`Can't expand type "${part}"`)
+  }
+  return typedef.properties.length
+    ? typedef.properties.map((p) => ({ ...p, file: typedef.file }))
+    : typeProperties(typedef.type, typedef.file, lookup)
+})
+
+const isContextParam = (param, index) =>
+  index === 0 && (/\bPluginContext\b/.test(param.type) || param.name === 'context')
+
+// Top-level parameters, with their nested `name.member` parameters.
+const topLevelParams = (fn) => {
+  const top = []
+  fn.params.forEach((param, index) => {
+    if (isContextParam(param, index)) {
+      return
+    }
+    const parent = top.find((t) => param.name.startsWith(t.param.name + '.'))
+    if (parent) {
+      parent.children.push(param)
+    } else {
+      top.push({ param, children: [] })
+    }
+  })
+  return top
+}
+
+const signature = (name, fn) =>
+  `${name}(${topLevelParams(fn).map(({ param }) => param.name + (param.optional ? '?' : '')).join(', ')})`
+
+const argumentRow = (param, optional, fn, ctx) => {
+  const parts = []
+  if (optional) {
+    parts.push('Optional.')
+  }
+  if (param.description) {
+    parts.push(renderInline(param.description, ctx.linkify))
+  }
+  if (param.defaultValue !== undefined) {
+    parts.push(`**Default:** \`${param.defaultValue}\``)
+  }
+  return `| \`${param.name}\` | \`${escapeCell(formatType(param.type, param.file ?? fn.file, ctx.lookup))}\` | ${escapeCell(stripPeriod(parts.join(' ')))} |`
+}
+
+// `expand=a,b` documents those object arguments by their properties, as `a.x` rows.
+const expandParams = (fn, opts, ctx) => {
+  const expand = opts.expand ? opts.expand.split(',') : []
+  return topLevelParams(fn).map(({ param, children }) => {
+    if (!expand.includes(param.name) || children.length) {
+      return { param, children }
+    }
+    const properties = typeProperties(param.type, fn.file, ctx.lookup)
+    return {
+      param,
+      children: properties.map((p) => ({ ...p, name: `${param.name}.${p.name}`, optional: p.optional || p.defaultValue !== undefined }))
+    }
+  })
+}
+
+const renderMethod = ({ symbol: fn }, opts, ctx) => {
+  const hashes = '#'.repeat(Number(opts.level ?? 3))
+  const name = opts.name ?? fn.name
+  const out = [`${hashes} \`${signature(name, fn)}\``]
+  if (fn.description) {
+    out.push(renderProse(fn.description, ctx.linkify))
+  }
+  if (fn.returns && !/^(void|undefined|Promise<void>)$/.test(fn.returns.type)) {
+    const description = fn.returns.description ? ` ${renderInline(fn.returns.description, ctx.linkify)}` : ''
+    out.push(`**Returns:** \`${formatType(fn.returns.type, fn.file, ctx.lookup)}\`.${description}`)
+  }
+  const params = expandParams(fn, opts, ctx)
+  if (params.length) {
+    const rows = params.flatMap(({ param, children }) => children.length
+      ? children.map((child) => argumentRow(child, param.optional || child.optional, fn, ctx))
+      : [argumentRow(param, param.optional, fn, ctx)])
+    out.push(['| Argument | Type | Description |', '|----------|------|-------------|', ...rows].join('\n'))
+  }
+  return out.join('\n\n')
+}
+
+const RENDERERS = {
+  property: {
+    kinds: ['typedefs'],
+    render: (resolved, opts, ctx) => {
+      if (!resolved.property) {
+        throw new Error('A property block needs Typedef.property')
+      }
+      return renderProperty(resolved, opts, ctx)
+    }
+  },
+  table: {
+    kinds: ['typedefs'],
+    render: ({ symbol }, opts, ctx) => propertyRows(symbol, opts, ctx)
+  },
+  method: {
+    kinds: ['functions'],
+    render: (resolved, opts, ctx) => renderMethod(resolved, opts, ctx)
+  },
+  summary: {
+    kinds: ['functions'],
+    render: ({ symbols }, opts, ctx) => {
+      const rows = symbols.map((fn) => {
+        const parts = [renderInline(fn.description, ctx.linkify)]
+        if (fn.returns && !/^(void|undefined|Promise<void>)$/.test(fn.returns.type)) {
+          const description = fn.returns.description ? `: ${stripPeriod(renderInline(fn.returns.description, ctx.linkify))}` : ''
+          parts.push(`Returns \`${formatType(fn.returns.type, fn.file, ctx.lookup)}\`${description}`)
+        }
+        return `| \`${signature(fn.name, fn)}\` | ${escapeCell(stripPeriod(parts.join(' ')))} |`
+      })
+      return ['| Method | Description |', '|--------|-------------|', ...rows].join('\n')
+    }
+  },
+  description: {
+    kinds: ['typedefs', 'functions'],
+    render: ({ symbol, property }, opts, ctx) => renderProse((property ?? symbol).description, ctx.linkify)
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Pages
+// ---------------------------------------------------------------------------------------------
+
+const START = /^<!-- jsdoc (\w+) (\S+)((?: \w+=\S+)*) -->$/
+const END = '<!-- /jsdoc -->'
+
+const parseOpts = (text) => Object.fromEntries(
+  text.trim().split(/\s+/).filter(Boolean).map((pair) => pair.split('=')))
+
+// Splits a page into hand-written text and generated blocks.
+const parsePage = (file) => {
+  const text = fs.readFileSync(file, 'utf8')
+  const lines = text.split('\n')
+  const parts = []
+  let hand = []
+  let block = null
+  lines.forEach((line, i) => {
+    const start = START.exec(line)
+    if (block) {
+      if (line === END) {
+        parts.push(block)
+        block = null
+      } else if (start) {
+        throw new Error(`${rel(file)}:${i + 1}: block starts before the last one ended`)
+      }
+      return
+    }
+    if (start) {
+      parts.push({ hand: hand.join('\n') })
+      hand = []
+      block = { kind: start[1], ref: start[2], opts: parseOpts(start[3]), line: i + 1 }
+      if (!RENDERERS[block.kind]) {
+        throw new Error(`${rel(file)}:${i + 1}: unknown block kind "${block.kind}"`)
+      }
+    } else {
+      hand.push(line)
+    }
+  })
+  if (block) {
+    throw new Error(`${rel(file)}:${block.line}: block isn't ended with ${END}`)
+  }
+  parts.push({ hand: hand.join('\n') })
+  const scopes = [...text.matchAll(/<!-- jsdoc-source (.+?) -->/g)].flatMap((m) => m[1].trim().split(/[\s,]+/))
+  const ignore = new Set([...text.matchAll(/<!-- jsdoc-ignore (.+?) -->/g)].flatMap((m) => m[1].trim().split(/[\s,]+/)))
+  return { file, text, parts, scopes, ignore }
+}
+
+const markerLine = (block) => {
+  const opts = Object.entries(block.opts).map(([k, v]) => ` ${k}=${v}`).join('')
+  return `<!-- jsdoc ${block.kind} ${block.ref}${opts} -->`
+}
+
+const assemble = (page) => page.parts.map((part) =>
+  'hand' in part ? part.hand : `${markerLine(part)}\n${part.output}\n${END}`).join('\n')
+
+// Adds blocks for the properties of each typedef that has property blocks but not all of them.
+const completeTypedefs = (pages, lookup) => {
+  const documented = new Map()
+  const tabled = new Map()
+  for (const page of pages) {
+    for (const part of page.parts) {
+      const key = part.symbol && `${part.symbol.file}#${part.symbol.name}`
+      if (part.kind === 'table') {
+        const names = tabled.get(key) ?? new Set()
+        const listed = part.opts.include ? part.opts.include.split(',') : part.symbol.properties.map((p) => p.name)
+        listed.forEach((name) => names.add(name))
+        tabled.set(key, names)
+      } else if (part.kind === 'property') {
+        const entry = documented.get(key) ?? { symbol: part.symbol, names: new Set(), last: null }
+        entry.names.add(part.property.name)
+        entry.last = { page, part }
+        documented.set(key, entry)
+      }
+    }
+  }
+  const added = []
+  for (const [key, { symbol, names, last }] of documented) {
+    tabled.get(key)?.forEach((name) => names.add(name))
+    const ignored = (name) => [...pages].some((p) => p.ignore.has(`${symbol.name}.${name}`))
+    const missing = symbol.properties.filter((p) => !names.has(p.name) && !ignored(p.name))
+    if (!missing.length) {
+      continue
+    }
+    const { page, part } = last
+    const ref = part.ref.includes('#') ? part.ref.split('#')[0] + '#' : ''
+    const newBlock = (property) => {
+      added.push(`${rel(page.file)}: ${symbol.name}.${property.name}`)
+      return { kind: 'property', ref: `${ref}${symbol.name}.${property.name}`, opts: { ...part.opts }, symbol, property }
+    }
+    // Where the page lists the properties alphabetically, each new one goes in its place
+    const siblings = page.parts.filter((p) => p.kind === 'property' && p.symbol === symbol)
+    const order = siblings.map((p) => p.property.name.toLowerCase())
+    if (siblings.length > 1 && order.every((name, i) => i === 0 || order[i - 1] <= name)) {
+      const later = []
+      const sorted = missing.slice().sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+      for (const property of sorted) {
+        const next = siblings.find((p) => p.property.name.toLowerCase() > property.name.toLowerCase())
+        if (next) {
+          page.parts.splice(page.parts.indexOf(next), 0, newBlock(property), { hand: '\n---\n' })
+        } else {
+          later.push(property)
+        }
+      }
+      missing.splice(0, missing.length, ...later)
+      if (!missing.length) {
+        continue
+      }
+    }
+    const index = page.parts.indexOf(part)
+    const newParts = []
+    for (const property of missing) {
+      newParts.push({ hand: '\n---\n' })
+      newParts.push(newBlock(property))
+    }
+    // After the hand-written text that follows the last block, up to its next --- separator
+    const after = page.parts[index + 1]
+    if (after && 'hand' in after) {
+      const sep = after.hand.search(/\n---\n/)
+      if (sep !== -1) {
+        const head = after.hand.slice(0, sep)
+        const tail = after.hand.slice(sep)
+        page.parts.splice(index + 1, 1, { hand: head }, ...newParts, { hand: tail })
+        continue
+      }
+    }
+    page.parts.splice(index + 1, 0, ...newParts, { hand: '' })
+  }
+  return added
+}
+
+const relativeLink = (fromFile, toFile, anchor) => {
+  const target = fromFile === toFile
+    ? ''
+    : toPosix(path.relative(path.dirname(fromFile), toFile)).replace(/^(?!\.)/, './')
+  return `${target}${anchor ? '#' + anchor : ''}`
+}
+
+// Where each symbol is documented: "file#Name" or "file#Name.member" -> { page, anchor }
+const buildTargets = (pages) => {
+  const targets = new Map()
+  for (const page of pages) {
+    const markdown = assemble(page)
+    const slugs = headingSlugs(markdown)
+    const markdownLines = markdown.split('\n')
+    const pageTitle = /^# (.*)$/m.exec(markdown)?.[1].trim()
+    targets.set(`headings:${page.file}`, slugs.map((s) => {
+      const raw = markdownLines[s.index].replace(/^#+\s+/, '').trim()
+      return { text: raw.replace(/`/g, ''), code: raw.includes('`'), slug: s.slug }
+    }))
+    let line = 0
+    const lineOf = new Map()
+    for (const part of page.parts) {
+      lineOf.set(part, line + ('hand' in part ? 0 : 1))
+      line += (('hand' in part ? part.hand : `x\n${part.output}\nx`).split('\n').length)
+    }
+    const headingAt = (index) => slugs.filter((s) => s.index <= index).pop()
+    for (const part of page.parts) {
+      if ('hand' in part) {
+        continue
+      }
+      const start = lineOf.get(part)
+      const own = slugs.find((s) => s.index === start)
+      const key = `${part.symbol.file}#${part.symbol.name}`
+      const set = (k, anchor) => { if (!targets.has(k)) targets.set(k, { page: page.file, anchor }) }
+      if (part.kind === 'property') {
+        set(`${key}.${part.property.name}`, own?.slug)
+        // The typedef itself: its page, when the page is named after it, else the heading above its
+        // first property
+        const above = slugs.filter((s) => s.index < start && s.level < (own?.level ?? 7)).pop()
+        set(key, pageTitle === part.symbol.name ? undefined : above?.slug)
+      } else if (part.kind === 'method') {
+        set(key, own?.slug)
+      } else if (part.kind === 'summary') {
+        part.symbols.forEach((fn) => set(`${fn.file}#${fn.name}`, headingAt(start - 1)?.slug))
+      } else {
+        set(key, headingAt(start - 1)?.slug)
+      }
+    }
+  }
+  return targets
+}
+
+const makeLinkify = (page, symbolFile, lookup, targets, warnings) => (text) =>
+  text.replace(/\{@link\s+([^\s}|]+)(?:[\s|]+([^}]*))?\}/g, (all, target, label) => {
+    if (/^https?:/.test(target)) {
+      return `[${label ?? target}](${target})`
+    }
+    const [explicitFile, name] = target.includes('#') ? target.split('#') : [null, target]
+    const trimmed = label?.trim()
+    let text = !trimmed ? `\`${name}\`` : /^[\w.:]+$/.test(trimmed) ? `\`${trimmed}\`` : trimmed
+    let symbol
+    let member
+    try {
+      const [symbolName, m] = splitMember(name)
+      symbol = lookup.find(symbolName, ['typedefs', 'functions'], [path.dirname(symbolFile), ...page.scopes], explicitFile)
+      member = m
+    } catch {}
+    let found = symbol && targets.get(`${symbol.file}#${symbol.name}${member ? '.' + member : ''}`)
+    if (!found && !explicitFile) {
+      // A heading on this page, such as an event's or a method's
+      const headings = targets.get(`headings:${page.file}`) ?? []
+      const heading = headings.find((h) => h.text.startsWith(name + '(')) ??
+        headings.find((h) => h.text === name || h.slug === name)
+      found = heading && { page: page.file, anchor: heading.slug }
+      if (heading && !trimmed && !heading.code) {
+        text = name
+      }
+    }
+    if (!found) {
+      warnings.add(`${rel(page.file)}: no docs to link {@link ${target}} to`)
+      return text
+    }
+    return `[${text}](${relativeLink(page.file, found.page, found.anchor)})`
+  })
+
+const render = (pages, lookup, targets, warnings) => {
+  for (const page of pages) {
+    for (const part of page.parts) {
+      if ('hand' in part) {
+        continue
+      }
+      const linkify = makeLinkify(page, part.symbol.file, lookup, targets, warnings)
+      part.output = RENDERERS[part.kind].render(part, part.opts, { lookup, linkify })
+    }
+  }
+}
+
+const main = () => {
+  const check = process.argv.includes('--check')
+  const lookup = new Lookup(loadSources())
+  const files = walk(path.join(ROOT, DOCS_ROOT), (name) => /\.mdx?$/.test(name))
+  const pages = files.map(parsePage).filter((page) => page.parts.length > 1)
+  const errors = []
+
+  for (const page of pages) {
+    for (const part of page.parts) {
+      if ('hand' in part) {
+        continue
+      }
+      try {
+        if (part.kind === 'summary') {
+          part.symbols = part.ref.split(',').map((ref) => lookup.resolve(ref, ['functions'], page.scopes).symbol)
+          part.symbol = part.symbols[0]
+        } else {
+          Object.assign(part, lookup.resolve(part.ref, RENDERERS[part.kind].kinds, page.scopes))
+        }
+      } catch (error) {
+        errors.push(`${rel(page.file)}:${part.line}: ${error.message}`)
+      }
+    }
+  }
+  if (errors.length) {
+    console.error(errors.join('\n'))
+    process.exit(1)
+  }
+
+  const added = completeTypedefs(pages, lookup)
+  const warnings = new Set()
+  // Render once to find each block's heading, then again with the links resolved
+  render(pages, lookup, new Map(), new Set())
+  render(pages, lookup, buildTargets(pages), warnings)
+
+  const stale = []
+  for (const page of pages) {
+    const output = assemble(page)
+    if (output !== page.text) {
+      stale.push(rel(page.file))
+      if (!check) {
+        fs.writeFileSync(page.file, output)
+      }
+    }
+  }
+
+  warnings.forEach((w) => console.warn(`warning: ${w}`))
+  if (check) {
+    added.forEach((a) => console.error(`undocumented: ${a}`))
+    stale.forEach((s) => console.error(`out of date: ${s}`))
+    if (stale.length) {
+      console.error('\nRun `npm run docs:generate` to update the docs from the JSDoc.')
+      process.exit(1)
+    }
+    console.log(`Docs are up to date with the JSDoc (${pages.length} pages).`)
+  } else {
+    added.forEach((a) => console.log(`added: ${a}`))
+    console.log(stale.length ? `Updated ${stale.join(', ')}` : `No changes (${pages.length} pages).`)
+  }
+}
+
+main()

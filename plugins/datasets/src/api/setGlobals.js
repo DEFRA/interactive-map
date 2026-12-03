@@ -1,4 +1,23 @@
 import { logger } from '../../../../src/services/logger.js'
+
+/**
+ * @import { PluginContext } from '../../../../src/types.js'
+ */
+
+/**
+ * Set state that applies across all datasets. Currently only `opacityMode`, which sets how
+ * the global opacity and each dataset's opacity combine:
+ *
+ * - `'dataset'`: each dataset uses its own `style.opacity`, and the global opacity is ignored
+ * - `'global'`: every dataset uses the global opacity, ignoring their own
+ * - `'multiply'`: each dataset's opacity is multiplied by the global opacity
+ *
+ * An invalid `opacityMode` is ignored, with a warning.
+ *
+ * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {{ opacityMode: 'dataset' | 'global' | 'multiply' }} values - The state to set.
+ * @param {'dataset' | 'global' | 'multiply'} values.opacityMode - How the global opacity and each dataset's opacity combine.
+ */
 export const setGlobals = ({ pluginState: { dispatch } }, values) => {
   const { opacityMode } = values
   const payload = {}

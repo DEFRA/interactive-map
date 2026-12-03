@@ -1,5 +1,8 @@
 # API reference
 
+<!-- jsdoc-source src/InteractiveMap/InteractiveMap.js -->
+<!-- jsdoc-source src/types.js -->
+
 **InteractiveMap** is a customisable mapping interface, designed for specific use cases and with a focus on accessibiity. It is provided as a high-level API that works in conjunction with a mapping framework such as MapLibre. Alternative mapping frameworks are catered for through the development of a custom provider.
 
 The `InteractiveMap` object represents an instance of an InteractiveMap on your page. It emits events and provides methods that allow you to programmatically modify the map and trigger behaviour as users interact with it.
@@ -43,11 +46,13 @@ Configuration object specifying map provider, map style, behaviour, and other se
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.appColorScheme -->
 ### `appColorScheme`
-**Type:** `string`
+**Type:** `'light' | 'dark'`
 **Default:** `'light'`
 
 Colour scheme used by the application. Determines the colours of panels, buttons and controls.
+<!-- /jsdoc -->
 
 | Possible values |
 |:--|
@@ -58,10 +63,12 @@ Uses a dark colour scheme. |
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.applicationModes -->
 ### `applicationModes`
-**Type:** `Object<string, { include?: string[], exclude?: string[] } | false>`
+**Type:** `Object<string, ApplicationModeOptions | false>`
 
 Adjusts plugins' [application modes](#setapplicationmodeid-options), or defines your own, keyed by mode id. Plugins document the modes they set — for example the [draw plugin](./plugins/draw.md#application-mode) sets `'draw'` while drawing or editing. Your settings apply whenever that mode is current, whoever sets it.
+<!-- /jsdoc -->
 
 Each mode's value is either:
 
@@ -92,19 +99,23 @@ new InteractiveMap('map', {
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.autoColorScheme -->
 ### `autoColorScheme`
 **Type:** `boolean`
 **Default:** `false`
 
 Whether to automatically determine the colour scheme based on the user's system preferences.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.backAndContinue -->
 ### `backAndContinue`
-**Type:** `BackAndContinueConfig | null`
+**Type:** `{ backLabel?: string, continueLabel?: string, continueEnabledWhen?: function }`
 **Default:** `null`
 
 Shows Back and/or Continue navigation buttons in the actions bar when the map is fullscreen. Intended for multi-step journey flows where the map is one step a user must complete before proceeding.
+<!-- /jsdoc -->
 
 Provide `backLabel` to render a Back button; provide `continueLabel` to render a Continue button. Both are optional — include either or both.
 
@@ -128,11 +139,13 @@ new InteractiveMap('map', {
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.backgroundColor -->
 ### `backgroundColor`
-**Type:** `string | Object<string, string>`
-**Default:** `var(--background-color)`
+**Type:** `string | Record<string, string>`
+**Default:** `'var(--background-color)'`
 
 Background colour applied to the map container. Allows application background colour to compliment the map style.
+<!-- /jsdoc -->
 
 May be provided as:
 - A single CSS colour value applied to all map styles
@@ -152,11 +165,13 @@ new InteractiveMap('map', {
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.behaviour -->
 ### `behaviour`
-**Type:** `string`
+**Type:** `'buttonFirst' | 'hybrid' | 'inline' | 'mapOnly'`
 **Default:** `'buttonFirst'`
 
 Determines how and when the map is displayed.
+<!-- /jsdoc -->
 
 | Possible values |
 |:--|
@@ -171,73 +186,84 @@ Renders the map fullscreen on all devices, using the existing page title. |
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.bounds -->
 ### `bounds`
 **Type:** `[number, number, number, number]`
 
 Initial bounds [west, south, east, north]. Equivalent to `extent`; use whichever matches your map provider's terminology.
+<!-- /jsdoc -->
 
 Passed directly to the underlying map engine.
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.buttonClass -->
 ### `buttonClass`
 **Type:** `string`
 **Default:** `'im-c-open-map-button'`
 
-CSS class applied to the button used to open the map.
-The button is only displayed when the `'behaviour'` is `hybrid` or `buttonFirst`.
+CSS class applied to the button used to open the map. The button is only displayed when the `'behaviour'` is `hybrid` or `buttonFirst`.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.buttonText -->
 ### `buttonText`
 **Type:** `string`
 **Default:** `'Map view'`
 
-Text content displayed inside the button used to open the map.
-The button is only displayed when the `behaviour` is `hybrid` or `buttonFirst`.
+Text content displayed inside the button used to open the map. The button is only displayed when the `behaviour` is `hybrid` or `buttonFirst`.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.center -->
 ### `center`
 **Type:** `[number, number]`
 
 Initial centre [lng, lat] or [easting, northing] depending on the crs of the map provider.
+<!-- /jsdoc -->
 
 Passed directly to the underlying map engine.
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.containerHeight -->
 ### `containerHeight`
 **Type:** `string`
 **Default:** `'600px'`
 
 CSS height applied to the map container. Only used when the map is rendered inline; ignored when displayed fullscreen.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.deviceNotSupportedText -->
 ### `deviceNotSupportedText`
 **Type:** `string`
 
 Message displayed when the user's device or browser is not supported.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.enableFullscreen -->
 ### `enableFullscreen`
 **Type:** `boolean`
 **Default:** `false`
 
-Whether a toggle button is displayed to allow the map to enter fullscreen mode.
-The button is only displayed when the map is rendered inline.
+Whether a toggle button is displayed to allow the map to enter fullscreen mode. The button is only displayed when the map is rendered inline.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.enableMapControls -->
 ### `enableMapControls`
 **Type:** `boolean`
 **Default:** `true`
 
-Whether the map controls are displayed — a button that reveals on-screen move, zoom,
-and precision buttons, plus a target point, typically used to place or select features
-on the map without a drag gesture.
+Whether the map controls are displayed — a button that reveals on-screen move, zoom, and precision buttons, plus a target point, typically used to place or select features on the map without a drag gesture.
+<!-- /jsdoc -->
 
 This gives a non-dragging way to operate the map, for anyone who can't perform a drag
 or pinch gesture (e.g. switch access users) and for voice interfaces such as Voice
@@ -252,11 +278,13 @@ zoom control buttons (`enableZoomControls`) are hidden to avoid duplication.
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.enableMapLoading -->
 ### `enableMapLoading`
 **Type:** `boolean`
 **Default:** `false`
 
 Whether a loading spinner and message are shown over the map until it has loaded. The spinner only appears if loading takes longer than 200ms. The map's controls can't be reached until it has loaded, or until [`mapLoadingTimeout`](#maploadingtimeout) has passed.
+<!-- /jsdoc -->
 
 The message is set with [`mapLoadingText`](#maploadingtext). Change the colours and sizes with these custom properties on `:root`, `body` or `.im-c-map-loading`:
 
@@ -273,75 +301,114 @@ The message is set with [`mapLoadingText`](#maploadingtext). Change the colours 
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.enableResetView -->
 ### `enableResetView`
 **Type:** `boolean`
 **Default:** `false`
 
 Whether a reset view button is displayed. It moves the map to the configured `bounds` or `extent`, or to `center` and `zoom` if no bounds are set, not to a view read from the URL. The safe zone padding is applied.
+<!-- /jsdoc -->
 
 The button is disabled until the map is moved away from that view, and isn't displayed when none of `bounds`, `extent` or `center` are configured.
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.enableZoomControls -->
 ### `enableZoomControls`
 **Type:** `boolean`
 **Default:** `true`
 
-Whether zoom control buttons are displayed.
-Zoom controls are not displayed when the interface type is 'touch', or when
-`enableMapControls` is enabled.
+Whether zoom control buttons are displayed. Zoom controls are not displayed when the interface type is 'touch', or when `enableMapControls` is enabled.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.extent -->
 ### `extent`
 **Type:** `[number, number, number, number]`
 
 Initial extent [minX, minY, maxX, maxY]. Equivalent to `bounds`; use whichever matches your map provider's terminology.
+<!-- /jsdoc -->
 
 Passed directly to the underlying map engine.
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.genericErrorText -->
 ### `genericErrorText`
 **Type:** `string`
 
 Fallback error message shown when the map fails to load.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.hasExitButton -->
 ### `hasExitButton`
 **Type:** `boolean`
 **Default:** `false`
 
-Whether an exit button is displayed.
-The exit button is only displayed when the behaviour is `buttonFirst` or `hybrid` and the map is displayed fullscreen.
+Whether an exit button is displayed. The exit button is only displayed when the behaviour is `buttonFirst` or `hybrid` and the map is displayed fullscreen: `mapOnly` has no launcher button or history entry to exit back to.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.hybridWidth -->
 ### `hybridWidth`
 **Type:** `number | null`
-**Default:** `null`
 
-Optional viewport width breakpoint (in pixels) used by the `hybrid` behaviour.
-When not set, defaults to `maxMobileWidth`.
+Optional viewport width breakpoint (in pixels) used by the `hybrid` behaviour. When not set, defaults to `maxMobileWidth`.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.keyboardHintText -->
 ### `keyboardHintText`
 **Type:** `string`
 
-HTML string shown as a tooltip on the viewport when it receives keyboard focus, prompting the user to open the keyboard shortcuts modal.
+HTML string shown as a hint when the viewport receives keyboard focus, prompting the user to open the keyboard shortcuts modal. It's also announced to screen reader users.
+<!-- /jsdoc -->
 
 > [!NOTE]
 > It is unlikely you will need to override this. If you do, keep the text short to avoid breaking the layout of the tooltip.
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.manageHistoryState -->
+### `manageHistoryState`
+**Type:** `boolean`
+**Default:** `true`
+
+Whether the library should manage browser history state (`pushState`/`replaceState`) when opening and closing the map. Set to `false` in SPA frameworks (e.g. React Router, Docusaurus) that intercept history API calls. When `false`, listen to the [`app:opened`](#appopened) and [`app:closed`](#appclosed) events and manage navigation in your router instead.
+<!-- /jsdoc -->
+
+---
+
+<!-- jsdoc property InteractiveMapConfig.mapControlsHintText -->
+### `mapControlsHintText`
+**Type:** `string`
+
+Visually hidden text describing the map controls button, appended to [`keyboardHintText`](#keyboardhinttext) when [`enableMapControls`](#enablemapcontrols) is `true`.
+<!-- /jsdoc -->
+
+---
+
+<!-- jsdoc property InteractiveMapConfig.mapHintText -->
+### `mapHintText`
+**Type:** `string`
+
+Visually hidden text, rendered immediately before the map for screen reader users, explaining that it must be focused before keyboard commands work. Prefixed with [`mapLabel`](#maplabel), so multiple maps on one page can be told apart.
+<!-- /jsdoc -->
+
+---
+
+<!-- jsdoc property InteractiveMapConfig.mapLabel -->
 ### `mapLabel`
 **Type:** `string`
 **Default:** `'Interactive map application'`
 
-The name of the map, read out by screen readers when the map is focused. Always set your own.
+The name of the map, read out by screen readers when the map is focused. Always set your own. It's also prefixed onto [`mapHintText`](#maphinttext), so give each map on a page a different name.
+<!-- /jsdoc -->
 
 Describe what the map shows or what it's for, not where it is. Users can move the map, so a place name soon stops being true.
 
@@ -359,35 +426,52 @@ new InteractiveMap('map', {
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.mapLoadedText -->
 ### `mapLoadedText`
 **Type:** `string`
 **Default:** `'Map loaded'`
 
 Announced to screen reader users in the map when it finishes loading, when [`enableMapLoading`](#enablemaploading) is `true`.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.mapLoadingText -->
 ### `mapLoadingText`
 **Type:** `string`
 **Default:** `'Loading map'`
 
 Message shown under the loading spinner when [`enableMapLoading`](#enablemaploading) is `true`. It's also added to the map's accessible name while the map loads, so screen readers hear it when the map is focused.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.mapLoadingTimeout -->
 ### `mapLoadingTimeout`
 **Type:** `number`
 **Default:** `30000`
 
 Milliseconds after which the loading spinner is removed and the map's controls can be used, even if the map hasn't finished loading, when [`enableMapLoading`](#enablemaploading) is `true`. `0` turns the timeout off, so the spinner stays until the map has loaded.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.mapLoadingTimeoutText -->
 ### `mapLoadingTimeoutText`
 **Type:** `string`
 **Default:** `'Map may not have loaded fully'`
 
 Announced to screen reader users in the map instead of [`mapLoadedText`](#maploadedtext) when [`mapLoadingTimeout`](#maploadingtimeout) has passed before the map finished loading.
+<!-- /jsdoc -->
+
+---
+
+<!-- jsdoc property InteractiveMapConfig.mapProvider -->
+### `mapProvider`
+**Type:** `MapProviderDescriptor`
+
+A factory function that returns a map provider instance, e.g. `maplibreProvider()`.
+<!-- /jsdoc -->
 
 ---
 
@@ -443,11 +527,13 @@ mapProviderOptions: {
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.mapSize -->
 ### `mapSize`
-**Type:** `string`
+**Type:** `'small' | 'medium' | 'large'`
 **Default:** `'small'`
 
 Visual size of text and features in the map itself.
+<!-- /jsdoc -->
 
 | Possible values |
 |:--|
@@ -460,138 +546,169 @@ Scaled **`200%`**. |
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.mapStyle -->
 ### `mapStyle`
 **Type:** `MapStyleConfig`
-**Required**
 
 Map style configuration.
+<!-- /jsdoc -->
 
 See [MapStyleConfig](./api/map-style-config.md) for full details.
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.mapViewQueryParam -->
 ### `mapViewQueryParam`
 **Type:** `string`
 **Default:** `'mv'`
 
 URL query parameter used to control fullscreen/hybrid/buttonFirst state. Override if the default value clashes with an existing parameter on your page.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.markers -->
 ### `markers`
 **Type:** `MarkerConfig[]`
 
 Initial markers to display on the map.
+<!-- /jsdoc -->
 
 See [MarkerConfig](./api/marker-config.md) for full details.
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.maxExtent -->
 ### `maxExtent`
 **Type:** `[number, number, number, number]`
 
 Maximum viewable extent [west, south, east, north]. Passed directly to the underlying map engine; how it is enforced depends on the provider.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.maxMobileWidth -->
 ### `maxMobileWidth`
 **Type:** `number`
 **Default:** `640`
 
 Maximum viewport width (in pixels) considered to be a mobile device.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.maxZoom -->
 ### `maxZoom`
 **Type:** `number`
 
 Maximum zoom level.
+<!-- /jsdoc -->
 
 Passed directly to the underlying map engine.
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.minDesktopWidth -->
 ### `minDesktopWidth`
 **Type:** `number`
 **Default:** `835`
 
 Minimum viewport width (in pixels) considered to be a desktop device.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.minZoom -->
 ### `minZoom`
 **Type:** `number`
 
 Minimum zoom level.
+<!-- /jsdoc -->
 
 Passed directly to the underlying map engine.
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.nudgePanDelta -->
 ### `nudgePanDelta`
 **Type:** `number`
 **Default:** `5`
 
 Smaller pan distance (in pixels) used for fine-grained panning interactions.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.nudgeZoomDelta -->
 ### `nudgeZoomDelta`
 **Type:** `number`
 **Default:** `0.1`
 
 Smaller zoom increment used for fine-grained zoom adjustments.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.pageTitle -->
 ### `pageTitle`
 **Type:** `string`
+**Default:** `'Map view'`
 
-Supplementary text appended to the existing page title.
-Only used when the behaviour is `buttonFirst` or `hybrid` and the map is displayed fullscreen.
+Supplementary text appended to the existing page title. Only used when the behaviour is `buttonFirst` or `hybrid` and the map is displayed fullscreen.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.panDelta -->
 ### `panDelta`
 **Type:** `number`
 **Default:** `100`
 
 Distance (in pixels) the map pans during standard pan interactions.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.plugins -->
 ### `plugins`
 **Type:** `PluginDescriptor[]`
 
 Optional extensions that add features such as datasets, search, or custom panels to the map.
+<!-- /jsdoc -->
 
 See [PluginDescriptor](./plugins/plugin-descriptor.md) for full details.
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.preserveStateOnClose -->
 ### `preserveStateOnClose`
-**Type:** `boolean`  
-**Default:** `false`  
+**Type:** `boolean`
+**Default:** `false`
 
-Controls whether closing the map destroys the map instance or hides it while preserving its current state. When `true`, state is retained between open and close — for example in a map/list toggle, a user can interact with the map, switch to the list view, then reopen the map and pick up exactly where they left off.
+Controls whether closing the map destroys the map instance or hides it while preserving its current state. When `true`, state is retained between open and close — for example in a map/list toggle, a user can interact with the map, switch to the list view, then reopen the map and pick up exactly where they left off. Only applies to the `hybrid` and `buttonFirst` behaviours.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.readMapText -->
 ### `readMapText`
 **Type:** `boolean`
 **Default:** `false`
 
 Whether map text labels can be selected and read aloud by assistive technologies.
+<!-- /jsdoc -->
 
 > [!CAUTION]
 > This is experimental. It currently only works with MapLibre and specific styles. Do **not** enable in production unless fully tested.
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.reverseGeocodeProvider -->
 ### `reverseGeocodeProvider`
-**Type:** `function | null`
+**Type:** `ReverseGeocodeProviderDescriptor`
 
 A function that returns a reverse geocode provider used to convert map coordinates to a place name, for example when announcing the current map position to screen reader users. Like the map provider, it is only called when the map is opened so the provider code is not sent to the user unless needed.
+<!-- /jsdoc -->
 
 When set, this also enables a <kbd>Option</kbd>/<kbd>Alt</kbd> + <kbd>I</kbd> (<kbd>Ctrl</kbd> + <kbd>I</kbd> on Windows/Linux — Alt+letter is reserved there for browser/OS menu mnemonics) keyboard shortcut that announces the place name at the map's current centre along with the visible area's dimensions. It has no visual affordance, so its keyboard shortcuts help panel entry is screen-reader-only.
 
@@ -603,10 +720,12 @@ new InteractiveMap('map', {
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.symbolDefaults -->
 ### `symbolDefaults`
 **Type:** `Partial<SymbolDefaults>`
 
 App-wide defaults for symbol and marker appearance.
+<!-- /jsdoc -->
 
 | Property | Default |
 |---|---|
@@ -627,10 +746,12 @@ See [Symbol Config](./api/symbol-config.md) for the full property list.
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.transformRequest -->
 ### `transformRequest`
-**Type:** `function`
+**Type:** `(request: Request) => Request | Promise<Request>`
 
 Function to transform outgoing requests, for example to add authentication headers. This option is specific to MapLibre and is passed directly to the underlying MapLibre instance.
+<!-- /jsdoc -->
 
 ```js
 (url, resourceType) => { url, headers, credentials }
@@ -643,11 +764,13 @@ See the [MapLibre documentation](https://maplibre.org/maplibre-gl-js/docs/API/ty
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.urlPosition -->
 ### `urlPosition`
 **Type:** `'sync' | 'readOnly' | 'none'`
 **Default:** `'sync'`
 
 Controls how map center and zoom interact with the page URL.
+<!-- /jsdoc -->
 
 | Value | Behaviour |
 |---|---|
@@ -657,20 +780,29 @@ Controls how map center and zoom interact with the page URL.
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.zoom -->
 ### `zoom`
 **Type:** `number`
 
 Initial zoom level.
+<!-- /jsdoc -->
 
 Passed directly to the underlying map engine.
 
 ---
 
+<!-- jsdoc property InteractiveMapConfig.zoomDelta -->
 ### `zoomDelta`
 **Type:** `number`
 **Default:** `1`
 
 Amount to change the zoom level for standard zoom interactions.
+<!-- /jsdoc -->
+
+
+
+
+
 
 ---
 
@@ -678,9 +810,16 @@ Amount to change the zoom level for standard zoom interactions.
 
 ---
 
+<!-- jsdoc method on -->
 ### `on(eventName, handler)`
 
 Subscribe to an event.
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `eventName` | `string` | Event name. See [`Events`](#events) for the event names |
+| `handler` | `Function` | Event handler |
+<!-- /jsdoc -->
 
 ```js
 interactiveMap.on('app:ready', () => {
@@ -692,9 +831,16 @@ See [Events](#events) for available event names.
 
 ---
 
+<!-- jsdoc method off -->
 ### `off(eventName, handler)`
 
 Unsubscribe from an event.
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `eventName` | `string` | Event name |
+| `handler` | `Function` | The event handler to remove |
+<!-- /jsdoc -->
 
 ```js
 const handler = () => console.log('Ready')
@@ -704,15 +850,17 @@ interactiveMap.off('app:ready', handler)
 
 ---
 
-### `addMarker(id, coords, options)`
+<!-- jsdoc method addMarker -->
+### `addMarker(id, coords, options?)`
 
 Add a marker to the map.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
+| Argument | Type | Description |
+|----------|------|-------------|
 | `id` | `string` | Unique marker identifier |
 | `coords` | `[number, number]` | Coordinates [lng, lat] or [easting, northing] depending on CRS |
-| `options` | `MarkerOptions` | Optional marker appearance options |
+| `options` | `MarkerOptions` | Optional. Marker appearance options. See [`MarkerOptions`](./api/marker-config.md#markeroptions) |
+<!-- /jsdoc -->
 
 See [MarkerOptions](./api/marker-config.md#markeroptions) for configuration options.
 
@@ -722,16 +870,18 @@ interactiveMap.addMarker('home', [-0.1276, 51.5074], { backgroundColor: '#1d70b8
 
 ---
 
-### `updateMarker(id, options)`
+<!-- jsdoc method updateMarker -->
+### `updateMarker(id, options?)`
 
-Update an existing marker's properties. Wont do anything if the marker id is not found.
+Update an existing marker's properties. Does nothing if the marker id is not found.
 
 Merges the provided options into the existing marker — unspecified properties are preserved. Pass `coords` inside `options` to move the marker to new coordinates.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
+| Argument | Type | Description |
+|----------|------|-------------|
 | `id` | `string` | Marker identifier to update |
-| `options` | `MarkerOptions & { coords?: [number, number] }` | Properties to merge into the marker |
+| `options` | `MarkerOptions & { coords?: [number, number] }` | Optional. Properties to merge into the marker |
+<!-- /jsdoc -->
 
 ```js
 // Show the label bubble on an existing marker
@@ -746,13 +896,15 @@ interactiveMap.updateMarker('home', { coords: [-0.1276, 51.5074], backgroundColo
 
 ---
 
+<!-- jsdoc method removeMarker -->
 ### `removeMarker(id)`
 
 Remove a marker from the map.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
+| Argument | Type | Description |
+|----------|------|-------------|
 | `id` | `string` | Marker identifier to remove |
+<!-- /jsdoc -->
 
 ```js
 interactiveMap.removeMarker('home')
@@ -760,14 +912,16 @@ interactiveMap.removeMarker('home')
 
 ---
 
+<!-- jsdoc method addButton -->
 ### `addButton(id, config)`
 
 Add a button to the UI at runtime.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
+| Argument | Type | Description |
+|----------|------|-------------|
 | `id` | `string` | Unique button identifier |
-| `config` | `ButtonDefinition` | Button configuration |
+| `config` | `ButtonDefinition` | Button configuration. See [`ButtonDefinition`](./api/button-definition.md) |
+<!-- /jsdoc -->
 
 See [ButtonDefinition](./api/button-definition.md) for configuration options.
 
@@ -798,14 +952,16 @@ interactiveMap.addButton('my-menu', {
 
 ---
 
+<!-- jsdoc method addPanel -->
 ### `addPanel(id, config)`
 
 Adds a new panel with content to the UI at runtime. Focus is moved to the panel by default — set `focus: false` in the config to suppress this when adding panels on page load.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
+| Argument | Type | Description |
+|----------|------|-------------|
 | `id` | `string` | Unique panel identifier |
-| `config` | `PanelDefinition` | Panel configuration |
+| `config` | `PanelDefinition` | Panel configuration. See [`PanelDefinition`](./api/panel-definition.md) |
+<!-- /jsdoc -->
 
 See [PanelDefinition](./api/panel-definition.md) for all configuration options.
 
@@ -821,13 +977,15 @@ interactiveMap.addPanel('info-panel', {
 
 ---
 
+<!-- jsdoc method removePanel -->
 ### `removePanel(id)`
 
-Removes a panel from the UI entirely. Use `hidePanel` instead if you want to show it again later.
+Removes a panel from the UI entirely. Use [`hidePanel`](#hidepanelid) instead if you want to show it again later.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
+| Argument | Type | Description |
+|----------|------|-------------|
 | `id` | `string` | Panel identifier to remove |
+<!-- /jsdoc -->
 
 ```js
 interactiveMap.removePanel('info-panel')
@@ -835,15 +993,19 @@ interactiveMap.removePanel('info-panel')
 
 ---
 
+<!-- jsdoc method showPanel -->
 ### `showPanel(id, options?)`
 
 Shows a panel that already exists but is hidden. Focus is moved to the panel by default — set `focus: false` to suppress this, useful when you want focus to remain on the triggering button.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
+When the panel is later closed, focus returns to `triggeringElement` if one is given or can be inferred, falling back to the map viewport otherwise. If `triggeringElement` isn't passed, whatever has focus at the time is used (e.g. a selected item in the map features list). Pass it when the panel is opened from something that doesn't hold focus at the time, e.g. a timer, or a mouse click, which doesn't reliably focus its target in every browser.
+
+| Argument | Type | Description |
+|----------|------|-------------|
 | `id` | `string` | Panel identifier to show |
-| `options.focus` | `boolean` | Whether to move focus to the panel. Default: `true` |
-| `options.triggeringElement` | `HTMLElement` | Element to return focus to when the panel closes. Default: the focused element |
+| `options.focus` | `boolean` | Optional. Whether to move focus to the panel. **Default:** `true` |
+| `options.triggeringElement` | `HTMLElement` | Optional. Element to return focus to when the panel closes. Defaults to the focused element |
+<!-- /jsdoc -->
 
 ```js
 interactiveMap.showPanel('info-panel')
@@ -854,15 +1016,17 @@ interactiveMap.showPanel('info-panel', { focus: false })
 
 ---
 
+<!-- jsdoc method hidePanel -->
 ### `hidePanel(id)`
 
 Hides a panel without removing it, preserving its content for when it is shown again.
 
 If focus is inside the panel, it moves to the element that opened the panel, or to the map if that element is no longer on the page. Otherwise focus stays where it is.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
+| Argument | Type | Description |
+|----------|------|-------------|
 | `id` | `string` | Panel identifier to hide |
+<!-- /jsdoc -->
 
 ```js
 interactiveMap.hidePanel('info-panel')
@@ -870,17 +1034,19 @@ interactiveMap.hidePanel('info-panel')
 
 ---
 
+<!-- jsdoc method setApplicationMode -->
 ### `setApplicationMode(id, options?)`
 
 Enters an application mode — for example for a step in a journey that needs a pared-down interface. Modes form a stack: the new mode goes on top, and setting a mode that's already on the stack replaces its lists and moves it to the top. Only the current mode, the top of the stack, applies: the app root gets the class `im-o-app--mode-{id}`, and modes underneath wait until they're current again. Hidden items stay mounted, so their state is preserved, and modal panels are never hidden.
 
-Plugins set modes too (e.g. the [draw plugin](./plugins/draw.md#application-mode) sets `'draw'`). Define your own mode's lists in the [`applicationModes`](#applicationmodes) option and call `setApplicationMode(id)`, or pass them here. Options passed here are applied last, after the plugins' manifests and your `applicationModes` option.
-
-| Parameter | Type | Description |
-|-----------|------|-------------|
+| Argument | Type | Description |
+|----------|------|-------------|
 | `id` | `string` | Mode id, used as-is in the class, so keep it class-safe |
-| `options.include` | `string[]` | Buttons, panels and controls to keep visible. If nothing else defines the mode, only these stay visible |
-| `options.exclude` | `string[]` | Buttons, panels and controls to hide |
+| `options.include` | `string[]` | Optional. Buttons, panels and controls to keep visible. If nothing else defines the mode, only these stay visible |
+| `options.exclude` | `string[]` | Optional. Buttons, panels and controls to hide |
+<!-- /jsdoc -->
+
+Plugins set modes too (e.g. the [draw plugin](./plugins/draw.md#application-mode) sets `'draw'`). Define your own mode's lists in the [`applicationModes`](#applicationmodes) option and call `setApplicationMode(id)`, or pass them here. Options passed here are applied last, after the plugins' manifests and your `applicationModes` option.
 
 Without any lists, nothing is hidden and only the class is added.
 
@@ -897,38 +1063,44 @@ interactiveMap.clearApplicationMode('review')
 
 ---
 
+<!-- jsdoc method clearApplicationMode -->
 ### `clearApplicationMode(id)`
 
 Leaves an application mode, removing it from the stack so the mode underneath (if any) takes over.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
+| Argument | Type | Description |
+|----------|------|-------------|
 | `id` | `string` | Mode id |
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc method addControl -->
 ### `addControl(id, config)`
 
 Add a custom control to the UI at runtime.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
+| Argument | Type | Description |
+|----------|------|-------------|
 | `id` | `string` | Unique control identifier. Also the id to list in an application mode's `include`/`exclude`, e.g. in [`applicationModes`](#applicationmodes) |
-| `config` | `ControlDefinition` | Control configuration |
+| `config` | `ControlDefinition` | Control configuration. See [`ControlDefinition`](./api/control-definition.md) |
+<!-- /jsdoc -->
 
 See [ControlDefinition](./api/control-definition.md) for configuration options.
 
 ---
 
+<!-- jsdoc method showHint expand=options -->
 ### `showHint(text, options?)`
 
 Show a toast hint, announced to screen readers. Replaces any hint currently showing and restarts its dismiss timer — there is only ever one hint visible at a time.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
+| Argument | Type | Description |
+|----------|------|-------------|
 | `text` | `string` | Hint text. May contain simple HTML (e.g. `<kbd>`) |
-| `options.duration` | `number` | Auto-dismiss delay in milliseconds. Pass `0` to persist until `dismissHint()` is called. Default: `4000` |
-| `options.announce` | `string` | Optional plain-text override for the screen-reader announcement. Defaults to `text` with any HTML tags stripped |
+| `options.duration` | `number` | Optional. Auto-dismiss delay in milliseconds. Pass `0` to persist until `dismissHint()` is called. **Default:** `4000` |
+| `options.announce` | `string` | Optional. Plain-text override for the screen-reader announcement. Defaults to `text` with any HTML tags stripped |
+<!-- /jsdoc -->
 
 ```js
 interactiveMap.showHint('Press <kbd>Enter</kbd> to select')
@@ -940,9 +1112,11 @@ interactiveMap.dismissHint()
 
 ---
 
+<!-- jsdoc method dismissHint -->
 ### `dismissHint()`
 
 Dismiss the active toast hint, if any. No-op if no hint is showing. Mainly useful for hints shown with `{ duration: 0 }`, which otherwise persist indefinitely.
+<!-- /jsdoc -->
 
 The active hint is also dismissed automatically when the user presses <kbd>Escape</kbd> anywhere within this map instance. With multiple map instances on a page, Escape only dismisses the hint belonging to the instance the keypress originated in.
 
@@ -952,16 +1126,18 @@ interactiveMap.dismissHint()
 
 ---
 
+<!-- jsdoc method setContinueEnabled -->
 ### `setContinueEnabled(enabled)`
 
 Enable or disable the Continue button added by [`backAndContinue`](#backandcontinue). Use this for imperative control — for example, enabling Continue after an async operation or in response to an external event. For reactive state-derived conditions, prefer the `continueEnabledWhen` function in `backAndContinue` instead.
 
+| Argument | Type | Description |
+|----------|------|-------------|
+| `enabled` | `boolean` | `true` to enable the Continue button, `false` to disable it |
+<!-- /jsdoc -->
+
 > [!NOTE]
 > If `continueEnabledWhen` is configured alongside `setContinueEnabled`, the function will override the imperative call on the next state change.
-
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `enabled` | `boolean` | `true` to enable the Continue button, `false` to disable it |
 
 ```js
 // Enable Continue after a draw operation completes
@@ -977,15 +1153,17 @@ interactiveMap.on('draw:unmerged', () => {
 
 ---
 
-### `toggleButtonState(id, prop, value)`
+<!-- jsdoc method toggleButtonState -->
+### `toggleButtonState(id, prop, value?)`
 
 Set or toggle a button state. Where applicable the corresponding ARIA attribute is updated — `aria-pressed`, `aria-disabled`, or `aria-expanded`.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
+| Argument | Type | Description |
+|----------|------|-------------|
 | `id` | `string` | Button identifier |
-| `prop` | `string` | The button state to change: `'hidden'`, `'pressed'`, `'disabled'`, or `'expanded'` |
+| `prop` | `'hidden' \| 'pressed' \| 'disabled' \| 'expanded'` | The button state to change |
 | `value` | `boolean` | Optional. If provided, sets state explicitly; otherwise toggles |
+<!-- /jsdoc -->
 
 ```js
 // Toggle the pressed state
@@ -1006,18 +1184,19 @@ interactiveMap.toggleButtonState('opt-a', 'pressed', true)
 
 ---
 
+<!-- jsdoc method fitToBounds expand=options -->
 ### `fitToBounds(bounds, options?)`
 
 Fit the map view to a bounding box or GeoJSON geometry. Safe zone padding is automatically applied so the content remains fully visible.
 
-The safe zone is the part of the map not covered by buttons, the footer, the action bar or large open panels. A side's open panels count once together they cover more than half the map's height or width. If open panels would leave less than a quarter of the room across or down the map, the safe zone ignores panels in that direction, so the content isn't fitted into a sliver. It may then sit partly behind a panel.
+| Argument | Type | Description |
+|----------|------|-------------|
+| `bounds` | `[number, number, number, number] \| Object` | Bounds as [west, south, east, north] or [minX, minY, maxX, maxY] depending on CRS, or a GeoJSON Feature, FeatureCollection, or geometry, whose bbox is computed automatically |
+| `options.preferPan` | `boolean` | Optional. Leave the map where it is if the bounds are already inside the safe zone and not under an open panel. Otherwise pan to centre them in the safe zone, keeping the current zoom, and only zoom out if they don't fit. **Default:** `false` |
+| `options.paddingPercent` | `number \| { top?: number, right?: number, bottom?: number, left?: number }` | Optional. Space kept clear inside the safe zone, as a percentage of its size: left and right use its width, top and bottom its height. One value for every side, or set per side. Limited to 0–25. **Default:** `0` |
+<!-- /jsdoc -->
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `bounds` | `[number, number, number, number]` | Bounds as [west, south, east, north] or [minX, minY, maxX, maxY] depending on CRS |
-| `bounds` | `object` | A GeoJSON Feature, FeatureCollection, or geometry — bbox is computed automatically |
-| `options.preferPan` | `boolean` | Pan rather than zoom where possible. See below. Defaults to `false` |
-| `options.paddingPercent` | `number \| object` | Space kept clear inside the safe zone, as a percentage of its size. One value for every side, or `{ top, right, bottom, left }`. Limited to 0–25. Defaults to `0` |
+The safe zone is the part of the map not covered by buttons, the footer, the action bar or large open panels. A side's open panels count once together they cover more than half the map's height or width. If open panels would leave less than a quarter of the room across or down the map, the safe zone ignores panels in that direction, so the content isn't fitted into a sliver. It may then sit partly behind a panel.
 
 With `preferPan`:
 
@@ -1053,15 +1232,16 @@ interactiveMap.fitToBounds(feature, { paddingPercent: { top: 5, right: 10, botto
 
 ---
 
+<!-- jsdoc method setView -->
 ### `setView(options)`
 
 Set the map center and zoom. Safe zone padding is automatically applied.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `options` | `Object` | View options |
-| `options.center` | `[number, number]` | Optional center [lng, lat] or [easting, northing] depending on CRS |
-| `options.zoom` | `number` | Optional zoom level |
+| Argument | Type | Description |
+|----------|------|-------------|
+| `options.center` | `[number, number]` | Optional. Center [lng, lat] or [easting, northing] depending on CRS |
+| `options.zoom` | `number` | Optional. Zoom level |
+<!-- /jsdoc -->
 
 ```js
 interactiveMap.setView({ center: [-0.1276, 51.5074], zoom: 12 })
@@ -1069,9 +1249,11 @@ interactiveMap.setView({ center: [-0.1276, 51.5074], zoom: 12 })
 
 ---
 
+<!-- jsdoc method resetView -->
 ### `resetView()`
 
 Move the map to the configured `bounds` or `extent`, or to `center` and `zoom` if no bounds are set. Ignores any view read from the URL when the map loaded. Safe zone padding is automatically applied.
+<!-- /jsdoc -->
 
 ```js
 interactiveMap.resetView()
@@ -1079,9 +1261,11 @@ interactiveMap.resetView()
 
 ---
 
+<!-- jsdoc method open -->
 ### `open()`
 
 Programmatically open the map. Equivalent to the user clicking the open button. If the map has been hidden (e.g. in hybrid mode), it will be shown; otherwise the app will be loaded for the first time.
+<!-- /jsdoc -->
 
 ```js
 interactiveMap.open()
@@ -1089,9 +1273,11 @@ interactiveMap.open()
 
 ---
 
+<!-- jsdoc method close -->
 ### `close()`
 
 Programmatically close the map. Triggers the same logic as the exit button. If `preserveStateOnClose` is `true`, the map is hidden but not destroyed; otherwise the app is removed entirely.
+<!-- /jsdoc -->
 
 ```js
 interactiveMap.close()

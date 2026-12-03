@@ -1,5 +1,7 @@
 # PluginDescriptor
 
+<!-- jsdoc-source src/types.js -->
+
 Descriptor for lazy-loading a plugin.
 
 ## Creating a Plugin Descriptor
@@ -45,19 +47,23 @@ export function ScaleBar ({ mapState, pluginConfig }) {
 
 ---
 
+<!-- jsdoc property PluginDescriptor.id -->
 ### `id`
 **Type:** `string`
 **Required**
 
 Unique plugin identifier.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property PluginDescriptor.load -->
 ### `load`
-**Type:** `function`
+**Type:** `() => Promise<PluginManifest>`
 **Required**
 
-Async function that loads and returns a [PluginManifest](./plugin-manifest.md).
+Async function that loads and returns a [`PluginManifest`](./plugin-manifest.md).
+<!-- /jsdoc -->
 
 ```ts
 () => Promise<PluginManifest>
@@ -65,10 +71,12 @@ Async function that loads and returns a [PluginManifest](./plugin-manifest.md).
 
 ---
 
+<!-- jsdoc property PluginDescriptor.manifest -->
 ### `manifest`
 **Type:** `Partial<PluginManifest>`
 
-Optional manifest overrides. Allows overriding properties of the loaded [PluginManifest](./plugin-manifest.md).
+Optional manifest overrides. Allows overriding properties of the loaded [`PluginManifest`](./plugin-manifest.md).
+<!-- /jsdoc -->
 
 Use when you need to customise the UI of a plugin at registration time — particularly for predefined or third-party plugins where you cannot modify the original manifest directly.
 

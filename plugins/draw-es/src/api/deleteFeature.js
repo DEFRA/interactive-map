@@ -1,3 +1,13 @@
+/**
+ * @import { PluginContext } from '../../../../src/types.js'
+ */
+
+/**
+ * Remove a polygon, ending any draw or edit.
+ *
+ * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {string} featureId - ID of the polygon to remove.
+ */
 export const deleteFeature = ({ pluginState, mapProvider, services }, featureId) => {
   const { dispatch } = pluginState
   const { sketchViewModel, sketchLayer, emptySketchLayer } = mapProvider

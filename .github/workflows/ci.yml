@@ -51,6 +51,9 @@ jobs:
 
       - name: Linter
         run: npm run lint
+
+      - name: Docs match the JSDoc
+        run: npm run docs:check
       
       - name: Unit tests
         run: npm run test

@@ -1,6 +1,7 @@
 // src/InteractiveMap/InteractiveMap.js
 
 /**
+ * @typedef {import('../types.js').ApplicationModeOptions} ApplicationModeOptions
  * @typedef {import('../types.js').ButtonDefinition} ButtonDefinition
  * @typedef {import('../types.js').ControlDefinition} ControlDefinition
  * @typedef {import('../types.js').HintOptions} HintOptions
@@ -360,8 +361,8 @@ export default class InteractiveMap {
   /**
    * Subscribe to an event.
    *
-   * @param {string} event - Event name.
-   * @param {Function} callback - Event handler.
+   * @param {string} eventName - Event name. See {@link events Events} for the event names.
+   * @param {Function} handler - Event handler.
    */
   on (...args) {
     this.eventBus.on(...args)
@@ -370,8 +371,8 @@ export default class InteractiveMap {
   /**
    * Unsubscribe from an event.
    *
-   * @param {string} event - Event name.
-   * @param {Function} callback - Event handler to remove.
+   * @param {string} eventName - Event name.
+   * @param {Function} handler - The event handler to remove.
    */
   off (...args) {
     this.eventBus.off(...args)
@@ -391,17 +392,18 @@ export default class InteractiveMap {
    * Add a marker to the map.
    *
    * @param {string} id - Unique marker identifier.
-   * @param {[number, number]} coords - Coordinates [lng, lat] or [easting, northing] depending on crs.
-   * @param {MarkerOptions} [options] - Optional marker appearance options.
+   * @param {[number, number]} coords - Coordinates [lng, lat] or [easting, northing] depending on CRS.
+   * @param {MarkerOptions} [options] - Marker appearance options. See {@link MarkerOptions}.
    */
   addMarker (id, coords, options) {
     this.eventBus.emit(events.APP_ADD_MARKER, { id, coords, options })
   }
 
   /**
-   * Update an existing marker's options without replacing it. No-op if the marker id is not found.
-   * Merges the provided options into the existing marker — unspecified properties are preserved.
-   * Pass `coords` inside options to move the marker to new coordinates.
+   * Update an existing marker's properties. Does nothing if the marker id is not found.
+   *
+   * Merges the provided options into the existing marker — unspecified properties are preserved. Pass
+   * `coords` inside `options` to move the marker to new coordinates.
    *
    * @param {string} id - Marker identifier to update.
    * @param {MarkerOptions & { coords?: [number, number] }} [options] - Properties to merge into the marker.
@@ -420,52 +422,53 @@ export default class InteractiveMap {
   }
 
   /**
-   * Add a button to the UI.
+   * Add a button to the UI at runtime.
    *
    * @param {string} id - Unique button identifier.
-   * @param {ButtonDefinition} config - Button configuration.
+   * @param {ButtonDefinition} config - Button configuration. See {@link ButtonDefinition}.
    */
   addButton (id, config) {
     this.eventBus.emit(events.APP_ADD_BUTTON, { id, config })
   }
 
   /**
-   * Set or toggle a button state.
+   * Set or toggle a button state. Where applicable the corresponding ARIA attribute is updated —
+   * `aria-pressed`, `aria-disabled`, or `aria-expanded`.
    *
    * @param {string} id - Button identifier.
-   * @param {'hidden'|'pressed'|'disabled'} prop - The button state to change.
-   * @param {boolean} [value] - Optional boolean. If provided, sets state explicitly; otherwise toggles.
+   * @param {'hidden' | 'pressed' | 'disabled' | 'expanded'} prop - The button state to change.
+   * @param {boolean} [value] - If provided, sets state explicitly; otherwise toggles.
    */
   toggleButtonState (id, prop, value) {
     this.eventBus.emit(events.APP_TOGGLE_BUTTON_STATE, { id, prop, value })
   }
 
   /**
-   * Enable or disable the journey continue button.
-   * Only has effect when backAndContinue is configured.
+   * Enable or disable the Continue button added by {@link InteractiveMapConfig.backAndContinue
+   * backAndContinue}. Use this for imperative control — for example, enabling Continue after an async
+   * operation or in response to an external event. For reactive state-derived conditions, prefer the
+   * `continueEnabledWhen` function in `backAndContinue` instead.
    *
-   * @param {boolean} enabled
+   * @param {boolean} enabled - `true` to enable the Continue button, `false` to disable it.
    */
   setContinueEnabled (enabled) {
     this.toggleButtonState('journeyContinue', 'disabled', !enabled)
   }
 
   /**
-   * Add a panel to the UI.
-   *
-   * Focus is moved to the panel on open by default. Set `focus: false` in the
-   * config to suppress this — useful when adding panels on page load where
-   * stealing focus would be disruptive.
+   * Adds a new panel with content to the UI at runtime. Focus is moved to the panel by default — set
+   * `focus: false` in the config to suppress this when adding panels on page load.
    *
    * @param {string} id - Unique panel identifier.
-   * @param {PanelDefinition} config - Panel configuration.
+   * @param {PanelDefinition} config - Panel configuration. See {@link PanelDefinition}.
    */
   addPanel (id, config) {
     this.eventBus.emit(events.APP_ADD_PANEL, { id, config })
   }
 
   /**
-   * Remove a panel from the UI.
+   * Removes a panel from the UI entirely. Use {@link hidePanel} instead if you want to show it again
+   * later.
    *
    * @param {string} id - Panel identifier to remove.
    */
@@ -474,23 +477,19 @@ export default class InteractiveMap {
   }
 
   /**
-   * Show a panel.
+   * Shows a panel that already exists but is hidden. Focus is moved to the panel by default — set
+   * `focus: false` to suppress this, useful when you want focus to remain on the triggering button.
    *
-   * Focus is moved to the panel by default. Set `focus: false` in options to
-   * suppress this — useful when showing a panel and you want focus to remain on the button.
-   *
-   * When the panel is later closed, focus returns to `triggeringElement` if one is given or
-   * can be inferred, falling back to the map viewport otherwise. If `triggeringElement` isn't
-   * passed explicitly, whatever currently has real DOM focus is captured automatically (e.g. a
-   * selected item in the map features list) — this only needs to be passed explicitly when the
-   * panel is opened from something that doesn't hold focus at the time (e.g a timer, or a
-   * genuine mouse click, which doesn't reliably focus its target in every browser).
+   * When the panel is later closed, focus returns to `triggeringElement` if one is given or can be
+   * inferred, falling back to the map viewport otherwise. If `triggeringElement` isn't passed, whatever
+   * has focus at the time is used (e.g. a selected item in the map features list). Pass it when the
+   * panel is opened from something that doesn't hold focus at the time, e.g. a timer, or a mouse click,
+   * which doesn't reliably focus its target in every browser.
    *
    * @param {string} id - Panel identifier to show.
-   * @param {object} [options]
+   * @param {Object} [options] - Focus options.
    * @param {boolean} [options.focus=true] - Whether to move focus to the panel.
-   * @param {HTMLElement} [options.triggeringElement] - Element to return focus to on close.
-   *   Defaults to the currently focused element, if any.
+   * @param {HTMLElement} [options.triggeringElement] - Element to return focus to when the panel closes. Defaults to the focused element.
    */
   showPanel (id, { focus = true, triggeringElement } = {}) {
     const resolvedTriggeringElement = triggeringElement ??
@@ -499,7 +498,10 @@ export default class InteractiveMap {
   }
 
   /**
-   * Hide a panel.
+   * Hides a panel without removing it, preserving its content for when it is shown again.
+   *
+   * If focus is inside the panel, it moves to the element that opened the panel, or to the map if that
+   * element is no longer on the page. Otherwise focus stays where it is.
    *
    * @param {string} id - Panel identifier to hide.
    */
@@ -508,23 +510,23 @@ export default class InteractiveMap {
   }
 
   /**
-   * Enter an application mode, putting it on top of the stack, or replace its lists if it's already
-   * set. Only the current mode (the top of the stack) applies: the app root gets `im-o-app--mode-{id}`. With
-   * `include`, only the listed buttons, panels and controls stay visible; with `exclude`, the listed
-   * ones are hidden. Hidden items stay mounted, so their state survives, and modal panels are never
-   * hidden. Options passed here are applied last, after plugins' manifests and the `applicationModes` option.
+   * Enters an application mode — for example for a step in a journey that needs a pared-down interface.
+   * Modes form a stack: the new mode goes on top, and setting a mode that's already on the stack
+   * replaces its lists and moves it to the top. Only the current mode, the top of the stack, applies:
+   * the app root gets the class `im-o-app--mode-{id}`, and modes underneath wait until they're current
+   * again. Hidden items stay mounted, so their state is preserved, and modal panels are never hidden.
    *
-   * @param {string} id - Mode id, e.g. `'review'`. Used as-is in the class, so keep it class-safe.
-   * @param {ApplicationModeOptions} [options]
+   * @param {string} id - Mode id, used as-is in the class, so keep it class-safe.
+   * @param {ApplicationModeOptions} [options] - Lists for this call, applied last, after the plugins' manifests and the `applicationModes` option.
+   * @param {string[]} [options.include] - Buttons, panels and controls to keep visible. If nothing else defines the mode, only these stay visible.
+   * @param {string[]} [options.exclude] - Buttons, panels and controls to hide.
    */
   setApplicationMode (id, { include = null, exclude = null } = {}) {
     this.eventBus.emit(events.APP_SET_APPLICATION_MODE, { id, include, exclude })
   }
 
   /**
-   * Leave an application mode, so the mode underneath (if any) takes over. Clearing a mode a plugin set
-   * (e.g. `'draw'`) only changes the interface, not the plugin; use `applicationModes` to adjust or
-   * disable a plugin's mode instead.
+   * Leaves an application mode, removing it from the stack so the mode underneath (if any) takes over.
    *
    * @param {string} id - Mode id.
    */
@@ -533,66 +535,67 @@ export default class InteractiveMap {
   }
 
   /**
-   * Add a custom control to the UI.
+   * Add a custom control to the UI at runtime.
    *
-   * @param {string} id - Unique control identifier.
-   * @param {ControlDefinition} config - Control configuration.
+   * @param {string} id - Unique control identifier. Also the id to list in an application mode's `include`/`exclude`, e.g. in {@link InteractiveMapConfig.applicationModes applicationModes}.
+   * @param {ControlDefinition} config - Control configuration. See {@link ControlDefinition}.
    */
   addControl (id, config) {
     this.eventBus.emit(events.APP_ADD_CONTROL, { id, config })
   }
 
   /**
-   * Show a toast hint, announced to screen readers via the live region.
-   * Replaces any hint currently showing and restarts its dismiss timer.
+   * Show a toast hint, announced to screen readers. Replaces any hint currently showing and restarts its
+   * dismiss timer — there is only ever one hint visible at a time.
    *
    * @param {string} text - Hint text. May contain simple HTML (e.g. `<kbd>`).
-   * @param {HintOptions} [options] - Optional hint behaviour.
+   * @param {HintOptions} [options] - How long the hint shows, and what's announced.
    */
   showHint (text, options) {
     this.eventBus.emit(events.APP_SHOW_HINT, { text, options })
   }
 
   /**
-   * Dismiss the active toast hint, if any. No-op if no hint is showing.
-   * Mainly useful for hints shown with `{ duration: 0 }`, which otherwise persist indefinitely.
+   * Dismiss the active toast hint, if any. No-op if no hint is showing. Mainly useful for hints shown
+   * with `{ duration: 0 }`, which otherwise persist indefinitely.
    */
   dismissHint () {
     this.eventBus.emit(events.APP_DISMISS_HINT)
   }
 
   /**
-   * Fit the map view to a bounding box or GeoJSON geometry, respecting the safe zone padding.
+   * Fit the map view to a bounding box or GeoJSON geometry. Safe zone padding is automatically applied
+   * so the content remains fully visible.
    *
-   * @param {[number, number, number, number] | object} target - Bounds as [west, south, east, north] or [minX, minY, maxX, maxY] depending on the crs, or a GeoJSON Feature, FeatureCollection, or geometry.
-   * @param {import('../types.js').FitToBoundsOptions} [options]
+   * @param {[number, number, number, number] | Object} bounds - Bounds as [west, south, east, north] or [minX, minY, maxX, maxY] depending on CRS, or a GeoJSON Feature, FeatureCollection, or geometry, whose bbox is computed automatically.
+   * @param {import('../types.js').FitToBoundsOptions} [options] - How the bounds are fitted.
    */
-  fitToBounds (target, options) {
-    this.eventBus.emitWhenReady(events.MAP_FIT_TO_BOUNDS, target, options)
+  fitToBounds (bounds, options) {
+    this.eventBus.emitWhenReady(events.MAP_FIT_TO_BOUNDS, bounds, options)
   }
 
   /**
-   * Set the map center and zoom, respecting the safe zone padding.
+   * Set the map center and zoom. Safe zone padding is automatically applied.
    *
-   * @param {{ center?: [number, number], zoom?: number }} opts - View options.
+   * @param {{ center?: [number, number], zoom?: number }} options - View options.
+   * @param {[number, number]} [options.center] - Center [lng, lat] or [easting, northing] depending on CRS.
+   * @param {number} [options.zoom] - Zoom level.
    */
-  setView (opts) {
-    this.eventBus.emitWhenReady(events.MAP_SET_VIEW, opts)
+  setView (options) {
+    this.eventBus.emitWhenReady(events.MAP_SET_VIEW, options)
   }
 
   /**
-   * Move the map to its configured `bounds` or `extent`, or to `center` and `zoom` if no bounds are set,
-   * respecting the safe zone padding. Ignores any view read from the URL when the map loaded.
+   * Move the map to the configured `bounds` or `extent`, or to `center` and `zoom` if no bounds are set.
+   * Ignores any view read from the URL when the map loaded. Safe zone padding is automatically applied.
    */
   resetView () {
     this.eventBus.emitWhenReady(events.MAP_RESET_VIEW)
   }
 
   /**
-   * Programmatically open the map.
-   *
-   * Equivalent to the user clicking the open button. If the map has been hidden (e.g. in hybrid mode),
-   * it will be shown; otherwise the app will be loaded for the first time.
+   * Programmatically open the map. Equivalent to the user clicking the open button. If the map has been
+   * hidden (e.g. in hybrid mode), it will be shown; otherwise the app will be loaded for the first time.
    */
   open () {
     if (this._isHidden) {
@@ -605,10 +608,9 @@ export default class InteractiveMap {
   }
 
   /**
-   * Programmatically close the map.
-   *
-   * Triggers the same logic as the exit button. If `preserveStateOnClose` is true, the map is hidden
-   * but not destroyed; otherwise the app is removed entirely.
+   * Programmatically close the map. Triggers the same logic as the exit button. If
+   * `preserveStateOnClose` is `true`, the map is hidden but not destroyed; otherwise the app is removed
+   * entirely.
    */
   close () {
     this._handleExitClick()

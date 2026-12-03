@@ -1,6 +1,17 @@
 import { createSymbol, graphicToGeoJSON } from '../graphic.js'
 import { removeSafeZone } from './removeSafeZone.js'
 
+/**
+ * @import { PluginContext } from '../../../../src/types.js'
+ */
+
+/**
+ * Start drawing a new polygon with this ID. When it's finished, it opens for reshaping until Done is
+ * pressed.
+ *
+ * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {string} featureId - ID to give the polygon.
+ */
 export const newPolygon = ({ appState, mapState, pluginState, mapProvider, services }, featureId) => {
   const { dispatch } = pluginState
   const { sketchViewModel, sketchLayer, view } = mapProvider

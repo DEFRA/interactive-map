@@ -1,22 +1,28 @@
 # Context
 
+<!-- jsdoc-source src/types.js -->
+
 Context object providing access to configuration, state, and services. This object is passed to various callbacks and components throughout the application.
 
 ## Properties
 
 ---
 
+<!-- jsdoc property PluginContext.appConfig -->
 ### `appConfig`
 **Type:** `Object`
 
 Application configuration passed to the InteractiveMap constructor.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property PluginContext.appState -->
 ### `appState`
 **Type:** `Object`
 
-Current application state, including:
+Current application state, such as the `breakpoint` and `interfaceType`.
+<!-- /jsdoc -->
 
 ```js
 {
@@ -28,17 +34,21 @@ Current application state, including:
 
 ---
 
+<!-- jsdoc property PluginContext.iconRegistry -->
 ### `iconRegistry`
 **Type:** `Object`
 
 Registry of icons available for use in buttons and controls.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property PluginContext.mapProvider -->
 ### `mapProvider`
 **Type:** `MapProvider`
 
 The map provider instance. Provides methods to interact with the underlying map engine.
+<!-- /jsdoc -->
 
 ```js
 // Example usage
@@ -82,10 +92,12 @@ await mapProvider.addSymbolsToMap(symbolConfigs, mapStyle, services.symbolRegist
 
 ---
 
+<!-- jsdoc property PluginContext.mapState -->
 ### `mapState`
 **Type:** `Object`
 
-Current map state, including:
+Current map state, such as the `zoom`, `center` and `bounds`.
+<!-- /jsdoc -->
 
 ```js
 {
@@ -104,10 +116,12 @@ Current map state, including:
 
 ---
 
+<!-- jsdoc property PluginContext.services -->
 ### `services`
 **Type:** `Object`
 
 Core services for interacting with the application.
+<!-- /jsdoc -->
 
 #### `announce`
 

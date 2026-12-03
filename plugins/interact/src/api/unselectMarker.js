@@ -1,10 +1,14 @@
 /**
- * Programmatically unselect a marker. Dispatches directly to the reducer so it
- * works immediately without waiting for React to re-render after `enable()`.
+ * @import { PluginContext } from '../../../../src/types.js'
+ */
+
+/**
+ * Unselect a marker. Has no effect if it isn't selected.
  *
- * @param {Object} params
- * @param {{ dispatch: Function }} params.pluginState
- * @param {string} markerId - The ID of the marker to unselect
+ * It works immediately after `enable()`, without waiting for a re-render.
+ *
+ * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {string} markerId - The ID of the marker to unselect.
  */
 export const unselectMarker = ({ pluginState }, markerId) => {
   pluginState.dispatch({

@@ -1,6 +1,8 @@
 # Map Styles Plugin
 
-Adds a UI control for switching between basemap styles and, where supported by the map provider, adjusting the map size.
+<!-- jsdoc-source plugins/map-styles/src -->
+
+Adds a control for switching between basemap styles and, where the map provider supports it, changing the map size. The chosen style and size are saved in `localStorage`.
 
 ## Usage
 
@@ -35,11 +37,13 @@ Options are passed to the factory function when creating the plugin.
 
 ---
 
+<!-- jsdoc property MapStylesPluginOptions.mapStyles -->
 ### `mapStyles`
 **Type:** `MapStyleConfig[]`
 **Required**
 
-Array of map style configurations. Each style appears as an option in the style switcher UI.
+The basemap styles to choose from. Each style appears as an option in the style switcher.
+<!-- /jsdoc -->
 
 See [MapStyleConfig](../api/map-style-config.md) for full details.
 
@@ -67,6 +71,15 @@ createMapStylesPlugin({
   ]
 })
 ```
+
+---
+
+<!-- jsdoc property MapStylesPluginOptions.manifest -->
+### `manifest`
+**Type:** `Partial<PluginManifest>`
+
+Overrides for the plugin's buttons, panels and controls, matched by `id`. See [`PluginDescriptor.manifest`](./plugin-descriptor.md#manifest).
+<!-- /jsdoc -->
 
 ---
 

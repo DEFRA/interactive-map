@@ -1,6 +1,8 @@
 # Interact Plugin
 
-The interact plugin provides a unified way to handle user interactions for selecting map features or placing location markers.
+<!-- jsdoc-source plugins/interact/src -->
+
+The interact plugin lets users select map features, select markers, or place a location marker.
 
 ## Usage
 
@@ -26,11 +28,13 @@ Options are passed to the factory function when creating the plugin.
 
 ---
 
+<!-- jsdoc property InteractPluginOptions.interactionModes -->
 ### `interactionModes`
 **Type:** `Array<'selectMarker' | 'selectFeature' | 'placeMarker'>`
 **Default:** `['selectMarker']`
 
-Controls which interactions are active when the user clicks the map. Values can be combined freely — the plugin always processes them in a fixed priority order: marker selection → feature selection → place marker.
+Which interactions are active when the user clicks the map. They're always processed in the order marker selection, feature selection, place marker. Values can be combined freely.
+<!-- /jsdoc -->
 
 - `'selectMarker'` — clicking a placed marker toggles its selection state
 - `'selectFeature'` — clicking the map attempts to match a feature from `layers`
@@ -54,11 +58,13 @@ interactionModes: ['selectMarker', 'selectFeature', 'placeMarker'] // all intera
 
 ---
 
+<!-- jsdoc property InteractPluginOptions.layers -->
 ### `layers`
-**Type:** `Array<LayerConfig>`
+**Type:** `InteractLayerConfig[]`
 **Default:** `[]`
 
-Array of map layer configurations that are selectable. Each entry specifies which layer to watch and how to identify features.
+The layers whose features can be selected. Each entry says which layer to watch and how to identify its features.
+<!-- /jsdoc -->
 
 ```js
 layers: [
@@ -67,17 +73,21 @@ layers: [
 ]
 ```
 
-#### `LayerConfig` properties
+#### `InteractLayerConfig` properties
 
+<!-- jsdoc table InteractLayerConfig -->
 | Property | Type | Description |
 |----------|------|-------------|
-| `layerId` | `string` | **Required.** The map layer identifier to enable selection on |
-| `idProperty` | `string` | Property name used as the feature's unique identifier. If omitted, features are matched by index |
-| `labelProperty` | `string` | Property name used as the feature's display label in the keyboard-accessible listbox. **Required for features to appear in keyboard navigation** |
-| `selectedStroke` | `string` | Overrides the selection stroke colour for this layer. Defaults to `MapStyleConfig.selectedColor` |
-| `selectedFill` | `string` | Overrides the selection fill colour for this layer. Defaults to `transparent` |
-| `selectedStrokeWidth` | `number` | Overrides the selection stroke width for this layer. Defaults to `3` |
-| `activeStroke` | `string` | Overrides the keyboard cursor ring colour for this layer. Defaults to `MapStyleConfig.activeColor` |
+| `layerId` | `string` | **Required.** The map layer to enable selection on. For the datasets plugin, use the dataset ID, or the sublayer ID for datasets with sublayers. See [Finding layer IDs](#finding-layer-ids) |
+| `idProperty` | `string` | Property used as the feature's unique identifier. If omitted, features are matched by index |
+| `labelProperty` | `string` | Property used as the feature's label in the keyboard-accessible listbox. Required for features to appear in keyboard navigation |
+| `selectedStroke` | `string` | Selection stroke colour for this layer. Defaults to `MapStyleConfig.selectedColor` |
+| `selectedFill` | `string` | Selection fill colour for this layer. Defaults to `transparent` |
+| `selectedStrokeWidth` | `number` | Selection stroke width for this layer. Defaults to `3` |
+| `activeStroke` | `string` | Keyboard cursor ring colour for this layer. Defaults to `MapStyleConfig.activeColor` |
+<!-- /jsdoc -->
+
+> **Selection colours** — by default the selection stroke colour comes from `MapStyleConfig.selectedColor` (falling back to the `mapColorScheme` scheme default), so it stays consistent with the rest of the map theme. The fill defaults to `transparent`. Set `selectedStroke`, `selectedFill` and `selectedStrokeWidth` on a layer to override them for that layer.
 
 #### Finding layer IDs
 
@@ -91,35 +101,61 @@ If you're unsure of the layer IDs available at runtime, set `debug: true` in the
 
 ---
 
+<!-- jsdoc property InteractPluginOptions.multiSelect -->
 ### `multiSelect`
 **Type:** `boolean`
 **Default:** `false`
 
-When `true`, clicking additional features adds them to the selection rather than replacing it.
+When `true`, selecting more features adds them to the selection instead of replacing it.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractPluginOptions.contiguous -->
+### `contiguous`
+**Type:** `boolean`
+**Default:** `false`
+
+With `multiSelect`, keeps the selected features touching each other. Selecting a feature that doesn't touch the selection starts a new selection with it. Unselecting one that joins two parts keeps only the part connected to the first selected feature.
+<!-- /jsdoc -->
+
+Use it, for example, to select parcels that can be merged.
+
+Has no effect without `multiSelect`. Whether the selection is contiguous is also sent with [`interact:selectionchange`](#interactselectionchange), whatever this option is set to.
+
+---
+
+<!-- jsdoc property InteractPluginOptions.deselectOnClickOutside -->
 ### `deselectOnClickOutside`
 **Type:** `boolean`
 **Default:** `false`
 
-When `true`, clicking outside any selectable feature clears the current selection.
+When `true`, clicking outside any selectable feature clears the selection.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractPluginOptions.tolerance -->
 ### `tolerance`
 **Type:** `number`
 **Default:** `10`
 
-Click detection radius in pixels applied to line features. Lines have a 1px rendered width so a buffer is required for reliable selection. Polygon and symbol/icon features use exact hit detection and are unaffected by this value.
+Click detection radius in pixels for line features. Polygons and symbols use exact hit detection.
+<!-- /jsdoc -->
+
+Lines are thin, so they need a buffer to be selected reliably.
 
 ---
 
+<!-- jsdoc property InteractPluginOptions.touchTarget -->
 ### `touchTarget`
 **Type:** `boolean`
 **Default:** `true`
 
-When `false`, touch users don't get the crosshair and "Select" button, and tap features directly instead. Opening the map controls shows both again, for every input type. Keyboard behaviour is unchanged.
+When `false`, touch users tap features directly instead of using the crosshair and Select button. Only turn it off when the features are at least 44×44 CSS pixels at the zoom levels used.
+<!-- /jsdoc -->
+
+Opening the map controls shows both again, for every input type. Keyboard behaviour is unchanged.
 
 ```js
 createInteractPlugin({
@@ -136,18 +172,24 @@ createInteractPlugin({
 
 ---
 
+<!-- jsdoc property InteractPluginOptions.closeOnAction -->
 ### `closeOnAction`
 **Type:** `boolean`
 **Default:** `true`
 
-When `true`, the app closes after the user clicks "Done" or "Cancel".
+When `true`, the app closes after the user clicks Done or Cancel.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property InteractPluginOptions.marker -->
 ### `marker`
 **Type:** `MarkerOptions`
 
-Appearance of the location marker placed on the map. Accepts the same properties as [`MarkerOptions`](../api/marker-config.md#markeroptions). See [Symbol Config](../api/symbol-config.md) for the full property reference.
+Appearance of the location marker. When not set, it inherits from the constructor's `symbolDefaults`.
+<!-- /jsdoc -->
+
+Accepts the same properties as [`MarkerOptions`](../api/marker-config.md#markeroptions). See [Symbol Config](../api/symbol-config.md) for the full property reference.
 
 ```js
 createInteractPlugin({
@@ -159,17 +201,23 @@ createInteractPlugin({
 })
 ```
 
-When not set, the marker inherits from the constructor `symbolDefaults` cascade.
+---
+
+<!-- jsdoc property InteractPluginOptions.debug -->
+### `debug`
+**Type:** `boolean`
+
+When `true`, lets you query the map and inspect layer names in the browser console. It logs the features under each click. See [Finding layer IDs](#finding-layer-ids).
+<!-- /jsdoc -->
 
 ---
 
-### `selectedStrokeWidth`
-**Type:** `number`
-**Default:** `3`
+<!-- jsdoc property InteractPluginOptions.manifest -->
+### `manifest`
+**Type:** `Partial<PluginManifest>`
 
-Stroke width used to highlight selected features. Can be overridden per layer via `layers[].selectedStrokeWidth`.
-
-> **Selection colours** — stroke and fill colours for selected features are not configured here. Stroke colour comes from `MapStyleConfig.selectedColor` (falling back to the `mapColorScheme` scheme default), ensuring the selection colour stays consistent with the rest of the map theme. Fill defaults to `transparent`. Both can be overridden per layer via `layers[].selectedStroke` and `layers[].selectedFill`.
+Overrides for the plugin's buttons, panels and controls, matched by `id`. See [`PluginDescriptor.manifest`](./plugin-descriptor.md#manifest).
+<!-- /jsdoc -->
 
 ---
 
@@ -179,13 +227,15 @@ Methods are called on the plugin instance after the map is ready.
 
 ---
 
+<!-- jsdoc method enable -->
 ### `enable(options?)`
 
-Enable interaction mode. Shows action buttons and enables feature selection or marker placement. Accepts an optional options object to override any of the factory options at runtime.
+Enable interaction. Shows the action buttons and turns on feature selection or marker placement. Any options given override the factory options for this session.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `options` | `Object` | Optional. Any factory options to apply for this session |
+| Argument | Type | Description |
+|----------|------|-------------|
+| `options` | `InteractPluginOptions` | Optional. Factory options to override for this session |
+<!-- /jsdoc -->
 
 ```js
 interactiveMap.on('map:ready', () => {
@@ -198,9 +248,11 @@ interactPlugin.enable({ multiSelect: true, interactionModes: ['selectFeature'] }
 
 ---
 
+<!-- jsdoc method disable -->
 ### `disable()`
 
-Disable interaction mode. Hides action buttons and disables interactions.
+Disable interaction. Hides the action buttons and turns interactions off.
+<!-- /jsdoc -->
 
 ```js
 interactPlugin.disable()
@@ -208,9 +260,11 @@ interactPlugin.disable()
 
 ---
 
+<!-- jsdoc method clear -->
 ### `clear()`
 
-Clear all selected features and markers.
+Clear all selected features and markers, and remove the location marker.
+<!-- /jsdoc -->
 
 ```js
 interactPlugin.clear()
@@ -218,15 +272,17 @@ interactPlugin.clear()
 
 ---
 
+<!-- jsdoc method selectFeature expand=featureInfo -->
 ### `selectFeature(featureInfo)`
 
-Programmatically select a feature.
+Select a feature. Without `multiSelect`, the feature replaces the current selection.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
+| Argument | Type | Description |
+|----------|------|-------------|
 | `featureInfo.featureId` | `string` | The feature's identifier value |
 | `featureInfo.layerId` | `string` | Optional. The layer the feature belongs to |
-| `featureInfo.idProperty` | `string` | Optional. The property name used as the identifier |
+| `featureInfo.idProperty` | `string` | Optional. The property used as the identifier |
+<!-- /jsdoc -->
 
 ```js
 interactPlugin.selectFeature({
@@ -236,19 +292,19 @@ interactPlugin.selectFeature({
 })
 ```
 
-Respects the current `multiSelect` setting — if `multiSelect` is `false`, the new feature replaces the existing selection.
-
 ---
 
+<!-- jsdoc method unselectFeature expand=featureInfo -->
 ### `unselectFeature(featureInfo)`
 
-Programmatically unselect a specific feature.
+Unselect a feature.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
+| Argument | Type | Description |
+|----------|------|-------------|
 | `featureInfo.featureId` | `string` | The feature's identifier value |
 | `featureInfo.layerId` | `string` | Optional. The layer the feature belongs to |
-| `featureInfo.idProperty` | `string` | Optional. The property name used as the identifier |
+| `featureInfo.idProperty` | `string` | Optional. The property used as the identifier |
+<!-- /jsdoc -->
 
 ```js
 interactPlugin.unselectFeature({
@@ -258,13 +314,17 @@ interactPlugin.unselectFeature({
 
 ---
 
+<!-- jsdoc method selectMarker -->
 ### `selectMarker(markerId)`
 
-Programmatically select a marker. Idempotent — has no effect if the marker is already selected. In single-select mode, clears any selected features and replaces the marker selection. In multi-select mode, adds to the existing selection.
+Select a marker. Has no effect if it's already selected. Without `multiSelect`, it clears any selected features and replaces the marker selection; with it, the marker is added to the selection.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
+It works immediately after `enable()`, without waiting for a re-render.
+
+| Argument | Type | Description |
+|----------|------|-------------|
 | `markerId` | `string` | The ID of the marker to select |
+<!-- /jsdoc -->
 
 ```js
 interactPlugin.selectMarker('my-marker')
@@ -272,13 +332,17 @@ interactPlugin.selectMarker('my-marker')
 
 ---
 
+<!-- jsdoc method unselectMarker -->
 ### `unselectMarker(markerId)`
 
-Programmatically unselect a specific marker. Idempotent — has no effect if the marker is not selected.
+Unselect a marker. Has no effect if it isn't selected.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
+It works immediately after `enable()`, without waiting for a re-render.
+
+| Argument | Type | Description |
+|----------|------|-------------|
 | `markerId` | `string` | The ID of the marker to unselect |
+<!-- /jsdoc -->
 
 ```js
 interactPlugin.unselectMarker('my-marker')

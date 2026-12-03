@@ -1,6 +1,16 @@
 import { graphicToGeoJSON } from '../graphic.js'
 import { removeSafeZone } from './removeSafeZone.js'
 
+/**
+ * @import { PluginContext } from '../../../../src/types.js'
+ */
+
+/**
+ * Reshape a polygon already added to the map, zooming to it.
+ *
+ * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {string} featureId - ID of the polygon to reshape.
+ */
 export const editFeature = ({ appState, pluginState, mapProvider }, featureId) => {
   const { dispatch } = pluginState
   const { sketchViewModel, sketchLayer, view } = mapProvider

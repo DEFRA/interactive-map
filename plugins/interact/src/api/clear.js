@@ -1,9 +1,11 @@
 /**
- * Programmatically clear all selected features and markers, and remove the location marker.
+ * @import { PluginContext } from '../../../../src/types.js'
+ */
+
+/**
+ * Clear all selected features and markers, and remove the location marker.
  *
- * @param {Object} params
- * @param {{ dispatch: Function }} params.pluginState
- * @param {{ markers: { remove: Function } }} params.mapState
+ * @param {PluginContext} context - Supplied by the map: callers don't pass it.
  */
 export const clear = ({ pluginState, mapState }) => {
   pluginState.dispatch({ type: 'CLEAR_SELECTED_FEATURES' })
