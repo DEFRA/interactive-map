@@ -57,10 +57,10 @@
   },
   "devDependencies": {
     "@arcgis/core": "^5.2.11",
-    "@babel/core": "^8.1.5",
-    "@babel/plugin-transform-runtime": "^8.1.5",
-    "@babel/preset-env": "^8.1.5",
-    "@babel/preset-react": "^8.1.5",
+    "@babel/core": "^7.29.17",
+    "@babel/plugin-transform-runtime": "^7.29.17",
+    "@babel/preset-env": "^7.29.17",
+    "@babel/preset-react": "^7.29.17",
     "@defra/docusaurus-theme-govuk": "^1.0.1",
     "@docusaurus/babel": "^3.10.2",
     "@docusaurus/core": "^3.10.2",
@@ -85,7 +85,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "babel-loader": "^10.1.1",
-    "babel-plugin-transform-import-meta": "^3.1.0",
+    "babel-plugin-transform-import-meta": "^2.3.3",
     "compression-webpack-plugin": "^12.0.0",
     "copy-webpack-plugin": "^14.0.0",
     "css-loader": "^7.1.5",
@@ -146,7 +146,7 @@
     }
   },
   "dependencies": {
-    "@babel/runtime": "^8.1.5",
+    "@babel/runtime": "^7.29.17",
     "@turf/area": "^7.5.1",
     "@turf/bbox": "^7.5.1",
     "@turf/bearing": "^7.5.1",
