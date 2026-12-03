@@ -73,7 +73,7 @@ const isClipArtefact = (state, candidate) => {
   }
   const [prev, next] = candidate.adjacent ?? []
   return isArtefactSegment(ctx, ctx.anchor, ctx.toSource(prev)) ||
-         isArtefactSegment(ctx, ctx.anchor, ctx.toSource(next))
+        isArtefactSegment(ctx, ctx.anchor, ctx.toSource(next))
 }
 
 // Read at call time so it can be toggled from the console at any point: window.DEBUG_SNAP_VISIBILITY = true

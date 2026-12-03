@@ -17,7 +17,7 @@ export function setupMiddlewares(middlewares, { app }) {
 
   // Optionally, also parse URL-encoded bodies (needed if mimicking the OS GIQTrans form)
   app.use(express.urlencoded({ extended: true, limit: '10mb' }))
-  
+
   app.use(
     expressStaticGzip(path.resolve(__dirname, '../dist'), {
       enableBrotli: true,

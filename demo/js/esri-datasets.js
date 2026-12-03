@@ -154,9 +154,9 @@ const datasetFloodZones = {
 }
 
 let depthsKey = null
-const extentsStyle = { 
-  fill: { outdoor: nonFloodZoneLight, dark: nonFloodZoneDark }, 
-  stroke: { outdoor: nonFloodZoneLight, dark: nonFloodZoneDark }, 
+const extentsStyle = {
+  fill: { outdoor: nonFloodZoneLight, dark: nonFloodZoneDark },
+  stroke: { outdoor: nonFloodZoneLight, dark: nonFloodZoneDark },
 }
 
 const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep}) => {
@@ -420,9 +420,9 @@ const datasetWaterStorageAreas = {
         type: 'simple-fill',
         style: 'diagonal-cross',
         color: { outdoor: darkTeal, dark: white },
-        outline: { 
-          color: { outdoor: darkTeal, dark: white }, 
-          width: 1 
+        outline: {
+          color: { outdoor: darkTeal, dark: white },
+          width: 1
         }
       }
     },
