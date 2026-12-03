@@ -103,7 +103,7 @@ export const pointerHandlers = {
       return false
     }
     return currentVertex[0] !== state._moveStartPosition[0] ||
-           currentVertex[1] !== state._moveStartPosition[1]
+          currentVertex[1] !== state._moveStartPosition[1]
   },
 
   // Commit a midpoint-drag insertion: record undo, reselect the new vertex, broadcast the count.

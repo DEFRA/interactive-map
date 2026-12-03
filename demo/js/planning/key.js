@@ -1,17 +1,32 @@
 import { COLOURS } from './colours.js'
 
-/* -------------------------------
-   SVG generators
--------------------------------- */
+/**
+ * @file SVG generators
+ */
 
+/**
+ * Generates an SVG rectangle filled with the specified colour.
+ * @param {string} colour - The colour to fill the rectangle with.
+ * @returns {string} The SVG code for the filled rectangle.
+ */
 function fillSvg (colour) {
   return `<rect x="1" y="1" width="18" height="18" rx="2" ry="2" fill="${colour}" stroke="${colour}" stroke-width="2" stroke-linejoin="round"></rect>`
 }
 
+/**
+ * Generates an SVG line with the specified colour.
+ * @param {string} colour - The colour to fill the line with.
+ * @returns {string} The SVG code for the line.
+ */
 function lineSvg (colour) {
   return `<rect x="2" y="9" width="18" height="4" fill="${colour}" stroke="${colour}" stroke-linejoin="round"></rect>`
 }
 
+/**
+ * Generates an SVG hatched pattern with the specified colour.
+ * @param {string} colour - The colour to fill the hatched pattern with.
+ * @returns {string} The SVG code for the hatched pattern.
+ */
 function hatchedSvg (colour) {
   return `
     <path d="M19 2.862v14.275c0 1.028-.835 1.862-1.862 1.862H2.863c-1.028 0-1.862-.835-1.862-1.862V2.862C1.001 1.834 1.836 1 2.863 1h14.275C18.166 1 19 1.835 19 2.862z" fill="transparent" stroke="${colour}"/>
@@ -22,6 +37,11 @@ function hatchedSvg (colour) {
   `
 }
 
+/**
+ * Generates an SVG dotted pattern with the specified colour.
+ * @param {string} colour - The colour to fill the dotted pattern with.
+ * @returns {string} The SVG code for the dotted pattern.
+ */
 function dottedSvg (colour) {
   return `
     <path d="M19 2.862v14.275c0 1.028-.835 1.862-1.862 1.862H2.863c-1.028 0-1.862-.835-1.862-1.862V2.862C1.001 1.834 1.836 1 2.863 1h14.275C18.166 1 19 1.835 19 2.862z" fill="none" stroke="${colour}"/>
@@ -43,9 +63,9 @@ function getSvgContent (colourKey, svgType, styleId) {
   }
 }
 
-/* -------------------------------
-   Key configuration
--------------------------------- */
+/**
+ * Key configuration
+ */
 
 const keyItems = [{
   id: 'floodZone2',
@@ -188,9 +208,9 @@ const keyGroups = [
   { id: 'map-features', label: 'Map features' },
 ]
 
-/* -------------------------------
-   Render helpers
--------------------------------- */
+/**
+ * Render helpers
+ */
 
 let visibleDatasets = []
 let visibleMapFeatures = []

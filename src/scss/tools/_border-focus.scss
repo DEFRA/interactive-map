@@ -1,10 +1,10 @@
 @use 'sass:string';
 
 /// Applies the base border, shadow, focus ring, and consistent border-radius styles.
-/// 
-/// @param {Number} $is-inset (true or false)  
+///
+/// @param {Number} $is-inset (true or false)
 ///   If true the focus ring pseudo-element is offset.
-/// @param {Number} $type (null, panel or button)  
+/// @param {Number} $type (null, panel or button)
 ///   If set then applies applies appropriate dimensions to border and shadows.
 /// Usage:
 /// ```scss
@@ -12,7 +12,7 @@
 /// ```
 @mixin border-focus-base($type: null, $is-inset: null) {
   border: 0;
-  
+
   // Border radius
   $border-radius: 0px;
 
@@ -191,9 +191,9 @@
 /// No shadows, no before-element.
 ///
 /// @param {String|null} $type (null)
-///   Accepts `panel`, `button`, or null.  
+///   Accepts `panel`, `button`, or null.
 ///   If set, applies the appropriate border radius.
-/// @param {Boolean} $is-inset (false)  
+/// @param {Boolean} $is-inset (false)
 ///   If true, offsets the ring inward by the focus border width.
 @mixin focus-base($type: null, $is-inset: false) {
   position: absolute;
