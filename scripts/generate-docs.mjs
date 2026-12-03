@@ -364,7 +364,7 @@ const formatType = (type, symbolFile, lookup) => {
   return expandAliases(out, symbolFile, lookup)
 }
 
-const escapeCell = (text) => text.replace(/\|/g, '\\|')
+const escapeCell = (text) => text.replace(/[\\|]/g, '\\$&')
 
 const stripPeriod = (text) => text.replace(/(?<!\.)\.$/, '')
 
