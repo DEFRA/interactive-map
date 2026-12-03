@@ -1,5 +1,7 @@
 # Datasets Plugin
 
+<!-- jsdoc-source plugins/datasets/src -->
+
 The datasets plugin renders GeoJSON and vector tile datasets on the map, with a Layers menu for turning them on and off. It supports polygon, line and symbol (point) layers, sublayer style rules, and runtime style and data updates.
 
 > [!NOTE]
@@ -79,30 +81,35 @@ Options are passed to the factory function when creating the plugin.
 
 ---
 
+<!-- jsdoc property DatasetsPluginOptions.datasets -->
 ### `datasets`
-
 **Type:** `Dataset[]`
 **Required**
 
-The datasets to render on the map. See [Dataset configuration](#dataset-configuration) below.
+The datasets to render on the map.
+<!-- /jsdoc -->
+
+See [Dataset configuration](#dataset-configuration) below.
 
 ---
 
+<!-- jsdoc property DatasetsPluginOptions.hasMenu -->
 ### `hasMenu`
-
 **Type:** `boolean`
 **Default:** `true`
 
 Shows the Layers button and panel. Set to `false` when the layers are controlled by your own UI.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property DatasetsPluginOptions.globals -->
 ### `globals`
-
 **Type:** `{ opacityMode?: 'dataset' | 'global' | 'multiply', opacity?: number, visible?: boolean }`
 **Default:** `{ opacityMode: 'dataset', opacity: 1, visible: true }`
 
 Starting state that applies across all datasets, as later set by [`setGlobals`](#setglobalsvalues), [`setOpacity`](#setopacityopacity-scope) and [`setDatasetVisibility`](#setdatasetvisibilityvisible-scope) without a scope.
+<!-- /jsdoc -->
 
 ```js
 createDatasetsPlugin({
@@ -113,11 +120,12 @@ createDatasetsPlugin({
 
 ---
 
+<!-- jsdoc property DatasetsPluginOptions.manifest -->
 ### `manifest`
-
 **Type:** `Partial<PluginManifest>`
 
-Overrides for the plugin's buttons, panels and controls, matched by `id`. See [PluginDescriptor `manifest`](./plugin-descriptor.md#manifest).
+Overrides for the plugin's buttons, panels and controls, matched by `id`. See [`PluginDescriptor.manifest`](./plugin-descriptor.md#manifest).
+<!-- /jsdoc -->
 
 ---
 
@@ -127,47 +135,53 @@ Each entry in the `datasets` array is a data source and how it's rendered. Set o
 
 ---
 
+<!-- jsdoc property Dataset.id -->
 ### `id`
-
 **Type:** `string`
 **Required**
 
 Unique identifier for the dataset. Used in all method calls.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property Dataset.label -->
 ### `label`
-
 **Type:** `string`
 
 Name shown in the Layers menu and Key panels.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property Dataset.geojson -->
 ### `geojson`
-
 **Type:** `string | GeoJSON.FeatureCollection`
 
 GeoJSON source: a URL for remote data, or a `FeatureCollection` for inline data.
+<!-- /jsdoc -->
 
 For data that needs authentication headers or viewport-based filtering, use `dynamicGeoJSON` instead.
 
 ---
 
+<!-- jsdoc property Dataset.dynamicGeoJSON -->
 ### `dynamicGeoJSON`
-
 **Type:** `DynamicGeoJSONConfig`
 
 Fetches GeoJSON for the current viewport as the map moves. Use instead of `geojson` for data too large to load at once.
+<!-- /jsdoc -->
 
 The plugin calls your API as the map pans and zooms, and evicts features far from the viewport. A feature that's already held is kept as it is when a later fetch returns it again; use [`refreshDataset`](#refreshdatasetdatasetid) to reload changed data.
 
+<!-- jsdoc table DynamicGeoJSONConfig -->
 | Property | Type | Description |
 |----------|------|-------------|
 | `url` | `string` | **Required.** Base URL of the GeoJSON API |
 | `idProperty` | `string` | **Required.** Property that uniquely identifies each feature, used to deduplicate features across fetches. A feature without it is identified by its own `id` |
-| `transformRequest` | `(url, { bbox, zoom, dataset }) => string \| { url, headers? }` | Called before each fetch, with the viewport as `[west, south, east, north]`. Return a URL, or a URL and headers, e.g. to add the bbox to the URL and an auth header |
+| `transformRequest` | `(url: string, context: { bbox: number[], zoom: number, dataset: Dataset }) => string \| { url: string, headers?: Record<string, string> }` | Called before each fetch, with the viewport as `[west, south, east, north]`. Return a URL, or a URL and headers, e.g. to add the bbox to the URL and an auth header |
 | `maxFeatures` | `number` | Cap on the features held in memory. Older features outside the viewport are evicted when it's exceeded |
+<!-- /jsdoc -->
 
 **`transformRequest` signature:** `transformRequest(url, { bbox, zoom, dataset })`
 
@@ -200,27 +214,30 @@ The plugin calls your API as the map pans and zooms, and evicts features far fro
 
 ---
 
+<!-- jsdoc property Dataset.tiles -->
 ### `tiles`
-
 **Type:** `string | string[]`
 
 Vector tile URL template, or templates, e.g. `'https://example.com/tiles/{z}/{x}/{y}'`. When set, the dataset uses a vector tile source instead of GeoJSON.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property Dataset.sourceLayer -->
 ### `sourceLayer`
-
 **Type:** `string`
 
 The layer to render within the vector tile source. Required with `tiles`.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property Dataset.tileMatrixSet -->
 ### `tileMatrixSet`
-
 **Type:** `{ origin: [number, number], extentAtZoom0: number }`
 
 OpenLayers only. The tile grid the `tiles` are cut on, in EPSG:27700 metres. Defaults to the OS National Grid tile grid, `{ origin: [-238375, 1376256], extentAtZoom0: 1835008 }`.
+<!-- /jsdoc -->
 
 It's a square grid where zoom 0 is a single tile and each zoom level splits every tile into four. `origin` is the top-left corner of tile `0/0/0` and `extentAtZoom0` is its width. In the default grid, tile `z/x/y` is OS tile `(z-3)/x/y`. For tiles cut by a PostGIS function with `ST_TileEnvelope`, these are the bounds `ST_MakeEnvelope(-238375, -458752, 1596633, 1376256, 27700)`. MapLibre uses the Web Mercator tile grid.
 
@@ -233,11 +250,12 @@ tileMatrixSet: {
 
 ---
 
+<!-- jsdoc property Dataset.idProperty -->
 ### `idProperty`
-
 **Type:** `string`
 
-Property that uniquely identifies features in a static `geojson` source. Needed for `setFeatureVisibility`. For `dynamicGeoJSON`, set it inside that object instead.
+Property that uniquely identifies features in a static `geojson` source. Needed for [`setFeatureVisibility`](#setfeaturevisibilityvisible-featureids-scope). For `dynamicGeoJSON`, set it inside that object instead.
+<!-- /jsdoc -->
 
 The plugin promotes this property to the underlying engine's feature ID (MapLibre's `promoteId`; OpenLayers' `ol/Feature` id), so feature IDs are stable and come from your data. The IDs you pass to `setFeatureVisibility` must match its values.
 
@@ -252,11 +270,12 @@ The plugin promotes this property to the underlying engine's feature ID (MapLibr
 
 ---
 
+<!-- jsdoc property Dataset.generateIds -->
 ### `generateIds`
-
 **Type:** `boolean`
 
 MapLibre only. Gives GeoJSON features integer IDs by their position, for `setFeatureVisibility` when the features have no unique property. The IDs reset on every `setData`.
+<!-- /jsdoc -->
 
 The IDs are 0-based array indexes, so if your data changes between `setData` calls, the same ID may refer to a different feature. Prefer `idProperty` whenever your data has a stable unique field. With OpenLayers, use `idProperty` instead.
 
@@ -270,11 +289,12 @@ The IDs are 0-based array indexes, so if your data changes between `setData` cal
 
 ---
 
+<!-- jsdoc property Dataset.filter -->
 ### `filter`
-
 **Type:** `FilterExpression`
 
 Only features that match are rendered.
+<!-- /jsdoc -->
 
 A MapLibre-style filter expression, applied to the dataset's map layers. The OpenLayers provider evaluates it with its own expression engine.
 
@@ -287,38 +307,42 @@ filter: ['==', ['get', 'status'], 'active']
 
 ---
 
+<!-- jsdoc property Dataset.minZoom -->
 ### `minZoom`
-
 **Type:** `number`
 **Default:** `6`
 
 Minimum zoom level at which the dataset is visible.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property Dataset.maxZoom -->
 ### `maxZoom`
-
 **Type:** `number`
 **Default:** `24`
 
 Maximum zoom level at which the dataset is visible.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property Dataset.visible -->
 ### `visible`
-
 **Type:** `boolean`
 **Default:** `true`
 
 Initial visibility of the dataset.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property Dataset.visibleWhen -->
 ### `visibleWhen`
-
 **Type:** `boolean | { mapStyleId?: string | string[], menu?: Record<string, Array<string | boolean>> }`
 
 Shows the dataset only for some map styles or menu choices. Applies on top of `visible`: both must allow it. Sublayers inherit it.
+<!-- /jsdoc -->
 
 An object's conditions must all be met:
 
@@ -337,23 +361,25 @@ visibleWhen: { menu: { period: ['medieval', 'roman'] } }
 
 ---
 
+<!-- jsdoc property Dataset.showInKey -->
 ### `showInKey`
-
 **Type:** `boolean`
 **Default:** `false`
 
-Shows the dataset in the Key panel, which needs the [map key plugin](./map-key.md). Sublayers inherit it.
+Shows the dataset in the Key panel, which needs the [map key plugin](./map-key.md#options). Sublayers inherit it.
+<!-- /jsdoc -->
 
 The entry shows the dataset's style symbol and label. Set `showInKey: false` on a sublayer to leave it out.
 
 ---
 
+<!-- jsdoc property Dataset.showInMenu -->
 ### `showInMenu`
-
 **Type:** `boolean`
 **Default:** `false`
 
 Shows the dataset in the Layers menu, so users can turn it on and off. Sublayers inherit it.
+<!-- /jsdoc -->
 
 Set `showInMenu: false` on a sublayer to leave it out.
 
@@ -361,29 +387,32 @@ The Layers button is only shown while at least one dataset or sublayer is in the
 
 ---
 
+<!-- jsdoc property Dataset.groupLabel -->
 ### `groupLabel`
-
 **Type:** `string`
 
 Groups this dataset with others that have the same `groupLabel` in the Layers menu. They're shown as a single collapsible group.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property Dataset.groupId -->
 ### `groupId`
-
 **Type:** `string`
 
 ID of the dataset's group in the Key panel, used to match [`MapKeyPluginOptions.groups`](./map-key.md#groups) and [`addSymbol`](./map-key.md#addsymbolsymboldefinition) entries. Defaults to the group label (`groupLabel`, else the dataset's `label` for its sublayers) in lower case, with spaces replaced by hyphens. Sublayers inherit it.
+<!-- /jsdoc -->
 
 So a dataset labelled `'Land covers'` with sublayers has the group ID `'land-covers'`.
 
 ---
 
+<!-- jsdoc property Dataset.style -->
 ### `style`
-
 **Type:** `DatasetStyle`
 
 How the dataset looks. All style properties must be nested within this object.
+<!-- /jsdoc -->
 
 A style that sets none of `stroke`, `fill`, `fillPattern`, `fillPatternSvgContent`, `symbol` or `symbolSvgContent` draws a default red outline (`stroke: '#d4351c'`), described in the key as `'red outline'`. Setting any of them replaces that default, including an empty value such as `stroke: null` or `fill: 'transparent'`. Other properties, such as `strokeWidth` or `opacity`, apply to the default outline. For a sublayer, this applies to its style merged with the parent's.
 
@@ -474,16 +503,18 @@ style: {
 
 ---
 
+<!-- jsdoc property Dataset.sublayers -->
 ### `sublayers`
-
 **Type:** `Sublayer[]`
 
 Rules that partition the dataset into visually distinct groups of features. Each sublayer is rendered as its own map layer.
+<!-- /jsdoc -->
 
 Sublayer styles merge over the parent's — the sublayer wins on any property it sets. Rendering type is driven by the merged result: `symbol` > `fillPattern`/`fill` > `stroke`.
 
 #### `Sublayer` properties
 
+<!-- jsdoc table Sublayer -->
 | Property | Type | Description |
 |----------|------|-------------|
 | `id` | `string` | **Required.** Unique identifier within the dataset |
@@ -492,6 +523,7 @@ Sublayer styles merge over the parent's — the sublayer wins on any property it
 | `style` | `DatasetStyle` | Style overrides, merged over the dataset's style |
 | `showInKey` | `boolean` | Shows this sublayer in the Key panel. Inherits from the dataset when not set |
 | `showInMenu` | `boolean` | Shows this sublayer in the Layers menu. Inherits from the dataset when not set |
+<!-- /jsdoc -->
 
 **Polygon/line example:**
 
@@ -571,6 +603,7 @@ The API follows a consistent pattern: the primary value is the first argument, w
 
 ---
 
+<!-- jsdoc method addDataset -->
 ### `addDataset(dataset)`
 
 Add a dataset to the map. Call it after the `datasets:ready` event.
@@ -578,6 +611,7 @@ Add a dataset to the map. Call it after the `datasets:ready` event.
 | Argument | Type | Description |
 |----------|------|-------------|
 | `dataset` | `Dataset` | The dataset to add. Accepts the same properties as the `datasets` option's entries |
+<!-- /jsdoc -->
 
 ```js
 interactiveMap.on('datasets:ready', () => {
@@ -592,6 +626,7 @@ interactiveMap.on('datasets:ready', () => {
 
 ---
 
+<!-- jsdoc method removeDataset -->
 ### `removeDataset(datasetId)`
 
 Remove a dataset from the map.
@@ -599,6 +634,7 @@ Remove a dataset from the map.
 | Argument | Type | Description |
 |----------|------|-------------|
 | `datasetId` | `string` | ID of the dataset to remove |
+<!-- /jsdoc -->
 
 ```js
 datasetsPlugin.removeDataset('my-parcels')
@@ -606,6 +642,7 @@ datasetsPlugin.removeDataset('my-parcels')
 
 ---
 
+<!-- jsdoc method setDatasetVisibility -->
 ### `setDatasetVisibility(visible, scope?)`
 
 Show or hide datasets, a dataset or a sublayer. Without a scope, it applies to all datasets.
@@ -617,6 +654,7 @@ Showing a dataset with sublayers keeps hidden any sublayers that were hidden on 
 | `visible` | `boolean` | `true` to show, `false` to hide |
 | `scope.datasetId` | `string` | Optional. ID of the dataset. Leaving it out applies the method to all datasets |
 | `scope.sublayerId` | `string` | Optional. ID of a sublayer of the dataset, to target only that sublayer |
+<!-- /jsdoc -->
 
 ```js
 // Global — all datasets
@@ -632,6 +670,7 @@ datasetsPlugin.setDatasetVisibility(false, { datasetId: 'my-parcels', sublayerId
 
 ---
 
+<!-- jsdoc method setFeatureVisibility -->
 ### `setFeatureVisibility(visible, featureIds, scope)`
 
 Show or hide features in a dataset without removing them from its source. The IDs are matched against the dataset's `idProperty` values, or the features' own `id` when it has none.
@@ -641,8 +680,9 @@ The dataset needs `idProperty` or `generateIds: true` for features to be matched
 | Argument | Type | Description |
 |----------|------|-------------|
 | `visible` | `boolean` | `true` to show, `false` to hide |
-| `featureIds` | `(string \| number)[]` | IDs of the features to show or hide |
+| `featureIds` | `Array<string \| number>` | IDs of the features to show or hide |
 | `scope.datasetId` | `string` | ID of the dataset the features are in |
+<!-- /jsdoc -->
 
 ```js
 // Dataset configured with idProperty: 'parcel_id'
@@ -658,6 +698,7 @@ datasetsPlugin.setFeatureVisibility(true, ['ABC123'], {
 
 ---
 
+<!-- jsdoc method setStyle -->
 ### `setStyle(style, scope)`
 
 Change the style of a dataset or sublayer. Only the properties given are changed. A sublayer keeps inheriting every other property from its dataset.
@@ -669,6 +710,7 @@ For symbol datasets, pass `symbol` or any other `symbol*` property to change the
 | `style` | `DatasetStyle` | Style properties to change. Accepts the same properties as a dataset's `style` |
 | `scope.datasetId` | `string` | ID of the dataset |
 | `scope.sublayerId` | `string` | Optional. ID of a sublayer of the dataset, to target only that sublayer |
+<!-- /jsdoc -->
 
 ```js
 // Polygon/line dataset
@@ -692,6 +734,7 @@ datasetsPlugin.setStyle(
 
 ---
 
+<!-- jsdoc method getStyle -->
 ### `getStyle(scope)`
 
 Get the current style of a dataset or sublayer.
@@ -702,6 +745,7 @@ Get the current style of a dataset or sublayer.
 |----------|------|-------------|
 | `scope.datasetId` | `string` | ID of the dataset |
 | `scope.sublayerId` | `string` | Optional. ID of a sublayer of the dataset, to target only that sublayer |
+<!-- /jsdoc -->
 
 ```js
 // Dataset style
@@ -713,6 +757,7 @@ const style = datasetsPlugin.getStyle({ datasetId: 'my-parcels', sublayerId: 'ac
 
 ---
 
+<!-- jsdoc method setOpacity -->
 ### `setOpacity(opacity, scope?)`
 
 Set the opacity of a dataset or sublayer, or the global opacity without a scope. Safe to call on every change of a slider: it doesn't remove and re-add layers.
@@ -722,6 +767,7 @@ Set the opacity of a dataset or sublayer, or the global opacity without a scope.
 | `opacity` | `number` | From `0` (transparent) to `1` (fully opaque) |
 | `scope.datasetId` | `string` | Optional. ID of the dataset. Leave it out to set the global opacity |
 | `scope.sublayerId` | `string` | Optional. ID of a sublayer of the dataset, to target only that sublayer |
+<!-- /jsdoc -->
 
 ```js
 // Global — all datasets
@@ -736,6 +782,7 @@ datasetsPlugin.setOpacity(0.5, { datasetId: 'my-parcels', sublayerId: 'active' }
 
 ---
 
+<!-- jsdoc method getOpacity -->
 ### `getOpacity(scope?)`
 
 Get the opacity of a dataset or sublayer, or the global opacity without a scope, e.g. to set a slider's starting value. The global opacity is `1` until it's set.
@@ -746,6 +793,7 @@ Get the opacity of a dataset or sublayer, or the global opacity without a scope,
 |----------|------|-------------|
 | `scope.datasetId` | `string` | Optional. ID of the dataset. Leave it out to get the global opacity |
 | `scope.sublayerId` | `string` | Optional. ID of a sublayer of the dataset, to target only that sublayer |
+<!-- /jsdoc -->
 
 ```js
 // Global — read back after setOpacity() for slider initialisation
@@ -760,6 +808,7 @@ const opacity = datasetsPlugin.getOpacity({ datasetId: 'my-parcels', sublayerId:
 
 ---
 
+<!-- jsdoc method setData -->
 ### `setData(geojson, scope)`
 
 Replace the GeoJSON data of a dataset. Has no effect on vector tile or `dynamicGeoJSON` datasets: use [`refreshDataset`](#refreshdatasetdatasetid) to reload a `dynamicGeoJSON` one.
@@ -768,6 +817,7 @@ Replace the GeoJSON data of a dataset. Has no effect on vector tile or `dynamicG
 |----------|------|-------------|
 | `geojson` | `GeoJSON.FeatureCollection` | The new data |
 | `scope.datasetId` | `string` | ID of the dataset to replace the data of |
+<!-- /jsdoc -->
 
 ```js
 datasetsPlugin.setData(
@@ -778,6 +828,7 @@ datasetsPlugin.setData(
 
 ---
 
+<!-- jsdoc method refreshDataset -->
 ### `refreshDataset(datasetId)`
 
 Reload a `dynamicGeoJSON` dataset: clear the features it holds and fetch the current viewport again. Use it when the data behind the API has changed, as features already held aren't replaced by later fetches. Has no effect on other datasets.
@@ -785,6 +836,7 @@ Reload a `dynamicGeoJSON` dataset: clear the features it holds and fetch the cur
 | Argument | Type | Description |
 |----------|------|-------------|
 | `datasetId` | `string` | ID of the dataset to reload |
+<!-- /jsdoc -->
 
 ```js
 datasetsPlugin.refreshDataset('land-parcels')
@@ -792,19 +844,21 @@ datasetsPlugin.refreshDataset('land-parcels')
 
 ---
 
+<!-- jsdoc method setGlobals -->
 ### `setGlobals(values)`
 
-Set state that applies across all datasets. Currently only `opacityMode`, which sets how the global opacity and each dataset's opacity combine. An invalid `opacityMode` is ignored, with a warning.
+Set state that applies across all datasets. Currently only `opacityMode`, which sets how the global opacity and each dataset's opacity combine:
+
+- `'dataset'`: each dataset uses its own `style.opacity`, and the global opacity is ignored
+- `'global'`: every dataset uses the global opacity, ignoring their own
+- `'multiply'`: each dataset's opacity is multiplied by the global opacity
+
+An invalid `opacityMode` is ignored, with a warning.
 
 | Argument | Type | Description |
 |----------|------|-------------|
 | `values.opacityMode` | `'dataset' \| 'global' \| 'multiply'` | How the global opacity and each dataset's opacity combine |
-
-| Mode | Behaviour |
-|------|-----------|
-| `'dataset'` | Each dataset uses its own `style.opacity`, and the global opacity is ignored |
-| `'global'` | Every dataset uses the global opacity, ignoring their own |
-| `'multiply'` | Each dataset's opacity is multiplied by the global opacity |
+<!-- /jsdoc -->
 
 ```js
 datasetsPlugin.setGlobals({ opacityMode: 'multiply' })

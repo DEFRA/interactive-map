@@ -69,16 +69,19 @@ import './draw.scss'
  * The lowest zoom snapping works at. Below it, the Snap button is disabled.
  *
  * @property {string} [snapZoomInHintText='Zoom in to use snap']
- * Hint shown when the user zooms below `snapMinZoom` with snap on.
+ * Hint shown when the user zooms below {@link DrawPluginOptions.snapMinZoom snapMinZoom} with snap on.
+ * It's also read with the Snap button while it's disabled.
  *
  * @property {OnGeometryPreview} [onGeometryPreview]
- * Synchronous check while a shape is drawn or dragged, and before a vertex is placed.
+ * Synchronous check while a shape is drawn or dragged, and before a vertex is placed. Can be
+ * overridden per call. See {@link onGeometryPreview}.
  *
  * @property {OnGeometryChange} [onGeometryChange]
- * Check after each change to a shape.
+ * Check after each change to a shape. Can return a Promise, so the shape can be checked against a
+ * service. Can be overridden per call. See {@link onGeometryChange}.
  *
  * @property {OnGeometryFinish} [onGeometryFinish]
- * Check when a shape is finished.
+ * Check when a shape is finished. Can return a Promise. Can be overridden per call. See {@link onGeometryFinish}.
  *
  * @property {DrawColor} [shapeStroke] - Stroke colour of a shape that isn't being drawn or edited, when the feature has none of its own.
  * @property {DrawColor} [shapeFill] - Fill colour of a shape that isn't being drawn or edited, when the feature has none of its own.
@@ -97,7 +100,8 @@ import './draw.scss'
  * @property {number} [snapRadius=12] - Snap tolerance in pixels.
  *
  * @property {Partial<PluginManifest>} [manifest]
- * Overrides for the plugin's buttons, panels and controls, matched by `id`.
+ * Overrides for the plugin's buttons, panels and controls, matched by `id`. See
+ * {@link PluginDescriptor.manifest}.
  */
 
 /**
@@ -106,20 +110,33 @@ import './draw.scss'
  * @typedef {Object} DrawSessionOptions
  *
  * @property {string[]} [snapLayers] - Overrides the plugin-level `snapLayers` for this session.
- * @property {OnGeometryPreview} [onGeometryPreview] - Replaces the plugin-level `onGeometryPreview` for this session.
- * @property {OnGeometryChange} [onGeometryChange] - Replaces the plugin-level `onGeometryChange` for this session.
- * @property {OnGeometryFinish} [onGeometryFinish] - Replaces the plugin-level `onGeometryFinish` for this session.
+ * @property {OnGeometryPreview} [onGeometryPreview] - Replaces the plugin-level `onGeometryPreview` for this session. See {@link Validation}.
+ * @property {OnGeometryChange} [onGeometryChange] - Replaces the plugin-level `onGeometryChange` for this session. See {@link Validation}.
+ * @property {OnGeometryFinish} [onGeometryFinish] - Replaces the plugin-level `onGeometryFinish` for this session. See {@link Validation}.
+ */
+
+/**
+ * How a new polygon or line looks.
+ *
+ * @typedef {Object} NewShapeStyle
+ *
+ * @property {DrawColor} [stroke] - Stroke colour for this shape.
+ * @property {DrawColor} [fill] - Fill colour for this shape.
+ * @property {number} [strokeWidth] - Stroke width in pixels for this shape.
+ */
+
+/**
+ * Properties to set on a new feature.
+ *
+ * @typedef {Object} NewFeatureProperties
+ *
+ * @property {Record<string, any>} [properties] - Custom GeoJSON properties to set on the finished feature.
  */
 
 /**
  * Options for drawing a new polygon or line.
  *
- * @typedef {DrawSessionOptions & {
- *   stroke?: DrawColor,
- *   fill?: DrawColor,
- *   strokeWidth?: number,
- *   properties?: Record<string, any>
- * }} NewShapeOptions
+ * @typedef {DrawSessionOptions & NewShapeStyle & NewFeatureProperties} NewShapeOptions
  */
 
 /**
@@ -135,13 +152,13 @@ import './draw.scss'
  * @property {number} [symbolHaloWidth] - Symbol halo width.
  * @property {string} [symbolViewBox] - SVG `viewBox`, for use with `symbolSvgContent`.
  * @property {[number, number]} [symbolAnchor] - Normalised `[x, y]` anchor point.
- * @property {'small' | 'medium' | 'large'} [symbolSize] - Symbol size.
+ * @property {'small' | 'medium' | 'large'} [symbolSize] - Symbol size. See {@link SymbolDefaults.size Symbol Config}.
  */
 
 /**
  * Options for drawing a new point.
  *
- * @typedef {DrawSessionOptions & DrawSymbolStyle & { properties?: Record<string, any> }} NewPointOptions
+ * @typedef {DrawSessionOptions & NewFeatureProperties & DrawSymbolStyle} NewPointOptions
  */
 
 /**
@@ -155,7 +172,7 @@ import './draw.scss'
  * @property {DrawColor} [stroke] - Stroke colour (`LineString` and `Polygon`). Replaces any stroke colours in `properties`.
  * @property {DrawColor} [fill] - Fill colour (`Polygon`). Replaces any fill colours in `properties`.
  * @property {number} [strokeWidth] - Stroke width in pixels (`LineString` and `Polygon`). Replaces any stroke widths in `properties`.
- * @property {Record<string, any>} [properties] - GeoJSON properties. A `Point`'s symbol properties go here.
+ * @property {Record<string, any>} [properties] - GeoJSON properties. A `Point`'s symbol properties go here (see {@link newPoint} above).
  */
 
 /**

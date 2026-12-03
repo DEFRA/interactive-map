@@ -113,11 +113,12 @@ function resolveValues (symbolDef, markerValues, mapStyle, constructorDefaults) 
 // `this` (its symbols, defaults and resolve methods), so every registry shares them.
 const symbolImageMethods = {
   /**
-   * The sized symbol definition for a marker's options, falling back to this map's defaults for
-   * each: `svgContent` or `symbol`, `size`, `viewBox` and `anchor`.
+   * Returns the symbol definition for marker options, sized for their `size` — with the `viewBox` and
+   * `anchor` for that size. Reads `svgContent` or `symbol`, `size`, `viewBox` and `anchor`, each falling
+   * back to the map's {@link getDefaults defaults}.
    *
-   * @param {Object} options - marker options
-   * @returns {Object|undefined} undefined when neither names a known symbol
+   * @param {MarkerOptions} options - The marker's options.
+   * @returns {Object | undefined} The sized symbol definition, or `undefined` when neither `svgContent` nor `symbol` names a known symbol.
    */
   getMarkerSymbolDef (options) {
     const defaults = this.getDefaults()
@@ -134,13 +135,14 @@ const symbolImageMethods = {
   },
 
   /**
-   * A symbol's SVG for one variant: normal (no rings), active (both rings) or selected (black ring).
+   * Resolves a symbol's SVG for the named variant: `'normal'` ({@link resolve}), `'active'` ({@link
+   * resolveActive}) or `'selected'` ({@link resolveSelected}).
    *
-   * @param {Object} symbolDef
-   * @param {Object} styleColors - token overrides
-   * @param {Object} mapStyle
-   * @param {'normal'|'active'|'selected'} variant
-   * @returns {string}
+   * @param {Object} symbolDef - The symbol definition, e.g. from {@link getSymbolDef}.
+   * @param {Object} styleColors - Token values, overriding the symbol's and the map's defaults.
+   * @param {MapStyleConfig} mapStyle - The current map style, which provides `selectedColor`, `activeColor` and `haloColor`.
+   * @param {'normal' | 'active' | 'selected'} variant - Which variant to resolve.
+   * @returns {string} The resolved SVG.
    */
   resolveVariant (symbolDef, styleColors, mapStyle, variant) {
     const { resolveWith } = SYMBOL_VARIANTS[variant] ?? SYMBOL_VARIANTS.normal
@@ -148,12 +150,12 @@ const symbolImageMethods = {
   },
 
   /**
-   * A dataset style's symbol as the map key draws it: always medium, whatever size the map uses,
-   * and in the page's colour scheme (mapStyle.appColorScheme) rather than the map's.
+   * Returns `{ svg, viewBox }` for a dataset style's symbol as drawn in the map key: always at
+   * `'medium'` size, and in the page's colour scheme (`mapStyle.appColorScheme`) rather than the map's.
    *
-   * @param {Object} style - a dataset style
-   * @param {Object} mapStyle - current map style config
-   * @returns {{ svg: string, viewBox: string }|null} null when the style has no known symbol
+   * @param {Object} style - A dataset style.
+   * @param {MapStyleConfig} mapStyle - The current map style, which provides `selectedColor`, `activeColor` and `haloColor`.
+   * @returns {{ svg: string, viewBox: string } | null} The symbol, or `null` when the style has no known symbol.
    */
   getKeySymbol (style, mapStyle) {
     const symbolDef = this.getSymbolDef({ ...style, symbolSize: 'medium' })
@@ -218,17 +220,15 @@ const symbolImageMethods = {
   },
 
   /**
-   * Resolves the symbolDef for a dataset or draw style's symbol config, sized for
-   * style.symbolSize. Marker options drop the symbol prefix (`svgContent`, `size`, `viewBox`,
-   * `anchor`), so markers size their definition with getSizedSymbolDef instead.
+   * Returns the symbol definition for a dataset or draw style, sized for its `symbolSize` — with the
+   * `viewBox` and `anchor` for that size. Pass the result to the `resolve` methods.
    *
-   * style.symbol is a string symbol ID (e.g. 'pin').
-   * style.symbolSvgContent is inline SVG content for a custom symbol.
-   * style.symbolViewBox overrides the viewBox of an SVG-template symbol.
-   * style.symbolAnchor overrides the anchor — see getSizedSymbolDef.
+   * Reads the style's `symbol` or `symbolSvgContent`, `symbolSize`, `symbolViewBox` and `symbolAnchor`.
+   * Marker options drop the `symbol` prefix (`svgContent`, `size`, `viewBox`, `anchor`); for those, use
+   * {@link getMarkerSymbolDef}.
    *
-   * @param {Object} style
-   * @returns {Object|undefined} with viewBox and anchor for that size
+   * @param {Object} style - A dataset or draw style.
+   * @returns {Object | undefined} The sized symbol definition, or `undefined` when the style has no known symbol.
    */
   getSymbolDef (style) {
     const baseDef = style.symbolSvgContent ? { svg: style.symbolSvgContent } : style.symbol && this.get(style.symbol)
@@ -239,17 +239,16 @@ const symbolImageMethods = {
   },
 
   /**
-   * Sizes a symbol definition for rendering. Built-in (path-based) symbols are composed at the
-   * size's scale with fixed-width rings; SVG-template symbols are scaled as a whole. The result
-   * always carries the viewBox and anchor for that size.
+   * Sizes a definition from {@link get `get()`} (or `{ svg }` for inline content) directly. Built-in
+   * symbols are drawn at the size's scale with fixed-width rings; SVG-template symbols are scaled as a
+   * whole.
    *
-   * @param {Object} symbolDef - a registered definition or { svg } for inline content
-   * @param {Object} [options]
-   * @param {string} [options.viewBox] - viewBox override, SVG-template symbols only
-   * @param {string} [options.size] - 'small' | 'medium' | 'large', else the map's default
-   * @param {number[]} [options.anchor] - anchor override, [x, y] in 0–1: a fraction of a built-in
-   *   shape itself (so it stays on the same point at every size), or of an SVG-template symbol's viewBox
-   * @returns {Object}
+   * @param {Object} symbolDef - A registered definition, or `{ svg }` for inline content.
+   * @param {Object} [options] - How to size it.
+   * @param {string} [options.viewBox] - viewBox override. SVG-template symbols only.
+   * @param {'small' | 'medium' | 'large'} [options.size] - The size. Defaults to the map's default size.
+   * @param {[number, number]} [options.anchor] - Anchor override, as described in [Symbol Config: `anchor`](./symbol-config.md#anchor).
+   * @returns {Object} The sized definition, with the `viewBox` and `anchor` for that size.
    */
   getSizedSymbolDef (symbolDef, { viewBox, size, anchor } = {}) {
     const scale = getSymbolScale(size ?? this.getDefaults().size)
@@ -293,6 +292,10 @@ const symbolImageMethods = {
 }
 
 /**
+ * @import { MapStyleConfig, MarkerOptions } from '../types.js'
+ */
+
+/**
  * Creates a symbol registry: the built-in symbols plus any registered custom ones, and the
  * app's symbolDefaults. Each map instance has its own, so maps on the same page can register
  * different symbols and defaults.
@@ -305,40 +308,60 @@ export const createSymbolRegistry = () => {
 
   const registry = {
     /**
-     * Sets this map's constructor-level defaults (its symbolDefaults config).
-     * Merges onto symbolDefaults to form this map's token baseline.
+     * Set constructor-level defaults. Called automatically during app initialisation with the
+     * `symbolDefaults` constructor config. Plugin authors do not normally need to call this.
      *
-     * @param {Object} defaults - Constructor symbolDefaults config
+     * @param {Object} defaults - The constructor's `symbolDefaults` config.
      */
     setDefaults (defaults) {
       constructorDefaults = defaults || {}
     },
 
     /**
-     * Returns this map's merged defaults (hardcoded + constructor overrides).
-     * Includes both structural properties (symbol, viewBox, anchor) and token values.
+     * Returns the map's merged defaults (hardcoded `symbolDefaults.js` + constructor overrides), including
+     * both structural properties (`symbol`, `viewBox`, `anchor`) and token values.
      *
-     * @returns {Object}
+     * @returns {Object} The merged defaults.
      */
     getDefaults () {
       return { ...symbolDefaults, ...constructorDefaults }
     },
 
     /**
-     * Register a custom symbol: an SVG template with {{token}} placeholders, its viewBox and an
-     * optional anchor. Throws a descriptive error for an incomplete definition.
+     * Register a custom SVG-template symbol, such as one with several colours. Once registered it can be
+     * referenced by ID via `MarkerOptions.symbol` or a dataset `style.symbol`. Throws if `id`, `svg` or
+     * `viewBox` is missing, or `anchor` is invalid.
      *
-     * @param {Object} symbolDef
+     * Any other property of `symbolDef` is a default token value for this symbol, e.g.
+     * `backgroundColor: '#1d70b8'`. `selectedColor` and `activeColor` are ignored here — they are always
+     * derived from the active map style.
+     *
+     * @param {Object} symbolDef - The symbol to register.
+     * @param {string} symbolDef.id - Unique symbol identifier.
+     * @param {string} symbolDef.svg - Inner SVG path content with `{{token}}` placeholders — see [SVG structure](./symbol-config.md#svg-structure).
+     * @param {string} symbolDef.viewBox - SVG viewBox, e.g. `'0 0 44 44'`. Anything drawn outside it is cut off.
+     * @param {[number, number]} [symbolDef.anchor=[0.5, 0.5]] - Normalised [x, y] anchor point within the viewBox.
      */
     register (symbolDef) {
       validateSymbolDef(symbolDef)
       symbols.set(symbolDef.id, symbolDef)
     },
 
+    /**
+     * Returns the symbol definition for the given ID, or `undefined` if not registered.
+     *
+     * @param {string} id - The symbol's ID.
+     * @returns {Object | undefined} The symbol definition.
+     */
     get (id) {
       return symbols.get(id)
     },
 
+    /**
+     * Returns an array of all registered symbol definitions.
+     *
+     * @returns {Object[]} The symbol definitions.
+     */
     list () {
       return [...symbols.values()]
     },
@@ -363,13 +386,13 @@ export const createSymbolRegistry = () => {
     },
 
     /**
-     * Resolve a symbol's SVG string for normal (unselected, inactive) rendering.
-     * Both selectedColor and activeColor are set to 'none' — all rings hidden.
+     * Resolves a symbol's SVG for **normal (unselected, inactive) rendering**. Both `{{selectedColor}}`
+     * and `{{activeColor}}` are replaced with `'none'`, so neither ring is visible.
      *
-     * @param {Object} symbolDef - Symbol definition
-     * @param {Object} styleColors - Token overrides
-     * @param {Object} mapStyle - Current map style config (provides selectedColor, activeColor, haloColor)
-     * @returns {string} Resolved SVG string
+     * @param {Object} symbolDef - The symbol definition, e.g. from {@link getSymbolDef}.
+     * @param {Object} styleColors - Token values, overriding the symbol's and the map's defaults.
+     * @param {MapStyleConfig} mapStyle - The current map style, which provides `selectedColor`, `activeColor` and `haloColor`.
+     * @returns {string} The resolved SVG.
      */
     resolve (symbolDef, styleColors, mapStyle) {
       const colors = resolveValues(symbolDef, styleColors || {}, mapStyle, constructorDefaults)
@@ -380,14 +403,14 @@ export const createSymbolRegistry = () => {
     },
 
     /**
-     * Resolve a symbol's SVG string for active (keyboard cursor) rendering.
-     * Both selectedColor (committed ring) and activeColor (focus ring) are shown simultaneously,
-     * so an item that is active always displays both rings regardless of selection state.
+     * Resolves a symbol's SVG for **active (keyboard cursor) rendering**. Both `{{selectedColor}}` and
+     * `{{activeColor}}` are live — the committed ring and the focus ring are both visible simultaneously,
+     * so an active item always shows both rings regardless of whether it is also selected.
      *
-     * @param {Object} symbolDef - Symbol definition
-     * @param {Object} styleColors - Token overrides
-     * @param {Object} mapStyle - Current map style config (provides selectedColor, activeColor, haloColor)
-     * @returns {string} Resolved SVG string
+     * @param {Object} symbolDef - The symbol definition, e.g. from {@link getSymbolDef}.
+     * @param {Object} styleColors - Token values, overriding the symbol's and the map's defaults.
+     * @param {MapStyleConfig} mapStyle - The current map style, which provides `selectedColor`, `activeColor` and `haloColor`.
+     * @returns {string} The resolved SVG.
      */
     resolveActive (symbolDef, styleColors, mapStyle) {
       const colors = resolveValues(symbolDef, styleColors || {}, mapStyle, constructorDefaults)
@@ -396,13 +419,14 @@ export const createSymbolRegistry = () => {
     },
 
     /**
-     * Resolve a symbol's SVG string for committed-selection rendering.
-     * selectedColor (committed ring) is shown; activeColor is set to 'none'.
+     * Resolves a symbol's SVG for **committed-selection rendering**. `{{selectedColor}}` is live (the
+     * black committed ring is visible) but `{{activeColor}}` is forced to `'none'` — use this when an item
+     * is selected but not the current keyboard cursor.
      *
-     * @param {Object} symbolDef - Symbol definition
-     * @param {Object} styleColors - Token overrides
-     * @param {Object} mapStyle - Current map style config (provides selectedColor, activeColor, haloColor)
-     * @returns {string} Resolved SVG string
+     * @param {Object} symbolDef - The symbol definition, e.g. from {@link getSymbolDef}.
+     * @param {Object} styleColors - Token values, overriding the symbol's and the map's defaults.
+     * @param {MapStyleConfig} mapStyle - The current map style, which provides `selectedColor`, `activeColor` and `haloColor`.
+     * @returns {string} The resolved SVG.
      */
     resolveSelected (symbolDef, styleColors, mapStyle) {
       const colors = resolveValues(symbolDef, styleColors || {}, mapStyle, constructorDefaults)

@@ -1,5 +1,7 @@
 # Symbol Config
 
+<!-- jsdoc-source src/types.js -->
+
 Symbol properties control the appearance of markers and point dataset features. The same properties apply whether you are configuring a marker, app-wide defaults via the constructor `symbolDefaults`, or a custom symbol registration.
 
 ## How values are resolved
@@ -21,28 +23,34 @@ backgroundColor: { outdoor: '#d4351c', dark: '#ff6b6b' }
 
 ---
 
+<!-- jsdoc property SymbolDefaults.symbol -->
 ### `symbol`
 **Type:** `string`
 **Default:** `'pin'`
 
 Registered symbol ID to use. Built-in values: `'pin'`, `'circle'`, `'square'`, `'hexagon'`, `'triangle'`, `'diamond'`. Ignored when `svgContent` is set.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property SymbolDefaults.size -->
 ### `size`
 **Type:** `'small' | 'medium' | 'large'`
 **Default:** `'medium'`
 
 Size of the symbol on the map: `'small'` is 75% and `'large'` 125% of `'medium'`. The shape and its graphic scale; the white halo and the selected/active rings stay the same width. The [map key](../plugins/map-key.md) always shows symbols at `'medium'`.
+<!-- /jsdoc -->
 
 SVG-template symbols (`svgContent`, or a symbol registered with `svg`) are scaled as a whole, including any rings they draw.
 
 ---
 
+<!-- jsdoc property SymbolDefaults.svgContent -->
 ### `svgContent`
 **Type:** `string`
 
 Inner SVG path content (no `<svg>` wrapper) to render as the symbol. Use `{{token}}` placeholders for colours. When set, `symbol` is ignored.
+<!-- /jsdoc -->
 
 ```js
 {
@@ -60,19 +68,23 @@ See [SVG structure](#svg-structure) for the standard three-layer pattern. Anythi
 
 ---
 
+<!-- jsdoc property SymbolDefaults.viewBox -->
 ### `viewBox`
 **Type:** `string`
-**Default:** registered symbol's viewBox, or `'0 0 44 44'`
+**Default:** `'0 0 44 44'`
 
 SVG `viewBox` attribute. Use alongside `svgContent` when your paths use a different coordinate space. Ignored by built-in symbols.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property SymbolDefaults.anchor -->
 ### `anchor`
 **Type:** `[number, number]`
-**Default:** registered symbol's anchor, or `[0.5, 0.5]`
+**Default:** `[0.5, 0.5]`
 
 Normalised `[x, y]` anchor point — which point on the symbol sits on the geographic coordinate. Each built-in symbol has its own default: the tip for `'pin'`, the centroid for `'triangle'`, and the centre for the others.
+<!-- /jsdoc -->
 
 - **On a built-in symbol**, `[0, 0]` is the top-left and `[1, 1]` the bottom-right of the shape.
 - **On a custom SVG symbol** (`svgContent` or a registered `svg`), it's a fraction of the symbol's `viewBox`.
@@ -84,26 +96,32 @@ anchor: [0.5, 0.5] // centre
 
 ---
 
+<!-- jsdoc property SymbolDefaults.backgroundColor -->
 ### `backgroundColor`
 **Type:** `string | Record<string, string>`
 **Default:** `'#ca3535'`
 
 Background fill colour of the symbol shape.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property SymbolDefaults.foregroundColor -->
 ### `foregroundColor`
 **Type:** `string | Record<string, string>`
 **Default:** `'#ffffff'`
 
 Foreground fill colour — the inner graphic element (e.g. the dot inside a pin).
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property SymbolDefaults.graphic -->
 ### `graphic`
 **Type:** `string`
 
 SVG `d` attribute value for the foreground graphic path. Replaces the inner shape (e.g. the dot inside a pin) while keeping the background, halo and selection ring intact.
+<!-- /jsdoc -->
 
 Pass a built-in name or supply your own path data:
 

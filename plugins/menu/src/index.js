@@ -17,7 +17,7 @@ import './menu.scss'
  * @typedef {Object} MenuItem
  *
  * @property {string} id
- * The option's value: a radio group's value, or a checkbox's id.
+ * The option's value: a radio group's value, or a checkbox's ID.
  *
  * @property {string} label
  * Text shown beside the option.
@@ -51,7 +51,7 @@ import './menu.scss'
  * The group's options.
  *
  * @property {MenuVisibleWhen} [visibleWhen]
- * When the group is shown.
+ * When the group is shown. A hidden group's URL parameter is removed.
  */
 
 /**
@@ -61,10 +61,11 @@ import './menu.scss'
  *
  * @property {MenuGroup[]} menu
  * The menu's groups of options. Datasets can be shown or hidden by the selected options with their
- * own `visibleWhen`.
+ * own {@link Dataset.visibleWhen visibleWhen}.
  *
  * @property {Partial<PluginManifest>} [manifest]
- * Overrides for the plugin's buttons, panels and controls, matched by `id`.
+ * Overrides for the plugin's buttons, panels and controls, matched by `id`. See
+ * {@link PluginDescriptor.manifest}.
  */
 
 /**

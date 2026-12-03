@@ -1,5 +1,7 @@
 # KeyboardShortcutDefinition
 
+<!-- jsdoc-source src/types.js -->
+
 Describes a single row in the keyboard shortcuts help panel (opened via <kbd>Shift</kbd> + <kbd>?</kbd>). Plugins register these via [PluginManifest](../plugins/plugin-manifest.md)'s `keyboardShortcuts`; the app's own built-in shortcuts use this same shape internally.
 
 Registering a `KeyboardShortcutDefinition` only adds a row to the help panel — it does **not** bind the key itself. Wire up the actual keydown/keyup handling separately (e.g. in your plugin's `InitComponent`) and use the same key combination in both places.
@@ -8,27 +10,33 @@ Registering a `KeyboardShortcutDefinition` only adds a row to the help panel —
 
 ---
 
+<!-- jsdoc property KeyboardShortcutDefinition.id -->
 ### `id`
 **Type:** `string`
 **Required**
 
 Unique shortcut identifier. Re-registering with an id already used by your plugin replaces that entry.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property KeyboardShortcutDefinition.title -->
 ### `title`
 **Type:** `string`
 **Required**
 
 Accessible title shown in the help panel.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property KeyboardShortcutDefinition.command -->
 ### `command`
 **Type:** `string`
 **Required**
 
 HTML string describing the key combination, wrapped in `<kbd>` tags:
+<!-- /jsdoc -->
 
 ```js
 {
@@ -53,25 +61,36 @@ HTML string describing the key combination, wrapped in `<kbd>` tags:
 
 ---
 
+<!-- jsdoc property KeyboardShortcutDefinition.context -->
 ### `context`
 **Type:** `'viewport' | 'listbox' | 'global'`
+**Default:** `'viewport'`
+
 **Optional, default:** `'viewport'`
+<!-- /jsdoc -->
 
 Which help-panel context this shortcut applies to. This only affects which tab the panel opens on by default when it's shown — it doesn't affect whether the row itself is displayed.
 
 ---
 
+<!-- jsdoc property KeyboardShortcutDefinition.group -->
 ### `group`
 **Type:** `string`
+**Default:** `'Navigate'`
+
 **Optional, default:** `'Navigate'`
+<!-- /jsdoc -->
 
 Tab label the shortcut is grouped under in the help panel. Shortcuts sharing a group (case/whitespace-insensitive) appear together under one tab. If every visible shortcut ends up sharing a single group, the panel renders as a flat list with no tabs at all.
 
 ---
 
+<!-- jsdoc property KeyboardShortcutDefinition.requiredConfig -->
 ### `requiredConfig`
 **Type:** `string[]`
+
 **Optional**
+<!-- /jsdoc -->
 
 App config keys that must all be truthy for the shortcut to appear in the help panel. Useful when your shortcut only does something meaningful once a related config option is set:
 
@@ -86,9 +105,13 @@ App config keys that must all be truthy for the shortcut to appear in the help p
 
 ---
 
+<!-- jsdoc property KeyboardShortcutDefinition.visuallyHidden -->
 ### `visuallyHidden`
 **Type:** `boolean`
+**Default:** `false`
+
 **Optional, default:** `false`
+<!-- /jsdoc -->
 
 When true, the row is hidden from sighted users (it stays in the DOM with a visually-hidden style) but remains discoverable by assistive technology. Use this for a shortcut with no visual affordance to discover it by otherwise — for example, one whose only effect is a screen reader announcement:
 

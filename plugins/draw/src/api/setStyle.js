@@ -15,12 +15,12 @@ const toPayload = (changes) =>
 
 /**
  * Change a feature's style: its `stroke`, `fill` and `strokeWidth` or, for a point, its symbol
- * properties. Only the properties given are changed. Setting `stroke`, `fill` or `strokeWidth` replaces
+ * properties (see {@link newPoint} above). Only the properties given are changed. Setting `stroke`, `fill` or `strokeWidth` replaces
  * all of its values, including colours set for each map style.
  *
  * @param {PluginContext} context - Supplied by the map: callers don't pass it.
  * @param {string} featureId - ID of the feature to change.
- * @param {DrawStyleChanges} [styleChanges] - The style properties to change.
+ * @param {DrawStyleChanges} [styleChanges] - The style properties to change: any mix of `stroke`, `fill`, `strokeWidth`, or the `symbol`-family properties listed under {@link newPoint}.
  * @returns {boolean} `false` if the feature doesn't exist.
  */
 export const setStyle = ({ mapState, mapProvider, services }, featureId, styleChanges = {}) => {

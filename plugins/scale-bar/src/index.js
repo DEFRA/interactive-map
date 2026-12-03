@@ -15,7 +15,8 @@ import './scaleBar.scss'
  * shows feet and miles.
  *
  * @property {Partial<PluginManifest>} [manifest]
- * Overrides for the plugin's buttons, panels and controls, matched by `id`.
+ * Overrides for the plugin's buttons, panels and controls, matched by `id`. See
+ * {@link PluginDescriptor.manifest}.
  */
 
 /**

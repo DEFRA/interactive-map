@@ -1,5 +1,7 @@
 # Draw Plugin
 
+<!-- jsdoc-source plugins/draw/src -->
+
 The draw plugin lets users draw and edit points, lines and polygons on the map. They can place vertices by click, tap or keyboard, and snap to existing map layers. Shapes are checked as they're built. Polygons can also be split and merged.
 
 Hooks let you add your own checks at each stage: as vertices are placed, as the shape changes, and when it's finished. Use them to apply your own rules, help users fix or review their shapes, and attach your own data.
@@ -56,11 +58,12 @@ Options are passed to the factory function when creating the plugin.
 
 ---
 
+<!-- jsdoc property DrawPluginOptions.snapLayers -->
 ### `snapLayers`
-
 **Type:** `string[]`
 
 Vector tile source-layer names to snap vertices to. They depend on your basemap style. When set, a Snap button lets users turn snapping on and off. Can be overridden for each draw or edit.
+<!-- /jsdoc -->
 
 There's no universal default, so check your style's vector tile sources for the source-layer names to use. The example below (`'OS/TopographicArea_1/Agricultural Land'`) is specific to an Ordnance Survey basemap style. The Snap button appears in the top row. To override the layers, pass `snapLayers` to `newPolygon`, `newLine`, `newPoint`, `editFeature` or `split`.
 
@@ -72,11 +75,12 @@ createDrawPlugin({
 
 ---
 
+<!-- jsdoc property DrawPluginOptions.snapMinZoom -->
 ### `snapMinZoom`
-
 **Type:** `number`
 
 The lowest zoom snapping works at. Below it, the Snap button is disabled.
+<!-- /jsdoc -->
 
 Use it to only snap at the zooms where the snap layers are shown. The user's on/off choice is kept. When the user has snap on and zooms below it during a draw or edit, a hint tells them to zoom in. While the button is disabled, the same text is its tooltip and is read by screen readers with the button.
 
@@ -89,36 +93,40 @@ createDrawPlugin({
 
 ---
 
+<!-- jsdoc property DrawPluginOptions.snapZoomInHintText -->
 ### `snapZoomInHintText`
-
 **Type:** `string`
 **Default:** `'Zoom in to use snap'`
 
 Hint shown when the user zooms below [`snapMinZoom`](#snapminzoom) with snap on. It's also read with the Snap button while it's disabled.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property DrawPluginOptions.onGeometryPreview -->
 ### `onGeometryPreview`
-
-**Type:** `Function`
+**Type:** `OnGeometryPreview`
 
 Synchronous check while a shape is drawn or dragged, and before a vertex is placed. Can be overridden per call. See [`onGeometryPreview`](#ongeometrypreviewevent).
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property DrawPluginOptions.onGeometryChange -->
 ### `onGeometryChange`
-
-**Type:** `Function`
+**Type:** `OnGeometryChange`
 
 Check after each change to a shape. Can return a Promise, so the shape can be checked against a service. Can be overridden per call. See [`onGeometryChange`](#ongeometrychangeevent-context).
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property DrawPluginOptions.onGeometryFinish -->
 ### `onGeometryFinish`
-
-**Type:** `Function`
+**Type:** `OnGeometryFinish`
 
 Check when a shape is finished. Can return a Promise. Can be overridden per call. See [`onGeometryFinish`](#ongeometryfinishevent-context).
+<!-- /jsdoc -->
 
 ---
 
@@ -127,23 +135,25 @@ Check when a shape is finished. Can return a Promise. Can be overridden per call
 > [!NOTE]
 > Each colour accepts a plain colour string or a style-keyed object (e.g. `{ light: '#1d70b8', dark: '#ffffff' }`).
 
-| Property | Description |
-|----------|-------------|
-| `shapeStroke` | **Type:** `string \| Record<string, string>`<br />Stroke colour of a shape that isn't being drawn or edited, when the feature has none of its own |
-| `shapeFill` | **Type:** `string \| Record<string, string>`<br />Fill colour of a shape that isn't being drawn or edited, when the feature has none of its own |
-| `strokeWidth` | **Type:** `number`<br />**Default:** `2`<br />Default stroke width in pixels |
-| `editStroke` | **Type:** `string \| Record<string, string>`<br />Stroke colour of the shape being drawn or edited |
-| `editFill` | **Type:** `string \| Record<string, string>`<br />Fill colour of the shape being drawn or edited |
-| `editVertex` | **Type:** `string \| Record<string, string>`<br />Colour of placed, unselected vertex handles |
-| `editMidpoint` | **Type:** `string \| Record<string, string>`<br />Colour of the midpoint handles used to insert a vertex on an edge |
-| `editActive` | **Type:** `string \| Record<string, string>`<br />Colour of the selected vertex handle |
-| `editHalo` | **Type:** `string \| Record<string, string>`<br />Colour of the halo behind vertex and midpoint handles |
-| `invalidStroke` | **Type:** `string \| Record<string, string>`<br />Stroke colour of the dashed outline shown while the shape fails validation |
-| `splitValid` | **Type:** `string \| Record<string, string>`<br />Colour of the split line while it would make a valid split |
-| `splitInvalid` | **Type:** `string \| Record<string, string>`<br />Colour of the split line while it wouldn't make a valid split |
-| `snapVertex` | **Type:** `string \| Record<string, string>`<br />Colour of the snap indicator over a vertex |
-| `snapEdge` | **Type:** `string \| Record<string, string>`<br />Colour of the snap indicator over an edge |
-| `snapRadius` | **Type:** `number`<br />**Default:** `12`<br />Snap tolerance in pixels |
+<!-- jsdoc table DrawPluginOptions include=shapeStroke,shapeFill,strokeWidth,editStroke,editFill,editVertex,editMidpoint,editActive,editHalo,invalidStroke,splitValid,splitInvalid,snapVertex,snapEdge,snapRadius -->
+| Property | Type | Description |
+|----------|------|-------------|
+| `shapeStroke` | `string \| Record<string, string>` | Stroke colour of a shape that isn't being drawn or edited, when the feature has none of its own |
+| `shapeFill` | `string \| Record<string, string>` | Fill colour of a shape that isn't being drawn or edited, when the feature has none of its own |
+| `strokeWidth` | `number` | Default stroke width in pixels. **Default:** `2` |
+| `editStroke` | `string \| Record<string, string>` | Stroke colour of the shape being drawn or edited |
+| `editFill` | `string \| Record<string, string>` | Fill colour of the shape being drawn or edited |
+| `editVertex` | `string \| Record<string, string>` | Colour of placed, unselected vertex handles |
+| `editMidpoint` | `string \| Record<string, string>` | Colour of the midpoint handles used to insert a vertex on an edge |
+| `editActive` | `string \| Record<string, string>` | Colour of the selected vertex handle |
+| `editHalo` | `string \| Record<string, string>` | Colour of the halo behind vertex and midpoint handles |
+| `invalidStroke` | `string \| Record<string, string>` | Stroke colour of the dashed outline shown while the shape fails validation |
+| `splitValid` | `string \| Record<string, string>` | Colour of the split line while it would make a valid split |
+| `splitInvalid` | `string \| Record<string, string>` | Colour of the split line while it wouldn't make a valid split |
+| `snapVertex` | `string \| Record<string, string>` | Colour of the snap indicator over a vertex |
+| `snapEdge` | `string \| Record<string, string>` | Colour of the snap indicator over an edge |
+| `snapRadius` | `number` | Snap tolerance in pixels. **Default:** `12` |
+<!-- /jsdoc -->
 
 ```js
 createDrawPlugin({
@@ -156,11 +166,12 @@ createDrawPlugin({
 
 ---
 
+<!-- jsdoc property DrawPluginOptions.manifest -->
 ### `manifest`
-
 **Type:** `Partial<PluginManifest>`
 
-Overrides for the plugin's buttons, panels and controls, matched by `id`. See [PluginDescriptor `manifest`](./plugin-descriptor.md#manifest).
+Overrides for the plugin's buttons, panels and controls, matched by `id`. See [`PluginDescriptor.manifest`](./plugin-descriptor.md#manifest).
+<!-- /jsdoc -->
 
 ## Validation
 
@@ -339,21 +350,23 @@ Methods are called on the plugin instance. `newPolygon`, `newLine`, `newPoint`, 
 
 ---
 
+<!-- jsdoc method newPolygon expand=options -->
 ### `newPolygon(featureId, options?)`
 
 Start drawing a new polygon. Needs the plugin to be ready: call it after `draw:ready`.
 
-| Argument | Description |
-|----------|-------------|
-| `featureId` | **Type:** `string`<br />**Required**<br />ID to give the finished feature |
-| `options.snapLayers` | **Type:** `string[]`<br />Overrides the plugin-level `snapLayers` for this session |
-| `options.onGeometryPreview` | **Type:** `Function`<br />Replaces the plugin-level `onGeometryPreview` for this session — see [Validation](#validation) |
-| `options.onGeometryChange` | **Type:** `Function`<br />Replaces the plugin-level `onGeometryChange` for this session — see [Validation](#validation) |
-| `options.onGeometryFinish` | **Type:** `Function`<br />Replaces the plugin-level `onGeometryFinish` for this session — see [Validation](#validation) |
-| `options.stroke` | **Type:** `string \| Record<string, string>`<br />Stroke colour for this shape |
-| `options.fill` | **Type:** `string \| Record<string, string>`<br />Fill colour for this shape |
-| `options.strokeWidth` | **Type:** `number`<br />Stroke width in pixels for this shape |
-| `options.properties` | **Type:** `Record<string, any>`<br />Custom GeoJSON properties to set on the finished feature |
+| Argument | Type | Description |
+|----------|------|-------------|
+| `featureId` | `string` | ID to give the finished feature |
+| `options.snapLayers` | `string[]` | Optional. Overrides the plugin-level `snapLayers` for this session |
+| `options.onGeometryPreview` | `OnGeometryPreview` | Optional. Replaces the plugin-level `onGeometryPreview` for this session. See [Validation](#validation) |
+| `options.onGeometryChange` | `OnGeometryChange` | Optional. Replaces the plugin-level `onGeometryChange` for this session. See [Validation](#validation) |
+| `options.onGeometryFinish` | `OnGeometryFinish` | Optional. Replaces the plugin-level `onGeometryFinish` for this session. See [Validation](#validation) |
+| `options.stroke` | `string \| Record<string, string>` | Optional. Stroke colour for this shape |
+| `options.fill` | `string \| Record<string, string>` | Optional. Fill colour for this shape |
+| `options.strokeWidth` | `number` | Optional. Stroke width in pixels for this shape |
+| `options.properties` | `Record<string, any>` | Optional. Custom GeoJSON properties to set on the finished feature |
+<!-- /jsdoc -->
 
 ```js
 drawPlugin.newPolygon(crypto.randomUUID(), {
@@ -364,9 +377,16 @@ drawPlugin.newPolygon(crypto.randomUUID(), {
 
 ---
 
+<!-- jsdoc method newLine -->
 ### `newLine(featureId, options?)`
 
 Start drawing a new line. Takes the same options as `newPolygon`. Needs the plugin to be ready: call it after `draw:ready`.
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `featureId` | `string` | ID to give the finished feature |
+| `options` | `NewShapeOptions` | Optional. The same options as `newPolygon` |
+<!-- /jsdoc -->
 
 ```js
 drawPlugin.newLine(crypto.randomUUID(), {
@@ -377,27 +397,29 @@ drawPlugin.newLine(crypto.randomUUID(), {
 
 ---
 
+<!-- jsdoc method newPoint expand=options -->
 ### `newPoint(featureId, options?)`
 
 Start drawing a new point. Unlike `newPolygon` and `newLine`, the point is created as soon as it's placed: there's no Done step. Points with no symbol options use the plugin's default marker.
 
-| Argument | Description |
-|----------|-------------|
-| `featureId` | **Type:** `string`<br />**Required**<br />ID to give the finished feature |
-| `options.snapLayers` | **Type:** `string[]`<br />Overrides the plugin-level `snapLayers` for this session |
-| `options.onGeometryPreview` | **Type:** `Function`<br />Replaces the plugin-level `onGeometryPreview` for this session — see [Validation](#validation) |
-| `options.onGeometryChange` | **Type:** `Function`<br />Replaces the plugin-level `onGeometryChange` for this session — see [Validation](#validation) |
-| `options.onGeometryFinish` | **Type:** `Function`<br />Replaces the plugin-level `onGeometryFinish` for this session — see [Validation](#validation) |
-| `options.properties` | **Type:** `Record<string, any>`<br />Custom GeoJSON properties to set on the finished feature |
-| `options.symbol` | **Type:** `string`<br />Built-in symbol id: `'pin'`, `'circle'`, `'square'`, `'hexagon'`, `'triangle'` or `'diamond'` |
-| `options.symbolSvgContent` | **Type:** `string`<br />Custom SVG markup, used instead of `symbol` |
-| `options.symbolBackgroundColor` | **Type:** `string \| Record<string, string>`<br />Symbol background colour |
-| `options.symbolForegroundColor` | **Type:** `string \| Record<string, string>`<br />Symbol foreground colour |
-| `options.symbolGraphic` | **Type:** `string`<br />The symbol's inner graphic: a built-in name or SVG path data |
-| `options.symbolHaloWidth` | **Type:** `number`<br />Symbol halo width |
-| `options.symbolViewBox` | **Type:** `string`<br />SVG `viewBox`, for use with `symbolSvgContent` |
-| `options.symbolAnchor` | **Type:** `[number, number]`<br />Normalised `[x, y]` anchor point |
-| `options.symbolSize` | **Type:** `'small' \| 'medium' \| 'large'`<br />Symbol size. See [Symbol Config](../api/symbol-config.md#size) |
+| Argument | Type | Description |
+|----------|------|-------------|
+| `featureId` | `string` | ID to give the finished feature |
+| `options.snapLayers` | `string[]` | Optional. Overrides the plugin-level `snapLayers` for this session |
+| `options.onGeometryPreview` | `OnGeometryPreview` | Optional. Replaces the plugin-level `onGeometryPreview` for this session. See [Validation](#validation) |
+| `options.onGeometryChange` | `OnGeometryChange` | Optional. Replaces the plugin-level `onGeometryChange` for this session. See [Validation](#validation) |
+| `options.onGeometryFinish` | `OnGeometryFinish` | Optional. Replaces the plugin-level `onGeometryFinish` for this session. See [Validation](#validation) |
+| `options.properties` | `Record<string, any>` | Optional. Custom GeoJSON properties to set on the finished feature |
+| `options.symbol` | `string` | Optional. Built-in symbol id: `'pin'`, `'circle'`, `'square'`, `'hexagon'`, `'triangle'` or `'diamond'` |
+| `options.symbolSvgContent` | `string` | Optional. Custom SVG markup, used instead of `symbol` |
+| `options.symbolBackgroundColor` | `string \| Record<string, string>` | Optional. Symbol background colour |
+| `options.symbolForegroundColor` | `string \| Record<string, string>` | Optional. Symbol foreground colour |
+| `options.symbolGraphic` | `string` | Optional. The symbol's inner graphic: a built-in name or SVG path data |
+| `options.symbolHaloWidth` | `number` | Optional. Symbol halo width |
+| `options.symbolViewBox` | `string` | Optional. SVG `viewBox`, for use with `symbolSvgContent` |
+| `options.symbolAnchor` | `[number, number]` | Optional. Normalised `[x, y]` anchor point |
+| `options.symbolSize` | `'small' \| 'medium' \| 'large'` | Optional. Symbol size. See [Symbol Config](../api/symbol-config.md#size) |
+<!-- /jsdoc -->
 
 These mirror [MarkerOptions](../api/marker-config.md#markeroptions)' `symbol`-family properties (prefixed with `symbol` here to sit alongside other feature properties) — see [Symbol Config](../api/symbol-config.md) for the full resolution order and SVG token structure.
 
@@ -410,19 +432,21 @@ drawPlugin.newPoint(crypto.randomUUID(), {
 
 ---
 
+<!-- jsdoc method editFeature expand=options -->
 ### `editFeature(featureId, options?)`
 
-Open an existing feature in edit mode: vertex editing for a `Polygon` or `LineString`, or dragging for a `Point`. Returns `false`, without doing anything, if the feature doesn't exist or the plugin isn't ready. Check it before assuming the edit session started.
+Open an existing feature in edit mode: vertex editing for a `Polygon` or `LineString`, or dragging for a `Point`.
 
-| Argument | Description |
-|----------|-------------|
-| `featureId` | **Type:** `string`<br />**Required**<br />ID of the feature to edit |
-| `options.snapLayers` | **Type:** `string[]`<br />Overrides the plugin-level `snapLayers` for this session |
-| `options.onGeometryPreview` | **Type:** `Function`<br />Replaces the plugin-level `onGeometryPreview` for this session — see [Validation](#validation) |
-| `options.onGeometryChange` | **Type:** `Function`<br />Replaces the plugin-level `onGeometryChange` for this session — see [Validation](#validation) |
-| `options.onGeometryFinish` | **Type:** `Function`<br />Replaces the plugin-level `onGeometryFinish` for this session — see [Validation](#validation) |
+**Returns:** `boolean`. `false`, without doing anything, if the feature doesn't exist or the plugin isn't ready. Check it before assuming the edit session started.
 
-**Returns:** `boolean`
+| Argument | Type | Description |
+|----------|------|-------------|
+| `featureId` | `string` | ID of the feature to edit |
+| `options.snapLayers` | `string[]` | Optional. Overrides the plugin-level `snapLayers` for this session |
+| `options.onGeometryPreview` | `OnGeometryPreview` | Optional. Replaces the plugin-level `onGeometryPreview` for this session. See [Validation](#validation) |
+| `options.onGeometryChange` | `OnGeometryChange` | Optional. Replaces the plugin-level `onGeometryChange` for this session. See [Validation](#validation) |
+| `options.onGeometryFinish` | `OnGeometryFinish` | Optional. Replaces the plugin-level `onGeometryFinish` for this session. See [Validation](#validation) |
+<!-- /jsdoc -->
 
 ```js
 const editSuccess = drawPlugin.editFeature(selectedFeatureId)
@@ -433,19 +457,21 @@ if (!editSuccess) {
 
 ---
 
+<!-- jsdoc method addFeature expand=feature -->
 ### `addFeature(feature)`
 
 Add a `Point`, `LineString` or `Polygon` feature to the map without a draw session, e.g. to load existing shapes on `draw:ready`. A feature saved from [`draw:created`](#drawcreated) or [`draw:edited`](#drawedited) keeps its style in `properties`, so it can be added back as it is. A feature with a missing or unsupported geometry is ignored, with a warning.
 
-| Argument | Description |
-|----------|-------------|
-| `feature.id` | **Type:** `string`<br />**Required**<br />Feature ID |
-| `feature.type` | **Type:** `'Feature'`<br />**Default:** `'Feature'`<br />GeoJSON type |
-| `feature.geometry` | **Type:** `GeoJSON.Point \| GeoJSON.LineString \| GeoJSON.Polygon`<br />**Required**<br />A `Point`, `LineString` or `Polygon` geometry |
-| `feature.stroke` | **Type:** `string \| Record<string, string>`<br />Stroke colour (`LineString` and `Polygon`). Replaces any stroke colours in `properties` |
-| `feature.fill` | **Type:** `string \| Record<string, string>`<br />Fill colour (`Polygon`). Replaces any fill colours in `properties` |
-| `feature.strokeWidth` | **Type:** `number`<br />Stroke width in pixels (`LineString` and `Polygon`). Replaces any stroke widths in `properties` |
-| `feature.properties` | **Type:** `Record<string, any>`<br />GeoJSON properties. A `Point`'s symbol properties go here (see `newPoint` above) |
+| Argument | Type | Description |
+|----------|------|-------------|
+| `feature.id` | `string` | Feature ID |
+| `feature.type` | `'Feature'` | Optional. GeoJSON type. **Default:** `'Feature'` |
+| `feature.geometry` | `GeoJSON.Point \| GeoJSON.LineString \| GeoJSON.Polygon` | A `Point`, `LineString` or `Polygon` geometry |
+| `feature.stroke` | `string \| Record<string, string>` | Optional. Stroke colour (`LineString` and `Polygon`). Replaces any stroke colours in `properties` |
+| `feature.fill` | `string \| Record<string, string>` | Optional. Fill colour (`Polygon`). Replaces any fill colours in `properties` |
+| `feature.strokeWidth` | `number` | Optional. Stroke width in pixels (`LineString` and `Polygon`). Replaces any stroke widths in `properties` |
+| `feature.properties` | `Record<string, any>` | Optional. GeoJSON properties. A `Point`'s symbol properties go here (see [`newPoint`](#newpointfeatureid-options) above) |
+<!-- /jsdoc -->
 
 ```js
 interactiveMap.on('draw:ready', () => {
@@ -469,18 +495,20 @@ interactiveMap.on('draw:ready', () => {
 
 ---
 
-### `setStyle(featureId, styleChanges)`
+<!-- jsdoc method setStyle -->
+### `setStyle(featureId, styleChanges?)`
 
-Change a feature's style: its `stroke`, `fill` and `strokeWidth` or, for a point, its symbol properties (see `newPoint` above). Only the properties given are changed. Setting `stroke`, `fill` or `strokeWidth` replaces all of its values, including colours set for each map style. Returns `false` if the feature doesn't exist.
+Change a feature's style: its `stroke`, `fill` and `strokeWidth` or, for a point, its symbol properties (see [`newPoint`](#newpointfeatureid-options) above). Only the properties given are changed. Setting `stroke`, `fill` or `strokeWidth` replaces all of its values, including colours set for each map style.
+
+**Returns:** `boolean`. `false` if the feature doesn't exist.
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `featureId` | `string` | ID of the feature to change |
+| `styleChanges` | `DrawStyleChanges` | Optional. The style properties to change: any mix of `stroke`, `fill`, `strokeWidth`, or the `symbol`-family properties listed under [`newPoint`](#newpointfeatureid-options) |
+<!-- /jsdoc -->
 
 So `setStyle(id, { stroke: '#d4351c' })` shows the new colour in every map style. Colours for each style are stored as properties named after the style, such as `strokeDark` for a style with the ID `dark`, so avoid giving your own properties names like these.
-
-| Argument | Description |
-|----------|-------------|
-| `featureId` | **Type:** `string`<br />**Required**<br />ID of the feature to change |
-| `styleChanges` | **Type:** `{ stroke?, fill?, strokeWidth?, symbol?, symbolSvgContent?, … }`<br />**Required**<br />The style properties to change: any mix of `stroke`, `fill`, `strokeWidth`, or the `symbol`-family properties listed under `newPoint` |
-
-**Returns:** `boolean`
 
 ```js
 drawPlugin.setStyle('monument1', { symbolBackgroundColor: { outdoor: '#1d70b8', dark: '#4c9ed9' } })
@@ -488,18 +516,20 @@ drawPlugin.setStyle('monument1', { symbolBackgroundColor: { outdoor: '#1d70b8', 
 
 ---
 
-### `setProperties(featureId, properties)`
+<!-- jsdoc method setProperties -->
+### `setProperties(featureId, properties?)`
 
-Add or change a feature's own properties, such as details from a form. They're kept on the feature, so later [`draw:edited`](#drawedited) events include them, and cancelling an edit keeps them. Returns `false` if the feature doesn't exist.
+Add or change a feature's own properties, such as details from a form. They're kept on the feature, so later [`draw:edited`](#drawedited) events include them, and cancelling an edit keeps them.
 
 New values replace old ones with the same name, and objects are replaced, not merged. `undefined` values are skipped, and `null` is kept, to clear a property. Style and draw's internal properties are ignored, with a warning: use [`setStyle`](#setstylefeatureid-stylechanges) for style.
 
-| Argument | Description |
-|----------|-------------|
-| `featureId` | **Type:** `string`<br />**Required**<br />ID of the feature to change |
-| `properties` | **Type:** `Record<string, any>`<br />**Required**<br />Properties to add or change |
+**Returns:** `boolean`. `false` if the feature doesn't exist.
 
-**Returns:** `boolean`
+| Argument | Type | Description |
+|----------|------|-------------|
+| `featureId` | `string` | ID of the feature to change |
+| `properties` | `Record<string, any>` | Optional. Properties to add or change |
+<!-- /jsdoc -->
 
 ```js
 detailsForm.addEventListener('submit', () => {
@@ -509,13 +539,15 @@ detailsForm.addEventListener('submit', () => {
 
 ---
 
+<!-- jsdoc method deleteFeature -->
 ### `deleteFeature(featureIds)`
 
 Remove one or more features from the map.
 
-| Argument | Description |
-|----------|-------------|
-| `featureIds` | **Type:** `string \| string[]`<br />ID of the feature to remove, or IDs of the features |
+| Argument | Type | Description |
+|----------|------|-------------|
+| `featureIds` | `string \| string[]` | ID of the feature to remove, or IDs of the features |
+<!-- /jsdoc -->
 
 ```js
 drawPlugin.deleteFeature('test1234')
@@ -524,16 +556,18 @@ drawPlugin.deleteFeature(['test1234', 'test5678'])
 
 ---
 
+<!-- jsdoc method split -->
 ### `split(featureId, options?)`
 
 Start drawing a line across a polygon to split it in two. It always snaps to the polygon's own outline, as well as any `snapLayers`.
 
 Splitting doesn't change the map: it doesn't remove the polygon or add the two new ones. Listen for [`draw:split`](#drawsplit), then call `deleteFeature` and `addFeature` yourself.
 
-| Argument | Description |
-|----------|-------------|
-| `featureId` | **Type:** `string`<br />**Required**<br />ID of the polygon to split |
-| `options.snapLayers` | **Type:** `string[]`<br />More layers to snap to, as well as the polygon's own outline |
+| Argument | Type | Description |
+|----------|------|-------------|
+| `featureId` | `string` | ID of the polygon to split |
+| `options.snapLayers` | `string[]` | Optional. More layers to snap to, as well as the polygon's own outline |
+<!-- /jsdoc -->
 
 ```js
 drawPlugin.split(selectedFeatureId)
@@ -553,17 +587,19 @@ interactiveMap.on('draw:split', (event) => {
 
 ---
 
+<!-- jsdoc method merge -->
 ### `merge(featureIds)`
 
 Merge contiguous polygons into one.
 
 Like `split`, merging doesn't change the map. Use the returned feature, or listen for [`draw:merge`](#drawmerge), then call `deleteFeature` and `addFeature` yourself.
 
-| Argument | Description |
-|----------|-------------|
-| `featureIds` | **Type:** `string[]`<br />IDs of the polygons to merge |
-
 **Returns:** `GeoJSON.Feature | null`. The merged feature, or `null` if the polygons can't be merged, e.g. because they aren't contiguous.
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `featureIds` | `string[]` | IDs of the polygons to merge |
+<!-- /jsdoc -->
 
 ```js
 drawPlugin.merge(selectedFeatureIds)
@@ -581,15 +617,17 @@ interactiveMap.on('draw:merge', (event) => {
 
 ---
 
+<!-- jsdoc method setGeometry -->
 ### `setGeometry(geometry)`
 
-Replace the shape in the current edit session, e.g. with a corrected boundary from a service. The change can be undone, and is checked like any other change, with phase `'change'`. Returns `false`, without doing anything, outside an edit session or when the geometry type differs from the shape's.
+Replace the shape in the current edit session, e.g. with a corrected boundary from a service. The change can be undone, and is checked like any other change, with phase `'change'`.
 
-| Argument | Description |
-|----------|-------------|
-| `geometry` | **Type:** `GeoJSON.Point \| GeoJSON.LineString \| GeoJSON.Polygon`<br />**Required**<br />The new geometry, of the same type as the shape being edited |
+**Returns:** `boolean`. `false`, without doing anything, outside an edit session or when the geometry type differs from the shape's.
 
-**Returns:** `boolean`
+| Argument | Type | Description |
+|----------|------|-------------|
+| `geometry` | `GeoJSON.Point \| GeoJSON.LineString \| GeoJSON.Polygon` | The new geometry, of the same type as the shape being edited |
+<!-- /jsdoc -->
 
 ```js
 drawPlugin.setGeometry(correctedBoundary)
@@ -597,15 +635,17 @@ drawPlugin.setGeometry(correctedBoundary)
 
 ---
 
+<!-- jsdoc method recheckGeometry -->
 ### `recheckGeometry(detail?)`
 
-Call `onGeometryChange` again for the current shape, unchanged, with phase `'recheck'`. Use it when the answer may have changed without the shape changing, e.g. after the user chooses to ignore a warning, or to retry a check that failed. Returns `false`, without doing anything, outside a draw or edit session, or before the shape has been checked.
+Call `onGeometryChange` again for the current shape, unchanged, with phase `'recheck'`. Use it when the answer may have changed without the shape changing, e.g. after the user chooses to ignore a warning, or to retry a check that failed.
 
-| Argument | Description |
-|----------|-------------|
-| `detail` | **Type:** `any`<br />Passed to `onGeometryChange` as `event.detail`, e.g. to tell an ignored warning from a retry |
+**Returns:** `boolean`. `false`, without doing anything, outside a draw or edit session, or before the shape has been checked.
 
-**Returns:** `boolean`
+| Argument | Type | Description |
+|----------|------|-------------|
+| `detail` | `any` | Optional. Passed to `onGeometryChange` as `event.detail`, e.g. to tell an ignored warning from a retry |
+<!-- /jsdoc -->
 
 ```js
 const ignoredWarnings = new Set()
@@ -893,12 +933,14 @@ interactiveMap.on('draw:geometryinvalid', ({ reason }) => {
 
 ### Methods
 
+<!-- jsdoc summary plugins/draw-es/src/api/newPolygon.js#newPolygon,plugins/draw-es/src/api/editFeature.js#editFeature,plugins/draw-es/src/api/addFeature.js#addFeature,plugins/draw-es/src/api/deleteFeature.js#deleteFeature -->
 | Method | Description |
 |--------|-------------|
 | `newPolygon(featureId)` | Start drawing a new polygon with this ID. When it's finished, it opens for reshaping until Done is pressed |
 | `editFeature(featureId)` | Reshape a polygon already added to the map, zooming to it |
-| `addFeature(feature)` | Add a polygon `GeoJSON.Feature` to the map. Returns `{ success: boolean }`: `false` if the geometry couldn't be drawn |
+| `addFeature(feature, simplifyOptions?)` | Add a polygon `GeoJSON.Feature` to the map. Returns `{ success: boolean }`: `success` is `false` if the geometry couldn't be drawn |
 | `deleteFeature(featureId)` | Remove a polygon, ending any draw or edit |
+<!-- /jsdoc -->
 
 ### Events
 

@@ -54,11 +54,12 @@ const createSplitCommitValidator = ({ draw, dispatch, polygonFeature }) => ({ fe
  * outline, as well as any `snapLayers`.
  *
  * Splitting doesn't change the map: it doesn't remove the polygon or add the two new ones. Listen for
- * `draw:split`, then call `deleteFeature` and `addFeature` yourself.
+ * {@link draw:split}, then call `deleteFeature` and `addFeature` yourself.
  *
  * @param {PluginContext} context - Supplied by the map: callers don't pass it.
  * @param {string} featureId - ID of the polygon to split.
- * @param {{ snapLayers?: string[] }} [options] - More layers to snap to, as well as the polygon's own outline.
+ * @param {{ snapLayers?: string[] }} [options] - Options for the split.
+ * @param {string[]} [options.snapLayers] - More layers to snap to, as well as the polygon's own outline.
  */
 export const split = ({ appState, appConfig, pluginState, mapState, mapProvider, services }, featureId, options = {}) => {
   const { dispatch } = pluginState

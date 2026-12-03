@@ -37,3 +37,23 @@ This project uses [Docusaurus](https://docusaurus.io/) to generate interactive d
    ```bash
    npm run docs:serve
    ```
+
+## Reference docs generated from JSDoc
+
+The reference parts of the docs are generated from the JSDoc comments in the source, so the JSDoc is the place to change them. That covers each option's and property's heading, type, default and description, property tables, and each method's signature, description, return value and arguments.
+
+Generated content sits between markers, and everything outside the markers is written by hand:
+
+```md
+<!-- jsdoc property Dataset.label -->
+...generated...
+<!-- /jsdoc -->
+```
+
+After changing JSDoc, run:
+
+```bash
+npm run docs:generate
+```
+
+`docs:dev` and `docs:build` run it first, and CI runs `npm run docs:check`, which fails if any page is out of date with the JSDoc. When a typedef gains a property, `docs:generate` adds a section for it next to the others. See [scripts/generate-docs.mjs](scripts/generate-docs.mjs) for the marker types and their options.

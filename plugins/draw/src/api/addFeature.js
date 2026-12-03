@@ -16,7 +16,7 @@ const isValidFeature = (feature) =>
 
 /**
  * Add a `Point`, `LineString` or `Polygon` feature to the map without a draw session, e.g. to load
- * existing shapes on `draw:ready`. A feature saved from `draw:created` or `draw:edited` keeps its style
+ * existing shapes on `draw:ready`. A feature saved from {@link draw:created} or {@link draw:edited} keeps its style
  * in `properties`, so it can be added back as it is. A feature with a missing or unsupported geometry is
  * ignored, with a warning.
  *

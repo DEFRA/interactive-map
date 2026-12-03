@@ -1,15 +1,19 @@
 # PluginManifest
 
+<!-- jsdoc-source src/types.js -->
+
 Manifest defining a plugin's buttons, panels, controls, icons, API methods, and state.
 
 ## Properties
 
 ---
 
+<!-- jsdoc property PluginManifest.api -->
 ### `api`
 **Type:** `Record<string, Function>`
 
 Public methods exposed by the plugin for external use. These methods can be called via the plugin instance:
+<!-- /jsdoc -->
 
 ```js
 myPlugin.doSomething()
@@ -30,10 +34,12 @@ Each function receives a [PluginContext](./plugin-context.md) as its first argum
 
 ---
 
+<!-- jsdoc property PluginManifest.applicationModes -->
 ### `applicationModes`
-**Type:** `Object<string, { include?: string[] | null, exclude?: string[] | null }>`
+**Type:** `Object<string, ApplicationModeOptions>`
 
 The [application modes](./plugin-context.md#setapplicationmode) your plugin enters, keyed by mode id, and what each one shows. Your plugin enters and leaves them with `setApplicationMode(id)` and `clearApplicationMode(id)`.
+<!-- /jsdoc -->
 
 - **`include`** — the mode takes over the interface: everything is hidden except these buttons, panels and controls and your plugin's own items, which are always kept.
 - **`exclude`** — these are hidden; everything else stays.
@@ -49,10 +55,12 @@ Several plugins can declare the same mode, e.g. to keep their own control visibl
 
 ---
 
+<!-- jsdoc property PluginManifest.buttons -->
 ### `buttons`
 **Type:** `ButtonDefinition[]`
 
 Button definitions to register in the UI.
+<!-- /jsdoc -->
 
 Buttons come with pre-built behaviour and styling, including icon support, labels, tooltips, and pressed states. Supports responsive breakpoint configuration.
 
@@ -60,10 +68,12 @@ See [ButtonDefinition](../api/button-definition.md) for full details.
 
 ---
 
+<!-- jsdoc property PluginManifest.controls -->
 ### `controls`
 **Type:** `ControlDefinition[]`
 
 Custom control definitions to register in the UI.
+<!-- /jsdoc -->
 
 Use controls for bespoke UI elements that don't fit the button or panel pattern. Controls have no pre-built behaviour or styling—you have full control over rendering and interaction. Supports responsive breakpoint configuration.
 
@@ -71,10 +81,12 @@ See [ControlDefinition](../api/control-definition.md) for full details.
 
 ---
 
+<!-- jsdoc property PluginManifest.icons -->
 ### `icons`
 **Type:** `IconDefinition[]`
 
 Icon definitions to register in the icon registry.
+<!-- /jsdoc -->
 
 The icon registry is a singleton shared across all map instances and plugins. Registering an icon with an existing ID will override it. This enforces visual consistency across the application, including when multiple map instances exist on the same page.
 
@@ -82,10 +94,12 @@ See [IconDefinition](../api/icon-definition.md) for full details.
 
 ---
 
+<!-- jsdoc property PluginManifest.InitComponent -->
 ### `InitComponent`
 **Type:** `ComponentType`
 
 A React/Preact component rendered when the plugin loads. Use this for initialisation logic, side effects, or rendering hidden UI elements.
+<!-- /jsdoc -->
 
 - Mounted once when the app loads
 - Re-renders when [PluginContext](./plugin-context.md) state changes (e.g., `appState`, `pluginState`, `mapState`)
@@ -106,19 +120,23 @@ const InitComponent = ({ appState, mapProvider, pluginState }) => {
 
 ---
 
+<!-- jsdoc property PluginManifest.keyboardShortcuts -->
 ### `keyboardShortcuts`
 **Type:** `KeyboardShortcutDefinition[]`
 
 Keyboard shortcut definitions shown in the keyboard shortcuts help panel (opened via <kbd>Shift</kbd> + <kbd>?</kbd>). Registering one only adds a row to the help panel — bind the actual key handling separately, e.g. in your plugin's `InitComponent`.
+<!-- /jsdoc -->
 
 See [KeyboardShortcutDefinition](../api/keyboard-shortcut-definition.md) for full details.
 
 ---
 
+<!-- jsdoc property PluginManifest.panels -->
 ### `panels`
 **Type:** `PanelDefinition[]`
 
 Panel definitions to register in the UI.
+<!-- /jsdoc -->
 
 Panels come with pre-built behaviour and styling, including headings, dismissible states, and modal overlays. Supports responsive breakpoint configuration.
 
@@ -126,10 +144,12 @@ See [PanelDefinition](../api/panel-definition.md) for full details.
 
 ---
 
+<!-- jsdoc property PluginManifest.reducer -->
 ### `reducer`
 **Type:** `{ initialState: Record<string, any>, actions: Record<string, Function> }`
 
 Reducer configuration for plugin state management.
+<!-- /jsdoc -->
 
 ```js
 {

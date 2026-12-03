@@ -111,7 +111,8 @@ import './datasets.scss'
  * large to load at once.
  *
  * @property {string | string[]} [tiles]
- * Vector tile URL template, or templates, e.g. `'https://example.com/tiles/{z}/{x}/{y}'`.
+ * Vector tile URL template, or templates, e.g. `'https://example.com/tiles/{z}/{x}/{y}'`. When set,
+ * the dataset uses a vector tile source instead of GeoJSON.
  *
  * @property {string} [sourceLayer]
  * The layer to render within the vector tile source. Required with `tiles`.
@@ -122,7 +123,7 @@ import './datasets.scss'
  *
  * @property {string} [idProperty]
  * Property that uniquely identifies features in a static `geojson` source. Needed for
- * `setFeatureVisibility`. For `dynamicGeoJSON`, set it inside that object instead.
+ * {@link setFeatureVisibility}. For `dynamicGeoJSON`, set it inside that object instead.
  *
  * @property {boolean} [generateIds]
  * MapLibre only. Gives GeoJSON features integer IDs by their position, for `setFeatureVisibility`
@@ -145,24 +146,27 @@ import './datasets.scss'
  * allow it. Sublayers inherit it.
  *
  * @property {boolean} [showInKey=false]
- * Shows the dataset in the Key panel, which needs the map key plugin. Sublayers inherit it.
+ * Shows the dataset in the Key panel, which needs the {@link MapKeyPluginOptions map key plugin}.
+ * Sublayers inherit it.
  *
  * @property {boolean} [showInMenu=false]
  * Shows the dataset in the Layers menu, so users can turn it on and off. Sublayers inherit it.
  *
  * @property {string} [groupLabel]
- * Groups this dataset with others that have the same `groupLabel` in the Layers menu.
+ * Groups this dataset with others that have the same `groupLabel` in the Layers menu. They're shown
+ * as a single collapsible group.
  *
  * @property {string} [groupId]
- * ID of the dataset's group in the Key panel, used to match `MapKeyPluginOptions.groups` and
- * `addSymbol` entries. Defaults to the group label (`groupLabel`, else the dataset's `label` for its
+ * ID of the dataset's group in the Key panel, used to match {@link MapKeyPluginOptions.groups} and
+ * {@link plugins/map-key/src/api/addSymbol.js#addSymbol} entries. Defaults to the group label (`groupLabel`, else the dataset's `label` for its
  * sublayers) in lower case, with spaces replaced by hyphens. Sublayers inherit it.
  *
  * @property {DatasetStyle} [style]
- * How the dataset looks.
+ * How the dataset looks. All style properties must be nested within this object.
  *
  * @property {Sublayer[]} [sublayers]
- * Rules that partition the dataset into visually distinct groups of features.
+ * Rules that partition the dataset into visually distinct groups of features. Each sublayer is
+ * rendered as its own map layer.
  */
 
 /**
@@ -176,12 +180,13 @@ import './datasets.scss'
  * @property {boolean} [hasMenu=true]
  * Shows the Layers button and panel. Set to `false` when the layers are controlled by your own UI.
  *
- * @property {{ opacityMode?: 'dataset' | 'global' | 'multiply', opacity?: number, visible?: boolean }} [globals]
- * Starting state that applies across all datasets, as later set by `setGlobals`, `setOpacity` and
- * `setDatasetVisibility` without a scope. Defaults to `{ opacityMode: 'dataset', opacity: 1, visible: true }`.
+ * @property {{ opacityMode?: 'dataset' | 'global' | 'multiply', opacity?: number, visible?: boolean }} [globals={ opacityMode: 'dataset', opacity: 1, visible: true }]
+ * Starting state that applies across all datasets, as later set by {@link setGlobals},
+ * {@link setOpacity} and {@link setDatasetVisibility} without a scope.
  *
  * @property {Partial<PluginManifest>} [manifest]
- * Overrides for the plugin's buttons, panels and controls, matched by `id`.
+ * Overrides for the plugin's buttons, panels and controls, matched by `id`. See
+ * {@link PluginDescriptor.manifest}.
  */
 
 /**

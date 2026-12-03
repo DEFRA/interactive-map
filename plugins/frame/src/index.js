@@ -11,7 +11,7 @@ import './frame.scss'
  * @typedef {Object} FrameConfig
  *
  * @property {number} [aspectRatio=1]
- * The frame's width divided by its height.
+ * The frame's width divided by its height. `2` is twice as wide as it is tall.
  *
  * @property {string} [mobileWidth='300px']
  * Maximum width of the frame on mobile.

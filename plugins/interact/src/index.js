@@ -11,7 +11,7 @@
  *
  * @property {string} layerId
  * The map layer to enable selection on. For the datasets plugin, use the dataset ID, or the sublayer
- * ID for datasets with sublayers.
+ * ID for datasets with sublayers. See {@link finding-layer-ids Finding layer IDs}.
  *
  * @property {string} [idProperty]
  * Property used as the feature's unique identifier. If omitted, features are matched by index.
@@ -40,10 +40,11 @@
  *
  * @property {Array<'selectMarker' | 'selectFeature' | 'placeMarker'>} [interactionModes=['selectMarker']]
  * Which interactions are active when the user clicks the map. They're always processed in the order
- * marker selection, feature selection, place marker.
+ * marker selection, feature selection, place marker. Values can be combined freely.
  *
  * @property {InteractLayerConfig[]} [layers=[]]
- * The layers whose features can be selected.
+ * The layers whose features can be selected. Each entry says which layer to watch and how to identify
+ * its features.
  *
  * @property {boolean} [multiSelect=false]
  * When `true`, selecting more features adds them to the selection instead of replacing it.
@@ -70,10 +71,12 @@
  * Appearance of the location marker. When not set, it inherits from the constructor's `symbolDefaults`.
  *
  * @property {boolean} [debug]
- * When `true`, lets you query the map and inspect layer names in the browser console.
+ * When `true`, lets you query the map and inspect layer names in the browser console. It logs the
+ * features under each click. See {@link finding-layer-ids Finding layer IDs}.
  *
  * @property {Partial<PluginManifest>} [manifest]
- * Overrides for the plugin's buttons, panels and controls, matched by `id`.
+ * Overrides for the plugin's buttons, panels and controls, matched by `id`. See
+ * {@link PluginDescriptor.manifest}.
  */
 
 /**

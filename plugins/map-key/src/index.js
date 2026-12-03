@@ -9,11 +9,8 @@ import './mapKey.scss'
  * Heading shown above the group. Replaces the heading the group's entries provide.
  *
  * @property {'ramp'} [groupStyle]
- * How the group's entries are laid out. `'ramp'` shows them as touching bands, each filled with the
- * entry's fill or fill pattern and outlined in its stroke colour: in a row with each label centred
- * below its band when every label fits on one line, otherwise stacked with each label beside its
- * band. When any entry has a stroke, the bands are separated by a small gap. A group with any
- * symbol entries is shown without a groupStyle.
+ * How the group's entries are laid out. Without a `groupStyle`, each entry shows its symbol beside its
+ * label.
  */
 
 /**
@@ -22,13 +19,15 @@ import './mapKey.scss'
  * @typedef {Object} MapKeyPluginOptions
  *
  * @property {string} [noKeyItemText='No features displayed']
- * Text shown in the key panel when it has no visible entries to display.
+ * Text shown in the key panel when it has no visible entries to display — for example, no datasets or
+ * sublayers configured with `showInKey: true` currently have visible features on the map.
  *
- * @property {Object<string, MapKeyGroupConfig>} [groups]
+ * @property {Record<string, MapKeyGroupConfig>} [groups]
  * Display options for key groups, keyed by group id.
  *
  * @property {Partial<import('../../../src/types.js').PluginManifest>} [manifest]
- * Overrides for the plugin's buttons, panels and controls, matched by `id`.
+ * Overrides for the plugin's buttons, panels and controls, matched by `id`. See
+ * {@link PluginDescriptor.manifest}.
  */
 
 /**
@@ -49,8 +48,8 @@ import './mapKey.scss'
  * Id of the group to show the entry in. Defaults to `groupLabel` in lower case, with spaces replaced by
  * hyphens, so the entry joins a datasets group with the same id.
  *
- * @property {Object} [style]
- * How the entry's symbol looks, using the same properties as a dataset's `style`: for example
+ * @property {import('../../datasets/src/index.js').DatasetStyle} [style]
+ * How the entry's symbol looks, using the same properties as a dataset's {@link Dataset.style style}: for example
  * `stroke`, `strokeWidth`, `fill`, `fillPattern`, `symbol` and `symbolDescription`.
  */
 

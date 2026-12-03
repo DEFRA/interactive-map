@@ -7,8 +7,8 @@ import { DEFAULT } from '../config.js'
 
 /**
  * Show a frame over the centre of the map, for the user to position by moving the map. While it's
- * shown, `frame:updated` is emitted as the framed area changes. Done emits `frame:done` with the framed
- * area as a polygon feature with this ID, and Cancel emits `frame:cancel`.
+ * shown, {@link frame:updated} is emitted as the framed area changes. Done emits {@link frame:done} with
+ * the framed area as a polygon feature with this ID, and Cancel emits {@link frame:cancel}.
  *
  * @param {PluginContext} context - Supplied by the map: callers don't pass it.
  * @param {string} featureId - ID to give the framed area's feature.

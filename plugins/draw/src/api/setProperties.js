@@ -9,11 +9,11 @@ import { logger } from '../../../../src/services/logger.js'
 
 /**
  * Add or change a feature's own properties, such as details from a form. They're kept on the
- * feature, so later `draw:edited` events include them, and cancelling an edit keeps them.
+ * feature, so later {@link draw:edited} events include them, and cancelling an edit keeps them.
  *
  * New values replace old ones with the same name, and objects are replaced, not merged. `undefined`
  * values are skipped, and `null` is kept, to clear a property. Style and draw's internal properties are
- * ignored, with a warning: use `setStyle` for style.
+ * ignored, with a warning: use {@link setStyle} for style.
  *
  * @param {PluginContext} context - Supplied by the map: callers don't pass it.
  * @param {string} featureId - ID of the feature to change.

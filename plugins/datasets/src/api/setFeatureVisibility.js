@@ -15,6 +15,7 @@ import { logger } from '../../../../src/services/logger.js'
  * @param {boolean} visible - `true` to show, `false` to hide.
  * @param {Array<string | number>} featureIds - IDs of the features to show or hide.
  * @param {{ datasetId: string }} scope - The dataset the features are in.
+ * @param {string} scope.datasetId - ID of the dataset the features are in.
  */
 export const setFeatureVisibility = ({ pluginState: { dispatch, datasetRegistry } }, visible, featureIds, { datasetId = null } = {}) => {
   if (datasetId) {

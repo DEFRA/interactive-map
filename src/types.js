@@ -14,13 +14,14 @@
  * @typedef {Object} ButtonBreakpointConfig
  *
  * @property {number} [order]
- * The order the button appears within its slot.
+ * For **ungrouped buttons**, this is the button's position within its slot.
  *
  * @property {boolean} [showLabel=true]
- * Whether to show a label. If false, a tooltip is generated from the label instead. Defaults to true.
+ * Whether to show the label. If `false`, a tooltip is generated from the label instead.
  *
  * @property {string} slot
- * The slot that the button should appear in at this breakpoint.
+ * The [slot](./slots.md) where the button should appear at this breakpoint. Slots are named regions in
+ * the UI layout.
  */
 
 /**
@@ -29,26 +30,17 @@
  * @typedef {Object} ControlBreakpointConfig
  *
  * @property {number} [order]
- * The order the control appears within its slot (or, when targeting a panel, within that
- * panel's body — see `slot` below).
+ * Position within the slot (or, when targeting a panel, within that panel's body). See
+ * [Ordering](./slots.md#ordering).
  *
  * @property {string} slot
- * Slot identifier. In addition to the standard layout slots, a control may target a panel's
- * body directly by setting this to `'<panelId>-panel'` (the panel id in kebab-case, suffixed
- * with `-panel` — mirrors the `'<buttonId>-button'` convention panels use to render next to a
- * specific button). Any plugin may target any panel this way, including one registered by a
- * different plugin. The panel's own content and every control targeting it are ordered together
- * via `order`. Only supported by panels with a `render` component — a panel using static `html`
- * can't host injected controls, since `dangerouslySetInnerHTML` owns its body's children.
+ * The [slot](./slots.md) where the control should appear at this breakpoint. Slots are named regions
+ * in the UI layout. A control can also target a panel's body directly — including a panel registered
+ * by a different plugin — see [Panel-Injected Controls](./slots.md#panel-injected-controls).
  *
  * @property {string} [tab]
- * Groups this item into a tab within its target panel. Two items share a tab by giving it the
- * same `tab` string (case/whitespace-insensitive — compared kebab-cased); items with no `tab`
- * share one implicit tab, labelled with the panel's own `label`. Tabs only render once this
- * produces more than one distinct group — a panel with zero or one tab renders flat, with no
- * tab UI at all. A tab's position and displayed label both come from whichever member ends up
- * first once its own members are ordered by `order`, so there's no separate tab-order property
- * to set. Like `order`, only respected for controls with a `render` component.
+ * Groups this control into a tab within its target panel, alongside the panel's own content and any
+ * other controls targeting it. See [Panel Tabs](./slots.md#panel-tabs).
  */
 
 /**
@@ -57,32 +49,35 @@
  * @typedef {Object} PanelBreakpointConfig
  *
  * @property {boolean} [dismissible]
- * Whether panel can be dismissed. When `false` and `open` is `true`, the panel is always visible at this
- * breakpoint and any associated panel-toggle button is automatically suppressed.
+ * Whether the panel can be dismissed (closed) by the user. When `false` and `open` is `true`, the
+ * panel is always visible at this breakpoint and any associated panel-toggle button is automatically
+ * suppressed.
  *
  * @property {boolean} [exclusive]
- * Whether panel is exclusive. An exclusive panel will hide other panels when it is visible.
+ * Whether the panel is exclusive. An exclusive panel will hide other panels when it becomes visible.
  *
  * @property {boolean} [open]
- * Whether the panel is open. When `true` and combined with `dismissible: false`, the panel is always visible at this
- * breakpoint and will be restored automatically when the breakpoint is entered.
+ * Whether the panel is open. When `true` and combined with `dismissible: false`, the panel is always
+ * visible at this breakpoint and will be restored automatically when the breakpoint is entered.
  *
  * @property {boolean} [showLabel]
- * Whether to show the panel heading. Defaults to true. The heading is visually hidden if false.
+ * Whether to show the panel heading. If `false`, the heading is visually hidden but remains accessible
+ * to screen readers.
  *
  * @property {boolean} [modal]
- * Whether panel is modal.
+ * Whether the panel is modal. A modal panel overlays the map and requires user interaction to dismiss.
  *
  * @property {string} slot
- * Slot identifier.
+ * The [slot](./slots.md) where the panel should appear at this breakpoint. Slots are named regions in
+ * the UI layout.
  *
  * @property {string} [tab]
- * Groups the panel's own content into a tab alongside any controls injected into it — see
- * `ControlBreakpointConfig.tab`. Optional even once tabs are active: the panel's own content
- * falls back to an implicit tab labelled with the panel's `label` when omitted.
+ * Groups the panel's own content into a tab alongside any controls injected into it. Optional even
+ * once tabs are active — the panel's own content falls back to an implicit tab labelled with the
+ * panel's `label` when omitted. See [Panel Tabs](./slots.md#panel-tabs).
  *
  * @property {string} [width]
- * Panel width.
+ * Panel width. Accepts any valid CSS width value (e.g., `'300px'`, `'50%'`).
  */
 
 /**
@@ -91,28 +86,29 @@
  * @typedef {Object} PluginContext
  *
  * @property {Object} [appConfig]
- * Application configuration.
+ * Application configuration passed to the InteractiveMap constructor.
  *
  * @property {Object} [appState]
- * Application state.
+ * Current application state, such as the `breakpoint` and `interfaceType`.
  *
  * @property {Object} [iconRegistry]
- * Icon registry.
+ * Registry of icons available for use in buttons and controls.
  *
  * @property {MapProvider} [mapProvider]
- * Map provider instance.
+ * The map provider instance. Provides methods to interact with the underlying map engine.
  *
  * @property {Object} [mapState]
- * Map state.
+ * Current map state, such as the `zoom`, `center` and `bounds`.
  *
  * @property {Object} [pluginConfig]
- * Plugin-specific configuration.
+ * Plugin-specific configuration. Contains all properties from the {@link PluginDescriptor} except `id`
+ * and `load`.
  *
  * @property {Object} [pluginState]
- * Plugin-specific state.
+ * Plugin-specific state managed by the plugin's reducer, plus utilities for updating state.
  *
  * @property {Object} [services]
- * Core services (announce, focusMap, reverseGeocode, closeApp, etc.).
+ * Core services for interacting with the application.
  *
  * @property {(id: string, options?: ApplicationModeOptions) => void} [setApplicationMode]
  * Plugin components only. Enters an application mode, putting it on top of the stack (or moving it to
@@ -155,7 +151,8 @@
  * @typedef {Object} MenuItemDefinition
  *
  * @property {string} id
- * Unique item identifier. Used to control state via toggleButtonState().
+ * Unique identifier for the menu item. Used to control item state via {@link
+ * src/InteractiveMap/InteractiveMap.js#toggleButtonState}.
  *
  * @property {string} label
  * Display text for the item.
@@ -164,24 +161,27 @@
  * Icon identifier from the icon registry.
  *
  * @property {string} [iconSvgContent]
- * Raw SVG content for the item icon. The outer SVG tag should be excluded.
+ * Raw SVG content for the item icon. The outer `<svg>` tag should be excluded.
  *
  * @property {boolean} [isPressed]
- * Initial checked state. When set, the item renders as menuitemcheckbox.
+ * Initial checked state of the item. When set, the item renders as `menuitemcheckbox` with
+ * `aria-checked` reflecting the pressed state. Use {@link
+ * src/InteractiveMap/InteractiveMap.js#toggleButtonState} with the item's `id` to update at runtime.
  *
  * @property {boolean} [keepFocus=false]
- * When true, focus returns to the menu's trigger button after selection instead of
- * moving to the panel (if panelId is set) or the map viewport.
+ * When `true`, focus returns to the menu's trigger button after the item is selected, rather than
+ * moving to the panel (if `panelId` is set) or the map viewport.
  *
  * @property {(e: MouseEvent) => void} [onClick]
- * Click handler. Receives the native event. Not called when panelId is set.
+ * Click handler. Receives the native event as its only argument. Not called when `panelId` is set.
  *
  * @property {string} [panelId]
- * Associated panel identifier. When set, selecting the item opens the panel and moves
- * focus to it. onClick is not called.
+ * Associated panel identifier. When set, selecting the item opens the panel and moves focus to it. The
+ * item's `onClick` is not called.
  *
  * @property {(context: PluginContext) => boolean} [pressedWhen]
- * Reactive callback to determine if the item should appear checked. Plugin buttons only.
+ * Reactive callback to determine if the item should appear checked. When set, the item renders as
+ * `menuitemcheckbox`. Plugin buttons only.
  */
 
 /**
@@ -190,83 +190,88 @@
  * @typedef {Object} ButtonDefinition
  *
  * @property {string | ((context: PluginContext) => string)} [ariaControls]
- * Id of a custom control this button toggles, set as aria-controls. Use when the button
- * opens or expands a custom control rendered elsewhere by the plugin. Text or a function
- * returning the id.
+ * Id of a custom control this button toggles, applied as `aria-controls`. Use when the button opens or
+ * expands a custom control rendered elsewhere by the plugin. Can be a string or a function that
+ * receives the [Context](./context.md) and returns the id.
  *
  * @property {string | ((context: PluginContext) => string | undefined)} [description]
- * Extra information read by screen readers after the label, set with aria-describedby. Text or a
- * function returning the text; no description when it returns nothing.
+ * Extra information shown in the button's tooltip, after the label when the label isn't shown, and
+ * read by screen readers after the label. Can be a string or a function that receives the
+ * [Context](./context.md) and returns the text. When the function returns nothing, the button has no
+ * description.
  *
  * @property {ButtonBreakpointConfig} [desktop]
- * Desktop breakpoint configuration.
+ * Desktop breakpoint configuration. See [Breakpoint Configuration](#breakpoint-configuration) below.
  *
  * @property {(context: PluginContext) => boolean} [enableWhen]
- * Callback to determine if the button should be enabled. Sets aria-disabled accordingly.
- * Only evaluated for plugin-defined buttons; use toggleButtonState() for host buttons.
+ * Callback to determine if the button should be enabled. Returns `true` or `false`. Sets
+ * `aria-disabled` accordingly. Only evaluated for plugin-defined buttons; use {@link
+ * src/InteractiveMap/InteractiveMap.js#toggleButtonState toggleButtonState} for host buttons.
  *
  * @property {(context: PluginContext) => boolean} [excludeWhen]
- * Callback to determine if the button should be excluded from rendering.
+ * Callback to determine if the button should be excluded from rendering entirely.
  *
  * @property {{ label: string, slotOrder?: number }} [group]
- * Groups this button with any other button sharing the same `label` (kebab-cased) into one
- * `role="group"` container, rendered as a single item in the slot. `label` is also the
- * group's accessible name (aria-label) — buttons whose labels differ only by case/whitespace
- * still merge into one group. `slotOrder` positions the group itself within the slot (defaults
- * to 0); each button's own breakpoint `order` controls its position *within* the group.
+ * Groups this button with other buttons that share the same `label` (kebab-cased) — two or more
+ * buttons sharing a group are rendered inside a semantic `<div role="group">` wrapper, collapsing
+ * their visual borders into a single grouped unit.
  *
  * @property {(context: PluginContext) => boolean} [hiddenWhen]
- * Callback to determine if the button should be hidden. Sets display: none if true.
- * Only evaluated for plugin-defined buttons; use toggleButtonState() for host buttons.
+ * Callback to determine if the button should be hidden. Sets `display: none` if true. Only evaluated
+ * for plugin-defined buttons; use {@link src/InteractiveMap/InteractiveMap.js#toggleButtonState
+ * toggleButtonState} for host buttons.
  *
  * @property {string} [iconId]
  * Icon identifier from the icon registry.
  *
  * @property {string} [iconSvgContent]
- * Raw SVG content for the button icon. The SVG tag itself should be excluded.
+ * Raw SVG content for the button icon. The outer `<svg>` tag should be excluded.
  *
  * @property {string} id
- * Unique button identifier.
+ * Unique button identifier. It's also the id to list in an application mode's `include` or `exclude`,
+ * e.g. in the {@link InteractiveMapConfig.applicationModes applicationModes} option.
  *
  * @property {boolean} [inline=true]
- * Whether the button is rendered when the app is not in fullscreen mode.
- * Set to false to only show the button when fullscreen.
+ * Whether the button is rendered when the app isn't fullscreen. Set to `false` to only show the button
+ * when fullscreen.
  *
  * @property {boolean} [isPressed]
- * Sets the button’s pressed state. When true or false, aria-pressed is added accordingly.
- * For host buttons added via addButton() as an alternative to pressedWhen.
+ * Initial pressed state of the button. Sets `aria-pressed` when provided. Use {@link
+ * src/InteractiveMap/InteractiveMap.js#toggleButtonState} to update at runtime.
  *
  * @property {string | (() => string)} label
- * Accesible label. Text or a function returning the text. Used for the label or tooltip if 'showLabel' is false.
+ * Accessible label. Used for the button label or tooltip if `showLabel` is false. Can be a string or a
+ * function that returns a string. If a function is used, it receives the [Context](./context.md) as an
+ * argument.
  *
  * @property {MenuItemDefinition[]} [menuItems]
- * Items for the button's popup menu. When provided, the button acts as a menu trigger.
+ * Array of items to render in a popup menu when the button is clicked. When provided, the button acts
+ * as a menu trigger (`aria-haspopup`) rather than invoking `onClick` directly.
  *
  * @property {ButtonBreakpointConfig} mobile
- * Mobile breakpoint configuration.
+ * Mobile breakpoint configuration. See [Breakpoint Configuration](#breakpoint-configuration) below.
  *
  * @property {(event: MouseEvent, context: PluginContext) => void} [onClick]
- * Click handler for the button.
+ * Click handler for the button. Receives the event and [Context](./context.md).
  *
  * @property {boolean} [keepFocus=false]
- * When true, focus remains on this button after activation instead of moving to the panel or viewport.
- * Use for repeated incremental actions (e.g. zoom) where the user may activate the button
- * multiple times. Toggle buttons (isPressed/pressedWhen) always keep focus regardless of this flag.
- * When combined with panelId, the panel opens but focus stays on the button.
+ * When `true`, focus remains on the button after activation rather than moving elsewhere.
  *
  * @property {string} [panelId]
- * Associated panel identifier to toggle open when clicked.
+ * Associated panel identifier. When set, clicking the button toggles the panel open/closed.
  *
  * @property {(context: PluginContext) => boolean} [pressedWhen]
- * Callback to determine if the button should appear pressed. Sets aria-pressed accordingly.
- * Only evaluated for plugin-defined buttons; use toggleButtonState() for host buttons.
+ * Callback to determine if the button should appear pressed. Sets `aria-pressed` accordingly. Only
+ * evaluated for plugin-defined buttons; use {@link
+ * src/InteractiveMap/InteractiveMap.js#toggleButtonState toggleButtonState} for host buttons.
  *
  * @property {(context: PluginContext) => boolean} [busyWhen]
- * Callback to determine if the action behind the button is in progress. Sets aria-busy
- * accordingly. Evaluated on every render, like a function label.
+ * Callback to determine if the action behind the button is in progress, for example while a check it
+ * depends on is running. Sets `aria-busy` accordingly. Evaluated on every render, like a function
+ * label.
  *
  * @property {ButtonBreakpointConfig} tablet
- * Tablet breakpoint configuration.
+ * Tablet breakpoint configuration. See [Breakpoint Configuration](#breakpoint-configuration) below.
  */
 
 /**
@@ -281,16 +286,17 @@
  * Accessible label for the control.
  *
  * @property {ComponentType} render
- * Render component.
+ * A React/Preact component to render. Receives [Context](./context.md) as props (or {@link
+ * PluginContext} when used in a plugin manifest).
  *
  * @property {ControlBreakpointConfig} mobile
- * Mobile breakpoint configuration.
+ * Mobile breakpoint configuration. See [Breakpoint Configuration](#breakpoint-configuration) below.
  *
  * @property {ControlBreakpointConfig} tablet
- * Tablet breakpoint configuration.
+ * Tablet breakpoint configuration. See [Breakpoint Configuration](#breakpoint-configuration) below.
  *
  * @property {ControlBreakpointConfig} desktop
- * Desktop breakpoint configuration.
+ * Desktop breakpoint configuration. See [Breakpoint Configuration](#breakpoint-configuration) below.
  */
 
 /**
@@ -378,14 +384,13 @@
  *
  * @typedef {Object} FitToBoundsOptions
  *
- * @property {boolean} [preferPan]
+ * @property {boolean} [preferPan=false]
  * Leave the map where it is if the bounds are already inside the safe zone and not under an open
- * panel. Otherwise pan to centre
- * them in the safe zone, keeping the current zoom, and only zoom out if they don't fit.
+ * panel. Otherwise pan to centre them in the safe zone, keeping the current zoom, and only zoom out if they don't fit.
  *
- * @property {number | { top?: number, right?: number, bottom?: number, left?: number }} [paddingPercent]
+ * @property {number | { top?: number, right?: number, bottom?: number, left?: number }} [paddingPercent=0]
  * Space kept clear inside the safe zone, as a percentage of its size: left and right use its width,
- * top and bottom its height. One value for every side, or set per side. Limited to 0–25. Defaults to 0.
+ * top and bottom its height. One value for every side, or set per side. Limited to 0–25.
  */
 
 /**
@@ -452,21 +457,24 @@
  * @typedef {Object} MapStyleConfig
  *
  * @property {'light' | 'dark'} [appColorScheme]
- * App UI color scheme. Ensures that panels, buttons and controls use the appropriate colour scheme.
+ * Colour scheme for the app UI chrome — panels, buttons, and controls. Set to `'dark'` when the
+ * surrounding UI should use the dark theme to complement the basemap. Independent of `mapColorScheme`;
+ * for example an aerial basemap might use `mapColorScheme: 'dark'` while keeping `appColorScheme`
+ * unset (light panels).
  *
  * @property {string} [attribution]
- * Attribution text.
+ * Attribution text for the map style.
  *
  * @property {boolean} [showAttributionOnMobile]
- * Some basemap providers' terms require attribution to remain visible on all devices, while
- * others are content for it to be hidden on mobile to save space. Attribution is hidden on
- * mobile by default; set to `true` to keep it visible on mobile for this style.
+ * Attribution is hidden on mobile by default, to save space. Some basemap providers' terms require it
+ * to remain visible on all devices — set this to `true` to keep it visible on mobile for this style.
  *
  * @property {string} [backgroundColor]
- * CSS background color. Allows the viewport background to matche the background layer of the style.
+ * CSS background colour. Allows the viewport background to match the background layer of the style,
+ * preventing flash of incorrect colour during load.
  *
  * @property {string} [id]
- * Unique identifier for the style.
+ * Unique identifier for the style. Used to reference the style programmatically.
  *
  * @property {string} [label]
  * Display label for the style.
@@ -475,65 +483,72 @@
  * URL to logo image.
  *
  * @property {string} [logoAltText]
- * Alt text for logo.
+ * Alt text for the logo image.
  *
  * @property {'light' | 'dark'} [mapColorScheme]
- * Map colour scheme. Sets the default values of `haloColor`, `selectedColor`, `activeColor`, and `foregroundColor`
- * when not explicitly provided, and signals to map overlay components which tonal range to use.
- * `'light'` (default): dark overlays on a light basemap. `'dark'`: light overlays on a dark or aerial basemap.
+ * Colour scheme for elements rendered on top of the map. Sets the default values of `haloColor`,
+ * `selectedColor`, `activeColor`, and `foregroundColor` when those are not explicitly provided. Set to
+ * `'dark'` when the basemap is dark (e.g. night or aerial) so that overlays remain legible against it.
  *
  * @property {string} [thumbnail]
- * URL to thumbnail image.
+ * URL to thumbnail image. Used in style switcher UI.
  *
  * @property {string} [haloColor]
  * Halo colour for elements rendered on top of the map (e.g. symbol outlines). Provides contrast
- * between overlay elements and the map background. Falls back to `#ffffff` (light) or `#0b0c0c` (dark).
- * Injected as the `--map-overlay-halo-color` CSS custom property.
+ * between overlay elements and the map background.
  *
  * @property {string} [selectedColor]
- * Theme colour for committed selection — used by map overlay components to indicate a selected feature.
- * Falls back to `#0b0c0c` (light) or `#ffffff` (dark).
- * Injected as the `--map-overlay-selected-color` CSS custom property.
+ * Theme colour for committed selection — used by map overlay components to indicate a selected
+ * feature.
  *
  * @property {string} [activeColor]
- * Theme colour for the active (keyboard cursor) state — the focus ring shown when navigating features
- * with the keyboard. Falls back to `#ffdd00` for both light and dark schemes.
+ * Theme colour for the active (keyboard cursor) focus ring — shown on the item currently under the
+ * keyboard cursor, whether or not it is committed to the selection.
  *
  * @property {string} [foregroundColor]
- * Foreground colour for elements rendered on top of the map (e.g. text or iconography in overlay components).
- * Falls back to `#0b0c0c` (light) or `#ffffff` (dark).
- * Injected as the `--map-overlay-foreground-color` CSS custom property.
+ * Foreground colour for elements rendered on top of the map (e.g. text or iconography in overlay
+ * controls).
  *
  * @property {'vector' | 'raster' | 'wms' | 'ogc-vt'} [type]
- * Tile layer type. Controls how the map provider constructs the basemap source. Omit (or leave
- * undefined) for the default Mapbox GL vector tile path. The OpenLayers provider supports all
- * four types, enabling raster, WMS, standard vector tile, and OGC vector tile basemaps:
- * - `'raster'` — XYZ raster tile source; `url` should be a tile URL template.
- * - `'vector'` — Mapbox GL vector tile path; `url` should point to a Mapbox GL style document.
- * - `'wms'` — WMS raster tile source; `url` should be the WMS service endpoint and `params`
- *   should provide the WMS request parameters.
- *   **Currently only supported by the OpenLayers provider.**
- * - `'ogc-vt'` — OGC API - Tiles vector tile source; `url` should point to an OGC style endpoint
- *   that returns a Mapbox GL style document. **Currently only supported by the OpenLayers provider.**
+ * Tile layer type: how the map provider builds the basemap source. When omitted, the standard Mapbox
+ * GL vector tile path is used.
+ *
+ * - `'vector'` — standard Mapbox GL vector tile path. `url` should point to a Mapbox GL style
+ * document.
+ * - `'raster'` — XYZ raster tile source. `url` should be a tile URL template with `{x}`, `{y}`, `{z}`
+ * placeholders.
+ * - `'wms'` — WMS raster tile source. `url` should be the WMS service endpoint and `params` should
+ * provide the WMS request parameters.
+ * - `'ogc-vt'` — OGC API - Tiles vector tile source. `url` should point to an OGC style endpoint that
+ * returns a Mapbox GL style document.
+ *
+ * @property {'hybrid' | 'vector'} [renderMode]
+ * Sets the render mode on the OpenLayers `VectorTileLayer`. When omitted, OpenLayers defaults to
+ * `'hybrid'`.
+ *
+ * - `'hybrid'` (default) — polygon and line elements are rendered as images, so pixels are scaled
+ *   during zoom animations. Point symbols and texts are accurately rendered as vectors and can stay
+ *   upright on rotated views, but get lifted above all polygon and line elements.
+ * - `'vector'` — everything is rendered as vectors and the original render order is maintained. Use
+ *   this mode for improved performance and visual experience on vector tile layers with not too many
+ *   rendered features (e.g. for highlighting a subset of features of another layer with the same
+ *   source).
  *
  * @property {string} url
- * URL for the style. For the default vector tile path and `'ogc-vt'`, this should be a URL that
- * returns a Mapbox GL style document (Mapbox Style Specification). For `'raster'`, this should
- * be an XYZ tile URL template with `{x}`, `{y}`, `{z}` placeholders. For `'wms'`, this should
- * be the WMS service endpoint (the GetMap URL).
+ * URL for the style. For the default vector tile path and `'ogc-vt'`, a URL that returns a Mapbox GL
+ * style document (Mapbox Style Specification). For `'raster'`, an XYZ tile URL template with `{x}`,
+ * `{y}` and `{z}` placeholders. For `'wms'`, the WMS service endpoint (the GetMap URL).
  *
  * @property {Object} [params]
- * WMS request parameters. Passed directly to the OpenLayers `TileWMS` source when `type` is `'wms'`.
- * Most WMS GetMap requests should include `LAYERS`. Example: `{ LAYERS: 'MyLayer', FORMAT: 'image/jpeg' }`.
+ * WMS request parameters. Passed directly to the OpenLayers `TileWMS` source. Most WMS GetMap requests
+ * should include `LAYERS`.
  *
  * @property {[number, number, number, number]} [extent]
- * Bounding box [minX, minY, maxX, maxY] in EPSG:27700, the units the OpenLayers provider's
- * tile grid is built in. When set, no tiles outside this area are requested — a plain XYZ tile
- * URL template has no capabilities document to determine real coverage from, so the consumer
- * configuring the style must supply it directly. **Currently only supported by the OpenLayers
- * provider's `'raster'` type.** Omit to request tiles across the whole tile grid regardless of
- * real coverage. Panning/zooming outside the extent is unaffected;
- * only tile requests are limited.
+ * Bounding box `[minX, minY, maxX, maxY]` in EPSG:27700 — the units the OpenLayers provider's tile
+ * grid is built in. When set, no tiles outside this area are requested, avoiding failed tile requests
+ * where the basemap has no coverage. Omit to request tiles across the whole tile grid regardless of
+ * real coverage (the default). Only limits which tiles are *requested* — panning and zooming outside
+ * the extent is unaffected.
  */
 
 /**
@@ -543,30 +558,36 @@
  * @typedef {Object} SymbolDefaults
  *
  * @property {string} [symbol='pin']
- * Default symbol ID. Built-in values: `'pin'`, `'circle'`, `'square'`, `'hexagon'`, `'triangle'`, `'diamond'`.
+ * Registered symbol ID to use. Built-in values: `'pin'`, `'circle'`, `'square'`, `'hexagon'`,
+ * `'triangle'`, `'diamond'`. Ignored when `svgContent` is set.
  *
  * @property {'small' | 'medium' | 'large'} [size='medium']
- * Default symbol size: small is 75% and large 125% of medium. Rings and halo stay a fixed width.
+ * Size of the symbol on the map: `'small'` is 75% and `'large'` 125% of `'medium'`. The shape and its
+ * graphic scale; the white halo and the selected/active rings stay the same width. The [map
+ * key](../plugins/map-key.md) always shows symbols at `'medium'`.
  *
  * @property {string} [svgContent]
- * Default inner SVG path content. When set, overrides `symbol`.
+ * Inner SVG path content (no `<svg>` wrapper) to render as the symbol. Use `{{token}}` placeholders
+ * for colours. When set, `symbol` is ignored.
  *
  * @property {string} [viewBox='0 0 44 44']
- * Default SVG viewBox.
+ * SVG `viewBox` attribute. Use alongside `svgContent` when your paths use a different coordinate
+ * space. Ignored by built-in symbols.
  *
  * @property {[number, number]} [anchor=[0.5, 0.5]]
- * Default anchor point as a normalised [x, y] pair.
+ * Normalised `[x, y]` anchor point — which point on the symbol sits on the geographic coordinate. Each
+ * built-in symbol has its own default: the tip for `'pin'`, the centroid for `'triangle'`, and the
+ * centre for the others.
  *
  * @property {string | Record<string, string>} [backgroundColor='#ca3535']
- * Default background fill colour.
+ * Background fill colour of the symbol shape.
  *
  * @property {string | Record<string, string>} [foregroundColor='#ffffff']
- * Default foreground fill colour.
+ * Foreground fill colour — the inner graphic element (e.g. the dot inside a pin).
  *
  * @property {string} [graphic]
- * Default SVG `d` attribute value for the foreground graphic path. Each built-in symbol sets
- * its own default (a small dot). Override to swap the graphic across all markers globally.
- *
+ * SVG `d` attribute value for the foreground graphic path. Replaces the inner shape (e.g. the dot
+ * inside a pin) while keeping the background, halo and selection ring intact.
  */
 
 /**
@@ -575,13 +596,13 @@
  * @typedef {Object} MarkerConfig
  *
  * @property {[number, number]} coords
- * Coordinates [lng, lat] or [x, y].
+ * Coordinates [lng, lat] or [easting, northing] depending on the CRS of the map provider.
  *
  * @property {string} id
- * Unique marker identifier.
+ * Unique marker identifier. Use this ID to reference the marker when calling `removeMarker()`.
  *
  * @property {MarkerOptions} [options]
- * Optional marker appearance options.
+ * Optional marker appearance options. See [MarkerOptions](#markeroptions) below.
  */
 
 /**
@@ -591,24 +612,24 @@
  * @typedef {Object} MarkerOptions
  *
  * @property {string} [symbol]
- * Symbol id to use for this marker (e.g. 'pin', 'circle'). Overrides the default `symbolDefaults.symbol` option.
+ * Symbol to use for this marker. Built-in symbols: `'pin'`, `'circle'`, `'square'`, `'hexagon'`,
+ * `'triangle'`, `'diamond'`. For a custom one-off symbol, use `svgContent` instead.
  *
  * @property {'small' | 'medium' | 'large'} [size]
- * Symbol size for this marker. Overrides the default `symbolDefaults.size` option.
+ * Size of the marker's symbol — see {@link SymbolDefaults.size Symbol Config}.
  *
  * @property {string} [svgContent]
- * Inner SVG path content (no `<svg>` wrapper) to use instead of a registered symbol.
- * Use `{{token}}` placeholders for colours — e.g. `fill="{{backgroundColor}}"`.
- * When set, `symbol` is ignored.
+ * Inner SVG path content (no `<svg>` wrapper) to render instead of a registered symbol. Use
+ * `{{token}}` placeholders for colours. When set, `symbol` is ignored.
  *
  * @property {string} [viewBox]
- * SVG viewBox attribute for the symbol, e.g. `'0 0 44 44'`.
- * Defaults to the registered symbol's viewBox, or `'0 0 44 44'`.
+ * SVG `viewBox` attribute for the symbol. Use alongside `svgContent` when your paths use a different
+ * coordinate space. Defaults to the registered symbol's `viewBox`, or `'0 0 44 44'`.
  *
  * @property {[number, number]} [anchor]
- * Anchor point as a normalised [x, y] pair where [0, 0] is top-left and [1, 1] is bottom-right.
- * Determines which point on the symbol aligns with the geographic coordinate.
- * Defaults to the registered symbol's anchor, or `[0.5, 0.5]` (centre).
+ * Normalised [x, y] anchor point — which point on the symbol sits on the geographic coordinate. On a
+ * built-in symbol it's a fraction of the shape; on a custom SVG symbol it's a fraction of its
+ * `viewBox`. See {@link SymbolDefaults.anchor Symbol Config: `anchor`}.
  *
  * @property {string | Record<string, string>} [backgroundColor]
  * Background fill colour of the symbol.
@@ -627,13 +648,16 @@
  * markers.add('id', coords, { symbol: 'pin', graphic: graphics.cross })
  *
  * @property {string} [label]
- * Plain-text label for this marker. Used as the accessible name on the marker SVG, and rendered
- * as a visible label bubble when `showLabel` is `true` or when `symbol` is `null` (standalone label).
+ * Plain-text label for this marker. Serves two purposes:
+ *
+ * - **Accessible name** — always used as the `aria-label` on the marker SVG, even when no bubble is
+ * visible.
+ * - **Visible bubble** — rendered as a tooltip-style label above the symbol when `showLabel` is
+ * `true`, or as a standalone label with a down-arrow when `symbol` is `null`.
  *
  * @property {boolean} [showLabel=false]
- * Whether to render a visible label bubble above the marker symbol. Defaults to `false`.
- * Set `symbol` to `null` instead to create a standalone label with no symbol.
- *
+ * Whether to render a visible label bubble above the marker symbol. When `false`, `label` is still
+ * used as the accessible name of the marker.
  */
 
 /**
@@ -654,44 +678,49 @@
  * @typedef {Object} PanelDefinition
  *
  * @property {PanelBreakpointConfig} desktop
- * Desktop breakpoint configuration.
+ * Desktop breakpoint configuration. See [Breakpoint Configuration](#breakpoint-configuration) below.
  *
  * @property {boolean} [focus=true]
- * Whether to move focus to the panel when it opens. Set to false to prevent the panel from
- * receiving focus — useful for panels present on page load or panels that should not interrupt
+ * Whether to move focus to the panel when it opens. Set to `false` to prevent the panel from receiving
+ * focus — useful for panels present on page load, or informational panels that should not interrupt
  * the user's current flow. Modal panels always receive focus regardless of this setting.
  *
  * @property {string} [html]
- * HTML content.
+ * HTML content to render in the panel.
  *
  * @property {string} id
- * Panel identifier.
+ * Unique panel identifier. Use this ID to associate a button with the panel via the `panelId`
+ * property.
  *
  * @property {string} label
  * Accessible label. Used as the panel heading.
  *
  * @property {PanelBreakpointConfig} mobile
- * Mobile breakpoint configuration.
+ * Mobile breakpoint configuration. See [Breakpoint Configuration](#breakpoint-configuration) below.
  *
  * @property {number | { top?: number, right?: number, bottom?: number, left?: number }} [paddingPercent=0]
- * Space to keep around `visibleGeometry`, as a percentage of the safe zone's size. See `FitToBoundsOptions`.
+ * Space to keep around `visibleGeometry`, as a percentage of the safe zone's size. Left and right use
+ * its width, top and bottom its height. Limited to 0–25 on each side. See {@link
+ * src/InteractiveMap/InteractiveMap.js#fitToBounds}.
  *
  * @property {boolean} [preferPan=true]
- * Whether to pan rather than zoom to show `visibleGeometry`. With `false`, the map fits the geometry when the panel opens over it.
+ * Whether to pan rather than zoom to show `visibleGeometry`. With `false`, the map fits the geometry
+ * when the panel opens over it. See {@link src/InteractiveMap/InteractiveMap.js#fitToBounds}.
  *
  * @property {ComponentType} [render]
- * Render component.
+ * A React/Preact component to render as the panel content. Receives [Context](./context.md) as props
+ * (or {@link PluginContext} when used in a plugin manifest).
  *
  * @property {PanelBreakpointConfig} tablet
- * Tablet breakpoint configuration.
+ * Tablet breakpoint configuration. See [Breakpoint Configuration](#breakpoint-configuration) below.
  *
  * @property {object | ((context: object) => object)} [visibleGeometry]
- * GeoJSON Feature, FeatureCollection, or geometry to keep visible when this panel opens, or a function
- * that receives the context and returns it, called each time the panel opens.
- * If the panel opens over any part of the geometry's bounding box, the map pans to centre it in the safe zone, or zooms
- * out to fit it if it doesn't fit at the current zoom. If it isn't under the panel, including when it's off screen, the
- * map doesn't move.
- * Applies to panels in the left, right and drawer slots. Panels in other slots, and modal panels, don't move the map.
+ * GeoJSON Feature, FeatureCollection or geometry to keep in view when the panel opens. Can be the
+ * GeoJSON, or a function that receives the [Context](./context.md) and returns it. The function is
+ * called each time the panel opens, however it opens, so it can return a shape that changes. If it
+ * returns nothing, the map doesn't move. If the panel opens over any part of it, the map pans to
+ * centre it in the safe zone, or zooms out to fit it if it doesn't fit at the current zoom. If it
+ * isn't under the panel, including when it's off screen, the map doesn't move.
  */
 
 /**
@@ -703,10 +732,10 @@
  * Unique plugin identifier.
  *
  * @property {() => Promise<PluginManifest>} load
- * Async loader.
+ * Async function that loads and returns a {@link PluginManifest}.
  *
  * @property {Partial<PluginManifest>} [manifest]
- * Optional manifest overrides.
+ * Optional manifest overrides. Allows overriding properties of the loaded {@link PluginManifest}.
  */
 
 /**
@@ -715,10 +744,12 @@
  * @typedef {Object} IconDefinition
  *
  * @property {string} id
- * Unique icon identifier.
+ * Unique icon identifier. Use this ID to reference the icon in button definitions via the `iconId`
+ * property.
  *
  * @property {string} svgContent
- * Raw SVG content (without the outer SVG tag).
+ * Raw SVG content without the outer `<svg>` tag. The component will wrap your content in an
+ * appropriately sized SVG element.
  */
 
 /**
@@ -729,33 +760,26 @@
  * @typedef {Object} KeyboardShortcutDefinition
  *
  * @property {string} command
- * HTML string describing the key combination, rendered as markup — wrap keys in
- * `<kbd>` tags, e.g. `'<kbd>Shift</kbd> + <kbd>K</kbd>'`. If it uses the Alt key,
- * label it per platform (macOS calls it Option, not Alt) — see the shared `isMac()`
- * helper and its use in the app's own core shortcuts.
+ * HTML string describing the key combination, wrapped in `<kbd>` tags:
  *
  * @property {'viewport' | 'listbox' | 'global'} [context='viewport']
- * Which help-panel context this shortcut applies to. Used only to choose the panel's
- * default open tab — it doesn't affect whether the row is shown.
+ * **Optional, default:** `'viewport'`
  *
  * @property {string} [group='Navigate']
- * Tab label the shortcut is grouped under in the help panel. Shortcuts sharing a group
- * (case/whitespace-insensitive) appear together under one tab; if every visible shortcut
- * shares one group, the panel renders as a flat list with no tabs.
+ * **Optional, default:** `'Navigate'`
  *
  * @property {string} id
- * Unique shortcut identifier.
+ * Unique shortcut identifier. Re-registering with an id already used by your plugin replaces that
+ * entry.
  *
  * @property {string[]} [requiredConfig]
- * App config keys that must all be truthy for the shortcut to appear in the help panel.
+ * **Optional**
  *
  * @property {string} title
  * Accessible title shown in the help panel.
  *
  * @property {boolean} [visuallyHidden=false]
- * When true, the row is hidden from sighted users but stays in the DOM and remains
- * discoverable by assistive technology. Use for a shortcut with no visual affordance to
- * discover it by otherwise — e.g. one whose only effect is a screen reader announcement.
+ * **Optional, default:** `false`
  */
 
 /**
@@ -764,33 +788,37 @@
  * @typedef {Object} PluginManifest
  *
  * @property {Record<string, Function>} [api]
- * API methods.
+ * Public methods exposed by the plugin for external use. These methods can be called via the plugin
+ * instance:
  *
  * @property {Object<string, ApplicationModeOptions>} [applicationModes]
- * Application modes this plugin enters (with setApplicationMode), keyed by mode id, and what each
- * shows. With an include, the mode hides everything except the included items and this plugin's own
- * items. Several plugins can declare the same mode; their lists combine.
+ * The {@link PluginContext.setApplicationMode application modes} your plugin enters, keyed by mode id,
+ * and what each one shows. Your plugin enters and leaves them with `setApplicationMode(id)` and
+ * `clearApplicationMode(id)`.
  *
  * @property {ButtonDefinition[]} [buttons]
- * Button definitions.
+ * Button definitions to register in the UI.
  *
  * @property {ControlDefinition[]} [controls]
- * Control definitions.
+ * Custom control definitions to register in the UI.
  *
  * @property {IconDefinition[]} [icons]
- * Icon definitions.
+ * Icon definitions to register in the icon registry.
  *
  * @property {ComponentType} [InitComponent]
- * Initialization component.
+ * A React/Preact component rendered when the plugin loads. Use this for initialisation logic, side
+ * effects, or rendering hidden UI elements.
  *
  * @property {KeyboardShortcutDefinition[]} [keyboardShortcuts]
- * Keyboard shortcut definitions shown in the keyboard shortcuts help panel.
+ * Keyboard shortcut definitions shown in the keyboard shortcuts help panel (opened via
+ * <kbd>Shift</kbd> + <kbd>?</kbd>). Registering one only adds a row to the help panel — bind the
+ * actual key handling separately, e.g. in your plugin's `InitComponent`.
  *
  * @property {PanelDefinition[]} [panels]
- * Panel definitions.
+ * Panel definitions to register in the UI.
  *
  * @property {{ initialState: Record<string, any>, actions: Record<string, Function> }} [reducer]
- * Reducer configuration.
+ * Reducer configuration for plugin state management.
  */
 
 /**
@@ -830,136 +858,153 @@
  * @typedef {Object} InteractiveMapConfig
  *
  * @property {'light' | 'dark'} [appColorScheme='light']
- * Application colour scheme.
+ * Colour scheme used by the application. Determines the colours of panels, buttons and controls.
  *
  * @property {ApplicationModesConfig} [applicationModes]
- * Defines, adjusts or disables application modes, keyed by mode id, e.g. `{ draw: { include: ['search'] } }`.
- * Applied whenever that mode is current, whoever sets it, after the plugins' manifests.
+ * Adjusts plugins' {@link setApplicationMode application modes}, or defines your own, keyed by mode
+ * id. Plugins document the modes they set — for example the [draw
+ * plugin](./plugins/draw.md#application-mode) sets `'draw'` while drawing or editing. Your settings
+ * apply whenever that mode is current, whoever sets it.
  *
  * @property {boolean} [autoColorScheme=false]
- * Whether to automatically determine the colour scheme based on system preferences.
+ * Whether to automatically determine the colour scheme based on the user's system preferences.
  *
- * @property {string} [backgroundColor='var(--background-color)']
- * Background color for the map container. A CSS color value.
+ * @property {string | Record<string, string>} [backgroundColor='var(--background-color)']
+ * Background colour applied to the map container. Allows application background colour to compliment
+ * the map style.
  *
  * @property {'buttonFirst' | 'hybrid' | 'inline' | 'mapOnly'} [behaviour='buttonFirst']
- * Map interaction behaviour mode.
+ * Determines how and when the map is displayed.
  *
  * @property {[number, number, number, number]} [bounds]
- * Initial bounds [west, south, east, north]. Equivalent to extent; use whichever matches your map provider's terminology.
+ * Initial bounds [west, south, east, north]. Equivalent to `extent`; use whichever matches your map
+ * provider's terminology.
  *
  * @property {string} [buttonClass='im-c-open-map-button']
- * CSS class applied to the 'Open map' button.
+ * CSS class applied to the button used to open the map. The button is only displayed when the
+ * `'behaviour'` is `hybrid` or `buttonFirst`.
  *
  * @property {string} [buttonText='Map view']
- * Text content for the button used to open or toggle the map view.
+ * Text content displayed inside the button used to open the map. The button is only displayed when the
+ * `behaviour` is `hybrid` or `buttonFirst`.
  *
  * @property {[number, number]} [center]
- * Initial center [lng, lat] or [easting, northing] depending on the crs of the map provider.
+ * Initial centre [lng, lat] or [easting, northing] depending on the crs of the map provider.
  *
  * @property {string} [containerHeight='600px']
- * Height of the map container. Accepts any valid CSS height value (e.g. '640px', '40rem' or '100%').
+ * CSS height applied to the map container. Only used when the map is rendered inline; ignored when
+ * displayed fullscreen.
  *
  * @property {string} [deviceNotSupportedText]
- * Message displayed when the user's device or browser does not support the component.
+ * Message displayed when the user's device or browser is not supported.
  *
  * @property {boolean} [enableFullscreen=false]
- * Whether a toggle fullscreen button is displayed.
+ * Whether a toggle button is displayed to allow the map to enter fullscreen mode. The button is only
+ * displayed when the map is rendered inline.
  *
  * @property {boolean} [enableMapControls=true]
- * Whether the map controls are displayed — a button that reveals on-screen move,
- * zoom, and precision buttons, plus a target point, typically used to place or
- * select features on the map without a drag gesture. This gives a non-dragging way
- * to operate the map, for anyone who can't perform a drag/pinch gesture (e.g.
- * switch access users) and for voice interfaces such as Voice Control, which can
- * trigger a button click but not a drag. When enabled, enableZoomControls' buttons
- * are hidden to avoid duplication.
+ * Whether the map controls are displayed — a button that reveals on-screen move, zoom, and precision
+ * buttons, plus a target point, typically used to place or select features on the map without a drag
+ * gesture.
  *
  * @property {boolean} [enableMapLoading=false]
- * Whether a loading spinner and message are shown over the map until it has loaded.
+ * Whether a loading spinner and message are shown over the map until it has loaded. The spinner only
+ * appears if loading takes longer than 200ms. The map's controls can't be reached until it has loaded,
+ * or until {@link InteractiveMapConfig.mapLoadingTimeout mapLoadingTimeout} has passed.
  *
  * @property {boolean} [enableResetView=false]
- * Whether a reset view button is displayed. It moves the map to the configured bounds
- * or extent, or to center and zoom if no bounds are set. Disabled until the map is
- * moved away from that view, and not displayed when none of these are configured.
+ * Whether a reset view button is displayed. It moves the map to the configured `bounds` or `extent`,
+ * or to `center` and `zoom` if no bounds are set, not to a view read from the URL. The safe zone
+ * padding is applied.
  *
  * @property {boolean} [enableZoomControls=true]
- * Whether zoom control buttons are displayed. Not displayed when the interface
- * type is 'touch', or when enableMapControls is enabled.
+ * Whether zoom control buttons are displayed. Zoom controls are not displayed when the interface type
+ * is 'touch', or when `enableMapControls` is enabled.
  *
  * @property {[number, number, number, number]} [extent]
- * Initial extent [minX, minY, maxX, maxY]. Equivalent to bounds; use whichever matches your map provider's terminology.
+ * Initial extent [minX, minY, maxX, maxY]. Equivalent to `bounds`; use whichever matches your map
+ * provider's terminology.
  *
  * @property {string} [genericErrorText]
  * Fallback error message shown when the map fails to load.
  *
  * @property {{ backLabel?: string, continueLabel?: string, continueEnabledWhen?: function }} [backAndContinue=null]
- * When set, shows Back and/or Continue buttons in the actions bar when the map is fullscreen.
- * Omit `backLabel` to suppress the Back button; omit `continueLabel` to suppress the Continue button.
- * `continueEnabledWhen({ pluginStates, mapState })` is a reactive predicate that controls the enabled
- * state of the Continue button — use this instead of `setContinueEnabled()` for declarative control.
- * In `mapOnly` behaviour the Back button is hidden when there is no browser history to go back to.
+ * Shows Back and/or Continue navigation buttons in the actions bar when the map is fullscreen.
+ * Intended for multi-step journey flows where the map is one step a user must complete before
+ * proceeding.
  *
  * @property {boolean} [hasExitButton=false]
- * Whether an exit map button is displayed. Only shown when the behaviour is `buttonFirst`
- * or `hybrid` and the map is fullscreen - `mapOnly` has no launcher button or history entry
- * to exit back to, so the exit button is never shown there.
+ * Whether an exit button is displayed. The exit button is only displayed when the behaviour is
+ * `buttonFirst` or `hybrid` and the map is displayed fullscreen: `mapOnly` has no launcher button or
+ * history entry to exit back to.
  *
  * @property {number | null} [hybridWidth]
- * Optional breakpoint (in pixels) for hybrid behaviour. Defaults to 'maxMobileWidth' when not set.
+ * Optional viewport width breakpoint (in pixels) used by the `hybrid` behaviour. When not set,
+ * defaults to `maxMobileWidth`.
  *
  * @property {string} [keyboardHintText]
- * HTML string providing keyboard shortcut instructions for accessibility users, announced via aria-describedby whenever the map viewport gains focus.
+ * HTML string shown as a hint when the viewport receives keyboard focus, prompting the user to open
+ * the keyboard shortcuts modal. It's also announced to screen reader users.
  *
  * @property {string} [mapHintText]
- * Visually hidden text, rendered immediately before the map for screen reader users, explaining that it must be focused before keyboard commands work. Prefixed with mapLabel, so multiple maps on one page can be told apart.
+ * Visually hidden text, rendered immediately before the map for screen reader users, explaining that
+ * it must be focused before keyboard commands work. Prefixed with {@link InteractiveMapConfig.mapLabel
+ * mapLabel}, so multiple maps on one page can be told apart.
  *
  * @property {string} [mapLabel='Interactive map application']
- * Accessible label for the map, announced by screen readers. Also prefixed onto mapHintText, so give each map on a page a distinct label.
+ * The name of the map, read out by screen readers when the map is focused. Always set your own. It's
+ * also prefixed onto {@link InteractiveMapConfig.mapHintText mapHintText}, so give each map on a page
+ * a different name.
  *
  * @property {string} [mapLoadedText='Map loaded']
- * Announced to screen reader users in the map when it finishes loading, when enableMapLoading is true.
+ * Announced to screen reader users in the map when it finishes loading, when {@link
+ * InteractiveMapConfig.enableMapLoading enableMapLoading} is `true`.
  *
  * @property {string} [mapLoadingText='Loading map']
- * Message shown under the loading spinner, and added to the map's accessible name while it loads, when enableMapLoading is true.
+ * Message shown under the loading spinner when {@link InteractiveMapConfig.enableMapLoading
+ * enableMapLoading} is `true`. It's also added to the map's accessible name while the map loads, so
+ * screen readers hear it when the map is focused.
  *
  * @property {number} [mapLoadingTimeout=30000]
- * Milliseconds after which the loading spinner is removed and the map's controls can be used, even if the map hasn't finished loading, when enableMapLoading is true. `0` turns the timeout off.
+ * Milliseconds after which the loading spinner is removed and the map's controls can be used, even if
+ * the map hasn't finished loading, when {@link InteractiveMapConfig.enableMapLoading enableMapLoading}
+ * is `true`. `0` turns the timeout off, so the spinner stays until the map has loaded.
  *
  * @property {string} [mapLoadingTimeoutText='Map may not have loaded fully']
- * Announced to screen reader users in the map instead of mapLoadedText when mapLoadingTimeout has passed before the map finished loading.
+ * Announced to screen reader users in the map instead of {@link InteractiveMapConfig.mapLoadedText
+ * mapLoadedText} when {@link InteractiveMapConfig.mapLoadingTimeout mapLoadingTimeout} has passed
+ * before the map finished loading.
  *
  * @property {string} [mapControlsHintText]
- * Visually hidden text describing the map controls button, appended to keyboardHintText when enableMapControls is true.
+ * Visually hidden text describing the map controls button, appended to {@link
+ * InteractiveMapConfig.keyboardHintText keyboardHintText} when {@link
+ * InteractiveMapConfig.enableMapControls enableMapControls} is `true`.
  *
  * @property {MapProviderDescriptor} [mapProvider]
- * A factory function that returns a map provider instance (e.g. maplibreProvider()).
+ * A factory function that returns a map provider instance, e.g. `maplibreProvider()`.
  *
  * @property {'small' | 'medium' | 'large'} [mapSize='small']
- * Visual size variant of the map.
+ * Visual size of text and features in the map itself.
  *
  * @property {MapStyleConfig} [mapStyle]
  * Map style configuration.
  *
  * @property {string} [mapViewQueryParam='mv']
- * URL query parameter used to control fullscreen/hybrid/buttonFirst state.
- * Override if the default value clashes with an existing parameter on your page.
+ * URL query parameter used to control fullscreen/hybrid/buttonFirst state. Override if the default
+ * value clashes with an existing parameter on your page.
  *
  * @property {'sync' | 'readOnly' | 'none'} [urlPosition='sync']
  * Controls how map center and zoom interact with the page URL.
- *   - `'sync'` — reads on load and writes on pan/zoom (default)
- *   - `'readOnly'` — seeds the initial view from the URL but never writes back
- *   - `'none'` — ignores the URL entirely; use when you don't want the user's pan/zoom to be persisted or shared
  *
  * @property {MarkerConfig[]} [markers]
  * Initial markers to display on the map.
  *
  * @property {Partial<SymbolDefaults>} [symbolDefaults]
- * App-wide defaults for symbol appearance. Merged onto the hardcoded defaults in symbolDefaults.js.
- * Values cascade: symbolDefaults.js → constructor symbolDefaults → symbol registration → marker creation.
+ * App-wide defaults for symbol and marker appearance.
  *
  * @property {[number, number, number, number]} [maxExtent]
- * Maximum viewable extent [west, south, east, north].
+ * Maximum viewable extent [west, south, east, north]. Passed directly to the underlying map engine;
+ * how it is enforced depends on the provider.
  *
  * @property {number} [maxMobileWidth=640]
  * Maximum viewport width (in pixels) considered to be a mobile device.
@@ -974,44 +1019,50 @@
  * Minimum zoom level.
  *
  * @property {number} [nudgePanDelta=5]
- * Smaller pan increment (in pixels) used for fine-grained panning.
+ * Smaller pan distance (in pixels) used for fine-grained panning interactions.
  *
  * @property {number} [nudgeZoomDelta=0.1]
  * Smaller zoom increment used for fine-grained zoom adjustments.
  *
  * @property {string} [pageTitle='Map view']
- * Page title text used when the map is fullscreen.
+ * Supplementary text appended to the existing page title. Only used when the behaviour is
+ * `buttonFirst` or `hybrid` and the map is displayed fullscreen.
  *
  * @property {number} [panDelta=100]
- * Distance (in pixels) to pan the map during standard pan interactions.
+ * Distance (in pixels) the map pans during standard pan interactions.
  *
  * @property {PluginDescriptor[]} [plugins]
- * Plugins to load.
+ * Optional extensions that add features such as datasets, search, or custom panels to the map.
  *
  * @property {boolean} [manageHistoryState=true]
- * Whether the library should manage browser history state (pushState/replaceState) when opening and closing the map.
- * Set to `false` in SPA frameworks (e.g. React Router, Docusaurus) that intercept history API calls.
- * When `false`, listen to `APP_OPENED` and `APP_CLOSED` events and manage navigation in your router instead.
+ * Whether the library should manage browser history state (`pushState`/`replaceState`) when opening
+ * and closing the map. Set to `false` in SPA frameworks (e.g. React Router, Docusaurus) that intercept
+ * history API calls. When `false`, listen to the {@link app:opened} and {@link app:closed} events and
+ * manage navigation in your router instead.
  *
  * @property {boolean} [preserveStateOnClose=false]
- * Whether to preserve the map state when closed via back button or exit button.
- * When true, the map is hidden but not destroyed, preserving markers, zoom, etc.
- * Useful for list/map toggle scenarios. Only applies to 'hybrid' and 'buttonFirst' behaviours.
+ * Controls whether closing the map destroys the map instance or hides it while preserving its current
+ * state. When `true`, state is retained between open and close — for example in a map/list toggle, a
+ * user can interact with the map, switch to the list view, then reopen the map and pick up exactly
+ * where they left off. Only applies to the `hybrid` and `buttonFirst` behaviours.
  *
  * @property {boolean} [readMapText=false]
  * Whether map text labels can be selected and read aloud by assistive technologies.
  *
  * @property {ReverseGeocodeProviderDescriptor} [reverseGeocodeProvider]
- * A factory function that returns a reverse geocode provider instance.
+ * A function that returns a reverse geocode provider used to convert map coordinates to a place name,
+ * for example when announcing the current map position to screen reader users. Like the map provider,
+ * it is only called when the map is opened so the provider code is not sent to the user unless needed.
  *
  * @property {TransformRequestFn} [transformRequest]
- * Request transformer for outgoing requests (e.g., to add authentication headers).
+ * Function to transform outgoing requests, for example to add authentication headers. This option is
+ * specific to MapLibre and is passed directly to the underlying MapLibre instance.
  *
  * @property {number} [zoom]
  * Initial zoom level.
  *
  * @property {number} [zoomDelta=1]
- * Amount to change zoom level for standard zoom interactions.
+ * Amount to change the zoom level for standard zoom interactions.
  */
 
 // Makes this file a module, so other files can import its types

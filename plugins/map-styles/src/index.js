@@ -14,7 +14,8 @@ import './mapStyles.scss'
  * The basemap styles to choose from. Each style appears as an option in the style switcher.
  *
  * @property {Partial<PluginManifest>} [manifest]
- * Overrides for the plugin's buttons, panels and controls, matched by `id`.
+ * Overrides for the plugin's buttons, panels and controls, matched by `id`. See
+ * {@link PluginDescriptor.manifest}.
  */
 
 /**

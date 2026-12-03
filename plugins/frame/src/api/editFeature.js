@@ -9,7 +9,7 @@ import { convertFeatureToBounds, getFeatureAspectRatio } from '../utils.js'
 
 /**
  * Show a frame fitted to an existing feature, with the feature's aspect ratio, and fit the map to it.
- * Done emits `frame:done` with the framed area as a polygon feature with the same ID.
+ * Done emits {@link frame:done} with the framed area as a polygon feature with the same ID.
  *
  * @param {PluginContext} context - Supplied by the map: callers don't pass it.
  * @param {Feature} feature - The polygon feature to frame. Its ID is `feature.id`, or else `feature.properties.id`.

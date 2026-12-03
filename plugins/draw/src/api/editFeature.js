@@ -12,7 +12,7 @@ import { startCheckSession, getCommitChecks } from '../validation/commitChecks.j
  * @param {PluginContext} context - Supplied by the map: callers don't pass it.
  * @param {string} featureId - ID of the feature to edit.
  * @param {DrawSessionOptions} [options] - Snap layers and geometry callbacks to use instead of the plugin-level ones for this session.
- * @returns {boolean} `false`, without doing anything, if the feature doesn't exist or the plugin isn't ready.
+ * @returns {boolean} `false`, without doing anything, if the feature doesn't exist or the plugin isn't ready. Check it before assuming the edit session started.
  */
 export const editFeature = ({ appState, appConfig, mapState, pluginConfig, pluginState, mapProvider, services }, featureId, options = {}) => {
   const { dispatch } = pluginState

@@ -1,5 +1,7 @@
 # Search Plugin
 
+<!-- jsdoc-source plugins/search/src -->
+
 Location search with autocomplete, using the OS Names API and any custom datasets. Custom datasets let you search addresses, features, or other geographic data.
 
 ## Usage
@@ -24,10 +26,12 @@ Options are passed to the factory function when creating the plugin.
 
 ---
 
+<!-- jsdoc property SearchPluginOptions.osNamesURL -->
 ### `osNamesURL`
 **Type:** `string`
 
 URL for the OS Names API, with a `{query}` placeholder. When provided, it's the primary search source.
+<!-- /jsdoc -->
 
 ```js
 searchPlugin({
@@ -37,10 +41,12 @@ searchPlugin({
 
 ---
 
+<!-- jsdoc property SearchPluginOptions.transformRequest -->
 ### `transformRequest`
-**Type:** `(request: { url, options }, query: string) => { url, options } | Promise<{ url, options }>`
+**Type:** `(request: SearchRequestConfig, query: string) => SearchRequestConfig | Promise<SearchRequestConfig>`
 
 Called before each search request that isn't built by a dataset's [`buildRequest`](#buildrequest). Use it to add authentication headers or modify the request.
+<!-- /jsdoc -->
 
 It receives the default request config — the `url` and the `options` passed to `fetch` — and the query string, and returns a (modified) request config. Can be async.
 
@@ -58,11 +64,13 @@ searchPlugin({
 
 ---
 
+<!-- jsdoc property SearchPluginOptions.regions -->
 ### `regions`
 **Type:** `string[]`
 **Default:** `['england', 'scotland', 'wales']`
 
 UK regions to keep OS Names results from, matched case-insensitively against each result's country.
+<!-- /jsdoc -->
 
 ```js
 searchPlugin({
@@ -72,10 +80,12 @@ searchPlugin({
 
 ---
 
+<!-- jsdoc property SearchPluginOptions.customDatasets -->
 ### `customDatasets`
 **Type:** `CustomDataset[]`
 
 Custom search sources to extend or replace the built-in OS Names search. Each defines how to fetch and parse results for a particular type of query.
+<!-- /jsdoc -->
 
 See [Custom datasets](#custom-datasets) below for full details.
 
@@ -87,18 +97,22 @@ searchPlugin({
 
 ---
 
+<!-- jsdoc property SearchPluginOptions.showMarker -->
 ### `showMarker`
 **Type:** `boolean`
 **Default:** `true`
 
 Whether to place a marker on the map when a search result is selected.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property SearchPluginOptions.marker -->
 ### `marker`
 **Type:** `MarkerOptions`
 
 Appearance of the marker placed when a search result is selected. When not set, the marker inherits from the constructor's `symbolDefaults`.
+<!-- /jsdoc -->
 
 Accepts the same properties as [`MarkerOptions`](../api/marker-config.md#markeroptions). See [Symbol Config](../api/symbol-config.md) for the full property reference.
 
@@ -114,18 +128,22 @@ searchPlugin({
 
 ---
 
+<!-- jsdoc property SearchPluginOptions.width -->
 ### `width`
 **Type:** `string`
 
 CSS width of the search input on tablet and desktop, for example `'300px'`.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property SearchPluginOptions.placeholder -->
 ### `placeholder`
 **Type:** `string`
 **Default:** `'Search'`
 
 Placeholder text shown in the search input when it's empty.
+<!-- /jsdoc -->
 
 ```js
 searchPlugin({
@@ -135,22 +153,26 @@ searchPlugin({
 
 ---
 
+<!-- jsdoc property SearchPluginOptions.expanded -->
 ### `expanded`
 **Type:** `boolean`
 **Default:** `false`
 
 When `true`, the search input is always shown and there's no open button.
+<!-- /jsdoc -->
 
 - **Mobile** — the search form always lives in the `header` slot, above the top row. By default it's collapsed behind a button tap; setting `expanded: true` shows it inline at all times and removes the open button.
 - **Tablet and desktop** — the search always sits in the `top-left` slot regardless of this setting, but setting `expanded: true` removes the open button so the input is immediately visible without interaction.
 
 ---
 
+<!-- jsdoc property SearchPluginOptions.minSearchLength -->
 ### `minSearchLength`
 **Type:** `number`
 **Default:** `3`
 
 Minimum number of characters typed before a search starts.
+<!-- /jsdoc -->
 
 ```js
 searchPlugin({
@@ -160,11 +182,13 @@ searchPlugin({
 
 ---
 
+<!-- jsdoc property SearchPluginOptions.maxSuggestions -->
 ### `maxSuggestions`
 **Type:** `number`
 **Default:** `8`
 
 Maximum number of OS Names suggestions shown. Custom datasets control their own counts, in `parseResults`.
+<!-- /jsdoc -->
 
 ```js
 searchPlugin({
@@ -174,11 +198,13 @@ searchPlugin({
 
 ---
 
+<!-- jsdoc property SearchPluginOptions.noResultsMessage -->
 ### `noResultsMessage`
 **Type:** `string`
 **Default:** `'No results available'`
 
 Message shown when a query returns no results. It's shown below the search input.
+<!-- /jsdoc -->
 
 ```js
 searchPlugin({
@@ -188,11 +214,13 @@ searchPlugin({
 
 ---
 
+<!-- jsdoc property SearchPluginOptions.searchErrorMessage -->
 ### `searchErrorMessage`
 **Type:** `string`
 **Default:** `'Sorry, there was a problem with search'`
 
 Message shown when a dataset returns an error response, in place of `noResultsMessage`. It's shown below the search input.
+<!-- /jsdoc -->
 
 ```js
 searchPlugin({
@@ -202,10 +230,12 @@ searchPlugin({
 
 ---
 
+<!-- jsdoc property SearchPluginOptions.manifest -->
 ### `manifest`
 **Type:** `Partial<PluginManifest>`
 
-Overrides for the plugin's buttons, panels and controls, matched by `id`. See [PluginDescriptor `manifest`](./plugin-descriptor.md#manifest).
+Overrides for the plugin's buttons, panels and controls, matched by `id`. See [`PluginDescriptor.manifest`](./plugin-descriptor.md#manifest).
+<!-- /jsdoc -->
 
 ---
 
@@ -240,18 +270,22 @@ searchPlugin({
 
 ---
 
+<!-- jsdoc property CustomDataset.name level=4 -->
 #### `name`
 **Type:** `string`
 **Required**
 
 Unique identifier for the dataset. Included as the `type` property in the `search:match` event payload, which lets you distinguish between results from different datasets.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property CustomDataset.buildRequest level=4 -->
 #### `buildRequest`
-**Type:** `(query: string) => { url, options } | Request`
+**Type:** `(query: string) => SearchRequestConfig | Request`
 
 Builds the request for a query. If omitted, `urlTemplate` is used instead.
+<!-- /jsdoc -->
 
 Return a `{ url, options }` fetch config object (the URL and the options passed to `fetch`) or a `Request`. Use it when you need custom URL construction or fetch options. The plugin's `transformRequest` isn't applied to requests built here.
 
@@ -264,10 +298,12 @@ buildRequest: (query) => ({
 
 ---
 
+<!-- jsdoc property CustomDataset.urlTemplate level=4 -->
 #### `urlTemplate`
 **Type:** `string`
 
 URL template with a `{query}` placeholder. A simpler alternative to `buildRequest` for GET requests.
+<!-- /jsdoc -->
 
 ```js
 urlTemplate: 'https://api.example.com/search?q={query}'
@@ -275,45 +311,55 @@ urlTemplate: 'https://api.example.com/search?q={query}'
 
 ---
 
+<!-- jsdoc property CustomDataset.parseResults level=4 -->
 #### `parseResults`
 **Type:** `(json: any, query: string) => SearchSuggestion[]`
 **Required**
 
 Turns the parsed JSON response into suggestions. Return an empty array if there are no results. It receives the parsed JSON response and the original query string.
+<!-- /jsdoc -->
 
 Each `SearchSuggestion` must have:
 
+<!-- jsdoc table SearchSuggestion -->
 | Property | Type | Description |
 |----------|------|-------------|
-| `id` | `string` | Unique identifier for the suggestion |
-| `text` | `string` | Display text shown in the autocomplete list |
-| `marked` | `string` | Optional. Label text with query terms wrapped in `<mark>` tags. Any other markup is shown as text. If omitted, the suggestion label is blank |
-| `point` | `[x, y]` | Centre coordinate for placing a marker |
-| `bounds` | `[minX, minY, maxX, maxY]` | Bounding box to fit the map to when selected |
-| `type` | `string` | Optional. Value included in the `search:match` payload to identify the source dataset |
+| `id` | `string` | **Required.** Unique identifier for the suggestion |
+| `text` | `string` | **Required.** Display text shown in the autocomplete list |
+| `marked` | `string` | Label text with query terms wrapped in `<mark>` tags. Any other markup is shown as text. If omitted, the suggestion label is blank |
+| `point` | `[number, number]` | **Required.** Centre coordinate for placing a marker |
+| `bounds` | `[number, number, number, number]` | **Required.** Bounding box to fit the map to when selected, as `[minX, minY, maxX, maxY]` |
+| `type` | `string` | Value included in the `search:match` payload to identify the source dataset |
+<!-- /jsdoc -->
 
 Any additional properties on the suggestion object are passed through in the `search:match` event payload.
 
 ---
 
+<!-- jsdoc property CustomDataset.includeRegex level=4 -->
 #### `includeRegex`
 **Type:** `RegExp`
 
 When set, the dataset is only queried when the input matches this pattern. Useful for datasets that only apply to specific input formats (e.g. grid references, parcel IDs).
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property CustomDataset.excludeRegex level=4 -->
 #### `excludeRegex`
 **Type:** `RegExp`
 
 When set, the dataset is skipped when the input matches this pattern.
+<!-- /jsdoc -->
 
 ---
 
+<!-- jsdoc property CustomDataset.exclusive level=4 -->
 #### `exclusive`
 **Type:** `boolean`
 
 When `true`, if this dataset returns results no other datasets are queried. Useful for high-confidence lookups where you want to suppress the OS Names fallback.
+<!-- /jsdoc -->
 
 ---
 

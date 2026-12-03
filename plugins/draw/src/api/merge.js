@@ -8,7 +8,7 @@ import { mergePolygons } from '../utils/spatial.js'
 /**
  * Merge contiguous polygons into one.
  *
- * Like `split`, merging doesn't change the map. Use the returned feature, or listen for `draw:merge`,
+ * Like `split`, merging doesn't change the map. Use the returned feature, or listen for {@link draw:merge},
  * then call `deleteFeature` and `addFeature` yourself.
  *
  * @param {PluginContext} context - Supplied by the map: callers don't pass it.
