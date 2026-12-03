@@ -303,7 +303,7 @@ const splitMember = (name) => {
 // GitHub-style heading slug, as Docusaurus makes them.
 const slug = (heading) => heading
   .toLowerCase()
-  .replace(/<[^>]+>/g, '')
+  .replace(/[<>]/g, '')
   .replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '')
   .replace(/\s/g, '-')
 
