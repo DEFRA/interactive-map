@@ -1,9 +1,27 @@
+/** @import { MapProvider } from '../types.js' */
+
+/** @typedef {[number, number, number, number]} Bounds [west, south, east, north] */
+
+/**
+ * The parts of the app config that set the initial view.
+ *
+ * @typedef {Object} ConfiguredViewSource
+ * @property {Bounds} [bounds]
+ * @property {Bounds} [extent]
+ * @property {[number, number]} [center]
+ * @property {number} [zoom]
+ */
+
+/**
+ * @typedef {{ bounds: Bounds, center?: undefined } | { bounds?: undefined, center: [number, number], zoom?: number }} ConfiguredView
+ */
+
 /**
  * The view the map was configured with, ignoring any view read from the URL.
  * Follows the same order as getInitialMapState after the URL: bounds or extent, then center and zoom.
  *
- * @param {{ bounds?: any, extent?: any, center?: [number, number], zoom?: number }} appConfig
- * @returns {{ bounds: any } | { center: [number, number], zoom?: number } | null}
+ * @param {ConfiguredViewSource} appConfig
+ * @returns {ConfiguredView | null}
  */
 export const getConfiguredView = ({ bounds, extent, center, zoom }) => {
   const configuredBounds = bounds || extent
@@ -19,8 +37,8 @@ export const getConfiguredView = ({ bounds, extent, center, zoom }) => {
 /**
  * Moves the map to its configured view. Calls the overridden mapProvider methods, so the safe zone is respected.
  *
- * @param {object} mapProvider
- * @param {object} appConfig
+ * @param {Pick<MapProvider, 'fitToBounds' | 'setView'>} mapProvider
+ * @param {ConfiguredViewSource} appConfig
  */
 export const resetView = (mapProvider, appConfig) => {
   const view = getConfiguredView(appConfig)
@@ -52,7 +70,8 @@ export const isAtResetViewTarget = ({ center, zoom, resetViewTarget }, mapProvid
   if (!resetViewTarget || !center || !mapProvider) {
     return false
   }
-  if (Math.abs(zoom - resetViewTarget.zoom) > RESET_VIEW_ZOOM_TOLERANCE) {
+  // An unknown zoom gives NaN, which skips the zoom check
+  if (Math.abs(/** @type {number} */ (zoom) - resetViewTarget.zoom) > RESET_VIEW_ZOOM_TOLERANCE) {
     return false
   }
   const current = mapProvider.mapToScreen(center)

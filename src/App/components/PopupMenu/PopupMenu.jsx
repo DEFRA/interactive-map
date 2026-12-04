@@ -6,6 +6,40 @@ import { Icon } from '../Icon/Icon'
 import { useEvaluateProp } from '../../hooks/useEvaluateProp.js'
 import { usePopupMenu } from './usePopupMenu'
 
+/**
+ * @import { MouseEvent as ReactMouseEvent, RefObject } from 'react'
+ * @import { MenuItemDefinition } from '../../../types.js'
+ * @import { ButtonRect, MenuStartPos } from './usePopupMenu'
+ */
+
+/**
+ * @typedef {Object} MenuItemProps
+ * @property {MenuItemDefinition} item
+ * @property {boolean} isSelected
+ * @property {Set<string>} hiddenButtons
+ * @property {Set<string>} disabledButtons
+ * @property {Set<string>} pressedButtons
+ * @property {string} id - app-level ID prefix for DOM element IDs
+ * @property {(event: ReactMouseEvent<HTMLElement>, item: MenuItemDefinition) => void} onItemClick
+ */
+
+/**
+ * @typedef {Object} PopupMenuProps
+ * @property {string} [popupMenuId]
+ * @property {string} [buttonId] - id of the button that opens the menu; buttonId or instigatorId is needed
+ * @property {string} [instigatorId] - used to find the instigator when there is no buttonId
+ * @property {string} [pluginId]
+ * @property {MenuStartPos} [startPos]
+ * @property {number} [startIndex]
+ * @property {RefObject<HTMLUListElement | null>} menuRef
+ * @property {MenuItemDefinition[]} items
+ * @property {(isOpen: boolean) => void} setIsOpen
+ * @property {ButtonRect | null} [buttonRect]
+ * @property {boolean} [isOpen]
+ */
+
+/** @param {MenuItemProps} props */
+
 const MenuItem = ({ item, isSelected, hiddenButtons, disabledButtons, pressedButtons, id, onItemClick }) => (
   <li // NOSONAR
     id={`${id}-${stringToKebab(item.id)}`}
@@ -22,10 +56,12 @@ const MenuItem = ({ item, isSelected, hiddenButtons, disabledButtons, pressedBut
 )
 
 // isOpen defaults to true so direct/standalone usage doesn't need to pass it.
+/** @param {PopupMenuProps} props */
 export const PopupMenu = ({ popupMenuId, buttonId, instigatorId, pluginId, startPos, startIndex, menuRef, items, setIsOpen, buttonRect, isOpen = true }) => {
   const { id } = useConfig()
   const { buttonRefs, buttonConfig, hiddenButtons, disabledButtons, pressedButtons, layoutRefs } = useApp()
-  const instigatorKey = buttonId ?? instigatorId
+  // One of buttonId and instigatorId is always given
+  const instigatorKey = /** @type {string} */ (buttonId ?? instigatorId)
   const instigator = buttonRefs.current[instigatorKey]
   const evaluateProp = useEvaluateProp()
 
@@ -57,7 +93,7 @@ export const PopupMenu = ({ popupMenuId, buttonId, instigatorId, pluginId, start
       data-halign={menuHAlign}
       style={menuStyle}
       role='menu' // NOSONAR
-      tabIndex='-1'
+      tabIndex={-1}
       hidden={!isOpen}
       aria-labelledby={instigatorKey}
       aria-activedescendant={index >= 0 ? `${id}-${stringToKebab(items[index].id)}` : undefined}

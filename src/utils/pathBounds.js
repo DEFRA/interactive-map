@@ -8,7 +8,36 @@ const NUMBER = /[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/y
 const SEPARATORS = /[\s,]*/y
 const NUMBER_START = /[-+.\d]/
 
+/** @typedef {[number, number]} Point An x, y pair */
+
+/** @typedef {[string, ...number[]]} PathSegment A command letter followed by its parameters */
+
+/**
+ * The parameters of an elliptical arc segment, already converted to absolute coordinates.
+ *
+ * @typedef {Object} ArcParameters
+ * @property {number} radiusX
+ * @property {number} radiusY
+ * @property {number} rotation - rotation of the ellipse's x-axis, in degrees
+ * @property {number} largeArc - large-arc flag (0 or 1)
+ * @property {number} sweep - sweep flag (0 or 1)
+ * @property {number} endX
+ * @property {number} endY
+ */
+
+/** @typedef {ArcParameters & { startX: number, startY: number }} Arc An arc segment with its start point */
+
+/**
+ * The control points a smooth curve command can reflect: those of the previous segment, if it was a
+ * curve of the same kind.
+ *
+ * @typedef {Object} PreviousControls
+ * @property {Point | null} cubic
+ * @property {Point | null} quad
+ */
+
 // Each command's parameters, in order: 'n' a number, 'f' an arc flag (a single 0 or 1)
+/** @type {Record<string, string>} */
 const PARAMETERS = {
   m: 'nn', l: 'nn', h: 'n', v: 'n', c: 'nnnnnn', s: 'nnnn', q: 'nnnn', t: 'nn', a: 'nnnffnn', z: ''
 }
@@ -23,8 +52,11 @@ const FULL_TURN = Math.PI * QUADRATIC_WEIGHT
 const DEGREES_PER_HALF_TURN = 180
 const DEGREES_TO_RADIANS = Math.PI / DEGREES_PER_HALF_TURN
 
+/** @param {number} value */
 const round = (value) => Math.round(value * ROUNDING) / ROUNDING
+/** @param {number} value */
 const isNearZero = (value) => Math.abs(value) < NEAR_ZERO
+/** @param {number} progress */
 const isWithinCurve = (progress) => progress > 0 && progress < 1
 
 // ─── Parsing ──────────────────────────────────────────────────────────────────
@@ -32,10 +64,15 @@ const isWithinCurve = (progress) => progress > 0 && progress < 1
 class PathReader {
   position = 0
 
+  /** @param {string} pathData */
   constructor (pathData) {
     this.pathData = pathData
   }
 
+  /**
+   * @param {string} expected - description of what was expected
+   * @returns {never}
+   */
   fail (expected) {
     throw new Error(`Invalid SVG path: ${expected} at position ${this.position} in "${this.pathData}"`)
   }
@@ -85,6 +122,10 @@ class PathReader {
     return Number(flag)
   }
 
+  /**
+   * @param {string} command - a command letter
+   * @returns {number[]}
+   */
   readParameters (command) {
     return [...PARAMETERS[command.toLowerCase()]].map((kind) => kind === 'f' ? this.readFlag() : this.readNumber())
   }
@@ -92,9 +133,15 @@ class PathReader {
 
 // Splits path data into [command, ...parameters] segments, repeating a command for each extra
 // parameter set (a repeated moveto becomes a lineto, per the SVG spec).
+/**
+ * @param {string} pathData
+ * @returns {PathSegment[]}
+ */
 const parsePath = (pathData) => {
   const reader = new PathReader(pathData)
+  /** @type {PathSegment[]} */
   const segments = []
+  /** @type {string | null} */
   let command = null
   while (!reader.atEnd()) {
     const explicitCommand = reader.readCommand()
@@ -102,10 +149,11 @@ const parsePath = (pathData) => {
     if (!explicitCommand && !(command && NUMBER_START.test(reader.peek()))) {
       reader.fail(`unexpected "${reader.peek()}"`)
     }
-    command = explicitCommand ?? command
+    // The check above guarantees a command here
+    command = /** @type {string} */ (explicitCommand ?? command)
     segments.push([command, ...reader.readParameters(command)])
     // After a moveto, further coordinates are linetos; nothing can follow a closepath's (zero) parameters
-    command = { M: 'L', m: 'l', Z: null, z: null }[command] ?? command
+    command = /** @type {Record<string, string | null>} */ ({ M: 'L', m: 'l', Z: null, z: null })[command] ?? command
   }
   return segments
 }
@@ -114,6 +162,13 @@ const parsePath = (pathData) => {
 
 // Progress values (0–1 along the curve) where a cubic Bézier's coordinate on one axis turns,
 // i.e. where its derivative is zero.
+/**
+ * @param {number} start
+ * @param {number} control1
+ * @param {number} control2
+ * @param {number} end
+ * @returns {number[]}
+ */
 const cubicTurningPoints = (start, control1, control2, end) => {
   // derivative ÷ 3 = quadratic × t² + linear × t + constant
   const quadratic = -start + CUBIC_WEIGHT * control1 - CUBIC_WEIGHT * control2 + end
@@ -130,6 +185,14 @@ const cubicTurningPoints = (start, control1, control2, end) => {
   return [(-linear + root) / (QUADRATIC_WEIGHT * quadratic), (-linear - root) / (QUADRATIC_WEIGHT * quadratic)]
 }
 
+/**
+ * @param {number} start
+ * @param {number} control1
+ * @param {number} control2
+ * @param {number} end
+ * @param {number} progress - 0 to 1 along the curve
+ * @returns {number}
+ */
 const cubicPointAt = (start, control1, control2, end, progress) => {
   const remaining = 1 - progress
   return remaining ** CUBIC_WEIGHT * start +
@@ -138,20 +201,35 @@ const cubicPointAt = (start, control1, control2, end, progress) => {
     progress ** CUBIC_WEIGHT * end
 }
 
+/**
+ * @param {number} start
+ * @param {number} control
+ * @param {number} end
+ * @returns {number[]}
+ */
 const quadTurningPoints = (start, control, end) => {
   const denominator = start - QUADRATIC_WEIGHT * control + end
   return isNearZero(denominator) ? [] : [(start - control) / denominator]
 }
 
+/**
+ * @param {number} start
+ * @param {number} control
+ * @param {number} end
+ * @param {number} progress - 0 to 1 along the curve
+ * @returns {number}
+ */
 const quadPointAt = (start, control, end, progress) => {
   const remaining = 1 - progress
   return remaining ** QUADRATIC_WEIGHT * start + QUADRATIC_WEIGHT * remaining * progress * control + progress ** QUADRATIC_WEIGHT * end
 }
 
+/** @param {number} angle - in radians */
 const wrapAngle = (angle) => ((angle % FULL_TURN) + FULL_TURN) % FULL_TURN
 
 // An elliptical arc's centre and angles, per the SVG spec's endpoint-to-centre conversion —
 // including scaling up radii too small to span the endpoints.
+/** @param {Arc} arc */
 const getArcGeometry = ({ startX, startY, endX, endY, radiusX, radiusY, rotation, largeArc, sweep }) => {
   const cosRotation = Math.cos(rotation * DEGREES_TO_RADIANS)
   const sinRotation = Math.sin(rotation * DEGREES_TO_RADIANS)
@@ -189,14 +267,23 @@ const getArcGeometry = ({ startX, startY, endX, endY, radiusX, radiusY, rotation
 }
 
 // Points on an elliptical arc where x or y turns (the endpoints are added by the caller).
+/**
+ * @param {Arc} arc
+ * @returns {Point[]}
+ */
 const arcTurningPoints = (arc) => {
   if (isNearZero(arc.radiusX) || isNearZero(arc.radiusY) || (arc.startX === arc.endX && arc.startY === arc.endY)) {
     return [] // a straight line, or nothing at all
   }
   const { centreX, centreY, radiusX, radiusY, cosRotation, sinRotation, startAngle, sweepAngle } = getArcGeometry(arc)
+  /** @param {number} angle */
   const isOnArc = (angle) => sweepAngle >= 0
     ? wrapAngle(angle - startAngle) <= sweepAngle
     : wrapAngle(startAngle - angle) <= -sweepAngle
+  /**
+   * @param {number} angle
+   * @returns {Point}
+   */
   const pointAt = (angle) => [
     centreX + radiusX * cosRotation * Math.cos(angle) - radiusY * sinRotation * Math.sin(angle),
     centreY + radiusX * sinRotation * Math.cos(angle) + radiusY * cosRotation * Math.sin(angle)
@@ -215,7 +302,9 @@ class PathTracer {
   currentY = 0
   subpathStartX = 0
   subpathStartY = 0
+  /** @type {Point | null} */
   lastCubicControl = null // second control point of the previous C/S, for S's reflection
+  /** @type {Point | null} */
   lastQuadControl = null // control point of the previous Q/T, for T's reflection
   hasPoints = false
   minX = Infinity
@@ -223,6 +312,10 @@ class PathTracer {
   maxX = -Infinity
   maxY = -Infinity
 
+  /**
+   * @param {number} pointX
+   * @param {number} pointY
+   */
   include (pointX, pointY) {
     this.hasPoints = true
     this.minX = Math.min(this.minX, pointX)
@@ -231,32 +324,58 @@ class PathTracer {
     this.maxY = Math.max(this.maxY, pointY)
   }
 
+  /**
+   * @param {number} pointX
+   * @param {number} pointY
+   */
   moveCurrentPoint (pointX, pointY) {
     this.currentX = pointX
     this.currentY = pointY
     this.include(pointX, pointY)
   }
 
+  /**
+   * @param {number} pointX
+   * @param {number} pointY
+   */
   moveTo (pointX, pointY) {
     this.moveCurrentPoint(pointX, pointY)
     this.subpathStartX = pointX
     this.subpathStartY = pointY
   }
 
+  /**
+   * @param {number} pointX
+   * @param {number} pointY
+   */
   lineTo (pointX, pointY) {
     this.moveCurrentPoint(pointX, pointY)
   }
 
   // The reflection of the previous control point about the current point, or the current point
   // itself if the previous segment wasn't the same kind of curve.
+  /**
+   * @param {Point | null} previousControl
+   * @returns {Point}
+   */
   reflect (previousControl) {
     return previousControl
       ? [QUADRATIC_WEIGHT * this.currentX - previousControl[0], QUADRATIC_WEIGHT * this.currentY - previousControl[1]]
       : [this.currentX, this.currentY]
   }
 
+  /**
+   * @param {number} control1X
+   * @param {number} control1Y
+   * @param {number} control2X
+   * @param {number} control2Y
+   * @param {number} endX
+   * @param {number} endY
+   */
   cubicTo (control1X, control1Y, control2X, control2Y, endX, endY) {
+    /** @type {[number, number, number, number]} */
     const xs = [this.currentX, control1X, control2X, endX]
+    /** @type {[number, number, number, number]} */
     const ys = [this.currentY, control1Y, control2Y, endY]
     const progresses = [...cubicTurningPoints(...xs), ...cubicTurningPoints(...ys)].filter(isWithinCurve)
     progresses.forEach((progress) => this.include(cubicPointAt(...xs, progress), cubicPointAt(...ys, progress)))
@@ -264,8 +383,16 @@ class PathTracer {
     this.lastCubicControl = [control2X, control2Y]
   }
 
+  /**
+   * @param {number} controlX
+   * @param {number} controlY
+   * @param {number} endX
+   * @param {number} endY
+   */
   quadTo (controlX, controlY, endX, endY) {
+    /** @type {[number, number, number]} */
     const xs = [this.currentX, controlX, endX]
+    /** @type {[number, number, number]} */
     const ys = [this.currentY, controlY, endY]
     const progresses = [...quadTurningPoints(...xs), ...quadTurningPoints(...ys)].filter(isWithinCurve)
     progresses.forEach((progress) => this.include(quadPointAt(...xs, progress), quadPointAt(...ys, progress)))
@@ -273,6 +400,7 @@ class PathTracer {
     this.lastQuadControl = [controlX, controlY]
   }
 
+  /** @param {ArcParameters} arc */
   arcTo (arc) {
     arcTurningPoints({ ...arc, startX: this.currentX, startY: this.currentY })
       .forEach(([pointX, pointY]) => this.include(pointX, pointY))
@@ -287,6 +415,15 @@ class PathTracer {
 
 // Draws one segment, given its parameters already offset to absolute coordinates where relative.
 // `params` holds the raw values; `origin` is the current point for a relative command, else 0,0.
+/**
+ * @callback SegmentTracer
+ * @param {PathTracer} tracer
+ * @param {number[]} params
+ * @param {Point} origin
+ * @param {PreviousControls} previous
+ * @returns {void}
+ */
+/** @type {Record<string, SegmentTracer>} */
 const SEGMENT_TRACERS = {
   m: (tracer, [toX, toY], [originX, originY]) => tracer.moveTo(toX + originX, toY + originY),
   l: (tracer, [toX, toY], [originX, originY]) => tracer.lineTo(toX + originX, toY + originY),
@@ -316,8 +453,10 @@ export const getPathBounds = (pathData) => {
   const tracer = new PathTracer()
   for (const [command, ...params] of parsePath(pathData)) {
     const lowerCommand = command.toLowerCase()
+    /** @type {Point} */
     const origin = command === lowerCommand ? [tracer.currentX, tracer.currentY] : [0, 0]
     // Only a segment immediately after a C/S (or Q/T) can reflect its control point
+    /** @type {PreviousControls} */
     const previous = { cubic: tracer.lastCubicControl, quad: tracer.lastQuadControl }
     tracer.lastCubicControl = null
     tracer.lastQuadControl = null

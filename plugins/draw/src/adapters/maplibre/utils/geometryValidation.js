@@ -1,11 +1,18 @@
 import { CHANGE_PHASE } from '../../../adapterEvents.js'
 
+/** @import { EditUndoOp, UndoHandlerContext } from '../types.js' */
+
 // Shared by editPointMode/undoHandlers.js and editVertexMode/undoHandlers.js — recording an
 // undo op and feeding it to commit-level validation is identical plumbing for both modes; only
 // the op types themselves differ (a Point only ever moves, a ring vertex can also be inserted
 // or deleted).
 export const sharedUndoHandlers = {
-  // Fire geometry change event (for external listeners)
+  /**
+   * Fire geometry change event (for external listeners)
+   *
+   * @this {UndoHandlerContext}
+   * @param {{ featureId: string }} state
+   */
   fireGeometryChange (state) {
     const feature = this.getFeature(state.featureId)
     if (feature) {
@@ -19,6 +26,11 @@ export const sharedUndoHandlers = {
   // Emit a commit-level geometrychange (feature + 'change' phase + vertex index) so the
   // validation layer can gate the Done button. Deferred a tick so it reports the shape
   // after the current mutation (and its undo bookkeeping) has fully settled.
+  /**
+   * @this {UndoHandlerContext}
+   * @param {number | undefined} vertexIndex
+   * @param {string} featureId
+   */
   emitGeometryValidation (vertexIndex, featureId) {
     setTimeout(() => {
       const feature = this.getFeature(featureId)
@@ -27,7 +39,12 @@ export const sharedUndoHandlers = {
     }, 0)
   },
 
-  // Undo support
+  /**
+   * Undo support
+   *
+   * @this {UndoHandlerContext}
+   * @param {EditUndoOp} operation
+   */
   pushUndo (operation) {
     const undoStack = this.map._undoStack
     if (!undoStack) {

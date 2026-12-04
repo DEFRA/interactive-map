@@ -18,6 +18,8 @@ import { needsDrawTarget } from './utils/needsDrawTarget.js'
 import { isShapeDrawMode, isCheckedMode } from './utils/drawModes.js'
 import { isBelowSnapMinZoom, getSnapHintText } from './utils/snapMinZoom.js'
 
+/** @import { DrawCallbackContext, DrawStateValues } from './types.js' */
+
 // edit_point behaves like edit_vertex for Done/Undo, but stays out of drawDeletePoint and mergeShapes (neither applies to a single coordinate).
 
 // Show the platform-appropriate undo modifier (⌘ on macOS, Ctrl elsewhere).
@@ -31,8 +33,13 @@ const TOOLBAR_SLOT = 'top-middle'
 
 // Done reads "Checking…" only once it's been pressed and is waiting on a slow check
 // (SLOW_CHECK_MS). A pending check before then doesn't hold Done up, so it reads "Done".
+/** @param {Pick<DrawStateValues, 'checkSlow' | 'holding'>} state */
 const isWaitingOnCheck = ({ checkSlow, holding }) => !!(checkSlow && holding)
 
+/**
+ * @param {boolean} showLabel
+ * @param {string} [slot]
+ */
 const createButtonSlots = (showLabel, slot = 'actions') => ({
   mobile: { slot, showLabel },
   tablet: { slot, showLabel },
@@ -58,7 +65,7 @@ export const manifest = {
       label: 'Cancel',
       variant: 'tertiary',
       exclusiveSlot: true,
-      hiddenWhen: ({ pluginState }) => !pluginState.mode,
+      hiddenWhen: (/** @type {DrawCallbackContext} */ { pluginState }) => !pluginState.mode,
       ...createButtonSlots(true)
     },
     {
@@ -67,22 +74,26 @@ export const manifest = {
       variant: 'primary',
       exclusiveSlot: true,
       // Shown with the crosshair, using the same needsDrawTarget rule. Not shown for keyboard (Enter places).
-      hiddenWhen: ({ appState, pluginState }) => !needsDrawTarget({ appState, pluginState }),
+      hiddenWhen: (/** @type {DrawCallbackContext} */ { appState, pluginState }) =>
+        !needsDrawTarget({ appState, pluginState }),
       // Disabled while placing at the crosshair would be vetoed (validatePlacement) —
       // driven live so the button never looks active when a tap would do nothing. Also
       // disabled, though the crosshair hides, while a finished shape waits on its check.
-      enableWhen: ({ pluginState }) => pluginState.canAddPoint && !pluginState.holding,
+      enableWhen: (/** @type {DrawCallbackContext} */ { pluginState }) =>
+        pluginState.canAddPoint && !pluginState.holding,
       ...createButtonSlots(true)
     },
     {
       id: 'drawDone',
-      label: ({ pluginState }) => (isWaitingOnCheck(pluginState) ? 'Checking…' : 'Done'),
-      busyWhen: ({ pluginState }) => isWaitingOnCheck(pluginState),
+      label: (/** @type {DrawCallbackContext} */ { pluginState }) =>
+        (isWaitingOnCheck(pluginState) ? 'Checking…' : 'Done'),
+      busyWhen: (/** @type {DrawCallbackContext} */ { pluginState }) => isWaitingOnCheck(pluginState),
       variant: 'primary',
       exclusiveSlot: true,
       // Also shown while a new point waits on its check, to read "Checking…"
-      hiddenWhen: ({ pluginState }) => !isCheckedMode(pluginState.mode) && !pluginState.holding,
-      enableWhen: ({ pluginState }) => {
+      hiddenWhen: (/** @type {DrawCallbackContext} */ { pluginState }) =>
+        !isCheckedMode(pluginState.mode) && !pluginState.holding,
+      enableWhen: (/** @type {DrawCallbackContext} */ { pluginState }) => {
         const { mode, canFinish, previewValid, holding } = pluginState
         // canFinish follows the latest commit-level check (built-in rules + onGeometryChange);
         // previewValid is the live check of a shape being edited. Done can be pressed while a
@@ -99,13 +110,14 @@ export const manifest = {
       label: 'Undo',
       iconId: 'undo',
       // Hidden for draw_point — nothing to undo before a single-click commit.
-      hiddenWhen: ({ pluginState }) => !isCheckedMode(pluginState.mode),
-      enableWhen: ({ pluginState }) => {
+      hiddenWhen: (/** @type {DrawCallbackContext} */ { pluginState }) => !isCheckedMode(pluginState.mode),
+      enableWhen: (/** @type {DrawCallbackContext} */ { pluginState }) => {
         if (pluginState.holding) {
           return false
         }
         if (isShapeDrawMode(pluginState.mode)) {
-          return pluginState.numVertices > 0
+          // Cast: a shape draw mode sets numVertices to a number (setMode in reducer.js)
+          return /** @type {number} */ (pluginState.numVertices) > 0
         }
         return pluginState.undoStackLength > 0
       },
@@ -115,25 +127,31 @@ export const manifest = {
       id: 'drawSnap',
       label: 'Snap',
       iconId: 'magnet',
-      hiddenWhen: ({ pluginState }) => !pluginState.mode || !pluginState.hasSnapLayers,
+      hiddenWhen: (/** @type {DrawCallbackContext} */ { pluginState }) =>
+        !pluginState.mode || !pluginState.hasSnapLayers,
       // Also disabled below snapMinZoom, keeping the user's on/off choice
-      enableWhen: ({ pluginConfig, pluginState, mapState }) => !pluginState.holding && !isBelowSnapMinZoom(pluginConfig, mapState.zoom),
-      pressedWhen: ({ pluginState }) => !!pluginState.snap,
-      description: ({ pluginConfig, mapState }) => isBelowSnapMinZoom(pluginConfig, mapState.zoom) ? getSnapHintText(pluginConfig) : undefined,
+      enableWhen: (/** @type {DrawCallbackContext} */ { pluginConfig, pluginState, mapState }) =>
+        !pluginState.holding && !isBelowSnapMinZoom(pluginConfig, mapState.zoom),
+      pressedWhen: (/** @type {DrawCallbackContext} */ { pluginState }) => !!pluginState.snap,
+      description: (/** @type {DrawCallbackContext} */ { pluginConfig, mapState }) =>
+        isBelowSnapMinZoom(pluginConfig, mapState.zoom) ? getSnapHintText(pluginConfig) : undefined,
       ...createButtonSlots(true, TOOLBAR_SLOT)
     },
     {
       id: 'drawDeletePoint',
       label: 'Delete point',
       iconId: 'trash',
-      enableWhen: ({ pluginState }) => {
+      enableWhen: (/** @type {DrawCallbackContext} */ { pluginState }) => {
         if (pluginState.holding || pluginState.selectedVertexIndex < 0) { return false }
         const isPolygon = pluginState.feature?.geometry?.type === 'Polygon'
-        return isPolygon ? pluginState.numVertices > 3 : pluginState.numVertices > 2 // NOSONAR
+        // Casts: a selected vertex comes with the number of vertices (setSelectedVertexIndex in reducer.js)
+        return isPolygon
+          ? /** @type {number} */ (pluginState.numVertices) > 3
+          : /** @type {number} */ (pluginState.numVertices) > 2 // NOSONAR
       },
       // Deliberately excluded from edit_point — deleting a point's one coordinate is deleting
       // the whole feature (deleteFeature's job), not a per-vertex action.
-      hiddenWhen: ({ pluginState }) => pluginState.mode !== 'edit_vertex',
+      hiddenWhen: (/** @type {DrawCallbackContext} */ { pluginState }) => pluginState.mode !== 'edit_vertex',
       ...createButtonSlots(false, TOOLBAR_SLOT)
     }
   ],

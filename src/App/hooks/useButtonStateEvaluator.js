@@ -3,7 +3,31 @@ import { useApp } from '../store/appContext.js'
 import { useConfig } from '../store/configContext.js'
 import { PluginContext } from '../store/PluginProvider.jsx'
 
+/**
+ * @import { AppAction, AppStateValues, ContextCallback, EvaluateProp } from '../../types.js'
+ */
+
+/**
+ * @typedef {Object} EvaluateButtonStateOptions
+ * @property {{ id: string } & Partial<Record<ButtonStateProp, ContextCallback<boolean>>>} btn - a button or menu
+ *   item definition
+ * @property {string} pluginId
+ * @property {AppStateValues} appState
+ * @property {(action: AppAction) => void} dispatch
+ * @property {EvaluateProp} evaluateProp
+ */
+
+/**
+ * @typedef {'enableWhen' | 'hiddenWhen' | 'pressedWhen' | 'expandedWhen'} ButtonStateProp
+ */
+
+/**
+ * Evaluates a button's state callbacks and dispatches an action for each state that has changed.
+ *
+ * @param {EvaluateButtonStateOptions} options
+ */
 function evaluateButtonState ({ btn, pluginId, appState, dispatch, evaluateProp }) {
+  /** @type {Array<{ prop: ButtonStateProp, state: Set<string>, action: string, invert?: boolean, key: string }>} */
   const checks = [{
     prop: 'enableWhen',
     state: appState.disabledButtons,
@@ -49,6 +73,12 @@ function evaluateButtonState ({ btn, pluginId, appState, dispatch, evaluateProp 
   })
 }
 
+/**
+ * Evaluates the `enableWhen`, `hiddenWhen`, `pressedWhen` and `expandedWhen` callbacks of every plugin
+ * button and menu item, and marks the plugins as evaluated once no button state changes.
+ *
+ * @param {EvaluateProp} evaluateProp
+ */
 export function useButtonStateEvaluator (evaluateProp) {
   const appState = useApp()
   const { pluginRegistry } = useConfig()
@@ -62,7 +92,7 @@ export function useButtonStateEvaluator (evaluateProp) {
     const { dispatch } = appState
     let dispatchCount = 0
 
-    const trackingDispatch = (action) => {
+    const trackingDispatch = (/** @type {AppAction} */ action) => {
       dispatchCount++
       dispatch(action)
     }

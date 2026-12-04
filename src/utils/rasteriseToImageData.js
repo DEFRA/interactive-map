@@ -16,7 +16,8 @@ export const rasteriseToImageData = (svgString, width, height) =>
       const canvas = document.createElement('canvas')
       canvas.width = width
       canvas.height = height
-      const ctx = canvas.getContext('2d')
+      // A 2D context is always available for a new canvas element
+      const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'))
       ctx.drawImage(img, 0, 0, width, height)
       resolve(ctx.getImageData(0, 0, width, height))
     }

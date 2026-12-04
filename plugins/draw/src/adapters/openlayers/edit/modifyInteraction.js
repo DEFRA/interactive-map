@@ -2,14 +2,29 @@ import Modify from 'ol/interaction/Modify.js'
 import Collection from 'ol/Collection.js'
 import { findNearest, PIXEL_TOLERANCE } from './vertexHitTest.js'
 
+/** @import OLMap from 'ol/Map.js' */
+/** @import MapBrowserEvent from 'ol/MapBrowserEvent.js' */
+/** @import { Coordinate } from 'ol/coordinate.js' */
+/** @import { EditableFeature, EditState, MoveVertexOp, InsertVertexOp } from '../types.js' */
+
+/**
+ * @typedef {Object} ModifyInteractionOptions
+ * @property {OLMap} map
+ * @property {EditableFeature} olFeature
+ * @property {() => EditState} getState
+ * @property {(prevCoords: Coordinate[] | null) => void} onModifyEnd
+ * @property {(mapBrowserEvent: MapBrowserEvent) => boolean} [condition] - overrides
+ *   buildModifyCondition's fixed-radius vertex hit-test
+ */
+
 /**
  * Derive the undo operation from the vertex arrays before and after an OL
  * Modify drag. A grown array means a midpoint drag inserted a vertex; an
  * equal-length array with a changed coordinate means a vertex move.
  *
- * @param {number[][]} prevCoords - vertices snapshotted at modifystart
- * @param {number[][]} newCoords - vertices after modifyend
- * @returns {{ type: string, vertexIndex: number, previousCoord?: number[] } | null}
+ * @param {Coordinate[]} prevCoords - vertices snapshotted at modifystart
+ * @param {Coordinate[]} newCoords - vertices after modifyend
+ * @returns {MoveVertexOp | InsertVertexOp | null}
  */
 export const deriveModifyOp = (prevCoords, newCoords) => {
   if (newCoords.length > prevCoords.length) {
@@ -27,6 +42,10 @@ export const deriveModifyOp = (prevCoords, newCoords) => {
 
 // Only activate Modify when clicking on a vertex/midpoint handle, never for the
 // touch interface (touchHandler covers touch drags via the SVG offset target)
+/**
+ * @param {{ map: OLMap, getState: () => EditState }} params
+ * @returns {(mapBrowserEvent: MapBrowserEvent) => boolean}
+ */
 export const buildModifyCondition = ({ map, getState }) => (mapBrowserEvent) => {
   const { interfaceType, vertices, midpoints } = getState()
   if (interfaceType === 'touch') {
@@ -44,7 +63,7 @@ export const buildModifyCondition = ({ map, getState }) => (mapBrowserEvent) => 
  * each completed drag via `onModifyEnd(prevCoords)` with the vertices
  * snapshotted at drag start.
  *
- * @param {(mapBrowserEvent) => boolean} [condition] - overrides buildModifyCondition's
+ * @param {ModifyInteractionOptions} options - `condition` overrides buildModifyCondition's
  *   fixed-radius vertex hit-test.
  * @returns {{ destroy: () => void }}
  */
@@ -59,6 +78,7 @@ export const createModifyInteraction = ({ map, olFeature, getState, onModifyEnd,
   })
   map.addInteraction(modifyInteraction)
 
+  /** @type {Coordinate[] | null} */
   let startCoords = null
 
   modifyInteraction.on('modifystart', () => {

@@ -1,14 +1,15 @@
+/** @import { ResolvedConfig } from '../types.js' */
+
 /**
  * Creates a clickable button element in the DOM based on the given configuration.
  *
  * The button is inserted before the provided `rootEl` and navigates using
  * the History API when clicked. It also calls the provided `handleClick` callback.
  *
- * @param {Object} config - Button configuration object.
- * @param {string} config.id - Unique ID used in the button URL query parameter.
- * @param {string} config.buttonText - Visible text label for the button.
+ * @param {ResolvedConfig} config - Button configuration object: the unique `id` used in the button URL
+ *   query parameter, the visible `buttonText` label, the `buttonClass` and the `mapViewQueryParam`.
  * @param {HTMLElement} rootEl - The reference element before which the button is inserted.
- * @param {Function} handleClick - Callback invoked when the button is clicked.
+ * @param {(e: MouseEvent) => void} handleClick - Callback invoked when the button is clicked.
  * @returns {HTMLAnchorElement} The newly created button element.
  */
 
@@ -27,11 +28,13 @@ export function createButton (config, rootEl, handleClick) {
   `
 
   rootEl.insertAdjacentHTML('beforebegin', buttonHTML)
-  const button = rootEl.previousElementSibling
+  // The anchor was inserted just before rootEl
+  const button = /** @type {HTMLAnchorElement} */ (rootEl.previousElementSibling)
 
   // Build URL keeping existing params
   const url = new URL(window.location.href)
-  url.searchParams.set(config.mapViewQueryParam, id)
+  // InteractiveMap always passes an id. set() turns any value into a string, so String() changes nothing.
+  url.searchParams.set(config.mapViewQueryParam, String(id))
   button.setAttribute('href', url.toString())
 
   button.addEventListener('click', (e) => {

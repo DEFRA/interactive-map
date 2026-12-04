@@ -1,3 +1,7 @@
+/** @import { SearchPluginStateValues } from './types.js' */
+/** @import { SearchSuggestion } from './index.js' */
+
+/** @type {SearchPluginStateValues} */
 const initialState = {
   isExpanded: false,
   hasKeyboardFocusWithin: false,
@@ -9,6 +13,11 @@ const initialState = {
   selectedIndex: -1
 }
 
+/**
+ * @param {SearchPluginStateValues} state
+ * @param {boolean} payload - whether the form is open
+ * @returns {SearchPluginStateValues}
+ */
 const toggleExpanded = (state, payload) => {
   return {
     ...state,
@@ -19,6 +28,11 @@ const toggleExpanded = (state, payload) => {
   }
 }
 
+/**
+ * @param {SearchPluginStateValues} state
+ * @param {boolean} payload - whether the input container shows a keyboard focus ring
+ * @returns {SearchPluginStateValues}
+ */
 const setKeyboardFocusWithin = (state, payload) => {
   return {
     ...state,
@@ -27,6 +41,11 @@ const setKeyboardFocusWithin = (state, payload) => {
   }
 }
 
+/**
+ * @param {SearchPluginStateValues} state
+ * @param {string} payload - the interface type when the input lost focus
+ * @returns {SearchPluginStateValues}
+ */
 const inputBlur = (state, payload) => {
   return {
     ...state,
@@ -36,6 +55,11 @@ const inputBlur = (state, payload) => {
   }
 }
 
+/**
+ * @param {SearchPluginStateValues} state
+ * @param {string} payload - the input value
+ * @returns {SearchPluginStateValues}
+ */
 const setValue = (state, payload) => {
   return {
     ...state,
@@ -43,6 +67,11 @@ const setValue = (state, payload) => {
   }
 }
 
+/**
+ * @param {SearchPluginStateValues} state
+ * @param {{ results: SearchSuggestion[], hasError: boolean }} payload
+ * @returns {SearchPluginStateValues}
+ */
 const updateSuggestions = (state, payload) => {
   return {
     ...state,
@@ -52,6 +81,10 @@ const updateSuggestions = (state, payload) => {
   }
 }
 
+/**
+ * @param {SearchPluginStateValues} state
+ * @returns {SearchPluginStateValues}
+ */
 const showSuggestions = (state) => {
   return {
     ...state,
@@ -61,6 +94,10 @@ const showSuggestions = (state) => {
   }
 }
 
+/**
+ * @param {SearchPluginStateValues} state
+ * @returns {SearchPluginStateValues}
+ */
 const hideSuggestions = (state) => {
   return {
     ...state,
@@ -70,6 +107,11 @@ const hideSuggestions = (state) => {
   }
 }
 
+/**
+ * @param {SearchPluginStateValues} state
+ * @param {number} payload - the highlighted suggestion's index, or -1 for none
+ * @returns {SearchPluginStateValues}
+ */
 const setSelected = (state, payload) => {
   return {
     ...state,

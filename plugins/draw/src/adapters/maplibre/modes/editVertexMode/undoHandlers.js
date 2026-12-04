@@ -6,16 +6,25 @@ import {
 import { scalePoint } from './helpers.js'
 import { sharedUndoHandlers } from '../../utils/geometryValidation.js'
 
+/** @import { DrawGeoJSONFeature } from '@mapbox/mapbox-gl-draw' */
+/** @import { DeleteVertexOp, EditGeometry, InsertVertexOp, MoveVertexOp, VertexUndoOp } from '../../types.js' */
+/** @import { EditVertexContext, EditVertexState } from './types.js' */
+
 export const undoHandlers = {
   ...sharedUndoHandlers,
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   */
   handleUndo (state) {
     const undoStack = this.map._undoStack
     if (!undoStack || undoStack.length === 0) {
       return
     }
 
-    const op = undoStack.pop()
+    // The stack is not empty. Done and Cancel clear it, so it holds only this mode's operations
+    const op = /** @type {VertexUndoOp} */ (undoStack.pop())
 
     if (op.type === 'move_vertex') {
       this.undoMoveVertex(state, op)
@@ -33,6 +42,11 @@ export const undoHandlers = {
     this.emitGeometryValidation(op.vertexIndex, op.featureId)
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {MoveVertexOp} op
+   */
   undoMoveVertex (state, op) {
     const { vertexIndex, previousPosition, featureId } = op
     const feature = this.getFeature(featureId)
@@ -54,6 +68,11 @@ export const undoHandlers = {
     }
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {InsertVertexOp} op
+   */
   undoInsertVertex (state, op) {
     const { vertexIndex, featureId } = op
     const feature = this.getFeature(featureId)
@@ -74,6 +93,11 @@ export const undoHandlers = {
     this.changeMode(state, { selectedVertexIndex: -1, selectedVertexType: null })
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {DeleteVertexOp} op
+   */
   undoDeleteVertex (state, op) {
     const { vertexIndex, position, featureId } = op
     const feature = this.getFeature(featureId)
@@ -112,6 +136,12 @@ export const undoHandlers = {
 
   // Swaps in a whole new geometry (setGeometry, or undoing one) and clears the selection,
   // since vertex indices no longer refer to the same points.
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {string} featureId
+   * @param {EditGeometry} geometry
+   */
   replaceGeometry (state, featureId, geometry) {
     const feature = this.getFeature(featureId)
     if (!feature) { return }
@@ -121,6 +151,12 @@ export const undoHandlers = {
     this.changeMode(state, { selectedVertexIndex: -1, selectedVertexType: null })
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {DrawGeoJSONFeature} geojson
+   * @param {string} featureId
+   */
   _applyUndoAndSync (state, geojson, featureId) {
     this._ctx.api.add(geojson)
     state.vertices = this.getVertices(featureId)

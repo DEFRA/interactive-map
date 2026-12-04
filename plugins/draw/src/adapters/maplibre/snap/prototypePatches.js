@@ -3,9 +3,17 @@ import { polygon, lineString } from '@turf/helpers'
 import { TOLERANCES } from '../defaults.js'
 import { SNAP_HELPER_LAYER } from './constants.js'
 
+/** @import { Position } from 'geojson' */
+/** @import { ScreenPoint, SnapColors, SnapMethods, SnapPrototype } from '../types.js' */
+
 const MAX_SNAP_FEATURE_CACHE = 100
 
-// Skip setMapData/drawingSnapCheck when disabled; ensure layer visibility when enabled
+/**
+ * Skip setMapData/drawingSnapCheck when disabled; ensure layer visibility when enabled
+ *
+ * @param {SnapPrototype} proto
+ * @param {SnapMethods} orig - the unpatched methods
+ */
 function patchDataMethods (proto, orig) {
   proto.setMapData = function (data) {
     if (!this.status) {
@@ -27,7 +35,12 @@ function patchDataMethods (proto, orig) {
   }
 }
 
-// Fix typo ('coodinates') and validate coordinates; query within a radius bbox
+/**
+ * Fix typo ('coodinates') and validate coordinates; query within a radius bbox
+ *
+ * @param {SnapPrototype} proto
+ * @param {SnapMethods} orig - the unpatched methods
+ */
 function patchGeometryMethods (proto, orig) {
   proto.getLines = function (feature, mouse, radiusArg) {
     const geom = feature.geometry
@@ -41,10 +54,13 @@ function patchGeometryMethods (proto, orig) {
     }
     try {
       if (geom.type === 'MultiPolygon') {
-        return coords.filter(c => Array.isArray(c) && c.length > 0).map(c => polygon(c))
+        // The geometry type fixes the nesting of the coordinates
+        return /** @type {Position[][][]} */ (coords)
+          .filter(c => Array.isArray(c) && c.length > 0).map(c => polygon(c))
       }
       if (geom.type === 'MultiLineString') {
-        return coords.filter(c => Array.isArray(c) && c.length > 0).map(c => lineString(c))
+        return /** @type {Position[][]} */ (coords)
+          .filter(c => Array.isArray(c) && c.length > 0).map(c => lineString(c))
       }
       return orig.getLines.call(this, feature, mouse, radiusArg)
     } catch {
@@ -62,7 +78,8 @@ function patchGeometryMethods (proto, orig) {
     const activeLayers = this._activeLayers || this._defaultLayers || []
     this.options.layers = activeLayers.filter(l => this.map.getLayer(l))
     const r = this.options.radius || TOLERANCES.snapRadius
-    const origPt = e.point
+    // Callers always pass a screen point; the box below is only in place during this call
+    const origPt = /** @type {ScreenPoint} */ (e.point)
     e.point = [[origPt.x - r, origPt.y - r], [origPt.x + r, origPt.y + r]]
     const result = orig.getCloseFeatures.call(this, e, radiusInMeters)
     e.point = origPt
@@ -70,7 +87,13 @@ function patchGeometryMethods (proto, orig) {
   }
 }
 
-// Custom colors for snap indicators
+/**
+ * Custom colors for snap indicators
+ *
+ * @param {SnapPrototype} proto
+ * @param {SnapMethods} orig - the unpatched methods
+ * @param {SnapColors} colors
+ */
 function patchColorMethods (proto, orig, colors) {
   proto.searchInVertex = function (...args) {
     const r = orig.searchInVertex.apply(this, args)
@@ -98,6 +121,10 @@ function patchColorMethods (proto, orig, colors) {
 // Skip when disabled, zooming, or (for unmarked calls only, while suspended — see
 // snapHelpers.js's setAutoSnapSuspended) mid-drag; clean up internal arrays to prevent memory
 // accumulation
+/**
+ * @param {SnapPrototype} proto
+ * @param {SnapMethods} orig - the unpatched methods
+ */
 function patchSnapMethod (proto, orig) {
   proto.snapToClosestPoint = function (e) {
     if (!this.status || this.map?._isZooming) {
@@ -108,10 +135,10 @@ function patchSnapMethod (proto, orig) {
     }
     try {
       const result = orig.snapToClosestPoint.call(this, e)
-      if (this.closeFeatures?.length > MAX_SNAP_FEATURE_CACHE) {
+      if (this.closeFeatures && this.closeFeatures.length > MAX_SNAP_FEATURE_CACHE) {
         this.closeFeatures.length = 0
       }
-      if (this.lines?.length > MAX_SNAP_FEATURE_CACHE) {
+      if (this.lines && this.lines.length > MAX_SNAP_FEATURE_CACHE) {
         this.lines.length = 0
       }
       return result
@@ -124,14 +151,20 @@ function patchSnapMethod (proto, orig) {
   }
 }
 
-/** Apply patches to MapboxSnap prototype (once only) */
+/**
+ * Apply patches to MapboxSnap prototype (once only)
+ *
+ * @param {SnapColors} colors
+ */
 export function applyMapboxSnapPatches (colors) {
-  if (MapboxSnap.prototype.__snapPatched) {
+  // mapbox-gl-snap's declarations do not cover the internal methods patched here
+  const proto = /** @type {SnapPrototype} */ (/** @type {unknown} */ (MapboxSnap.prototype))
+  if (proto.__snapPatched) {
     return
   }
-  MapboxSnap.prototype.__snapPatched = true
+  proto.__snapPatched = true
 
-  const proto = MapboxSnap.prototype
+  /** @type {SnapMethods} */
   const orig = {
     setMapData: proto.setMapData,
     drawingSnapCheck: proto.drawingSnapCheck,

@@ -17,8 +17,17 @@ import { getFocusOptions } from '../utils/getFocusOptions.js'
  */
 const ARIA_LABEL = 'aria-label'
 
+/** @import { RefObject } from 'react' */
+
+/**
+ * @param {Object} options
+ * @param {RefObject<HTMLElement | null>} options.viewportRef
+ * @param {() => string | undefined} [options.getInterfaceType] - returns the current interface type
+ */
 export function createMapFocus ({ viewportRef, getInterfaceType = () => undefined }) {
+  /** @type {string | null} */
   let label = null
+  /** @type {string | null} */
   let message = null
   let isHoldingAnnouncements = false
 
@@ -36,11 +45,16 @@ export function createMapFocus ({ viewportRef, getInterfaceType = () => undefine
     }
   }
 
+  /** @param {string | null} newLabel */
   const setLabel = (newLabel) => {
     label = newLabel
     applyName()
   }
 
+  /**
+   * @param {Object} [options]
+   * @param {string} [options.message] - added to the viewport's name until focus leaves it
+   */
   const focus = ({ message: newMessage } = {}) => {
     const viewport = viewportRef.current
     if (!viewport) {

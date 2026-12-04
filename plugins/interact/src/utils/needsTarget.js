@@ -1,6 +1,11 @@
 import { isSelectMarkerOnly } from './interactionModes.js'
 
 /**
+ * @import { AppState } from '../../../../src/types.js'
+ * @import { InteractStateValues } from '../types.js'
+ */
+
+/**
  * Returns true when the user needs the crosshair and Select button to choose a point on the map.
  *
  * Shared by the crosshair (useCrossHairVisibility) and the Select button (manifest hiddenWhen)
@@ -12,7 +17,10 @@ import { isSelectMarkerOnly } from './interactionModes.js'
  * - Touch: unless turned off with `touchTarget: false`, or selectMarker is the only mode
  *   (markers are big enough to tap).
  *
- * @param {{ appState: Object, pluginState: Object }} context
+ * @param {{
+ *   appState: Pick<AppState, 'expandedButtons' | 'interfaceType'>,
+ *   pluginState: Pick<InteractStateValues, 'touchTarget' | 'interactionModes'>
+ * }} context
  * @returns {boolean}
  */
 export const needsTarget = ({ appState, pluginState }) =>

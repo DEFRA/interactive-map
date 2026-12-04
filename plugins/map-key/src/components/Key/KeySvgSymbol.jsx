@@ -3,6 +3,11 @@ import { svgSymbolProps, SVG_SYMBOL_SIZE, KEY_SYMBOL_MAX_SIZE } from './svgPrope
 const HALF = 0.5
 
 // keySymbol is symbolRegistry.getKeySymbol's { svg, viewBox }
+/**
+ * A symbol key symbol, such as a pin.
+ *
+ * @param {{ keySymbol: { svg: string, viewBox: string } | null }} props
+ */
 export const KeySvgSymbol = ({ keySymbol }) => {
   const { svg, viewBox } = keySymbol ?? {}
   if (!(svg && viewBox)) {

@@ -6,12 +6,24 @@ import { scaleFactor } from '../../config/appConfig.js'
 import { EVENTS as events } from '../../config/events.js'
 
 /**
+ * @import { RefObject } from 'react'
+ * @import { EventBus, MapProvider, MapStateValues, MarkerConfig, MarkerItem, MarkersState } from '../../types.js'
+ */
+
+/**
+ * Returns the ref callback for a marker's element. The callback stores the element, and returns a function
+ * that stops repositioning it.
+ *
+ * @typedef {(id: string) => (el: HTMLElement | SVGSVGElement | null) => (() => void) | undefined} MarkerRef
+ */
+
+/**
  * Projects geographic coordinates to screen pixel position, scaled for the
  * current map size. Anchor alignment is handled in CSS by the Markers component.
  *
- * @param {Array<number>} coords - [lng, lat] geographic coordinates
- * @param {Object} mapProvider - Map provider instance with `mapToScreen` method
- * @param {string} mapSize - Current map size key (e.g. 'small', 'medium', 'large')
+ * @param {[number, number]} coords - [lng, lat] geographic coordinates
+ * @param {MapProvider | null} mapProvider - Map provider instance with `mapToScreen` method
+ * @param {MapStateValues['mapSize']} mapSize - Current map size key (e.g. 'small', 'medium', 'large')
  * @param {boolean} isMapReady - Whether the map has finished initialising
  * @returns {{ x: number, y: number }} Screen position in pixels
  */
@@ -30,10 +42,10 @@ export const projectCoords = (coords, mapProvider, mapSize, isMapReady) => {
  * Reprojects and repositions all marker DOM elements to their current screen
  * coordinates. Called on map render and resize events.
  *
- * @param {Array<Object>} items - Marker state items from the store
+ * @param {MarkerItem[]} items - Marker state items from the store
  * @param {Map<string, HTMLElement>} markerRefs - Map of marker id to DOM element
- * @param {Object} mapProvider - Map provider instance
- * @param {string} mapSize - Current map size key
+ * @param {MapProvider} mapProvider - Map provider instance
+ * @param {MapStateValues['mapSize']} mapSize - Current map size key
  * @param {boolean} isMapReady - Whether the map has finished initialising
  */
 const updateMarkerPositions = (items, markerRefs, mapProvider, mapSize, isMapReady) => {
@@ -53,11 +65,13 @@ const updateMarkerPositions = (items, markerRefs, mapProvider, mapSize, isMapRea
  * Registers event bus listeners for adding, updating and removing markers via
  * APP_ADD_MARKER, APP_UPDATE_MARKER and APP_REMOVE_MARKER events.
  *
- * @param {Object} eventBus - Application event bus
- * @param {Object} markers - Markers API object with `add`, `update` and `remove` methods
+ * @param {EventBus} eventBus - Application event bus
+ * @param {RefObject<Required<MarkersState>>} markersRef - Ref to the markers API object with `add`, `update`
+ *   and `remove` methods
  */
 const useMarkerEventListeners = (eventBus, markersRef) => {
   useEffect(() => {
+    /** @param {Partial<MarkerConfig>} [payload] */
     const handleAddMarker = (payload = {}) => {
       if (!payload?.id || !payload?.coords) {
         return
@@ -67,6 +81,7 @@ const useMarkerEventListeners = (eventBus, markersRef) => {
     }
     eventBus.on(events.APP_ADD_MARKER, handleAddMarker)
 
+    /** @param {Partial<MarkerConfig>} [payload] */
     const handleUpdateMarker = (payload = {}) => {
       if (!payload?.id) {
         return
@@ -76,6 +91,7 @@ const useMarkerEventListeners = (eventBus, markersRef) => {
     }
     eventBus.on(events.APP_UPDATE_MARKER, handleUpdateMarker)
 
+    /** @param {string} [id] */
     const handleRemoveMarker = (id) => {
       if (!id) {
         return
@@ -98,13 +114,13 @@ const useMarkerEventListeners = (eventBus, markersRef) => {
  * to the markers store object and keeps marker positions in sync with map render and
  * resize events.
  *
- * @returns {{ markers: Object, markerRef: Function }}
+ * @returns {{ markers: MarkersState, markerRef: MarkerRef }}
  */
 export const useMarkers = () => {
   const { mapProvider } = useConfig()
   const { eventBus } = useService()
   const { markers, dispatch, mapSize, isMapReady } = useMap()
-  const markerRefs = useRef(new Map())
+  const markerRefs = useRef(/** @type {Map<string, HTMLElement>} */ (new Map()))
   const markersRef = useRef(markers)
 
   // Attach add, remove, and getMarker methods to the markers store object.
@@ -144,12 +160,15 @@ export const useMarkers = () => {
   }, [mapProvider, markers, dispatch, mapSize])
 
   // Ref callback: stores marker DOM refs and subscribes to MAP_RENDER for repositioning
+  /** @type {MarkerRef} */
   const markerRef = useCallback((id) => (el) => {
     if (!el) {
       markerRefs.current.delete(id)
       return undefined
     }
-    markerRefs.current.set(id, el)
+    // A symbol marker's element is an <svg>. The map is typed for HTML elements, but only their style and
+    // position are used, which SVG elements have too.
+    markerRefs.current.set(id, /** @type {HTMLElement} */ (el))
 
     const updateMarkers = () => {
       if (!isMapReady || !mapProvider) {
@@ -173,7 +192,8 @@ export const useMarkers = () => {
     updateMarkerPositions(markers.items, markerRefs.current, mapProvider, mapSize, isMapReady)
   }, [mapSize, markers.items, mapProvider, isMapReady])
 
-  useMarkerEventListeners(eventBus, markersRef)
+  // The methods are attached in the layout effect above, before any marker event can arrive
+  useMarkerEventListeners(eventBus, /** @type {RefObject<Required<MarkersState>>} */ (markersRef))
 
   return { markers, markerRef }
 }

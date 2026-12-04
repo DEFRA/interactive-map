@@ -5,6 +5,11 @@ import {
 } from './snapHelpers.js'
 import { ARROW_OFFSETS } from './keyboardShortcuts.js'
 
+/** @import { LngLat, PointLike } from 'maplibre-gl' */
+/** @import { Coord, DrawMap, LngLatPair, SnapMovementState } from '../types.js' */
+
+/** @typedef {{ map: DrawMap }} SnapMovementContext - the `this` of the methods below */
+
 // Shared by editPointMode/pointOperations.js and editVertexMode/vertexOperations.js — a
 // keyboard/D-pad nudge resolves to the same pixel-offset-then-project-back coordinate math
 // and the same snap/break-out-of-snap rule for both a single-coordinate Point and a ring
@@ -12,20 +17,35 @@ import { ARROW_OFFSETS } from './keyboardShortcuts.js'
 // splice vs movePoint's direct updateCoordinate) differs, so that part stays local to
 // each mode's own operations file.
 export const sharedSnapMovement = {
+  /**
+   * @this {SnapMovementContext}
+   * @param {Coord} coord
+   * @param {KeyboardEvent} [e] - an arrow key; without one the coordinate does not move
+   * @returns {LngLat}
+   */
   getOffset (coord, e) {
     const pt = this.map.project(coord)
     const offset = e?.shiftKey ? KEYBOARD.nudgeAmount : KEYBOARD.stepAmount
     const [dx, dy] = e ? ARROW_OFFSETS[e.key].map(v => v * offset) : [0, 0]
-    return this.map.unproject({ x: pt.x + dx, y: pt.y + dy })
+    // MapLibre converts an { x, y } object with Point.convert
+    return this.map.unproject(/** @type {PointLike} */ ({ x: pt.x + dx, y: pt.y + dy }))
   },
 
   // Explicit-delta counterpart to getOffset, driven by a unit direction vector and
   // MapControls' own Precision toggle rather than a KeyboardEvent — used by
   // nudgeVertexByDelta/nudgePointByDelta.
+  /**
+   * @this {SnapMovementContext}
+   * @param {Coord} coord
+   * @param {number} dx - unit direction
+   * @param {number} dy - unit direction
+   * @param {boolean} isLargeStep
+   * @returns {LngLat}
+   */
   getOffsetByDelta (coord, dx, dy, isLargeStep) {
     const pt = this.map.project(coord)
     const amount = isLargeStep ? KEYBOARD.stepAmount : KEYBOARD.nudgeAmount
-    return this.map.unproject({ x: pt.x + dx * amount, y: pt.y + dy * amount })
+    return this.map.unproject(/** @type {PointLike} */ ({ x: pt.x + dx * amount, y: pt.y + dy * amount }))
   },
 
   // Resolves the destination coordinate for a nudge by (dx, dy) unit direction, applying
@@ -33,6 +53,15 @@ export const sharedSnapMovement = {
   // and MapControls' explicit-delta path so both snap identically. dx/dy are only needed
   // for the snap-escape offset; getCandidate computes the raw, un-snapped destination the
   // caller would otherwise have used.
+  /**
+   * @this {SnapMovementContext}
+   * @param {SnapMovementState} state
+   * @param {number} dx - unit direction
+   * @param {number} dy - unit direction
+   * @param {Coord} currentCoord
+   * @param {() => LngLat} getCandidate
+   * @returns {LngLat | LngLatPair}
+   */
   resolveSnapTarget (state, dx, dy, currentCoord, getCandidate) {
     const snap = getSnapInstance(this.map)
 
@@ -42,7 +71,7 @@ export const sharedSnapMovement = {
       const pt = this.map.project(currentCoord)
       state._isSnapped = false
       clearSnapIndicator(snap, this.map)
-      return this.map.unproject({ x: pt.x + dx * offset, y: pt.y + dy * offset })
+      return this.map.unproject(/** @type {PointLike} */ ({ x: pt.x + dx * offset, y: pt.y + dy * offset }))
     }
 
     const newCoord = getCandidate()
@@ -50,7 +79,8 @@ export const sharedSnapMovement = {
       triggerSnapAtPoint(snap, this.map, this.map.project(newCoord))
       if (isSnapActive(snap)) {
         state._isSnapped = true
-        return getSnapLngLat(snap)
+        // isSnapActive has checked that the snapped coordinates are present
+        return /** @type {LngLatPair} */ (getSnapLngLat(snap))
       }
     }
     state._isSnapped = false

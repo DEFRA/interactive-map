@@ -2,10 +2,22 @@
 import { SIZES } from './defaults.js'
 import { resolveColors } from '../../utils/resolveColors.js'
 
+/** @import { DrawColors, DrawMap, DrawPluginConfig, MapStyle, PaintPropertyName } from './types.js' */
+
 // `defaultValue` is the already-resolved fallback (plugin-config override or built-in default), so a shapeStroke/shapeFill override applies to every feature without its own.
+/**
+ * @param {MapStyle} mapStyle
+ * @param {string} prop - the style property, for example `stroke`
+ * @param {string} defaultValue
+ * @returns {unknown[]} a MapLibre expression
+ */
 const getUserProp = (mapStyle, prop, defaultValue) => [
   'coalesce',
-  ['get', `user_${prop}${mapStyle.id.charAt(0).toUpperCase() + mapStyle.id.slice(1)}`],
+  // The draw styles are only built for a style from the app's map style list, and each of
+  // those has an id (MapStyleConfig marks it optional).
+  ['get', `user_${prop}${
+    /** @type {string} */ (mapStyle.id).charAt(0).toUpperCase() + /** @type {string} */ (mapStyle.id).slice(1)
+  }`],
   ['get', `user_${prop}`],
   defaultValue
 ]
@@ -18,6 +30,10 @@ const getUserProp = (mapStyle, prop, defaultValue) => [
 const SORT_KEY_PROP = ['coalesce', ['get', 'user_sortKey'], 0]
 
 // Inactive lines and fills
+/**
+ * @param {MapStyle} mapStyle
+ * @param {DrawColors} colors
+ */
 const fillInactive = (mapStyle, colors) => ({
   id: 'fill-inactive',
   type: 'fill',
@@ -26,6 +42,10 @@ const fillInactive = (mapStyle, colors) => ({
   paint: { 'fill-color': getUserProp(mapStyle, 'fill', colors.shapeFill) }
 })
 
+/**
+ * @param {MapStyle} mapStyle
+ * @param {DrawColors} colors
+ */
 const strokeInactive = (mapStyle, colors) => ({
   id: 'stroke-inactive',
   type: 'line',
@@ -38,6 +58,9 @@ const strokeInactive = (mapStyle, colors) => ({
 })
 
 // Active lines and fills (sketch during drawing)
+/**
+ * @param {string} editFillColor
+ */
 const fillActive = (editFillColor) => ({
   id: 'fill-active',
   type: 'fill',
@@ -45,6 +68,9 @@ const fillActive = (editFillColor) => ({
   paint: { 'fill-color': editFillColor }
 })
 
+/**
+ * @param {string} editStrokeColor
+ */
 const strokeActive = (editStrokeColor) => ({
   id: 'stroke-active',
   type: 'line',
@@ -54,6 +80,9 @@ const strokeActive = (editStrokeColor) => ({
 })
 
 // Dashed stroke shown in place of stroke-active while invalid — the adapter's setInvalid() toggles the two layers' visibility (line-dasharray can't be data-driven per feature).
+/**
+ * @param {string} invalidStrokeColor
+ */
 const strokeActiveInvalid = (invalidStrokeColor) => ({
   id: 'stroke-active-invalid',
   type: 'line',
@@ -68,6 +97,9 @@ const strokeActiveInvalid = (invalidStrokeColor) => ({
 })
 
 // Splitter line
+/**
+ * @param {string} splitInvalidColor
+ */
 const drawInvalidSplitter = (splitInvalidColor) => ({
   id: 'stroke-invalid-splitter',
   type: 'line',
@@ -81,6 +113,9 @@ const drawInvalidSplitter = (splitInvalidColor) => ({
   }
 })
 
+/**
+ * @param {string} splitValidColor
+ */
 const drawValidSplitter = (splitValidColor) => ({
   id: 'stroke-valid-splitter',
   type: 'line',
@@ -94,6 +129,9 @@ const drawValidSplitter = (splitValidColor) => ({
 })
 
 // Dashed preview line
+/**
+ * @param {string} editStrokeColor
+ */
 const drawPreviewLine = (editStrokeColor) => ({
   id: 'stroke-preview-line',
   type: 'line',
@@ -103,6 +141,10 @@ const drawPreviewLine = (editStrokeColor) => ({
 })
 
 // Vertex layers ('draw-vertex' = display-only markers on placed vertices while drawing)
+/**
+ * @param {string} editVertexColor
+ * @param {number} vertexRadius
+ */
 const vertex = (editVertexColor, vertexRadius) => ({
   id: 'vertex',
   type: 'circle',
@@ -110,6 +152,11 @@ const vertex = (editVertexColor, vertexRadius) => ({
   paint: { 'circle-radius': vertexRadius, 'circle-color': editVertexColor }
 })
 
+/**
+ * @param {string} editHaloColor
+ * @param {string} editActiveColor
+ * @param {number} vertexHaloRadius
+ */
 const vertexHalo = (editHaloColor, editActiveColor, vertexHaloRadius) => ({
   id: 'vertex-halo',
   type: 'circle',
@@ -117,6 +164,10 @@ const vertexHalo = (editHaloColor, editActiveColor, vertexHaloRadius) => ({
   paint: { 'circle-radius': vertexHaloRadius, 'circle-stroke-width': 3, 'circle-color': editHaloColor, 'circle-stroke-color': editActiveColor }
 })
 
+/**
+ * @param {string} editVertexColor
+ * @param {number} vertexRadius
+ */
 const vertexActive = (editVertexColor, vertexRadius) => ({
   id: 'vertex-active',
   type: 'circle',
@@ -125,6 +176,10 @@ const vertexActive = (editVertexColor, vertexRadius) => ({
 })
 
 // Midpoints
+/**
+ * @param {string} editMidpointColor
+ * @param {number} midpointRadius
+ */
 const midpoint = (editMidpointColor, midpointRadius) => ({
   id: 'midpoint',
   type: 'circle',
@@ -132,6 +187,11 @@ const midpoint = (editMidpointColor, midpointRadius) => ({
   paint: { 'circle-radius': midpointRadius, 'circle-color': editMidpointColor }
 })
 
+/**
+ * @param {string} editHaloColor
+ * @param {string} editActiveColor
+ * @param {number} midpointHaloRadius
+ */
 const midpointHalo = (editHaloColor, editActiveColor, midpointHaloRadius) => ({
   id: 'midpoint-halo',
   type: 'circle',
@@ -139,6 +199,10 @@ const midpointHalo = (editHaloColor, editActiveColor, midpointHaloRadius) => ({
   paint: { 'circle-radius': midpointHaloRadius, 'circle-stroke-width': 3, 'circle-color': editHaloColor, 'circle-stroke-color': editActiveColor }
 })
 
+/**
+ * @param {string} editMidpointColor
+ * @param {number} midpointRadius
+ */
 const midpointActive = (editMidpointColor, midpointRadius) => ({
   id: 'midpoint-active',
   type: 'circle',
@@ -146,6 +210,9 @@ const midpointActive = (editMidpointColor, midpointRadius) => ({
   paint: { 'circle-radius': midpointRadius, 'circle-color': editMidpointColor }
 })
 
+/**
+ * @param {string} editStrokeColor
+ */
 const circle = (editStrokeColor) => ({
   id: 'circle',
   type: 'line',
@@ -187,8 +254,13 @@ const touchVertexIndicator = () => ({
 })
 
 // `pluginConfig` lets callers override any of these colours/strokeWidth (see resolveColors()); unaffected keys fall back to the built-in defaults.
+/**
+ * @param {MapStyle} mapStyle
+ * @param {DrawPluginConfig} [pluginConfig]
+ */
 const createDrawStyles = (mapStyle, pluginConfig = {}) => {
-  const colors = resolveColors(mapStyle, pluginConfig)
+  // resolveColors returns every DrawColors field; its own JSDoc declares only `object`
+  const colors = /** @type {DrawColors} */ (resolveColors(mapStyle, pluginConfig))
   const { vertexRadius, midpointRadius, vertexHaloRadius, midpointHaloRadius } = SIZES
 
   return [
@@ -214,16 +286,21 @@ const createDrawStyles = (mapStyle, pluginConfig = {}) => {
 
 /**
  * Helper to iterate over a MapLibre map and apply new paint properties
+ *
+ * @param {DrawMap} map
+ * @param {MapStyle} mapStyle
+ * @param {DrawPluginConfig} [pluginConfig]
  */
 const updateDrawStyles = (map, mapStyle, pluginConfig = {}) => {
   const layers = createDrawStyles(mapStyle, pluginConfig)
   layers.forEach(layer => {
+    // Object.entries types its keys as string; each is a paint property of the layers above
     Object.entries(layer.paint).forEach(([prop, value]) => {
       if (map.getLayer(`${layer.id}.cold`)) {
-        map.setPaintProperty(`${layer.id}.cold`, prop, value)
+        map.setPaintProperty(`${layer.id}.cold`, /** @type {PaintPropertyName} */ (prop), value)
       }
       if (map.getLayer(`${layer.id}.hot`)) {
-        map.setPaintProperty(`${layer.id}.hot`, prop, value)
+        map.setPaintProperty(`${layer.id}.hot`, /** @type {PaintPropertyName} */ (prop), value)
       }
     })
   })

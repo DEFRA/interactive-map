@@ -3,6 +3,8 @@ import { useConfig } from '../../store/configContext.js'
 import { useService } from '../../store/serviceContext.js'
 import { htmlToPlainText } from '../../../utils/htmlToPlainText.js'
 
+/** @import { Hint } from '../../../services/hints.js' */
+
 /**
  * Renders the active keyboard hint as a toast. Layout puts it just before the bottom row, so it's
  * read in the order it's shown, and useLayoutMeasurements keeps it clear of the bottom row and the
@@ -16,9 +18,10 @@ import { htmlToPlainText } from '../../../utils/htmlToPlainText.js'
 export const Hints = () => {
   const { id, keyboardHintText, enableMapControls, mapControlsHintText } = useConfig()
   const { hints } = useService()
-  const [activeHint, setActiveHint] = useState(null)
+  const [activeHint, setActiveHint] = useState(/** @type {Hint | null} */ (null))
 
-  useEffect(() => hints.subscribe(setActiveHint), [hints])
+  // The unsubscribe function's return value is ignored
+  useEffect(() => /** @type {() => void} */ (hints.subscribe(setActiveHint)), [hints])
 
   // Composed at render time so overriding one text doesn't drop the other.
   const keyboardDescriptionHtml = enableMapControls

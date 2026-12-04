@@ -1,5 +1,9 @@
 import { sharedSnapMovement } from '../../utils/snapMovement.js'
 
+/** @import { LngLat } from 'maplibre-gl' */
+/** @import { Coord, LngLatPair } from '../../types.js' */
+/** @import { EditPointContext, EditPointState } from './types.js' */
+
 // A Point has a single coordinate, always selected — no ring/segment/index bookkeeping the
 // way editVertexMode's vertexOperations.js needs. getOffset/getOffsetByDelta/resolveSnapTarget
 // come from the shared mixin (utils/snapMovement.js) — they're already pure single-coordinate
@@ -12,12 +16,25 @@ export const pointOperations = {
 
   // The feature's own current coordinate — mapbox-gl-draw's Point model stores it flat as
   // `.coordinates`, no getCoords()/index lookup needed the way a ring feature requires.
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   * @returns {Coord | undefined}
+   */
   getPointCoord (state) {
-    return this.getFeature(state.featureId)?.coordinates
+    // edit_point edits a Point, whose coordinates are one [lng, lat] pair
+    return /** @type {Coord | undefined} */ (this.getFeature(state.featureId)?.coordinates)
   },
 
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   * @param {KeyboardEvent} [e] - an arrow key
+   * @returns {LngLat}
+   */
   getNewCoord (state, e) {
-    return this.getOffset(this.getPointCoord(state), e)
+    // The callers check the coordinate first
+    return this.getOffset(/** @type {Coord} */ (this.getPointCoord(state)), e)
   },
 
   // Point.prototype.updateCoordinate ignores its first (path) argument when called with
@@ -32,6 +49,11 @@ export const pointOperations = {
   // through our own custom addEventListener-bound handlers, entirely outside that dispatch,
   // so without this explicit call the coordinate was updating with nothing on screen ever
   // reflecting it.
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   * @param {LngLat | LngLatPair} coord
+   */
   movePoint (state, coord) {
     state.feature.updateCoordinate('', coord.lng, coord.lat)
     this._ctx.store.render()
@@ -42,11 +64,19 @@ export const pointOperations = {
   // MapControls' D-pad (see mapProvider.activeMoveTarget in events.js). Each call is one
   // complete, undoable action (no held-key sequencing — a button click has no "held" state
   // the way arrow keys do), honouring snap via the shared resolveSnapTarget above.
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   * @param {number} dx - unit direction
+   * @param {number} dy - unit direction
+   * @param {boolean} isLargeStep
+   */
   nudgePointByDelta (state, dx, dy, isLargeStep) {
     const currentCoord = this.getPointCoord(state)
     if (!currentCoord) {
       return
     }
+    /** @type {Coord} */
     const previousPosition = [...currentCoord]
     const target = this.resolveSnapTarget(state, dx, dy, currentCoord, () => this.getOffsetByDelta(currentCoord, dx, dy, isLargeStep))
     this.movePoint(state, target)

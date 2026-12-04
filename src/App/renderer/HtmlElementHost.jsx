@@ -7,9 +7,40 @@ import { resolveTargetSlot, isControlVisible, isConsumerHtml, isPanelSlotEligibl
 import { useApplicationModeFilter } from '../hooks/useApplicationModeFilter.js'
 
 /**
+ * @import { RefObject } from 'react'
+ * @import { AppState, ApplicationModeFilter, LayoutRefs, PanelOpenProps, RegisteredControl,
+ *   RegisteredPanel } from '../../types.js'
+ * @import { Breakpoint } from '../../utils/detectBreakpoint.js'
+ */
+
+/**
+ * @typedef {Object} PersistentPanelProps
+ * @property {string} panelId
+ * @property {RegisteredPanel} config
+ * @property {boolean} isOpen
+ * @property {PanelOpenProps} [openPanelProps]
+ * @property {boolean} [focusOnOpen]
+ * @property {string | null} allowedModalPanelId
+ * @property {AppState} appState
+ * @property {ApplicationModeFilter} isHiddenByApplicationMode
+ */
+
+/**
+ * @typedef {Object} PersistentControlProps
+ * @property {RegisteredControl & { html: string }} control
+ * @property {AppState} appState
+ * @property {ApplicationModeFilter} isHiddenByApplicationMode
+ */
+
+/**
  * Maps slot names to their corresponding layout refs.
+ *
+ * @param {string | null} slot
+ * @param {LayoutRefs} layoutRefs
+ * @returns {{ readonly current: Element | null } | null}
  */
 export const getSlotRef = (slot, layoutRefs) => {
+  /** @type {Record<string, RefObject<HTMLDivElement | null>>} */
   const slotRefMap = {
     side: layoutRefs.sideRef,
     banner: layoutRefs.bannerRef,
@@ -34,7 +65,8 @@ export const getSlotRef = (slot, layoutRefs) => {
     return el ? { current: el } : null
   }
 
-  return slotRefMap[slot] || null
+  // A null slot finds no ref, as for any other unknown slot
+  return slotRefMap[/** @type {string} */ (slot)] || null
 }
 
 /**
@@ -47,13 +79,21 @@ export const getSlotRef = (slot, layoutRefs) => {
  * DOM — e.g. a `-panel` target only exists while that panel is open — so the projection is
  * re-attempted whenever it changes, rather than only on mount. Stable/persistent anchors
  * (named layout slots, `-button` targets) don't need it since they never come and go.
+ *
+ * @param {RefObject<HTMLElement | null>} wrapperRef
+ * @param {string | null} targetSlot
+ * @param {boolean} isVisible
+ * @param {LayoutRefs} layoutRefs
+ * @param {Breakpoint} breakpoint
+ * @param {string | null} [anchorKey]
  */
 export const useDomProjection = (wrapperRef, targetSlot, isVisible, layoutRefs, breakpoint, anchorKey) => {
   const layoutRefsRef = useRef(layoutRefs)
   layoutRefsRef.current = layoutRefs
 
   useLayoutEffect(() => {
-    const wrapper = wrapperRef.current
+    // Layout effects run after the wrapper element has mounted
+    const wrapper = /** @type {HTMLElement} */ (wrapperRef.current)
 
     if (isVisible) {
       const slotRef = getSlotRef(targetSlot, layoutRefsRef.current)
@@ -83,9 +123,11 @@ export const useDomProjection = (wrapperRef, targetSlot, isVisible, layoutRefs, 
  * Persistent wrapper for a consumer HTML panel.
  * The Panel component stays mounted for the lifetime of the registration.
  * DOM projection moves it between slots; CSS hides it when closed.
+ *
+ * @param {PersistentPanelProps} props
  */
 const PersistentPanel = ({ panelId, config, isOpen, openPanelProps, focusOnOpen, allowedModalPanelId, appState, isHiddenByApplicationMode }) => {
-  const panelRootRef = useRef(null)
+  const panelRootRef = useRef(/** @type {HTMLElement | null} */ (null))
   const { breakpoint, isFullscreen, layoutRefs } = appState
 
   const bpConfig = config[breakpoint]
@@ -117,9 +159,11 @@ const PersistentPanel = ({ panelId, config, isOpen, openPanelProps, focusOnOpen,
 /**
  * Persistent wrapper for a consumer HTML control.
  * The control stays mounted for the lifetime of the registration.
+ *
+ * @param {PersistentControlProps} props
  */
 const PersistentControl = ({ control, appState, isHiddenByApplicationMode }) => {
-  const wrapperRef = useRef(null)
+  const wrapperRef = useRef(/** @type {HTMLDivElement | null} */ (null))
   const { breakpoint, isFullscreen, layoutRefs, openPanels } = appState
 
   const bpConfig = control[breakpoint]

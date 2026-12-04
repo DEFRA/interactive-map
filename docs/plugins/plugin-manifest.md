@@ -10,7 +10,7 @@ Manifest defining a plugin's buttons, panels, controls, icons, API methods, and 
 
 <!-- jsdoc property PluginManifest.api -->
 ### `api`
-**Type:** `Record<string, Function>`
+**Type:** `Record<string, (context: PluginApiContext, ...args: unknown[]) => unknown>`
 
 Public methods exposed by the plugin for external use. These methods can be called via the plugin instance:
 <!-- /jsdoc -->
@@ -146,7 +146,7 @@ See [PanelDefinition](../api/panel-definition.md) for full details.
 
 <!-- jsdoc property PluginManifest.reducer -->
 ### `reducer`
-**Type:** `{ initialState: Record<string, any>, actions: Record<string, Function> }`
+**Type:** `{ initialState: Record<string, unknown>, actions: Record<string, (state: PluginStateValues, payload: unknown) => PluginStateValues> }`
 
 Reducer configuration for plugin state management.
 <!-- /jsdoc -->

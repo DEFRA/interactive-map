@@ -111,7 +111,7 @@ Whether to automatically determine the colour scheme based on the user's system 
 
 <!-- jsdoc property InteractiveMapConfig.backAndContinue -->
 ### `backAndContinue`
-**Type:** `{ backLabel?: string, continueLabel?: string, continueEnabledWhen?: function }`
+**Type:** `{ backLabel?: string, continueLabel?: string, continueEnabledWhen?: (context: { pluginStates: Record<string, PluginStateValues>, mapState: MapState }) => boolean } | null`
 **Default:** `null`
 
 Shows Back and/or Continue navigation buttons in the actions bar when the map is fullscreen. Intended for multi-step journey flows where the map is one step a user must complete before proceeding.
@@ -748,7 +748,7 @@ See [Symbol Config](./api/symbol-config.md) for the full property list.
 
 <!-- jsdoc property InteractiveMapConfig.transformRequest -->
 ### `transformRequest`
-**Type:** `(request: Request) => Request | Promise<Request>`
+**Type:** `(url: string, resourceType: string) => { url?: string, headers?: Record<string, string> } | null | undefined`
 
 Function to transform outgoing requests, for example to add authentication headers. This option is specific to MapLibre and is passed directly to the underlying MapLibre instance.
 <!-- /jsdoc -->
@@ -818,7 +818,7 @@ Subscribe to an event.
 | Argument | Type | Description |
 |----------|------|-------------|
 | `eventName` | `string` | Event name. See [`Events`](#events) for the event names |
-| `handler` | `Function` | Event handler |
+| `handler` | `(...args: unknown[]) => void` | Event handler |
 <!-- /jsdoc -->
 
 ```js
@@ -839,7 +839,7 @@ Unsubscribe from an event.
 | Argument | Type | Description |
 |----------|------|-------------|
 | `eventName` | `string` | Event name |
-| `handler` | `Function` | The event handler to remove |
+| `handler` | `(...args: unknown[]) => void` | The event handler to remove |
 <!-- /jsdoc -->
 
 ```js
@@ -1042,8 +1042,8 @@ Enters an application mode — for example for a step in a journey that needs a 
 | Argument | Type | Description |
 |----------|------|-------------|
 | `id` | `string` | Mode id, used as-is in the class, so keep it class-safe |
-| `options.include` | `string[]` | Optional. Buttons, panels and controls to keep visible. If nothing else defines the mode, only these stay visible |
-| `options.exclude` | `string[]` | Optional. Buttons, panels and controls to hide |
+| `options.include` | `string[] \| null` | Optional. Buttons, panels and controls to keep visible. If nothing else defines the mode, only these stay visible |
+| `options.exclude` | `string[] \| null` | Optional. Buttons, panels and controls to hide |
 <!-- /jsdoc -->
 
 Plugins set modes too (e.g. the [draw plugin](./plugins/draw.md#application-mode) sets `'draw'`). Define your own mode's lists in the [`applicationModes`](#applicationmodes) option and call `setApplicationMode(id)`, or pass them here. Options passed here are applied last, after the plugins' manifests and your `applicationModes` option.
@@ -1191,7 +1191,7 @@ Fit the map view to a bounding box or GeoJSON geometry. Safe zone padding is aut
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `bounds` | `[number, number, number, number] \| Object` | Bounds as [west, south, east, north] or [minX, minY, maxX, maxY] depending on CRS, or a GeoJSON Feature, FeatureCollection, or geometry, whose bbox is computed automatically |
+| `bounds` | `[number, number, number, number] \| GeoJSON.Feature \| GeoJSON.FeatureCollection \| GeoJSON.Geometry` | Bounds as [west, south, east, north] or [minX, minY, maxX, maxY] depending on CRS, or a GeoJSON Feature, FeatureCollection, or geometry, whose bbox is computed automatically |
 | `options.preferPan` | `boolean` | Optional. Leave the map where it is if the bounds are already inside the safe zone and not under an open panel. Otherwise pan to centre them in the safe zone, keeping the current zoom, and only zoom out if they don't fit. **Default:** `false` |
 | `options.paddingPercent` | `number \| { top?: number, right?: number, bottom?: number, left?: number }` | Optional. Space kept clear inside the safe zone, as a percentage of its size: left and right use its width, top and bottom its height. One value for every side, or set per side. Limited to 0–25. **Default:** `0` |
 <!-- /jsdoc -->

@@ -5,7 +5,18 @@ import { createSnapInstance } from './snap/snapInstance.js'
 import { registerStyleLoadHandler, registerZoomHandlers } from './snap/mapHandlers.js'
 import { DRAW_HOT_SOURCE } from './snap/constants.js'
 
-/** Initialize MapboxSnap with MapLibre + MapboxDraw */
+/** @import MapboxDraw from '@mapbox/mapbox-gl-draw' */
+/** @import { PatchableSource } from './snap/sourceData.js' */
+/** @import { DrawMap, SnapConfig, SnapInstance, SnapOptions } from './types.js' */
+
+/**
+ * Initialize MapboxSnap with MapLibre + MapboxDraw
+ *
+ * @param {DrawMap} map
+ * @param {MapboxDraw} draw
+ * @param {SnapOptions} [snapOptions]
+ * @returns {SnapInstance | null | undefined} the snap instance, once the draw source exists
+ */
 export function initMapLibreSnap (map, draw, snapOptions = {}) {
   // Prevent multiple initializations (causes event listener duplication)
   if (map._snapInitialized) {
@@ -21,6 +32,7 @@ export function initMapLibreSnap (map, draw, snapOptions = {}) {
     onSnapped = () => {},
     colors = {}
   } = snapOptions
+  /** @type {SnapConfig} */
   const config = { layers, radius, rules, status, onSnapped }
 
   // Apply global patches to the MapboxSnap prototype

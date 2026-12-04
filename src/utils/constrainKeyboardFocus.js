@@ -1,3 +1,10 @@
+/**
+ * Keeps Tab and Shift+Tab focus within a container, wrapping from the last focusable element to the
+ * first and back.
+ *
+ * @param {HTMLElement} containerEl
+ * @param {KeyboardEvent} e
+ */
 export function constrainKeyboardFocus (containerEl, e) {
   if (e.key !== 'Tab') {
     return
@@ -11,7 +18,7 @@ export function constrainKeyboardFocus (containerEl, e) {
     'select:not([disabled]):not([tabindex="-1"])',
     '*[tabindex="0"]:not([disabled])'
   ]
-  let focusableEls = Array.from(containerEl.querySelectorAll(selectors.join(',')))
+  let focusableEls = /** @type {HTMLElement[]} */ (Array.from(containerEl.querySelectorAll(selectors.join(','))))
   focusableEls = focusableEls.filter(focusableEl => !!focusableEl.offsetParent)
 
   // Help with testing

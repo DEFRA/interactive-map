@@ -2,6 +2,17 @@ import { buildExpression, newEvaluationContext } from 'ol/expr/cpu.js'
 import { BooleanType, newParsingContext } from 'ol/expr/expression.js'
 
 /**
+ * @import { FeatureLike } from 'ol/Feature.js'
+ * @import { EncodedExpression } from 'ol/expr/expression.js'
+ */
+
+/**
+ * A compiled filter: whether one feature passes it.
+ *
+ * @typedef {(feature: FeatureLike) => boolean} FeatureFilter
+ */
+
+/**
  * Compiles a Mapbox-style filter expression (get/in/literal/to-string/all/! — the same shape
  * Dataset.filter produces, see plugins/datasets/src/registry/dataset.js) into a reusable
  * per-feature predicate. Shared by two consumers with very different call frequencies:
@@ -14,8 +25,8 @@ import { BooleanType, newParsingContext } from 'ol/expr/expression.js'
  * ever read context.properties/featureId/geometryType/resolution/variables synchronously within
  * the call and never retain a reference, so reuse is safe. None of the expressions this
  * evaluates touch resolution/variables, so nothing else needs resetting between features.
- * @param {Array|undefined} filter
- * @returns {(function(import('ol/Feature.js').default): boolean)|null}
+ * @param {EncodedExpression[] | null} [filter]
+ * @returns {FeatureFilter | null}
  */
 export const buildFilterEvaluator = (filter) => {
   if (!filter) {

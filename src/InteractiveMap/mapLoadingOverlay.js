@@ -6,6 +6,10 @@ const FULLSCREEN_CLASS = 'im-c-map-loading--fullscreen'
 // Fast loads finish inside this, so the spinner never flashes
 const SHOW_DELAY = 200
 
+/**
+ * @param {string} text - Message shown under the spinner.
+ * @returns {{ overlay: HTMLDivElement, spinner: HTMLSpanElement }}
+ */
 function createOverlayElements (text) {
   const overlay = document.createElement('div')
   overlay.className = OVERLAY_CLASS
@@ -38,16 +42,21 @@ function createOverlayElements (text) {
  * @param {Object} options
  * @param {string} options.text - Message shown under the spinner.
  * @param {number} options.timeout - Milliseconds after which loading ends anyway. `0` never ends it.
- * @returns {{ show: Function, attachTo: Function, dismiss: Function, isLoading: Function, hasTimedOut: Function, onDismiss: Function }}
+ * @returns The overlay's `show`, `attachTo`, `dismiss`, `isLoading`, `hasTimedOut` and `onDismiss` functions.
  */
 export function createLoadingOverlay ({ text, timeout }) {
   const { overlay, spinner } = createOverlayElements(text)
 
+  /** @type {HTMLElement | null} */
   let parentEl = null
+  /** @type {number | null} */
   let shownAt = null
+  /** @type {ReturnType<typeof setTimeout> | null} */
   let delayTimer = null
+  /** @type {ReturnType<typeof setTimeout> | null} */
   let timeoutTimer = null
   let timedOut = false
+  /** @type {Set<() => void>} */
   const dismissListeners = new Set()
 
   // Moving an element restarts its CSS animations, so start them part way
@@ -59,7 +68,9 @@ export function createLoadingOverlay ({ text, timeout }) {
     const animationDelay = `-${Date.now() - shownAt}ms`
     overlay.style.animationDelay = animationDelay
     spinner.style.animationDelay = animationDelay
-    parentEl.appendChild(overlay)
+    // insert only runs while loading, when parentEl is set: reset clears the delay timer as it clears parentEl
+    const parent = /** @type {HTMLElement} */ (parentEl)
+    parent.appendChild(overlay)
   }
 
   /**
@@ -105,8 +116,8 @@ export function createLoadingOverlay ({ text, timeout }) {
   }
 
   function reset () {
-    clearTimeout(delayTimer)
-    clearTimeout(timeoutTimer)
+    clearTimeout(delayTimer ?? undefined)
+    clearTimeout(timeoutTimer ?? undefined)
     delayTimer = null
     timeoutTimer = null
     parentEl = null
@@ -147,8 +158,8 @@ export function createLoadingOverlay ({ text, timeout }) {
   /**
    * Call a function when loading ends.
    *
-   * @param {Function} listener
-   * @returns {Function} Stops calling the listener.
+   * @param {() => void} listener
+   * @returns {() => void} Stops calling the listener.
    */
   function onDismiss (listener) {
     dismissListeners.add(listener)

@@ -1,5 +1,11 @@
 import { TILE_GRID_RESOLUTIONS, WORLD_LOD_RESOLUTIONS, WORLD_DEFAULT_MIN_ZOOM, WORLD_DEFAULT_MAX_ZOOM } from '../defaults.js'
 
+/**
+ * The view resolutions, default minimum zoom and maximum zoom for one zoom alignment mode.
+ *
+ * @typedef {{ resolutions: number[], defaultMinZoom: number, maxZoom: number }} ViewResolutionConfig
+ */
+
 export const ZOOM_ALIGNMENT = {
   UK: 'uk',
   WORLD: 'world'
@@ -9,6 +15,9 @@ export const ZOOM_ALIGNMENT = {
  * Returns OL View resolution config for the requested zoom alignment mode.
  * 'uk'    — OS tile grid zoom levels (0–13); zoom 0 shows all of Great Britain (default)
  * 'world' — ESRI LOD sequence; zoom levels match ESRI SDK, full UK visible around zoom 7
+ *
+ * @param {string} zoomAlignment
+ * @returns {ViewResolutionConfig}
  */
 export function getViewResolutionConfig (zoomAlignment) {
   if (zoomAlignment === ZOOM_ALIGNMENT.WORLD) {

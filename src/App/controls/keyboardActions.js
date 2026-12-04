@@ -2,6 +2,27 @@ import { reverseGeocode, hasReverseGeocode } from '../../services/reverseGeocode
 import { logger } from '../../services/logger.js'
 import { resolveStepAmount } from '../../utils/resolveNudgeStep.js'
 
+/**
+ * @import { RefObject } from 'react'
+ * @import { Announce, AppAction, AppConfig, MapProvider } from '../../types.js'
+ */
+
+/**
+ * The options the keyboard actions use.
+ *
+ * @typedef {Pick<AppConfig, 'panDelta' | 'nudgePanDelta' | 'zoomDelta' | 'nudgeZoomDelta' | 'readMapText'> & {
+ *   containerRef: RefObject<HTMLElement | null>,
+ *   dispatch: (action: AppAction) => void
+ * }} KeyboardActionOptions
+ */
+
+/**
+ * Creates the actions that the keyboard shortcuts run.
+ *
+ * @param {MapProvider} mapProvider
+ * @param {Announce} announce
+ * @param {KeyboardActionOptions} options
+ */
 export const createKeyboardActions = (mapProvider, announce, {
   containerRef,
   dispatch,
@@ -12,11 +33,11 @@ export const createKeyboardActions = (mapProvider, announce, {
   readMapText
 }) => {
   // Shift held selects the fine nudge amount (the smaller value), not a "large step".
-  const getPan = (shift) => resolveStepAmount(!shift, nudgePanDelta, panDelta)
-  const getZoom = (shift) => resolveStepAmount(!shift, nudgeZoomDelta, zoomDelta)
+  const getPan = (/** @type {boolean} */ shift) => resolveStepAmount(!shift, nudgePanDelta, panDelta)
+  const getZoom = (/** @type {boolean} */ shift) => resolveStepAmount(!shift, nudgeZoomDelta, zoomDelta)
 
   return {
-    showKeyboardControls: (e) => {
+    showKeyboardControls: (/** @type {KeyboardEvent} */ e) => {
       const context = e.target === containerRef.current ? 'viewport' : 'listbox'
       dispatch({
         type: 'OPEN_PANEL',
@@ -27,19 +48,19 @@ export const createKeyboardActions = (mapProvider, announce, {
       })
     },
 
-    panUp: (e) => mapProvider.panBy([0, -getPan(e.shiftKey)]),
+    panUp: (/** @type {KeyboardEvent} */ e) => mapProvider.panBy([0, -getPan(e.shiftKey)]),
 
-    panDown: (e) => mapProvider.panBy([0, getPan(e.shiftKey)]),
+    panDown: (/** @type {KeyboardEvent} */ e) => mapProvider.panBy([0, getPan(e.shiftKey)]),
 
-    panLeft: (e) => mapProvider.panBy([-getPan(e.shiftKey), 0]),
+    panLeft: (/** @type {KeyboardEvent} */ e) => mapProvider.panBy([-getPan(e.shiftKey), 0]),
 
-    panRight: (e) => mapProvider.panBy([getPan(e.shiftKey), 0]),
+    panRight: (/** @type {KeyboardEvent} */ e) => mapProvider.panBy([getPan(e.shiftKey), 0]),
 
-    zoomIn: (e) => mapProvider.zoomIn(getZoom(e.shiftKey)),
+    zoomIn: (/** @type {KeyboardEvent} */ e) => mapProvider.zoomIn(getZoom(e.shiftKey)),
 
-    zoomOut: (e) => mapProvider.zoomOut(getZoom(e.shiftKey)),
+    zoomOut: (/** @type {KeyboardEvent} */ e) => mapProvider.zoomOut(getZoom(e.shiftKey)),
 
-    getInfo: async (_e) => {
+    getInfo: async (/** @type {KeyboardEvent} */ _e) => {
       if (!hasReverseGeocode()) {
         logger.warn('Alt+I pressed but reverseGeocode has not been configured')
         return
@@ -51,7 +72,7 @@ export const createKeyboardActions = (mapProvider, announce, {
       announce(message, 'action')
     },
 
-    highlightNextLabel: (e) => {
+    highlightNextLabel: (/** @type {KeyboardEvent} */ e) => {
       if (!readMapText || !mapProvider.highlightNextLabel) {
         return
       }

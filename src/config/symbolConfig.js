@@ -4,6 +4,11 @@
  * Colour values may be a plain string or a map-style-keyed object,
  * e.g. { outdoor: '#ffffff', dark: '#0b0c0c' }
  */
+/**
+ * @import { PathSymbolDef, SymbolDefaults } from '../types.js'
+ */
+
+/** @type {Required<Pick<SymbolDefaults, 'symbol' | 'size' | 'backgroundColor' | 'foregroundColor'>>} */
 export const symbolDefaults = {
   symbol: 'pin',
   size: 'medium',
@@ -22,6 +27,7 @@ export const SYMBOL_STYLE_KEYS = [
  * Scales a symbol's shape and graphic; the halo and the selected/active rings stay a fixed width at
  * every size (see getSymbolScale in symbolUtils.js).
  */
+/** @type {Record<'small' | 'medium' | 'large', number>} */
 export const SYMBOL_SIZES = {
   small: 0.75, // NOSONAR
   medium: 1,
@@ -48,7 +54,11 @@ export const ACTIVE_RING_STROKE_WIDTH = SELECTED_RING_STROKE_WIDTH + ACTIVE_STRO
 
 const CENTRE = 0.5
 
-/** Anchor used when a symbol doesn't set one — its centre */
+/**
+ * Anchor used when a symbol doesn't set one — its centre
+ *
+ * @type {number[]}
+ */
 export const DEFAULT_SYMBOL_ANCHOR = [CENTRE, CENTRE]
 
 /** View box used when a custom SVG symbol doesn't set one */
@@ -71,6 +81,8 @@ export const SYMBOL_PADDING = ACTIVE_RING_STROKE_WIDTH / BOTH_SIDES + 1
  * @example
  * // Inline path data (16×16 space, centred at 8,8)
  * markers.add('id', coords, { symbol: 'pin', graphic: 'M3 8 L8 3 L13 8 L8 13 Z' })
+ *
+ * @type {Record<string, string>}
  */
 export const graphics = {
   /** Small filled circle — the default graphic for built-in symbols */
@@ -98,6 +110,7 @@ export const graphics = {
 // size: the body and graphic scale, the halo and rings don't.
 
 // Circle-headed pin, head r=13. The anchor is the halo's tip, 1 below the body's.
+/** @type {PathSymbolDef} */
 export const pin = {
   id: 'pin',
   path: 'M22 7a13 13 0 0 1 13 13C35 28.258 23.758 39.499 22 39.499S9 28.259 9 20.001a13 13 0 0 1 13-13z',
@@ -108,6 +121,7 @@ export const pin = {
 }
 
 // r=13 — the reference size the other shapes' areas are compared against.
+/** @type {PathSymbolDef} */
 export const circle = {
   id: 'circle',
   path: 'M22 9a13 13 0 1 1 0 26 13 13 0 1 1 0-26z',
@@ -119,6 +133,7 @@ export const circle = {
 
 // 23.6 body with 3px corner radii — ~103% of circle's area, Material's square-to-circle keyline
 // ratio (18×18 square vs 20 circle).
+/** @type {PathSymbolDef} */
 export const square = {
   id: 'square',
   path: 'M13.2 33.8a3 3 0 0 1-3-3V13.2a3 3 0 0 1 3-3h17.6a3 3 0 0 1 3 3v17.6a3 3 0 0 1-3 3H13.2z',
@@ -131,6 +146,7 @@ export const square = {
 // Pointy-top hexagon, flat sides 12.6 from the centre, 3px corner radii — ~103% of circle's
 // area, between circle and square (cornered shapes need slightly more area than a circle to
 // read as the same size).
+/** @type {PathSymbolDef} */
 export const hexagon = {
   id: 'hexagon',
   path: 'M23.5 8.317L33.1 13.859A3 3 0 0 1 34.6 16.457L34.6 27.543A3 3 0 0 1 33.1 30.141L23.5 35.683A3 3 0 0 1 20.5 35.683L10.9 30.141A3 3 0 0 1 9.4 27.543L9.4 16.457A3 3 0 0 1 10.9 13.859L20.5 8.317A3 3 0 0 1 23.5 8.317z',
@@ -142,6 +158,7 @@ export const hexagon = {
 
 // Point-up equilateral triangle, edges 10.4 from the centroid, 3px corner radii — ~102% of
 // circle's area. Anchored at the centroid; the graphic sits 0.5 below it.
+/** @type {PathSymbolDef} */
 export const triangle = {
   id: 'triangle',
   path: 'M25.598 9.7L38.415 31.9A3 3 0 0 1 35.817 36.4L10.183 36.4A3 3 0 0 1 7.585 31.9L20.402 9.7A3 3 0 0 1 25.598 9.7z',
@@ -153,6 +170,7 @@ export const triangle = {
 
 // A square rotated 45°, edges 11.6 from the centre, 3px corner radii — the same area as circle
 // (less than square's, since its points reach further and make it read larger).
+/** @type {PathSymbolDef} */
 export const diamond = {
   id: 'diamond',
   path: 'M25.121 8.716L37.284 20.879A3 3 0 0 1 37.284 25.121L25.121 37.284A3 3 0 0 1 20.879 37.284L8.716 25.121A3 3 0 0 1 8.716 20.879L20.879 8.716A3 3 0 0 1 25.121 8.716z',

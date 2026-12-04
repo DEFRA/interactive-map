@@ -1,3 +1,6 @@
+// User-Agent Client Hints are not yet in the DOM typings
+/** @typedef {Navigator & { userAgentData?: { platform: string } }} ClientHintsNavigator */
+
 /**
  * Detects whether the current platform is macOS.
  *
@@ -11,5 +14,5 @@ export const isMac = () => {
   if (typeof navigator === 'undefined') {
     return false
   }
-  return /mac/i.test(navigator.userAgentData?.platform || navigator.platform || '')
+  return /mac/i.test(/** @type {ClientHintsNavigator} */ (navigator).userAgentData?.platform || navigator.platform || '')
 }

@@ -1,3 +1,11 @@
+/** @import { Announce, HintOptions } from '../types.js' */
+
+/** @typedef {{ html: string }} Hint */
+
+/**
+ * @param {string} html
+ * @returns {string}
+ */
 export const stripHtml = (html) => html.replace(/<[^<>]*>/g, '')
 
 /**
@@ -7,9 +15,13 @@ export const stripHtml = (html) => html.replace(/<[^<>]*>/g, '')
  * receive the message through the live region without callers needing to pair
  * the two calls manually.
  */
+/** @param {Announce} announce */
 export function createHints (announce) {
+  /** @type {Set<(hint: Hint | null) => void>} */
   const subscribers = new Set()
+  /** @type {Hint | null} */
   let current = null
+  /** @type {ReturnType<typeof setTimeout> | null} */
   let timer = null
 
   const notify = () => subscribers.forEach(fn => fn(current))
@@ -30,6 +42,10 @@ export function createHints (announce) {
     announce.clear?.()
   }
 
+  /**
+   * @param {string} html
+   * @param {HintOptions} [options]
+   */
   const show = (html, options = {}) => {
     const { duration = 4000, announce: announceText } = options
     clearTimer()
@@ -41,6 +57,10 @@ export function createHints (announce) {
     }
   }
 
+  /**
+   * @param {(hint: Hint | null) => void} fn
+   * @returns {() => boolean} removes the subscriber
+   */
   const subscribe = (fn) => {
     subscribers.add(fn)
     return () => subscribers.delete(fn)

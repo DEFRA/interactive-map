@@ -1,5 +1,8 @@
 // src/utils/spatial.js
 import turfBbox from '@turf/bbox'
+/**
+ * @import { LngLat, LngLatBounds as LngLatBoundsClass, Map as MaplibreMap } from 'maplibre-gl'
+ */
 
 // -----------------------------------------------------------------------------
 // Internal (not exported)
@@ -10,10 +13,15 @@ const DEGREES_PER_HALF_TURN = 180
 const RADIANS_PER_DEGREE = Math.PI / DEGREES_PER_HALF_TURN
 const MIN_MOVE_DEGREES = 0.0001 // moves smaller than this aren't announced
 
+/** @param {number} degrees */
 const toRadians = (degrees) => degrees * RADIANS_PER_DEGREE
 
 /**
  * Calculate distance in metres between two [lng, lat] coordinates (haversine)
+ *
+ * @param {number[]} from - [lng, lat]
+ * @param {number[]} to - [lng, lat]
+ * @returns {number}
  */
 const getDistance = (from, to) => {
   const [lng1, lat1] = from
@@ -31,6 +39,9 @@ const getDistance = (from, to) => {
 
 /**
  * Format dimension, metres if less than 0.5 miles, otherwise miles
+ *
+ * @param {number} metres
+ * @returns {string}
  */
 const formatDimension = (metres) => {
   const WHOLE_MILE_THRESHOLD = 10
@@ -63,16 +74,20 @@ const formatDimension = (metres) => {
 /**
  * bounds: [[west, south], [east, north]]
  * Returns: "400 metres by 1.4 miles"
+ *
+ * @param {LngLatBoundsClass | [[number, number], [number, number]]} bounds
+ * @returns {string}
  */
 const getAreaDimensions = (bounds) => {
   let west, south, east, north
 
-  if (bounds && typeof bounds.getWest === 'function') {
+  if (bounds && typeof /** @type {Partial<LngLatBoundsClass>} */ (bounds).getWest === 'function') {
     // MapLibre LngLatBounds object
-    west = bounds.getWest()
-    south = bounds.getSouth()
-    east = bounds.getEast()
-    north = bounds.getNorth()
+    const lngLatBounds = /** @type {LngLatBoundsClass} */ (bounds)
+    west = lngLatBounds.getWest()
+    south = lngLatBounds.getSouth()
+    east = lngLatBounds.getEast()
+    north = lngLatBounds.getNorth()
   } else if (Array.isArray(bounds) && bounds.length === 2) {
     // Array format: [[west, south], [east, north]]
     [[west, south], [east, north]] = bounds
@@ -95,6 +110,10 @@ const getAreaDimensions = (bounds) => {
  * Generate a cardinal direction move description.
  * Only non-zero moves are announced.
  * Example: "north 400 metres", "east 750 metres", or "south 400 metres, west 750 metres"
+ *
+ * @param {number[]} from - [lng, lat]
+ * @param {number[]} to - [lng, lat]
+ * @returns {string}
  */
 const getCardinalMove = (from, to) => {
   const [lng1, lat1] = from
@@ -118,6 +137,13 @@ const getCardinalMove = (from, to) => {
   return moves.join(', ')
 }
 
+/**
+ * The ground distance one pixel covers, in metres, at the centre of the map.
+ *
+ * @param {LngLat} center
+ * @param {number} zoom
+ * @returns {number}
+ */
 const getResolution = (center, zoom) => {
   const EARTH_CIRCUMFERENCE = 40075016.686
   const TILE_SIZE = 512
@@ -127,12 +153,22 @@ const getResolution = (center, zoom) => {
   return resolution
 }
 
+/**
+ * The bounds of the part of the map not covered by its padding.
+ *
+ * @param {typeof LngLatBoundsClass} LngLatBounds - the LngLatBounds class of the map's MapLibre module
+ * @param {MaplibreMap} map
+ * @returns {LngLatBoundsClass}
+ */
 const getPaddedBounds = (LngLatBounds, map) => {
   const { width, height } = map.getContainer().getBoundingClientRect()
-  const padding = map.getPadding() // returns { top, right, bottom, left }
+  // MapLibre's padding always has all four sides
+  const padding = /** @type {{ top: number, right: number, bottom: number, left: number }} */ (map.getPadding())
 
   // Calculate pixel coordinates of the visible (unpadded) corners
+  /** @type {[number, number]} */
   const sw = [padding.left, height - padding.bottom]
+  /** @type {[number, number]} */
   const ne = [width - padding.right, padding.top]
 
   // Convert screen pixels to geographic coordinates
@@ -146,10 +182,11 @@ const getPaddedBounds = (LngLatBounds, map) => {
  * Get a flat bbox [west, south, east, north] from any GeoJSON object
  * (Feature, FeatureCollection, or geometry).
  *
- * @param {object} geojson - GeoJSON Feature, FeatureCollection, or geometry
+ * @param {Parameters<typeof turfBbox>[0]} geojson - GeoJSON Feature, FeatureCollection, or geometry
  * @returns {[number, number, number, number]}
  */
-const getBboxFromGeoJSON = (geojson) => turfBbox(geojson)
+// The map's coordinates are two-dimensional, so the bbox has four values
+const getBboxFromGeoJSON = (geojson) => /** @type {[number, number, number, number]} */ (turfBbox(geojson))
 
 export {
   getAreaDimensions,

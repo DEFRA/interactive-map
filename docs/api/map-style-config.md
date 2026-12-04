@@ -109,7 +109,7 @@ URL for the style. For the default vector tile path and `'ogc-vt'`, a URL that r
 
 <!-- jsdoc property MapStyleConfig.params -->
 ### `params`
-**Type:** `Object`
+**Type:** `Record<string, string>`
 
 WMS request parameters. Passed directly to the OpenLayers `TileWMS` source. Most WMS GetMap requests should include `LAYERS`.
 <!-- /jsdoc -->

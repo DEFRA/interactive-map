@@ -1,6 +1,23 @@
 // src/plugins/search/Suggestions.jsx
 import { markedToElements } from '../../utils/markedToElements'
 
+/** @import { AppState } from '../../../../../src/types.js' */
+/** @import { SearchSuggestion } from '../../index.js' */
+/** @import { SearchPluginStateValues } from '../../types.js' */
+
+/**
+ * @typedef {Object} SuggestionsProps
+ * @property {string} id - the app id, used to prefix element ids
+ * @property {SearchPluginStateValues} pluginState
+ * @property {(suggestion: SearchSuggestion) => void} handleSuggestionClick
+ * @property {AppState} [appState] - passed by the form but not used
+ */
+
+/**
+ * The list of suggestions for the search input.
+ *
+ * @param {SuggestionsProps} props
+ */
 export const Suggestions = ({ id, pluginState, handleSuggestionClick }) => {
   return (
     <ul // NOSONAR

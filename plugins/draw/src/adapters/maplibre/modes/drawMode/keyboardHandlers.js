@@ -1,11 +1,20 @@
+/** @import { DrawModeContext, DrawModeDeps, DrawModeState } from './types.js' */
+
 /**
  * Keyboard handling for the shared draw mode: cmd/ctrl+z undo, arrow/Enter keyboard
  * drawing, and Escape cancel/reinitialise. Part of createDrawMode.
  *
  * Note the two distinct handlers: onKeyup (lowercase) is a window listener; onKeyUp
  * (capital U) is mapbox-gl-draw's own, registered on the container.
+ *
+ * @param {DrawModeDeps} deps
  */
 export const createKeyboardHandlers = ({ ParentMode, getFeature, INTERFACE_KEYS }) => ({
+  /**
+   * @this {DrawModeContext}
+   * @param {DrawModeState} state
+   * @param {KeyboardEvent} e
+   */
   onKeydown (state, e) {
     if (e.key === 'z' && (e.metaKey || e.ctrlKey) && !e.shiftKey) {
       this._handleUndoKeydown(state, e)
@@ -28,6 +37,11 @@ export const createKeyboardHandlers = ({ ParentMode, getFeature, INTERFACE_KEYS 
     this.onMove(state, e)
   },
 
+  /**
+   * @this {DrawModeContext}
+   * @param {DrawModeState} state
+   * @param {KeyboardEvent} e
+   */
   onKeyup (state, e) {
     if (e.key === 'Escape') {
       if (state.interfaceType !== 'keyboard') {
@@ -55,6 +69,11 @@ export const createKeyboardHandlers = ({ ParentMode, getFeature, INTERFACE_KEYS 
   //   1. A UI element inside the viewport has focus (e.g. popup menu) → ignore, let React handle
   //   2. Keyboard drawing (container focused, interfaceType === 'keyboard') → Escape restarts
   //   3. Non-keyboard with container focused → skip (already handled by window onKeyup via draw.cancel)
+  /**
+   * @this {DrawModeContext}
+   * @param {DrawModeState} state
+   * @param {KeyboardEvent} e
+   */
   onKeyUp (state, e) {
     const activeEl = document.activeElement
     if (activeEl && activeEl !== state.container && state.container.contains(activeEl)) {

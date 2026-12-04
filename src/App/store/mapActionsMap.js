@@ -1,27 +1,54 @@
 /**
+ * @import { CrossHairState, MapActionHandler, MapStateValues, MapStyleConfig, MarkerItem } from '../../types.js'
+ */
+
+/**
  * Generic reducer action that shallow-merges the payload into state.
  * Shared by MAP_MOVE_START, MAP_MOVE, MAP_MOVE_END and MAP_FIRST_IDLE.
+ *
+ * @param {MapStateValues} state
+ * @param {Partial<MapStateValues>} payload
+ * @returns {MapStateValues}
  */
 const mergePayload = (state, payload) => ({
   ...state,
   ...payload
 })
 
+/**
+ * @param {MapStateValues} state
+ * @returns {MapStateValues}
+ */
 const setMapReady = (state) => ({
   ...state,
   isMapReady: true
 })
 
+/**
+ * @param {MapStateValues} state
+ * @param {MapStyleConfig | null} payload
+ * @returns {MapStateValues}
+ */
 const setMapStyle = (state, payload) => ({
   ...state,
   mapStyle: payload
 })
 
+/**
+ * @param {MapStateValues} state
+ * @param {MapStyleConfig[]} payload
+ * @returns {MapStateValues}
+ */
 const setMapStyles = (state, payload) => ({
   ...state,
   mapStyles: payload
 })
 
+/**
+ * @param {MapStateValues} state
+ * @param {MapStateValues['mapSize']} payload
+ * @returns {MapStateValues}
+ */
 const setMapSize = (state, payload) => {
   return {
     ...state,
@@ -29,18 +56,32 @@ const setMapSize = (state, payload) => {
   }
 }
 
+/**
+ * @param {MapStateValues} state
+ * @param {MapStateValues['resetViewTarget']} payload
+ * @returns {MapStateValues}
+ */
 const setResetViewTarget = (state, payload) => ({
   ...state,
   resetViewTarget: payload,
   isResetViewTargetKnown: true
 })
 
+/**
+ * @param {MapStateValues} state
+ * @returns {MapStateValues}
+ */
 const clearResetViewTarget = (state) => ({
   ...state,
   resetViewTarget: null,
   isResetViewTargetKnown: false
 })
 
+/**
+ * @param {MapStateValues} state
+ * @param {Partial<CrossHairState>} payload
+ * @returns {MapStateValues}
+ */
 const updateCrossHair = (state, payload) => {
   return {
     ...state,
@@ -51,6 +92,11 @@ const updateCrossHair = (state, payload) => {
   }
 }
 
+/**
+ * @param {MapStateValues} state
+ * @param {MarkerItem} payload
+ * @returns {MapStateValues}
+ */
 const upsertMarker = (state, payload) => {
   const map = new Map(state.markers.items.map(item => [item.id, item]))
   const existing = map.get(payload.id) || {}
@@ -66,6 +112,11 @@ const upsertMarker = (state, payload) => {
   }
 }
 
+/**
+ * @param {MapStateValues} state
+ * @param {string} payload - the marker id
+ * @returns {MapStateValues}
+ */
 const removeMarker = (state, payload) => {
   const newItems = state.markers.items.filter(item => item.id !== payload)
 
@@ -78,6 +129,7 @@ const removeMarker = (state, payload) => {
   }
 }
 
+/** @type {Record<string, MapActionHandler>} */
 export const actionsMap = {
   SET_MAP_READY: setMapReady,
   MAP_MOVE_START: mergePayload,

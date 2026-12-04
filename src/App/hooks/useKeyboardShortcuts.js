@@ -5,6 +5,17 @@ import { useConfig } from '../store/configContext.js'
 import { useApp } from '../store/appContext.js'
 import { useService } from '../store/serviceContext.js'
 
+/** @import { RefObject } from 'react' */
+
+/** @typedef {ReturnType<typeof createKeyboardActions>} KeyboardActions */
+/** @typedef {keyof KeyboardActions} KeyboardActionName */
+
+/**
+ * Returns the key of a keyboard event as used in the keyboard mappings, for example `'Alt+ArrowUp'`.
+ *
+ * @param {KeyboardEvent} e
+ * @returns {string}
+ */
 const normalizeKey = (e) => {
   let key
 
@@ -35,15 +46,27 @@ const normalizeKey = (e) => {
   return key
 }
 
+/**
+ * Returns the name of the action mapped to a key, or null if there is none.
+ *
+ * @param {KeyboardActions} actions
+ * @param {keyof typeof keyboardMappings} type
+ * @param {string} key
+ * @returns {KeyboardActionName | null}
+ */
 const resolveAction = (actions, type, key) => {
-  const actionName = keyboardMappings[type][key]
+  const actionName = /** @type {KeyboardActionName | undefined} */ (
+    /** @type {Record<string, string>} */ (keyboardMappings[type])[key]
+  )
   return actionName && actions[actionName] ? actionName : null
 }
 
 // keydown (pan/zoom) stays on the viewport so arrows only fire when the map has focus.
 // keyup (Alt+K and other global shortcuts) attaches to the app container so it fires
 // from anywhere within the app, including the features listbox.
+/** @param {KeyboardActions} actions */
 const createKeyEventHandlers = (actions) => {
+  /** @param {KeyboardEvent} e */
   const handleKeyDown = (e) => {
     const key = normalizeKey(e)
     const actionName = resolveAction(actions, 'keydown', key)
@@ -59,6 +82,7 @@ const createKeyEventHandlers = (actions) => {
     }
   }
 
+  /** @param {KeyboardEvent} e */
   const handleKeyUp = (e) => {
     const actionName = resolveAction(actions, 'keyup', normalizeKey(e))
     if (actionName) {
@@ -70,6 +94,13 @@ const createKeyEventHandlers = (actions) => {
   return { handleKeyDown, handleKeyUp }
 }
 
+/**
+ * Adds the map's keyboard shortcuts: pan and zoom on the container, and the other shortcuts on the app
+ * container.
+ *
+ * @param {RefObject<HTMLElement | null>} containerRef
+ * @param {{ isEnabled?: boolean }} [options]
+ */
 export function useKeyboardShortcuts (containerRef, { isEnabled = true } = {}) {
   const { mapProvider, panDelta, nudgePanDelta, zoomDelta, nudgeZoomDelta, readMapText } = useConfig()
   const { dispatch, layoutRefs } = useApp()

@@ -1,7 +1,22 @@
 import { getWebGL } from './utils/detectWebGL.js'
 
+/**
+ * @import { MapProviderConfig, MapProviderDescriptor } from '../../../src/types.js'
+ * @import esriConfig from '@arcgis/core/config.js'
+ */
+
+/**
+ * Configuration options for the Esri provider.
+ *
+ * @typedef {Object} EsriProviderConfig
+ *
+ * @property {(config: typeof esriConfig) => void | Promise<void>} [setupConfig]
+ * Called with the ArcGIS SDK's `esriConfig` before the map is created, for example to set an API key.
+ */
+
 const browser = {
-  isIE: document.documentMode,
+  // documentMode is only defined in Internet Explorer
+  isIE: /** @type {Document & { documentMode?: number }} */ (document).documentMode,
   error: 'Internet Explorer is not supported'
 }
 
@@ -12,7 +27,12 @@ const arrayFindLast = {
 
 const webGL = getWebGL(['webgl2', 'webgl1'])
 
-// ESRI provider descriptor
+/**
+ * ESRI provider descriptor
+ *
+ * @param {EsriProviderConfig} [config]
+ * @returns {MapProviderDescriptor}
+ */
 export default function createEsriProvider (config = {}) {
   return {
     checkDeviceCapabilities: () => {
@@ -22,6 +42,7 @@ export default function createEsriProvider (config = {}) {
       }
     },
     load: async () => {
+      /** @type {EsriProviderConfig & MapProviderConfig} */
       const mapProviderConfig = {
         ...config,
         crs: 'EPSG:27700'

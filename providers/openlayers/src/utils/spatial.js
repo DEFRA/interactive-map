@@ -1,7 +1,17 @@
 import turfBbox from '@turf/bbox'
 
+/**
+ * @import OlMap from 'ol/Map.js'
+ * @import { Size } from 'ol/size.js'
+ * @import { BBox, Feature, FeatureCollection, Geometry } from 'geojson'
+ */
+
 // In EPSG:27700 coordinates are projected metres — distances are Pythagorean, no geodesy needed
 
+/**
+ * @param {number} metres
+ * @returns {string}
+ */
 const formatDimension = (metres) => {
   const WHOLE_MILE_THRESHOLD = 10
   const MILE_THRESHOLD = 0.5
@@ -28,6 +38,9 @@ const formatDimension = (metres) => {
 /**
  * Returns "400 metres by 1.4 miles" for the visible (padded) map area.
  * extent: [xmin, ymin, xmax, ymax] in EPSG:27700 metres
+ *
+ * @param {number[] | null} extent
+ * @returns {string}
  */
 const getAreaDimensions = (extent) => {
   if (!extent) {
@@ -41,6 +54,10 @@ const getAreaDimensions = (extent) => {
 
 /**
  * Returns "north 400 metres, east 750 metres" for moves between two EPSG:27700 [easting, northing] coords.
+ *
+ * @param {number[]} from
+ * @param {number[]} to
+ * @returns {string}
  */
 const getCardinalMove = (from, to) => {
   const THRESHOLD_METRES = 1
@@ -65,15 +82,21 @@ const getCardinalMove = (from, to) => {
  * Get a flat extent [xmin, ymin, xmax, ymax] from any GeoJSON object.
  * GeoJSON fed into the OL provider is already in EPSG:27700 (the view's native
  * CRS), not WGS84, so this is a straight bbox — no reprojection.
+ *
+ * @param {Feature | FeatureCollection | Geometry} geojson
+ * @returns {BBox}
  */
 const getExtentFromGeoJSON = (geojson) => turfBbox(geojson)
 
 /**
  * Returns the visible (padded) extent [xmin, ymin, xmax, ymax] in EPSG:27700.
  * Accounts for view padding by converting padded pixel corners to map coordinates.
+ *
+ * @param {OlMap} map - a rendered map, which always has a size
+ * @returns {[number, number, number, number] | null}
  */
 const getPaddedExtent = (map) => {
-  const size = map.getSize()
+  const size = /** @type {Size} */ (map.getSize())
   const view = map.getView()
   const padding = view.padding || [0, 0, 0, 0] // [top, right, bottom, left]
   const [top, right, bottom, left] = padding

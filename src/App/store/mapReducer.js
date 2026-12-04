@@ -1,6 +1,12 @@
 // src/App/store/mapReducer.js
 import { actionsMap } from './mapActionsMap.js'
 
+/** @import { AppAction, AppConfig, MapStateValues } from '../../types.js' */
+
+/**
+ * @param {AppConfig} config
+ * @returns {MapStateValues}
+ */
 export const initialState = (config) => {
   const {
     center,
@@ -52,6 +58,11 @@ export const initialState = (config) => {
   }
 }
 
+/**
+ * @param {MapStateValues} state
+ * @param {AppAction} action
+ * @returns {MapStateValues}
+ */
 export const reducer = (state, action) => {
   const { type, payload } = action
   const fn = actionsMap[type]

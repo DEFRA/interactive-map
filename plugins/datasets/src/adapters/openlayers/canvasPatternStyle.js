@@ -3,6 +3,13 @@ import Stroke from 'ol/style/Stroke.js'
 import { getValueForStyle } from '../../../../../src/utils/getValueForStyle.js'
 
 /**
+ * @import { StyleFunction } from 'ol/style/Style.js'
+ * @import { EncodedExpression } from 'ol/expr/expression.js'
+ * @import { OpenLayersStyleContext } from '../../types.js'
+ * @import { OpenLayersDataset } from './registry/openLayersDataset.js'
+ */
+
+/**
  * The Canvas-only style for genuinely crisp fill patterns, at any pixelRatio.
  *
  * ol/style/flat's declarative fill-pattern-src crops a pattern to its display size rather than
@@ -16,12 +23,18 @@ import { getValueForStyle } from '../../../../../src/utils/getValueForStyle.js'
  * resolveLayerStyle for where this is picked over the shared flatStyle path.
  */
 
+/**
+ * @param {OpenLayersDataset} registryDataset
+ * @param {string} [mapStyleId]
+ * @returns {Stroke | undefined}
+ */
 const buildStroke = (registryDataset, mapStyleId) => {
   if (!registryDataset.hasStroke) {
     return undefined
   }
   return new Stroke({
-    color: getValueForStyle(registryDataset.style.stroke, mapStyleId),
+    // hasStroke means the style has a stroke colour, so a value is found for it
+    color: /** @type {string} */ (getValueForStyle(registryDataset.style.stroke, mapStyleId)),
     width: registryDataset.style.strokeWidth,
     lineDash: registryDataset.style.strokeDashArray
   })
@@ -30,20 +43,18 @@ const buildStroke = (registryDataset, mapStyleId) => {
 /**
  * Builds an OL style function for a Canvas-rendered, pattern-bearing dataset/sublayer — uses a
  * real CanvasPattern (see module doc), bypassing OpenLayersDataset.getFlatStyle for this one case.
- * @param {Object} registryDataset - an OpenLayersDataset with hasPattern true
- * @param {Object} context - the adapter's style context
- * @param {string} context.mapStyleId
- * @param {number} context.pixelRatio - the ratio the adapter last registered patterns at
- * @param {Object} context.patternRegistry
- * @param {Function} context.getPatternFill - the OL provider's registered pattern fill lookup
- * @param {Function} context.buildFilterEvaluator - the OL provider's filter compiler
- * @returns {import('ol/style/Style.js').StyleFunction}
+ * @param {OpenLayersDataset} registryDataset - an OpenLayersDataset with hasPattern true
+ * @param {OpenLayersStyleContext} context - the adapter's style context: mapStyleId, pixelRatio (the
+ *   ratio the adapter last registered patterns at), patternRegistry, getPatternFill (the OL provider's
+ *   registered pattern fill lookup) and buildFilterEvaluator (the OL provider's filter compiler)
+ * @returns {StyleFunction}
  */
 export const buildCanvasPatternStyle = (registryDataset, { mapStyleId, pixelRatio, patternRegistry, getPatternFill, buildFilterEvaluator }) => {
   const imageId = patternRegistry.getPatternImageId(registryDataset.style, mapStyleId, pixelRatio)
   const fill = imageId && getPatternFill(imageId)
   const style = fill ? new Style({ fill, stroke: buildStroke(registryDataset, mapStyleId) }) : undefined
-  const matchesFilter = buildFilterEvaluator(registryDataset.filter)
+  // The filter is a style spec expression, which ol/expr evaluates (see openLayersDataset.js)
+  const matchesFilter = buildFilterEvaluator(/** @type {EncodedExpression[] | null} */ (registryDataset.filter))
 
   return (feature) => {
     if (!style) {

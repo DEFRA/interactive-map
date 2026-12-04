@@ -43,6 +43,12 @@ describe('KeySvgLine', () => {
     expect(line.getAttribute('stroke')).toBe('#ff0000')
   })
 
+  it('leaves out the stroke attribute when the style has no colour for it', () => {
+    getValueForStyle.mockReturnValue(null)
+    const { container } = render(<KeySvgLine {...defaultProps} />)
+    expect(container.querySelector('line').hasAttribute('stroke')).toBe(false)
+  })
+
   it('sets strokeWidth attribute on the line', () => {
     const { container } = render(<KeySvgLine {...defaultProps} />)
     const line = container.querySelector('line')

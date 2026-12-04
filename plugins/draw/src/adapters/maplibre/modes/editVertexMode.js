@@ -10,6 +10,18 @@ import { vertexQueries } from './editVertexMode/vertexQueries.js'
 import { keyboardHandlers } from './editVertexMode/keyboardHandlers.js'
 import { pointerHandlers } from './editVertexMode/pointerHandlers.js'
 
+/**
+ * @import {
+ *   DrawSelectionChangeEvent, EditGeometry, InterfaceTypeChangeEvent, NudgeEvent, ScaleChangeEvent,
+ *   SetGeometryEvent, VertexIndexEvent
+ * } from '../types.js'
+ */
+/**
+ * @import {
+ *   EditVertexContext, EditVertexHandlers, EditVertexOptions, EditVertexState, EditVertexUpdates
+ * } from './editVertexMode/types.js'
+ */
+
 export const EditVertexMode = {
   ...MapboxDraw.modes.direct_select,
   ...undoHandlers,
@@ -19,8 +31,14 @@ export const EditVertexMode = {
   ...keyboardHandlers,
   ...pointerHandlers,
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexOptions} options
+   * @returns {EditVertexState}
+   */
   onSetup (options) {
-    const state = MapboxDraw.modes.direct_select.onSetup.call(this, options)
+    // The edit_vertex fields are assigned just below
+    const state = /** @type {EditVertexState} */ (MapboxDraw.modes.direct_select.onSetup.call(this, options))
     Object.assign(state, {
       container: options.container,
       interfaceType: options.interfaceType,
@@ -73,15 +91,20 @@ export const EditVertexMode = {
     return state
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   */
   setupEventListeners (state) {
-    const handlers = this.handlers = buildEditModeHandlers(this, state, {
+    // Every edit_vertex handler is passed in, so none is missing
+    const handlers = this.handlers = /** @type {EditVertexHandlers} */ (buildEditModeHandlers(this, state, {
       nudge: this.onNudgeVertex,
       selectionchange: this.onSelectionChange,
       update: this.onUpdate,
       selectvertex: this.onSelectVertex,
       insertvertexatmidpoint: this.onInsertVertexAtMidpoint,
       setgeometry: this.onSetGeometry
-    })
+    }))
 
     bindEditModeListeners(state, this.map, handlers)
     this.map.on('draw.selectionchange', handlers.selectionchange)
@@ -90,13 +113,21 @@ export const EditVertexMode = {
     this.map.on(CUSTOM_DRAW_EVENTS.INSERT_VERTEX_AT_MIDPOINT, handlers.insertvertexatmidpoint)
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {EditVertexOptions} options
+   */
   applyVertexSelection (state, options) {
     if (options.selectedVertexType === 'midpoint') {
       state.selectedCoordPaths = []
       this.clearSelectedCoordinates()
       state.feature.changed()
       this._ctx.store.render()
-      this.updateMidpoint(state.midpoints[options.selectedVertexIndex - state.vertices.length])
+      // A midpoint selection always carries its index
+      this.updateMidpoint(
+        state.midpoints[/** @type {number} */ (options.selectedVertexIndex) - state.vertices.length]
+      )
       return
     }
     if (options.selectedVertexIndex === -1) {
@@ -107,6 +138,11 @@ export const EditVertexMode = {
     }
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {DrawSelectionChangeEvent} event
+   */
   onSelectionChange (state, event) {
     // Refresh vertex list so numVertices reflects the latest geometry (e.g. after midpoint insertion)
     this.syncVertices(state)
@@ -134,16 +170,26 @@ export const EditVertexMode = {
     this.updateTouchVertexTarget(state, vertex ? scalePoint(this.map.project(vertex), state.scale) : null)
   },
 
+  /**
+   * @param {EditVertexState} state
+   * @param {ScaleChangeEvent} event
+   */
   onScaleChange (state, event) {
     state.scale = event.scale
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {InterfaceTypeChangeEvent} event
+   */
   onInterfaceTypeChange (state, event) {
     state.interfaceType = event.interfaceType
     const vertex = state.selectedVertexIndex >= 0 ? state.vertices[state.selectedVertexIndex] : null
     this.updateTouchVertexTarget(state, vertex ? scalePoint(this.map.project(vertex), state.scale) : null)
   },
 
+  /** @param {EditVertexState} state */
   onUpdate (state) {
     const prev = new Set(state.vertices.map(coordinate => JSON.stringify(coordinate)))
     if (prev.size === state.vertices.length) {
@@ -155,6 +201,10 @@ export const EditVertexMode = {
     state.selectedVertexType ??= null
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   */
   onMove (state) {
     const vertex = state.vertices[state.selectedVertexIndex]
     if (vertex) {
@@ -164,6 +214,11 @@ export const EditVertexMode = {
 
   // Inbound signal from MaplibreDrawAdapter.nudgeSelectedVertex — bridges into the running
   // mode since the adapter has no direct reference to its live state.
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {NudgeEvent} event
+   */
   onNudgeVertex (state, event) {
     this.nudgeVertexByDelta(state, event.dx, event.dy, event.isLargeStep)
     const vertex = state.vertices[state.selectedVertexIndex]
@@ -174,6 +229,11 @@ export const EditVertexMode = {
 
   // Inbound signal from MaplibreDrawAdapter.selectVertex — previews a vertex/midpoint by flat
   // index (no geometry change) for the spatial listbox's roving move.
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {VertexIndexEvent} event
+   */
   onSelectVertex (state, event) {
     if (!state.vertices?.length) { // lazy-populate guard, same as startKeyboardSelection
       state.vertices = this.getVertices(state.featureId)
@@ -190,6 +250,11 @@ export const EditVertexMode = {
   // Inbound signal from MaplibreDrawAdapter.insertVertexAtMidpoint — commits a new vertex at
   // midpoint `event.index` for the spatial listbox's confirm, landing exactly on the midpoint
   // (no offset), same as touchHandlers.js's onTap does for a midpoint tap.
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {VertexIndexEvent} event
+   */
   onInsertVertexAtMidpoint (state, event) {
     if (!state.vertices?.length) {
       state.vertices = this.getVertices(state.featureId)
@@ -200,28 +265,51 @@ export const EditVertexMode = {
 
   // Inbound signal from MaplibreDrawAdapter.setGeometry — replaces the whole shape (e.g. a
   // corrected boundary from the consumer) as one undoable commit.
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {SetGeometryEvent} event
+   */
   onSetGeometry (state, event) {
     const feature = this.getFeature(state.featureId)
     if (!feature) { return }
-    const previousGeometry = feature.toGeoJSON().geometry
-    this.replaceGeometry(state, state.featureId, event.geometry)
+    // edit_vertex edits lines and polygons, and is given one to replace them with
+    const previousGeometry = /** @type {EditGeometry} */ (feature.toGeoJSON().geometry)
+    this.replaceGeometry(state, state.featureId, /** @type {EditGeometry} */ (event.geometry))
     this.pushUndo({ type: 'replace_geometry', featureId: state.featureId, previousGeometry })
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {MouseEvent} event
+   */
   onButtonClick (state, event) {
-    if (event.target.closest(`#${state.deleteVertexButtonId}`) && state.selectedVertexType === 'vertex') {
+    // A click event's target is always an element
+    if (/** @type {Element} */ (event.target).closest(`#${state.deleteVertexButtonId}`) &&
+      state.selectedVertexType === 'vertex') {
       this.deleteVertex(state)
     }
-    if (event.target.closest(`#${state.undoButtonId}`)) {
+    if (/** @type {Element} */ (event.target).closest(`#${state.undoButtonId}`)) {
       this.handleUndo(state)
     }
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   */
   clickNoTarget (state) {
     this.changeMode(state, { selectedVertexIndex: -1, selectedVertexType: null, isPanEnabled: true })
   },
 
-  // Prevent selecting other features
+  /**
+   * Prevent selecting other features
+   *
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {EditVertexUpdates} [updates]
+   */
   changeMode (state, updates) {
     if (!state.featureId) {
       return
@@ -229,6 +317,10 @@ export const EditVertexMode = {
     this._ctx.api.changeMode('edit_vertex', { ...state, ...updates })
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   */
   onStop (state) {
     this.map._drawEditContainer = null
     this.map._editingFeatureId = null

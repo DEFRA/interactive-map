@@ -3,6 +3,10 @@ import { initialState, actions } from './reducer.js'
 import { Search } from './Search.jsx'
 import { APPLICATION_MODE_ID } from './defaults.js'
 
+/** @import { ButtonDefinition, ContextCallback, PluginManifest } from '../../../src/types.js' */
+/** @import { SearchCallbackContext } from './types.js' */
+
+/** @type {PluginManifest} */
 export const manifest = {
   reducer: {
     initialState,
@@ -15,19 +19,21 @@ export const manifest = {
   },
 
   // Standard MapButton that toggles the plugin's own `isExpanded` state to reveal the form.
-  buttons: [{
+  // Typed as a ButtonDefinition with `expandedWhen`, which the button renderer reads but the
+  // ButtonDefinition type does not yet list.
+  buttons: /** @type {Array<ButtonDefinition & { expandedWhen: ContextCallback<boolean> }>} */ ([{
     id: 'search',
     label: 'Search',
     iconId: 'search',
     // aria-controls the form rendered by the control
     ariaControls: ({ appConfig }) => `${appConfig.id}-search-form`,
     // Mirrors isExpanded into appState so MapButton renders aria-expanded
-    expandedWhen: ({ pluginState }) => pluginState.isExpanded,
+    expandedWhen: (/** @type {SearchCallbackContext} */ { pluginState }) => pluginState.isExpanded,
     // No trigger in default-expanded mode — the form is always visible there
-    excludeWhen: ({ pluginConfig }) => Boolean(pluginConfig.expanded),
+    excludeWhen: (/** @type {SearchCallbackContext} */ { pluginConfig }) => Boolean(pluginConfig.expanded),
     // Trigger stays hidden-but-focusable via CSS while open, so keep focus here rather than the viewport
     keepFocus: true,
-    onClick: (_e, { pluginState, services }) => {
+    onClick: (_e, /** @type {SearchCallbackContext} */ { pluginState, services }) => {
       pluginState.dispatch({ type: 'TOGGLE_EXPANDED', payload: true })
       services.eventBus.emit('search:open')
     },
@@ -43,10 +49,11 @@ export const manifest = {
       slot: 'top-left',
       showLabel: false
     }
-  }],
+  }]),
 
   controls: [{
     id: 'search',
+    label: 'Search',
     mobile: {
       slot: 'header'
     },

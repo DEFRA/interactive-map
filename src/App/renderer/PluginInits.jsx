@@ -9,7 +9,19 @@ import { useEvaluateProp } from '../hooks/useEvaluateProp.js'
 import { useButtonStateEvaluator } from '../hooks/useButtonStateEvaluator.js'
 import { useContinueEnabledEvaluator } from '../hooks/useContinueEnabledEvaluator.js'
 
-// Create a component for each plugin to handle its hooks properly
+/** @import { EvaluateProp, PluginInstance, RegisteredPlugin } from '../../types.js' */
+
+/**
+ * @typedef {Object} PluginInitProps
+ * @property {RegisteredPlugin} plugin
+ * @property {EvaluateProp} [evaluateProp] - passed by PluginInits, but not used
+ */
+
+/**
+ * Create a component for each plugin to handle its hooks properly
+ *
+ * @param {PluginInitProps} props
+ */
 const PluginInit = ({ plugin }) => {
   const stateRef = usePluginApiState(plugin.id)
 
@@ -17,7 +29,9 @@ const PluginInit = ({ plugin }) => {
   useEffect(() => {
     if (plugin.api && plugin._originalPlugin) {
       Object.entries(plugin.api).forEach(([key, fn]) => {
-        plugin._originalPlugin[key] = withPluginApiContexts(fn, {
+        // Checked above; the narrowing doesn't carry into the callback
+        const originalPlugin = /** @type {PluginInstance} */ (plugin._originalPlugin)
+        originalPlugin[key] = withPluginApiContexts(fn, {
           pluginId: plugin.id,
           pluginConfig: plugin?.config || {},
           stateRef

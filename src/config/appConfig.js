@@ -3,6 +3,12 @@ import { MapControls } from '../App/components/MapControls/MapControls.jsx'
 import { EVENTS as events } from './events.js'
 import { getConfiguredView, isAtResetViewTarget } from '../utils/resetView.js'
 
+/**
+ * @import { ButtonBreakpointConfig, ControlBreakpointConfig, ControlDefinition, CoreButtonDefinition,
+ *   CoreControlDefinition, IconDefinition, PanelBreakpointConfig, PanelDefinition, RegisteredPanel } from '../types.js'
+ */
+
+/** @type {PanelBreakpointConfig} */
 const keyboardBasePanelSlots = {
   slot: 'middle',
   open: false,
@@ -10,20 +16,24 @@ const keyboardBasePanelSlots = {
   modal: true
 }
 
+/** @type {ButtonBreakpointConfig} */
 const buttonSlots = {
   slot: 'top-right',
   showLabel: false
 }
 
+/** @type {ButtonBreakpointConfig} */
 const zoomButtonSlots = {
   slot: 'right-top',
   showLabel: false
 }
 
+/** @type {ControlBreakpointConfig} */
 const mapControlsSlot = {
   slot: 'right-bottom'
 }
 
+/** @type {ButtonBreakpointConfig} */
 const exitButtonSlots = {
   slot: 'top-left',
   showLabel: false,
@@ -31,10 +41,23 @@ const exitButtonSlots = {
   order: 1
 }
 
+/** @type {ButtonBreakpointConfig} */
 const journeyBackSlots = { slot: 'actions', showLabel: true }
+/** @type {ButtonBreakpointConfig} */
 const journeyContinueSlots = { slot: 'actions', showLabel: true, order: 10 }
 
+/**
+ * The core's own buttons, panels, controls and icons, registered as the `'appConfig'` plugin.
+ *
+ * @typedef {Object} CoreAppConfig
+ * @property {CoreButtonDefinition[]} buttons
+ * @property {PanelDefinition[]} panels
+ * @property {CoreControlDefinition[]} controls
+ * @property {IconDefinition[]} icons
+ */
+
 // Default app buttons, panels and icons
+/** @type {CoreAppConfig} */
 export const defaultAppConfig = {
   buttons: [{
     id: 'journeyBack',
@@ -72,7 +95,8 @@ export const defaultAppConfig = {
     label: () => `${document.fullscreenElement ? 'Exit' : 'Enter'} fullscreen`,
     iconId: () => document.fullscreenElement ? 'minimise' : 'maximise',
     onClick: (_e, { appState }) => {
-      const container = appState.layoutRefs.appContainerRef.current
+      // The button is rendered inside the app container, so the container is mounted when it's clicked
+      const container = /** @type {HTMLDivElement} */ (appState.layoutRefs.appContainerRef.current)
       document.fullscreenElement ? document.exitFullscreen() : container.requestFullscreen()
     },
     excludeWhen: ({ appState, appConfig }) => !appConfig.enableFullscreen || appState.isFullscreen,
@@ -190,11 +214,13 @@ export const defaultAppConfig = {
 }
 
 // Used by addButton
+/** @type {ButtonBreakpointConfig} */
 const defaultButtonSlots = {
   slot: 'right-top',
   showLabel: true
 }
 
+/** @type {{ label: string, mobile: ButtonBreakpointConfig, tablet: ButtonBreakpointConfig, desktop: ButtonBreakpointConfig }} */
 export const defaultButtonConfig = {
   label: 'Button',
   mobile: defaultButtonSlots,
@@ -203,6 +229,7 @@ export const defaultButtonConfig = {
 }
 
 // Used by addPanel
+/** @type {Omit<RegisteredPanel, 'id'>} */
 export const defaultPanelConfig = {
   label: 'Panel',
   focus: true,
@@ -232,6 +259,7 @@ export const defaultPanelConfig = {
 }
 
 // Used by addControl
+/** @type {Omit<ControlDefinition, 'id' | 'render'>} */
 export const defaultControlConfig = {
   label: 'Control',
   mobile: {

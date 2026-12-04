@@ -1,5 +1,15 @@
 const TOLERANCE = 50 // pixels
 
+/** @typedef {'top' | 'bottom' | 'left' | 'right'} TooltipSide */
+
+/**
+ * The side of the trigger to show the tooltip on: the side opposite the one nearest the edge of the
+ * container, preferring left or right when they're nearly as near.
+ *
+ * @param {Element | null} triggerEl
+ * @param {Element | null} [containerEl] - defaults to the app's main element
+ * @returns {TooltipSide}
+ */
 export function getTooltipPosition (triggerEl, containerEl) {
   if (!triggerEl) {
     return 'bottom'
@@ -10,7 +20,8 @@ export function getTooltipPosition (triggerEl, containerEl) {
   }
 
   const triggerRect = triggerEl.getBoundingClientRect()
-  const containerRect = containerEl.getBoundingClientRect()
+  // A tooltip's trigger is always inside the app's main element
+  const containerRect = /** @type {Element} */ (containerEl).getBoundingClientRect()
 
   const space = {
     top: triggerRect.top - containerRect.top,
@@ -20,7 +31,7 @@ export function getTooltipPosition (triggerEl, containerEl) {
   }
 
   // Step 1: Find the actual smallest space
-  const entries = Object.entries(space)
+  const entries = /** @type {Array<[TooltipSide, number]>} */ (Object.entries(space))
   entries.sort(([, a], [, b]) => a - b)
   const [leastSide, leastValue] = entries[0]
 
@@ -33,6 +44,7 @@ export function getTooltipPosition (triggerEl, containerEl) {
     }
   }
 
+  /** @type {Record<TooltipSide, TooltipSide>} */
   const oppositeSideMap = {
     top: 'bottom',
     bottom: 'top',

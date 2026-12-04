@@ -1,9 +1,21 @@
+/** @import { DrawDisplayFeature } from '@mapbox/mapbox-gl-draw' */
+/** @import { InterfaceType } from '../../types.js' */
+/** @import { DrawModeContext, DrawModeDeps, DrawModeState, ParentMouseHandler } from './types.js' */
+
 /**
  * Rendering helpers for the shared draw mode: crosshair/vertex-marker visibility,
  * interface switching, simulated mouse events at map centre, and the display-feature
  * pass that adds a marker on every placed vertex. Part of createDrawMode.
+ *
+ * @param {DrawModeDeps} deps
  */
 export const createRenderHelpers = ({ ParentMode, geometryType, getFeature, getPlacedCoords }) => ({
+  /**
+   * @this {DrawModeContext}
+   * @param {string} type - the mouse event type
+   * @param {ParentMouseHandler} fn - the parent's handler
+   * @param {DrawModeState} state
+   */
   _simulateMouse (type, fn, state) {
     const { map } = this
     const center = map.getCenter()
@@ -23,14 +35,36 @@ export const createRenderHelpers = ({ ParentMode, geometryType, getFeature, getP
     this.map.fire('draw.geometrychange', state.polygon || state.line)
   },
 
+  /**
+   * @param {DrawModeState} state
+   */
   _showCrossHair (state) {
-    if (state.crossHair) { state.crossHair.show() } else { state.vertexMarker.style.display = 'block' }
+    // Without a crosshair, the caller passes a vertex marker
+    if (state.crossHair) {
+      state.crossHair.show()
+    } else {
+      /** @type {HTMLElement} */ (state.vertexMarker).style.display = 'block'
+    }
   },
 
+  /**
+   * @param {DrawModeState} state
+   */
   _hideCrossHair (state) {
-    if (state.crossHair) { state.crossHair.hide() } else { state.vertexMarker.style.display = 'none' }
+    // Without a crosshair, the caller passes a vertex marker
+    if (state.crossHair) {
+      state.crossHair.hide()
+    } else {
+      /** @type {HTMLElement} */ (state.vertexMarker).style.display = 'none'
+    }
   },
 
+  /**
+   * @this {DrawModeContext}
+   * @param {DrawModeState} state
+   * @param {InterfaceType} type
+   * @param {boolean} [show] - whether to show the crosshair
+   */
   _setInterface (state, type, show = true) {
     state.interfaceType = type
     if (show) {
@@ -38,6 +72,12 @@ export const createRenderHelpers = ({ ParentMode, geometryType, getFeature, getP
     }
   },
 
+  /**
+   * @this {DrawModeContext}
+   * @param {DrawModeState} state
+   * @param {DrawDisplayFeature} geojson
+   * @param {(geojson: DrawDisplayFeature) => void} display
+   */
   toDisplayFeatures (state, geojson, display) {
     ParentMode.toDisplayFeatures.call(this, state, geojson, display)
 

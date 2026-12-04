@@ -7,6 +7,14 @@ import { createDatasets } from './datasets.js'
 import { attachEvents } from './events/index.js'
 import { APPLICATION_MODE_ID } from './defaults.js'
 
+/** @import { SearchContext, SearchEvents, SearchMarkers } from './types.js' */
+
+/**
+ * The search control: the search form, its suggestions and its close and submit buttons.
+ *
+ * @param {SearchContext} props
+ */
+
 export function Search ({ appConfig, iconRegistry, pluginState, pluginConfig, appState, mapState, services, mapProvider, setApplicationMode, clearApplicationMode }) {
   const { id } = appConfig
   const { interfaceType } = appState
@@ -14,8 +22,8 @@ export function Search ({ appConfig, iconRegistry, pluginState, pluginConfig, ap
   const { dispatch, isExpanded, areSuggestionsVisible, suggestions } = pluginState
   const closeIcon = iconRegistry.close
   const searchIcon = iconRegistry.search
-  const searchContainerRef = useRef(null)
-  const inputRef = useRef(null)
+  const searchContainerRef = useRef(/** @type {HTMLDivElement | null} */ (null))
+  const inputRef = useRef(/** @type {HTMLInputElement | null} */ (null))
   const viewportRef = appState.layoutRefs.viewportRef
 
   // Build datasets array from default plus custom
@@ -28,7 +36,7 @@ export function Search ({ appConfig, iconRegistry, pluginState, pluginConfig, ap
   })
 
   // This ensures factory `attachEvents` only runs once
-  const eventsRef = useRef(null)
+  const eventsRef = useRef(/** @type {SearchEvents | null} */ (null))
   if (!eventsRef.current) {
     const { marker: markerOptions, ...restPluginConfig } = pluginConfig
     eventsRef.current = attachEvents({
@@ -37,12 +45,12 @@ export function Search ({ appConfig, iconRegistry, pluginState, pluginConfig, ap
       services,
       mapProvider,
       searchContainerRef,
-      markers: mapState.markers,
+      markers: /** @type {SearchMarkers} */ (mapState.markers),
       markerOptions,
       ...restPluginConfig
     })
   }
-  const events = eventsRef.current
+  const events = /** @type {SearchEvents} */ (eventsRef.current) // Set above on the first render
 
   const searchOpen = isExpanded || !!(defaultExpanded && areSuggestionsVisible && suggestions.length)
 
@@ -72,15 +80,15 @@ export function Search ({ appConfig, iconRegistry, pluginState, pluginConfig, ap
       return undefined
     }
 
-    // Disable clicks on the viewport while search is open
-    viewportRef.current.style.pointerEvents = 'none'
+    // Disable clicks on the viewport while search is open. Cast: the viewport is rendered with the app.
+    /** @type {HTMLDivElement} */ (viewportRef.current).style.pointerEvents = 'none'
 
     document.addEventListener('focusin', events.handleOutside)
     document.addEventListener('pointerdown', events.handleOutside)
 
     return () => {
       // Re-enable viewport pointer events when component unmounts
-      viewportRef.current.style.pointerEvents = 'auto'
+      /** @type {HTMLDivElement} */ (viewportRef.current).style.pointerEvents = 'auto'
       document.removeEventListener('focusin', events.handleOutside)
       document.removeEventListener('pointerdown', events.handleOutside)
     }

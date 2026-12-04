@@ -2,10 +2,18 @@
 // This file contains shared JSDoc type definitions used across the core codebase.
 // These are used by TypeScript to generate .d.ts files.
 
+/** @import { MouseEvent as ReactMouseEvent, ReactElement, ReactNode, RefObject } from 'react' */
+/** @import { Feature, FeatureCollection, Geometry } from 'geojson' */
+/** @import { Breakpoint, BreakpointDetector } from './utils/detectBreakpoint.js' */
+/** @import { InterfaceType } from './utils/detectInterfaceType.js' */
+
 /**
  * A functional component type. Uses React types for better IDE support (compatible with Preact via aliasing).
  *
- * @typedef {import('react').ComponentType<any>} ComponentType
+ * It is written as a method type so that a component can declare a narrower props type, such as its
+ * own plugin context, and still be accepted: TypeScript compares method parameters bivariantly.
+ *
+ * @typedef {{ bivarianceHack(props: PluginComponentProps): ReactNode }['bivarianceHack']} ComponentType
  */
 
 /**
@@ -85,29 +93,29 @@
  *
  * @typedef {Object} PluginContext
  *
- * @property {Object} [appConfig]
+ * @property {AppConfig} appConfig
  * Application configuration passed to the InteractiveMap constructor.
  *
- * @property {Object} [appState]
+ * @property {AppState} appState
  * Current application state, such as the `breakpoint` and `interfaceType`.
  *
- * @property {Object} [iconRegistry]
+ * @property {Record<string, string>} [iconRegistry]
  * Registry of icons available for use in buttons and controls.
  *
- * @property {MapProvider} [mapProvider]
+ * @property {MapProvider} mapProvider
  * The map provider instance. Provides methods to interact with the underlying map engine.
  *
- * @property {Object} [mapState]
+ * @property {MapState} mapState
  * Current map state, such as the `zoom`, `center` and `bounds`.
  *
- * @property {Object} [pluginConfig]
+ * @property {PluginConfig} [pluginConfig]
  * Plugin-specific configuration. Contains all properties from the {@link PluginDescriptor} except `id`
  * and `load`.
  *
- * @property {Object} [pluginState]
+ * @property {PluginState} [pluginState]
  * Plugin-specific state managed by the plugin's reducer, plus utilities for updating state.
  *
- * @property {Object} [services]
+ * @property {PluginServices} services
  * Core services for interacting with the application.
  *
  * @property {(id: string, options?: ApplicationModeOptions) => void} [setApplicationMode]
@@ -179,7 +187,7 @@
  * Associated panel identifier. When set, selecting the item opens the panel and moves focus to it. The
  * item's `onClick` is not called.
  *
- * @property {(context: PluginContext) => boolean} [pressedWhen]
+ * @property {ContextCallback<boolean>} [pressedWhen]
  * Reactive callback to determine if the item should appear checked. When set, the item renders as
  * `menuitemcheckbox`. Plugin buttons only.
  */
@@ -189,12 +197,12 @@
  *
  * @typedef {Object} ButtonDefinition
  *
- * @property {string | ((context: PluginContext) => string)} [ariaControls]
+ * @property {string | ContextCallback<string>} [ariaControls]
  * Id of a custom control this button toggles, applied as `aria-controls`. Use when the button opens or
  * expands a custom control rendered elsewhere by the plugin. Can be a string or a function that
  * receives the [Context](./context.md) and returns the id.
  *
- * @property {string | ((context: PluginContext) => string | undefined)} [description]
+ * @property {string | ContextCallback<string | undefined>} [description]
  * Extra information shown in the button's tooltip, after the label when the label isn't shown, and
  * read by screen readers after the label. Can be a string or a function that receives the
  * [Context](./context.md) and returns the text. When the function returns nothing, the button has no
@@ -203,12 +211,12 @@
  * @property {ButtonBreakpointConfig} [desktop]
  * Desktop breakpoint configuration. See [Breakpoint Configuration](#breakpoint-configuration) below.
  *
- * @property {(context: PluginContext) => boolean} [enableWhen]
+ * @property {ContextCallback<boolean>} [enableWhen]
  * Callback to determine if the button should be enabled. Returns `true` or `false`. Sets
  * `aria-disabled` accordingly. Only evaluated for plugin-defined buttons; use {@link
  * src/InteractiveMap/InteractiveMap.js#toggleButtonState toggleButtonState} for host buttons.
  *
- * @property {(context: PluginContext) => boolean} [excludeWhen]
+ * @property {ContextCallback<boolean>} [excludeWhen]
  * Callback to determine if the button should be excluded from rendering entirely.
  *
  * @property {{ label: string, slotOrder?: number }} [group]
@@ -216,7 +224,7 @@
  * buttons sharing a group are rendered inside a semantic `<div role="group">` wrapper, collapsing
  * their visual borders into a single grouped unit.
  *
- * @property {(context: PluginContext) => boolean} [hiddenWhen]
+ * @property {ContextCallback<boolean>} [hiddenWhen]
  * Callback to determine if the button should be hidden. Sets `display: none` if true. Only evaluated
  * for plugin-defined buttons; use {@link src/InteractiveMap/InteractiveMap.js#toggleButtonState
  * toggleButtonState} for host buttons.
@@ -239,7 +247,7 @@
  * Initial pressed state of the button. Sets `aria-pressed` when provided. Use {@link
  * src/InteractiveMap/InteractiveMap.js#toggleButtonState} to update at runtime.
  *
- * @property {string | (() => string)} label
+ * @property {string | ContextCallback<string>} label
  * Accessible label. Used for the button label or tooltip if `showLabel` is false. Can be a string or a
  * function that returns a string. If a function is used, it receives the [Context](./context.md) as an
  * argument.
@@ -251,7 +259,7 @@
  * @property {ButtonBreakpointConfig} mobile
  * Mobile breakpoint configuration. See [Breakpoint Configuration](#breakpoint-configuration) below.
  *
- * @property {(event: MouseEvent, context: PluginContext) => void} [onClick]
+ * @property {ButtonClickHandler | null} [onClick]
  * Click handler for the button. Receives the event and [Context](./context.md).
  *
  * @property {boolean} [keepFocus=false]
@@ -260,12 +268,12 @@
  * @property {string} [panelId]
  * Associated panel identifier. When set, clicking the button toggles the panel open/closed.
  *
- * @property {(context: PluginContext) => boolean} [pressedWhen]
+ * @property {ContextCallback<boolean>} [pressedWhen]
  * Callback to determine if the button should appear pressed. Sets `aria-pressed` accordingly. Only
  * evaluated for plugin-defined buttons; use {@link
  * src/InteractiveMap/InteractiveMap.js#toggleButtonState toggleButtonState} for host buttons.
  *
- * @property {(context: PluginContext) => boolean} [busyWhen]
+ * @property {ContextCallback<boolean>} [busyWhen]
  * Callback to determine if the action behind the button is in progress, for example while a check it
  * depends on is running. Sets `aria-busy` accordingly. Evaluated on every render, like a function
  * label.
@@ -304,13 +312,14 @@
  *
  * @typedef {Object} MapProvider
  *
- * @property {any} map
- * Underlying map instance.
+ * @property {unknown} map
+ * Underlying map instance. A plugin that uses it intersects `MapProvider` with the map library's
+ * type, for example `MapProvider & { map: import('ol/Map.js').default }`.
  *
  * @property {{ supportedShortcuts: string[], supportsMapSizes: boolean }} capabilities
  * Map provider capabilities.
  *
- * @property {(config: any) => Promise<void>} initMap
+ * @property {(config: MapInitConfig) => Promise<void>} initMap
  * Initialize the map.
  *
  * @property {() => void} destroyMap
@@ -328,7 +337,8 @@
  * @property {(offset: [number, number]) => void} panBy
  * Pan map by pixel offset [x, y]. Positive x pans right, positive y pans down.
  *
- * @property {(bounds: [number, number, number, number] | object, options?: { padding?: { top: number, right: number, bottom: number, left: number } }) => void} fitToBounds
+ * @property {(bounds: [number, number, number, number] | Feature | FeatureCollection | Geometry,
+ *   options?: { padding?: { top: number, right: number, bottom: number, left: number } }) => void} fitToBounds
  * Fit map view to the specified bounds [west, south, east, north] or [minX, minY, maxX, maxY] depending on the crs, or a GeoJSON Feature, FeatureCollection, or geometry.
  * `padding` is extra space in pixels kept around the bounds, inside the map's padding.
  *
@@ -344,10 +354,11 @@
  * @property {() => [number, number, number, number]} getBounds
  * Get current bounds as [west, south, east, north] or [minX, minY, maxX, maxY] depending on the crs of the map provider.
  *
- * @property {(point: { x: number, y: number }) => any[]} getFeaturesAtPoint
+ * @property {(point: ScreenPoint, options?: { radius?: number }) => MapFeature[]} getFeaturesAtPoint
  * Query rendered features at a screen pixel position (x from left edge, y from top edge of viewport).
+ * `radius` is the search distance in pixels around the point.
  *
- * @property {(layerIds: string[]) => any[]} getVisibleFeatures
+ * @property {(layerIds: string[]) => MapFeature[]} getVisibleFeatures
  * Return all GeoJSON features currently visible in the viewport on the given layers,
  * respecting layer visibility and any active filters. Returns [] if unsupported.
  *
@@ -366,17 +377,54 @@
  * @property {(point: { x: number, y: number }) => [number, number]} screenToMap
  * Convert screen pixel position (x from left edge, y from top edge of viewport) to map coordinates ([lng, lat] or [easting, northing] depending on the crs of the map provider).
  *
- * @property {(selectedFeatures: any[], activeFeatures: any[], stylesMap: any) => any} [updateHighlightedFeatures]
- * @experimental Update highlighted features on the map.
+ * @property {(selectedFeatures: HighlightFeature[], activeFeatures: HighlightFeature[],
+ *   stylesMap: Record<string, HighlightStyle> | null) => [number, number, number, number] | null | undefined}
+ *   [updateHighlightedFeatures]
+ * Experimental. Update highlighted features on the map. Returns the bounds of the highlighted features,
+ * where the provider can work them out.
  *
- * @property {(direction: string) => any} [highlightNextLabel]
- * @experimental Highlight the next label in the specified direction for keyboard navigation.
+ * @property {(direction: string) => string | null} [highlightNextLabel]
+ * Experimental. Highlight the next label in the specified direction for keyboard navigation.
  *
- * @property {() => any} [highlightLabelAtCenter]
- * @experimental Highlight the label nearest to the map center.
+ * @property {() => string | null} [highlightLabelAtCenter]
+ * Experimental. Highlight the label nearest to the map center.
  *
  * @property {() => void} [clearHighlightedLabel]
- * @experimental Clear any highlighted label.
+ * Experimental. Clear any highlighted label.
+ *
+ * @property {string} [name]
+ * Name of the provider class, for example `'MapLibreProvider'`. Plugins use it to choose an adapter.
+ *
+ * @property {'EPSG:4326' | 'EPSG:27700'} [crs]
+ * Coordinate reference system, copied from the provider configuration.
+ *
+ * @property {{ move: (dx: number, dy: number, isLargeStep: boolean) => void, label?: string } | null}
+ *   [activeMoveTarget]
+ * Set by a plugin to take over the map controls' move buttons, for example to move a selected vertex.
+ *
+ * @property {() => boolean} [isBaseMapReady]
+ * Whether the basemap has loaded.
+ *
+ * @property {(layerIds: string[]) => void} [setHoverCursor]
+ * Show a pointer cursor over features on the given layers.
+ *
+ * @property {(symbolConfigs: SymbolStyle[], mapStyle: MapStyleConfig, symbolRegistry: SymbolRegistry,
+ *   pixelRatio?: number) => Promise<void>} [addSymbolsToMap]
+ * Rasterise and add each symbol's normal, active and selected images to the map.
+ *
+ * @property {(patternConfigs: PatternStyle[], mapStyleId: string, patternRegistry: PatternRegistry,
+ *   pixelRatio?: number) => Promise<void>} [addPatternsToMap]
+ * Rasterise and add each pattern's image to the map.
+ *
+ * @property {(normalImageId: string) => string | null} [getActiveSymbolImageId]
+ * The image id of a registered symbol's active (keyboard cursor) variant.
+ *
+ * @property {(normalImageId: string) => string | null} [getSelectedSymbolImageId]
+ * The image id of a registered symbol's selected variant.
+ *
+ * @property {(symbolDef: SizedSymbolDef) => { 'icon-anchor': string, 'icon-offset': number[] }}
+ *   [getSymbolIconLayout]
+ * The layout properties that place a symbol image on its point (MapLibre only).
  */
 
 /**
@@ -441,13 +489,13 @@
  *
  * @typedef {Object} MapProviderLoadResult
  *
- * @property {new (options: any) => MapProvider} MapProvider
+ * @property {MapProviderConstructor} MapProvider
  * Map provider constructor.
  *
  * @property {MapProviderConfig} mapProviderConfig
  * Map provider configuration.
  *
- * @property {any} [mapFramework]
+ * @property {unknown} [mapFramework]
  * Underlying map framework.
  */
 
@@ -539,7 +587,7 @@
  * style document (Mapbox Style Specification). For `'raster'`, an XYZ tile URL template with `{x}`,
  * `{y}` and `{z}` placeholders. For `'wms'`, the WMS service endpoint (the GetMap URL).
  *
- * @property {Object} [params]
+ * @property {Record<string, string>} [params]
  * WMS request parameters. Passed directly to the OpenLayers `TileWMS` source. Most WMS GetMap requests
  * should include `LAYERS`.
  *
@@ -643,10 +691,6 @@
  * (`pin`, `circle`) provides a default dot; pass a different `d` string to swap it.
  * Use named values from `graphics.js` or supply your own path data.
  *
- * @example
- * import { graphics } from './config/symbolConfig.js'
- * markers.add('id', coords, { symbol: 'pin', graphic: graphics.cross })
- *
  * @property {string} [label]
  * Plain-text label for this marker. Serves two purposes:
  *
@@ -658,6 +702,10 @@
  * @property {boolean} [showLabel=false]
  * Whether to render a visible label bubble above the marker symbol. When `false`, `label` is still
  * used as the accessible name of the marker.
+ *
+ * @example
+ * import { graphics } from './config/symbolConfig.js'
+ * markers.add('id', coords, { symbol: 'pin', graphic: graphics.cross })
  */
 
 /**
@@ -714,7 +762,7 @@
  * @property {PanelBreakpointConfig} tablet
  * Tablet breakpoint configuration. See [Breakpoint Configuration](#breakpoint-configuration) below.
  *
- * @property {object | ((context: object) => object)} [visibleGeometry]
+ * @property {GeoJsonShape | ContextCallback<GeoJsonShape | null | undefined>} [visibleGeometry]
  * GeoJSON Feature, FeatureCollection or geometry to keep in view when the panel opens. Can be the
  * GeoJSON, or a function that receives the [Context](./context.md) and returns it. The function is
  * called each time the panel opens, however it opens, so it can return a shape that changes. If it
@@ -787,7 +835,7 @@
  *
  * @typedef {Object} PluginManifest
  *
- * @property {Record<string, Function>} [api]
+ * @property {Record<string, PluginApiMethod>} [api]
  * Public methods exposed by the plugin for external use. These methods can be called via the plugin
  * instance:
  *
@@ -817,14 +865,17 @@
  * @property {PanelDefinition[]} [panels]
  * Panel definitions to register in the UI.
  *
- * @property {{ initialState: Record<string, any>, actions: Record<string, Function> }} [reducer]
+ * @property {{ initialState: Record<string, unknown>, actions: Record<string, PluginReducerAction> }} [reducer]
  * Reducer configuration for plugin state management.
  */
 
 /**
  * Function that performs reverse geocoding to get an address from coordinates.
  *
- * @typedef {(url: string, transformRequest: TransformRequestFn | undefined, crs: string, zoom: number, coord: [number, number]) => Promise<string | null>} ReverseGeocodeFn
+ * The provider uses its own default URL when `url` is undefined.
+ *
+ * @typedef {(url: string | undefined, transformRequest: TransformRequestFn | undefined, crs: string, zoom: number,
+ *   coord: [number, number]) => Promise<string | null>} ReverseGeocodeFn
  */
 
 /**
@@ -846,6 +897,15 @@
  * Function to transform outgoing requests (e.g., to add authentication headers).
  *
  * @typedef {(request: Request) => Request | Promise<Request>} TransformRequestFn
+ */
+
+/**
+ * Function the map calls for each URL it requests, to change the URL or add headers (e.g., for
+ * authentication). Receives the URL and the kind of resource (for example `'Style'`, `'Source'`,
+ * `'SpriteJSON'` or `'Tile'`), the same as MapLibre's option.
+ *
+ * @typedef {(url: string, resourceType: string) => { url?: string, headers?: Record<string, string> } | null | undefined}
+ *   MapTransformRequestFn
  */
 
 /**
@@ -928,7 +988,7 @@
  * @property {string} [genericErrorText]
  * Fallback error message shown when the map fails to load.
  *
- * @property {{ backLabel?: string, continueLabel?: string, continueEnabledWhen?: function }} [backAndContinue=null]
+ * @property {{ backLabel?: string, continueLabel?: string, continueEnabledWhen?: ContinueEnabledCallback } | null} [backAndContinue=null]
  * Shows Back and/or Continue navigation buttons in the actions bar when the map is fullscreen.
  * Intended for multi-step journey flows where the map is one step a user must complete before
  * proceeding.
@@ -1054,7 +1114,7 @@
  * for example when announcing the current map position to screen reader users. Like the map provider,
  * it is only called when the map is opened so the provider code is not sent to the user unless needed.
  *
- * @property {TransformRequestFn} [transformRequest]
+ * @property {MapTransformRequestFn} [transformRequest]
  * Function to transform outgoing requests, for example to add authentication headers. This option is
  * specific to MapLibre and is passed directly to the underlying MapLibre instance.
  *
@@ -1063,6 +1123,734 @@
  *
  * @property {number} [zoomDelta=1]
  * Amount to change the zoom level for standard zoom interactions.
+ */
+
+// -----------------------------------------------------------------------------
+// Core runtime types
+//
+// These describe the objects the core passes around at runtime: the resolved configuration, the
+// app and map state, the services, the registries and the plugin state. They are not part of the
+// documented API pages, but plugins and components use them through the context hooks.
+//
+// A plugin adds its own state and configuration by intersection. For example, a plugin with a
+// `mode` in its reducer state and a `layerId` option would declare:
+//
+//   DrawState = PluginState & { mode: string }
+//   DrawContext = PluginContext & { pluginState: DrawState, pluginConfig: PluginConfig & { layerId: string } }
+//
+// and use `DrawContext` as the props type of its components and the context type of its callbacks.
+// A plugin that uses the underlying map instance intersects the provider in the same way, for
+// example `MapProvider & { map: import('ol/Map.js').default }`.
+// -----------------------------------------------------------------------------
+
+/**
+ * GeoJSON input accepted wherever the core takes a shape to fit or keep in view.
+ *
+ * @typedef {Feature | FeatureCollection | Geometry} GeoJsonShape
+ */
+
+/**
+ * Insets in pixels from each edge.
+ *
+ * @typedef {{ top: number, right: number, bottom: number, left: number }} Sides
+ */
+
+/**
+ * Screen pixel position: x from the left edge and y from the top edge of the viewport.
+ *
+ * @typedef {{ x: number, y: number }} ScreenPoint
+ */
+
+/**
+ * Props passed to a plugin component (render, InitComponent). The plugin context, plus the
+ * plugin's buttons for InitComponent, plus the props a panel was opened with.
+ *
+ * @typedef {PluginContext & { buttonConfig?: Record<string, RegisteredButton | RegisteredMenuItem> }
+ *   & Partial<PanelOpenProps>} PluginComponentProps
+ */
+
+/**
+ * The context passed to button, menu item and panel callbacks such as `enableWhen` and `label`: the
+ * {@link PluginContext}, except that callbacks of a plugin that has a reducer get `pluginState`, and
+ * other callbacks get `pluginStates`, the state of every plugin keyed by plugin id.
+ *
+ * @typedef {Omit<PluginContext, 'pluginState'> & {
+ *   pluginState?: PluginStateValues & { dispatch: (action: PluginAction) => void },
+ *   pluginStates?: Record<string, PluginStateValues>
+ * }} CallbackContext
+ */
+
+/**
+ * A callback that receives the {@link CallbackContext} and returns a value. Written as a method type
+ * so that a plugin can declare its own, narrower context type for the parameter.
+ *
+ * @template R
+ * @typedef {{ bivarianceHack(context: CallbackContext): R }['bivarianceHack']} ContextCallback
+ */
+
+/**
+ * Evaluates a config property that can be a value or a {@link ContextCallback}: a callback is called with
+ * the context for the given plugin, and any other value is returned as it is. Returned by
+ * `useEvaluateProp()`.
+ *
+ * @typedef {<T>(prop: T | ContextCallback<T>, pluginId?: string) => T} EvaluateProp
+ */
+
+/**
+ * Says whether the current application mode hides an item: a button, panel or control, by its ids and
+ * the plugin that owns it. Modal items are never hidden.
+ *
+ * @typedef {(item: { ids: string[], pluginId?: string, isModal?: boolean }) => boolean} ApplicationModeFilter
+ */
+
+/**
+ * An item the renderers build for a layout slot or a panel body.
+ *
+ * @typedef {Object} SlotItem
+ * @property {string} id
+ * @property {'button' | 'group' | 'control' | 'panel'} [type]
+ * @property {string} [slot]
+ * @property {number} [order]
+ * @property {string} [tab]
+ * @property {ReactElement} element
+ */
+
+/**
+ * A button click handler. Receives React's mouse event for the click and the {@link CallbackContext}.
+ *
+ * @typedef {{
+ *   bivarianceHack(event: ReactMouseEvent<HTMLElement>, context: CallbackContext): void
+ * }['bivarianceHack']} ButtonClickHandler
+ */
+
+/**
+ * Decides whether the Continue button of `backAndContinue` is enabled.
+ *
+ * @typedef {(context: { pluginStates: Record<string, PluginStateValues>, mapState: MapState }) => boolean}
+ *   ContinueEnabledCallback
+ */
+
+/**
+ * The values held in a plugin's reducer state.
+ *
+ * @typedef {Record<string, unknown>} PluginStateValues
+ */
+
+/**
+ * An action dispatched to a plugin's reducer.
+ *
+ * @typedef {{ type: string, payload?: unknown }} PluginAction
+ */
+
+/**
+ * The members every plugin state has: a dispatch scoped to the plugin and a registry of refs. A
+ * plugin intersects this with its own state values, for example `PluginState & { mode: string }`.
+ *
+ * @typedef {Object} PluginState
+ * @property {(action: PluginAction) => void} dispatch - dispatches an action to the plugin's reducer
+ * @property {Record<string, RefObject<HTMLElement | null>>} refs - the plugin's refs, by key
+ * @property {(key: string) => RefObject<HTMLElement | null>} useRef - returns the plugin's ref for a key,
+ *   creating it the first time
+ */
+
+/**
+ * A plugin's configuration: the properties of its {@link PluginDescriptor} other than `id`, `load` and
+ * `manifest`, plus its `pluginId`. A plugin intersects this with its own options.
+ *
+ * @typedef {{ pluginId?: string } & Record<string, unknown>} PluginConfig
+ */
+
+/**
+ * The context passed as the first argument to a plugin API method.
+ *
+ * @typedef {PluginContext & { pluginId: string }} PluginApiContext
+ */
+
+/**
+ * A plugin API method. Receives the {@link PluginApiContext} followed by the caller's arguments.
+ *
+ * @typedef {{ bivarianceHack(context: PluginApiContext, ...args: unknown[]): unknown }['bivarianceHack']}
+ *   PluginApiMethod
+ */
+
+/**
+ * A plugin reducer action handler. Returns the next state.
+ *
+ * @typedef {{ bivarianceHack(state: PluginStateValues, payload: unknown): PluginStateValues }['bivarianceHack']}
+ *   PluginReducerAction
+ */
+
+/**
+ * A plugin instance as returned by `services.getPlugin()`: the descriptor the host passed in, with the
+ * plugin's API methods added once it has loaded.
+ *
+ * @typedef {PluginDescriptor & Record<string, unknown>} PluginInstance
+ */
+
+/**
+ * A plugin as held in the plugin registry. The core's own buttons, panels and controls are
+ * registered as a plugin with the id `'appConfig'` and only a manifest.
+ *
+ * @typedef {Object} RegisteredPlugin
+ * @property {string} id
+ * @property {CoreManifest} manifest
+ * @property {ComponentType} [InitComponent]
+ * @property {Record<string, PluginApiMethod>} [api]
+ * @property {PluginManifest['reducer']} [reducer]
+ * @property {PluginConfig} [config]
+ * @property {PluginInstance} [_originalPlugin]
+ */
+
+/**
+ * A manifest as registered: a plugin manifest, or the core's own buttons, panels, controls and
+ * icons.
+ *
+ * @typedef {Omit<PluginManifest, 'buttons' | 'controls'> & {
+ *   buttons?: Array<ButtonDefinition | CoreButtonDefinition>,
+ *   controls?: CoreControlDefinition[]
+ * }} CoreManifest
+ */
+
+/**
+ * A core button definition. Core buttons can also have a `variant`, a function `iconId` and a
+ * `label` function that returns nothing. The button renderer also reads `href`, `exclusiveSlot` and
+ * `expandedWhen`, which the ButtonDefinition docs do not list.
+ *
+ * @typedef {Omit<ButtonDefinition, 'iconId' | 'label'> & {
+ *   iconId?: string | ContextCallback<string>,
+ *   label: string | ContextCallback<string | undefined>,
+ *   variant?: string,
+ *   isExpanded?: boolean,
+ *   expandedWhen?: ContextCallback<boolean>,
+ *   href?: string | ContextCallback<string>,
+ *   exclusiveSlot?: boolean
+ * }} CoreButtonDefinition
+ */
+
+/**
+ * A button as held in the button registry. CoreButtonDefinition is used because every
+ * ButtonDefinition is also a CoreButtonDefinition.
+ *
+ * @typedef {CoreButtonDefinition & { pluginId?: string, isMenuItem?: false }} RegisteredButton
+ */
+
+/**
+ * A menu item as held in the button registry, next to the buttons.
+ *
+ * @typedef {MenuItemDefinition & { pluginId?: string, isMenuItem: true }} RegisteredMenuItem
+ */
+
+/**
+ * A panel's breakpoint config as the renderers read it. The renderers also read `order`, as for
+ * buttons and controls, which the PanelBreakpointConfig docs do not list.
+ *
+ * @typedef {PanelBreakpointConfig & { order?: number }} RegisteredPanelBreakpointConfig
+ */
+
+/**
+ * A panel as held in the panel registry. Panels added with `addPanel()` can have `html` and a
+ * `render` of `null`. The renderers also read `inline`, as for buttons, which the PanelDefinition docs
+ * do not list.
+ *
+ * @typedef {Omit<PanelDefinition, 'render' | 'html' | 'mobile' | 'tablet' | 'desktop'> & {
+ *   pluginId?: string,
+ *   render?: ComponentType | null,
+ *   html?: string | null,
+ *   inline?: boolean,
+ *   mobile: RegisteredPanelBreakpointConfig,
+ *   tablet: RegisteredPanelBreakpointConfig,
+ *   desktop: RegisteredPanelBreakpointConfig
+ * }} RegisteredPanel
+ */
+
+/**
+ * A button added with `addButton()`. Host buttons can also set their initial disabled, hidden and
+ * expanded states. `isDisabled` and `isHidden` are described in the ButtonDefinition docs page.
+ *
+ * @typedef {ButtonDefinition & { isDisabled?: boolean, isHidden?: boolean, isExpanded?: boolean }}
+ *   HostButtonDefinition
+ */
+
+/**
+ * A core control definition. Core controls can also have an `excludeWhen` callback. The renderers also
+ * read `inline`, as for buttons and panels, which the ControlDefinition docs do not list.
+ *
+ * @typedef {ControlDefinition & { excludeWhen?: ContextCallback<boolean>, inline?: boolean }}
+ *   CoreControlDefinition
+ */
+
+/**
+ * A control as held in the control registry. Controls added with `addControl()` can have `html`
+ * instead of `render`.
+ *
+ * @typedef {Omit<CoreControlDefinition, 'render'> & {
+ *   pluginId?: string,
+ *   render?: ComponentType,
+ *   html?: string | ContextCallback<string>
+ * }} RegisteredControl
+ */
+
+/**
+ * @typedef {ReturnType<typeof import('./services/eventBus.js').createEventBus>} EventBus
+ * @typedef {ReturnType<typeof import('./App/registry/buttonRegistry.js').createButtonRegistry>} ButtonRegistry
+ * @typedef {ReturnType<typeof import('./App/registry/panelRegistry.js').createPanelRegistry>} PanelRegistry
+ * @typedef {ReturnType<typeof import('./App/registry/controlRegistry.js').createControlRegistry>} ControlRegistry
+ * @typedef {ReturnType<typeof import('./App/registry/pluginRegistry.js').createPluginRegistry>} PluginRegistry
+ * @typedef {ReturnType<typeof import('./App/registry/keyboardShortcutRegistry.js').createKeyboardShortcutRegistry>}
+ *   KeyboardShortcutRegistry
+ * @typedef {ReturnType<typeof import('./App/registry/spatialListRegistry.js').createSpatialListRegistry>}
+ *   SpatialListRegistry
+ * @typedef {ReturnType<typeof import('./services/symbolRegistry.js').createSymbolRegistry>} SymbolRegistry
+ * @typedef {ReturnType<typeof import('./services/patternRegistry.js').createPatternRegistry>} PatternRegistry
+ * @typedef {ReturnType<typeof import('./InteractiveMap/mapLoadingOverlay.js').createLoadingOverlay>} MapLoadingOverlay
+ * @typedef {ReturnType<typeof import('./services/mapFocus.js').createMapFocus>} MapFocus
+ * @typedef {ReturnType<typeof import('./services/announcer.js').createAnnouncer>} Announce
+ * @typedef {ReturnType<typeof import('./services/hints.js').createHints>} Hints
+ */
+
+/**
+ * The {@link InteractiveMapConfig} properties that always have a value after the defaults are applied.
+ *
+ * @typedef {'appColorScheme' | 'autoColorScheme' | 'backgroundColor' | 'behaviour' | 'buttonClass'
+ *   | 'buttonText' | 'containerHeight' | 'deviceNotSupportedText' | 'enableFullscreen' | 'enableMapControls'
+ *   | 'enableMapLoading' | 'enableResetView' | 'enableZoomControls' | 'genericErrorText' | 'hasExitButton'
+ *   | 'keyboardHintText' | 'mapHintText' | 'mapLabel' | 'mapLoadedText' | 'mapLoadingText'
+ *   | 'mapLoadingTimeout' | 'mapLoadingTimeoutText' | 'mapSize' | 'manageHistoryState' | 'mapViewQueryParam'
+ *   | 'urlPosition' | 'maxMobileWidth' | 'minDesktopWidth' | 'mapControlsHintText' | 'nudgePanDelta'
+ *   | 'nudgeZoomDelta' | 'panDelta' | 'pageTitle' | 'preserveStateOnClose' | 'readMapText' | 'zoomDelta'}
+ *   ConfigDefaultKeys
+ */
+
+/**
+ * The default configuration (src/config/defaults.js).
+ *
+ * @typedef {Required<Pick<InteractiveMapConfig, ConfigDefaultKeys>> & {
+ *   backAndContinue: null,
+ *   hybridWidth: null,
+ *   mapProvider: null,
+ *   reverseGeocodeProvider: null
+ * }} ConfigDefaults
+ */
+
+/**
+ * The configuration after the defaults are applied (`mergeConfig`). The `id` is the one passed in, which
+ * InteractiveMap always does, so the app options have it.
+ *
+ * @typedef {Omit<InteractiveMapConfig, ConfigDefaultKeys | 'mapProvider' | 'reverseGeocodeProvider'>
+ *   & Required<Pick<InteractiveMapConfig, ConfigDefaultKeys>>
+ *   & {
+ *     id?: string,
+ *     title?: string,
+ *     mapProvider?: MapProviderDescriptor | null,
+ *     reverseGeocodeProvider?: ReverseGeocodeProviderDescriptor | null
+ *   }} ResolvedConfig
+ */
+
+/**
+ * The options InteractiveMap passes to the app when it loads, on top of the resolved configuration.
+ *
+ * @typedef {ResolvedConfig & {
+ *   id: string,
+ *   initialBreakpoint: Breakpoint,
+ *   initialInterfaceType: InterfaceType,
+ *   focusOnMount?: boolean,
+ *   eventBus: EventBus,
+ *   mapLoading?: MapLoadingOverlay | null,
+ *   breakpointDetector: BreakpointDetector,
+ *   handleExitClick: () => void
+ * }} AppOptions
+ */
+
+/**
+ * The options of `initialiseApp()`: the app options plus the loaded map provider.
+ *
+ * @typedef {AppOptions & {
+ *   MapProvider: MapProviderConstructor,
+ *   mapProviderConfig: MapProviderConfig,
+ *   mapFramework?: unknown
+ * }} InitialiseAppOptions
+ */
+
+/**
+ * The app options that the app configuration replaces or leaves out.
+ *
+ * @typedef {'mapProvider' | 'plugins'} AppConfigOmittedKeys
+ */
+
+/**
+ * The app configuration, as returned by `useConfig()` and passed to plugins as `appConfig`: the app
+ * options with the map provider instance and the registries.
+ *
+ * @typedef {Omit<AppOptions, AppConfigOmittedKeys> & {
+ *   mapProvider: MapProvider,
+ *   buttonRegistry: ButtonRegistry,
+ *   panelRegistry: PanelRegistry,
+ *   controlRegistry: ControlRegistry,
+ *   pluginRegistry: PluginRegistry,
+ *   keyboardShortcutRegistry: KeyboardShortcutRegistry,
+ *   spatialListRegistry: SpatialListRegistry
+ * }} AppConfig
+ */
+
+/**
+ * The props a panel was opened with.
+ *
+ * @typedef {Object} PanelOpenProps
+ * @property {EventTarget | null} [triggeringElement] - the element that opened the panel, which gets focus
+ *   back when it closes
+ * @property {string} [context] - extra information for the panel's content
+ */
+
+/**
+ * An open panel in the app state.
+ *
+ * @typedef {{ props: PanelOpenProps, focusOnOpen?: boolean }} OpenPanel
+ */
+
+/**
+ * An entry in the application mode stack.
+ *
+ * @typedef {{ id: string, include: string[] | null, exclude: string[] | null }} ApplicationModeEntry
+ */
+
+/**
+ * The app reducer state.
+ *
+ * @typedef {Object} AppStateValues
+ * @property {boolean | null} appVisible
+ * @property {boolean} isLayoutReady
+ * @property {boolean} arePluginsEvaluated
+ * @property {Breakpoint} breakpoint
+ * @property {InterfaceType} interfaceType
+ * @property {'light' | 'dark'} preferredColorScheme
+ * @property {boolean} prefersReducedMotion
+ * @property {boolean} isFullscreen
+ * @property {Sides | null} safeZoneInset
+ * @property {Set<string>} disabledButtons
+ * @property {Set<string>} hiddenButtons
+ * @property {Set<string>} pressedButtons
+ * @property {Set<string>} expandedButtons
+ * @property {ApplicationModeEntry[]} applicationModeEntries
+ * @property {'small' | 'large'} nudgeStepSize
+ * @property {Record<string, OpenPanel>} openPanels
+ * @property {Record<string, OpenPanel>} previousOpenPanels
+ * @property {boolean} listboxIsActive
+ * @property {boolean} syncMapPadding
+ * @property {PluginRegistry} pluginRegistry
+ * @property {ButtonRegistry} buttonRegistry
+ * @property {PanelRegistry} panelRegistry
+ * @property {ControlRegistry} controlRegistry
+ * @property {Record<string, RegisteredButton | RegisteredMenuItem>} buttonConfig
+ * @property {Record<string, RegisteredPanel>} panelConfig
+ * @property {Record<string, RegisteredControl>} controlConfig
+ */
+
+/**
+ * An action dispatched to the app or map reducer.
+ *
+ * @typedef {{ type: string, payload?: unknown }} AppAction
+ */
+
+/**
+ * An app reducer action handler. Returns the next state.
+ *
+ * @typedef {{ bivarianceHack(state: AppStateValues, payload: unknown): AppStateValues }['bivarianceHack']}
+ *   AppActionHandler
+ */
+
+/**
+ * Refs to the layout's regions.
+ *
+ * @typedef {Object} LayoutRefs
+ * @property {RefObject<HTMLDivElement | null>} appContainerRef
+ * @property {RefObject<HTMLDivElement | null>} sideRef
+ * @property {RefObject<HTMLDivElement | null>} mainRef
+ * @property {RefObject<HTMLDivElement | null>} headerRef
+ * @property {RefObject<HTMLDivElement | null>} topRef
+ * @property {RefObject<HTMLDivElement | null>} topLeftColRef
+ * @property {RefObject<HTMLDivElement | null>} topMiddleColRef
+ * @property {RefObject<HTMLDivElement | null>} topRightColRef
+ * @property {RefObject<HTMLDivElement | null>} leftRef
+ * @property {RefObject<HTMLDivElement | null>} leftTopRef
+ * @property {RefObject<HTMLDivElement | null>} leftBottomRef
+ * @property {RefObject<HTMLDivElement | null>} middleRef
+ * @property {RefObject<HTMLDivElement | null>} rightRef
+ * @property {RefObject<HTMLDivElement | null>} rightTopRef
+ * @property {RefObject<HTMLDivElement | null>} rightBottomRef
+ * @property {RefObject<HTMLDivElement | null>} drawerRef
+ * @property {RefObject<HTMLDivElement | null>} bottomRef
+ * @property {RefObject<HTMLDivElement | null>} bottomLeftColRef
+ * @property {RefObject<HTMLDivElement | null>} bottomRightColRef
+ * @property {RefObject<HTMLDivElement | null>} bottomRightRef
+ * @property {RefObject<HTMLDivElement | null>} attributionsRef
+ * @property {RefObject<HTMLDivElement | null>} actionsRef
+ * @property {RefObject<HTMLDivElement | null>} bannerRef
+ * @property {RefObject<HTMLDivElement | null>} modalRef
+ * @property {RefObject<HTMLDivElement | null>} viewportRef
+ */
+
+/**
+ * The rendered buttons' elements, by button id.
+ *
+ * @typedef {RefObject<Record<string, HTMLElement | null>>} ButtonRefs
+ */
+
+/**
+ * The app state, as returned by `useApp()` and passed to plugins as `appState`.
+ *
+ * @typedef {AppStateValues & {
+ *   dispatch: (action: AppAction) => void,
+ *   layoutRefs: LayoutRefs,
+ *   buttonRefs: ButtonRefs,
+ *   keyboardShortcutRegistry: KeyboardShortcutRegistry,
+ *   spatialListRegistry: SpatialListRegistry
+ * }} AppState
+ */
+
+/**
+ * What `crossHair.getDetail()` returns.
+ *
+ * @typedef {{ state: string, point: ScreenPoint, zoom: number, coords: [number, number] }} CrossHairDetail
+ */
+
+/**
+ * The cross hair (target point) state. The methods are attached once the map is ready.
+ *
+ * @typedef {Object} CrossHairState
+ * @property {boolean} isVisible
+ * @property {boolean} isPinnedToMap
+ * @property {string} state
+ * @property {[number, number]} [coords]
+ * @property {(coords: [number, number], state?: string) => void} [pinToMap]
+ * @property {() => void} [fixAtCenter]
+ * @property {() => void} [remove]
+ * @property {() => void} [show]
+ * @property {() => void} [hide]
+ * @property {(state: string) => void} [setStyle]
+ * @property {() => CrossHairDetail} [getDetail]
+ * @property {(() => void) | null} [activate] - set by a plugin to act when the cross hair button is clicked
+ */
+
+/**
+ * A marker in the map state.
+ *
+ * @typedef {MarkerOptions & {
+ *   id: string,
+ *   coords: [number, number],
+ *   x?: number,
+ *   y?: number,
+ *   isVisible?: boolean
+ * }} MarkerItem
+ */
+
+/**
+ * The markers state. The methods are attached once the map is ready.
+ *
+ * @typedef {Object} MarkersState
+ * @property {MarkerItem[]} items
+ * @property {(id: string, coords: [number, number], options?: MarkerOptions) => void} [add]
+ * @property {(id: string, options?: MarkerOptions & { coords?: [number, number] }) => void} [update]
+ * @property {(id: string) => void} [remove]
+ * @property {(id: string) => MarkerItem | undefined} [getMarker]
+ * @property {Map<string, HTMLElement>} [markerRefs]
+ */
+
+/**
+ * The map reducer state.
+ *
+ * @typedef {Object} MapStateValues
+ * @property {boolean} isMapReady
+ * @property {MapProvider | null} mapProvider
+ * @property {MapStyleConfig | null | undefined} mapStyle
+ * @property {MapStyleConfig[]} mapStyles
+ * @property {'small' | 'medium' | 'large'} mapSize
+ * @property {[number, number]} [center]
+ * @property {number} [zoom]
+ * @property {[number, number, number, number]} [bounds]
+ * @property {number | null} resolution
+ * @property {boolean | null} isAtMaxZoom
+ * @property {boolean | null} isAtMinZoom
+ * @property {boolean} isUserMove
+ * @property {{ center: [number, number], zoom: number } | null} resetViewTarget
+ * @property {boolean} isResetViewTargetKnown
+ * @property {CrossHairState} crossHair
+ * @property {MarkersState} markers
+ */
+
+/**
+ * A map reducer action handler. Returns the next state.
+ *
+ * @typedef {{ bivarianceHack(state: MapStateValues, payload: unknown): MapStateValues }['bivarianceHack']}
+ *   MapActionHandler
+ */
+
+/**
+ * The map state, as returned by `useMap()` and passed to plugins as `mapState`.
+ *
+ * @typedef {MapStateValues & { mapSizeScale: number, dispatch: (action: AppAction) => void }} MapState
+ */
+
+/**
+ * The core services, as returned by `useService()` and passed to plugins as `services`.
+ *
+ * @typedef {Object} PluginServices
+ * @property {Announce} announce
+ * @property {Hints} hints
+ * @property {(zoom: number, center: [number, number]) => Promise<string | null | undefined>} reverseGeocode
+ * @property {EventBus} eventBus
+ * @property {RefObject<HTMLDivElement | null>} mapStatusRef
+ * @property {MapFocus['focus']} focusMap
+ * @property {MapFocus} mapFocus
+ * @property {() => void} closeApp
+ * @property {SymbolRegistry} symbolRegistry
+ * @property {PatternRegistry} patternRegistry
+ * @property {(pluginId: string) => PluginInstance | undefined} getPlugin
+ */
+
+/**
+ * The options `initMap()` receives: the app configuration with the starting view and the map style.
+ *
+ * @typedef {AppConfig & {
+ *   pixelRatio: number,
+ *   container: HTMLElement | null,
+ *   padding: Sides | null,
+ *   center?: [number, number],
+ *   zoom?: number,
+ *   bounds?: [number, number, number, number],
+ *   mapStyle: MapStyleConfig,
+ *   mapSize: 'small' | 'medium' | 'large'
+ * }} MapInitConfig
+ */
+
+/**
+ * A rendered feature returned by `getFeaturesAtPoint()` and `getVisibleFeatures()`.
+ *
+ * @typedef {Object} MapFeature
+ * @property {string | number} [id]
+ * @property {{ id: string }} layer
+ * @property {Geometry} geometry
+ * @property {Record<string, unknown> | null} properties
+ */
+
+/**
+ * A feature to highlight with `updateHighlightedFeatures()`.
+ *
+ * @typedef {Object} HighlightFeature
+ * @property {string | number} featureId
+ * @property {string} layerId
+ * @property {string} [idProperty]
+ * @property {Geometry} [geometry]
+ */
+
+/**
+ * The highlight style for a layer.
+ *
+ * @typedef {Object} HighlightStyle
+ * @property {string} stroke
+ * @property {string} selectionStroke
+ * @property {string} fill
+ * @property {number} strokeWidth
+ * @property {number} activeStrokeWidth
+ */
+
+/**
+ * The options a map provider is constructed with.
+ *
+ * @typedef {Object} MapProviderOptions
+ * @property {unknown} [mapFramework]
+ * @property {MapProviderConfig} mapProviderConfig
+ * @property {Record<string, string>} events
+ * @property {EventBus} eventBus
+ */
+
+/**
+ * A map provider class.
+ *
+ * @typedef {new (options: MapProviderOptions) => MapProvider} MapProviderConstructor
+ */
+
+/**
+ * A built-in path symbol. The halo and rings are drawn around `path` at a fixed width. Other keys are
+ * default token values.
+ *
+ * @typedef {{
+ *   id: string,
+ *   path: string,
+ *   bounds: [number, number, number, number],
+ *   anchorPoint: [number, number],
+ *   graphicCentre: [number, number],
+ *   graphic?: string,
+ *   svg?: undefined,
+ *   viewBox?: string,
+ *   anchor?: number[]
+ * } & Record<string, unknown>} PathSymbolDef
+ */
+
+/**
+ * An SVG template symbol, registered with `symbolRegistry.register()` or given inline as `svgContent`.
+ * Other keys are default token values for the template.
+ *
+ * @typedef {{
+ *   id?: string,
+ *   svg: string,
+ *   viewBox?: string,
+ *   anchor?: number[],
+ *   path?: undefined
+ * } & Record<string, unknown>} SvgSymbolDef
+ */
+
+/**
+ * A symbol definition: a built-in path symbol or an SVG template symbol.
+ *
+ * @typedef {PathSymbolDef | SvgSymbolDef} SymbolDef
+ */
+
+/**
+ * A built-in path symbol sized for a symbol size.
+ *
+ * @typedef {PathSymbolDef & {
+ *   scale: number,
+ *   viewBox: string,
+ *   anchor: number[],
+ *   bodyBox: [number, number, number, number],
+ *   transform: string
+ * }} SizedPathSymbolDef
+ */
+
+/**
+ * An SVG template symbol sized for a symbol size.
+ *
+ * @typedef {SvgSymbolDef & { viewBox: string, anchor: number[], bodyBox?: undefined }} SizedSvgSymbolDef
+ */
+
+/**
+ * A symbol definition sized for a symbol size, with the `viewBox` and `anchor` for that size.
+ *
+ * @typedef {SizedPathSymbolDef | SizedSvgSymbolDef} SizedSymbolDef
+ */
+
+/**
+ * The symbol properties of a layer or dataset style that a map provider turns into a map image.
+ *
+ * @typedef {{
+ *   symbol?: string,
+ *   symbolSvgContent?: string,
+ *   symbolSize?: 'small' | 'medium' | 'large',
+ *   symbolViewBox?: string,
+ *   symbolAnchor?: [number, number]
+ * } & Record<string, unknown>} SymbolStyle
+ */
+
+/**
+ * The pattern properties of a layer or dataset style that a map provider turns into a map image.
+ *
+ * @typedef {{
+ *   fillPattern?: string,
+ *   fillPatternSvgContent?: string,
+ *   fillPatternForegroundColor?: string | Record<string, string>,
+ *   fillPatternBackgroundColor?: string | Record<string, string>,
+ *   stroke?: string | Record<string, string> | null
+ * } & Record<string, unknown>} PatternStyle
  */
 
 // Makes this file a module, so other files can import its types

@@ -1,5 +1,8 @@
 import { isDrawingMode } from './drawModes.js'
 
+/** @import { AppState } from '../../../../src/types.js' */
+/** @import { DrawStateValues } from '../types.js' */
+
 /**
  * Returns true when the user needs the crosshair and Add point button to place a vertex.
  *
@@ -10,7 +13,10 @@ import { isDrawingMode } from './drawModes.js'
  *   counts for every interface type (a Voice Control user never registers as anything but 'mouse').
  * - Touch: always, while drawing.
  *
- * @param {{ appState: Object, pluginState: Object }} context
+ * @param {{
+ *   appState: Pick<AppState, 'interfaceType'> & { expandedButtons?: AppState['expandedButtons'] },
+ *   pluginState: Pick<DrawStateValues, 'mode'>
+ * }} context
  * @returns {boolean}
  */
 export const needsDrawTarget = ({ appState, pluginState }) =>

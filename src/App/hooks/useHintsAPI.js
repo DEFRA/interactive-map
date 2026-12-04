@@ -3,6 +3,8 @@ import { EVENTS as events } from '../../config/events.js'
 import { useService } from '../store/serviceContext.js'
 import { useApp } from '../store/appContext.js'
 
+/** @import { HintOptions } from '../../types.js' */
+
 /**
  * Wires the public showHint()/dismissHint() API onto the hints service.
  * The hints service already owns its own subscriber list (see Hints.jsx),
@@ -14,6 +16,7 @@ export const useHintsAPI = () => {
   const isHintActiveRef = useRef(false)
 
   useEffect(() => {
+    /** @param {{ text?: string, options?: HintOptions }} [hint] */
     const handleShowHint = ({ text, options } = {}) => {
       if (!text) {
         return
@@ -45,18 +48,19 @@ export const useHintsAPI = () => {
   // every instance that happened to have one showing — including maps the
   // user isn't even looking at.
   useEffect(() => {
-    return hints.subscribe((hint) => {
+    return /** @type {() => void} */ (hints.subscribe((hint) => {
       isHintActiveRef.current = Boolean(hint)
-    })
+    }))
   }, [hints])
 
   useEffect(() => {
+    /** @param {KeyboardEvent} event */
     const handleKeyDown = (event) => {
       if (event.key !== 'Escape' || !isHintActiveRef.current) {
         return
       }
       const container = layoutRefs.appContainerRef?.current
-      if (container && !container.contains(event.target)) {
+      if (container && !container.contains(/** @type {Node | null} */ (event.target))) {
         return
       }
       hints.dismiss()

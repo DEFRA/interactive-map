@@ -6,7 +6,16 @@
  * touchHandler.js can call either interchangeably via the injected moveCoord parameter).
  */
 
-/** Signature-compatible with edit/vertexOps.js's moveVertex — _index is unused, a Point has none. */
+/** @import { Coordinate } from 'ol/coordinate.js' */
+/** @import { EditableFeature, PointUndoOp } from '../types.js' */
+
+/**
+ * Signature-compatible with edit/vertexOps.js's moveVertex — _index is unused, a Point has none.
+ *
+ * @param {EditableFeature} olFeature - the point feature
+ * @param {number} _index
+ * @param {Coordinate} coord
+ */
 export const movePoint = (olFeature, _index, coord) => {
   olFeature.getGeometry().setCoordinates([...coord])
 }
@@ -15,6 +24,11 @@ export const movePoint = (olFeature, _index, coord) => {
 // reused unchanged) always produces that type, and keeping it lets applyPointUndo below mirror
 // edit/undoOps.js's applyUndo dispatch pattern with the shared leaf handlers' onVertexMoved
 // callbacks (which push {type: 'move_vertex', ...}) working completely unmodified.
+/**
+ * @param {EditableFeature} olFeature - the point feature
+ * @param {PointUndoOp} op
+ * @returns {number}
+ */
 export const undoMovePoint = (olFeature, op) => {
   const { previousCoord } = op
   olFeature.getGeometry().setCoordinates([...previousCoord])
@@ -24,6 +38,9 @@ export const undoMovePoint = (olFeature, op) => {
 /**
  * Dispatch the correct undo handler based on operation type — mirrors edit/undoOps.js's
  * applyUndo, but with the two op types a Point produces (a move, or a setGeometry).
+ *
+ * @param {EditableFeature} olFeature - the point feature
+ * @param {PointUndoOp} op
  * @returns {number} vertex index to re-select after undo (always 0), or -1 for none
  */
 export const applyPointUndo = (olFeature, op) => {

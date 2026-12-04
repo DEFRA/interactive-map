@@ -11,11 +11,25 @@ import { selectMarker } from './api/selectMarker.js'
 import { unselectMarker } from './api/unselectMarker.js'
 import { isMac } from '../../../src/utils/isMac.js'
 
+/**
+ * @import { ButtonDefinition, PluginManifest } from '../../../src/types.js'
+ * @import { InteractCallbackContext } from './types.js'
+ */
+
+/**
+ * The interact plugin's manifest. Its button sets `variant`, which the core's button renderer reads,
+ * but which `ButtonDefinition` does not declare.
+ *
+ * @typedef {Omit<PluginManifest, 'buttons'> & { buttons: Array<ButtonDefinition & { variant?: string }> }}
+ *   InteractManifest
+ */
+
 const SELECT_FEATURES_GROUP = 'Select'
 // Matches the map's own label-navigation shortcut (src/App/controls/keyboardShortcuts.js) —
 // same modifier, same Mac-aware label, different subject depending on what has focus.
 const altKeyHtml = isMac() ? '<kbd>Option</kbd>' : '<kbd>Alt</kbd>'
 
+/** @type {InteractManifest} */
 export const manifest = {
   InitComponent: InteractInit,
 
@@ -30,7 +44,7 @@ export const manifest = {
     variant: 'primary',
     // Shown with the crosshair, using the same needsTarget rule. Not shown for keyboard focus in
     // the map (Enter selects, and the button would hide as focus moved to it) or while the listbox has focus.
-    hiddenWhen: ({ appState, pluginState }) =>
+    hiddenWhen: /** @param {InteractCallbackContext} context */ ({ appState, pluginState }) =>
       !pluginState.enabled || pluginState.listboxFocused || !needsTarget({ appState, pluginState }),
     mobile: {
       slot: 'actions'

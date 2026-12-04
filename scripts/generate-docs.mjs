@@ -163,6 +163,13 @@ const codeName = (after) => {
   return null
 }
 
+// A function type written as a method, `{ bivarianceHack(a: A): R }['bivarianceHack']`, so that
+// TypeScript checks its parameters bivariantly. Shown as the plain function type `(a: A) => R`.
+const methodTypeAsFunction = (type) => {
+  const match = /^\{\s*(\w+)\((.*)\):\s*(.*?)\s*\}\[['"](\w+)['"]\]$/.exec(type)
+  return match && match[1] === match[4] ? `(${match[2]}) => ${match[3]}` : type
+}
+
 // Symbols by file: { typedefs: Map<name, typedef>, functions: Map<name, fn>, geojson: Set<name> }
 const parseSource = (abs) => {
   const text = fs.readFileSync(abs, 'utf8')
@@ -178,12 +185,15 @@ const parseSource = (abs) => {
     const typedefTag = tags.find((t) => t.tag === 'typedef')
     if (typedefTag) {
       const braced = readBalanced(typedefTag.text, '{', '}')
-      const type = braced ? collapse(braced[0]) : 'Object'
+      const type = braced ? methodTypeAsFunction(collapse(braced[0])) : 'Object'
       const name = (braced ? braced[1] : typedefTag.text).trim().split(/\s+/)[0]
       const properties = tags
         .filter((t) => t.tag === 'property' || t.tag === 'prop')
         .map((t) => parseNamedTag(t.text))
-      typedefs.set(name, { kind: 'typedef', file, name, type, description, properties })
+      const templates = tags
+        .filter((t) => t.tag === 'template')
+        .flatMap((t) => t.text.split(',').map((n) => n.trim().split(/\s+/)[0]).filter(Boolean))
+      typedefs.set(name, { kind: 'typedef', file, name, type, description, properties, templates })
       continue
     }
     if (!tags.some((t) => ['param', 'returns', 'return'].includes(t.tag)) && !description) {
@@ -354,6 +364,57 @@ const expandAliases = (type, symbolFile, lookup) => replaceNames(type, (name, of
     : `(${expanded})`
 })
 
+// Function type aliases such as `ContextCallback<boolean>` are shown as their signature, e.g.
+// `(context: CallbackContext) => boolean`, with any type arguments put in place. Aliases inside type
+// arguments, as in `Record<string, PluginApiMethod>`, are expanded too.
+const expandFunctionAliases = (type, symbolFile, lookup) => {
+  let out = ''
+  let i = 0
+  while (i < type.length) {
+    const match = /^[A-Z]\w*/.exec(type.slice(i))
+    const prev = type[i - 1]
+    if (!match || (prev && /[\w.'"]/.test(prev))) {
+      out += type[i]
+      i++
+      continue
+    }
+    const name = match[0]
+    let end = i + name.length
+    let args = []
+    if (type[end] === '<') {
+      const angled = readBalanced(type.slice(end), '<', '>')
+      if (angled) {
+        args = splitTopLevel(angled[0], ',')
+        end = type.length - angled[1].length
+      }
+    }
+    let alias
+    try {
+      // A name found in more than one place is taken from the documented file's top-level folder
+      alias = lookup.find(name, ['typedefs'], [path.dirname(symbolFile), symbolFile.split('/')[0]])
+    } catch {
+      alias = null
+    }
+    // Component types keep their name: a props signature is harder to read than `ComponentType`.
+    if (!alias || alias.properties.length || !/^\(.*\)\s*=>/.test(alias.type) || /=>\s*ReactNode$/.test(alias.type)) {
+      out += name
+      i += name.length
+      continue
+    }
+    let signature = alias.type
+    alias.templates.forEach((template, index) => {
+      signature = signature.replace(new RegExp(`\\b${template}\\b`, 'g'), args[index] ?? 'unknown')
+    })
+    signature = formatType(signature, alias.file, lookup)
+    // Parenthesised where it is part of a union, an intersection or an array type
+    const before = out.trimEnd().slice(-1)
+    const after = type.slice(end).trimStart()[0]
+    out += '|&'.includes(before || ' ') || '|&['.includes(after || ' ') ? `(${signature})` : signature
+    i = end
+  }
+  return out
+}
+
 const formatType = (type, symbolFile, lookup) => {
   const geojson = lookup.geojsonNames(symbolFile)
   const out = replaceNames(
@@ -361,7 +422,7 @@ const formatType = (type, symbolFile, lookup) => {
       .replace(/import\(['"]geojson['"]\)\./g, 'GeoJSON.')
       .replace(/import\(['"][^'"]+['"]\)\./g, ''),
     (name, offset, chunk) => geojson.has(name) && chunk[offset - 1] !== '.' ? `GeoJSON.${name}` : name)
-  return expandAliases(out, symbolFile, lookup)
+  return expandAliases(expandFunctionAliases(out, symbolFile, lookup), symbolFile, lookup)
 }
 
 const escapeCell = (text) => text.replace(/[\\|]/g, '\\$&')

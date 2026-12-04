@@ -1,10 +1,12 @@
+/** @import { ConfigDefaults } from '../types.js' */
+
 /**
  * Default configuration options for InteractiveMap.
  *
  * These values are used when no corresponding option is provided by the consumer.
  * See {@link InteractiveMapConfig} in types.js for full property documentation.
  *
- * @type {Partial<import('../types.js').InteractiveMapConfig>}
+ * @type {ConfigDefaults}
  */
 const defaults = {
   appColorScheme: 'light',

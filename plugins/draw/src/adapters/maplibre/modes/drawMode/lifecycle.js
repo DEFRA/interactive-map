@@ -1,10 +1,25 @@
 import { stopIfGlobalAltKey } from '../../../../../../../src/utils/globalAltShortcuts.js'
 
+/** @import { DrawFeature } from '@mapbox/mapbox-gl-draw' */
+/**
+ * @import {
+ *   DrawEntryOptions, DrawModeListenerName, LifecycleContext, LifecycleDeps, ListenerEntry, ParentDrawState
+ * } from './types.js'
+ */
+
 /**
  * Setup / teardown for the shared draw mode: binds the window/container/map event
  * handlers on entry and removes them on exit. Part of createDrawMode.
+ *
+ * @template {ParentDrawState & import('./types.js').DrawSessionFields} S - the full mode state
+ * @param {LifecycleDeps<S>} deps
  */
 export const createLifecycle = ({ ParentMode, featureProp, excludeFeatureIdFromSetup }) => ({
+  /**
+   * @this {LifecycleContext<S>}
+   * @param {DrawEntryOptions} options
+   * @returns {S}
+   */
   onSetup (options) {
     const { map } = this
 
@@ -14,18 +29,20 @@ export const createLifecycle = ({ ParentMode, featureProp, excludeFeatureIdFromS
       ? { ...options, featureId: null }
       : options
 
-    const state = {
+    // The parent's state and the options; vertexMarker is assigned below
+    const state = /** @type {S} */ ({
       ...ParentMode.onSetup.call(this, parentOptions),
       ...options
-    }
+    })
 
-    // Add initial props
-    state[featureProp].properties = options.properties
+    // Add initial props (the parent's onSetup created the feature)
+    ;/** @type {DrawFeature} */ (state[featureProp]).properties = options.properties
 
     const { container, vertexMarkerId, getInterfaceType } = state
     const currentInterfaceType = getInterfaceType ? getInterfaceType() : state.interfaceType
     state.interfaceType = currentInterfaceType
-    const vertexMarker = container.querySelector(`#${vertexMarkerId}`)
+    // The marker, when there is one, is an HTML element
+    const vertexMarker = /** @type {HTMLElement | null} */ (container.querySelector(`#${vertexMarkerId}`))
     state.vertexMarker = vertexMarker
     if (['touch', 'keyboard'].includes(currentInterfaceType)) {
       this._showCrossHair(state)
@@ -43,6 +60,10 @@ export const createLifecycle = ({ ParentMode, featureProp, excludeFeatureIdFromS
     }
 
     // Bind all handlers once
+    /**
+     * @param {DrawModeListenerName} name
+     * @param {(this: LifecycleContext<S>, state: S, event: never) => void} fn
+     */
     const bind = (name, fn) => (this[name] = fn.bind(this, state))
     const handlers = {
       keydownHandler: this.onKeydown,
@@ -57,9 +78,11 @@ export const createLifecycle = ({ ParentMode, featureProp, excludeFeatureIdFromS
       undoHandler: this.onUndo,
       interfaceTypeChangeHandler: this.onInterfaceTypeChange
     }
-    Object.entries(handlers).forEach(([k, fn]) => bind(k, fn))
+    // Object.entries types the keys as strings; they are the keys of handlers
+    Object.entries(handlers).forEach(([k, fn]) => bind(/** @type {DrawModeListenerName} */ (k), fn))
 
     // Register events
+    /** @type {ListenerEntry[]} */
     this._listeners = [
       [window, 'keydown', this.keydownHandler],
       [window, 'keyup', this.keyupHandler],
@@ -77,14 +100,23 @@ export const createLifecycle = ({ ParentMode, featureProp, excludeFeatureIdFromS
       [map, 'draw.undo', this.undoHandler],
       [map, 'draw.interfacetypechange', this.interfaceTypeChangeHandler]
     ]
-    this._listeners.forEach(([target, eventName, handler, opts]) => target.addEventListener ? target.addEventListener(eventName, handler, opts) : target.on(eventName, handler))
+    // Each DOM listener receives the DOM event it is registered for
+    this._listeners.forEach(([target, eventName, handler, opts]) => target.addEventListener
+      ? target.addEventListener(eventName, /** @type {EventListener} */ (handler), opts)
+      : target.on(eventName, handler))
 
     return state
   },
 
+  /**
+   * @this {LifecycleContext<S>}
+   * @param {S} state
+   */
   onStop (state) {
     ParentMode.onStop.call(this, state)
-    this._listeners.forEach(([target, eventName, handler, opts]) => target.removeEventListener ? target.removeEventListener(eventName, handler, opts) : target.off(eventName, handler))
+    this._listeners.forEach(([target, eventName, handler, opts]) => target.removeEventListener
+      ? target.removeEventListener(eventName, /** @type {EventListener} */ (handler), opts)
+      : target.off(eventName, handler))
     // Don't leave a stale closure over this mode's state on the shared crossHair object once
     // it's gone — the next owner (e.g. interact re-enabling) assigns its own before this one
     // could ever be invoked again, but this avoids relying on that ordering.

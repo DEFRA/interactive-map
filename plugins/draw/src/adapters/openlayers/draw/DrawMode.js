@@ -10,6 +10,50 @@ import { MIN_VERTICES } from '../../../validation/rules.js'
 import { createLiveStroke } from '../../../validation/liveStroke.js'
 import { createLiveDrawChecks } from '../../../validation/liveDrawChecks.js'
 
+/** @import OLMap from 'ol/Map.js' */
+/** @import Feature from 'ol/Feature.js' */
+/** @import MapBrowserEvent from 'ol/MapBrowserEvent.js' */
+/** @import { Coordinate } from 'ol/coordinate.js' */
+/** @import { Feature as GeoJSONFeature, LineString, Polygon } from 'geojson' */
+/** @import { DrawManager } from '../core/OLDrawManager.js' */
+/** @import { FeatureStore } from '../core/featureStore.js' */
+/**
+ * @import { DrawGeometryType, DrawModeInstance, InterfaceType, LiveDrawChecks, LiveStroke, LiveUpdate,
+ *   ModeOptions, PlainGeometry, PreviewValidator, SketchFeature } from '../types.js'
+ */
+
+/** @typedef {ModeOptions & { geometryType: DrawGeometryType }} DrawModeOptions */
+
+/**
+ * attemptPlacement from validation/validateGeometry.js, with the onGeometryPreview it reads.
+ *
+ * @typedef {(params: { placed: Coordinate[], point: Coordinate, geometryType: DrawGeometryType,
+ *   onGeometryPreview?: PreviewValidator }) => { valid: true } | { valid: false, blocked: unknown }}
+ *   AttemptPlacement
+ */
+
+/**
+ * The parts of the Draw interaction's private sketch layer that this module uses.
+ *
+ * @typedef {Object} SketchOverlay
+ * @property {() => void} changed - requests a redraw
+ * @property {boolean} updateWhileAnimating_ - redraws on every frame of a view animation
+ */
+
+/**
+ * OL internal: overlay_ is the private VectorLayer used for the sketch geometry.
+ *
+ * @param {Draw} drawInteraction
+ * @returns {SketchOverlay}
+ */
+const sketchOverlay = (drawInteraction) =>
+  /** @type {{ overlay_: SketchOverlay }} */ (/** @type {unknown} */ (drawInteraction)).overlay_
+
+/**
+ * @param {DrawGeometryType} geometryType
+ * @param {SketchFeature | null} sketchFeature
+ * @returns {boolean}
+ */
 const canFinish = (geometryType, sketchFeature) => {
   if (!sketchFeature) { return false }
   return getPlacedSketchCoords(sketchFeature.getGeometry()).length >= MIN_VERTICES[geometryType]
@@ -21,6 +65,13 @@ const DUPLICATE_TOLERANCE_PX = 2
 // see canPlaceVertex in createDrawMode), and duplicate clicks on the last placed
 // vertex while the shape is not yet finishable (once finishable, clicking the last
 // vertex is OL's finish gesture).
+/**
+ * @param {OLMap} map
+ * @param {DrawGeometryType} geometryType
+ * @param {() => SketchFeature | null} getSketchFeature
+ * @param {(coordinate: Coordinate) => boolean} canPlaceVertex
+ * @returns {(e: MapBrowserEvent) => boolean}
+ */
 export const buildCondition = (map, geometryType, getSketchFeature, canPlaceVertex) => (e) => {
   if (!noModifierKeys(e)) { return false }
   const sf = getSketchFeature()
@@ -39,8 +90,13 @@ const TRAILING_COORDS = { Polygon: 2, LineString: 1 }
 
 // The placed-only GeoJSON of an in-progress sketch (lon/lat), dropping the trailing
 // cursor-tracking coords so validation tests just the committed vertices.
+/**
+ * @param {FeatureStore} store
+ * @param {SketchFeature} sketchFeature
+ */
 const placedFeatureGeoJSON = (store, sketchFeature) => {
-  const gj = store.toGeoJSON(sketchFeature)
+  // The sketch is a Polygon or LineString
+  const gj = /** @type {GeoJSONFeature<LineString | Polygon>} */ (store.toGeoJSON(sketchFeature))
   const type = gj.geometry.type
   const trailing = TRAILING_COORDS[type]
   const ring = type === 'Polygon' ? gj.geometry.coordinates[0] : gj.geometry.coordinates
@@ -54,9 +110,17 @@ const placedFeatureGeoJSON = (store, sketchFeature) => {
 // Attempt a placement (mouse click, crosshair tap, Enter) through the shared
 // placement rules + user callback. On a veto the vertex never appears and a
 // PLACEMENT_BLOCKED event carries the reason.
+/**
+ * @param {Object} deps
+ * @param {DrawManager} deps.manager
+ * @param {DrawGeometryType} deps.geometryType
+ * @param {() => SketchFeature | null} deps.getSketch
+ * @returns {(coordinate: Coordinate) => boolean}
+ */
 export const buildCanPlaceVertex = ({ manager, geometryType, getSketch }) => (coordinate) => {
   const sketch = getSketch()
-  const result = attemptPlacement({
+  // attemptPlacement reads onGeometryPreview, which its JSDoc type leaves out
+  const result = /** @type {AttemptPlacement} */ (attemptPlacement)({
     placed: sketch ? getPlacedSketchCoords(sketch.getGeometry()) : [],
     point: coordinate,
     geometryType,
@@ -71,10 +135,17 @@ export const buildCanPlaceVertex = ({ manager, geometryType, getSketch }) => (co
 // Build the displayed-geometry payload (placed vertices + cursor) for the live
 // stroke check from the current sketch, plus the placed-vertex count for the
 // minimum-vertices threshold.
+/**
+ * @param {DrawGeometryType} geometryType
+ * @param {SketchFeature} sketch
+ * @returns {{ feature: LiveUpdate['feature'], numVertices: number }}
+ */
 const displayedSketch = (geometryType, sketch) => {
   const geom = sketch.getGeometry()
   const coords = geom.getCoordinates()
-  const ring = geometryType === 'Polygon' ? (coords[0] ?? []) : coords
+  // The polygon's outer ring, or the line's coordinates
+  const ring = /** @type {Coordinate[]} */ (geometryType === 'Polygon' ? (coords[0] ?? []) : coords)
+  /** @type {PlainGeometry} */
   const geometry = geometryType === 'Polygon'
     ? { type: 'Polygon', coordinates: [ring] }
     : { type: 'LineString', coordinates: ring }
@@ -82,6 +153,12 @@ const displayedSketch = (geometryType, sketch) => {
 }
 
 // Commit a finished sketch to the store under the requested id and emit CREATE.
+/**
+ * @param {DrawManager} manager
+ * @param {Feature} olFeature
+ * @param {string} featureId
+ * @param {Record<string, unknown>} properties
+ */
 const finalizeDrawnFeature = (manager, olFeature, featureId, properties) => {
   olFeature.setId(String(featureId))
   olFeature.setProperties(properties)
@@ -92,10 +169,21 @@ const finalizeDrawnFeature = (manager, olFeature, featureId, properties) => {
 // Wire the OL Draw interaction's lifecycle: track the sketch, react to every sketch
 // geometry change (vertex count + live validity), finalise on end, and report a
 // cancel on abort.
+/**
+ * @param {Draw} drawInteraction
+ * @param {Object} deps
+ * @param {DrawManager} deps.manager
+ * @param {string} deps.featureId
+ * @param {Record<string, unknown>} deps.properties
+ * @param {(feature: SketchFeature) => void} deps.onStart
+ * @param {() => void} deps.onSketchChange
+ */
 const attachDrawListeners = (drawInteraction, { manager, featureId, properties, onStart, onSketchChange }) => {
   drawInteraction.on('drawstart', (e) => {
-    onStart(e.feature)
-    e.feature.getGeometry().on('change', onSketchChange)
+    // A Polygon or LineString Draw interaction sketches a feature of that type
+    const feature = /** @type {SketchFeature} */ (e.feature)
+    onStart(feature)
+    feature.getGeometry().on('change', onSketchChange)
   })
   drawInteraction.on('drawend', (e) => finalizeDrawnFeature(manager, e.feature, featureId, properties))
   drawInteraction.on('drawabort', () => { manager.emit(ADAPTER_EVENTS.CANCEL) })
@@ -104,8 +192,13 @@ const attachDrawListeners = (drawInteraction, { manager, featureId, properties, 
 // Tracks placed-vertex count and emits VERTEX_CHANGE plus, on each genuine placement,
 // a commit-level GEOMETRY_CHANGE ('change') for validation. Deferred a tick so it
 // reports the shape after the current click settles.
+/**
+ * @param {DrawManager} manager
+ * @param {() => SketchFeature | null} getSketch
+ */
 const createVertexTracker = (manager, getSketch) => {
   let lastPlacedCount = 0
+  /** @param {number} vertexIndex */
   const emit = (vertexIndex) => {
     setTimeout(() => {
       const sketch = getSketch()
@@ -134,6 +227,23 @@ const createVertexTracker = (manager, getSketch) => {
 }
 
 // The mode interface consumed by OLDrawManager.
+/**
+ * @param {Object} deps
+ * @param {OLMap} deps.map
+ * @param {DrawManager} deps.manager
+ * @param {Draw} deps.drawInteraction
+ * @param {ReturnType<typeof createDrawInput>} deps.input
+ * @param {DrawGeometryType} deps.geometryType
+ * @param {() => SketchFeature | null} deps.getSketch
+ * @param {() => void} deps.updateVertexCount
+ * @param {() => void} deps.emitUndoValidation
+ * @param {() => void} deps.onStylesChanged
+ * @param {() => void} deps.clearSketch
+ * @param {(invalid: boolean) => void} deps.setInvalid
+ * @param {LiveStroke} deps.liveStroke
+ * @param {LiveDrawChecks} deps.liveDrawChecks
+ * @returns {DrawModeInstance}
+ */
 const buildDrawModeApi = ({ map, manager, drawInteraction, input, geometryType, getSketch, updateVertexCount, emitUndoValidation, onStylesChanged, clearSketch, setInvalid, liveStroke, liveDrawChecks }) => ({
   done () {
     if (canFinish(geometryType, getSketch())) { drawInteraction.finishDrawing() }
@@ -141,14 +251,19 @@ const buildDrawModeApi = ({ map, manager, drawInteraction, input, geometryType, 
   cancel () { drawInteraction.abortDrawing() },
   undo () { drawInteraction.removeLastPoint(); updateVertexCount(); emitUndoValidation() },
   setInvalid,
+  /** @param {InterfaceType} type */
   setInterfaceType (type) { input.setInterfaceType(type) },
   // Tags the sketch feature so createSketchStyle can pick the split-specific
   // colour (see styles.js); no-op before any sketch exists.
+  /**
+   * @param {string} property
+   * @param {unknown} value
+   */
   setDrawingPreviewProperty (property, value) {
     const sketch = getSketch()
     if (!sketch) { return }
     sketch.set(property, value)
-    drawInteraction.overlay_.changed()
+    sketchOverlay(drawInteraction).changed()
   },
   destroy () {
     liveStroke.destroy()
@@ -163,6 +278,16 @@ const buildDrawModeApi = ({ map, manager, drawInteraction, input, geometryType, 
 })
 
 // Build the touch/keyboard draw input for the interaction.
+/**
+ * @param {Object} deps
+ * @param {Draw} deps.drawInteraction
+ * @param {ModeOptions} deps.options
+ * @param {DrawGeometryType} deps.geometryType
+ * @param {() => SketchFeature | null} deps.getSketch
+ * @param {() => void} deps.updateVertexCount
+ * @param {() => void} deps.emitUndoValidation
+ * @param {(coordinate: Coordinate) => boolean} deps.canPlaceVertex
+ */
 const buildDrawInput = ({ drawInteraction, options, geometryType, getSketch, updateVertexCount, emitUndoValidation, canPlaceVertex }) =>
   createDrawInput({
     drawInteraction,
@@ -179,9 +304,15 @@ const buildDrawInput = ({ drawInteraction, options, geometryType, getSketch, upd
     }
   })
 
+/**
+ * @param {{ map: OLMap, manager: DrawManager, options: ModeOptions }} params
+ * @returns {DrawModeInstance}
+ */
 export const createDrawMode = ({ map, manager, options }) => {
-  const { geometryType, featureId, properties = {} } = options
+  // OLDrawAdapter sets the geometry type for draw_polygon and draw_line
+  const { geometryType, featureId, properties = {} } = /** @type {DrawModeOptions} */ (options)
 
+  /** @type {SketchFeature | null} */
   let sketchFeature = null
   let invalid = false
   let currentSketchStyle = manager.styles.createSketchStyle(geometryType)
@@ -200,23 +331,26 @@ export const createDrawMode = ({ map, manager, options }) => {
   })
   map.addInteraction(drawInteraction)
 
+  /** @param {boolean} next */
   const setSketchInvalid = (next) => {
     invalid = next
     currentSketchStyle = manager.styles.createSketchStyle(geometryType, invalid)
-    drawInteraction.overlay_.changed()
+    sketchOverlay(drawInteraction).changed()
   }
   // liveStroke stays a real createLiveStroke instance (not just a set() sink)
   // since edit mode drives its own separate instance the same way — kept here
   // for consistency with that pattern, even though draw mode only ever calls
   // set() on it (see liveDrawChecks.js, which is flip-guarded itself). There's
   // no equivalent cross-mode instance for Add-point, so that verdict emits directly.
-  const liveStroke = createLiveStroke({ onChange: setSketchInvalid })
+  // createLiveStroke's JSDoc types its members as Function
+  const liveStroke = /** @type {LiveStroke} */ (/** @type {unknown} */ (createLiveStroke({ onChange: setSketchInvalid })))
   // Computes both verdicts from a SINGLE throttled call to the user's callback
   // per sketch change (see liveDrawChecks.js for why that matters).
-  const liveDrawChecks = createLiveDrawChecks({
+  // createLiveDrawChecks's JSDoc types its members as Function
+  const liveDrawChecks = /** @type {LiveDrawChecks} */ (createLiveDrawChecks({
     onStrokeChange: (nextInvalid, reason) => liveStroke.set(nextInvalid, reason),
     onPlaceChange: (vetoed, reason) => manager.emit(ADAPTER_EVENTS.CAN_PLACE_CHANGE, { canPlace: !vetoed, reason })
-  })
+  }))
   const liveMode = MODE_BY_GEOMETRY[geometryType]
   const updateLiveValidity = () => {
     if (!sketchFeature) { return }
@@ -227,14 +361,14 @@ export const createDrawMode = ({ map, manager, options }) => {
   // Update sketch style when map style changes
   const onStylesChanged = () => {
     currentSketchStyle = manager.styles.createSketchStyle(geometryType, invalid)
-    drawInteraction.overlay_.changed()
+    sketchOverlay(drawInteraction).changed()
   }
   manager.on(STYLES_CHANGED_EVENT, onStylesChanged)
   // OL internal: overlay_ is the private VectorLayer used for the sketch geometry.
   // updateWhileAnimating_ forces per-frame redraws during view animations (keyboard pan).
   // Without this, geom.setCoordinates() calls are ignored while the ANIMATING hint is set.
   // Check ol/interaction/Draw.js and ol/layer/BaseVector.js if this breaks after an OL upgrade.
-  drawInteraction.overlay_.updateWhileAnimating_ = true
+  sketchOverlay(drawInteraction).updateWhileAnimating_ = true
 
   attachDrawListeners(drawInteraction, {
     manager,

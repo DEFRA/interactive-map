@@ -5,12 +5,23 @@ import { getValueForStyle } from '../../../../../src/utils/getValueForStyle.js'
 const BORDER_WIDTH = 2
 const PATTERN_TILE_SIZE = 16
 
+/**
+ * @import { MapStyleConfig, PatternRegistry } from '../../../../../src/types.js'
+ * @import { MapKeyKeyDefinition } from '../../types.js'
+ */
+
 // No viewBox: the band stretches to its column's width, and a viewBox would scale the
 // pattern tile and stroke with it. Shapes and userSpaceOnUse tiles resolve in real pixels.
+/**
+ * A band in a ramp group, filled with the entry's fill or pattern.
+ *
+ * @param {{ mapStyle: MapStyleConfig, keyDefinition: MapKeyKeyDefinition, patternRegistry: PatternRegistry }} props
+ */
 export const KeySvgRamp = ({ mapStyle, keyDefinition, patternRegistry }) => {
   const { style, hasPattern } = keyDefinition
   const patternId = 'im-c-map-key-ramp-' + useId().replace(/[^\w-]/g, '')
-  const paths = hasPattern ? patternRegistry.getKeyPatternPaths(style, mapStyle.id) : null
+  // Cast: getKeyPatternPaths passes the id to getValueForStyle, which accepts a style without an id
+  const paths = hasPattern ? patternRegistry.getKeyPatternPaths(style, /** @type {string} */ (mapStyle.id)) : null
   const stroke = getValueForStyle(style.stroke, mapStyle.id)
   const fill = paths ? `url(#${patternId})` : getValueForStyle(style.fill, mapStyle.id)
 
@@ -34,7 +45,7 @@ export const KeySvgRamp = ({ mapStyle, keyDefinition, patternRegistry }) => {
         width='100%'
         height='100%'
         fill={fill || 'none'}
-        stroke={stroke}
+        stroke={stroke ?? undefined}
         strokeWidth={stroke ? BORDER_WIDTH * 2 : undefined}
       />
     </svg>

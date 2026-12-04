@@ -10,10 +10,49 @@ import { createSpatialListRegistry } from './registry/spatialListRegistry.js'
 import { mergeManifests } from './registry/mergeManifests.js'
 import { App } from './App.jsx'
 
+/**
+ * @import { Root } from 'react-dom/client'
+ * @import { ButtonRegistry, ControlRegistry, EventBus, InitialiseAppOptions, KeyboardShortcutRegistry, MapProvider,
+ *   PanelRegistry, PluginInstance, PluginRegistry, RegisteredPlugin, SpatialListRegistry } from '../types.js'
+ */
+
+/**
+ * The registries of one map. They are kept for the map's root element, so they persist when the app is
+ * closed and opened again.
+ *
+ * @typedef {Object} AppRegistries
+ * @property {ButtonRegistry} buttonRegistry
+ * @property {PanelRegistry} panelRegistry
+ * @property {ControlRegistry} controlRegistry
+ * @property {PluginRegistry} pluginRegistry
+ * @property {KeyboardShortcutRegistry} keyboardShortcutRegistry
+ * @property {SpatialListRegistry} spatialListRegistry
+ */
+
+/**
+ * What initialiseApp returns. InteractiveMap takes `_root` off it and copies the rest onto itself, apart from
+ * the event bus methods, which it has already.
+ *
+ * @typedef {Object} AppInstance
+ * @property {Root} [_root] - the React root
+ * @property {EventBus['on']} on
+ * @property {EventBus['off']} off
+ * @property {EventBus['emit']} emit
+ * @property {() => void} unmount - unmounts the app and destroys the map
+ */
+
+/** @type {WeakMap<HTMLElement, Root>} */
 const rootMap = new WeakMap()
+/** @type {WeakMap<HTMLElement, MapProvider>} */
 const mapProviderMap = new WeakMap()
+/** @type {WeakMap<HTMLElement, AppRegistries>} */
 const registryMap = new WeakMap()
 
+/**
+ * @param {HTMLElement} rootElement
+ * @param {EventBus} eventBus
+ * @returns {AppRegistries}
+ */
 const getOrCreateRegistries = (rootElement, eventBus) => {
   let registries = registryMap.get(rootElement)
   if (!registries) {
@@ -35,6 +74,13 @@ const getOrCreateRegistries = (rootElement, eventBus) => {
   return registries
 }
 
+/**
+ * Loads each plugin and registers it with its manifest overrides applied.
+ *
+ * @param {PluginInstance[]} plugins
+ * @param {(plugin: RegisteredPlugin) => void} registerPlugin
+ * @returns {Promise<void>}
+ */
 const loadPlugins = async (plugins, registerPlugin) => {
   for (const plugin of plugins) {
     if (typeof plugin.load === 'function') {
@@ -58,6 +104,14 @@ const loadPlugins = async (plugins, registerPlugin) => {
   }
 }
 
+/**
+ * Renders the app into the root element, reusing the map provider, registries and React root from an
+ * earlier open of the same map.
+ *
+ * @param {HTMLElement} rootElement
+ * @param {InitialiseAppOptions} options
+ * @returns {Promise<AppInstance>}
+ */
 export async function initialiseApp (rootElement, {
   MapProvider: MapProviderClass,
   mapProviderConfig,
@@ -99,6 +153,7 @@ export async function initialiseApp (rootElement, {
     rootMap.set(rootElement, root)
   }
 
+  /** @type {AppInstance} */
   const appInstance = {
     _root: root,
 

@@ -1,11 +1,45 @@
 import { coordToPixel, pixelDist } from '../utils/olCoords.js'
 import { getLastPlacedSketchCoord } from '../utils/sketchHelpers.js'
 
+/** @import OLMap from 'ol/Map.js' */
+/** @import Draw from 'ol/interaction/Draw.js' */
+/** @import LineString from 'ol/geom/LineString.js' */
+/** @import Polygon from 'ol/geom/Polygon.js' */
+/** @import { Coordinate } from 'ol/coordinate.js' */
+/** @import { SnapController } from '../snap/snapManager.js' */
+/** @import { OLMapProvider, SketchFeature } from '../types.js' */
+
+/**
+ * @typedef {Object} VertexPlacementOptions
+ * @property {Draw} drawInteraction
+ * @property {OLMapProvider} mapProvider
+ * @property {SnapController | null} [snap]
+ * @property {() => boolean} [canFinish] - whether the sketch has enough vertices to finish
+ * @property {(coord: Coordinate) => boolean} [canPlace] - the placement gate
+ */
+
+/**
+ * @typedef {Object} TryCloseOptions
+ * @property {Draw} drawInteraction
+ * @property {() => boolean} [canFinish]
+ * @property {LineString | Polygon} geom - the sketch geometry
+ * @property {Coordinate[]} sketchCoords - the line's coordinates, or the polygon's outer ring
+ * @property {Coordinate} coord - the coordinate being placed
+ * @property {Coordinate | null} lastPlacedCoord
+ */
+
 const SNAP_TOLERANCE = 12 // pixels
 // Minimum ring length to allow snap-to-close (placed vertices + rubber-band)
 const MIN_SKETCH_COORDS = { Polygon: 4, LineString: 3 }
 const DUPLICATE_TOLERANCE_PX = 2
 
+/**
+ * @param {OLMap} map
+ * @param {Coordinate} coord
+ * @param {Coordinate[]} sketchCoords
+ * @param {string} geometryType
+ * @returns {boolean}
+ */
 export const isCloseToFirstVertex = (map, coord, sketchCoords, geometryType) => {
   if (geometryType !== 'Polygon' || sketchCoords.length < MIN_SKETCH_COORDS.Polygon) {
     return false
@@ -18,13 +52,20 @@ export const isCloseToFirstVertex = (map, coord, sketchCoords, geometryType) => 
   return pixelDist(currentPixel, firstPixel) < SNAP_TOLERANCE
 }
 
+/**
+ * @param {LineString | Polygon} geom - the sketch geometry
+ * @param {Coordinate} centerCoord
+ */
 export const applyRubberbanding = (geom, centerCoord) => {
   if (geom.getType() === 'LineString') {
-    const updated = [...geom.getCoordinates()]
+    // getType() names the geometry class
+    const line = /** @type {LineString} */ (geom)
+    const updated = [...line.getCoordinates()]
     updated[updated.length - 1] = centerCoord
-    geom.setCoordinates(updated)
+    line.setCoordinates(updated)
   } else if (geom.getType() === 'Polygon') {
-    const updated = geom.getCoordinates().map((ring, i) => {
+    const polygon = /** @type {Polygon} */ (geom)
+    const updated = polygon.getCoordinates().map((ring, i) => {
       if (i !== 0) {
         return ring
       }
@@ -32,7 +73,7 @@ export const applyRubberbanding = (geom, centerCoord) => {
       r[r.length - 1] = centerCoord
       return r
     })
-    geom.setCoordinates(updated)
+    polygon.setCoordinates(updated)
   } else {
     // No action
   }
@@ -43,7 +84,8 @@ export const applyRubberbanding = (geom, centerCoord) => {
  * lastPlacedCoord bookkeeping: returns the updated value alongside whether the
  * coordinate was consumed as a close/finish attempt (caller must not append).
  *
- * @returns {{ handled: boolean, lastPlacedCoord: number[] | null }}
+ * @param {TryCloseOptions} options
+ * @returns {{ handled: boolean, lastPlacedCoord: Coordinate | null }}
  */
 const tryClose = ({ drawInteraction, canFinish, geom, sketchCoords, coord, lastPlacedCoord }) => {
   if (lastPlacedCoord && lastPlacedCoord[0] === coord[0] && lastPlacedCoord[1] === coord[1]) {
@@ -51,7 +93,8 @@ const tryClose = ({ drawInteraction, canFinish, geom, sketchCoords, coord, lastP
     if (canFinish?.()) { drawInteraction.finishDrawing() }
     return { handled: true, lastPlacedCoord: null }
   }
-  const map = drawInteraction.getMap()
+  // The interaction is on the map while a sketch is in progress
+  const map = /** @type {OLMap} */ (drawInteraction.getMap())
   if (isCloseToFirstVertex(map, coord, sketchCoords, geom.getType())) {
     drawInteraction.finishDrawing()
     return { handled: true, lastPlacedCoord }
@@ -82,7 +125,8 @@ const tryClose = ({ drawInteraction, canFinish, geom, sketchCoords, coord, lastP
  * center: rubber-band updates, duplicate suppression when OL already committed
  * the same tap, close-on-repeat and close-near-first-vertex behaviour.
  *
- * @returns {{ placeVertex, updateRubberbanding, clearLastCoord }}
+ * @param {VertexPlacementOptions} options
+ * @returns {{ placeVertex: () => void, updateRubberbanding: () => void, clearLastCoord: () => void }}
  */
 // Both snappedCenter and updateRubberbanding are only ever reached via the crosshair path
 // (Enter, the add-vertex button, or the crosshair's own click) — never a real mouse click,
@@ -92,14 +136,18 @@ const tryClose = ({ drawInteraction, canFinish, geom, sketchCoords, coord, lastP
 // *when* to call updateRubberbanding at all (see draw/drawInput.js's onCenterChange etc.),
 // not this file.
 export const createVertexPlacement = ({ drawInteraction, mapProvider, snap, canFinish, canPlace }) => {
+  /** @type {SketchFeature | null} */
   let sketchFeature = null
+  /** @type {Coordinate | null} */
   let lastPlacedCoord = null
 
+  /** @param {SketchFeature | null} [feature] */
   const resetSketch = (feature = null) => {
     sketchFeature = feature
     lastPlacedCoord = null
   }
-  drawInteraction.on('drawstart', (event) => resetSketch(event.feature))
+  // A Polygon or LineString Draw interaction sketches a feature of that type
+  drawInteraction.on('drawstart', (event) => resetSketch(/** @type {SketchFeature} */ (event.feature)))
   drawInteraction.on('drawend', () => resetSketch())
   drawInteraction.on('drawabort', () => resetSketch())
 
@@ -130,7 +178,8 @@ export const createVertexPlacement = ({ drawInteraction, mapProvider, snap, canF
     if (sketchFeature) {
       const geom = sketchFeature.getGeometry()
       const rawCoords = geom.getCoordinates()
-      const sketchCoords = geom.getType() === 'Polygon' ? (rawCoords[0] || []) : rawCoords
+      // The polygon's outer ring, or the line's coordinates
+      const sketchCoords = /** @type {Coordinate[]} */ (geom.getType() === 'Polygon' ? (rawCoords[0] || []) : rawCoords)
       const result = tryClose({ drawInteraction, canFinish, geom, sketchCoords, coord, lastPlacedCoord })
       lastPlacedCoord = result.lastPlacedCoord
       if (result.handled) { return }

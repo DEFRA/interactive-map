@@ -2,6 +2,22 @@ import { useEffect, useRef } from 'react'
 import { EVENTS } from '../../../../src/config/events.js'
 import { attachEvents } from '../events.js'
 
+/**
+ * @import { AppState, EventBus } from '../../../../src/types.js'
+ * @import { HandleInteraction, InteractButton, InteractMapState, InteractPluginState } from '../types.js'
+ */
+
+/**
+ * Attaches the plugin's event handlers while it is enabled, and wires the cross hair's own click.
+ *
+ * @param {Object} options
+ * @param {InteractPluginState} options.pluginState
+ * @param {AppState} options.appState
+ * @param {InteractMapState} options.mapState
+ * @param {Record<string, InteractButton>} options.buttonConfig
+ * @param {EventBus} options.eventBus
+ * @param {HandleInteraction} options.handleInteraction
+ */
 export function useAttachEvents ({ pluginState, appState, mapState, buttonConfig, eventBus, handleInteraction }) {
   // Refs updated synchronously each render — keeps callbacks fresh without re-attaching events
   const handleInteractionRef = useRef(handleInteraction)

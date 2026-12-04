@@ -6,12 +6,17 @@ import { getItemsBySlot } from './slotAggregator.js'
 import { useEvaluateProp } from '../hooks/useEvaluateProp.js'
 import { useApplicationModeFilter } from '../hooks/useApplicationModeFilter.js'
 
-const SlotItemsContext = createContext(new Map())
+/** @import { ReactNode } from 'react' */
+/** @import { SlotItem } from '../../types.js' */
+
+const SlotItemsContext = createContext(/** @type {Map<string | undefined, SlotItem[]>} */ (new Map()))
 
 /**
  * Builds every slot's items once per render and shares them with each SlotRenderer below it.
  * Kept separate from Layout so that a plugin state change re-renders only this provider and the
  * slots, not the rest of the layout.
+ *
+ * @param {{ children?: ReactNode }} props
  */
 export const SlotItemsProvider = ({ children }) => {
   const appConfig = useConfig()
@@ -28,6 +33,11 @@ export const SlotItemsProvider = ({ children }) => {
   )
 }
 
+/** @type {SlotItem[]} */
 const noItems = []
 
+/**
+ * @param {string} slot
+ * @returns {SlotItem[]}
+ */
 export const useSlotItems = (slot) => useContext(SlotItemsContext).get(slot) ?? noItems

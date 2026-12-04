@@ -2,12 +2,31 @@ import DirectSelect from '../../../../../../node_modules/@mapbox/mapbox-gl-draw/
 import { CUSTOM_DRAW_EVENTS } from '../drawEvents.js'
 import { getSnapInstance, clearSnapIndicator, isSnapEnabled } from './snapHelpers.js'
 
+/** @import { DirectSelectState, DrawModeInterface, DrawMouseEvent } from '@mapbox/mapbox-gl-draw' */
+/**
+ * @import {
+ *   DrawMap, EditModeExtraHandlers, EditModeHandlers, EditModeHandlerSource, InterfaceType, SnapInstance
+ * } from '../types.js'
+ */
+
 // Builds the `handlers` map both modes' setupEventListeners bind to bindEditModeListeners —
 // the base set of window/container/scale/move/interface-type-change handlers is identical
 // in both, bound to whichever mode instance is passed in; `extra` supplies the handlers that
 // differ per mode (nudge and setgeometry, plus edit_vertex's own selectionchange/update).
+/**
+ * @template S
+ * @param {EditModeHandlerSource<S>} mode - the mode context; each handler is called with it as `this`
+ * @param {S} state
+ * @param {EditModeExtraHandlers<S>} [extra]
+ * @returns {EditModeHandlers}
+ */
 export const buildEditModeHandlers = (mode, state, extra = {}) => {
+  /**
+   * @param {(state: S, event: never) => void} handler
+   * @returns {(event: never) => void}
+   */
   const bind = (handler) => (event) => handler.call(mode, state, event)
+  /** @type {Record<string, (event: never) => void>} */
   const handlers = {
     keydown: bind(mode.onKeydown),
     keyup: bind(mode.onKeyup),
@@ -25,7 +44,8 @@ export const buildEditModeHandlers = (mode, state, extra = {}) => {
   for (const [name, handler] of Object.entries(extra)) {
     handlers[name] = bind(handler)
   }
-  return handlers
+  // Every base handler is set above, and both modes pass nudge and setgeometry in `extra`
+  return /** @type {EditModeHandlers} */ (/** @type {unknown} */ (handlers))
 }
 
 // Shared DOM/map event wiring for edit_point and edit_vertex — both modes' setupEventListeners
@@ -35,6 +55,11 @@ export const buildEditModeHandlers = (mode, state, extra = {}) => {
 // methods) — this just wires/unwires it, keyed on the handler names both modes share (the
 // nudge entry is named `nudge` in both, even though what it does — nudgePointByDelta vs
 // nudgeVertexByDelta — differs per mode).
+/**
+ * @param {{ container: HTMLElement }} state
+ * @param {DrawMap} map
+ * @param {EditModeHandlers} handlers
+ */
 export const bindEditModeListeners = (state, map, handlers) => {
   window.addEventListener('keydown', handlers.keydown, { capture: true })
   window.addEventListener('keyup', handlers.keyup, { capture: true })
@@ -54,6 +79,11 @@ export const bindEditModeListeners = (state, map, handlers) => {
 
 // Mirrors bindEditModeListeners, plus the dragPan re-enable both modes' onStop does right
 // alongside it (dragPan is disabled for the duration of the edit session elsewhere).
+/**
+ * @param {{ container: HTMLElement }} state
+ * @param {DrawMap} map
+ * @param {EditModeHandlers} handlers
+ */
 export const unbindEditModeListeners = (state, map, handlers) => {
   state.container.removeEventListener('pointerdown', handlers.pointerdown)
   state.container.removeEventListener('pointermove', handlers.pointermove)
@@ -74,6 +104,7 @@ export const unbindEditModeListeners = (state, map, handlers) => {
 
 // Clear any snap indicator left over from a previous interaction — both edit modes do this
 // once, at onSetup.
+/** @param {DrawMap} map */
 export const clearActiveSnapIndicator = (map) => {
   const snap = getSnapInstance(map)
   if (snap) {
@@ -86,6 +117,14 @@ export const clearActiveSnapIndicator = (map) => {
 // feature; with one, the mode's `snapDrag` moves it to the snapped position.
 // geometrychange fires only once something moved — a map pan never sets dragMoving, so it
 // never reaches the live checks or onGeometryPreview.
+/**
+ * @template {DrawModeInterface & { map: DrawMap }} M
+ * @template {DirectSelectState & { interfaceType: InterfaceType, getSnapEnabled?: () => boolean }} S
+ * @param {M} mode - the mode context
+ * @param {S} state
+ * @param {DrawMouseEvent} e
+ * @param {(this: M, state: S, e: DrawMouseEvent, snap: SnapInstance) => void} snapDrag
+ */
 export const handleEditModeDrag = (mode, state, e, snapDrag) => {
   if (state.interfaceType === 'touch') {
     return

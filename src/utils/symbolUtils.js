@@ -2,7 +2,9 @@ import { SYMBOL_SIZES } from '../config/symbolConfig.js'
 import { logger } from '../services/logger.js'
 
 // Each unknown symbol size is reported once, rather than on every render
+/** @type {Set<string>} */
 const reportedSizes = new Set()
+/** @param {string} text */
 const quoted = (text) => `'${text}'`
 
 // Symbol style props in a dataset style use the 'symbol' prefix to distinguish them from fill/stroke
@@ -15,7 +17,7 @@ const STRUCTURAL_SYMBOL_PROPS = new Set([
 
 /**
  * Whether a dataset or draw style draws a symbol: a `symbol` id or inline `symbolSvgContent`.
- * @param {Object} [style]
+ * @param {{ symbol?: unknown, symbolSvgContent?: unknown } | null} [style]
  * @returns {boolean}
  */
 export const hasSymbol = (style) => !!(style?.symbol || style?.symbolSvgContent)
@@ -25,7 +27,7 @@ export const hasSymbol = (style) => !!(style?.symbol || style?.symbolSvgContent)
  * Requires label content and at least one of symbol/svgContent to be explicitly null.
  * Undefined values fall through to render-time default symbol resolution.
  *
- * @param {Object} marker
+ * @param {{ label?: string | null, symbol?: string | null, svgContent?: string | null }} marker
  * @returns {boolean}
  */
 export const isStandaloneLabel = (marker) => {
@@ -43,11 +45,13 @@ export const isStandaloneLabel = (marker) => {
  * Strips the 'symbol' prefix to produce internal token names (e.g. symbolBackgroundColor → backgroundColor).
  * Returns an empty object when no symbol is configured.
  *
- * @param {Object} dataset
- * @returns {Object}
+ * @template V
+ * @param {Record<string, V>} dataset
+ * @returns {Record<string, V>}
  */
 export const getSymbolStyleColors = (dataset) => {
   if (!hasSymbol(dataset)) { return {} }
+  /** @type {Record<string, V>} */
   const tokens = {}
   Object.entries(dataset).forEach(([key, value]) => {
     if (SYMBOL_PROP.test(key) && !STRUCTURAL_SYMBOL_PROPS.has(key) && value != null) {
@@ -64,12 +68,13 @@ export const getSymbolStyleColors = (dataset) => {
  * medium; an unknown value is warned about (once) and also treated as medium.
  * The one place a size becomes a number — extend here to accept other sizes or raw factors.
  *
- * @param {string} [size]
+ * @param {string | null} [size]
  * @returns {number}
  */
 export const getSymbolScale = (size) => {
   if (size == null || Object.keys(SYMBOL_SIZES).includes(size)) {
-    return SYMBOL_SIZES[size] ?? SYMBOL_SIZES.medium
+    // A known size here, or null or undefined, which reads undefined and falls back to medium
+    return SYMBOL_SIZES[/** @type {keyof typeof SYMBOL_SIZES} */ (size)] ?? SYMBOL_SIZES.medium
   }
   if (!reportedSizes.has(size)) {
     reportedSizes.add(size)

@@ -1,4 +1,9 @@
 // src/plugins/search/CloseButton.jsx
+/** @import { MouseEventHandler } from 'react' */
+
+/**
+ * @param {{ defaultExpanded: boolean, onClick: MouseEventHandler<HTMLButtonElement>, closeIcon?: string }} props
+ */
 export const CloseButton = ({ defaultExpanded, onClick, closeIcon }) => {
   return (
     <button
