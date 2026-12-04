@@ -147,7 +147,9 @@
     "glob": "^13.0.6",
     "test-exclude": {
       "glob": "^7.2.3"
-    }
+    },
+    "tinypool": "^2.1.2",
+    "websocket-driver": "^0.8.2"
   },
   "dependencies": {
     "@babel/runtime": "^7.29.17",
