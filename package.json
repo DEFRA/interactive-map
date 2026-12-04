@@ -15,6 +15,7 @@
   ],
   "scripts": {
     "clean": "rimraf dist",
+    "prepare": "husky",
     "sass:watch": "sass --watch demo/scss/farming.scss:public/farming-demo.css demo/scss/planning.scss:public/planning-demo.css",
     "webpack:serve": "webpack serve --config webpack.dev.mjs",
     "dev": "npm-run-all --parallel sass:watch webpack:serve",
@@ -87,6 +88,7 @@
     "eslint": "^10.16.0",
     "express-static-gzip": "^3.0.2",
     "geodesy": "^2.4.0",
+    "husky": "^9.1.7",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "jest-expect-message": "^1.1.3",
