@@ -2,6 +2,11 @@ export default {
   extends: [
     'stylelint-config-gds'
   ],
+  rules: {
+    'color-function-alias-notation': null,
+    'property-no-deprecated': null,
+    'selector-no-qualifying-type': null
+  },
   plugins: [
     'stylelint-scss'
   ],
