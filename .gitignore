@@ -25,6 +25,7 @@ nbproject/*
 .env
 .claude
 .claude.zip
+*.tsbuildinfo
 # Windows
 Thumbs.db
 
