@@ -1,4 +1,3 @@
-import React from 'react'
 import { render, act } from '@testing-library/react'
 import { Hints } from './Hints.jsx'
 import { useConfig } from '../../store/configContext.js'

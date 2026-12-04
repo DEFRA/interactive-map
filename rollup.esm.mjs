@@ -234,11 +234,12 @@ export const createESMConfig = (entryPath, outDir, isCore = false, manualChunks 
       ...(isCore ? [removeFullCssPlugin(cssDir), recordEntryModulesPlugin()] : []),
 
       // Only runs when ANALYZE=1 is set; writes stats to dist/stats/<name>.html
-      ...(process.env.ANALYZE ? [visualizer({
-        filename: path.resolve(__dirname, 'dist/stats', `${outDir.replace(/\//g, '-')}.html`), // NOSONAR replaceAll() requires Chrome 84 or later
-        open: false,
-        gzipSize: true
-      })]
+      ...(process.env.ANALYZE
+        ? [visualizer({
+            filename: path.resolve(__dirname, 'dist/stats', `${outDir.replace(/\//g, '-')}.html`), // NOSONAR replaceAll() requires Chrome 84 or later
+            open: false,
+            gzipSize: true
+          })]
         : [])
     ],
 

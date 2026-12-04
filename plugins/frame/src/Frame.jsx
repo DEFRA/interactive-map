@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import { computeInset, convertFrameToFeature } from './utils.js'
 
 export function Frame ({ appState, mapState, pluginState, mapProvider, services }) {

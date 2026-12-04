@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react'
+import { useState, useCallback } from 'react'
 import { useConfig } from '../../store/configContext'
 
 // Prefixed with the app's own id (not the im-c- BEM prefix, which is for CSS classes, not DOM
@@ -15,7 +15,6 @@ const toPanelId = (idPrefix, name) => `${idPrefix}-tabs-panel-${name.toLowerCase
  * same-named key in `panelProps`; `tabIndex` defers to `panelProps.tabIndex` when provided,
  * since a scrollable tabpanel legitimately wants tabIndex 0 rather than the -1 default.
  */
-// eslint-disable-next-line camelcase, react/jsx-pascal-case
 // sonarjs/disable-next-line function-name
 export const Tabs = ({ tabs, defaultTab, panelProps }) => { // NOSONAR: project does not use PropTypes
   const { id: idPrefix } = useConfig()

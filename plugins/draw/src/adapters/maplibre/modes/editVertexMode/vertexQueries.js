@@ -22,8 +22,8 @@ export const vertexQueries = {
     // Multiple matches - pick closest to current selection
     if (currentIdx >= 0) {
       return matches.reduce((best, idx) =>
-        Math.abs(idx - currentIdx) < Math.abs(best - currentIdx) ? idx : best
-      , matches[0])
+        Math.abs(idx - currentIdx) < Math.abs(best - currentIdx) ? idx : best,
+      matches[0])
     }
     return matches[0]
   },

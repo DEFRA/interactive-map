@@ -1,4 +1,3 @@
-import React from 'react'
 import { EVENTS } from '../../../src/config/events.js'
 import { textSizeSvgPath } from './config.js'
 import { scaleFactor } from '../../../src/config/mapSizeScales.js'

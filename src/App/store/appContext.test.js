@@ -1,5 +1,4 @@
 import { renderHook } from '@testing-library/react'
-import React from 'react'
 import { useApp } from './appContext.js'
 import { AppContext } from './AppProvider.jsx'
 

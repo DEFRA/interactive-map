@@ -1,4 +1,3 @@
-import React from 'react'
 import { render, fireEvent } from '@testing-library/react'
 import { useModalPanelBehaviour } from './useModalPanelBehaviour.js'
 import * as useResizeObserverModule from './useResizeObserver.js'

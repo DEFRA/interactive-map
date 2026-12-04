@@ -1,4 +1,3 @@
-import React from 'react'
 import { setDatasetVisibility } from '../../api/setDatasetVisibility.js'
 import { LayersMenuCheckbox } from './LayersMenuCheckbox.jsx'
 import { LayersMenuGroupWrapper } from './LayersMenuGroupWrapper.jsx'

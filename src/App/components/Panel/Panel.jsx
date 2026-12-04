@@ -112,7 +112,6 @@ const PanelBody = ({ innerHtmlProp, tabs, items, WrappedChild, props, children, 
   )
 }
 
-// eslint-disable-next-line camelcase, react/jsx-pascal-case
 // sonarjs/disable-next-line function-name
 export const Panel = ({ panelId, panelConfig, props, focusOnOpen, WrappedChild, items, tabs, label, html, children, isOpen = true, isHidden = false, rootRef }) => {
   const { id } = useConfig()

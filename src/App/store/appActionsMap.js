@@ -105,7 +105,6 @@ const openPanel = (state, payload) => {
 }
 
 const closePanel = (state, payload) => {
-  // eslint-disable-next-line no-unused-vars
   const { [payload]: _, ...remainingPanels } = state.openPanels
 
   return {
@@ -337,7 +336,7 @@ const addPanel = (state, payload) => {
 
 const removePanel = (state, payload) => {
   const id = payload
-  // eslint-disable-next-line no-unused-vars
+
   const { [id]: _, ...remainingPanels } = state.openPanels
 
   // Also update the registry instance for persistence across app lifecycle

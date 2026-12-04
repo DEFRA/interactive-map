@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react'
+import { forwardRef } from 'react'
 import { useConfig } from '../../store/configContext.js'
 
 // Accessible spatial list: a listbox whose items are positioned to match wherever they are on

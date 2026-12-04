@@ -1,5 +1,4 @@
 // src/core/renderers/mapControls.js
-import React from 'react'
 import { withPluginContexts } from './pluginWrapper.js'
 import { allowedSlots } from './slots.js'
 import { isConsumerHtml } from './slotHelpers.js'

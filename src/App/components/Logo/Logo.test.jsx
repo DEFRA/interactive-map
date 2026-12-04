@@ -1,5 +1,4 @@
 // src/components/Logo.test.jsx
-import React from 'react'
 import { render, screen } from '@testing-library/react'
 import { Logo } from './Logo'
 import { useMap } from '../../store/mapContext'

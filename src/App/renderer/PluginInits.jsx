@@ -1,5 +1,5 @@
 // src/core/PluginInits.jsx
-import React, { useEffect, useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { withPluginContexts } from './pluginWrapper.js'
 import { withPluginApiContexts, usePluginApiState } from './pluginApiWrapper.js'
 import { useInterfaceAPI } from '../hooks/useInterfaceAPI.js'

@@ -1,5 +1,4 @@
 // src/core/renderers/SlotRenderer.jsx
-import React from 'react'
 import { useSlotItems } from './SlotItemsProvider.jsx'
 import { Actions } from '../components/Actions/Actions.jsx'
 
@@ -15,14 +14,14 @@ export const SlotRenderer = ({ slot }) => {
     <>
       {slot === 'actions'
         ? (
-          <Actions slot='actions'>
-            {slotItems.map(item => item.element)}
-          </Actions>
+            <Actions slot='actions'>
+              {slotItems.map(item => item.element)}
+            </Actions>
           )
         : (
-          <>
-            {slotItems.map(item => item.element)}
-          </>
+            <>
+              {slotItems.map(item => item.element)}
+            </>
           )}
     </>
   )

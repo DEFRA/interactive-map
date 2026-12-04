@@ -1,5 +1,4 @@
 // src/components/KeyboardHelp.test.jsx
-import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { KeyboardHelp } from './KeyboardHelp'
 import { useConfig } from '../../store/configContext'

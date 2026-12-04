@@ -1,4 +1,3 @@
-import React from 'react'
 import { RadioGroupWrapper } from './RadioGroupWrapper.jsx'
 import { CheckboxGroupWrapper } from './CheckboxGroupWrapper.jsx'
 

@@ -1,4 +1,3 @@
-import React from 'react'
 import { render, screen, fireEvent, createEvent } from '@testing-library/react'
 import { MapButton } from './MapButton'
 

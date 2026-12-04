@@ -1,5 +1,5 @@
 // src/App/store/MapProvider.jsx
-import React, { createContext, useEffect, useReducer, useMemo, useRef } from 'react'
+import { createContext, useEffect, useReducer, useMemo, useRef } from 'react'
 import { initialState, reducer } from './mapReducer.js'
 import { EVENTS as events } from '../../config/events.js'
 import { getMapSizeScale } from '../../config/mapSizeScales.js'

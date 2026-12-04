@@ -1,5 +1,4 @@
 // components/Panel.test.jsx
-import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { Panel } from './Panel'
 import { useConfig } from '../../store/configContext'
@@ -368,7 +367,7 @@ describe('Panel', () => {
         const tablist = container.querySelector('[role="tablist"]')
         const tabpanel = container.querySelector('[role="tabpanel"]')
         // DOCUMENT_POSITION_FOLLOWING (4) means `tabpanel` comes after `tablist`
-        // eslint-disable-next-line no-bitwise
+
         expect(tablist.compareDocumentPosition(tabpanel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       })
 

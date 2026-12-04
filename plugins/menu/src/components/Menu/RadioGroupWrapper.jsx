@@ -1,4 +1,3 @@
-import React from 'react'
 import { isVisibleWhen } from '../../registry/isVisibleWhen.js'
 import { MenuRadio } from './MenuRadio.jsx'
 import { GroupLegend } from './GroupLegend.jsx'

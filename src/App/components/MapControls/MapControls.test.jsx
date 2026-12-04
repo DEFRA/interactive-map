@@ -1,4 +1,3 @@
-import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MapControls } from './MapControls.jsx'
 import { useApp } from '../../store/appContext.js'

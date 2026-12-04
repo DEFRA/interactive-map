@@ -1,5 +1,5 @@
 // src/App/renderer/HtmlElementHost.jsx
-import React, { useRef, useLayoutEffect, useMemo } from 'react'
+import { useRef, useLayoutEffect, useMemo } from 'react'
 import { useApp } from '../store/appContext.js'
 import { stringToKebab } from '../../utils/stringToKebab.js'
 import { Panel } from '../components/Panel/Panel.jsx'

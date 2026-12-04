@@ -1,4 +1,3 @@
-import React from 'react'
 import { render } from '@testing-library/react'
 import { SlotItemsProvider, useSlotItems } from './SlotItemsProvider.jsx'
 import { getItemsBySlot } from './slotAggregator.js'

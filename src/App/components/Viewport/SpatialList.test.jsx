@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'
+import { useRef } from 'react'
 import { render, fireEvent, act } from '@testing-library/react'
 import { SpatialList } from './SpatialList.jsx'
 import { useSpatialListFocus } from '../../hooks/useSpatialListFocus.js'

@@ -1,5 +1,4 @@
 // /plugins/use-location/UseLocation.jsx
-import React from 'react'
 
 export const UseLocation = ({ pluginState }) => {
   const { errorMessage } = pluginState

@@ -1,5 +1,5 @@
 // src/core/renderers/SlotItemsProvider.jsx
-import React, { createContext, useContext } from 'react'
+import { createContext, useContext } from 'react'
 import { useConfig } from '../store/configContext.js'
 import { useApp } from '../store/appContext.js'
 import { getItemsBySlot } from './slotAggregator.js'

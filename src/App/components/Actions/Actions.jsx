@@ -1,7 +1,6 @@
 import React from 'react'
 import { useApp } from '../../store/appContext'
 
-// eslint-disable-next-line camelcase, react/jsx-pascal-case
 // sonarjs/disable-next-line function-name
 export const Actions = ({ children }) => {
   const { openPanels, panelConfig, breakpoint } = useApp()
