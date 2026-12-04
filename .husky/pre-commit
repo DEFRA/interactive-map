@@ -1,2 +1,3 @@
-# Refuse the commit if the JavaScript has type errors.
+# Refuse the commit if the JavaScript has type errors or uses the `any` type.
 npm run type-check
+npm run lint:types
