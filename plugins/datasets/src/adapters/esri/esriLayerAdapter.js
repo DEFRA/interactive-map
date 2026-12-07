@@ -70,7 +70,7 @@ export default class EsriLayerAdapter extends LayerAdapter {
             this._applyStyleLayerPaintProperties(sublayer, mapLayer)
           }
         })
-        this.applyDatasetVisibility(registryDataset.id) // NOSONAR: Not changing for now as used in production
+        this.applyDatasetVisibility(registryDataset.id) // NOSONAR: await not required here
       }).catch(async (error) => {
         // A failed layer must not stop the remaining datasets loading; drop it so later steps skip it
         logger.error(`Error adding layer for dataset ${registryDataset.id}:`, error)
@@ -88,7 +88,7 @@ export default class EsriLayerAdapter extends LayerAdapter {
     // Add the non-visible datasets next
 
     for (const registryDataset of hiddenDatasets) {
-      await _add(registryDataset) // NOSONAR: Await inside a for loop is fine, parent function is async
+      await _add(registryDataset, true) // NOSONAR: Await inside a for loop is fine, parent function is async
     }
 
     // onMapStyleChange: handles showing and hiding sublayers based on the current mapStyle
@@ -286,6 +286,7 @@ export default class EsriLayerAdapter extends LayerAdapter {
     }
     this.ready.then(() => { // NOSONAR: Not changing for now as used in production
       vectorTileLayer.setStyleLayerVisibility(esriStyleLayerId, registryDataset.visibility)
+      this._applyStyleLayerPaintProperties(registryDataset, vectorTileLayer)
     })
   }
 
@@ -314,7 +315,6 @@ export default class EsriLayerAdapter extends LayerAdapter {
         mapLayer.renderer = registryDataset.renderer
       } else {
         this._applyStyleLayerVisibility(registryDataset, mapLayer)
-        this._applyStyleLayerPaintProperties(registryDataset, mapLayer)
       }
     })
   }

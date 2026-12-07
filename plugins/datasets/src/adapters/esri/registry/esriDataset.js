@@ -2,13 +2,28 @@ import { Dataset } from '../../../registry/dataset.js'
 import { getValueForStyle } from '../../../../../../src/utils/getValueForStyle.js'
 
 export class EsriDataset extends Dataset {
+  // Other sublayers of the same parent that drive the same Esri style layer
+  get _siblingsWithSameEsriStyleLayerId () {
+    if (!this.esriStyleLayerId) {
+      return []
+    }
+    const siblings = this.parent?.sublayers || []
+    return siblings.filter(
+      (sibling) => sibling !== this && sibling.esriStyleLayerId === this.esriStyleLayerId
+    )
+  }
+
   applyLayerPaintProperties (layerPaintProperties) {
     const { mapStyle } = this._datasetRegistry
-    if (this.hasStroke) {
-      layerPaintProperties['line-color'] = getValueForStyle(this.style.stroke, mapStyle.id)
+    // The style layer is shared, so apply the paint of whichever dataset is visible
+    const source = this.ownVisibility === 'visible'
+      ? this
+      : this._siblingsWithSameEsriStyleLayerId.find(sibling => sibling.ownVisibility === 'visible') || this
+    if (source.hasStroke) {
+      layerPaintProperties['line-color'] = getValueForStyle(source.style.stroke, mapStyle.id)
     }
-    if (this.hasFill) {
-      layerPaintProperties['fill-color'] = getValueForStyle(this.style.fill, mapStyle.id)
+    if (source.hasFill) {
+      layerPaintProperties['fill-color'] = getValueForStyle(source.style.fill, mapStyle.id)
     }
     return layerPaintProperties
   }
@@ -33,10 +48,7 @@ export class EsriDataset extends Dataset {
     if (thisVisibility === 'visible' || !this.esriStyleLayerId) {
       return thisVisibility
     }
-    const siblings = this.parent?.sublayers || []
-    const siblingsWithSameEsriStyleLayerId = siblings.filter(
-      (sibling) => sibling !== this && sibling.esriStyleLayerId === this.esriStyleLayerId
-    ) || []
+    const siblingsWithSameEsriStyleLayerId = this._siblingsWithSameEsriStyleLayerId
 
     if (siblingsWithSameEsriStyleLayerId.length > 0) {
       return siblingsWithSameEsriStyleLayerId.some(sibling => sibling.ownVisibility === 'visible') ? 'visible' : 'none'

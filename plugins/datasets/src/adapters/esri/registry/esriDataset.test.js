@@ -40,6 +40,45 @@ describe('EsriDataset', () => {
     })
   })
 
+  // ─── shared esriStyleLayerId ────────────────────────────────────────────────
+
+  describe('sublayers sharing an esriStyleLayerId', () => {
+    beforeEach(() => {
+      datasetRegistry.mockExtend({
+        'shared-parent': { id: 'shared-parent', visible: true, sublayerIds: ['shared-a', 'shared-b', 'shared-other'] },
+        'shared-a': { id: 'shared-a', parentId: 'shared-parent', visible: false, esriStyleLayerId: 'layer-1', style: { stroke: '#aa0000', fill: '#aa0001' } },
+        'shared-b': { id: 'shared-b', parentId: 'shared-parent', visible: true, esriStyleLayerId: 'layer-1', style: { stroke: '#bb0000', fill: '#bb0001' } },
+        'hidden-parent': { id: 'hidden-parent', visible: true, sublayerIds: ['hidden-a', 'hidden-b'] },
+        'hidden-a': { id: 'hidden-a', parentId: 'hidden-parent', visible: false, esriStyleLayerId: 'layer-3', style: { stroke: '#dd0000' } },
+        'hidden-b': { id: 'hidden-b', parentId: 'hidden-parent', visible: false, esriStyleLayerId: 'layer-3', style: { stroke: '#ee0000' } },
+        'shared-other': { id: 'shared-other', parentId: 'shared-parent', visible: true, esriStyleLayerId: 'layer-2', style: { stroke: '#cc0000', fill: '#cc0001' } }
+      })
+    })
+
+    it('applies the paint of the visible sibling when this dataset is hidden', () => {
+      const paint = {}
+      datasetRegistry.getDataset('shared-a').applyLayerPaintProperties(paint)
+      expect(paint['line-color']).toBe('#bb0000')
+      expect(paint['fill-color']).toBe('#bb0001')
+    })
+
+    it('applies its own paint when visible', () => {
+      const paint = {}
+      datasetRegistry.getDataset('shared-b').applyLayerPaintProperties(paint)
+      expect(paint['line-color']).toBe('#bb0000')
+    })
+
+    it('falls back to its own paint when no sibling is visible', () => {
+      const paint = {}
+      datasetRegistry.getDataset('hidden-a').applyLayerPaintProperties(paint)
+      expect(paint['line-color']).toBe('#dd0000')
+    })
+
+    it('reports visible when a hidden dataset has a visible sibling with the same style layer', () => {
+      expect(datasetRegistry.getDataset('shared-a').visibility).toBe('visible')
+    })
+  })
+
   // ─── esriGroupId ────────────────────────────────────────────────────────────
 
   describe('esriGroupId', () => {
