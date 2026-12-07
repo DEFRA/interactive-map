@@ -58,16 +58,20 @@ export class MapboxStyleLayerAdapter extends LayerAdapter {
     return this._map.getPixelRatio()
   }
 
+  // This adapter, typed with the hooks every subclass implements (see the class description)
+  /** @returns {this & MapboxStyleLayerAdapterHooks<D>} */
+  get _hooks () {
+    return /** @type {this & MapboxStyleLayerAdapterHooks<D>} */ (this)
+  }
+
   /** @param {string} datasetId */
   async addDataset (datasetId) {
     const registryDataset = this._datasetRegistry.getDataset(datasetId)
     if (!registryDataset) {
       return
     }
-    // Every subclass implements the hooks (see the class description)
-    const adapter = /** @type {this & MapboxStyleLayerAdapterHooks<D>} */ (this)
-    await adapter._registerPatternsAndSymbols(registryDataset)
-    adapter._addLayers(registryDataset)
+    await this._hooks._registerPatternsAndSymbols(registryDataset)
+    this._hooks._addLayers(registryDataset)
   }
 
   /** @param {string} datasetId */
@@ -80,10 +84,8 @@ export class MapboxStyleLayerAdapter extends LayerAdapter {
 
   /** @param {D} registryDataset */
   _applyRegistryDatasetOpacity (registryDataset) {
-    // Every subclass implements the hooks (see the class description)
-    const adapter = /** @type {this & MapboxStyleLayerAdapterHooks<D>} */ (this)
     registryDataset.getLayersWithOpacity().forEach(({ layerIds, opacity }) => {
-      layerIds.forEach(layerId => adapter._setLayerOpacity(layerId, opacity))
+      layerIds.forEach(layerId => this._hooks._setLayerOpacity(layerId, opacity))
     })
   }
 
@@ -101,10 +103,8 @@ export class MapboxStyleLayerAdapter extends LayerAdapter {
 
   /** @param {D} registryDataset */
   _applyRegistryDatasetVisibility (registryDataset) {
-    // Every subclass implements the hooks (see the class description)
-    const adapter = /** @type {this & MapboxStyleLayerAdapterHooks<D>} */ (this)
     registryDataset.getLayersWithVisibility().forEach(({ layerIds, visibility }) => {
-      layerIds.forEach(layerId => adapter._setLayerVisibility(layerId, visibility))
+      layerIds.forEach(layerId => this._hooks._setLayerVisibility(layerId, visibility))
     })
   }
 

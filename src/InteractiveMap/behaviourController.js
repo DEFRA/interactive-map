@@ -48,7 +48,7 @@ function setupBehavior (mapInstance) {
     const breakpointDetector = /** @type {BreakpointDetector} */ (mapInstance._breakpointDetector)
     breakpointDetector.subscribe(() => {
       if (shouldLoadComponent(mapInstance.config)) {
-        mapInstance.loadApp()
+        mapInstance.loadApp() // NOSONAR: not handled here; loadApp reports the failure and rethrows it
       } else {
         mapInstance.removeApp()
       }
@@ -64,7 +64,7 @@ function setupBehavior (mapInstance) {
         if (mapInstance._isHidden) {
           mapInstance.showApp()
         } else if (mapInstance._root == null) {
-          mapInstance.loadApp()
+          mapInstance.loadApp() // NOSONAR: not handled here; loadApp reports the failure and rethrows it
         } else {
           // Map is showing - update DOM state for fullscreen/inline transition
           const { isFullscreen } = updateDOMState(mapInstance)

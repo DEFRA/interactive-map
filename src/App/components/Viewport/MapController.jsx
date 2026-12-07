@@ -10,6 +10,7 @@ import { useMapAnnouncements } from '../../hooks/useMapAnnouncements'
 import { useMapProviderOverrides } from '../../hooks/useMapProviderOverrides'
 import { useVisibleGeometry } from '../../hooks/useVisibleGeometry'
 import { getInitialMapState } from '../../../utils/mapStateSync'
+import { logger } from '../../../services/logger.js'
 import { scaleFactor } from '../../../config/appConfig'
 import { scalePoints } from '../../../utils/scalePoints.js'
 
@@ -57,7 +58,7 @@ export const MapController = ({ mapContainerRef }) => {
         bounds: initialState.bounds,
         mapStyle,
         mapSize
-      })
+      }).catch((error) => logger.error('failed to initialise the map', error))
     })
 
     isMapInitialized.current = true

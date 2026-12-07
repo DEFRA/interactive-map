@@ -18,7 +18,7 @@
  * @returns {V} Resolved value
  */
 export const getValueForStyle = (value, scheme, styleId = null) => {
-  if (typeof value !== 'object' || value === null) {
+  if (typeof value !== 'object' || !value) {
     return value
   }
   if (styleId && value[styleId] !== undefined) {

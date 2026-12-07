@@ -5,6 +5,9 @@
 /**
  * The base class for map providers. A subclass implements the methods below; the rest of the
  * provider's methods are described by the MapProvider typedef in src/types.js.
+ *
+ * The parameters here only declare each method's signature for the subclasses, so their names start
+ * with an underscore to show they are not used.
  */
 export class MapProvider {
   /**
@@ -27,13 +30,13 @@ export class MapProvider {
    * Rasterises and registers each symbol's normal, active and selected images with the map.
    * Images already registered are reused.
    *
-   * @param {SymbolStyle[]} symbolConfigs - symbol styles (symbol/symbolSvgContent plus token overrides)
-   * @param {MapStyleConfig} mapStyle - current map style config
-   * @param {SymbolRegistry} symbolRegistry
-   * @param {number} [pixelRatio] - defaults to the map's current pixel ratio
+   * @param {SymbolStyle[]} _symbolConfigs - symbol styles (symbol/symbolSvgContent plus token overrides)
+   * @param {MapStyleConfig} _mapStyle - current map style config
+   * @param {SymbolRegistry} _symbolRegistry
+   * @param {number} [_pixelRatio] - defaults to the map's current pixel ratio
    * @returns {Promise<void>}
    */
-  addSymbolsToMap (symbolConfigs, mapStyle, symbolRegistry, pixelRatio) {
+  addSymbolsToMap (_symbolConfigs, _mapStyle, _symbolRegistry, _pixelRatio) {
     this._notImplemented('addSymbolsToMap')
   }
 
@@ -41,33 +44,33 @@ export class MapProvider {
    * Rasterises and registers each pattern's image with the map. Images already registered are
    * reused.
    *
-   * @param {PatternStyle[]} patternConfigs - pattern styles (fillPattern/fillPatternSvgContent plus colours)
-   * @param {string} mapStyleId
-   * @param {PatternRegistry} patternRegistry
-   * @param {number} [pixelRatio] - defaults to the map's current pixel ratio
+   * @param {PatternStyle[]} _patternConfigs - pattern styles (fillPattern/fillPatternSvgContent plus colours)
+   * @param {string} _mapStyleId
+   * @param {PatternRegistry} _patternRegistry
+   * @param {number} [_pixelRatio] - defaults to the map's current pixel ratio
    * @returns {Promise<void>}
    */
-  addPatternsToMap (patternConfigs, mapStyleId, patternRegistry, pixelRatio) {
+  addPatternsToMap (_patternConfigs, _mapStyleId, _patternRegistry, _pixelRatio) {
     this._notImplemented('addPatternsToMap')
   }
 
   /**
    * The imageId of a registered symbol's active (keyboard cursor) variant.
    *
-   * @param {string} normalImageId
+   * @param {string} _normalImageId
    * @returns {string|null}
    */
-  getActiveSymbolImageId (normalImageId) {
+  getActiveSymbolImageId (_normalImageId) {
     this._notImplemented('getActiveSymbolImageId')
   }
 
   /**
    * The imageId of a registered symbol's selected variant.
    *
-   * @param {string} normalImageId
+   * @param {string} _normalImageId
    * @returns {string|null}
    */
-  getSelectedSymbolImageId (normalImageId) {
+  getSelectedSymbolImageId (_normalImageId) {
     this._notImplemented('getSelectedSymbolImageId')
   }
 }

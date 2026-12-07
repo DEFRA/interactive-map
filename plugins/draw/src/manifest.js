@@ -17,6 +17,7 @@ import { APPLICATION_MODE_ID } from './defaults.js'
 import { needsDrawTarget } from './utils/needsDrawTarget.js'
 import { isShapeDrawMode, isCheckedMode } from './utils/drawModes.js'
 import { isBelowSnapMinZoom, getSnapHintText } from './utils/snapMinZoom.js'
+import { MIN_VERTICES } from './validation/rules.js'
 
 /** @import { DrawCallbackContext, DrawStateValues } from './types.js' */
 
@@ -144,10 +145,10 @@ export const manifest = {
       enableWhen: (/** @type {DrawCallbackContext} */ { pluginState }) => {
         if (pluginState.holding || pluginState.selectedVertexIndex < 0) { return false }
         const isPolygon = pluginState.feature?.geometry?.type === 'Polygon'
-        // Casts: a selected vertex comes with the number of vertices (setSelectedVertexIndex in reducer.js)
-        return isPolygon
-          ? /** @type {number} */ (pluginState.numVertices) > 3
-          : /** @type {number} */ (pluginState.numVertices) > 2 // NOSONAR
+        // A point can be deleted while the shape keeps its minimum number of vertices
+        const minVertices = isPolygon ? MIN_VERTICES.Polygon : MIN_VERTICES.LineString
+        // Cast: a selected vertex comes with the number of vertices (setSelectedVertexIndex in reducer.js)
+        return /** @type {number} */ (pluginState.numVertices) > minVertices
       },
       // Deliberately excluded from edit_point — deleting a point's one coordinate is deleting
       // the whole feature (deleteFeature's job), not a per-vertex action.

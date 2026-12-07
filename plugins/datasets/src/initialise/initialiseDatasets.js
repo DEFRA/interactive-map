@@ -1,6 +1,7 @@
 import { createDynamicSource } from '../fetch/createDynamicSource.js'
 import { mappedDatasetsReducer } from '../reducers/mappedDatasetsReducer.js'
 import { datasetsToMenu } from '../reducers/datasetsToMenu.js'
+import { logger } from '../../../../src/services/logger.js'
 
 /**
  * @import { RefObject } from 'react'
@@ -83,10 +84,11 @@ export const initialiseDatasets = ({
     })
     adapter.attachDynamicSources(dynamicSources)
     eventBus.emit('datasets:ready')
-  })
+  }).catch((error) => logger.error('[datasets] failed to add the datasets to the map', error))
 
   const onMapSizeChange = () => {
     adapter.onMapSizeChange()
+      .catch((error) => logger.error('[datasets] failed to update the datasets for the new map size', error))
   }
 
   eventBus.on(events.MAP_SIZE_CHANGE, onMapSizeChange)

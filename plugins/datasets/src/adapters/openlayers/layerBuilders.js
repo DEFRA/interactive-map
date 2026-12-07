@@ -186,9 +186,9 @@ export const createDatasetSource = (registryDataset) => {
     // filter evaluator can call feature.getGeometry()/getProperties() the same way it does for
     // GeoJSON-backed features, and so getFeaturesInExtent-style consumers work uniformly.
     /** @type {MVT<OlFeature>} */
-    const format = new MVT({ featureClass: Feature, idProperty: idStrategy || undefined })
+    const mvtFormat = new MVT({ featureClass: Feature, idProperty: idStrategy || undefined })
     return new VectorTileSource({
-      format,
+      format: mvtFormat,
       urls,
       projection: PROJECTION,
       tileGrid: source.tileMatrixSet ? createTileGrid(source.tileMatrixSet) : OS_TILE_GRID

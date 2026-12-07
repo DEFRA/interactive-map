@@ -10,7 +10,7 @@ import { stripInternalProperties } from '../utils/stripInternalProperties.js'
 /**
  * @import {
  *   CheckFeature, CheckGeometry, CheckSettlement, CheckState, CheckStatus, CommitCheckRun, CommitChecks,
- *   DrawAdapter, RawCheckResult, ValidationResult
+ *   ConsumerCheck, DrawAdapter, RawCheckResult, ValidationResult
  * } from '../types.js'
  */
 
@@ -55,6 +55,35 @@ const statusFor = (result) => (result.valid ? 'valid' : 'invalid')
 
 /** @type {Set<CheckStatus | null>} */
 const BLOCKING_STATUSES = new Set(['invalid', 'error'])
+
+/**
+ * Calls the consumer's callback and reports its outcome. A plain return value goes to `onResult`
+ * straight away. For a Promise, `onPending` is called first, and `onResult` once it resolves. Whatever
+ * the callback throws or rejects with goes to `onError`.
+ *
+ * @param {Object} params
+ * @param {ConsumerCheck} params.consumerCheck
+ * @param {GeometryChangeEvent} params.event
+ * @param {{ signal: AbortSignal, revision: number }} params.options
+ * @param {(value: RawCheckResult) => void} params.onResult
+ * @param {(error: unknown) => void} params.onError
+ * @param {() => void} params.onPending
+ */
+const callConsumerCheck = ({ consumerCheck, event, options, onResult, onError, onPending }) => {
+  /** @type {GeometryCheckReturn | Promise<GeometryCheckReturn>} */
+  let output
+  try {
+    output = consumerCheck(event, options)
+  } catch (error) {
+    onError(error)
+    return
+  }
+
+  if (!isThenable(output)) { onResult(output); return }
+
+  onPending()
+  output.then(onResult, onError)
+}
 
 // Whether the shape can be finished (the Done button and the map's finish gestures). While a
 // check is pending, Done keeps the state from the last callback result, so a shape that
@@ -166,42 +195,30 @@ export const createCommitChecks = () => {
       }
 
       abortController = new AbortController()
-      /** @param {unknown} error - what the callback threw or rejected with */
-      const onError = (error) => {
-        // A superseded check rejecting (e.g. on its aborted signal) isn't a failure
-        if (rev !== revision) { return }
-        logger.warn(`[draw] geometry check failed (${context?.phase})`, error)
-        settle(rev, {
-          ...base, status: 'error', result: { valid: false, reason: null, source: 'callback' }, error
-        }, { fromCallback: true })
-      }
-
-      /** @type {GeometryCheckReturn | Promise<GeometryCheckReturn>} */
-      let output
-      try {
+      callConsumerCheck({
+        consumerCheck,
         // Cast: the callback's event is the feature with its context, as GeometryChangeEvent describes
-        output = consumerCheck(
-          /** @type {GeometryChangeEvent} */ ({ feature, ...context }),
-          { signal: abortController.signal, revision: rev }
-        )
-      } catch (error) {
-        onError(error)
-        return
-      }
-
-      /** @param {RawCheckResult} value - the callback's result */
-      const settleResult = (value) => {
-        const result = withSource(normaliseResult(value), 'callback')
-        settle(rev, { ...base, status: statusFor(result), result }, { fromCallback: true })
-      }
-
-      if (!isThenable(output)) { settleResult(output); return }
-
-      settle(rev, { ...base, status: 'pending', result: null })
-      slowTimer = setTimeout(
-        () => settle(rev, { ...base, status: 'pending', result: null, slow: true }), SLOW_CHECK_MS
-      )
-      output.then(settleResult, onError)
+        event: /** @type {GeometryChangeEvent} */ ({ feature, ...context }),
+        options: { signal: abortController.signal, revision: rev },
+        onResult: (value) => {
+          const result = withSource(normaliseResult(value), 'callback')
+          settle(rev, { ...base, status: statusFor(result), result }, { fromCallback: true })
+        },
+        onError: (error) => {
+          // A superseded check rejecting (e.g. on its aborted signal) isn't a failure
+          if (rev !== revision) { return }
+          logger.warn(`[draw] geometry check failed (${context?.phase})`, error)
+          settle(rev, {
+            ...base, status: 'error', result: { valid: false, reason: null, source: 'callback' }, error
+          }, { fromCallback: true })
+        },
+        onPending: () => {
+          /** @type {CheckSettlement} */
+          const pending = { ...base, status: 'pending', result: null }
+          settle(rev, pending)
+          slowTimer = setTimeout(() => settle(rev, { ...pending, slow: true }), SLOW_CHECK_MS)
+        }
+      })
     },
 
     // Ends the session: aborts any check in flight and drops whatever it returns. Returns

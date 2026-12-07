@@ -46,7 +46,9 @@ const reduceDatasets = (acc, dataset) => {
   const flattenedSublayers = dataset.sublayers?.map((sublayer) => flattenSublayer(id, sublayer))
   if (flattenedSublayers?.length) {
     const sublayerIds = flattenedSublayers?.map(sublayer => sublayer.id)
-    const sublayers = flattenedSublayers?.reduce(reduceDatasets, { orderedDatasets })
+    const sublayers = flattenedSublayers?.reduce(
+      (sublayerAcc, sublayer) => reduceDatasets(sublayerAcc, sublayer), { orderedDatasets }
+    )
     // Set just above
     const datasetDefinition = /** @type {DatasetDefinition} */ (acc[id])
     datasetDefinition.sublayerIds = sublayerIds
@@ -64,8 +66,10 @@ const reduceDatasets = (acc, dataset) => {
  */
 export const mappedDatasetsReducer = (state) => {
   const datasets = state.datasets || []
+  /** @type {MappedDatasetsAccumulator} */
+  const initial = { orderedDatasets: [] }
   /** @type {Partial<MappedDatasetsAccumulator>} */
-  const mappedDatasets = datasets.reduce(reduceDatasets, { orderedDatasets: [] })
+  const mappedDatasets = datasets.reduce((acc, dataset) => reduceDatasets(acc, dataset), initial)
   const { orderedDatasets } = mappedDatasets
   delete mappedDatasets.orderedDatasets
   // reduceDatasets always sets orderedDatasets, and with it removed only the datasets are left

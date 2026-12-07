@@ -341,6 +341,18 @@ const applyLineHighlight = (map, base, sourceId, srcLayer, lineColor, lineWidth,
   applyHighlightLayer(map, `${base}-line`, 'line', sourceId, srcLayer, { 'line-color': lineColor, 'line-width': lineWidth }, filter)
 }
 
+// Only the recorded layerId is registered in stylesMap — falls back to its cold/hot sibling
+// (same drawn layer, identical styling) rather than requiring both to be registered.
+/**
+ * @param {Record<string, HighlightStyle> | null} stylesMap
+ * @param {string} layerId
+ * @returns {HighlightStyle | undefined}
+ */
+const resolveHighlightStyle = (stylesMap, layerId) => {
+  const siblingLayerId = siblingDrawLayerId(layerId)
+  return stylesMap?.[layerId] ?? (siblingLayerId ? stylesMap?.[siblingLayerId] : undefined)
+}
+
 // Orchestrates highlight layers for a single layer. prefix drives which visual style is used:
 //   active-highlight        → yellow active ring (stroke only)
 //   active-highlight-inner  → black thin ring drawn on top of active
@@ -356,10 +368,7 @@ const applyLineHighlight = (map, base, sourceId, srcLayer, lineColor, lineWidth,
 const applyLayerHighlight = (map, layerId, featuresByLayer, stylesMap, prefix, variant) => {
   const { ids, fillIds, idProperty, sourceId, hasFillGeometry } = featuresByLayer[layerId]
   const baseLayer = map.getLayer(layerId)
-  // Only the recorded layerId is registered in stylesMap — falls back to its cold/hot sibling
-  // (same drawn layer, identical styling) rather than requiring both to be registered.
-  const siblingLayerId = siblingDrawLayerId(layerId)
-  const style = stylesMap?.[layerId] ?? (siblingLayerId ? stylesMap?.[siblingLayerId] : undefined)
+  const style = resolveHighlightStyle(stylesMap, layerId)
 
   if (!baseLayer || !style) {
     return

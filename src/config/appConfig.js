@@ -2,6 +2,7 @@ import { KeyboardHelp } from '../App/components/KeyboardHelp/KeyboardHelp.jsx'
 import { MapControls } from '../App/components/MapControls/MapControls.jsx'
 import { EVENTS as events } from './events.js'
 import { getConfiguredView, isAtResetViewTarget } from '../utils/resetView.js'
+import { logger } from '../services/logger.js'
 
 /**
  * @import { ButtonBreakpointConfig, ControlBreakpointConfig, ControlDefinition, CoreButtonDefinition,
@@ -97,7 +98,8 @@ export const defaultAppConfig = {
     onClick: (_e, { appState }) => {
       // The button is rendered inside the app container, so the container is mounted when it's clicked
       const container = /** @type {HTMLDivElement} */ (appState.layoutRefs.appContainerRef.current)
-      document.fullscreenElement ? document.exitFullscreen() : container.requestFullscreen()
+      const fullscreenChange = document.fullscreenElement ? document.exitFullscreen() : container.requestFullscreen()
+      fullscreenChange.catch((error) => logger.error('failed to change the fullscreen state', error))
     },
     excludeWhen: ({ appState, appConfig }) => !appConfig.enableFullscreen || appState.isFullscreen,
     mobile: buttonSlots,

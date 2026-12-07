@@ -4,6 +4,7 @@ import { createKeyboardActions } from '../controls/keyboardActions.js'
 import { useConfig } from '../store/configContext.js'
 import { useApp } from '../store/appContext.js'
 import { useService } from '../store/serviceContext.js'
+import { logger } from '../../services/logger.js'
 
 /** @import { RefObject } from 'react' */
 
@@ -66,12 +67,22 @@ const resolveAction = (actions, type, key) => {
 // from anywhere within the app, including the features listbox.
 /** @param {KeyboardActions} actions */
 const createKeyEventHandlers = (actions) => {
+  // An action may be asynchronous (getInfo waits for the reverse geocode), so a failure is logged
+  /**
+   * @param {KeyboardActionName} actionName
+   * @param {KeyboardEvent} e
+   */
+  const runAction = (actionName, e) => {
+    Promise.resolve(actions[actionName](e))
+      .catch((error) => logger.error(`keyboard action "${actionName}" failed`, error))
+  }
+
   /** @param {KeyboardEvent} e */
   const handleKeyDown = (e) => {
     const key = normalizeKey(e)
     const actionName = resolveAction(actions, 'keydown', key)
     if (actionName) {
-      actions[actionName](e)
+      runAction(actionName, e)
       e.preventDefault()
       return
     }
@@ -86,7 +97,7 @@ const createKeyEventHandlers = (actions) => {
   const handleKeyUp = (e) => {
     const actionName = resolveAction(actions, 'keyup', normalizeKey(e))
     if (actionName) {
-      actions[actionName](e)
+      runAction(actionName, e)
       e.preventDefault()
     }
   }

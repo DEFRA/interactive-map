@@ -15,13 +15,13 @@ const PERCENT_DIVISOR = 100
 /** @type {Array<keyof Sides>} */
 const SIDES = ['top', 'right', 'bottom', 'left']
 
-/** @param {number | undefined} value */
+/** @param {number | null | undefined} value */
 const clampPercent = (value) => Math.min(Math.max(Number(value) || 0, 0), MAX_PADDING_PERCENT)
 
 /**
  * Normalise `paddingPercent` into a percentage for each side, limited to 0–25.
  *
- * @param {number|{ top?: number, right?: number, bottom?: number, left?: number }} [paddingPercent]
+ * @param {number|{ top?: number, right?: number, bottom?: number, left?: number }|null} [paddingPercent]
  * @returns {Sides}
  */
 export const normalisePaddingPercent = (paddingPercent) => {

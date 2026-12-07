@@ -296,15 +296,9 @@ export default class InteractiveMap {
 
       // Only assign properties but don't eventBus methods
       const protectedKeys = new Set(['on', 'off', 'emit'])
-      // The app's members are copied onto the instance by name, so both are treated as records here
-      const target = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (this))
-      const source = /** @type {Record<string, unknown>} */ (appInstance)
-
-      Object.keys(appInstance).forEach(key => {
-        if (!protectedKeys.has(key)) {
-          target[key] = source[key]
-        }
-      })
+      Object.assign(this, Object.fromEntries(
+        Object.entries(appInstance).filter(([key]) => !protectedKeys.has(key))
+      ))
 
       const { isFullscreen } = updateDOMState(this)
       this.eventBus.emit(events.APP_OPENED, { statePreserved: false, isFullscreen })
@@ -328,9 +322,9 @@ export default class InteractiveMap {
     this._mapLoading?.dismiss()
 
     // loadApp copies the app's unmount onto the instance
-    const app = /** @type {InteractiveMap & { unmount?: () => void }} */ (this)
-    if (this._root && typeof app.unmount === 'function') {
-      app.unmount()
+    const { unmount } = /** @type {InteractiveMap & { unmount?: () => void }} */ (this)
+    if (this._root && typeof unmount === 'function') {
+      unmount()
       this._root = null
     }
 

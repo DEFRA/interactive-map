@@ -20,7 +20,7 @@ function openMap (mapInstance) {
   if (mapInstance._isHidden) {
     mapInstance.showApp?.()
   } else {
-    mapInstance.loadApp?.()
+    mapInstance.loadApp?.() // NOSONAR: not handled here; loadApp reports the failure and rethrows it
   }
 }
 

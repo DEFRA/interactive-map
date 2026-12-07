@@ -119,6 +119,20 @@ const applyFinishProperties = (draw, feature, mapState) => {
   return draw.get(feature.id)
 }
 
+// Ends the session for a finished shape: its finish properties are applied, the plugin state is
+// reset and the map leaves draw mode. Returns the shape to emit.
+/**
+ * @param {Pick<EventsContext, 'mapState'> & { draw: DrawAdapter, resetState: () => void }} context
+ * @param {DrawFeature} feature - the finished shape
+ * @returns {Feature | null | undefined}
+ */
+const completeFeature = ({ draw, mapState, resetState }, feature) => {
+  const finished = applyFinishProperties(draw, feature, mapState)
+  resetState()
+  setTimeout(() => draw.changeMode('disabled'), 0)
+  return finished
+}
+
 // The Done button and the map's finish gestures (double-click, clicking the first vertex)
 // follow the same check state
 /**
@@ -313,9 +327,7 @@ function createFinishHandlers ({ appState, appConfig, mapState, draw, dispatch, 
 
   /** @param {DrawFeature} feature */
   const createFeature = (feature) => {
-    const finished = applyFinishProperties(draw, feature, mapState)
-    resetState()
-    setTimeout(() => draw.changeMode('disabled'), 0)
+    const finished = completeFeature({ draw, mapState, resetState }, feature)
     eventBus.emit(CREATED_EVENT, stripInternalProperties(finished))
   }
 
@@ -408,9 +420,7 @@ function createFinishHandlers ({ appState, appConfig, mapState, draw, dispatch, 
       }
     },
     onEditFinish: (feature) => {
-      const finished = applyFinishProperties(draw, feature, mapState)
-      resetState()
-      setTimeout(() => draw.changeMode('disabled'), 0)
+      const finished = completeFeature({ draw, mapState, resetState }, feature)
       // A shape that was drawn-then-fixed reports as a creation, not an edit.
       if (pendingCreateIds.get(draw) === feature.id) {
         pendingCreateIds.delete(draw)

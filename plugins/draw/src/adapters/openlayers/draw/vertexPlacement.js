@@ -88,7 +88,7 @@ export const applyRubberbanding = (geom, centerCoord) => {
  * @returns {{ handled: boolean, lastPlacedCoord: Coordinate | null }}
  */
 const tryClose = ({ drawInteraction, canFinish, geom, sketchCoords, coord, lastPlacedCoord }) => {
-  if (lastPlacedCoord && lastPlacedCoord[0] === coord[0] && lastPlacedCoord[1] === coord[1]) {
+  if (lastPlacedCoord?.[0] === coord[0] && lastPlacedCoord?.[1] === coord[1]) {
     // Same position as last placed: don't duplicate. Close only if enough real vertices exist.
     if (canFinish?.()) { drawInteraction.finishDrawing() }
     return { handled: true, lastPlacedCoord: null }

@@ -11,6 +11,7 @@ import { useMapAnnouncements } from '../../hooks/useMapAnnouncements'
 import { useMapProviderOverrides } from '../../hooks/useMapProviderOverrides'
 import { scaleFactor } from '../../../config/appConfig'
 import { scalePoints } from '../../../utils/scalePoints'
+import { logger } from '../../../services/logger.js'
 
 jest.mock('../../store/configContext', () => ({ useConfig: jest.fn() }))
 jest.mock('../../store/appContext', () => ({ useApp: jest.fn() }))
@@ -25,6 +26,7 @@ jest.mock('../../../utils/mapStateSync', () => ({
   getInitialMapState: jest.fn(() => ({ center: [0, 0], zoom: 5, bounds: [0, 0, 10, 10] }))
 }))
 jest.mock('../../../utils/scalePoints', () => ({ scalePoints: jest.fn(obj => obj) }))
+jest.mock('../../../services/logger.js')
 
 describe('MapController', () => {
   let containerRef, mapProviderMock
@@ -36,7 +38,7 @@ describe('MapController', () => {
     jest.clearAllMocks()
     global.requestAnimationFrame = cb => cb()
     containerRef = { current: {} }
-    mapProviderMock = { initMap: jest.fn(), setPadding: jest.fn() }
+    mapProviderMock = { initMap: jest.fn().mockResolvedValue(undefined), setPadding: jest.fn() }
     useConfig.mockReturnValue({ id: 'test-map', mapProvider: mapProviderMock })
     useApp.mockReturnValue(defaultApp)
     useMap.mockReturnValue(defaultMap)
@@ -59,6 +61,16 @@ describe('MapController', () => {
       mapStyle: defaultMap.mapStyle,
       pixelRatio: window.devicePixelRatio * scaleFactor.small
     }))
+  })
+
+  it('logs an error when the map provider fails to initialise the map', async () => {
+    const error = new Error('initMap failed')
+    mapProviderMock.initMap.mockRejectedValue(error)
+
+    render(<MapController mapContainerRef={containerRef} />)
+    await Promise.resolve()
+
+    expect(logger.error).toHaveBeenCalledWith('failed to initialise the map', error)
   })
 
   it('does not initialize map if any required prop is missing', () => {
