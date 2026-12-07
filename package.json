@@ -24,7 +24,7 @@
     "build:engines": "rollup --config rollup.engine.mjs && webpack --config webpack.engine.umd.mjs --mode production",
     "check:engines": "node test/engine-packages/run.mjs",
     "build": "npm run clean && npm run build:umd && npm run build:esm",
-    "type-check": "tsc --build tsconfig.json",
+    "type-check": "tsc --noEmit",
     "lint": "npm run lint:editorconfig && npm run lint:js && npm run lint:scss && npm run lint:types",
     "lint:editorconfig": "editorconfig-checker",
     "lint:js": "eslint .",
