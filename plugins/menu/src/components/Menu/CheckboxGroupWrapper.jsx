@@ -1,4 +1,3 @@
-import React from 'react'
 import { MenuCheckbox } from './MenuCheckbox.jsx'
 import { GroupLegend } from './GroupLegend.jsx'
 

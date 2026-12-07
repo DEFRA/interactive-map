@@ -1,5 +1,4 @@
 // src/components/KeyboardHelp.jsx
-import React from 'react'
 import { useConfig } from '../../store/configContext'
 import { useApp } from '../../store/appContext.js'
 import { Tabs } from '../Tabs/Tabs.jsx'
@@ -39,7 +38,6 @@ const getDefaultTab = (tabs, context) => {
   return globalMatch?.name ?? tabs[0].name
 }
 
-// eslint-disable-next-line camelcase, react/jsx-pascal-case
 // sonarjs/disable-next-line function-name
 export const KeyboardHelp = ({ context = 'viewport' }) => { // NOSONAR: project does not use PropTypes
   const appConfig = useConfig()

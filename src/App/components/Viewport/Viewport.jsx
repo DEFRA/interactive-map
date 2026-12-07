@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useLayoutEffect } from 'react'
+import { useRef, useEffect, useLayoutEffect } from 'react'
 import { useSpatialListFocus } from '../../hooks/useSpatialListFocus.js'
 import { useSpatialListItems } from '../../hooks/useSpatialListItems.js'
 import { EVENTS as events } from '../../../config/events.js'
@@ -18,7 +18,6 @@ import { CrossHair } from '../CrossHair/CrossHair'
 import { SpatialList } from './SpatialList'
 import { Markers } from '../Markers/Markers'
 
-// eslint-disable-next-line camelcase, react/jsx-pascal-case
 // sonarjs/disable-next-line function-name
 export const Viewport = ({ isMapLoading = false }) => {
   const { id, mapProvider, mapLabel, mapLoading, mapLoadingText, mapLoadedText, mapLoadingTimeoutText, keyboardHintText, focusOnMount } = useConfig()

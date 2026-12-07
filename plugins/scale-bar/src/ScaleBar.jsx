@@ -1,5 +1,5 @@
 // src/plugins/scaleBar/ScaleBarInit.jsx
-import React, { useMemo, useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { getBestScale } from './utils.js'
 
 const MAX_WIDTH = 120

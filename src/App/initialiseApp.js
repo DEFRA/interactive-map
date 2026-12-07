@@ -119,16 +119,18 @@ export async function initialiseApp (rootElement, {
   // Load plugins
   await loadPlugins(plugins, registerPlugin)
 
-  root.render(<App
-    {...restProps}
-    buttonRegistry={buttonRegistry}
-    panelRegistry={panelRegistry}
-    controlRegistry={controlRegistry}
-    pluginRegistry={pluginRegistry}
-    keyboardShortcutRegistry={keyboardShortcutRegistry}
-    spatialListRegistry={spatialListRegistry}
-    mapProvider={mapProvider}
-              />)
+  root.render(
+    <App
+      {...restProps}
+      buttonRegistry={buttonRegistry}
+      panelRegistry={panelRegistry}
+      controlRegistry={controlRegistry}
+      pluginRegistry={pluginRegistry}
+      keyboardShortcutRegistry={keyboardShortcutRegistry}
+      spatialListRegistry={spatialListRegistry}
+      mapProvider={mapProvider}
+    />
+  )
 
   return appInstance
 }

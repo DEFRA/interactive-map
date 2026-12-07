@@ -1,4 +1,3 @@
-import React from 'react'
 import { MenuGroup } from './MenuGroup.jsx'
 import { IdPrefixContext } from './useIdPrefix.jsx'
 
@@ -10,8 +9,8 @@ export const Menu = ({ pluginState, appConfig }) => {
   return (
     <IdPrefixContext value={`${appId}-menu`}>
       <div className={containerClass}> {
-          menu.map(menuGroup =>
-            <MenuGroup key={menuGroup.id} menuGroup={menuGroup} dispatch={dispatch} menuState={menuState} />)
+        menu.map(menuGroup =>
+          <MenuGroup key={menuGroup.id} menuGroup={menuGroup} dispatch={dispatch} menuState={menuState} />)
       }
       </div>
     </IdPrefixContext>

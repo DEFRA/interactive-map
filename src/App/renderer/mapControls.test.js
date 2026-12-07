@@ -1,4 +1,3 @@
-import React from 'react'
 import { mapControls } from './mapControls.js'
 
 jest.mock('../registry/controlRegistry.js')

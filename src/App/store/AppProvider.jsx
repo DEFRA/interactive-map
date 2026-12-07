@@ -1,5 +1,5 @@
 // src/App/store/AppProvider.jsx
-import React, { createContext, useRef, useEffect, useReducer, useMemo, useCallback } from 'react'
+import { createContext, useRef, useEffect, useReducer, useMemo, useCallback } from 'react'
 import { initialState, reducer } from './appReducer.js'
 import { handleActionSideEffects } from './appDispatchMiddleware.js'
 import { ConfigContext } from './configContext.js'

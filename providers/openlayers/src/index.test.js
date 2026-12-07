@@ -34,7 +34,7 @@ describe('createOpenLayersProvider checkDeviceCapabilities', () => {
 
   test('no Array.prototype.at → isSupported false', () => {
     const restoreAt = Array.prototype.at
-    delete Array.prototype.at // eslint-disable-line no-extend-native
+    delete Array.prototype.at
 
     try {
       const result = createOpenLayersProvider().checkDeviceCapabilities()

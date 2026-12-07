@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, cloneElement } from 'react'
+import { useRef, useState, useEffect, cloneElement } from 'react'
 import { useApp } from '../../store/appContext'
 import { getTooltipPosition } from './getTooltipPosition.js'
 
@@ -16,7 +16,6 @@ const TooltipText = ({ tooltipId, label, description }) => (
   </>
 )
 
-// eslint-disable-next-line camelcase, react/jsx-pascal-case
 // sonarjs/disable-next-line function-name
 export const Tooltip = ({ children, label, description }) => {
   const { interfaceType } = useApp()

@@ -1,5 +1,5 @@
 // src/App/store/ServiceProvider.jsx
-import React, { createContext, useMemo, useRef } from 'react'
+import { createContext, useMemo, useRef } from 'react'
 import { createAnnouncer } from '../../services/announcer.js'
 import { createHints } from '../../services/hints.js'
 import { createMapFocus } from '../../services/mapFocus.js'

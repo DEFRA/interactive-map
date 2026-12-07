@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useConfig } from '../../store/configContext.js'
 import { useService } from '../../store/serviceContext.js'
 import { htmlToPlainText } from '../../../utils/htmlToPlainText.js'
@@ -12,7 +12,6 @@ import { htmlToPlainText } from '../../../utils/htmlToPlainText.js'
  * The container element (id="${mapId}-hints") is always in the DOM so aria-describedby references
  * remain valid even when no hint is showing.
  */
-// eslint-disable-next-line camelcase, react/jsx-pascal-case
 // sonarjs/disable-next-line function-name
 export const Hints = () => {
   const { id, keyboardHintText, enableMapControls, mapControlsHintText } = useConfig()

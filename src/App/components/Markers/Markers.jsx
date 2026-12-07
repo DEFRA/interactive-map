@@ -37,7 +37,6 @@ const resolveSymbolProps = (marker, defaults, symbolRegistry, mapStyle, scale, v
   return { resolvedSvg, viewBox, anchor, shapeId, scaledWidth: svgWidth * scale, scaledHeight: svgHeight * scale }
 }
 
-// eslint-disable-next-line camelcase, react/jsx-pascal-case
 // sonarjs/disable-next-line function-name
 export const Markers = () => {
   const { id } = useConfig()

@@ -1,4 +1,3 @@
-import React from 'react'
 import { render } from '@testing-library/react'
 import { MapController } from './MapController'
 import { useConfig } from '../../store/configContext'

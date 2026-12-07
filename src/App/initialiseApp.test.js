@@ -1,4 +1,3 @@
-import React from 'react'
 import { initialiseApp } from './initialiseApp.js'
 import { createRoot } from 'react-dom/client'
 import { EVENTS as events } from '../config/events.js'
