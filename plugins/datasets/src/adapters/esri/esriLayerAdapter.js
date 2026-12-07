@@ -59,7 +59,7 @@ export default class EsriLayerAdapter extends LayerAdapter {
     const hiddenDatasets = topLevelDatasets.filter(dataset => dataset.visibility !== 'visible')
 
     // ensure the datasets are added in order
-    const _add = async (registryDataset, setVisibility = false) => {
+    const _add = async (registryDataset, setVisibility) => {
       return this._addLayers(registryDataset).then(() => {
         if (!setVisibility) {
           return

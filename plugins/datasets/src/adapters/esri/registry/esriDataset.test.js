@@ -77,6 +77,30 @@ describe('EsriDataset', () => {
     it('reports visible when a hidden dataset has a visible sibling with the same style layer', () => {
       expect(datasetRegistry.getDataset('shared-a').visibility).toBe('visible')
     })
+
+    it('reports none when the dataset and all siblings with the same style layer are hidden', () => {
+      expect(datasetRegistry.getDataset('hidden-a').visibility).toBe('none')
+    })
+  })
+
+  describe('standalone dataset with an esriStyleLayerId', () => {
+    beforeEach(() => {
+      datasetRegistry.mockExtend({
+        'solo-hidden': { id: 'solo-hidden', visible: false, esriStyleLayerId: 'layer-solo', style: { stroke: '#112233' } }
+      })
+    })
+
+    it('has no siblings and keeps its own visibility', () => {
+      const ds = datasetRegistry.getDataset('solo-hidden')
+      expect(ds._siblingsWithSameEsriStyleLayerId).toEqual([])
+      expect(ds.visibility).toBe('none')
+    })
+
+    it('applies its own paint', () => {
+      const paint = {}
+      datasetRegistry.getDataset('solo-hidden').applyLayerPaintProperties(paint)
+      expect(paint['line-color']).toBe('#112233')
+    })
   })
 
   // ─── esriGroupId ────────────────────────────────────────────────────────────
