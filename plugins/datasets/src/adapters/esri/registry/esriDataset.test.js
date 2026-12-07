@@ -134,6 +134,30 @@ describe('EsriDataset', () => {
     })
   })
 
+  // ─── keyVisibility ──────────────────────────────────────────────────────────
+
+  describe('keyVisibility', () => {
+    beforeEach(() => {
+      datasetRegistry.mockExtend({
+        'key-visible': { id: 'key-visible', showInKey: true, visible: true },
+        'key-hidden': { id: 'key-hidden', showInKey: true, visible: false },
+        'key-excluded': { id: 'key-excluded', showInKey: false, visible: true }
+      })
+    })
+
+    it('returns true when the dataset is shown in the key and visible', () => {
+      expect(datasetRegistry.getDataset('key-visible').keyVisibility).toBe(true)
+    })
+
+    it('returns false when the visible dataset is excluded from the key', () => {
+      expect(datasetRegistry.getDataset('key-excluded').keyVisibility).toBe(false)
+    })
+
+    it('returns false when the key-visible dataset is hidden', () => {
+      expect(datasetRegistry.getDataset('key-hidden').keyVisibility).toBe(false)
+    })
+  })
+
   // ─── renderer ───────────────────────────────────────────────────────────────
 
   describe('renderer', () => {

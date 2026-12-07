@@ -56,6 +56,10 @@ export class EsriDataset extends Dataset {
     return thisVisibility
   }
 
+  get keyVisibility () {
+    return this.showInKey && this.ownVisibility === 'visible'
+  }
+
   get renderer () {
     if (this.type !== 'FeatureService') {
       return undefined
