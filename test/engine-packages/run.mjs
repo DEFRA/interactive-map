@@ -40,13 +40,16 @@ const copyDir = (from, to) => fs.cpSync(from, to, { recursive: true })
 
 // === Packing and installing ===
 
+// npm pack --json prints an array before npm 12 and an object keyed by package name from npm 12
+const packResult = (output) => Object.values(JSON.parse(output))[0]
+
 const installPackage = (engine) => {
   const projectDir = path.join(WORK, engine.name, 'project')
   fs.rmSync(projectDir, { recursive: true, force: true })
   fs.mkdirSync(projectDir, { recursive: true })
 
-  const packOutput = JSON.parse(run('npm', ['pack', '--json', '--pack-destination', path.join(WORK, engine.name)], path.join(ROOT, 'packages', engine.name)))
-  const tarball = path.join(WORK, engine.name, packOutput[0].filename)
+  const packed = packResult(run('npm', ['pack', '--json', '--pack-destination', path.join(WORK, engine.name)], path.join(ROOT, 'packages', engine.name)))
+  const tarball = path.join(WORK, engine.name, packed.filename)
 
   fs.writeFileSync(path.join(projectDir, 'package.json'), JSON.stringify({ name: `check-${engine.name}`, private: true, type: 'module' }, null, 2))
   run('npm', ['install', '--no-audit', '--no-fund', '--no-package-lock', tarball], projectDir)
@@ -59,8 +62,8 @@ const installPackage = (engine) => {
 const REQUIRED_PACKAGE_FILES = ['README.md', 'LICENSE']
 
 const missingPackageFiles = (name) => {
-  const packOutput = JSON.parse(run('npm', ['pack', '--dry-run', '--json'], path.join(ROOT, 'packages', name)))
-  const packed = new Set(packOutput[0].files.map(file => file.path))
+  const { files } = packResult(run('npm', ['pack', '--dry-run', '--json'], path.join(ROOT, 'packages', name)))
+  const packed = new Set(files.map(file => file.path))
   return REQUIRED_PACKAGE_FILES.filter(file => !packed.has(file))
 }
 
@@ -99,6 +102,7 @@ const writePage = ({ outDir, packageDir, engine, scripts, mapProviderOptions = {
 <head>
   <meta charset="utf-8">
   <title>Engine package check</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="page.css">
 ${stylesheets.map(href => `  <link rel="stylesheet" href="${href}">`).join('\n')}
 </head>
