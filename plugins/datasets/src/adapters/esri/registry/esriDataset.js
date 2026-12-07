@@ -24,6 +24,26 @@ export class EsriDataset extends Dataset {
     return Boolean(this._datasetDefinition.esriUseServerStyle)
   }
 
+  // Esri sub layers can share the same esriStyleLayerId, but have different visibility and style settings.
+  // But the Esri map only has a single styleLayer with that id.
+  // So when we determine visibility of a style layer, we must only hide that styleLayer if all sublayers
+  // with the same esriStyleLayerId are hidden.
+  get visibility () {
+    const thisVisibility = super.visibility
+    if (thisVisibility === 'visible' || !this.esriStyleLayerId) {
+      return thisVisibility
+    }
+    const siblings = this.parent?.sublayers || []
+    const siblingsWithSameEsriStyleLayerId = siblings.filter(
+      (sibling) => sibling !== this && sibling.esriStyleLayerId === this.esriStyleLayerId
+    ) || []
+
+    if (siblingsWithSameEsriStyleLayerId.length > 0) {
+      return siblingsWithSameEsriStyleLayerId.some(sibling => sibling.ownVisibility === 'visible') ? 'visible' : 'none'
+    }
+    return thisVisibility
+  }
+
   get renderer () {
     if (this.type !== 'FeatureService') {
       return undefined
