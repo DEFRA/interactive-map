@@ -90,7 +90,7 @@ export default class EsriLayerAdapter extends LayerAdapter {
     // Add the non-visible datasets next
 
     for (const registryDataset of hiddenDatasets) {
-      await _add(registryDataset, true) // NOSONAR: Await inside a for loop is fine, parent function is async
+      await _add(registryDataset, false) // NOSONAR: Await inside a for loop is fine, parent function is async
     }
 
     // onMapStyleChange: handles showing and hiding sublayers based on the current mapStyle

@@ -153,17 +153,10 @@ const datasetFloodZones = {
   ]
 }
 
-<<<<<<< HEAD
-let depthsKey = null
-const extentsStyle = {
-  fill: { outdoor: nonFloodZoneLight, dark: nonFloodZoneDark },
-  stroke: { outdoor: nonFloodZoneLight, dark: nonFloodZoneDark },
-=======
 let graduatedDepthsKey = null
 const flatExtentsStyle = { 
   fill: { outdoor: nonFloodZoneLight, dark: nonFloodZoneDark }, 
   stroke: { outdoor: nonFloodZoneLight, dark: nonFloodZoneDark }, 
->>>>>>> 35e807d9 (FCRM-7209 Got the keys working for a unified SW in esri-datasets)
 }
 
 const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep}) => {
