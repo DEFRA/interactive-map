@@ -154,9 +154,9 @@ const datasetFloodZones = {
 }
 
 let graduatedDepthsKey = null
-const flatExtentsStyle = { 
-  fill: { outdoor: nonFloodZoneLight, dark: nonFloodZoneDark }, 
-  stroke: { outdoor: nonFloodZoneLight, dark: nonFloodZoneDark }, 
+const flatExtentsStyle = {
+  fill: { outdoor: nonFloodZoneLight, dark: nonFloodZoneDark },
+  stroke: { outdoor: nonFloodZoneLight, dark: nonFloodZoneDark },
 }
 
 const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep}) => {
@@ -295,7 +295,7 @@ const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep
   //   showInKey: false,
   //   sourceLayer,
   //   visibleWhen: graduatedDepthsVisibleWhen,
-  //   sublayers: [...graduatedDepthSublayers] 
+  //   sublayers: [...graduatedDepthSublayers]
   // }
   const surfaceWaterDataset = {
     id: `${id}-extents`,
@@ -308,7 +308,7 @@ const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep
     visibleWhen: { menu: visibleWhenMenu },
     sublayers: [...flatExtentsSublayers, ...graduatedDepthSublayers]
   }
-    
+
   if (graduatedDepthsKey) {
     return [surfaceWaterDataset]
   }
@@ -325,7 +325,7 @@ const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep
         label: sublayer.label.match(/[0-9]+/)[0],
       }
     })]
-  }  
+  }
   return [graduatedDepthsKey, surfaceWaterDataset]
 }
 
