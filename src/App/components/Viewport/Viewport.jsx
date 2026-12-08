@@ -12,7 +12,7 @@ import { useKeyboardHint } from '../../hooks/useKeyboardHint.js'
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts.js'
 import { useMapEvents } from '../../hooks/useMapEvents.js'
 import { MapStatus } from './MapStatus.jsx'
-import { stripHtml } from '../../../services/hints.js'
+import { htmlToPlainText } from '../../../utils/htmlToPlainText.js'
 import { getInterfaceType } from '../../../utils/detectInterfaceType.js'
 import { CrossHair } from '../CrossHair/CrossHair'
 import { SpatialList } from './SpatialList'
@@ -99,7 +99,7 @@ export const Viewport = ({ isMapLoading = false }) => {
     }
     const message = mapLoading?.hasTimedOut() ? mapLoadingTimeoutText : mapLoadedText
     if (getInterfaceType() === 'keyboard') {
-      hints.show(keyboardHintText, { duration: 0, announce: `${message}. ${stripHtml(keyboardHintText)}` })
+      hints.show(keyboardHintText, { duration: 0, announce: `${message}. ${htmlToPlainText(keyboardHintText)}` })
     } else {
       announce(message)
     }

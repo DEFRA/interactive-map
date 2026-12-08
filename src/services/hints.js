@@ -1,12 +1,8 @@
+import { htmlToPlainText } from '../utils/htmlToPlainText.js'
+
 /** @import { Announce, HintOptions } from '../types.js' */
 
 /** @typedef {{ html: string }} Hint */
-
-/**
- * @param {string} html
- * @returns {string}
- */
-export const stripHtml = (html) => html.replace(/<[^<>]*>/g, '')
 
 /**
  * Creates the hints service. Manages a single active toast hint shown in the
@@ -51,7 +47,7 @@ export function createHints (announce) {
     clearTimer()
     current = { html }
     notify()
-    announce(announceText ?? stripHtml(html), 'ambient')
+    announce(announceText ?? htmlToPlainText(html), 'ambient')
     if (duration > 0) {
       timer = setTimeout(dismiss, duration)
     }

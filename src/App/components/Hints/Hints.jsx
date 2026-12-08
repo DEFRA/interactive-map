@@ -38,11 +38,9 @@ export const Hints = () => {
           />
         )}
       </div>
-      <div
-        id={`${id}-keyboard-desc`}
-        className='im-u-visually-hidden'
-        dangerouslySetInnerHTML={{ __html: htmlToPlainText(keyboardDescriptionHtml) }}
-      />
+      <div id={`${id}-keyboard-desc`} className='im-u-visually-hidden'>
+        {htmlToPlainText(keyboardDescriptionHtml)}
+      </div>
     </div>
   )
 }

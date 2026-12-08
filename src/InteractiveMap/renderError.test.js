@@ -17,4 +17,14 @@ describe('renderError', () => {
 
     expect(rootEl.innerHTML).toBe('<div class="im-c-error">Error occurred</div>')
   })
+
+  it('renders markup in the message as text', () => {
+    const rootEl = document.createElement('div')
+    const message = '<img src="x" onerror="alert(1)">'
+
+    renderError(rootEl, message)
+
+    expect(rootEl.querySelector('img')).toBeNull()
+    expect(rootEl.querySelector('.im-c-error').textContent).toBe(message)
+  })
 })
