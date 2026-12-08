@@ -1,7 +1,9 @@
 // The datasets plugin: a GeoJSON dataset drawn on the map and listed in the Layers panel
-import { expect, userEvent, waitFor, within } from 'storybook/test'
 import createDatasetsPlugin from '../../plugins/datasets/src/index.js'
 import { getMap, mountMap } from './support/mountMap.js'
+// Last import: eslint-plugin-storybook's await-interactions rule only checks a file whose last
+// import is from storybook/test
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 
 const testArea = {
   type: 'FeatureCollection',

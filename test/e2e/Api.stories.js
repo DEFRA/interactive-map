@@ -1,6 +1,8 @@
 // The public API a service calls on the map instance: panels, buttons and markers
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
 import { getMap, mountMap } from './support/mountMap.js'
+// Last import: eslint-plugin-storybook's await-interactions rule only checks a file whose last
+// import is from storybook/test
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
 
 export default {
   title: 'API',

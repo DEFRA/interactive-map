@@ -1,7 +1,9 @@
 // The core map: rendering inline, keyboard control and the map controls panel
-import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { EVENTS } from '../../src/config/events.js'
 import { getMap, mountMap, once } from './support/mountMap.js'
+// Last import: eslint-plugin-storybook's await-interactions rule only checks a file whose last
+// import is from storybook/test
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 
 export default {
   title: 'Map',
@@ -52,7 +54,8 @@ export const KeyboardPan = {
     const canvas = within(canvasElement)
     await focusMap(canvas)
 
-    const [lng] = map.engineMap.getCenter().toArray()
+    // Not destructured: a destructuring declaration turns off eslint-plugin-storybook's await-interactions
+    const lng = map.engineMap.getCenter().lng
     const moved = once(map, EVENTS.MAP_MOVE_END)
     await userEvent.keyboard('{ArrowRight}')
     await moved

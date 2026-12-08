@@ -92,6 +92,7 @@
     "editorconfig-checker": "^7.0.0",
     "esbuild": "^0.19.4",
     "eslint": "^10.16.0",
+    "eslint-plugin-storybook": "^11.0.3",
     "express-static-gzip": "^3.0.2",
     "geodesy": "^2.4.0",
     "jest": "^30.5.2",

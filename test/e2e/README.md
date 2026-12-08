@@ -39,4 +39,11 @@ export const SomethingHappens = {
 Find elements by role and accessible name where you can. Markers are the exception: they're in a
 layer hidden from assistive technology, so find them by id.
 
+`npm run lint` checks stories with eslint-plugin-storybook. Its `await-interactions` rule, which
+catches a `userEvent`, `waitFor` or `findBy…` call missing its `await`, has two bugs that switch it
+off for the whole file without any warning:
+
+- The `storybook/test` import must be the file's last import.
+- The file mustn't contain a destructuring declaration, such as `const [a] = …` or `const { a } = …`.
+
 Unit tests stay in Jest (`npm test`). Vitest runs only these stories.
