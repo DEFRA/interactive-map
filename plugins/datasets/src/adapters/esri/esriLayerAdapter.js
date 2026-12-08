@@ -59,7 +59,7 @@ export default class EsriLayerAdapter extends LayerAdapter {
     const hiddenDatasets = topLevelDatasets.filter(dataset => dataset.visibility !== 'visible')
 
     // ensure the datasets are added in order
-    const _add = async (registryDataset, setVisibility = false) => {
+    const _add = async (registryDataset, setVisibility) => {
       return this._addLayers(registryDataset).then(() => {
         if (!setVisibility) {
           return
@@ -70,7 +70,9 @@ export default class EsriLayerAdapter extends LayerAdapter {
             this._applyStyleLayerPaintProperties(sublayer, mapLayer)
           }
         })
-        this.applyDatasetVisibility(registryDataset.id) // NOSONAR: Not changing for now as used in production
+        // Apply style layer visibility immediately (not gated on `ready`, which only resolves
+        // when init finishes) so hidden sublayers are never shown while the parent is made visible
+        this._applyRegistryDatasetVisibility(registryDataset, true)
       }).catch(async (error) => {
         // A failed layer must not stop the remaining datasets loading; drop it so later steps skip it
         logger.error(`Error adding layer for dataset ${registryDataset.id}:`, error)
@@ -88,7 +90,7 @@ export default class EsriLayerAdapter extends LayerAdapter {
     // Add the non-visible datasets next
 
     for (const registryDataset of hiddenDatasets) {
-      await _add(registryDataset) // NOSONAR: Await inside a for loop is fine, parent function is async
+      await _add(registryDataset, false) // NOSONAR: Await inside a for loop is fine, parent function is async
     }
 
     // onMapStyleChange: handles showing and hiding sublayers based on the current mapStyle
@@ -228,7 +230,7 @@ export default class EsriLayerAdapter extends LayerAdapter {
     }
   }
 
-  _applyRegistryDatasetVisibility (registryDataset) {
+  _applyRegistryDatasetVisibility (registryDataset, immediate = false) {
     // if this is a sublayer, we need to apply the visibility to the vectorTileLayers style sheet
     // if this is a top level dataset, we need to apply the visibility to the vectorTileLayer/ groupLayer itself
     const { id, isSublayer, parentId } = registryDataset
@@ -239,13 +241,13 @@ export default class EsriLayerAdapter extends LayerAdapter {
     }
 
     if (isSublayer) {
-      this._applyStyleLayerVisibility(registryDataset, vectorTileLayer)
+      this._applyStyleLayerVisibility(registryDataset, vectorTileLayer, immediate)
       // Don't apply the visibility change to the parent, since the parent may have other sublayers that are visible
       return
     }
     if (visible) {
       // No need to apply style layer visibility for datasets that are hidden
-      registryDataset.sublayers.forEach(sublayer => this._applyStyleLayerVisibility(sublayer, vectorTileLayer))
+      registryDataset.sublayers.forEach(sublayer => this._applyStyleLayerVisibility(sublayer, vectorTileLayer, immediate))
     }
     vectorTileLayer.visible = visible
   }
@@ -279,13 +281,19 @@ export default class EsriLayerAdapter extends LayerAdapter {
     })
   }
 
-  _applyStyleLayerVisibility (registryDataset, vectorTileLayer) {
+  // `immediate` skips waiting for `ready`; only use it when the vectorTileLayer is known to be loaded
+  _applyStyleLayerVisibility (registryDataset, vectorTileLayer, immediate = false) {
     const { esriStyleLayerId } = registryDataset
     if (!esriStyleLayerId || !vectorTileLayer) {
       return
     }
+    if (immediate) {
+      vectorTileLayer.setStyleLayerVisibility(esriStyleLayerId, registryDataset.visibility)
+      return
+    }
     this.ready.then(() => { // NOSONAR: Not changing for now as used in production
       vectorTileLayer.setStyleLayerVisibility(esriStyleLayerId, registryDataset.visibility)
+      this._applyStyleLayerPaintProperties(registryDataset, vectorTileLayer)
     })
   }
 
@@ -314,7 +322,6 @@ export default class EsriLayerAdapter extends LayerAdapter {
         mapLayer.renderer = registryDataset.renderer
       } else {
         this._applyStyleLayerVisibility(registryDataset, mapLayer)
-        this._applyStyleLayerPaintProperties(registryDataset, mapLayer)
       }
     })
   }

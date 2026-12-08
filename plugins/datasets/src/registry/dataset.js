@@ -109,6 +109,11 @@ export class Dataset {
   get esriStyleLayerId () { return this._datasetDefinition.esriStyleLayerId }
 
   get visibility () {
+    return this.ownVisibility
+  }
+
+  // Visibility based only on this dataset's own settings, not overridden by subclasses.
+  get ownVisibility () {
     const { visible, visibleWhen } = this
     if (visible && visibleWhen) {
       return this._datasetRegistry.isVisibleWhen(visibleWhen) ? 'visible' : 'none'
