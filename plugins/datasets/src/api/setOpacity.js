@@ -9,9 +9,7 @@
  *
  * @param {DatasetsApiContext} context - Supplied by the map: callers don't pass it.
  * @param {number} opacity - From `0` (transparent) to `1` (fully opaque).
- * @param {Object} [scope] - The dataset or sublayer. Leave it out to set the global opacity.
- * @param {string} [scope.datasetId] - ID of the dataset. Leave it out to set the global opacity.
- * @param {string} [scope.sublayerId] - ID of a sublayer of the dataset, to target only that sublayer.
+ * @param {DatasetScope} [scope] - The dataset or sublayer. Leave it out to set the global opacity.
  */
 export const setOpacity = ({ pluginState: { dispatch } }, opacity, scope = {}) => {
   const { datasetId, sublayerId } = scope

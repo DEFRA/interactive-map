@@ -11,9 +11,7 @@
  *
  * @param {DatasetsApiContext} context - Supplied by the map: callers don't pass it.
  * @param {DatasetStyle} style - Style properties to change. Accepts the same properties as a dataset's `style`.
- * @param {Object} scope - The dataset, or sublayer, to change.
- * @param {string} scope.datasetId - ID of the dataset.
- * @param {string} [scope.sublayerId] - ID of a sublayer of the dataset, to target only that sublayer.
+ * @param {DatasetScope & { datasetId: string }} scope - The dataset, or sublayer, to change.
  */
 export const setStyle = ({ pluginState: { dispatch }, mapState }, style,
   { datasetId, sublayerId } = /** @type {{ datasetId: string }} */ ({})) => {

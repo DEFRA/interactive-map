@@ -11,9 +11,7 @@
  *
  * @param {DatasetsApiContext} context - Supplied by the map: callers don't pass it.
  * @param {boolean} visible - `true` to show, `false` to hide.
- * @param {Object} [scope] - The dataset or sublayer. Leave it out to apply to all datasets.
- * @param {string} [scope.datasetId] - ID of the dataset. Leaving it out applies the method to all datasets.
- * @param {string} [scope.sublayerId] - ID of a sublayer of the dataset, to target only that sublayer.
+ * @param {DatasetScope} [scope] - The dataset or sublayer. Leave it out to apply to all datasets.
  */
 export const setDatasetVisibility = ({ pluginState: { dispatch } }, visible, scope = {}) => {
   const { datasetId: datasetToUpdate, sublayerId } = scope

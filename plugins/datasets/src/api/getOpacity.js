@@ -10,9 +10,7 @@ import { logger } from '../../../../src/services/logger.js'
  * a slider's starting value. The global opacity is `1` until it's set.
  *
  * @param {DatasetsApiContext} context - Supplied by the map: callers don't pass it.
- * @param {Object} [scope] - The dataset or sublayer. Leave it out to get the global opacity.
- * @param {string} [scope.datasetId] - ID of the dataset. Leave it out to get the global opacity.
- * @param {string} [scope.sublayerId] - ID of a sublayer of the dataset, to target only that sublayer.
+ * @param {DatasetScope} [scope] - The dataset or sublayer. Leave it out to get the global opacity.
  * @returns {number | null} The opacity, or `null` if the dataset or sublayer isn't found.
  */
 export const getOpacity = ({ pluginState: { globals, datasetRegistry } }, scope = {}) => {

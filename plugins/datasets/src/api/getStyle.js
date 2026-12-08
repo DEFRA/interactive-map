@@ -9,9 +9,7 @@ import { logger } from '../../../../src/services/logger.js'
  * Get the current style of a dataset or sublayer.
  *
  * @param {DatasetsApiContext} context - Supplied by the map: callers don't pass it.
- * @param {Object} scope - The dataset, or sublayer, to get the style of.
- * @param {string} scope.datasetId - ID of the dataset.
- * @param {string} [scope.sublayerId] - ID of a sublayer of the dataset, to target only that sublayer.
+ * @param {DatasetScope & { datasetId: string }} scope - The dataset, or sublayer, to get the style of.
  * @returns {DatasetStyle | null} The style, or `null` if the dataset or sublayer isn't found.
  */
 export const getStyle = ({ pluginState: { datasetRegistry } },

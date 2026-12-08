@@ -551,9 +551,26 @@ const splitTopLevel = (type, separator) => {
   return parts.filter(Boolean)
 }
 
+// A property named in more than one part of an intersection is one property: required if any part
+// requires it, with the first description given for it.
+const mergeProperties = (properties) => {
+  const merged = new Map()
+  properties.forEach((property) => {
+    const existing = merged.get(property.name)
+    merged.set(property.name, existing
+      ? {
+          ...existing,
+          optional: existing.optional && property.optional,
+          description: existing.description || property.description
+        }
+      : property)
+  })
+  return [...merged.values()]
+}
+
 // The properties of an object type: named typedefs, inline `{ a?: T }` objects, and intersections of
 // them. Inline properties have no description.
-const typeProperties = (type, file, lookup) => splitTopLevel(type.replace(/import\(['"][^'"]+['"]\)\./g, ''), '&').flatMap((part) => {
+const typeProperties = (type, file, lookup) => mergeProperties(splitTopLevel(type.replace(/import\(['"][^'"]+['"]\)\./g, ''), '&').flatMap((part) => {
   if (part.startsWith('{')) {
     return splitTopLevel(part.slice(1, -1), ',').map((member) => {
       const match = /^(\w+)(\?)?\s*:\s*([\s\S]+)$/.exec(member)
@@ -567,7 +584,7 @@ const typeProperties = (type, file, lookup) => splitTopLevel(type.replace(/impor
   return typedef.properties.length
     ? typedef.properties.map((p) => ({ ...p, file: typedef.file }))
     : typeProperties(typedef.type, typedef.file, lookup)
-})
+}))
 
 const isContextParam = (param, index) =>
   index === 0 && (/\bPluginContext\b/.test(param.type) || param.name === 'context')
