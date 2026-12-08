@@ -1239,7 +1239,7 @@ Set the map center and zoom. Safe zone padding is automatically applied.
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `options.center` | `[number, number]` | Optional. Center [lng, lat] or [easting, northing] depending on CRS |
+| `options.center` | `[number, number]` | Optional. Center [lng, lat] or [easting, northing] depending on CRS. NOTE - if value is null/undefined/0/false/etc this becomes a no-op |
 | `options.zoom` | `number` | Optional. Zoom level |
 <!-- /jsdoc -->
 
