@@ -55,9 +55,6 @@ jobs:
       - name: Linter
         run: npm run lint
 
-      - name: Type check
-        run: npm run type-check
-
       - name: Docs match the JSDoc
         run: npm run docs:check
 

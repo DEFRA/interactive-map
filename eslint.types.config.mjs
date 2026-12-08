@@ -1,5 +1,5 @@
-// Rules for the JSDoc types, run by `npm run lint:types` alongside the type check (`npm run
-// type-check`). Tests are left out: they can use `any` and suppress type errors.
+// Rules for the JSDoc types, run by `npm run lint:types` after the type check (`tsc`). Tests are
+// left out: they can use `any` and suppress type errors.
 //
 // The script runs ESLint with `--no-inline-config`, so `eslint-disable` comments in the source cannot
 // switch these rules off. (The `noInlineConfig` linter option in this file would do the same, but
