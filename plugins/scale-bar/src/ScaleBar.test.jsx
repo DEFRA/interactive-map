@@ -51,6 +51,16 @@ describe('ScaleBar', () => {
       expect(screen.getByText('Scale bar:')).toHaveClass('im-u-visually-hidden')
     })
 
+    it('separates the number from the unit name for screen readers', () => {
+      renderScaleBar()
+      const label = document.querySelector('.im-c-scale-bar__label')
+      const spoken = [...label.childNodes]
+        .filter(node => node.nodeType === Node.TEXT_NODE || node.getAttribute('aria-hidden') !== 'true')
+        .map(node => node.textContent)
+        .join('')
+      expect(spoken).toMatch(/^Scale bar: \d+ (metres?|kilometres?)$/)
+    })
+
     it('provides full unit name for screen readers', () => {
       renderScaleBar()
 
