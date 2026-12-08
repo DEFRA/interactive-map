@@ -261,7 +261,7 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
       return
     }
     const idProperty = this._getDynamicIdProperty(datasetId)
-    source.setData(idProperty && geojson?.features
+    source.setData(idProperty && geojson?.features // NOSONAR: this promise only signals completion and cannot reject; MapLibre reports failures through the map's error event
       ? { ...geojson, features: geojson.features.map(feature => withPromotedId(feature, idProperty)) }
       : geojson)
   }
@@ -278,7 +278,7 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
     }
     // Dynamic sources pass changes only for datasets with an idProperty (see createDynamicSource.js)
     const idProperty = /** @type {string} */ (this._getDynamicIdProperty(datasetId))
-    source.updateData({ add: add.map(feature => withPromotedId(feature, idProperty)), remove })
+    source.updateData({ add: add.map(feature => withPromotedId(feature, idProperty)), remove }) // NOSONAR: this promise only signals completion and cannot reject; MapLibre reports failures through the map's error event
   }
 
   // ─── Private ─────────────────────────────────────────────────────────────────

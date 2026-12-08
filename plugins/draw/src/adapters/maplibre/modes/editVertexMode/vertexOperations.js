@@ -22,7 +22,7 @@ export const vertexOperations = {
   updateMidpoint (coordinates) {
     setTimeout(() => {
       // mapbox-gl-draw adds this GeoJSON source when it is added to the map
-      /** @type {GeoJSONSource} */ (this.map.getSource('mapbox-gl-draw-hot')).setData({
+      /** @type {GeoJSONSource} */ (this.map.getSource('mapbox-gl-draw-hot')).setData({ // NOSONAR: this promise only signals completion and cannot reject; MapLibre reports failures through the map's error event
         type: 'Feature',
         properties: { meta: 'midpoint', active: 'true', id: 'active-midpoint' },
         geometry: { type: 'Point', coordinates }

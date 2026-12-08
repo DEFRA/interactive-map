@@ -247,7 +247,7 @@ export function applyHighlight (map, labelData, state) {
   const { id, type, properties, geometry } = feature
   // initLabelSource() has added the source
   const highlightSource = /** @type {GeoJSONSource} */ (map.getSource(HIGHLIGHT_LABEL_SOURCE))
-  highlightSource.setData({ id, type, properties, geometry })
+  highlightSource.setData({ id, type, properties, geometry }) // NOSONAR: this promise only signals completion and cannot reject; MapLibre reports failures through the map's error event
   state.highlightedExpr = /** @type {TextSizeValue} */ (layer.layout['text-size'])
 
   const zoom = map.getZoom()

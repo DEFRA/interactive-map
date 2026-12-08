@@ -48,10 +48,10 @@ function getIsFullscreen (config) {
     if (manageHistoryState === false) {
       return true
     }
-    return getQueryParam(config.mapViewQueryParam) === id
+    return getQueryParam(config.mapViewQueryParam) === id // NOSONAR: not always false; the types are string | null and string | undefined, so both sides can be the same string
   }
 
-  return isHybridFullscreen(config) && getQueryParam(config.mapViewQueryParam) === id
+  return isHybridFullscreen(config) && getQueryParam(config.mapViewQueryParam) === id // NOSONAR: not always false; the types are string | null and string | undefined, so both sides can be the same string
 }
 
 /**

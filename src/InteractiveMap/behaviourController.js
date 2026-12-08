@@ -23,7 +23,7 @@ import { EVENTS } from '../config/events.js'
  */
 function shouldLoadComponent (config) {
   const { id, behaviour } = config
-  const hasViewParam = getQueryParam(config.mapViewQueryParam) === id
+  const hasViewParam = getQueryParam(config.mapViewQueryParam) === id // NOSONAR: not always false; the types are string | null and string | undefined, so both sides can be the same string
 
   return ['mapOnly', 'inline'].includes(behaviour) ||
     (behaviour === 'hybrid' && !isHybridFullscreen(config)) ||
