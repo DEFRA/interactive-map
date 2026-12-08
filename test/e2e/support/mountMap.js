@@ -10,17 +10,20 @@ const activeMaps = new Set()
 let nextId = 0
 
 // Served by Storybook from test/engine-packages/fixture (see staticDirs in .storybook/main.js)
-export const OFFLINE_STYLE = {
-  id: 'test',
-  url: `${globalThis.location.origin}/fixture/style.json`,
-  backgroundColor: '#f3f2f1'
+
+export const OPEN_MAP_STYLE = {
+  mapStyle: {
+    url: 'https://tiles.openfreemap.org/styles/liberty',
+    attribution: 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap',
+    backgroundColor: '#f5f5f0'
+  },
+  center: [-2.464, 54.558],
+  zoom: 14
 }
 
 const DEFAULT_CONFIG = {
   behaviour: 'inline',
-  mapStyle: OFFLINE_STYLE,
-  center: [-1.5, 53], // NOSONAR - fixed test coordinates
-  zoom: 12,
+  ...OPEN_MAP_STYLE,
   containerHeight: '600px',
   // Stories run inside Storybook's iframe, whose URL the map mustn't rewrite
   manageHistoryState: false,
