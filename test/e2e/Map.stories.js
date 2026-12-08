@@ -21,7 +21,7 @@ export const Inline = {
     const canvas = within(canvasElement)
 
     await expect(canvas.getByRole('application', { name: 'Interactive map application' })).toBeVisible()
-    await expect(map.engineMap.getZoom()).toBeCloseTo(12)
+    await expect(map.engineMap.getZoom()).toBeCloseTo(14)
   }
 }
 
