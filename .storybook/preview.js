@@ -1,6 +1,6 @@
 import { destroyMaps } from '../test/e2e/support/mountMap.js'
 
-/** @type {import('@storybook/html-vite').Preview} */
+/** @type {Preview} */
 export default {
   parameters: {
     layout: 'fullscreen',
@@ -10,3 +10,7 @@ export default {
   // Each story gets fresh maps: the ones the last story made are destroyed after it
   beforeEach: () => destroyMaps
 }
+
+/**
+ * @import {Preview} from '@storybook/html-vite'
+ */

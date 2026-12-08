@@ -24,7 +24,7 @@ const jsxInJsPlugin = {
   }
 }
 
-/** @type {import('@storybook/html-vite').StorybookConfig} */
+/** @type {StorybookConfig} */
 export default {
   framework: {
     name: '@storybook/html-vite',
@@ -65,3 +65,7 @@ export default {
     oxc: { ...config.oxc, jsx: JSX_OPTIONS }
   })
 }
+
+/**
+ * @import {StorybookConfig} from '@storybook/html-vite'
+ */
