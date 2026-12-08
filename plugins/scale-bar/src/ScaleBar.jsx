@@ -47,7 +47,8 @@ export function ScaleBar ({
         <span className='im-u-visually-hidden'>Scale bar: </span>
         {scale.label}
         <span aria-hidden='true'>{scale.abbr}</span>
-        <span className='im-u-visually-hidden'>{scale.unit}</span>
+        {/* The space separates the number from the unit for screen readers, e.g. "300 metres" */}
+        <span className='im-u-visually-hidden'>{' '}{scale.unit}</span>
       </span>
     </div>
   )

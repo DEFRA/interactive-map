@@ -1,6 +1,6 @@
 // The core map: rendering inline, keyboard control and the map controls panel
-import { EVENTS } from '../../src/config/events.js'
-import { getMap, mountMap, once } from './support/mountMap.js'
+import { EVENTS } from '../../../src/config/events.js'
+import { getMap, mountMap, once } from '../support/mountMap.js'
 // Last import: eslint-plugin-storybook's await-interactions rule only checks a file whose last
 // import is from storybook/test
 import { expect, userEvent, waitFor, within } from 'storybook/test'
