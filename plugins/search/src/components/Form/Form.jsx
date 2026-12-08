@@ -18,6 +18,13 @@ const getFormStyle = (pluginConfig, pluginState, appState) => ({
   ...(appState.breakpoint !== 'mobile' && pluginConfig?.width && { width: pluginConfig.width })
 })
 
+// The input's combobox state: whether its list of suggestions is shown, and which one is highlighted
+const getComboboxAria = (id, pluginState, suggestions) => ({
+  'aria-expanded': Boolean(pluginState.areSuggestionsVisible && suggestions.length),
+  'aria-activedescendant': pluginState.selectedIndex >= 0 ? `${id}-search-suggestion-${pluginState.selectedIndex}` : undefined,
+  'aria-describedby': pluginState.value ? undefined : `${id}-search-hint`
+})
+
 export const Form = ({
   id,
   pluginState,
@@ -69,10 +76,8 @@ export const Form = ({
           className='im-c-search__input'
           type='search'
           role='combobox'
-          aria-expanded={Boolean(pluginState.areSuggestionsVisible && suggestions.length)}
+          {...getComboboxAria(id, pluginState, suggestions)}
           aria-controls={`${id}-search-suggestions`}
-          aria-activedescendant={pluginState.selectedIndex >= 0 ? `${id}-search-suggestion-${pluginState.selectedIndex}` : undefined}
-          aria-describedby={pluginState.value ? undefined : `${id}-search-hint`}
           aria-autocomplete='list'
           autoComplete='off'
           placeholder={pluginConfig.placeholder}
