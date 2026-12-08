@@ -18,11 +18,12 @@ const getFormStyle = (pluginConfig, pluginState, appState) => ({
   ...(appState.breakpoint !== 'mobile' && pluginConfig?.width && { width: pluginConfig.width })
 })
 
-// The input's combobox state: whether its list of suggestions is shown, and which one is highlighted
-const getComboboxAria = (id, pluginState, suggestions) => ({
-  'aria-expanded': Boolean(pluginState.areSuggestionsVisible && suggestions.length),
-  'aria-activedescendant': pluginState.selectedIndex >= 0 ? `${id}-search-suggestion-${pluginState.selectedIndex}` : undefined,
-  'aria-describedby': pluginState.value ? undefined : `${id}-search-hint`
+// The input's combobox state: whether its list of suggestions is shown, and which one is highlighted.
+// Set as attributes on the input itself, not spread, so linters can see the combobox has them
+const getComboboxState = (id, pluginState, suggestions) => ({
+  isExpanded: Boolean(pluginState.areSuggestionsVisible && suggestions.length),
+  activeDescendant: pluginState.selectedIndex >= 0 ? `${id}-search-suggestion-${pluginState.selectedIndex}` : undefined,
+  describedBy: pluginState.value ? undefined : `${id}-search-hint`
 })
 
 export const Form = ({
@@ -54,6 +55,7 @@ export const Form = ({
   ].filter(Boolean).join(' ')
 
   const showStatus = areSuggestionsVisible && hasFetchedSuggestions && (hasSearchError || !suggestions.length)
+  const combobox = getComboboxState(id, pluginState, suggestions)
 
   return (
     <form
@@ -76,8 +78,10 @@ export const Form = ({
           className='im-c-search__input'
           type='search'
           role='combobox'
-          {...getComboboxAria(id, pluginState, suggestions)}
+          aria-expanded={combobox.isExpanded}
           aria-controls={`${id}-search-suggestions`}
+          aria-activedescendant={combobox.activeDescendant}
+          aria-describedby={combobox.describedBy}
           aria-autocomplete='list'
           autoComplete='off'
           placeholder={pluginConfig.placeholder}
