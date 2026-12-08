@@ -16,6 +16,8 @@ jest.mock('../Suggestions/Suggestions', () => ({
   )
 }))
 
+const suggestionsOf = (count) => Array.from({ length: count }, (_, i) => ({ id: `${i}`, text: `Place ${i}`, marked: `Place ${i}` }))
+
 describe('Form', () => {
   const baseProps = {
     id: 'test',
@@ -23,7 +25,6 @@ describe('Form', () => {
     pluginState: {
       isExpanded: false,
       value: '',
-      suggestionsVisible: false,
       areSuggestionsVisible: false,
       hasFetchedSuggestions: false,
       suggestions: [],
@@ -99,7 +100,8 @@ describe('Form', () => {
         {...baseProps}
         pluginState={{
           ...baseProps.pluginState,
-          suggestionsVisible: true,
+          areSuggestionsVisible: true,
+          suggestions: suggestionsOf(3),
           selectedIndex: 2
         }}
       />
@@ -108,6 +110,15 @@ describe('Form', () => {
     expect(input).toHaveAttribute('aria-expanded', 'true')
     expect(input).toHaveAttribute('aria-activedescendant', 'test-search-suggestion-2')
     expect(input).toHaveAttribute('aria-controls', 'test-search-suggestions')
+  })
+
+  // aria-expanded is required on a combobox, and says whether its list of suggestions is shown
+  it.each([
+    ['suggestions are hidden', { areSuggestionsVisible: false, suggestions: suggestionsOf(3) }],
+    ['there are no suggestions to show', { areSuggestionsVisible: true, suggestions: [] }]
+  ])('sets aria-expanded to false when %s', (_, state) => {
+    render(<Form {...baseProps} pluginState={{ ...baseProps.pluginState, ...state }} />)
+    expect(screen.getByRole('combobox')).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('adds keyboard focus class when the input container has focus within', () => {

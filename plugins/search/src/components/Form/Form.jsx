@@ -69,7 +69,7 @@ export const Form = ({
           className='im-c-search__input'
           type='search'
           role='combobox'
-          aria-expanded={pluginState.suggestionsVisible}
+          aria-expanded={Boolean(pluginState.areSuggestionsVisible && suggestions.length)}
           aria-controls={`${id}-search-suggestions`}
           aria-activedescendant={pluginState.selectedIndex >= 0 ? `${id}-search-suggestion-${pluginState.selectedIndex}` : undefined}
           aria-describedby={pluginState.value ? undefined : `${id}-search-hint`}
