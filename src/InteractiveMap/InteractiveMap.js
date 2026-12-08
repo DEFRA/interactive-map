@@ -578,7 +578,7 @@ export default class InteractiveMap {
    * Set the map center and zoom. Safe zone padding is automatically applied.
    *
    * @param {{ center?: [number, number], zoom?: number }} options - View options.
-   * @param {[number, number]} [options.center] - Center [lng, lat] or [easting, northing] depending on CRS.
+   * @param {[number, number]} [options.center] - Center [lng, lat] or [easting, northing] depending on CRS. NOTE - if value is null/undefined/0/false/etc this becomes a no-op
    * @param {number} [options.zoom] - Zoom level.
    */
   setView (options) {
