@@ -89,3 +89,27 @@ jobs:
 
       - name: Engine package checks
         run: npm run check:engines
+
+  # Runs the Storybook stories in test/e2e in Chromium: each story's play function drives the map
+  # like a user, and every story is checked for accessibility violations
+  e2e:
+    # Same reason as engine-packages: Playwright can't install Chromium's dependencies on Ubuntu 26.04
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: npm run test:e2e
