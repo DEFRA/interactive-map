@@ -126,7 +126,8 @@ describe('undo via draw.undo event and reinitialisation', () => {
     expect(ctx._ctx.store.delete).toHaveBeenCalledWith([id])
     expect(state.polygon.id).toBe(id)
     expect(state.currentVertexPosition).toBe(0)
-    expect(firedWith(ctx.map, 'draw.vertexchange').pop()).toEqual({ numVertices: 1 })
+    // Nothing placed now, so Undo has nothing left to undo
+    expect(firedWith(ctx.map, 'draw.vertexchange').pop()).toEqual({ numVertices: 0 })
   })
 
   test('undoing the only line vertex restarts draw_line with the same feature id', () => {
@@ -140,6 +141,7 @@ describe('undo via draw.undo event and reinitialisation', () => {
       container: state.container,
       properties: state.properties
     }))
+    expect(firedWith(ctx.map, 'draw.vertexchange').pop()).toEqual({ numVertices: 0 })
   })
 
   test('Escape (container keyUp) during keyboard drawing clears the undo stack and reinitialises', () => {

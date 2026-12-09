@@ -172,7 +172,9 @@ const createFeatureReinitHandlers = ({ ParentMode, featureProp, geometryType }) 
 
     // LineString: restart the draw mode with fresh state but same feature ID
     if (geometryType === 'LineString') {
-      return this._restartLineStringDraw(state, featureId)
+      const restarted = this._restartLineStringDraw(state, featureId)
+      this._dispatchNoVertices()
+      return restarted
     }
 
     // Polygon: reinitialize in place
@@ -197,8 +199,15 @@ const createFeatureReinitHandlers = ({ ParentMode, featureProp, geometryType }) 
     this._simulateMouse('mousemove', ParentMode.onMouseMove, state)
     this._ctx.store.render()
 
-    this.dispatchVertexChange(initialCoords)
+    this._dispatchNoVertices()
     return true
+  },
+
+  // Nothing is placed after reinitialising, so Undo has nothing left to undo. Not
+  // dispatchVertexChange(initialCoords): the two placeholder coordinates count as one vertex.
+  /** @this {DrawModeContext} */
+  _dispatchNoVertices () {
+    this.map.fire('draw.vertexchange', { numVertices: 0 })
   },
 
   /**

@@ -47,12 +47,17 @@ export const getMap = (canvasElement) => canvasElement.firstElementChild.mapRead
  * InteractiveMap finds its container by id.
  *
  * @param {Object} [config] - InteractiveMap options, merged over the defaults above.
- * @returns {HTMLElement} The container, whose `mapReady` promise resolves with the map instance once
- *   it has loaded and first gone idle. The instance's `engineMap` is the MapLibre map.
+ * @returns {HTMLElement} The container. Its `mapCreated` promise resolves with the map instance as
+ *   soon as it's constructed, before it loads: in time to listen for any of its events. Its
+ *   `mapReady` promise resolves with the instance once it has loaded and first gone idle. The
+ *   instance's `engineMap` is the MapLibre map.
  */
 export const mountMap = (config = {}) => {
   const container = document.createElement('div')
   container.id = `story-map-${nextId++}`
+
+  let resolveCreated
+  container.mapCreated = new Promise(resolve => { resolveCreated = resolve })
 
   container.mapReady = new Promise((resolve, reject) => {
     const start = () => {
@@ -67,6 +72,7 @@ export const mountMap = (config = {}) => {
           ...config
         })
         activeMaps.add(map)
+        resolveCreated(map)
         // The engine's own map, for checking what the component did to it
         once(map, EVENTS.MAP_READY).then(({ map: engineMap }) => { map.engineMap = engineMap })
         once(map, EVENTS.MAP_FIRST_IDLE).then(() => resolve(map))

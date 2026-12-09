@@ -56,6 +56,7 @@ const handlerFor = (mockFn, eventName) =>
 
 const createMap = ({ hasDrawSource = true } = {}) => ({
   addControl: jest.fn(),
+  hasControl: jest.fn(() => true),
   once: jest.fn(),
   on: jest.fn(),
   off: jest.fn(),
@@ -444,5 +445,18 @@ describe('createMapboxDraw – cleanup', () => {
     expect(draw.changeMode).toHaveBeenCalledWith('disabled')
     expect(mapProvider.draw).toBeNull()
     expect(mapProvider._mapboxDrawInstance).toBe(draw)
+  })
+
+  test('remove() after the map was removed, taking the control with it, skips disabling draw', () => {
+    const { map, mapProvider, eventBus, result } = setup()
+    const draw = mapProvider.draw
+    map.hasControl.mockReturnValue(false)
+
+    result.remove()
+
+    expect(map.hasControl).toHaveBeenCalledWith(draw)
+    expect(draw.changeMode).not.toHaveBeenCalled()
+    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_SET_STYLE, expect.any(Function))
+    expect(mapProvider.draw).toBeNull()
   })
 })

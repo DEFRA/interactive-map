@@ -109,6 +109,8 @@ export const keyboardHandlers = {
       if (state._keyboardMoveStartPosition) {
         this.pushUndo({ type: 'move_point', featureId: state.featureId, vertexIndex: 0, previousPosition: state._keyboardMoveStartPosition })
         state._keyboardMoveStartPosition = null
+        // The held-key move is committed: tell listeners (draw:updated), as a mouse drag does
+        this.fireGeometryChange(state)
       }
     }
   }

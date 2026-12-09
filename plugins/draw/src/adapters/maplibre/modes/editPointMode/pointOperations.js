@@ -81,5 +81,6 @@ export const pointOperations = {
     const target = this.resolveSnapTarget(state, dx, dy, currentCoord, () => this.getOffsetByDelta(currentCoord, dx, dy, isLargeStep))
     this.movePoint(state, target)
     this.pushUndo({ type: 'move_point', featureId: state.featureId, vertexIndex: 0, previousPosition })
+    this.fireGeometryChange(state)
   }
 }

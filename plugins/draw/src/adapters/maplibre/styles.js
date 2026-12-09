@@ -13,11 +13,9 @@ import { resolveColors } from '../../utils/resolveColors.js'
  */
 const getUserProp = (mapStyle, prop, defaultValue) => [
   'coalesce',
-  // The draw styles are only built for a style from the app's map style list, and each of
-  // those has an id (MapStyleConfig marks it optional).
-  ['get', `user_${prop}${
-    /** @type {string} */ (mapStyle.id).charAt(0).toUpperCase() + /** @type {string} */ (mapStyle.id).slice(1)
-  }`],
+  // A value for this map style, e.g. user_strokeDark. A style without an id (MapStyleConfig's id
+  // is optional) has no values of its own.
+  ...(mapStyle?.id ? [['get', `user_${prop}${mapStyle.id.charAt(0).toUpperCase() + mapStyle.id.slice(1)}`]] : []),
   ['get', `user_${prop}`],
   defaultValue
 ]

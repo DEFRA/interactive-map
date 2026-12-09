@@ -33,6 +33,16 @@ describe('vertexOperations', () => {
     expect(api.changeMode.mock.calls.at(-1)[1].coordPath).toBeUndefined()
   })
 
+  test('insertVertex adds a vertex at the selected midpoint, pushes an undo entry and announces the change', () => {
+    const { ctx, state, map, api } = createHarness()
+    state.selectedVertexIndex = state.vertices.length // the first midpoint
+    state.selectedVertexType = 'midpoint'
+    ctx.insertVertex(state)
+    expect(api.add).toHaveBeenCalled()
+    expect(map._undoStack.pop()).toMatchObject({ type: 'insert_vertex', vertexIndex: 1 })
+    expect(map.fire).toHaveBeenCalledWith('draw.update', expect.objectContaining({ action: 'change_coordinates' }))
+  })
+
   test('getNewCoord offsets the currently selected vertex', () => {
     const { ctx, state } = createHarness()
     state.selectedVertexIndex = 1
@@ -47,6 +57,7 @@ describe('vertexOperations', () => {
     ctx.nudgeVertexByDelta(state, 1, 0, true)
     expect(state.vertices[0]).not.toEqual(before)
     expect(map._undoStack.pop()).toMatchObject({ type: 'move_vertex', vertexIndex: 0, previousPosition: before })
+    expect(map.fire).toHaveBeenCalledWith('draw.update', expect.objectContaining({ action: 'change_coordinates' }))
 
     map._undoStack.clear()
     ctx.nudgeVertexByDelta({ ...state, selectedVertexType: 'midpoint' }, 1, 0, true)

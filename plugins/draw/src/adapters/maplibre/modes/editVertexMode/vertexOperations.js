@@ -81,6 +81,7 @@ export const vertexOperations = {
     const target = this.resolveSnapTarget(state, dx, dy, currentCoord, () => this.getOffsetByDelta(currentCoord, dx, dy, isLargeStep))
     this.moveVertex(state, target)
     this.pushUndo({ type: 'move_vertex', featureId: state.featureId, vertexIndex, previousPosition })
+    this.fireGeometryChange(state)
   },
 
   /**
@@ -122,6 +123,7 @@ export const vertexOperations = {
     this._ctx.api.add(geojson)
 
     this.pushUndo({ type: 'insert_vertex', featureId: state.featureId, vertexIndex: globalInsertIdx })
+    this.fireGeometryChange(state)
     this.changeMode(state, { selectedVertexIndex: globalInsertIdx, selectedVertexType: 'vertex', coordPath: this.getCoordPath(state, globalInsertIdx) })
   },
 
