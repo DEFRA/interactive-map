@@ -133,6 +133,51 @@ const wireStyleChangeHandling = ({ map, draw, mapProvider, symbolRegistry, plugi
   return { handleSetMapStyle, handleStyleChanged }
 }
 
+// The provider's Draw control, with the custom modes registered: created and added to the map
+// the first time, and reused when the adapter is recreated.
+/**
+ * @param {Object} options
+ * @param {MaplibreMapProvider} options.mapProvider
+ * @param {MapStyle} options.mapStyle
+ * @param {DrawPluginConfig} options.pluginConfig
+ * @returns {MapboxDraw}
+ */
+const getDrawControl = ({ mapProvider, mapStyle, pluginConfig }) => {
+  // --- Configure MapLibre GL Draw CSS classes ---
+  MapboxDraw.constants.classes.CONTROL_BASE = 'maplibregl-ctrl'
+  MapboxDraw.constants.classes.CONTROL_PREFIX = 'maplibregl-ctrl-'
+  MapboxDraw.constants.classes.CONTROL_GROUP = 'maplibregl-ctrl-group'
+
+  // --- Register custom modes ---
+  const modes = {
+    ...MapboxDraw.modes,
+    disabled: DisabledMode,
+    edit_vertex: EditVertexMode,
+    edit_point: EditPointMode,
+    draw_polygon: DrawPolygonMode,
+    draw_line: DrawLineMode,
+    draw_point: DrawPointMode
+  }
+
+  // --- Create or reuse MapLibre Draw instance ---
+  const existing = mapProvider._mapboxDrawInstance
+  if (existing) {
+    // Update modes on existing draw instance when adapter is recreated
+    Object.assign(existing.modes, modes)
+    return existing
+  }
+  const draw = new MapboxDraw({
+    modes,
+    styles: createDrawStyles(mapStyle, pluginConfig),
+    displayControlsDefault: false,
+    userProperties: true,
+    defaultMode: 'disabled'
+  })
+  mapProvider.map.addControl(draw)
+  mapProvider._mapboxDrawInstance = draw
+  return draw
+}
+
 /**
  * Creates and manages a MapLibre/Mapbox Draw control instance configured for polygon editing.
  * Returns an object with a `.remove()` cleanup function that removes all listeners
@@ -155,39 +200,7 @@ const wireStyleChangeHandling = ({ map, draw, mapProvider, symbolRegistry, plugi
  */
 export const createMapboxDraw = ({ mapStyle, mapProvider, symbolRegistry, events, eventBus, snapLayers, pluginConfig = {} }) => {
   const { map } = mapProvider
-
-  // --- Configure MapLibre GL Draw CSS classes ---
-  MapboxDraw.constants.classes.CONTROL_BASE = 'maplibregl-ctrl'
-  MapboxDraw.constants.classes.CONTROL_PREFIX = 'maplibregl-ctrl-'
-  MapboxDraw.constants.classes.CONTROL_GROUP = 'maplibregl-ctrl-group'
-
-  // --- Register custom modes ---
-  const modes = {
-    ...MapboxDraw.modes,
-    disabled: DisabledMode,
-    edit_vertex: EditVertexMode,
-    edit_point: EditPointMode,
-    draw_polygon: DrawPolygonMode,
-    draw_line: DrawLineMode,
-    draw_point: DrawPointMode
-  }
-
-  // --- Create or reuse MapLibre Draw instance ---
-  let draw = mapProvider._mapboxDrawInstance
-  if (draw) {
-    // Update modes on existing draw instance when adapter is recreated
-    Object.assign(draw.modes, modes)
-  } else {
-    draw = new MapboxDraw({
-      modes,
-      styles: createDrawStyles(mapStyle, pluginConfig),
-      displayControlsDefault: false,
-      userProperties: true,
-      defaultMode: 'disabled'
-    })
-    map.addControl(draw)
-    mapProvider._mapboxDrawInstance = draw
-  }
+  const draw = getDrawControl({ mapProvider, mapStyle, pluginConfig })
 
   // mapbox-gl-draw swallows tap clicks in disabled mode — synthesize them
   const touchClickWorkaround = setupTouchClickWorkaround(map, draw)
