@@ -106,10 +106,8 @@ export function attachMapEvents ({
   map.on('sourcedata', onSourceData)
   handlers.push(['styledata', onDataChange], ['sourcedata', onSourceData])
 
-  // style change
-  const onStyleChange = () => emitEvent(events.MAP_STYLE_CHANGE)
-  map.on('style.load', onStyleChange)
-  handlers.push(['style.load', onStyleChange])
+  // MAP_STYLE_CHANGE is emitted by appEvents.js, with the new style's id, once a style the app set
+  // has loaded
 
   // click
   /** @param {MapMouseEvent} e */

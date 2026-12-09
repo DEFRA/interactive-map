@@ -108,8 +108,8 @@ const wireStyleChangeHandling = ({ map, draw, mapProvider, symbolRegistry, plugi
   }
   eventBus.on(events.MAP_SET_STYLE, handleSetMapStyle)
 
-  // MAP_STYLE_CHANGE fires twice per style change (two separate 'style.load' listeners
-  // elsewhere in the app) — this guard stops settleStyleChange's expensive work running twice.
+  // Another MAP_STYLE_CHANGE can arrive while one is still settling (a second style chosen
+  // quickly) — this guard stops settleStyleChange's expensive work running twice at once.
   let settlePending = false
   const handleStyleChanged = () => {
     if (settlePending) {
