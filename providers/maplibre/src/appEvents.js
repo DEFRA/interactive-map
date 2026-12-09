@@ -19,13 +19,29 @@ export function attachAppEvents ({
   events,
   eventBus
 }) {
+  // The listener waiting for the style being loaded. A style set before the last one has loaded
+  // replaces it, so only the style that actually loads is announced, and only once.
+  /** @type {(() => void) | null} */
+  let pendingStyleLoad = null
+
+  const cancelPendingStyleLoad = () => {
+    if (pendingStyleLoad) {
+      map.off('style.load', pendingStyleLoad)
+      pendingStyleLoad = null
+    }
+  }
+
   /** @param {MapStyleConfig} mapStyle */
   const handleSetMapStyle = (mapStyle) => {
-    map.once('style.load', () => {
+    cancelPendingStyleLoad()
+    const onStyleLoad = () => {
+      pendingStyleLoad = null
       eventBus.emit(events.MAP_STYLE_CHANGE, {
         mapStyleId: mapStyle.id
       })
-    })
+    }
+    pendingStyleLoad = onStyleLoad
+    map.once('style.load', onStyleLoad)
     map.setStyle(mapStyle.url, { diff: false })
   }
 
@@ -45,6 +61,7 @@ export function attachAppEvents ({
 
   return {
     remove () {
+      cancelPendingStyleLoad()
       eventBus.off(events.MAP_SET_STYLE, handleSetMapStyle)
       eventBus.off(events.MAP_SET_PIXEL_RATIO, handleSetPixelRatio)
       eventBus.off(events.MAP_SIZE_CHANGE, handleSizeChange)

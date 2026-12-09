@@ -246,12 +246,11 @@ describe('createMapboxDraw – event handlers', () => {
     expect(refreshAllPointSymbols).toHaveBeenCalledWith({ draw: result.draw, mapProvider, map })
   })
 
-  // MAP_STYLE_CHANGE genuinely fires twice per style change (mapEvents.js's permanent
-  // 'style.load' listener alongside appEvents.js's one-shot listener, both bound to the same
-  // native event) — without a dedupe guard the expensive settle work (idle-wait, re-rasterise
-  // every point, one full source rewrite) runs twice back to back, and the second cycle's
-  // completion can land after useHighlightSync's settle window has already closed.
-  test('MAP_STYLE_CHANGE fired twice in a row (both listeners reacting to the same style.load) only settles once', async () => {
+  // A second MAP_STYLE_CHANGE can arrive while the first is still settling — without a dedupe
+  // guard the expensive settle work (idle-wait, re-rasterise every point, one full source
+  // rewrite) runs twice back to back, and the second cycle's completion can land after
+  // useHighlightSync's settle window has already closed.
+  test('MAP_STYLE_CHANGE fired twice in a row only settles once', async () => {
     const { map, eventBus } = setup()
 
     handlerFor(eventBus.on, EVENTS.MAP_SET_STYLE)('dark')

@@ -46,13 +46,17 @@ export default {
   render: (args) => mountMapWithStyles(args)
 }
 
-// Resolves once the map has loaded the style with this id. The MapLibre provider emits
-// map:stylechange twice for each change: first without a payload, then with the style's id.
-const styleLoaded = (map, mapStyleId) => new Promise(resolve => {
+// Every map:stylechange payload the map emits until the style with this id has loaded. Both are
+// emitted in the same style.load dispatch, so a duplicate would already be in the list.
+const styleChangesUntil = (map, mapStyleId) => new Promise(resolve => {
+  const payloads = []
   const handler = (payload) => {
+    payloads.push(payload)
     if (payload?.mapStyleId === mapStyleId) {
-      map.off(EVENTS.MAP_STYLE_CHANGE, handler)
-      resolve()
+      queueMicrotask(() => {
+        map.off(EVENTS.MAP_STYLE_CHANGE, handler)
+        resolve(payloads)
+      })
     }
   }
   map.on(EVENTS.MAP_STYLE_CHANGE, handler)
@@ -81,10 +85,10 @@ export const ChooseAStyle = {
       await expect(panel.queryByRole('button', { name: 'No url' })).not.toBeInTheDocument()
     })
 
-    await step('Choosing a style loads it on the map', async () => {
-      const loaded = styleLoaded(map, 'plain')
+    await step('Choosing a style loads it on the map, announced once with its id', async () => {
+      const changes = styleChangesUntil(map, 'plain')
       await userEvent.click(panel.getByRole('button', { name: 'Plain' }))
-      await loaded
+      await expect(await changes).toEqual([{ mapStyleId: 'plain' }])
       await expect(map.engineMap.getStyle().name).toBe('Engine package check')
     })
 
@@ -99,9 +103,9 @@ export const ChooseAStyle = {
     })
 
     await step('Choosing the first style again switches back', async () => {
-      const loaded = styleLoaded(map, 'liberty')
+      const changes = styleChangesUntil(map, 'liberty')
       await userEvent.click(panel.getByRole('button', { name: 'Liberty' }))
-      await loaded
+      await expect(await changes).toEqual([{ mapStyleId: 'liberty' }])
       await expect(map.engineMap.getStyle().name).not.toBe('Engine package check')
       await waitFor(() => expect(localStorage.getItem(`${map.id}:mapStyleId`)).toBe('liberty'))
     })
