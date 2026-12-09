@@ -80,15 +80,18 @@ export function Search ({ appConfig, iconRegistry, pluginState, pluginConfig, ap
       return undefined
     }
 
-    // Disable clicks on the viewport while search is open. Cast: the viewport is rendered with the app.
-    /** @type {HTMLDivElement} */ (viewportRef.current).style.pointerEvents = 'none'
+    // Disable clicks on the viewport while search is open. Kept for the cleanup: when the whole
+    // app unmounts, as map.destroy() does, the ref is already null by the time the cleanup runs.
+    // Cast: the viewport is rendered with the app.
+    const viewport = /** @type {HTMLDivElement} */ (viewportRef.current)
+    viewport.style.pointerEvents = 'none'
 
     document.addEventListener('focusin', events.handleOutside)
     document.addEventListener('pointerdown', events.handleOutside)
 
     return () => {
       // Re-enable viewport pointer events when component unmounts
-      /** @type {HTMLDivElement} */ (viewportRef.current).style.pointerEvents = 'auto'
+      viewport.style.pointerEvents = 'auto'
       document.removeEventListener('focusin', events.handleOutside)
       document.removeEventListener('pointerdown', events.handleOutside)
     }

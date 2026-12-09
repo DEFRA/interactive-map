@@ -1,0 +1,80 @@
+{
+  "header": {
+    "uri": "https://api.os.uk/search/names/v1/find?query=kirkby",
+    "query": "kirkby",
+    "format": "JSON",
+    "maxresults": 100,
+    "offset": 0,
+    "totalresults": 4
+  },
+  "results": [
+    {
+      "GAZETTEER_ENTRY": {
+        "ID": "osgb4000000074553501",
+        "NAME1": "Kirkby Stephen",
+        "NAME1_LANG": "eng",
+        "TYPE": "populatedPlace",
+        "LOCAL_TYPE": "Town",
+        "GEOMETRY_X": 377400,
+        "GEOMETRY_Y": 508800,
+        "MBR_XMIN": 376500,
+        "MBR_YMIN": 507800,
+        "MBR_XMAX": 378300,
+        "MBR_YMAX": 509800,
+        "POSTCODE_DISTRICT": "CA17",
+        "COUNTY_UNITARY": "Westmorland and Furness",
+        "REGION": "North West",
+        "COUNTRY": "England"
+      }
+    },
+    {
+      "GAZETTEER_ENTRY": {
+        "ID": "osgb4000000074553502",
+        "NAME1": "Kirkby Lonsdale",
+        "NAME1_LANG": "eng",
+        "TYPE": "populatedPlace",
+        "LOCAL_TYPE": "Town",
+        "GEOMETRY_X": 361200,
+        "GEOMETRY_Y": 478600,
+        "MBR_XMIN": 360400,
+        "MBR_YMIN": 477800,
+        "MBR_XMAX": 362000,
+        "MBR_YMAX": 479400,
+        "POSTCODE_DISTRICT": "LA6",
+        "COUNTY_UNITARY": "Westmorland and Furness",
+        "REGION": "North West",
+        "COUNTRY": "England"
+      }
+    },
+    {
+      "GAZETTEER_ENTRY": {
+        "ID": "osgb4000000074553503",
+        "NAME1": "Kirkby Road",
+        "NAME1_LANG": "eng",
+        "TYPE": "transportNetwork",
+        "LOCAL_TYPE": "Named Road",
+        "GEOMETRY_X": 333000,
+        "GEOMETRY_Y": 373000,
+        "POSTCODE_DISTRICT": "BT9",
+        "DISTRICT_BOROUGH": "Belfast",
+        "REGION": "Northern Ireland",
+        "COUNTRY": "Northern Ireland"
+      }
+    },
+    {
+      "GAZETTEER_ENTRY": {
+        "ID": "osgb4000000074553504",
+        "NAME1": "Appleby-in-Westmorland",
+        "NAME1_LANG": "eng",
+        "TYPE": "populatedPlace",
+        "LOCAL_TYPE": "Town",
+        "GEOMETRY_X": 368300,
+        "GEOMETRY_Y": 520300,
+        "POSTCODE_DISTRICT": "CA16",
+        "COUNTY_UNITARY": "Westmorland and Furness",
+        "REGION": "North West",
+        "COUNTRY": "England"
+      }
+    }
+  ]
+}

@@ -33,7 +33,11 @@ export default {
   stories: ['../test/e2e/**/*.stories.js'],
   addons: ['@storybook/addon-vitest', '@storybook/addon-a11y'],
   // The offline map style the engine package checks use, so no story needs network access
-  staticDirs: [{ from: '../test/engine-packages/fixture', to: '/fixture' }],
+  staticDirs: [
+    { from: '../test/engine-packages/fixture', to: '/fixture' },
+    // Canned API responses, such as OS Names search results
+    { from: '../test/e2e/fixtures', to: '/e2e-fixtures' }
+  ],
   core: { disableTelemetry: true },
   viteFinal: async (config) => ({
     ...config,
