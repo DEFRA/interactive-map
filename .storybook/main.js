@@ -58,7 +58,20 @@ export default {
       ...config.optimizeDeps,
       // Imported by the JSX transform and dynamic imports, which the scan can't see. Found late,
       // they make Vite reload a running test.
-      include: [...(config.optimizeDeps?.include ?? []), 'preact/jsx-runtime', 'preact/jsx-dev-runtime', 'maplibre-gl'],
+      include: [
+        ...(config.optimizeDeps?.include ?? []),
+        'preact/jsx-runtime',
+        'preact/jsx-dev-runtime',
+        'maplibre-gl',
+        // The draw plugin's MapLibre adapter, loaded when the map is ready
+        '@mapbox/mapbox-gl-draw',
+        '@turf/area',
+        '@turf/bbox',
+        '@turf/helpers',
+        '@turf/union',
+        'mapbox-gl-snap/dist/esm/MapboxSnap.js',
+        'polygon-splitter'
+      ],
       // So the dependency scan can read the source's .js files that contain JSX
       rolldownOptions: { ...config.optimizeDeps?.rolldownOptions, moduleTypes: { '.js': 'jsx' } }
     },

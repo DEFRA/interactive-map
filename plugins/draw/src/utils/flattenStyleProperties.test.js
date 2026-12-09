@@ -45,6 +45,10 @@ describe('mapStyleIds', () => {
     expect(mapStyleIds({})).toEqual([])
     expect(mapStyleIds(undefined)).toEqual([])
   })
+
+  test('leaves out map styles without an id', () => {
+    expect(mapStyleIds({ mapStyles: [{ url: 'style.json' }, { id: 'dark' }, { id: '' }] })).toEqual(['dark'])
+  })
 })
 
 describe('toStyleChanges', () => {

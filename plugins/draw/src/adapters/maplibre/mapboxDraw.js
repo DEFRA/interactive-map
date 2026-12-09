@@ -257,8 +257,12 @@ export const createMapboxDraw = ({ mapStyle, mapProvider, symbolRegistry, events
       eventBus.off(events.MAP_STYLE_CHANGE, handleStyleChanged)
       eventBus.off(events.MAP_SET_SIZE, handleSetMapSize)
       eventBus.off(events.MAP_SET_PIXEL_RATIO, handleSetPixelRatio)
-      // Disable draw mode but keep control on map for reuse
-      draw.changeMode('disabled')
+      // Disable draw mode but keep control on map for reuse. Not when the map has been removed
+      // (the map is destroyed before the plugin unmounts): removing the map removed the control,
+      // whose changeMode then throws.
+      if (map.hasControl(draw)) {
+        draw.changeMode('disabled')
+      }
       // Clear adapter reference (but not _mapboxDrawInstance so it persists)
       mapProvider.draw = null
     }

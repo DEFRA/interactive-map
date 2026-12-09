@@ -40,6 +40,7 @@ describe('pointOperations', () => {
     ctx.nudgePointByDelta(state, 1, 0, true)
     expect(state.feature.coordinates).not.toEqual(before)
     expect(map._undoStack.pop()).toMatchObject({ type: 'move_point', vertexIndex: 0, previousPosition: before })
+    expect(map.fire).toHaveBeenCalledWith('draw.update', expect.objectContaining({ action: 'change_coordinates' }))
   })
 
   test('nudgePointByDelta no-ops when the feature is missing', () => {

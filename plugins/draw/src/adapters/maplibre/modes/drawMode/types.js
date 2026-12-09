@@ -225,6 +225,7 @@
  * @property {(state: DrawModeState, coords: Coord[]) => void} _updateRubberBand
  * @property {(state: DrawModeState, feature: DrawFeature) => boolean} _reinitializeFeature
  * @property {(state: DrawModeState, featureId: string) => boolean} _restartLineStringDraw
+ * @property {() => void} _dispatchNoVertices
  * @property {(type: string, fn: ParentMouseHandler, state: DrawModeState) => void} _simulateMouse
  * @property {(state: DrawModeState, type: InterfaceType, show?: boolean) => void} _setInterface
  */

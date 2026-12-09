@@ -108,9 +108,13 @@ describe('keyboardHandlers', () => {
     state._keyboardMoveStartIndex = 1
     keyup(ctx, state, 'ArrowRight')
     expect(map._undoStack.pop()).toMatchObject({ type: 'move_vertex', vertexIndex: 1 })
+    // The committed move is announced, as a mouse drag's is (draw:updated)
+    expect(map.fire).toHaveBeenCalledWith('draw.update', expect.objectContaining({ action: 'change_coordinates' }))
 
+    map.fire.mockClear()
     keyup(ctx, { ...state, selectedVertexIndex: 1 }, 'ArrowRight') // no active sequence → no undo
     expect(map._undoStack.length).toBe(0)
+    expect(map.fire).not.toHaveBeenCalledWith('draw.update', expect.anything())
 
     const deleteSpy = jest.spyOn(ctx, 'deleteVertex').mockImplementation(() => {})
     keyup(ctx, state, 'Delete')

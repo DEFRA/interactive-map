@@ -66,9 +66,9 @@ export const definedOnly = (properties = /** @type {P} */ ({})) => {
  * @param {{ mapStyles?: MapStyleConfig[] | null } | null | undefined} mapState
  * @returns {string[]}
  */
-// Cast: the map styles in mapState.mapStyles are chosen by ID, so each has one
+// A style without an id (MapStyleConfig's id is optional) can't have values of its own
 export const mapStyleIds = (mapState) =>
-  mapState?.mapStyles?.map((mapStyle) => /** @type {string} */ (mapStyle.id)) ?? []
+  mapState?.mapStyles?.flatMap((mapStyle) => (mapStyle.id ? [mapStyle.id] : [])) ?? []
 
 // A style property, set through setStyle: stroke/fill/strokeWidth, one of their keys for a
 // known map style (see mapStyleIds), or a symbol-family key. A data property such as

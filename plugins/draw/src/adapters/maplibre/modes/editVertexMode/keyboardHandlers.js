@@ -167,6 +167,8 @@ export const keyboardHandlers = {
         })
         state._keyboardMoveStartPosition = null
         state._keyboardMoveStartIndex = null
+        // The held-key move is committed: tell listeners (draw:updated), as a mouse drag does
+        this.fireGeometryChange(state)
       }
     }
     if (event.key === 'Delete') {
