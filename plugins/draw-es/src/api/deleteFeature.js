@@ -1,11 +1,12 @@
 /**
- * @import { PluginContext } from '../../../../src/types.js'
+ * @import Graphic from '@arcgis/core/Graphic.js'
+ * @import { DrawEsApiContext } from '../types.js'
  */
 
 /**
  * Remove a polygon, ending any draw or edit.
  *
- * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {DrawEsApiContext} context - Supplied by the map: callers don't pass it.
  * @param {string} featureId - ID of the polygon to remove.
  */
 export const deleteFeature = ({ pluginState, mapProvider, services }, featureId) => {
@@ -14,7 +15,8 @@ export const deleteFeature = ({ pluginState, mapProvider, services }, featureId)
   const { eventBus } = services
 
   // Graphic must already exist on sketchLayer
-  const graphic = sketchLayer.graphics.items.find(g => g.attributes.id === featureId)
+  // Cast: the graphic exists, as above
+  const graphic = /** @type {Graphic} */ (sketchLayer.graphics.items.find(g => g.attributes.id === featureId))
 
   // Cancel and remove the graphic
   sketchViewModel.cancel()

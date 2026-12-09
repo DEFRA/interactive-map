@@ -1,3 +1,5 @@
+/** @import { SVGProps } from 'react' */
+
 const HALF = 0.5
 
 export const SVG_SIZE = 20 // Width and height attributes of the svg element
@@ -7,6 +9,7 @@ export const SVG_SYMBOL_SIZE = 44 // Width and height attributes of the svg elem
 // a bigger custom symbol is scaled down to this so it can't spill far past its row
 export const KEY_SYMBOL_MAX_SIZE = 56
 
+/** @type {SVGProps<SVGSVGElement>} */
 export const svgProps = {
   xmlns: 'http://www.w3.org/2000/svg',
   width: SVG_SIZE,
@@ -17,6 +20,7 @@ export const svgProps = {
   focusable: 'false'
 }
 
+/** @type {SVGProps<SVGSVGElement>} */
 export const svgSymbolProps = {
   ...svgProps,
   width: SVG_SYMBOL_SIZE,

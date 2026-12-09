@@ -1,13 +1,15 @@
 // crypto.randomUUID
 if (typeof crypto !== 'undefined' && !crypto.randomUUID) {
   let last = 0
-  crypto.randomUUID = () => {
+  const randomUUID = () => {
     last = Math.max(Date.now(), last + 1)
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c, i) => {
       const v = i < 12 ? Number.parseInt(last.toString(16).padStart(12, '0')[i], 16) : Math.random() * 16 | 0 // NOSONAR
       return (c === 'x' ? v : (v & 0x3 | 0x8)).toString(16)
     })
   }
+  // The template keeps the dashes, so the result has the UUID format the type describes
+  crypto.randomUUID = /** @type {Crypto['randomUUID']} */ (randomUUID)
 }
 
 // Object.hasOwn — capture before polyfilling so the worker injection condition below is correct
@@ -57,8 +59,11 @@ if (needsWorkerPolyfills) {
 
   if (typeof Worker !== 'undefined') {
     const NativeWorker = Worker
-    // eslint-disable-next-line no-global-assign
-    Worker = function (url, options) {
+    /**
+     * @param {string | URL} url
+     * @param {WorkerOptions} [options]
+     */
+    const PolyfilledWorker = function (url, options) {
       // Module workers can't call importScripts, so they are left unwrapped
       if (typeof url === 'string' && !url.startsWith('blob:') && options?.type !== 'module') {
         const blob = new Blob([`${workerPolyfillCode}importScripts(${JSON.stringify(url)})`], { type: JS_MIME })
@@ -66,6 +71,10 @@ if (needsWorkerPolyfills) {
       }
       return new NativeWorker(url, options)
     }
+    // Called with `new`, a function that returns an object gives that object, so this function stands in
+    // for the Worker constructor. TS can't see that, so it is cast through unknown.
+    // eslint-disable-next-line no-global-assign
+    Worker = /** @type {typeof Worker} */ (/** @type {unknown} */ (PolyfilledWorker))
     Worker.prototype = NativeWorker.prototype
   }
 }

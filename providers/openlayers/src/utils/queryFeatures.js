@@ -3,6 +3,17 @@ import TileState from 'ol/TileState.js'
 import { renderFeatureToGeoJSON } from './vtTileFragments.js'
 import { buildFilterEvaluator } from './filterEvaluator.js'
 
+/**
+ * @import OlMap from 'ol/Map.js'
+ * @import Feature from 'ol/Feature.js'
+ * @import { FeatureLike } from 'ol/Feature.js'
+ * @import OlGeometry from 'ol/geom/Geometry.js'
+ * @import BaseLayer from 'ol/layer/Base.js'
+ * @import RenderFeature from 'ol/render/Feature.js'
+ * @import { MapFeature, ScreenPoint } from '../../../../src/types.js'
+ * @import { MapboxStyleLayer, TaggedVectorLayer, TaggedVectorTileLayer } from '../types.js'
+ */
+
 const CRS = 'EPSG:27700'
 
 const geoJsonFormat = new GeoJSON({ dataProjection: CRS, featureProjection: CRS })
@@ -14,6 +25,10 @@ const geoJsonFormat = new GeoJSON({ dataProjection: CRS, featureProjection: CRS 
 
 // Mirror MapLibre's fallback: use property hash when feature has no explicit MVT ID.
 // This deduplicates tile-split fragments that share the same properties.
+/**
+ * @param {FeatureLike} feature
+ * @returns {string | number}
+ */
 const getVtFeatureId = (feature) => {
   const id = feature.getId()
   if (id !== null && id !== undefined) {
@@ -27,6 +42,12 @@ const getVtFeatureId = (feature) => {
 // Shared result shape for a real ol/Feature identified by an OL layer's own layerId — used by
 // plain 'vector' layers and by tiles-backed datasets, as opposed to draw-ol's basemap MVT tiles
 // (RenderFeatures identified via a 'mapbox-layer' object instead).
+/**
+ * @param {MapFeature[]} results
+ * @param {Set<string>} seenKeys
+ * @param {string | undefined} layerId
+ * @param {Feature} feature
+ */
 const pushLayerIdResult = (results, seenKeys, layerId, feature) => {
   if (!layerId) {
     return
@@ -40,11 +61,18 @@ const pushLayerIdResult = (results, seenKeys, layerId, feature) => {
   results.push({
     id: feature.getId(),
     layer: { id: layerId },
-    geometry: geoJsonFormat.writeGeometryObject(feature.getGeometry()),
+    // A feature on the map has a geometry
+    geometry: geoJsonFormat.writeGeometryObject(/** @type {OlGeometry} */ (feature.getGeometry())),
     properties: feature.getProperties()
   })
 }
 
+/**
+ * @param {MapFeature[]} results
+ * @param {Set<string>} seenKeys
+ * @param {MapboxStyleLayer} mapboxLayer
+ * @param {RenderFeature} feature
+ */
 const pushMapboxLayerResult = (results, seenKeys, mapboxLayer, feature) => {
   const styleLayerId = mapboxLayer?.id
   // background-type layers have no features in MapLibre — skip to match behaviour
@@ -66,22 +94,39 @@ const pushMapboxLayerResult = (results, seenKeys, mapboxLayer, feature) => {
 
 // Two different vector-tile producers share the 'vectorTile' layerType tag: draw-ol's basemap
 // MVT tiles (carry a 'mapbox-layer' object) and tiles-backed datasets (carry 'layerId' instead).
+/**
+ * @param {MapFeature[]} results
+ * @param {Set<string>} seenKeys
+ * @param {BaseLayer} layer
+ * @param {FeatureLike} feature
+ */
 const pushVectorTileResult = (results, seenKeys, layer, feature) => {
+  /** @type {MapboxStyleLayer | undefined} */
   const mapboxLayer = feature.get('mapbox-layer')
   if (mapboxLayer) {
-    pushMapboxLayerResult(results, seenKeys, mapboxLayer, feature)
+    pushMapboxLayerResult(results, seenKeys, mapboxLayer, /** @type {RenderFeature} */ (feature))
     return
   }
-  pushLayerIdResult(results, seenKeys, layer.get('layerId'), feature)
+  pushLayerIdResult(results, seenKeys, layer.get('layerId'), /** @type {Feature} */ (feature))
 }
 
+/**
+ * Returns the features at a screen pixel position, closest first, one per feature per layer.
+ *
+ * @param {OlMap} map
+ * @param {ScreenPoint | null | undefined} point
+ * @param {{ radius?: number }} [options]
+ * @returns {MapFeature[]}
+ */
 export const queryFeatures = (map, point, options = {}) => {
   if (!point) {
     return []
   }
   const { radius = 10 } = options
   const pixel = [point.x, point.y]
+  /** @type {MapFeature[]} */
   const results = []
+  /** @type {Set<string>} */
   const seenKeys = new Set()
 
   map.forEachFeatureAtPixel(
@@ -90,7 +135,7 @@ export const queryFeatures = (map, point, options = {}) => {
       if (layer.get('layerType') === 'vectorTile') {
         pushVectorTileResult(results, seenKeys, layer, feature)
       } else if (layer.get('layerType') === 'vector' && !layer.get('_highlight')) {
-        pushLayerIdResult(results, seenKeys, layer.get('layerId'), feature)
+        pushLayerIdResult(results, seenKeys, layer.get('layerId'), /** @type {Feature} */ (feature))
       } else {
         // other layer types (e.g. TileLayer), or a highlight overlay — skip
       }
@@ -118,16 +163,22 @@ export const queryFeatures = (map, point, options = {}) => {
  * Both branches also apply each layer's own tagged filter (see buildFilterEvaluator), since
  * reading straight off the source/tiles has no other way to isolate a shared source's sibling
  * sublayers.
+ *
+ * @param {OlMap} map
+ * @param {string[]} layerIds
+ * @returns {MapFeature[]}
  */
 export const getVisibleFeatures = (map, layerIds) => {
   const wanted = new Set(layerIds)
+  /** @type {MapFeature[]} */
   const results = []
+  /** @type {Set<string>} */
   const seenKeys = new Set()
   const extent = map.getView().calculateExtent(map.getSize())
 
   map.getLayers().forEach(mapLayer => {
     if (mapLayer.get('layerType') === 'vectorTile') {
-      const sourceTiles = mapLayer.getSource()?.sourceTiles_
+      const sourceTiles = /** @type {TaggedVectorTileLayer} */ (mapLayer).getSource()?.sourceTiles_
       if (!sourceTiles) {
         return
       }
@@ -137,16 +188,19 @@ export const getVisibleFeatures = (map, layerIds) => {
         if (tile.getState() !== TileState.LOADED) {
           return
         }
-        tile.getFeatures().forEach(feature => {
+        // A loaded tile has its features
+        const features = /** @type {FeatureLike[]} */ (tile.getFeatures())
+        features.forEach(feature => {
+          /** @type {MapboxStyleLayer | undefined} */
           const mapboxLayer = feature.get('mapbox-layer')
           if (mapboxLayer) {
             if (wanted.has(mapboxLayer.id)) {
-              pushMapboxLayerResult(results, seenKeys, mapboxLayer, feature)
+              pushMapboxLayerResult(results, seenKeys, mapboxLayer, /** @type {RenderFeature} */ (feature))
             }
             return
           }
           if (wanted.has(layerId) && (!matchesFilter || matchesFilter(feature))) {
-            pushLayerIdResult(results, seenKeys, layerId, feature)
+            pushLayerIdResult(results, seenKeys, layerId, /** @type {Feature} */ (feature))
           }
         })
       })
@@ -156,7 +210,8 @@ export const getVisibleFeatures = (map, layerIds) => {
         return
       }
       const matchesFilter = buildFilterEvaluator(mapLayer.get('filter'))
-      mapLayer.getSource()?.getFeaturesInExtent(extent).forEach(feature => {
+      const source = /** @type {TaggedVectorLayer} */ (mapLayer).getSource()
+      source?.getFeaturesInExtent(extent).forEach(feature => {
         if (!matchesFilter || matchesFilter(feature)) {
           pushLayerIdResult(results, seenKeys, layerId, feature)
         }

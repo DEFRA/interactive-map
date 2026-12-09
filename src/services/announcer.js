@@ -1,6 +1,10 @@
 // services/announcer.js
 import { debounce } from '../utils/debounce.js'
 
+/** @import { RefObject } from 'react' */
+
+/** @typedef {'action' | 'ambient'} AnnouncementKind */
+
 /**
  * Live-region announcer for screen readers.
  *
@@ -18,6 +22,11 @@ import { debounce } from '../utils/debounce.js'
  *              focus). Ambient messages yield: they are skipped while a recent
  *              action result is holding priority so they can never clobber what
  *              the user actually requested.
+ */
+/**
+ * @param {RefObject<HTMLElement | null> | null | undefined} mapStatusRef - the live region element
+ * @param {Object} [options]
+ * @param {number} [options.startupGraceDelay] - extra delay, in ms, for announcements made soon after creation
  */
 export function createAnnouncer (mapStatusRef, { startupGraceDelay = 1000 } = {}) {
   const CLEAR_DELAY = 100
@@ -45,11 +54,14 @@ export function createAnnouncer (mapStatusRef, { startupGraceDelay = 1000 } = {}
   const STARTUP_GRACE_DELAY = startupGraceDelay
   const startedAt = Date.now()
 
+  /** @type {ReturnType<typeof setTimeout> | null} */
   let actionHoldTimer = null
+  /** @type {string | null} */
   let lastAnnouncedMsg = null
   let repeatMarkerOn = false
 
   // Core function to write to the live region
+  /** @param {string | null | undefined} msg */
   const setLiveRegion = (msg) => {
     if (!mapStatusRef?.current || !msg) {
       return
@@ -74,13 +86,17 @@ export function createAnnouncer (mapStatusRef, { startupGraceDelay = 1000 } = {}
 
   // Hold (or refresh) action priority so ambient messages yield for a window
   const holdActionPriority = () => {
-    clearTimeout(actionHoldTimer)
+    clearTimeout(actionHoldTimer ?? undefined)
     actionHoldTimer = setTimeout(() => {
       actionHoldTimer = null
     }, ACTION_HOLD_DELAY)
   }
 
   // Public announce function
+  /**
+   * @param {string | null | undefined} msg - nothing is announced when empty
+   * @param {AnnouncementKind} [kind]
+   */
   const announce = (msg, kind = 'action') => {
     if (!msg) {
       return

@@ -57,6 +57,10 @@ describe('isSnapActive', () => {
   test('returns false when coords have fewer than 2 entries', () => {
     expect(isSnapActive(activeSnap({ snapCoords: [1] }))).toBe(false)
   })
+
+  test('returns false when there are no coords', () => {
+    expect(isSnapActive(activeSnap({ snapCoords: null }))).toBe(false)
+  })
 })
 
 describe('getSnapLngLat', () => {

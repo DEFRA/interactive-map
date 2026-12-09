@@ -1,15 +1,22 @@
 /**
+ * @import { Feature, Polygon, Position } from 'geojson'
+ * @import { MapProvider } from '../../../src/types.js'
+ * @import { Breakpoint } from '../../../src/utils/detectBreakpoint.js'
+ * @import { FrameConfig } from './index.js'
+ */
+
+/**
  * Compute inset positions for a child div that is centered, respects aspect ratio, and max width per breakpoint.
  *
  * @param {number} parentWidth - Width of the container (px)
  * @param {number} parentHeight - Height of the container (px)
- * @param {object} config - { aspectRatio: number, mobileWidth: string, tabletWidth: string, desktopWidth: string }
- * @param {string} breakpoint - 'mobile' | 'tablet' | 'desktop'
+ * @param {FrameConfig & { aspectRatio: number }} config - the frame's aspect ratio and maximum widths
+ * @param {Breakpoint} breakpoint
  * @returns {{top:number, left:number, width:number, height:number}} - positions in px
  */
 function computeInset (parentWidth, parentHeight, config, breakpoint) {
   // pick max width for current breakpoint
-  const maxWidth = Number.parseInt(config[`${breakpoint}Width`] || parentWidth, 10)
+  const maxWidth = Number.parseInt(String(config[`${breakpoint}Width`] || parentWidth), 10)
 
   // start with max width
   let width = Math.min(maxWidth, parentWidth)
@@ -29,13 +36,13 @@ function computeInset (parentWidth, parentHeight, config, breakpoint) {
 
 /**
  * Convert a frame element's position to a GeoJSON Polygon feature
- * @param {object} params
+ * @param {Object} params
  * @param {HTMLElement} params.frameEl - The frame DOM element
  * @param {HTMLElement} params.viewportEl - The viewport DOM element
- * @param {object} params.mapProvider - Map provider with screenToMap method
- * @param {string} [params.featureId] - Optional feature ID
+ * @param {MapProvider} params.mapProvider - Map provider with screenToMap method
+ * @param {string | number} [params.featureId] - Optional feature ID
  * @param {number} params.scale - Scale factor for coordinate conversion
- * @returns {object} GeoJSON Feature with Polygon geometry
+ * @returns {Feature<Polygon>} GeoJSON Feature with Polygon geometry
  */
 function convertFrameToFeature ({ frameEl, viewportEl, mapProvider, featureId, scale }) {
   const fBox = frameEl.getBoundingClientRect()
@@ -57,6 +64,7 @@ function convertFrameToFeature ({ frameEl, viewportEl, mapProvider, featureId, s
   ]
 
   // Create GeoJSON Polygon
+  /** @type {Feature<Polygon>} */
   const feature = {
     type: 'Feature',
     geometry: {
@@ -76,15 +84,17 @@ function convertFrameToFeature ({ frameEl, viewportEl, mapProvider, featureId, s
 
 /**
  * Extract bounds from a GeoJSON Polygon feature
- * @param {object} feature - GeoJSON Feature with Polygon geometry
- * @returns {array} bounds - [minX, minY, maxX, maxY] (could be [minLng, minLat, maxLng, maxLat] or [minE, minN, maxE, maxN])
+ * @param {Feature} feature - GeoJSON Feature with Polygon geometry
+ * @returns {[number, number, number, number] | null} bounds - [minX, minY, maxX, maxY] (could be [minLng, minLat, maxLng, maxLat] or [minE, minN, maxE, maxN])
  */
 function convertFeatureToBounds (feature) {
-  if (!feature?.geometry?.coordinates?.[0]) {
+  // Cast: the feature is expected to be a polygon. Any other feature without coordinates returns null
+  const geometry = /** @type {Polygon | null | undefined} */ (feature?.geometry)
+  if (!geometry?.coordinates?.[0]) {
     return null
   }
 
-  const coords = feature.geometry.coordinates[0]
+  const coords = geometry.coordinates[0]
 
   // Find min/max x and y values
   let minX = Infinity
@@ -92,7 +102,7 @@ function convertFeatureToBounds (feature) {
   let maxX = -Infinity
   let maxY = -Infinity
 
-  coords.forEach(([x, y]) => {
+  coords.forEach(/** @param {Position} position */ ([x, y]) => {
     if (x < minX) {
       minX = x
     }
@@ -112,8 +122,8 @@ function convertFeatureToBounds (feature) {
 
 /**
  * Calculate the aspect ratio of a GeoJSON Polygon feature
- * @param {object} feature - GeoJSON Feature with Polygon geometry
- * @param {object} mapProvider - Map provider with mapToScreen method
+ * @param {Feature} feature - GeoJSON Feature with Polygon geometry
+ * @param {MapProvider} mapProvider - Map provider with mapToScreen method
  * @returns {number|null} Aspect ratio (width / height) or null if invalid
  */
 function getFeatureAspectRatio (feature, mapProvider) {

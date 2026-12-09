@@ -1,7 +1,13 @@
 /**
+ * A legacy MapLibre zoom function: a base and [zoom, value] stops.
+ *
+ * @typedef {{ base?: number, stops: [number, number][] }} ZoomStopsFunction
+ */
+
+/**
  * Calculates a simplified linear interpolated value from a MapLibre GL expression.
  * NOTE: This is an approximation if expression.base is not 1.
- * @param {object} expression - The interpolation object { base: number, stops: [[zoom, value], ...] }.
+ * @param {ZoomStopsFunction} expression - The interpolation object { base: number, stops: [[zoom, value], ...] }.
  * @param {number} zoom - The current map zoom level.
  * @returns {number} The interpolated size value.
  */

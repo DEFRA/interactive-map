@@ -1,8 +1,17 @@
 import { getIconRegistry } from '../../registry/iconRegistry.js'
 
+/**
+ * @typedef {Object} IconProps
+ * @property {string} [id] - the id of a registered icon
+ * @property {string} [svgContent] - the icon's SVG content, used when no icon is registered with the id
+ * @property {boolean} [isMenu] - shows the menu chevron instead
+ */
+
 // sonarjs/disable-next-line function-name
+/** @param {IconProps} props */
 export const Icon = ({ id, svgContent, isMenu }) => {
-  const icon = isMenu ? getIconRegistry().chevron : (getIconRegistry()[id] || svgContent)
+  // An undefined id finds no icon
+  const icon = isMenu ? getIconRegistry().chevron : (getIconRegistry()[/** @type {string} */ (id)] || svgContent)
 
   return (
     <svg
@@ -17,7 +26,8 @@ export const Icon = ({ id, svgContent, isMenu }) => {
       strokeLinejoin='round'
       aria-hidden='true'
       focusable='false'
-      dangerouslySetInnerHTML={{ __html: icon }}
+      // Undefined content renders an empty icon
+      dangerouslySetInnerHTML={{ __html: /** @type {string} */ (icon) }}
       className={`im-c-icon${isMenu ? ' im-c-icon--narrow' : ''}`}
     />
   )

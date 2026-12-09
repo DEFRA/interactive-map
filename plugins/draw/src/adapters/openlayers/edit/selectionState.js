@@ -1,9 +1,36 @@
 import { getCoords, getMidpoints } from '../utils/geometryHelpers.js'
 import { ADAPTER_EVENTS, CHANGE_PHASE } from '../../../adapterEvents.js'
 
+/** @import OLMap from 'ol/Map.js' */
+/** @import { DrawManager } from '../core/OLDrawManager.js' */
+/** @import { FeatureStore } from '../core/featureStore.js' */
+/** @import { VertexLayer } from './vertexLayer.js' */
+/** @import { MidpointLayer } from './midpointLayer.js' */
+/** @import { ActiveVertexLayer } from './activeVertexLayer.js' */
+/**
+ * @import { EditableFeature, EditState, EditStateUpdate, InterfaceType, PlainGeometry, SelectionHooks }
+ *   from '../types.js'
+ */
+
+/**
+ * @typedef {Object} HandleLayers
+ * @property {VertexLayer} vertexLayer
+ * @property {MidpointLayer} midpointLayer
+ * @property {ActiveVertexLayer} activeLayer
+ */
+
+/** @typedef {ReturnType<typeof createSelectionState>} SelectionState */
+
 // Deferred commit-level geometrychange emitter (feature + change phase + vertex index)
 // consumed by the validation layer. Deferred a tick so it reports the shape after the
 // current mutation's undo bookkeeping has settled.
+/**
+ * @param {DrawManager} manager
+ * @param {FeatureStore} store
+ * @param {EditableFeature} olFeature
+ * @returns {(vertexIndex?: number) => void} called with the vertex that changed, or with
+ *   nothing when the whole shape was replaced
+ */
 const createGeometryValidationEmitter = (manager, store, olFeature) => (vertexIndex) => {
   setTimeout(() => {
     manager.emit(ADAPTER_EVENTS.GEOMETRY_CHANGE, { feature: store.toGeoJSON(olFeature), phase: CHANGE_PHASE, vertexIndex })
@@ -11,6 +38,10 @@ const createGeometryValidationEmitter = (manager, store, olFeature) => (vertexIn
 }
 
 // Reflect the current selection onto the handle layers and emit VERTEX_SELECTION.
+/**
+ * @param {EditState} state
+ * @param {HandleLayers & { manager: DrawManager, hooks: SelectionHooks }} deps
+ */
 const applySelectionChange = (state, { vertexLayer, midpointLayer, activeLayer, manager, hooks }) => {
   vertexLayer.setSelected(state.selectedVertexType === 'vertex' ? state.selectedVertexIndex : -1)
   midpointLayer.setSelected(
@@ -34,11 +65,18 @@ const applySelectionChange = (state, { vertexLayer, midpointLayer, activeLayer, 
  * Hooks (`onDeselect`, `onUpdate`) are bound late via `setHooks` because the
  * touch handler both consumes this state and needs to react to its changes.
  *
- * @returns {{ state, getState, setState, syncGeom, updateLayersFromGeom, setHooks, destroy }}
+ * @param {Object} options
+ * @param {OLMap} options.map
+ * @param {DrawManager} options.manager
+ * @param {FeatureStore} options.store
+ * @param {EditableFeature} options.olFeature
+ * @param {InterfaceType} [options.interfaceType]
+ * @param {HandleLayers} options.layers
  */
 export const createSelectionState = ({ map, manager, store, olFeature, interfaceType, layers }) => {
   const { vertexLayer, midpointLayer, activeLayer } = layers
 
+  /** @type {EditState} */
   const state = {
     olFeature,
     selectedVertexIndex: -1,
@@ -48,12 +86,16 @@ export const createSelectionState = ({ map, manager, store, olFeature, interface
     interfaceType: interfaceType ?? 'mouse'
   }
 
+  /** @type {SelectionHooks} */
   const hooks = { onDeselect: null, onUpdate: null }
+  /** @param {SelectionHooks} newHooks */
   const setHooks = ({ onDeselect, onUpdate }) => Object.assign(hooks, { onDeselect, onUpdate })
 
+  /** @returns {PlainGeometry} */
   const plainGeom = () => {
     const geom = olFeature.getGeometry()
-    return { type: geom.getType(), coordinates: geom.getCoordinates() }
+    // The OL type name matches the GeoJSON one, and the coordinates have the matching nesting
+    return /** @type {PlainGeometry} */ ({ type: geom.getType(), coordinates: geom.getCoordinates() })
   }
 
   const applySelectionChangeLocal = () => applySelectionChange(state, { vertexLayer, midpointLayer, activeLayer, manager, hooks })
@@ -68,6 +110,7 @@ export const createSelectionState = ({ map, manager, store, olFeature, interface
     map.render()
   }
 
+  /** @param {EditStateUpdate} updates */
   const setState = (updates) => {
     Object.assign(state, updates)
     if (updates.selectedVertexIndex !== undefined) {

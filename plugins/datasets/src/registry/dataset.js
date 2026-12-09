@@ -4,7 +4,20 @@ import { hasSymbol } from '../../../../src/utils/symbolUtils.js'
 import { DynamicGeoJson } from './dynamicGeoJson.js'
 import { calculateOpacity } from './globalDataset.js'
 
+/**
+ * @import { DatasetDefinition, DatasetRegistry, ResolvedDatasetStyle, KeyDefinition } from '../types.js'
+ * @import { DatasetVisibleWhen, DynamicGeoJSONConfig, FilterExpression } from '../index.js'
+ */
+
+/**
+ * A dataset or sublayer in the registry: reads its definition from the plugin state, and works out
+ * the values it inherits from its parent dataset and the globals.
+ */
 export class Dataset {
+  /**
+   * @param {DatasetDefinition} dataset
+   * @param {DatasetRegistry} datasetRegistry
+   */
   constructor (dataset, datasetRegistry) {
     this._datasetDefinition = dataset
     this._datasetRegistry = datasetRegistry
@@ -22,10 +35,14 @@ export class Dataset {
   get idProperty () { return this._datasetDefinition.idProperty }
   get generateIds () { return this._datasetDefinition.generateIds }
   get parentId () { return this._datasetDefinition.parentId }
+  /** @returns {number | undefined} */
   get minZoom () { return this._datasetDefinition.minZoom || this.parent?.minZoom }
+  /** @returns {number | undefined} */
   get maxZoom () { return this._datasetDefinition.maxZoom || this.parent?.maxZoom }
+  /** @returns {string | undefined} */
   get type () { return this._datasetDefinition.type || this.parent?.type }
 
+  /** @returns {boolean} */
   get showInKey () {
     const own = this._datasetDefinition.showInKey
     if (own !== undefined) { return own }
@@ -35,6 +52,7 @@ export class Dataset {
   // Note visibleWhen is used in combination with visible.
   // both must be true for the dataset to be visible.
   // visibleWhen is used to show/hide datasets based on mapStyle.
+  /** @returns {DatasetVisibleWhen | undefined} */
   get visibleWhen () {
     if (this._datasetDefinition.visibleWhen === undefined) {
       return this.parent?.visibleWhen
@@ -44,8 +62,10 @@ export class Dataset {
 
   // A sublayer effectively has a groupLabel, even if it or its parent doesn't,
   // as it will be grouped with its siblings under the parents label if it doesn't.
+  /** @returns {string | undefined} */
   get groupLabel () { return this._datasetDefinition.groupLabel || this.parent?.groupLabel || this.parent?.label }
 
+  /** @returns {string | null} */
   get groupId () {
     const groupId = this._datasetDefinition.groupId || this.parent?.groupId
     if (groupId) {
@@ -64,17 +84,21 @@ export class Dataset {
     return Boolean(this._datasetDefinition.dynamicGeoJSON)
   }
 
+  // Only read when hasDynamicGeoJSON is true
   get dynamicGeoJSON () {
+    const dynamicGeoJSONConfig = /** @type {DynamicGeoJSONConfig} */ (this._datasetDefinition.dynamicGeoJSON)
     return new DynamicGeoJson({
-      ...this._datasetDefinition.dynamicGeoJSON,
+      ...dynamicGeoJSONConfig,
       id: this.id,
       minZoom: this.minZoom
     })
   }
 
   get hiddenFeatures () { return this._datasetDefinition.hiddenFeatures }
-  get hasHiddenFeatures () { return Boolean(this.hiddenFeatures?.length > 0 || this.parent?.hasHiddenFeatures) }
+  /** @returns {boolean} */
+  get hasHiddenFeatures () { return Boolean((this.hiddenFeatures?.length ?? 0) > 0 || this.parent?.hasHiddenFeatures) }
 
+  /** @returns {FilterExpression | null} */
   get filter () {
     return null
   }
@@ -93,12 +117,14 @@ export class Dataset {
   // This is used to determine whether the dataset is rendered as checked when
   // disabled in the layers menu.
   get isLocallyVisible () {
-    if (this.isVisible) {
+    // Known issue: no class defines isVisible, so this is always undefined (visible may be meant)
+    if (/** @type {Dataset & { isVisible?: boolean }} */ (this).isVisible) {
       return true
     }
     return this._datasetDefinition.visible
   }
 
+  /** @returns {boolean | undefined} */
   get visible () {
     if (this.isSublayer) {
       return this._datasetDefinition.visible && (this.parent?.visible)
@@ -108,6 +134,7 @@ export class Dataset {
 
   get esriStyleLayerId () { return this._datasetDefinition.esriStyleLayerId }
 
+  /** @returns {'visible' | 'none'} */
   get visibility () {
     const { visible, visibleWhen } = this
     if (visible && visibleWhen) {
@@ -120,6 +147,7 @@ export class Dataset {
     return this.showInKey && this.visibility === 'visible'
   }
 
+  /** @returns {[number, number] | undefined} */
   get symbolAnchor () {
     if (this.style?.symbolAnchor) {
       return this.style.symbolAnchor
@@ -127,9 +155,11 @@ export class Dataset {
     return this.parent?.symbolAnchor
   }
 
+  /** @returns {string | undefined} */
   get sourceLayer () {
     if (this.isSublayer) {
-      return this.parent.sourceLayer
+      // A sublayer's parent is in the registry
+      return /** @type {Dataset} */ (this.parent).sourceLayer
     }
     if (this.tiles) {
       return this._datasetDefinition.sourceLayer
@@ -142,29 +172,34 @@ export class Dataset {
   }
 
   get hasSublayers () {
-    return this._datasetDefinition.sublayerIds?.length > 0
+    return (this._datasetDefinition.sublayerIds?.length ?? 0) > 0
   }
 
   get sublayerIds () {
     return this._datasetDefinition.sublayerIds
   }
 
+  // Every dataset in a registry is created by the same factory, so a dataset's sublayers and
+  // parent are of its own class. A dataset's sublayers are removed with it.
+  /** @returns {this[]} */
   get sublayers () {
     const { sublayerIds } = this
     if (sublayerIds) {
-      return sublayerIds.map(id => this._datasetRegistry.getDataset(id))
+      return sublayerIds.map(id => /** @type {this} */ (this._datasetRegistry.getDataset(id)))
     }
     return []
   }
 
+  /** @returns {this | undefined} */
   get parent () {
     if (this._datasetDefinition.parentId) {
-      return this._datasetRegistry.getDataset(this._datasetDefinition.parentId)
+      return /** @type {this | undefined} */ (this._datasetRegistry.getDataset(this._datasetDefinition.parentId))
     }
     return undefined
   }
 
   // The style as configured, merged with the parent's for a sublayer, before defaults are applied
+  /** @returns {DatasetDefinition['style'] & {}} */
   get inheritedStyle () {
     const ownStyle = this._datasetDefinition.style || {}
     const parent = this.parent
@@ -182,6 +217,7 @@ export class Dataset {
     }
   }
 
+  /** @returns {ResolvedDatasetStyle} */
   get style () {
     return { ...applyStyleDefaults(this.inheritedStyle), symbolDescription: this.symbolDescription }
   }
@@ -190,6 +226,7 @@ export class Dataset {
     return hasCustomVisualStyle(this._datasetDefinition.style || {})
   }
 
+  /** @returns {string | Record<string, string> | undefined} */
   get symbolDescription () {
     if (this._datasetDefinition.style?.symbolDescription) {
       return this._datasetDefinition.style.symbolDescription
@@ -200,6 +237,7 @@ export class Dataset {
     return this.parent ? this.parent.symbolDescription : datasetDefaults.style.symbolDescription
   }
 
+  /** @returns {ResolvedDatasetStyle[]} */
   get patternConfigs () {
     const stylePatterns = this.hasPattern ? [this.style] : []
     if (this.hasSublayers) {
@@ -208,6 +246,7 @@ export class Dataset {
     return stylePatterns
   }
 
+  /** @returns {ResolvedDatasetStyle[]} */
   get symbolConfigs () {
     const styleSymbols = this.hasSymbol ? [this.style] : []
     if (this.hasSublayers) {
@@ -216,6 +255,7 @@ export class Dataset {
     return styleSymbols
   }
 
+  /** @returns {KeyDefinition} */
   get keyDefinition () {
     return {
       id: this.id,

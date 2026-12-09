@@ -7,12 +7,22 @@ import {
 import { sharedSnapMovement } from '../../utils/snapMovement.js'
 import { MIN_VERTICES } from '../../../../validation/rules.js'
 
+/** @import { GeoJSONSource, LngLat } from 'maplibre-gl' */
+/** @import { DrawFeature } from '@mapbox/mapbox-gl-draw' */
+/** @import { ArrowKey, Coord, LngLatPair } from '../../types.js' */
+/** @import { EditVertexContext, EditVertexState } from './types.js' */
+
 export const vertexOperations = {
   ...sharedSnapMovement,
 
+  /**
+   * @this {EditVertexContext}
+   * @param {Coord} coordinates
+   */
   updateMidpoint (coordinates) {
     setTimeout(() => {
-      this.map.getSource('mapbox-gl-draw-hot').setData({
+      // mapbox-gl-draw adds this GeoJSON source when it is added to the map
+      /** @type {GeoJSONSource} */ (this.map.getSource('mapbox-gl-draw-hot')).setData({ // NOSONAR: this promise only signals completion and cannot reject; MapLibre reports failures through the map's error event
         type: 'Feature',
         properties: { meta: 'midpoint', active: 'true', id: 'active-midpoint' },
         geometry: { type: 'Point', coordinates }
@@ -20,6 +30,11 @@ export const vertexOperations = {
     }, 0)
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {ArrowKey} [direction]
+   */
   updateVertex (state, direction) {
     const [idx, type] = this.getVertexOrMidpoint(state, direction)
     if (idx < 0 || !type) {
@@ -28,6 +43,12 @@ export const vertexOperations = {
     this.changeMode(state, { selectedVertexIndex: idx, selectedVertexType: type, ...(type === 'vertex' && { coordPath: this.getCoordPath(state, idx) }) })
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {KeyboardEvent} [e]
+   * @returns {LngLat}
+   */
   getNewCoord (state, e) {
     return this.getOffset(getCoords(this.getFeature(state.featureId))[state.selectedVertexIndex], e)
   },
@@ -38,6 +59,13 @@ export const vertexOperations = {
   // as one complete, undoable action (no held-key sequencing, since a button click
   // has no "held" state to batch the way arrow keys do) — but still honours snap
   // via the shared resolveSnapTarget, same as keyboard nudging.
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {number} dx - unit direction
+   * @param {number} dy - unit direction
+   * @param {boolean} isLargeStep
+   */
   nudgeVertexByDelta (state, dx, dy, isLargeStep) {
     if (state.selectedVertexType !== 'vertex' || state.selectedVertexIndex < 0) {
       return
@@ -47,6 +75,7 @@ export const vertexOperations = {
     if (!currentCoord) {
       return
     }
+    /** @type {Coord} */
     const previousPosition = [...currentCoord]
     const vertexIndex = state.selectedVertexIndex
     const target = this.resolveSnapTarget(state, dx, dy, currentCoord, () => this.getOffsetByDelta(currentCoord, dx, dy, isLargeStep))
@@ -54,10 +83,16 @@ export const vertexOperations = {
     this.pushUndo({ type: 'move_vertex', featureId: state.featureId, vertexIndex, previousPosition })
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {KeyboardEvent} [e] - an arrow key offsets the new vertex from the midpoint
+   */
   insertVertex (state, e) {
     const midIdx = state.selectedVertexIndex - state.vertices.length
     const newCoord = this.getOffset(state.midpoints[midIdx], e)
-    const feature = this.getFeature(state.featureId)
+    // The mode edits a feature in the store
+    const feature = /** @type {DrawFeature} */ (this.getFeature(state.featureId))
     const geojson = feature.toGeoJSON()
 
     // Find which segment this midpoint belongs to and calculate insertion position
@@ -90,15 +125,22 @@ export const vertexOperations = {
     this.changeMode(state, { selectedVertexIndex: globalInsertIdx, selectedVertexType: 'vertex', coordPath: this.getCoordPath(state, globalInsertIdx) })
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {LngLat | LngLatPair} coord
+   * @param {{ checkSnap?: boolean }} [options]
+   */
   moveVertex (state, coord, options = {}) {
     if (options.checkSnap && state.enableSnap !== false) {
       const snap = this.map._snapInstance
-      if (snap?.snapStatus && snap.snapCoords?.length >= 2) {
+      if (snap?.snapStatus && snap.snapCoords && snap.snapCoords.length >= 2) {
         coord = { lng: snap.snapCoords[0], lat: snap.snapCoords[1] }
       }
     }
 
-    const feature = this.getFeature(state.featureId)
+    // The mode edits a feature in the store
+    const feature = /** @type {DrawFeature} */ (this.getFeature(state.featureId))
     const geojson = feature.toGeoJSON()
     const segments = getRingSegments(feature)
     const result = getSegmentForIndex(segments, state.selectedVertexIndex)
@@ -112,6 +154,10 @@ export const vertexOperations = {
     this.map.fire('draw.geometrychange', state.feature)
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   */
   deleteVertex (state) {
     const feature = this.getFeature(state.featureId)
     if (!feature) {
@@ -134,6 +180,7 @@ export const vertexOperations = {
     }
 
     // Save position for undo before deletion
+    /** @type {Coord} */
     const deletedPosition = [...state.vertices[state.selectedVertexIndex]]
     const deletedIndex = state.selectedVertexIndex
 

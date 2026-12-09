@@ -55,7 +55,7 @@ import { DEFAULTS } from './defaults.js'
  * @property {string} [urlTemplate]
  * URL template with a `{query}` placeholder. A simpler alternative to `buildRequest` for GET requests.
  *
- * @property {(json: any, query: string) => SearchSuggestion[]} parseResults
+ * @property {(json: unknown, query: string) => SearchSuggestion[]} parseResults
  * Turns the parsed JSON response into suggestions. Return an empty array if there are no results. It
  * receives the parsed JSON response and the original query string.
  *
@@ -130,7 +130,7 @@ import { DEFAULTS } from './defaults.js'
  * custom datasets. It has no methods.
  *
  * @param {SearchPluginOptions} [options]
- * @returns {PluginDescriptor}
+ * @returns {PluginDescriptor & SearchPluginOptions}
  */
 export default function createPlugin (options = {}) {
   return {

@@ -2,14 +2,28 @@ import { useEffect, useRef } from 'react'
 import { EVENTS } from '../../../../src/config/events.js'
 import { ADAPTER_EVENTS } from '../adapterEvents.js'
 
+/**
+ * @import { RefObject } from 'react'
+ * @import { Position } from 'geojson'
+ * @import { EventBus, MapState, PluginServices, SpatialListRegistry } from '../../../../src/types.js'
+ * @import { DrawMapProvider, DrawPluginState, VertexListItem } from '../types.js'
+ */
+
 const EDIT_VERTEX_MODE = 'edit_vertex'
 const DRAW_PROVIDER_ID = 'draw'
 
 // Mirrors interact's own projectToScreen (plugins/interact/src/hooks/useSpatialList.js) —
 // mapProvider.mapToScreen is the provider-agnostic projection every mapProvider implements,
 // not any adapter-internal pixel conversion.
+/**
+ * @param {DrawMapProvider} mapProvider
+ * @param {number} mapSizeScale
+ * @param {Position} coord - a vertex or midpoint, as [longitude, latitude] or [x, y]
+ * @returns {{ x: number, y: number }}
+ */
 const projectToScreen = (mapProvider, mapSizeScale, coord) => {
-  const { x, y } = mapProvider.mapToScreen(coord)
+  // Cast: draw's vertices and midpoints are 2D positions
+  const { x, y } = mapProvider.mapToScreen(/** @type {[number, number]} */ (coord))
   return { x: x * mapSizeScale, y: y * mapSizeScale }
 }
 
@@ -20,14 +34,29 @@ const projectToScreen = (mapProvider, mapSizeScale, coord) => {
 // N and M" label (and this interleave) only reads correctly for a single ring/part (the
 // common case); a shape with holes or multiple parts would need ring-aware numbering to stay
 // accurate, not done here.
+/**
+ * @param {DrawMapProvider} mapProvider
+ * @param {number} mapSizeScale
+ * @returns {VertexListItem[]}
+ */
 const buildVertexItems = (mapProvider, mapSizeScale) => {
   const { vertices, midpoints } = mapProvider.draw?.getVertexItems?.() ?? { vertices: [], midpoints: [] }
+  /**
+   * @param {Position} coord
+   * @param {number} i
+   * @returns {VertexListItem}
+   */
   const toVertexItem = (coord, i) => ({
     id: String(i),
     label: `Point ${i + 1}`,
     isMidpoint: false,
     ...projectToScreen(mapProvider, mapSizeScale, coord)
   })
+  /**
+   * @param {Position} coord
+   * @param {number} i
+   * @returns {VertexListItem}
+   */
   const toMidpointItem = (coord, i) => ({
     id: String(vertices.length + i),
     // Kept as short as possible — a voice user hears/reads this in full each time, and
@@ -36,6 +65,7 @@ const buildVertexItems = (mapProvider, mapSizeScale) => {
     isMidpoint: true,
     ...projectToScreen(mapProvider, mapSizeScale, coord)
   })
+  /** @type {VertexListItem[]} */
   const items = []
   vertices.forEach((coord, i) => {
     items.push(toVertexItem(coord, i))
@@ -55,6 +85,14 @@ const buildVertexItems = (mapProvider, mapSizeScale) => {
  * claiming ownership while edit_vertex is active (interact's own items are excluded
  * meanwhile, restored automatically once the claim is released) rather than contributing
  * additively like interact does.
+ *
+ * @param {object} params
+ * @param {DrawPluginState} params.pluginState
+ * @param {DrawMapProvider} params.mapProvider
+ * @param {number} params.mapSizeScale
+ * @param {SpatialListRegistry} params.spatialListRegistry
+ * @param {RefObject<VertexListItem[]>} params.itemsRef - the items, kept for useConfirmHandler
+ * @param {EventBus} params.eventBus
  */
 function useVertexItemSync ({ pluginState, mapProvider, mapSizeScale, spatialListRegistry, itemsRef, eventBus }) {
   useEffect(() => {
@@ -108,9 +146,16 @@ function useVertexItemSync ({ pluginState, mapProvider, mapSizeScale, spatialLis
  * happens), there's no separate "preview" step for a real vertex anywhere else in this mode —
  * arrowing onto one already is the live selection. A midpoint is also just previewed here;
  * confirming the actual insert is useConfirmHandler's job below.
+ *
+ * @param {object} params
+ * @param {EventBus} params.eventBus
+ * @param {DrawMapProvider} params.mapProvider
+ * @param {DrawPluginState} params.pluginState
+ * @param {RefObject<string | null>} params.activeIdRef - the ID of the item the listbox cursor is on
  */
 function useActiveVertexHandler ({ eventBus, mapProvider, pluginState, activeIdRef }) {
   useEffect(() => {
+    /** @param {{ id: string | null }} event */
     const handle = ({ id }) => {
       activeIdRef.current = id
       if (id === null || pluginState.mode !== EDIT_VERTEX_MODE) {
@@ -133,6 +178,15 @@ function useActiveVertexHandler ({ eventBus, mapProvider, pluginState, activeIdR
  * — landing the user exactly where the pre-existing, untouched arrow-key nudge/Alt+Arrow flow
  * already works, same as if they'd selected that point with a mouse click. This is deliberately
  * unconditional (not just for midpoints) so every input path ends up in the same place.
+ *
+ * @param {object} params
+ * @param {EventBus} params.eventBus
+ * @param {DrawMapProvider} params.mapProvider
+ * @param {DrawPluginState} params.pluginState
+ * @param {RefObject<string | null>} params.activeIdRef - the ID of the item the listbox cursor is on
+ * @param {RefObject<VertexListItem[]>} params.itemsRef
+ * @param {RefObject<HTMLDivElement | null>} params.viewportRef
+ * @param {PluginServices['announce']} params.announce
  */
 function useConfirmHandler ({ eventBus, mapProvider, pluginState, activeIdRef, itemsRef, viewportRef, announce }) {
   useEffect(() => {
@@ -166,12 +220,21 @@ function useConfirmHandler ({ eventBus, mapProvider, pluginState, activeIdRef, i
  * destructive) from "confirm" (inserts at a midpoint, then always hands focus back to the
  * viewport) rather than interact's own "preview, then explicit confirm for everything" split.
  *
- * @param {{ mapState: object, pluginState: object, services: object, mapProvider: object, spatialListRegistry: object, viewportRef: React.RefObject }} params
+ * @param {object} params
+ * @param {MapState} params.mapState
+ * @param {DrawPluginState} params.pluginState
+ * @param {PluginServices} params.services
+ * @param {DrawMapProvider} params.mapProvider
+ * @param {SpatialListRegistry} params.spatialListRegistry
+ * @param {RefObject<HTMLDivElement | null>} params.viewportRef - the map viewport, which gets focus back
+ *   after a confirm
  */
 export function useSpatialList ({ mapState, pluginState, services, mapProvider, spatialListRegistry, viewportRef }) {
   const { mapSizeScale } = mapState
   const { eventBus, announce } = services
+  /** @type {RefObject<VertexListItem[]>} */
   const itemsRef = useRef([])
+  /** @type {RefObject<string | null>} */
   const activeIdRef = useRef(null)
   useVertexItemSync({ pluginState, mapProvider, mapSizeScale, spatialListRegistry, itemsRef, eventBus })
   useActiveVertexHandler({ eventBus, mapProvider, pluginState, activeIdRef })

@@ -2,6 +2,17 @@
 import { useEffect } from 'react'
 import { Suggestions } from '../Suggestions/Suggestions'
 
+/** @import { ReactNode, RefObject } from 'react' */
+/** @import { AppState, PluginServices } from '../../../../../src/types.js' */
+/** @import { SearchEvents, SearchPluginConfig, SearchPluginState } from '../../types.js' */
+
+/**
+ * @param {number} count - the number of suggestions
+ * @param {boolean} hasSearchError
+ * @param {string} searchErrorMessage
+ * @param {string} noResultsMessage
+ * @returns {string}
+ */
 const getResultMessage = (count, hasSearchError, searchErrorMessage, noResultsMessage) => {
   if (hasSearchError) {
     return searchErrorMessage
@@ -13,6 +24,11 @@ const getResultMessage = (count, hasSearchError, searchErrorMessage, noResultsMe
   return `${count} ${plural} available`
 }
 
+/**
+ * @param {SearchPluginConfig} pluginConfig
+ * @param {SearchPluginState} pluginState
+ * @param {AppState} appState
+ */
 const getFormStyle = (pluginConfig, pluginState, appState) => ({
   display: pluginConfig.expanded || pluginState.isExpanded ? 'flex' : undefined,
   ...(appState.breakpoint !== 'mobile' && pluginConfig?.width && { width: pluginConfig.width })
@@ -26,6 +42,23 @@ const getComboboxState = (id, pluginState, suggestions) => ({
   describedBy: pluginState.value ? undefined : `${id}-search-hint`
 })
 
+/**
+ * @typedef {Object} FormProps
+ * @property {string} id - the app id, used to prefix element ids
+ * @property {SearchPluginState} pluginState
+ * @property {SearchPluginConfig} pluginConfig
+ * @property {AppState} appState
+ * @property {RefObject<HTMLInputElement | null>} inputRef
+ * @property {SearchEvents} events
+ * @property {PluginServices} services
+ * @property {ReactNode} [children] - the close button
+ */
+
+/**
+ * The search form: the combobox input, its status message and its suggestions.
+ *
+ * @param {FormProps} props
+ */
 export const Form = ({
   id,
   pluginState,

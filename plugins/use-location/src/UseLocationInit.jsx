@@ -2,8 +2,16 @@
 import { useEffect } from 'react'
 import { attachEvents } from './events.js'
 
+/** @import { UseLocationButton, UseLocationInitProps } from './types.js' */
+
+/**
+ * Attaches the location button's click handler once the map is ready.
+ *
+ * @param {UseLocationInitProps} props
+ */
 export function UseLocationInit ({ appConfig, appState, pluginState, mapState, mapProvider, buttonConfig }) {
-  const { useLocation: useLocationButton } = buttonConfig
+  /** @type {UseLocationButton} */
+  const useLocationButton = buttonConfig.useLocation
 
   // Attach events when component mounts
   useEffect(() => {

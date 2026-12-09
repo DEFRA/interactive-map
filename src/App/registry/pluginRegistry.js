@@ -3,10 +3,30 @@ import { registerIcon } from './iconRegistry.js'
 import { allowedSlots } from '../renderer/slots.js'
 import { logger } from '../../services/logger.js'
 
+/**
+ * @import { ButtonBreakpointConfig, ControlBreakpointConfig, KeyboardShortcutDefinition, PanelBreakpointConfig,
+ *   PluginInstance, RegisteredButton, RegisteredControl, RegisteredMenuItem, RegisteredPanel,
+ *   RegisteredPlugin } from '../../types.js'
+ */
+
+/**
+ * @template T
+ * @param {T | T[]} value
+ * @returns {T[]}
+ */
 const asArray = (value) => Array.isArray(value) ? value : [value]
 
+/** @type {Array<'mobile' | 'tablet' | 'desktop'>} */
 const BREAKPOINTS = ['mobile', 'tablet', 'desktop']
 
+/**
+ * Logs a warning for each breakpoint whose slot isn't allowed for the item's type.
+ *
+ * @param {{ id: string, mobile?: ButtonBreakpointConfig | PanelBreakpointConfig | ControlBreakpointConfig,
+ *   tablet?: ButtonBreakpointConfig | PanelBreakpointConfig | ControlBreakpointConfig,
+ *   desktop?: ButtonBreakpointConfig | PanelBreakpointConfig | ControlBreakpointConfig }} item
+ * @param {'button' | 'panel' | 'control'} type
+ */
 function validateSlots (item, type) {
   const allowed = allowedSlots[type]
   BREAKPOINTS.forEach(bp => {
@@ -17,9 +37,22 @@ function validateSlots (item, type) {
   })
 }
 
+/**
+ * Creates the registry of loaded plugins. Registering a plugin registers its buttons, panels,
+ * controls, icons and keyboard shortcuts with the other registries.
+ *
+ * @param {Object} registries
+ * @param {(button: Record<string, RegisteredButton | RegisteredMenuItem>) => void} registries.registerButton
+ * @param {(panel: Record<string, RegisteredPanel>) => void} registries.registerPanel
+ * @param {(control: Record<string, RegisteredControl>) => void} registries.registerControl
+ * @param {(args: { pluginId?: string, shortcut: KeyboardShortcutDefinition }) => void}
+ *   registries.registerKeyboardShortcut
+ */
 export function createPluginRegistry ({ registerButton, registerPanel, registerControl, registerKeyboardShortcut }) {
+  /** @type {RegisteredPlugin[]} */
   const registeredPlugins = []
 
+  /** @param {RegisteredPlugin} plugin */
   function registerPlugin (plugin) {
     const { manifest } = plugin
 
@@ -77,7 +110,7 @@ export function createPluginRegistry ({ registerButton, registerPanel, registerC
    * in docs/api/context.md.
    *
    * @param {string} id - Plugin id, e.g. `'draw'`.
-   * @returns {object|undefined}
+   * @returns {PluginInstance | undefined}
    */
   function getPlugin (id) {
     return registeredPlugins.find(plugin => plugin.id === id)?._originalPlugin

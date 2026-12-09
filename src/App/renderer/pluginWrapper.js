@@ -8,6 +8,24 @@ import { usePlugin } from '../store/PluginProvider.jsx'
 import { getIconRegistry } from '../registry/iconRegistry.js'
 
 /**
+ * @import { ReactNode } from 'react'
+ * @import { ComponentType, PanelOpenProps, PluginConfig, PluginContext } from '../../types.js'
+ */
+
+/**
+ * The props of a wrapped plugin component: the plugin's id and config, which aren't passed on, and any
+ * props a panel was opened with, which are.
+ *
+ * @typedef {{ pluginId?: string, pluginConfig?: PluginConfig } & Partial<PanelOpenProps>} WrappedComponentProps
+ */
+
+/**
+ * A plugin component wrapped by withPluginContexts.
+ *
+ * @typedef {(props: WrappedComponentProps) => ReactNode} WrappedComponent
+ */
+
+/**
  * Cache for storing wrapped components
  *
  * Using the original component function as the key ensures that each plugin component
@@ -15,7 +33,7 @@ import { getIconRegistry } from '../registry/iconRegistry.js'
  * which can break state and focus management. The cache is shared by every map on the page,
  * so a wrapper takes its plugin id and config as props rather than keeping them.
  *
- * @type {Map<Function, React.ComponentType>}
+ * @type {Map<ComponentType, WrappedComponent>}
  */
 export const wrapperCache = new Map()
 
@@ -37,14 +55,14 @@ export const wrapperCache = new Map()
  * - `pluginId` - The unique ID of the plugin
  * - `pluginConfig` - Static plugin configuration for this map's plugin
  *
- * @param {Function} Component - The original plugin component (can be anonymous)
- * @returns {React.ComponentType} - The wrapped component with all contexts injected
+ * @param {ComponentType} Component - The original plugin component (can be anonymous)
+ * @returns {WrappedComponent} - The wrapped component with all contexts injected
  */
 export function withPluginContexts (Component) {
   const key = Component
 
   if (!wrapperCache.has(key)) {
-    wrapperCache.set(key, function WrappedComponent ({ pluginId, pluginConfig, ...props }) {
+    wrapperCache.set(key, function WrappedComponent (/** @type {WrappedComponentProps} */ { pluginId, pluginConfig, ...props }) {
       const appConfig = useConfig()
       const appState = useApp()
       const mapState = useMap()
@@ -54,7 +72,9 @@ export function withPluginContexts (Component) {
       // re-running.
       const dispatchRef = useRef(appState.dispatch)
       dispatchRef.current = appState.dispatch
-      const applicationModeApiRef = useRef(null)
+      const applicationModeApiRef = useRef(
+        /** @type {Required<Pick<PluginContext, 'setApplicationMode' | 'clearApplicationMode'>> | null} */ (null)
+      )
       if (!applicationModeApiRef.current) {
         applicationModeApiRef.current = {
           setApplicationMode: (id, { include = null, exclude = null } = {}) =>
@@ -88,5 +108,6 @@ export function withPluginContexts (Component) {
     })
   }
 
-  return wrapperCache.get(key)
+  // The wrapper for this component was set above if it wasn't already cached
+  return /** @type {WrappedComponent} */ (wrapperCache.get(key))
 }

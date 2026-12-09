@@ -2,10 +2,24 @@ import { getQueryParam } from '../utils/queryString.js'
 import { toggleInertElements } from '../utils/toggleInertElements.js'
 import { isHybridFullscreen } from '../utils/getIsFullscreen.js'
 
+/** @import { ResolvedConfig } from '../types.js' */
+
+/**
+ * The parts of the map instance that the DOM state depends on.
+ *
+ * @typedef {Object} DomStateTarget
+ * @property {ResolvedConfig} config - App configuration. Uses `pageTitle` in fullscreen mode, the
+ *   `behaviour` mode ("mapOnly", "buttonFirst", "hybrid"), and `containerHeight` when not fullscreen.
+ * @property {HTMLElement} rootEl - Root element of the app.
+ */
+
 // -----------------------------------------------------------------------------
 // Internal (not exported)
 // -----------------------------------------------------------------------------
 
+/**
+ * @param {{ pageTitle: string, isFullscreen: boolean }} options
+ */
 function updatePageTitle ({ pageTitle, isFullscreen }) {
   const parts = document.title.split(': ')
   const title = parts[parts.length - 1]
@@ -19,7 +33,7 @@ function updatePageTitle ({ pageTitle, isFullscreen }) {
 /**
  * Whether the app is fullscreen when loaded, given the behaviour and current URL.
  *
- * @param {Object} config - App configuration.
+ * @param {ResolvedConfig} config - App configuration.
  * @returns {boolean} True if the app opens fullscreen.
  */
 function getIsFullscreen (config) {
@@ -34,10 +48,10 @@ function getIsFullscreen (config) {
     if (manageHistoryState === false) {
       return true
     }
-    return getQueryParam(config.mapViewQueryParam) === id
+    return getQueryParam(config.mapViewQueryParam) === id // NOSONAR: not always false; the types are string | null and string | undefined, so both sides can be the same string
   }
 
-  return isHybridFullscreen(config) && getQueryParam(config.mapViewQueryParam) === id
+  return isHybridFullscreen(config) && getQueryParam(config.mapViewQueryParam) === id // NOSONAR: not always false; the types are string | null and string | undefined, so both sides can be the same string
 }
 
 /**
@@ -45,15 +59,10 @@ function getIsFullscreen (config) {
  *
  * Applies/removes classes, updates the page title, and sets container height.
  *
- * @param {Object} mapInstance - Map instance containing config and root element.
- * @param {Object} mapInstance.config - App configuration.
- * @param {string} mapInstance.config.pageTitle - Page title used in fullscreen mode.
- * @param {string} mapInstance.config.behaviour - Behaviour mode ("mapOnly", "buttonFirst", "hybrid").
- * @param {string|number} mapInstance.config.containerHeight - Height to use when not fullscreen.
- * @param {HTMLElement} mapInstance.rootEl - Root element of the app.
+ * @param {DomStateTarget} mapInstance - Map instance containing config and root element.
  * @param {Object} [options]
  * @param {boolean} [options.isFullscreen] - Override the computed fullscreen state.
- * @returns {void}
+ * @returns {{ isFullscreen: boolean }}
  */
 function updateDOMState (mapInstance, { isFullscreen: isFullscreenOverride } = {}) {
   const { config, rootEl } = mapInstance
@@ -99,7 +108,7 @@ function removeLoadingState () {
  * open fullscreen, the loading state stays until the app has rendered, so the
  * page doesn't show through before the map covers it.
  *
- * @param {Object} mapInstance - Map instance containing config and root element.
+ * @param {DomStateTarget} mapInstance - Map instance containing config and root element.
  * @returns {void}
  */
 function showPageIfMapInline (mapInstance) {

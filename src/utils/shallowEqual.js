@@ -1,3 +1,10 @@
+/**
+ * Whether two values are equal, comparing objects one level deep with `Object.is`.
+ *
+ * @param {unknown} a
+ * @param {unknown} b
+ * @returns {boolean}
+ */
 export const shallowEqual = (a, b) => {
   // Same reference or primitive equality
   if (a === b) {
@@ -18,5 +25,5 @@ export const shallowEqual = (a, b) => {
   }
 
   // Compare each key using Object.is
-  return keysA.every(k => Object.is(a[k], b[k]))
+  return keysA.every(k => Object.is(/** @type {Record<string, unknown>} */ (a)[k], /** @type {Record<string, unknown>} */ (b)[k]))
 }

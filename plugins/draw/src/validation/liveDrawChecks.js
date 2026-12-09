@@ -2,6 +2,18 @@ import { validateGeometry } from './validateGeometry.js'
 import { PREVIEW_RULES, PLACE_RULES, MIN_VERTICES } from './rules.js'
 import { requestFrame, cancelFrame } from './liveStroke.js'
 
+/** @import { OnGeometryPreview } from '../index.js' */
+/** @import { CheckContext, CheckFeature, GeometryRule, LiveDrawChecks } from '../types.js' */
+
+/**
+ * Applies a gate's verdict, calling its onChange only when the verdict flips.
+ *
+ * @callback GateFlip
+ * @param {boolean} next - whether the gate is now invalid
+ * @param {string | null} [reason]
+ * @returns {void}
+ */
+
 /**
  * Live validation driver for DRAW mode (draw_polygon/draw_line) only — edit mode
  * has no Add-point gate and keeps using the plain createLiveStroke (liveStroke.js).
@@ -35,11 +47,15 @@ import { requestFrame, cancelFrame } from './liveStroke.js'
  * @param {object} params
  * @param {(invalid: boolean, reason: string|null) => void} params.onStrokeChange
  * @param {(vetoed: boolean, reason: string|null) => void} params.onPlaceChange
- * @returns {{ update: Function, reset: Function, destroy: Function }}
+ * @returns {LiveDrawChecks}
  */
 export const createLiveDrawChecks = ({ onStrokeChange, onPlaceChange }) => {
   // A small flip-guarded gate — same shape as liveStroke.js's own `flip`, one
   // per output so the stroke and placement verdicts track independently.
+  /**
+   * @param {(invalid: boolean, reason: string | null) => void} onChange
+   * @returns {GateFlip}
+   */
   const makeGate = (onChange) => {
     let invalid = false
     return (next, reason) => {
@@ -53,8 +69,13 @@ export const createLiveDrawChecks = ({ onStrokeChange, onPlaceChange }) => {
   const flipPlace = makeGate(onPlaceChange)
 
   let customInvalid = false
+  /** @type {string | null | undefined} */
   let customReason = null
+  /** @type {number | null} */
   let frame = null
+  /**
+   * @type {{ feature: CheckFeature, context: CheckContext, onGeometryPreview?: OnGeometryPreview | null } | null}
+   */
   let pending = null
 
   const cancelPending = () => {
@@ -64,6 +85,13 @@ export const createLiveDrawChecks = ({ onStrokeChange, onPlaceChange }) => {
 
   // One built-in rule set, its own floor, and the gate it drives — the stroke
   // and placement checks are otherwise identical shape.
+  /**
+   * @param {CheckFeature} feature - the displayed feature
+   * @param {CheckContext} context
+   * @param {GeometryRule[]} rules
+   * @param {number} floor - the fewest placed vertices before the rules run
+   * @param {GateFlip} flip - the gate the verdict drives
+   */
   const evaluateGate = (feature, context, rules, floor, flip) => {
     const numVertices = context.numVertices ?? 0
     const result = numVertices < floor
@@ -75,7 +103,8 @@ export const createLiveDrawChecks = ({ onStrokeChange, onPlaceChange }) => {
   const recompute = () => {
     if (!pending) { return }
     const { feature, context } = pending
-    const min = MIN_VERTICES[feature?.geometry?.type] ?? 0
+    // Cast: a missing geometry type finds no entry, so the floor is 0
+    const min = MIN_VERTICES[/** @type {string} */ (feature?.geometry?.type)] ?? 0
     evaluateGate(feature, context, PREVIEW_RULES, min, flipStroke)
     evaluateGate(feature, context, PLACE_RULES, 0, flipPlace)
   }
@@ -84,7 +113,9 @@ export const createLiveDrawChecks = ({ onStrokeChange, onPlaceChange }) => {
     frame = null
     if (!pending) { return }
     const { feature, context, onGeometryPreview } = pending
-    const result = validateGeometry(feature, { ...context, phase: 'preview' }, { rules: [], onGeometryPreview })
+    const result = validateGeometry(
+      feature, { ...context, phase: 'preview' }, { rules: [], onGeometryPreview }
+    )
     customInvalid = !result.valid
     customReason = result.reason
     recompute()

@@ -365,7 +365,7 @@ Start drawing a new polygon. Needs the plugin to be ready: call it after `draw:r
 | `options.stroke` | `string \| Record<string, string>` | Optional. Stroke colour for this shape |
 | `options.fill` | `string \| Record<string, string>` | Optional. Fill colour for this shape |
 | `options.strokeWidth` | `number` | Optional. Stroke width in pixels for this shape |
-| `options.properties` | `Record<string, any>` | Optional. Custom GeoJSON properties to set on the finished feature |
+| `options.properties` | `Record<string, unknown>` | Optional. Custom GeoJSON properties to set on the finished feature |
 <!-- /jsdoc -->
 
 ```js
@@ -409,7 +409,7 @@ Start drawing a new point. Unlike `newPolygon` and `newLine`, the point is creat
 | `options.onGeometryPreview` | `OnGeometryPreview` | Optional. Replaces the plugin-level `onGeometryPreview` for this session. See [Validation](#validation) |
 | `options.onGeometryChange` | `OnGeometryChange` | Optional. Replaces the plugin-level `onGeometryChange` for this session. See [Validation](#validation) |
 | `options.onGeometryFinish` | `OnGeometryFinish` | Optional. Replaces the plugin-level `onGeometryFinish` for this session. See [Validation](#validation) |
-| `options.properties` | `Record<string, any>` | Optional. Custom GeoJSON properties to set on the finished feature |
+| `options.properties` | `Record<string, unknown>` | Optional. Custom GeoJSON properties to set on the finished feature |
 | `options.symbol` | `string` | Optional. Built-in symbol id: `'pin'`, `'circle'`, `'square'`, `'hexagon'`, `'triangle'` or `'diamond'` |
 | `options.symbolSvgContent` | `string` | Optional. Custom SVG markup, used instead of `symbol` |
 | `options.symbolBackgroundColor` | `string \| Record<string, string>` | Optional. Symbol background colour |
@@ -470,7 +470,7 @@ Add a `Point`, `LineString` or `Polygon` feature to the map without a draw sessi
 | `feature.stroke` | `string \| Record<string, string>` | Optional. Stroke colour (`LineString` and `Polygon`). Replaces any stroke colours in `properties` |
 | `feature.fill` | `string \| Record<string, string>` | Optional. Fill colour (`Polygon`). Replaces any fill colours in `properties` |
 | `feature.strokeWidth` | `number` | Optional. Stroke width in pixels (`LineString` and `Polygon`). Replaces any stroke widths in `properties` |
-| `feature.properties` | `Record<string, any>` | Optional. GeoJSON properties. A `Point`'s symbol properties go here (see [`newPoint`](#newpointfeatureid-options) above) |
+| `feature.properties` | `Record<string, unknown>` | Optional. GeoJSON properties. A `Point`'s symbol properties go here (see [`newPoint`](#newpointfeatureid-options) above) |
 <!-- /jsdoc -->
 
 ```js
@@ -528,7 +528,7 @@ New values replace old ones with the same name, and objects are replaced, not me
 | Argument | Type | Description |
 |----------|------|-------------|
 | `featureId` | `string` | ID of the feature to change |
-| `properties` | `Record<string, any>` | Optional. Properties to add or change |
+| `properties` | `Record<string, unknown>` | Optional. Properties to add or change |
 <!-- /jsdoc -->
 
 ```js
@@ -644,7 +644,7 @@ Call `onGeometryChange` again for the current shape, unchanged, with phase `'rec
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `detail` | `any` | Optional. Passed to `onGeometryChange` as `event.detail`, e.g. to tell an ignored warning from a retry |
+| `detail` | `unknown` | Optional. Passed to `onGeometryChange` as `event.detail`, e.g. to tell an ignored warning from a retry |
 <!-- /jsdoc -->
 
 ```js

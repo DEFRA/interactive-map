@@ -2,16 +2,32 @@ import {
   getSnapInstance, isSnapEnabled, getSnapLngLat, triggerSnapAtPoint, triggerSnapAtCenter
 } from '../../utils/snapHelpers.js'
 
+/** @import { DrawMouseEvent, DrawTouchEvent } from '@mapbox/mapbox-gl-draw' */
+/** @import { InterfaceTypeChangeEvent } from '../../types.js' */
+/** @import { DrawModeContext, DrawModeDeps, DrawModeState, MoveTrigger } from './types.js' */
+
 /**
  * Pointer / touch handling for the shared draw mode: touch and mouse interface
  * switching, rubber-band movement (with snapping) and blur. Part of createDrawMode.
+ *
+ * @param {DrawModeDeps} deps
  */
 export const createPointerHandlers = ({ ParentMode, getFeature, getCoords }) => ({
+  /**
+   * @this {DrawModeContext}
+   * @param {DrawModeState} state
+   * @param {DrawTouchEvent} event
+   */
   onTouchStart (state, event) {
     this._setInterface(state, 'touch')
     this.onMove(state, event)
   },
 
+  /**
+   * @this {DrawModeContext}
+   * @param {DrawModeState} state
+   * @param {DrawTouchEvent} event
+   */
   onTouchEnd (state, event) {
     this._setInterface(state, 'touch')
     this.onMove(state, event)
@@ -25,17 +41,32 @@ export const createPointerHandlers = ({ ParentMode, getFeature, getCoords }) => 
   // draw_polygon/draw_line starts), so this must only show the crosshair for
   // touch/keyboard — same as onSetup/onMove — not unconditionally like touch's own
   // onTouchStart/onTouchEnd, or a mouse-driven session would flash it on every entry.
+  /**
+   * @this {DrawModeContext}
+   * @param {DrawModeState} state
+   * @param {InterfaceTypeChangeEvent} event
+   */
   onInterfaceTypeChange (state, event) {
     this._setInterface(state, event.interfaceType, ['touch', 'keyboard'].includes(event.interfaceType))
     this.onMove(state)
   },
 
+  /**
+   * @this {DrawModeContext}
+   * @param {DrawModeState} state
+   * @param {FocusEvent} event
+   */
   onBlur (state, event) {
     if (event.target !== state.container) {
       this._hideCrossHair(state)
     }
   },
 
+  /**
+   * @this {DrawModeContext}
+   * @param {DrawModeState} state
+   * @param {DrawMouseEvent} event
+   */
   onMouseMove (state, event) {
     if (isSnapEnabled(state)) {
       const snap = getSnapInstance(this.map)
@@ -63,6 +94,11 @@ export const createPointerHandlers = ({ ParentMode, getFeature, getCoords }) => 
   // `originalEvent` is only set for a live mouse/touch/wheel interaction (dragPan,
   // scrollZoom, ...) — absent for a programmatic move like MapControls' panBy, which
   // is exactly the case that needs this fallback.
+  /**
+   * @this {DrawModeContext}
+   * @param {DrawModeState} state
+   * @param {MoveTrigger} [event]
+   */
   onMove (state, event) {
     const isProgrammaticMapMove = event?.type === 'move' && !event.originalEvent
     if (['touch', 'keyboard'].includes(state.interfaceType) || isProgrammaticMapMove) {
@@ -95,18 +131,32 @@ export const createPointerHandlers = ({ ParentMode, getFeature, getCoords }) => 
     }
   },
 
+  /**
+   * @this {DrawModeContext}
+   * @param {DrawModeState} state
+   * @param {PointerEvent} event
+   */
   onPointerdown (state, event) {
     if (event.pointerType !== 'touch') {
       this._setInterface(state, 'mouse', false)
     }
   },
 
+  /**
+   * @this {DrawModeContext}
+   * @param {DrawModeState} state
+   * @param {PointerEvent} event
+   */
   onPointermove (state, event) {
     if (event.pointerType !== 'touch') {
       this._hideCrossHair(state)
     }
   },
 
+  /**
+   * @this {DrawModeContext}
+   * @param {DrawModeState} state
+   */
   onPointerup (state) {
     this.dispatchVertexChange(getCoords(getFeature(state)))
   }

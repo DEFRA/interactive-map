@@ -69,7 +69,7 @@ import './mapKey.scss'
 /**
  * The map key plugin. Its methods are added once the map is ready.
  *
- * @typedef {import('../../../src/types.js').PluginDescriptor & MapKeyPluginMethods} MapKeyPlugin
+ * @typedef {import('../../../src/types.js').PluginDescriptor & MapKeyPluginOptions & MapKeyPluginMethods} MapKeyPlugin
  */
 
 /**

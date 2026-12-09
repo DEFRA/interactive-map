@@ -10,6 +10,8 @@
 
 import { SIZES } from '../defaults.js'
 
+/** @import { DrawColors } from '../types.js' */
+
 const HALF_SIZE = SIZES.touchTargetSize / 2
 
 /**
@@ -33,10 +35,12 @@ function generateSvgHtml () {
  * @returns {SVGElement} The touch target element
  */
 export const createTouchTarget = (container) => {
-  let element = container.querySelector('[data-im-draw-touch-target]')
+  // Casts: the element with this attribute is the touch target's svg element, and it exists once the
+  // markup has been inserted
+  let element = /** @type {SVGElement | null} */ (container.querySelector('[data-im-draw-touch-target]'))
   if (!element) {
     container.insertAdjacentHTML('beforeend', generateSvgHtml())
-    element = container.querySelector('[data-im-draw-touch-target]')
+    element = /** @type {SVGElement} */ (container.querySelector('[data-im-draw-touch-target]'))
     // Set through the element rather than a style attribute, which a Content Security Policy
     // without 'unsafe-inline' blocks
     Object.assign(element.style, {
@@ -53,8 +57,9 @@ export const createTouchTarget = (container) => {
 
 /**
  * Apply color scheme to touch target SVG
- * @param {SVGElement} element - Touch target element
- * @param {object} colors - Color object with editActive, editHalo, editVertex properties
+ * @param {SVGElement | null | undefined} element - Touch target element
+ * @param {Pick<DrawColors, 'editActive' | 'editHalo' | 'editVertex'>} colors - Color object with editActive,
+ *   editHalo, editVertex properties
  */
 export const applyTouchTargetColors = (element, colors) => {
   if (!element) {
@@ -67,8 +72,8 @@ export const applyTouchTargetColors = (element, colors) => {
 
 /**
  * Show touch target at specified pixel position
- * @param {SVGElement} element - Touch target element
- * @param {object} pixel - Position object with x, y properties
+ * @param {SVGElement | null | undefined} element - Touch target element
+ * @param {{ x: number, y: number } | null | undefined} pixel - Position object with x, y properties
  */
 export const showTouchTarget = (element, pixel) => {
   if (!pixel || !element) {
@@ -81,7 +86,7 @@ export const showTouchTarget = (element, pixel) => {
 
 /**
  * Hide touch target
- * @param {SVGElement} element - Touch target element
+ * @param {SVGElement | null | undefined} element - Touch target element
  */
 export const hideTouchTarget = (element) => {
   if (element) {
@@ -91,13 +96,16 @@ export const hideTouchTarget = (element) => {
 
 /**
  * Check if event target is part of the touch target SVG
- * @param {HTMLElement} element - Element to check
+ * @param {EventTarget | null} element - Element to check, usually an event's target
  * @returns {boolean} True if element is part of touch target
  */
 export const isOnTouchTarget = (element) => {
   if (!element) {
     return false
   }
-  const parent = element.parentNode
+  // Cast: an event target inside the map is a node. ownerSVGElement is read from an element in an svg.
+  const parent = /** @type {(ParentNode & { ownerSVGElement?: SVGSVGElement | null }) | null} */ (
+    /** @type {Node} */ (element).parentNode
+  )
   return (parent instanceof globalThis.SVGElement) || (parent?.ownerSVGElement != null)
 }

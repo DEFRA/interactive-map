@@ -1,4 +1,8 @@
-export const stripHtml = (html) => html.replace(/<[^<>]*>/g, '')
+import { htmlToPlainText } from '../utils/htmlToPlainText.js'
+
+/** @import { Announce, HintOptions } from '../types.js' */
+
+/** @typedef {{ html: string }} Hint */
 
 /**
  * Creates the hints service. Manages a single active toast hint shown in the
@@ -7,9 +11,13 @@ export const stripHtml = (html) => html.replace(/<[^<>]*>/g, '')
  * receive the message through the live region without callers needing to pair
  * the two calls manually.
  */
+/** @param {Announce} announce */
 export function createHints (announce) {
+  /** @type {Set<(hint: Hint | null) => void>} */
   const subscribers = new Set()
+  /** @type {Hint | null} */
   let current = null
+  /** @type {ReturnType<typeof setTimeout> | null} */
   let timer = null
 
   const notify = () => subscribers.forEach(fn => fn(current))
@@ -30,17 +38,25 @@ export function createHints (announce) {
     announce.clear?.()
   }
 
+  /**
+   * @param {string} html
+   * @param {HintOptions} [options]
+   */
   const show = (html, options = {}) => {
     const { duration = 4000, announce: announceText } = options
     clearTimer()
     current = { html }
     notify()
-    announce(announceText ?? stripHtml(html), 'ambient')
+    announce(announceText ?? htmlToPlainText(html), 'ambient')
     if (duration > 0) {
       timer = setTimeout(dismiss, duration)
     }
   }
 
+  /**
+   * @param {(hint: Hint | null) => void} fn
+   * @returns {() => boolean} removes the subscriber
+   */
   const subscribe = (fn) => {
     subscribers.add(fn)
     return () => subscribers.delete(fn)

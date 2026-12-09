@@ -1,6 +1,54 @@
 import { transform as projTransform } from 'ol/proj.js'
 import { testOLFeature, testRenderFeature, bestOf } from './snapGeometry.js'
 
+/** @import OLMap from 'ol/Map.js' */
+/** @import BaseLayer from 'ol/layer/Base.js' */
+/** @import Layer from 'ol/layer/Layer.js' */
+/** @import VectorTileLayer from 'ol/layer/VectorTile.js' */
+/** @import RenderFeature from 'ol/render/Feature.js' */
+/** @import Projection from 'ol/proj/Projection.js' */
+/** @import TileGrid from 'ol/tilegrid/TileGrid.js' */
+/** @import { Coordinate } from 'ol/coordinate.js' */
+/** @import { Extent } from 'ol/extent.js' */
+/** @import { SnapCandidate, SnapLayer, SnapVectorLayer, SnapResult } from '../types.js' */
+
+/** @typedef {ReturnType<typeof createSnapEngine>} SnapEngine */
+
+/**
+ * The style layer a vector tile feature was rendered by (its 'mapbox-layer' property).
+ *
+ * @typedef {{ id: string, type: string }} StyleLayer
+ */
+
+/**
+ * @typedef {Object} TileBoundaryState
+ * @property {TileGrid} tileGrid
+ * @property {Projection} viewProj
+ * @property {Projection} sourceProj
+ * @property {number} zoom
+ */
+
+/**
+ * @typedef {Object} ClipContext
+ * @property {(coordinate: Coordinate | null | undefined) => Coordinate | null} toSource
+ * @property {Coordinate} anchor - the candidate's position in the source projection
+ * @property {Extent} extent - the candidate's tile extent
+ * @property {number} band
+ * @property {number} eps
+ */
+
+/**
+ * What shouldFilterCandidate needs besides the candidate.
+ *
+ * @typedef {Object} FilterContext
+ * @property {Coordinate} cursorCoord
+ * @property {StyleLayer | undefined} mapboxLayer
+ * @property {TileBoundaryState | null | undefined} boundaryState
+ * @property {OLMap} map
+ * @property {BaseLayer[]} vtLayers
+ * @property {number} resolution
+ */
+
 // VectorTile geometry is clipped to a rectangle (tile extent + buffer), producing fake
 // axis-aligned segments — and fake vertices where the clip cut the ring — that don't
 // exist in the real data and mustn't be snap targets. They are detected by orientation:
@@ -10,30 +58,51 @@ import { testOLFeature, testRenderFeature, bestOf } from './snapGeometry.js'
 const MVT_BUFFER_UNITS = 128
 const MVT_TILE_EXTENT = 4096
 
+/**
+ * @param {VectorTileLayer} layer
+ * @param {OLMap} map
+ * @returns {TileBoundaryState | null}
+ */
 const buildTileBoundaryState = (layer, map) => {
   const source = layer.getSource()
   const tileGrid = source?.getTileGrid()
   if (!tileGrid) { return null }
   const viewProj = map.getView().getProjection()
-  const sourceProj = source.getProjection() ?? viewProj
-  const zoom = tileGrid.getZForResolution(map.getView().getResolution(), 0)
+  // source is set, since it has a tile grid
+  const sourceProj = /** @type {NonNullable<typeof source>} */ (source).getProjection() ?? viewProj
+  // Only called from a query, which has already returned when there is no resolution
+  const zoom = tileGrid.getZForResolution(/** @type {number} */ (map.getView().getResolution()), 0)
   return { tileGrid, viewProj, sourceProj, zoom }
 }
 
 // Per-candidate context: the candidate's tile extent plus the two tolerances,
 // computed once so both adjacent segments of a vertex reuse it.
+/**
+ * @param {TileBoundaryState | null | undefined} state
+ * @param {Coordinate} coord
+ * @returns {ClipContext | null}
+ */
 const getClipContext = (state, coord) => {
   if (!state) { return null }
   const { tileGrid, viewProj, sourceProj, zoom } = state
   // Same-code projections need no reprojection — skipping the call also avoids depending
   // on ol/proj's registry having a transform for the pair, which can be missing when the
   // draw plugin and the map provider ship as separate bundles each with their own ol/proj4.
+  /**
+   * @param {Projection | string} projection
+   * @returns {string}
+   */
   const codeOf = (projection) => (typeof projection === 'string' ? projection : projection.getCode())
+  /**
+   * @param {Coordinate | null | undefined} coordinate
+   * @returns {Coordinate | null}
+   */
   const toSource = (coordinate) => {
     if (!coordinate) { return null }
     return codeOf(sourceProj) === codeOf(viewProj) ? coordinate : projTransform(coordinate, viewProj, sourceProj)
   }
-  const anchor = toSource(coord)
+  // coord is never null, so neither is anchor
+  const anchor = /** @type {Coordinate} */ (toSource(coord))
   const tileCoord = tileGrid.getTileCoordForCoordAndZ(anchor, zoom)
   const extent = tileGrid.getTileCoordExtent(tileCoord)
   const tileWidth = extent[2] - extent[0]
@@ -52,9 +121,21 @@ const getClipContext = (state, coord) => {
   }
 }
 
+/**
+ * @param {ClipContext} ctx
+ * @param {Coordinate | null} pa
+ * @param {Coordinate | null} pb
+ * @returns {boolean}
+ */
 const isArtefactSegment = (ctx, pa, pb) => {
   if (!pa || !pb) { return false }
   const [minX, minY, maxX, maxY] = ctx.extent
+  /**
+   * @param {number} v
+   * @param {number} lo
+   * @param {number} hi
+   * @returns {boolean}
+   */
   const nearEdge = (v, lo, hi) => Math.min(Math.abs(v - lo), Math.abs(v - hi)) <= ctx.band
   const vertical = Math.abs(pa[0] - pb[0]) <= ctx.eps && nearEdge(pa[0], minX, maxX)
   const horizontal = Math.abs(pa[1] - pb[1]) <= ctx.eps && nearEdge(pa[1], minY, maxY)
@@ -64,11 +145,17 @@ const isArtefactSegment = (ctx, pa, pb) => {
 // Edges: artefact when the snapped segment itself is an axis-aligned boundary segment.
 // Vertices: fake vertices are the points where clipping cut the ring, i.e. endpoints
 // of artefact segments — test both adjacent segments.
+/**
+ * @param {TileBoundaryState | null | undefined} state
+ * @param {SnapCandidate} candidate
+ * @returns {boolean}
+ */
 const isClipArtefact = (state, candidate) => {
   const ctx = getClipContext(state, candidate.coord)
   if (!ctx) { return false }
   if (candidate.type === 'edge') {
-    const [a, b] = candidate.seg
+    // Edge candidates from vector tile features always carry their segment
+    const [a, b] = /** @type {[Coordinate, Coordinate]} */ (candidate.seg)
     return isArtefactSegment(ctx, ctx.toSource(a), ctx.toSource(b))
   }
   const [prev, next] = candidate.adjacent ?? []
@@ -77,7 +164,8 @@ const isClipArtefact = (state, candidate) => {
 }
 
 // Read at call time so it can be toggled from the console at any point: window.DEBUG_SNAP_VISIBILITY = true
-const isDebugEnabled = () => globalThis.DEBUG_SNAP_VISIBILITY === true
+/** @typedef {typeof globalThis & { DEBUG_SNAP_VISIBILITY?: unknown }} DebugGlobal */
+const isDebugEnabled = () => /** @type {DebugGlobal} */ (globalThis).DEBUG_SNAP_VISIBILITY === true
 
 // Two same-style fill polygons share an invisible boundary — snapping to it is confusing.
 // Detect this by projecting a test point slightly past the snap position (away from the cursor)
@@ -86,6 +174,15 @@ const isDebugEnabled = () => globalThis.DEBUG_SNAP_VISIBILITY === true
 // If not (empty space, road, different layer) → visible outer edge → include.
 const INVISIBLE_FILL_MIN_DIST_SQ = 1 // (1m)² — below this, cursor is on the edge, skip direction check
 
+/**
+ * @param {Coordinate} edgeCoord
+ * @param {Coordinate} cursorCoord
+ * @param {string} layerId - the style layer id
+ * @param {OLMap} map
+ * @param {BaseLayer[]} vtLayers
+ * @param {number} resolution
+ * @returns {boolean}
+ */
 const isInvisibleFillBoundary = (edgeCoord, cursorCoord, layerId, map, vtLayers, resolution) => {
   const dx = edgeCoord[0] - cursorCoord[0]
   const dy = edgeCoord[1] - cursorCoord[1]
@@ -103,6 +200,10 @@ const isInvisibleFillBoundary = (edgeCoord, cursorCoord, layerId, map, vtLayers,
   )
 }
 
+/**
+ * @param {SnapCandidate} candidate
+ * @param {StyleLayer | undefined} mapboxLayer
+ */
 const logCandidate = (candidate, mapboxLayer) => {
   if (!isDebugEnabled()) { return }
   console.log('[snap-candidate-found]', {
@@ -116,6 +217,10 @@ const logCandidate = (candidate, mapboxLayer) => {
 
 // Returns true when the candidate is a rendering artefact rather than a visible
 // snap target: either a tile clip artefact, or an invisible same-fill boundary.
+/**
+ * @param {{ candidate: SnapCandidate } & FilterContext} params
+ * @returns {boolean}
+ */
 const shouldFilterCandidate = ({ candidate, cursorCoord, mapboxLayer, boundaryState, map, vtLayers, resolution }) => {
   if (isClipArtefact(boundaryState, candidate)) {
     if (isDebugEnabled()) { console.log('[snap-filtered] tile clip artefact', candidate.type) }
@@ -130,6 +235,12 @@ const shouldFilterCandidate = ({ candidate, cursorCoord, mapboxLayer, boundarySt
 }
 
 // Folds a feature's candidates into the current best, skipping rendering artefacts
+/**
+ * @param {SnapCandidate | null} best
+ * @param {SnapCandidate[]} candidates
+ * @param {FilterContext} context
+ * @returns {SnapCandidate | null}
+ */
 const pickVisibleCandidates = (best, candidates, context) => {
   let result = best
   for (const candidate of candidates) {
@@ -146,7 +257,12 @@ const pickVisibleCandidates = (best, candidates, context) => {
 // VectorTileLayer` — this adapter and the provider are independently-bundled scripts in
 // a UMD consumer, each with its own copy of ol, so a class reference from this bundle
 // never matches an instance the provider built.
+/**
+ * @param {OLMap} map
+ * @returns {BaseLayer[]}
+ */
 const getVTLayers = (map) => {
+  /** @type {BaseLayer[]} */
   const layers = []
   map.getLayers().forEach(l => {
     if (l.get('layerType') === 'vectorTile') { layers.push(l) }
@@ -154,10 +270,20 @@ const getVTLayers = (map) => {
   return layers
 }
 
+/**
+ * @param {OLMap} map
+ * @param {SnapLayer[] | null} [snapLayers]
+ */
 export const createSnapEngine = (map, snapLayers = []) => {
+  // Queried with the style layer id of any rendered feature, which may have none
+  /** @type {Set<string | undefined>} */
   let vtLayerNames = new Set()
+  /** @type {SnapVectorLayer[]} */
   let olLayers = []
 
+  /**
+   * @param {SnapLayer[] | null | undefined} layers
+   */
   const setLayers = (layers) => {
     vtLayerNames = new Set()
     olLayers = []
@@ -177,6 +303,11 @@ export const createSnapEngine = (map, snapLayers = []) => {
 
   setLayers(snapLayers)
 
+  /**
+   * @param {Coordinate} coord
+   * @param {number} radiusPx
+   * @returns {SnapResult | null}
+   */
   const query = (coord, radiusPx) => {
     if (isDebugEnabled()) {
       console.log('[snap-query]', { coord: [coord[0].toFixed(2), coord[1].toFixed(2)], radiusPx, vtLayerCount: vtLayerNames.size, olLayerCount: olLayers.length })
@@ -192,6 +323,7 @@ export const createSnapEngine = (map, snapLayers = []) => {
       coord[1] + toleranceMapUnits
     ]
 
+    /** @type {SnapCandidate | null} */
     let best = null
 
     for (const layer of olLayers) {
@@ -206,16 +338,19 @@ export const createSnapEngine = (map, snapLayers = []) => {
       const vtLayers = getVTLayers(map)
       const pixel = vtLayers.length > 0 ? map.getPixelFromCoordinate(coord) : null
       if (pixel) {
+        /** @type {Map<Layer, TileBoundaryState | null>} */
         const tileBoundaryStates = new Map()
         map.forEachFeatureAtPixel(
           pixel,
           (feature, layer) => {
+            /** @type {StyleLayer | undefined} */
             const mapboxLayer = feature.get('mapbox-layer')
             if (!vtLayerNames.has(mapboxLayer?.id)) { return }
-            const candidates = testRenderFeature(feature, coord, toleranceSq)
+            // The layer filter admits only vector tile layers, which render RenderFeatures
+            const candidates = testRenderFeature(/** @type {RenderFeature} */ (feature), coord, toleranceSq)
             if (!candidates.length) { return }
             if (!tileBoundaryStates.has(layer)) {
-              tileBoundaryStates.set(layer, buildTileBoundaryState(layer, map))
+              tileBoundaryStates.set(layer, buildTileBoundaryState(/** @type {VectorTileLayer} */ (layer), map))
             }
             const boundaryState = tileBoundaryStates.get(layer)
             best = pickVisibleCandidates(best, candidates, { cursorCoord: coord, mapboxLayer, boundaryState, map, vtLayers, resolution })

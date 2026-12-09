@@ -1,9 +1,19 @@
 /**
+ * @import { Feature, FeatureCollection } from 'geojson'
+ * @import { DynamicGeoJSONConfig } from '../index.js'
+ */
+
+/**
+ * @typedef {NonNullable<DynamicGeoJSONConfig['transformRequest']>} TransformRequest
+ */
+
+/**
  * Fetch GeoJSON from URL with transformRequest
  * @param {string} baseUrl - Base URL for the GeoJSON endpoint
- * @param {Object} context - { bbox, zoom, dataset }
- * @param {Function} transformRequest - Function to transform the request (builds URL with bbox, adds headers)
- * @returns {Promise<Object>} GeoJSON FeatureCollection
+ * @param {Parameters<TransformRequest>[1]} context - { bbox, zoom, dataset }
+ * @param {TransformRequest} transformRequest - Function to transform the request (builds URL with bbox, adds headers)
+ * @param {AbortSignal} signal - aborts the request
+ * @returns {Promise<FeatureCollection>} GeoJSON FeatureCollection
  */
 export const fetchGeoJSON = async (baseUrl, context, transformRequest, signal) => {
   const result = transformRequest(baseUrl, context)
@@ -18,7 +28,10 @@ export const fetchGeoJSON = async (baseUrl, context, transformRequest, signal) =
     throw new Error(`Failed to fetch GeoJSON: ${response.status} ${response.statusText}`)
   }
 
-  const data = await response.json()
+  // The checks below reject a response that is not one of these
+  const data = /** @type {FeatureCollection | Feature | (Feature[] & { type?: undefined })} */ (
+    await response.json()
+  )
 
   // Ensure we have a FeatureCollection
   if (data.type === 'FeatureCollection') {

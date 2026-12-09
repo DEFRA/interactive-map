@@ -4,7 +4,7 @@ import { isEditMode } from '../utils/drawModes.js'
 import { logger } from '../../../../src/services/logger.js'
 
 /**
- * @import { PluginContext } from '../../../../src/types.js'
+ * @import { DrawApiContext } from '../types.js'
  */
 
 /**
@@ -15,9 +15,9 @@ import { logger } from '../../../../src/services/logger.js'
  * values are skipped, and `null` is kept, to clear a property. Style and draw's internal properties are
  * ignored, with a warning: use {@link setStyle} for style.
  *
- * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {DrawApiContext} context - Supplied by the map: callers don't pass it.
  * @param {string} featureId - ID of the feature to change.
- * @param {Record<string, any>} [properties] - Properties to add or change.
+ * @param {Record<string, unknown>} [properties] - Properties to add or change.
  * @returns {boolean} `false` if the feature doesn't exist.
  */
 export const setProperties = ({ pluginState, mapState, mapProvider, services }, featureId, properties = {}) => {
@@ -33,13 +33,18 @@ export const setProperties = ({ pluginState, mapState, mapProvider, services }, 
     return false
   }
 
-  const applied = mergeFeatureProperties(draw, featureId, properties, { caller: 'setProperties', styleIds: mapStyleIds(mapState) })
+  const applied = mergeFeatureProperties(
+    draw, featureId, properties, { caller: 'setProperties', styleIds: mapStyleIds(mapState) }
+  )
 
   // Cancelling an edit puts back the feature as it was when the edit started, so that copy
   // gets the properties too — they aren't part of the edit.
   const { feature: editStart, dispatch } = pluginState
   if (isEditMode(draw.getMode()) && editStart?.id === featureId) {
-    dispatch({ type: 'SET_FEATURE', payload: { feature: { ...editStart, properties: { ...editStart.properties, ...applied } } } })
+    dispatch({
+      type: 'SET_FEATURE',
+      payload: { feature: { ...editStart, properties: { ...editStart.properties, ...applied } } }
+    })
   }
 
   eventBus.emit('draw:propertieschange', { featureId, properties: applied })

@@ -11,16 +11,18 @@ export function useFocusVisible () {
       return undefined
     }
 
+    /** @param {FocusEvent} e */
     function handleFocusIn (e) {
-      e.target.dataset.focusVisible = getInterfaceType() === 'keyboard'
+      /** @type {HTMLElement} */ (e.target).dataset.focusVisible = String(getInterfaceType() === 'keyboard')
     }
 
+    /** @param {FocusEvent} e */
     function handleFocusOut (e) {
-      delete e.target.dataset.focusVisible
+      delete /** @type {HTMLElement} */ (e.target).dataset.focusVisible
     }
 
     function handlePointerdown () {
-      delete document.activeElement.dataset.focusVisible
+      delete /** @type {HTMLElement} */ (document.activeElement).dataset.focusVisible
     }
 
     document.addEventListener('focusin', handleFocusIn)

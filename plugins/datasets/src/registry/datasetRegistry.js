@@ -2,7 +2,15 @@ import { createDataset } from './createDataset.js'
 import { DatasetDefinitionCache } from './datasetDefinitionCache.js'
 import { isVisibleWhen } from './isVisibleWhen.js'
 
+/**
+ * @import {
+ *   DatasetRegistry, DatasetRegistryMethods, DatasetsMapStyle, ResolvedDatasetStyle, FlatKeyItem, GroupKeyItem
+ * } from '../types.js'
+ * @import { Dataset } from './dataset.js'
+ */
+
 // Shared by every registry; each registry's own state is set in createDatasetRegistry
+/** @type {DatasetRegistryMethods & ThisType<DatasetRegistry>} */
 const datasetRegistryMethods = {
   attach (datasetsRef, orderedDatasetsRef, mapStyle) {
     this._datasets = datasetsRef
@@ -30,12 +38,13 @@ const datasetRegistryMethods = {
 
   attachMapStyle (mapStyle) {
     if (mapStyle) {
-      this._mapStyle = mapStyle
+      this._mapStyle = /** @type {DatasetsMapStyle} */ (mapStyle)
     }
   },
 
+  // initialiseDatasets attaches the map style before any dataset is read, and every map style has an id
   get mapStyle () {
-    return this._mapStyle
+    return /** @type {DatasetsMapStyle} */ (this._mapStyle)
   },
 
   attachGlobals (globals) {
@@ -77,35 +86,38 @@ const datasetRegistryMethods = {
     this._definitionCache.add(registryDataset)
     if (registryDataset.isSublayer) {
       // Ensure the parent dataset is also cached
-      this.getDataset(registryDataset.parentId)
+      this.getDataset(/** @type {string} */ (registryDataset.parentId))
     }
     return registryDataset
   },
 
+  // The ids below are all keys of `datasets`, so getDataset finds each of them
   forEach (callback) {
-    this._orderedDatasets.forEach((datasetId) => callback(this.getDataset(datasetId)))
+    this._orderedDatasets.forEach((datasetId) => callback(/** @type {Dataset} */ (this.getDataset(datasetId))))
   },
 
   forEachDataset (callback) {
     Object.values(this.datasets)
       .filter(def => !def.parentId) // Only top-level datasets
-      .forEach((dataset) => callback(this.getDataset(dataset.id)))
+      .forEach((dataset) => callback(/** @type {Dataset} */ (this.getDataset(dataset.id))))
   },
 
   topLevelDatasets () {
     return Object.values(this.datasets)
       .filter(def => !def.parentId)
-      .map(def => this.getDataset(def.id))
+      .map(def => /** @type {Dataset} */ (this.getDataset(def.id)))
   },
 
   getPatternAndSymbolConfigs () {
+    /** @type {{ patternConfigs: ResolvedDatasetStyle[], symbolConfigs: ResolvedDatasetStyle[] }} */
+    const initialConfigs = { patternConfigs: [], symbolConfigs: [] }
     return this.topLevelDatasets().reduce((acc, dataset) => {
       return {
         ...acc,
         patternConfigs: [...acc.patternConfigs, ...dataset.patternConfigs],
         symbolConfigs: [...acc.symbolConfigs, ...dataset.symbolConfigs]
       }
-    }, { patternConfigs: [], symbolConfigs: [] })
+    }, initialConfigs)
   },
 
   invalidateKeyItemsOnMenuStateChange (menuState) {
@@ -120,13 +132,21 @@ const datasetRegistryMethods = {
       return this._lastKeyItems
     }
     this._lastKeyItemsDatasets = this.datasets
+    /** @type {Array<FlatKeyItem | GroupKeyItem>} */
     const _items = []
+    /** @type {Map<string | null, GroupKeyItem>} */
     const groups = new Map()
 
+    /**
+     * @param {string | undefined} groupLabel
+     * @param {string | null} groupId
+     * @returns {GroupKeyItem}
+     */
     const getOrCreateGroup = (groupLabel, groupId) => {
       if (groups.has(groupId)) {
-        return groups.get(groupId)
+        return /** @type {GroupKeyItem} */ (groups.get(groupId))
       }
+      /** @type {GroupKeyItem} */
       const groupObject = {
         type: 'group',
         id: groupId,
@@ -163,11 +183,13 @@ const datasetRegistryMethods = {
 }
 
 // Each datasets plugin instance (one per map) creates its own registry, so maps on the same page
-// never see each other's datasets
-export const createDatasetRegistry = () => Object.assign(Object.create(datasetRegistryMethods), {
+// never see each other's datasets. `_datasets`, `_orderedDatasets` and `_globals` are attached by
+// DatasetsInit and initialiseDatasets before the registry is read.
+/** @returns {DatasetRegistry} */
+export const createDatasetRegistry = () => /** @type {DatasetRegistry} */ (Object.assign(Object.create(datasetRegistryMethods), {
   _definitionCache: new DatasetDefinitionCache(),
   _globals: {},
   _menuStateRef: {},
   _lastMenuState: {},
   _lastKeyItems: {}
-})
+}))

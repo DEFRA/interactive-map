@@ -77,6 +77,14 @@ describe('KeySvgRect', () => {
     expect(rect.getAttribute('ry')).toBe('2')
   })
 
+  it('leaves out the fill and stroke attributes when the style has no colours for them', () => {
+    getValueForStyle.mockReturnValue(null)
+    const { container } = render(<KeySvgRect {...defaultProps} />)
+    const rect = container.querySelector('rect')
+    expect(rect.hasAttribute('fill')).toBe(false)
+    expect(rect.hasAttribute('stroke')).toBe(false)
+  })
+
   it('has round stroke linejoin', () => {
     const { container } = render(<KeySvgRect {...defaultProps} />)
     const rect = container.querySelector('rect')

@@ -16,6 +16,25 @@ const units = {
   ]
 }
 
+/**
+ * A scale bar's label, unit and width in pixels.
+ *
+ * @typedef {Object} ScaleBarScale
+ * @property {number} label - the rounded distance shown on the bar
+ * @property {string} abbr - the abbreviated unit
+ * @property {number} width - the bar width in pixels
+ * @property {string} unit - the full unit name, for screen readers
+ */
+
+/**
+ * Works out the largest rounded distance, and its unit, that fits within the maximum width.
+ *
+ * @param {number} metersPerPx - map resolution in metres per pixel
+ * @param {number} maxWidthPx - the maximum width of the bar in pixels
+ * @param {'metric' | 'imperial'} unitSystem
+ * @param {'small' | 'medium' | 'large'} mapSize
+ * @returns {ScaleBarScale}
+ */
 const getBestScale = (metersPerPx, maxWidthPx, unitSystem, mapSize) => {
   // Get the scaling factor for the map size
   const scalingFactor = mapSizes[mapSize]
@@ -61,6 +80,12 @@ const getBestScale = (metersPerPx, maxWidthPx, unitSystem, mapSize) => {
   }
 }
 
+/**
+ * Rounds a number down to 1, 2, 3 or 5 times a power of ten.
+ *
+ * @param {number} num
+ * @returns {number}
+ */
 const getRounded = (num) => {
   // Round to nice numbers: 1, 2, 5, 10, 20, 50, 100...
   const pow10 = Math.pow(10, Math.floor(Math.log10(num)))

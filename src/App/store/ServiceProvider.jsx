@@ -10,11 +10,24 @@ import { closeApp } from '../../services/closeApp.js'
 import { createSymbolRegistry } from '../../services/symbolRegistry.js'
 import { createPatternRegistry } from '../../services/patternRegistry.js'
 
-export const ServiceContext = createContext(null)
+/**
+ * @import { ReactNode } from 'react'
+ * @import { EventBus, PluginRegistry, PluginServices } from '../../types.js'
+ */
 
+export const ServiceContext = createContext(/** @type {PluginServices | null} */ (null))
+
+/**
+ * @typedef {Object} ServiceProviderProps
+ * @property {EventBus} eventBus
+ * @property {PluginRegistry} [pluginRegistry]
+ * @property {ReactNode} [children]
+ */
+
+/** @param {ServiceProviderProps} props */
 export const ServiceProvider = ({ eventBus, pluginRegistry, children }) => {
   const { id, handleExitClick, symbolDefaults: constructorSymbolDefaults } = useConfig()
-  const mapStatusRef = useRef(null)
+  const mapStatusRef = useRef(/** @type {HTMLDivElement | null} */ (null))
   const announce = useMemo(() => createAnnouncer(mapStatusRef), [])
   const hints = useMemo(() => createHints(announce), [announce])
   const { layoutRefs, interfaceType } = useApp()
@@ -31,9 +44,14 @@ export const ServiceProvider = ({ eventBus, pluginRegistry, children }) => {
 
   symbolRegistry.setDefaults(constructorSymbolDefaults || {})
 
+  /** @type {PluginServices} */
   const services = useMemo(() => ({
     announce,
     hints,
+    /**
+     * @param {number} zoom
+     * @param {[number, number]} center
+     */
     reverseGeocode: (zoom, center) => reverseGeocode(zoom, center),
     eventBus,
     mapStatusRef,
@@ -43,6 +61,7 @@ export const ServiceProvider = ({ eventBus, pluginRegistry, children }) => {
     symbolRegistry,
     patternRegistry,
     // See pluginRegistry.js's getPlugin() for what this does and doesn't guarantee.
+    /** @param {string} pluginId */
     getPlugin: (pluginId) => pluginRegistry?.getPlugin(pluginId)
   }), [announce, hints, mapFocus, pluginRegistry, symbolRegistry, patternRegistry])
 

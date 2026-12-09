@@ -15,6 +15,16 @@ import { TOLERANCES, MAP_SIZE_SCALES } from './defaults.js'
 import { refreshAllPointSymbols } from './pointSymbolImages.js'
 import { logger } from '../../../../../src/services/logger.js'
 
+/** @import { FeatureCollection } from 'geojson' */
+/** @import { LayerSpecification } from 'maplibre-gl' */
+/** @import { MapStyleConfig } from '../../../../../src/types.js' */
+/**
+ * @import {
+ *   DrawAppEvents, DrawColors, DrawMap, DrawPluginConfig, MaplibreDrawAdapterOptions, MaplibreMapProvider,
+ *   MapStyle, PointSymbolContext
+ * } from './types.js'
+ */
+
 // map.setStyle() discards MapLibre's entire previous Style, wiping every programmatically
 // added source/layer/image — including mapbox-gl-draw's own, which it never re-adds itself.
 // draw.options.styles already holds the fully processed cold+hot layer pairs, so re-adding
@@ -26,14 +36,21 @@ const DRAW_SOURCES = { COLD: 'mapbox-gl-draw-cold', HOT: 'mapbox-gl-draw-hot' }
 // too early would write each point's *previous* (not yet re-resolved) image ids into the
 // fresh source, racing the correct write that refreshAllPointSymbols makes moments later.
 // The caller pushes the final data back in exactly once, after that settles.
+/**
+ * @param {DrawMap} map
+ * @param {MapboxDraw} draw
+ * @returns {boolean} true when the sources and layers had to be re-created
+ */
 const ensureDrawSourcesAndLayers = (map, draw) => {
   if (map.getSource(DRAW_SOURCES.COLD)) {
     return false // survived (or already restored) — nothing to do
   }
+  /** @type {FeatureCollection} */
   const empty = { type: 'FeatureCollection', features: [] }
   map.addSource(DRAW_SOURCES.COLD, { data: empty, type: 'geojson' })
   map.addSource(DRAW_SOURCES.HOT, { data: empty, type: 'geojson' })
-  draw.options.styles.forEach(style => map.addLayer(style))
+  // mapbox-gl-draw's processed styles are complete MapLibre layers, with their source set
+  draw.options.styles.forEach(style => map.addLayer(/** @type {LayerSpecification} */ (style)))
   return true
 }
 
@@ -41,12 +58,21 @@ const ensureDrawSourcesAndLayers = (map, draw) => {
 // actually ran), not MAP_SET_STYLE (fired the instant a change is *requested*, before setStyle
 // may have run) — registering map.once('idle', ...) too early can catch the map still idle
 // from the *previous* style and consume itself before the real wipe happens.
+/**
+ * @param {Omit<PointSymbolContext, 'pixelRatioOverride'> & {
+ *   pluginConfig: DrawPluginConfig,
+ *   onDone: () => void
+ * }} params
+ */
 const settleStyleChange = ({ map, draw, mapProvider, symbolRegistry, pluginConfig, onDone }) => {
   const mapStyle = map._drawCurrentMapStyle
   map.once('idle', () => {
     const sourcesWereMissing = ensureDrawSourcesAndLayers(map, draw)
     updateDrawStyles(map, mapStyle, pluginConfig)
-    const svg = map._drawEditContainer?.querySelector('[data-im-draw-touch-target]')
+    // The touch target is an SVG element (see utils/touchTarget.js)
+    const svg = /** @type {SVGElement | null | undefined} */ (
+      map._drawEditContainer?.querySelector('[data-im-draw-touch-target]')
+    )
     applyTouchVertexColors(svg, mapStyle, pluginConfig)
     // Rasterised point symbol images are style-scoped (colours resolve per map style) —
     // re-resolve every drawn point's icon now the new style has settled.
@@ -67,7 +93,16 @@ const settleStyleChange = ({ map, draw, mapProvider, symbolRegistry, pluginConfi
 
 // Wires MAP_SET_STYLE (stashes the incoming style) and MAP_STYLE_CHANGE (settles it) onto the
 // event bus. Returns both handlers so createMapboxDraw's remove() can unsubscribe them.
+/**
+ * @param {Omit<PointSymbolContext, 'pixelRatioOverride'> & {
+ *   pluginConfig: DrawPluginConfig,
+ *   eventBus: MaplibreDrawAdapterOptions['eventBus'],
+ *   events: DrawAppEvents,
+ *   notifyPointSymbolsRefreshed: () => void
+ * }} params
+ */
 const wireStyleChangeHandling = ({ map, draw, mapProvider, symbolRegistry, pluginConfig, eventBus, events, notifyPointSymbolsRefreshed }) => {
+  /** @param {MapStyleConfig} e - the new map style */
   const handleSetMapStyle = (e) => {
     map._drawCurrentMapStyle = e
   }
@@ -108,11 +143,15 @@ const wireStyleChangeHandling = ({ map, draw, mapProvider, symbolRegistry, plugi
  * - Dynamic runtime style updates on `events.MAP_SET_STYLE` event
  * - Safe reapplication of styles if map.setStyle is called
  *
- * @param {string} options.mapStyle - Map style object
- * @param {Object} options.mapProvider - Object containing the map instance
- * @param {Object} options.eventBus - Event bus for app-level events
- * @param {Object} [options.pluginConfig] - Plugin-level colour/size overrides — see resolveColors()
- * @returns {{ draw: MapboxDraw, remove: Function }} draw instance and cleanup function
+ * @param {Object} options
+ * @param {MapStyle} options.mapStyle - Map style object
+ * @param {MaplibreMapProvider} options.mapProvider - Object containing the map instance
+ * @param {MaplibreDrawAdapterOptions['symbolRegistry']} options.symbolRegistry - the app's symbol registry
+ * @param {DrawAppEvents} options.events - the app's event names
+ * @param {MaplibreDrawAdapterOptions['eventBus']} options.eventBus - Event bus for app-level events
+ * @param {string[]} [options.snapLayers] - style layer ids to snap to
+ * @param {DrawPluginConfig} [options.pluginConfig] - Plugin-level colour/size overrides — see resolveColors()
+ * @returns {{ draw: MapboxDraw, remove: () => void }} draw instance and cleanup function
  */
 export const createMapboxDraw = ({ mapStyle, mapProvider, symbolRegistry, events, eventBus, snapLayers, pluginConfig = {} }) => {
   const { map } = mapProvider
@@ -170,7 +209,8 @@ export const createMapboxDraw = ({ mapStyle, mapProvider, symbolRegistry, events
 
   // --- Initialize MapboxSnap using external module ---
   // Start with status: false to match initial snap disabled state
-  const snapColors = resolveColors(mapStyle, pluginConfig)
+  // resolveColors returns every DrawColors field; its own JSDoc declares only `object`
+  const snapColors = /** @type {DrawColors} */ (resolveColors(mapStyle, pluginConfig))
   initMapLibreSnap(map, draw, {
     layers: snapLayers,
     radius: pluginConfig.snapRadius ?? TOLERANCES.snapRadius,
@@ -188,6 +228,7 @@ export const createMapboxDraw = ({ mapStyle, mapProvider, symbolRegistry, events
   })
 
   // --- Update map scale ---
+  /** @param {keyof typeof MAP_SIZE_SCALES} e - the new map size */
   const handleSetMapSize = (e) => {
     map.fire('draw.scalechange', { scale: MAP_SIZE_SCALES[e] })
   }
@@ -197,6 +238,7 @@ export const createMapboxDraw = ({ mapStyle, mapProvider, symbolRegistry, events
   // MAP_SET_PIXEL_RATIO carries the freshly computed pixel ratio itself, fired right after
   // MAP_SET_SIZE — using it directly doesn't depend on the provider's own listener having already
   // applied it to the map.
+  /** @param {number} pixelRatio */
   const handleSetPixelRatio = (pixelRatio) => {
     refreshAllPointSymbols({ draw, mapProvider, map, symbolRegistry, pixelRatioOverride: pixelRatio }).then(() => {
       map.triggerRepaint()

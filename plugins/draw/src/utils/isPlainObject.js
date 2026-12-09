@@ -2,7 +2,7 @@
  * Returns true for an object literal or Object.create(null). An array, Map, Set, Date, URL or
  * class instance is an object too, but not a plain one.
  *
- * @param {*} value
+ * @param {unknown} value
  * @returns {boolean}
  */
 export const isPlainObject = (value) => {

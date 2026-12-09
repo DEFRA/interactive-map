@@ -1,3 +1,14 @@
+/** @import { DatasetsPluginConfig, DatasetsPluginStateValues } from '../types.js' */
+
+/**
+ * Whether the Layers menu has any entries.
+ *
+ * @param {{
+ *   pluginConfig: Pick<DatasetsPluginConfig, 'hasMenu' | 'datasets'>,
+ *   pluginState: Pick<DatasetsPluginStateValues, 'menu' | 'menuInitialised'>
+ * }} context
+ * @returns {boolean}
+ */
 export const hasLayersMenu = ({ pluginConfig, pluginState }) => {
   if (pluginConfig.hasMenu === false) {
     return false

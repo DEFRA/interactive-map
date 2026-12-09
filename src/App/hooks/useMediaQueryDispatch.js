@@ -1,6 +1,16 @@
 import { useEffect } from 'react'
 import { getMediaState } from '../../utils/getMediaState.js'
 
+/** @import { AppAction, AppOptions } from '../../types.js' */
+
+/**
+ * Dispatches the colour scheme and reduced motion preferences when they change, and, for the hybrid
+ * behaviour, whether the map should be fullscreen when the viewport width crosses the threshold.
+ *
+ * @param {(action: AppAction) => void} dispatch
+ * @param {Pick<AppOptions, 'appColorScheme' | 'autoColorScheme' | 'behaviour' | 'hybridWidth' | 'maxMobileWidth'>}
+ *   options
+ */
 export function useMediaQueryDispatch (dispatch, options) {
   const { appColorScheme, autoColorScheme, behaviour, hybridWidth, maxMobileWidth } = options
 
@@ -25,7 +35,9 @@ export function useMediaQueryDispatch (dispatch, options) {
     queries.forEach(query => query.addEventListener('change', updateMedia))
 
     // Hybrid behaviour: listen to media query width changes
+    /** @type {MediaQueryList | null} */
     let hybridQuery = null
+    /** @type {((e: MediaQueryListEvent) => void) | null} */
     let updateHybridFullscreen = null
     if (behaviour === 'hybrid') {
       const threshold = hybridWidth ?? maxMobileWidth

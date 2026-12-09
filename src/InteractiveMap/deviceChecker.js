@@ -2,6 +2,8 @@ import { renderError } from './renderError.js'
 import { removeLoadingState } from './domStateManager.js'
 import { logger } from '../services/logger.js'
 
+/** @import { MapProviderDescriptor } from '../types.js' */
+
 /**
  * Checks if the current device is supported by the map provider.
  *
@@ -10,7 +12,7 @@ import { logger } from '../services/logger.js'
  *
  * @param {HTMLElement} rootEl - The root element where the error message will be rendered.
  * @param {Object} config - Configuration object.
- * @param {Object} config.mapProvider - Map provider with device capability checks.
+ * @param {MapProviderDescriptor | null} [config.mapProvider] - Map provider with device capability checks.
  * @param {string} config.deviceNotSupportedText - Message to display if device is unsupported.
  * @returns {boolean} `true` if the device is supported, `false` otherwise.
  */

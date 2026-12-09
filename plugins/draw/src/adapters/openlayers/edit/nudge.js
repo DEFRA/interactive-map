@@ -2,12 +2,41 @@ import { nudgeCoord } from '../utils/olCoords.js'
 import { moveVertex, insertAtMidpoint } from './vertexOps.js'
 import { KEYBOARD } from '../defaults.js'
 
+/** @import OLMap from 'ol/Map.js' */
+/** @import { Coordinate } from 'ol/coordinate.js' */
+/** @import { SnapController } from '../snap/snapManager.js' */
+/**
+ * @import { EditableFeature, EditState, EditStateUpdate, KeyMove, MoveCoord, VertexMove }
+ *   from '../types.js'
+ */
+
+/**
+ * @typedef {Object} NudgeOptions
+ * @property {OLMap} map
+ * @property {SnapController | null} [snap]
+ * @property {() => EditState} getState
+ * @property {(updates: EditStateUpdate) => void} setState
+ * @property {(result: { insertedIndex: number }) => void} onInserted - records a midpoint
+ *   inserted as a vertex
+ * @property {(move: VertexMove) => void} onVertexMoved - records a completed move
+ * @property {MoveCoord} [moveCoord]
+ */
+
 const SNAP_PROGRESS_RATIO = 0.5
 
 /**
  * Returns snappedCoord, but escapes snap if it prevents sufficient progress in the
  * nudge direction. Covers vertex-stuck (snap holds position) and edge-hugging
  * (vertex slides along edge).
+ *
+ * @param {SnapController | null | undefined} snap
+ * @param {OLMap} map
+ * @param {Coordinate} current
+ * @param {Coordinate} nudgedCoord
+ * @param {Coordinate} snappedCoord
+ * @param {number} dx - in pixels
+ * @param {number} dy - in pixels
+ * @returns {Coordinate}
  */
 export const resolveSnappedCoord = (snap, map, current, nudgedCoord, snappedCoord, dx, dy) => {
   if (!snap) {
@@ -30,17 +59,24 @@ export const resolveSnappedCoord = (snap, map, current, nudgedCoord, snappedCoor
  * `keyMove` tracks the coordinate at the start of a nudge sequence so a single
  * move_vertex undo op can be pushed on keyup (see keyboardHandler).
  *
- * @param {(olFeature, index: number, coord: number[]) => void} [options.moveCoord] - coordinate
- *   writer, defaulting to moveVertex; point/editPointMode.js injects point/pointOps.js's
- *   movePoint instead, since a Point has no ring index to address.
- * @returns {{ nudge: (e: KeyboardEvent) => void, keyMove: { start, index }, nudgeByDelta: (dx: number, dy: number, isLargeStep: boolean) => void }}
+ * @param {NudgeOptions} options - `moveCoord` is the coordinate writer, defaulting to
+ *   moveVertex; point/editPointMode.js injects point/pointOps.js's movePoint instead, since a
+ *   Point has no ring index to address.
+ * @returns {{ nudge: (e: KeyboardEvent) => void, keyMove: KeyMove,
+ *   nudgeByDelta: (dx: number, dy: number, isLargeStep: boolean) => void }}
  */
 export const wireNudge = ({ map, snap, getState, setState, onInserted, onVertexMoved, moveCoord = moveVertex }) => {
+  /** @type {KeyMove} */
   const keyMove = { start: null, index: null }
 
   // Shared core: moves the selected vertex by an already pixel-scaled delta,
   // applying snap. Returns the previous coordinate (for undo) and vertex index,
   // or null if there's no valid vertex selection to move.
+  /**
+   * @param {number} dx - in pixels
+   * @param {number} dy - in pixels
+   * @returns {VertexMove | null}
+   */
   const moveSelectedVertexBy = (dx, dy) => {
     const { selectedVertexIndex, vertices, olFeature } = getState()
     if (!olFeature || selectedVertexIndex < 0 || !vertices[selectedVertexIndex]) {
@@ -61,6 +97,14 @@ export const wireNudge = ({ map, snap, getState, setState, onInserted, onVertexM
   }
 
   // Insert the midpoint as a vertex then move it — midpoints stay as midpoints until actually moved.
+  /**
+   * @param {EditableFeature} olFeature
+   * @param {Coordinate[]} midpoints
+   * @param {number} selectedVertexIndex
+   * @param {Coordinate[]} vertices
+   * @param {number} dx - in pixels
+   * @param {number} dy - in pixels
+   */
   const nudgeMidpoint = (olFeature, midpoints, selectedVertexIndex, vertices, dx, dy) => {
     const result = insertAtMidpoint(olFeature, midpoints, selectedVertexIndex, vertices.length)
     if (!result) {
@@ -84,12 +128,14 @@ export const wireNudge = ({ map, snap, getState, setState, onInserted, onVertexM
     })
   }
 
+  /** @param {KeyboardEvent} e */
   const nudge = (e) => {
     const { selectedVertexIndex, selectedVertexType, vertices, midpoints, olFeature } = getState()
     if (!olFeature) {
       return
     }
     const step = e.shiftKey ? KEYBOARD.nudgeAmount : KEYBOARD.stepAmount
+    /** @type {Record<string, number[]>} */
     const offsets = { ArrowUp: [0, -step], ArrowDown: [0, step], ArrowLeft: [-step, 0], ArrowRight: [step, 0] }
     const [dx, dy] = offsets[e.key]
     if (selectedVertexType === 'midpoint') {
@@ -113,6 +159,11 @@ export const wireNudge = ({ map, snap, getState, setState, onInserted, onVertexM
   // undoable action — a button click has no "held" state to batch. Midpoints
   // aren't handled here: MapControls only claims the D-pad once a real vertex is
   // selected (see buildVertexMoveTarget in events.js).
+  /**
+   * @param {number} dx
+   * @param {number} dy
+   * @param {boolean} isLargeStep
+   */
   const nudgeByDelta = (dx, dy, isLargeStep) => {
     const step = isLargeStep ? KEYBOARD.stepAmount : KEYBOARD.nudgeAmount
     const result = moveSelectedVertexBy(dx * step, dy * step)

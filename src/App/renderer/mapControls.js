@@ -6,8 +6,19 @@ import { hidesNothing } from './applicationModes.js'
 import { stringToKebab } from '../../utils/stringToKebab.js'
 
 /**
+ * @import { AppState, ApplicationModeFilter, ComponentType, EvaluateProp, SlotItem } from '../../types.js'
+ */
+
+/**
  * Map controls for a given slot and app state — or, with no slot, for every slot.
  * Returns an array of control descriptors, each with the slot it renders in.
+ *
+ * @param {Object} options
+ * @param {string} [options.slot]
+ * @param {AppState} options.appState
+ * @param {EvaluateProp} options.evaluateProp
+ * @param {ApplicationModeFilter} [options.isHiddenByApplicationMode]
+ * @returns {SlotItem[]}
  */
 export function mapControls ({ slot, appState, evaluateProp, isHiddenByApplicationMode = hidesNothing }) {
   const { breakpoint, pluginRegistry, controlConfig } = appState
@@ -63,8 +74,8 @@ export function mapControls ({ slot, appState, evaluateProp, isHiddenByApplicati
           />
         )
       } else {
-        // Plugin control: wrap render with plugin context
-        const Wrapped = withPluginContexts(control.render)
+        // Plugin control: wrap render with plugin context. A control without html has a render.
+        const Wrapped = withPluginContexts(/** @type {ComponentType} */ (control.render))
         // Core's own element around the plugin's control, as MapButton's wrapper is for buttons and
         // Panel's root for panels — so hiding it (application mode) never remounts it: display:
         // contents leaves layout untouched while shown, hidden hides it with its state intact.

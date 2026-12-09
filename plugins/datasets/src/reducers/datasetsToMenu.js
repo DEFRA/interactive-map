@@ -1,9 +1,22 @@
+/**
+ * @import { Dataset } from '../index.js'
+ * @import { DatasetsMenuGroup } from '../types.js'
+ */
+
+/**
+ * Builds the Layers menu from the configured datasets.
+ *
+ * @param {{ datasets?: Dataset[] }} state
+ * @returns {DatasetsMenuGroup[]}
+ */
 export const datasetsToMenu = (state) => {
   const { datasets = [] } = state
+  /** @type {DatasetsMenuGroup[]} */
   const menu = []
   const datasetsForMenu = datasets.filter(dataset =>
     dataset.showInMenu || dataset.sublayers?.some(s => s.showInMenu)
   )
+  /** @type {Map<string, DatasetsMenuGroup>} */
   const groups = new Map()
   datasetsForMenu.forEach(dataset => {
     if (dataset.sublayers?.length) {
@@ -13,6 +26,7 @@ export const datasetsToMenu = (state) => {
       if (dataset.showInMenu === false && !visibleSublayers.length) {
         return
       }
+      /** @type {DatasetsMenuGroup} */
       const groupObject = {
         id: dataset.id,
         groupLabel: dataset.label,
@@ -36,8 +50,10 @@ export const datasetsToMenu = (state) => {
     } else if (dataset.groupLabel) {
       // Check for existing group object for this groupLabel, or create it if it doesn't exist,
       // then add the dataset to its items and push it to the menu if it's new
+      // get follows has, so it finds the group
+      /** @type {DatasetsMenuGroup} */
       const groupObject = groups.has(dataset.groupLabel)
-        ? groups.get(dataset.groupLabel)
+        ? /** @type {DatasetsMenuGroup} */ (groups.get(dataset.groupLabel))
         : {
             id: dataset.groupLabel,
             groupLabel: dataset.groupLabel,
@@ -71,6 +87,11 @@ export const datasetsToMenu = (state) => {
   return menu
 }
 
+/**
+ * @param {{ menu: DatasetsMenuGroup[] }} state
+ * @param {Dataset} dataset
+ * @returns {DatasetsMenuGroup[]}
+ */
 export const addDatasetToMenu = (state, dataset) => {
   const [datasetMenuEntry] = datasetsToMenu({ datasets: [dataset] })
   if (!datasetMenuEntry) {
@@ -87,6 +108,11 @@ export const addDatasetToMenu = (state, dataset) => {
   )
 }
 
+/**
+ * @param {DatasetsMenuGroup[]} menu
+ * @param {string[]} datasetsToRemove - the ids of the datasets and sublayers to remove
+ * @returns {DatasetsMenuGroup[]}
+ */
 export const removeDatasetsFromMenu = (menu, datasetsToRemove) => {
   return menu.reduce((newMenu, menuGroup) => {
     const filteredItems = menuGroup.items.filter(item => !datasetsToRemove.includes(item.id))
@@ -94,5 +120,5 @@ export const removeDatasetsFromMenu = (menu, datasetsToRemove) => {
       newMenu.push({ ...menuGroup, items: filteredItems })
     }
     return newMenu
-  }, [])
+  }, /** @type {DatasetsMenuGroup[]} */ ([]))
 }

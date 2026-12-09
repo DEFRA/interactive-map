@@ -1,7 +1,9 @@
 import { initialiseDatasets } from './initialiseDatasets.js'
 import { createDynamicSource } from '../fetch/createDynamicSource.js'
+import { logger } from '../../../../src/services/logger.js'
 
 jest.mock('../fetch/createDynamicSource.js')
+jest.mock('../../../../src/services/logger.js')
 
 const datasetRegistry = {
   attach: jest.fn(),
@@ -17,7 +19,7 @@ const makeAdapter = (overrides = {}) => ({
   init: jest.fn().mockResolvedValue(undefined),
   attachDynamicSources: jest.fn(),
   onMapStyleChange: jest.fn(),
-  onMapSizeChange: jest.fn(),
+  onMapSizeChange: jest.fn().mockResolvedValue(undefined),
   setData: jest.fn(),
   updateData: jest.fn(),
   applyGlobalVisibility: jest.fn(),
@@ -154,6 +156,21 @@ describe('initialiseDatasets', () => {
   })
 })
 
+// ─── adapter failure ──────────────────────────────────────────────────────────
+
+describe('adapter failure', () => {
+  it('logs an error and does not emit datasets:ready when adapter.init fails', async () => {
+    const error = new Error('init failed')
+    const args = makeArgs({ adapter: makeAdapter({ init: jest.fn().mockRejectedValue(error) }) })
+    initialiseDatasets(args)
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(logger.error).toHaveBeenCalledWith('[datasets] failed to add the datasets to the map', error)
+    expect(args.eventBus.emit).not.toHaveBeenCalledWith('datasets:ready')
+  })
+})
+
 // ─── event handlers ───────────────────────────────────────────────────────────
 
 describe('event handlers', () => {
@@ -162,6 +179,16 @@ describe('event handlers', () => {
     initialiseDatasets(args)
     args.eventBus._handlers['map:sizeChange']()
     expect(args.adapter.onMapSizeChange).toHaveBeenCalled()
+  })
+
+  it('logs an error when adapter.onMapSizeChange fails', async () => {
+    const error = new Error('resize failed')
+    const args = makeArgs({ adapter: makeAdapter({ onMapSizeChange: jest.fn().mockRejectedValue(error) }) })
+    initialiseDatasets(args)
+    args.eventBus._handlers['map:sizeChange']()
+    await Promise.resolve()
+
+    expect(logger.error).toHaveBeenCalledWith('[datasets] failed to update the datasets for the new map size', error)
   })
 })
 

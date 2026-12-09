@@ -11,13 +11,32 @@ import { definedOnly } from '../../utils/flattenStyleProperties.js'
 import { getCoords, getMidpointCoords } from './modes/editVertexMode/geometryHelpers.js'
 import { logger } from '../../../../../src/services/logger.js'
 
+/** @import { Feature, Geometry } from 'geojson' */
+/** @import { LayerSpecification } from 'maplibre-gl' */
+/** @import { DrawCoordinates, DrawGeometry, DrawModeOptions } from '@mapbox/mapbox-gl-draw' */
+/**
+ * @import {
+ *   AdapterMapHandlers, Coord, GeometryChangeMapEvent, InterfaceType, MaplibreDrawAdapterOptions,
+ *   MaplibreMapProvider, MapStyle, PreviewValidator, SetGeometryEvent
+ * } from './types.js'
+ */
+
+/** @typedef {ReturnType<typeof createLiveStroke> & { refresh: () => void }} LiveStroke */
+
+/** @param {DrawCoordinates} coordinates */
 const polygonFeature = (coordinates) => ({ type: 'Feature', geometry: { type: 'Polygon', coordinates } })
+/** @param {DrawCoordinates} coordinates */
 const lineFeature = (coordinates) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates } })
+/** @param {DrawCoordinates} coordinates */
 const pointFeature = (coordinates) => ({ type: 'Feature', geometry: { type: 'Point', coordinates } })
 
 // mapbox-gl-draw's public get() returns closed rings (first coord repeated as last), but the
 // running mode's own internal indexing has that duplicate stripped — getVertexItems() below
 // reads via the public API, so it must correct for this or indexes drift across rings/parts.
+/**
+ * @param {DrawGeometry} geometry
+ * @returns {DrawGeometry}
+ */
 const dedupeClosedRings = (geometry) => {
   if (geometry.type === 'Polygon') {
     return { ...geometry, coordinates: geometry.coordinates.map(ring => ring.slice(0, -1)) }
@@ -31,16 +50,25 @@ const dedupeClosedRings = (geometry) => {
 // The displayed feature + vertex count for the live stroke check. MapLibre's fire() clobbers
 // the payload's own geometry type, so it's inferred instead from the mode, or (in edit mode,
 // which covers both shapes) from the coordinate nesting.
+/**
+ * @param {string} mode - the active mode
+ * @param {DrawCoordinates} coordinates - the displayed feature's coordinates
+ */
 export const displayedShape = (mode, coordinates) => {
   if (mode === 'draw_polygon') {
-    return { feature: polygonFeature(coordinates), numVertices: (coordinates[0]?.length ?? 1) - 1 }
+    // draw_polygon's feature is a Polygon
+    return {
+      feature: polygonFeature(coordinates),
+      numVertices: (/** @type {Coord[][]} */ (coordinates)[0]?.length ?? 1) - 1
+    }
   }
   if (mode === 'draw_line') {
     return { feature: lineFeature(coordinates), numVertices: (coordinates?.length ?? 1) - 1 }
   }
   if (mode === 'edit_vertex') {
     // Array.isArray(ring?.[0]) already proves ring is non-nullish, so the polygon branch below reuses it directly.
-    const ring = coordinates[0]
+    // edit_vertex's feature is a LineString or a Polygon
+    const ring = /** @type {Coord[] | Coord[][]} */ (coordinates)[0]
     return Array.isArray(ring?.[0])
       ? { feature: polygonFeature(coordinates), numVertices: ring.length }
       : { feature: lineFeature(coordinates), numVertices: coordinates?.length ?? 0 }
@@ -74,11 +102,16 @@ export const displayedShape = (mode, coordinates) => {
  *   remove()
  */
 export class MaplibreDrawAdapter {
+  /**
+   * @param {MaplibreMapProvider} mapProvider
+   * @param {MaplibreDrawAdapterOptions} options
+   */
   constructor (mapProvider, options) {
     this._mapProvider = mapProvider
     this._map = mapProvider.map
     this._symbolRegistry = options.symbolRegistry
     this._bus = createEventBus()
+    /** @type {string | null} */
     this._editingFeatureId = null
     // Assigned once per feature, on creation only (see styles.js's SORT_KEY_PROP) — drives
     // paint order so a later-drawn feature reliably layers above an earlier one.
@@ -86,7 +119,8 @@ export class MaplibreDrawAdapter {
     this._snapAvailable = true
 
     const { draw, remove } = createMapboxDraw({
-      mapStyle: options.mapStyle,
+      // DrawInit loads the adapter once the map is ready, by when the app has set a map style
+      mapStyle: /** @type {MapStyle} */ (options.mapStyle),
       mapProvider,
       symbolRegistry: options.symbolRegistry,
       events: options.events,
@@ -101,7 +135,8 @@ export class MaplibreDrawAdapter {
     // Single owner of the dashed-stroke state — live moves feed update(), committed verdicts
     // land via setInvalid(). onChange does the actual layer toggle, and in edit mode also
     // gates the Done button (the displayed shape is exactly what Done finishes).
-    this._liveStroke = createLiveStroke({
+    // createLiveStroke also returns refresh(), which its JSDoc's @returns leaves out
+    this._liveStroke = /** @type {LiveStroke} */ (createLiveStroke({
       onChange: (invalid, reason) => {
         this._applyStrokeInvalid(invalid)
         const mode = this._draw.getMode()
@@ -109,7 +144,7 @@ export class MaplibreDrawAdapter {
           this._bus.emit(ADAPTER_EVENTS.VALIDITY_CHANGE, { valid: !invalid, reason })
         }
       }
-    })
+    }))
 
     // Draw-mode-only: computes both the stroke/Done verdict and the Add-point verdict from one
     // throttled user callback (see liveDrawChecks.js). The stroke verdict still routes through
@@ -122,6 +157,7 @@ export class MaplibreDrawAdapter {
 
     // Normalise ML map events → the shared adapter event contract (adapterEvents.js).
     // The OL adapter emits the same contract directly from OLDrawManager.
+    /** @type {AdapterMapHandlers} */
     this._mapHandlers = {
       create: (event) => {
         const feature = event.features[0]
@@ -168,6 +204,10 @@ export class MaplibreDrawAdapter {
     this._map.on(STYLE_DATA_EVENT, this._mapHandlers.styledata)
   }
 
+  /**
+   * @param {string} name - the mode
+   * @param {DrawModeOptions & { featureId?: string }} [options] - passed to the mode
+   */
   changeMode (name, options = {}) {
     if (name === 'edit_vertex' || name === 'edit_point') {
       this._editingFeatureId = options.featureId ?? null
@@ -181,7 +221,14 @@ export class MaplibreDrawAdapter {
     // The resolver is injected here so draw_point stays decoupled from how a symbol image
     // actually gets resolved/registered.
     if (name === 'draw_point') {
-      options = { ...options, resolvePointSymbol: (featureId, properties) => this._resolvePointSymbol(featureId, properties) }
+      options = {
+        ...options,
+        /**
+         * @param {string} featureId
+         * @param {Record<string, unknown>} properties
+         */
+        resolvePointSymbol: (featureId, properties) => this._resolvePointSymbol(featureId, properties)
+      }
     }
     this._draw.changeMode(name, options)
     // mapbox-gl-draw's own changeMode never fires 'draw.modechange', so every mode change
@@ -192,6 +239,10 @@ export class MaplibreDrawAdapter {
   // Resolves and registers the feature's symbol-config icon in the background, then writes the
   // resolved image id/anchor back so styles.js's point-symbol layer can render it. A failure
   // leaves the point without its icon, so it's logged rather than lost.
+  /**
+   * @param {string} featureId
+   * @param {Record<string, unknown>} properties
+   */
   _resolvePointSymbol (featureId, properties) {
     resolvePointSymbol({ draw: this._draw, mapProvider: this._mapProvider, map: this._map, symbolRegistry: this._symbolRegistry, featureId, properties })
       .catch((error) => logger.error('[draw] failed to resolve point symbol', featureId, error))
@@ -200,6 +251,7 @@ export class MaplibreDrawAdapter {
   // Live invalid-stroke driver, called on every rubber-band move (draw) and vertex drag/nudge
   // (edit). Draw mode routes through _liveDrawChecks (also computes the Add-point verdict);
   // edit mode goes straight through the live-stroke controller.
+  /** @param {GeometryChangeMapEvent} event */
   _updateLiveStroke (event) {
     if (!event?.coordinates) { return }
     const mode = this._draw.getMode()
@@ -214,6 +266,7 @@ export class MaplibreDrawAdapter {
 
   getMode () { return this._draw.getMode() }
 
+  /** @param {InterfaceType} type */
   setInterfaceType (type) {
     this._map.fire(CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE, { interfaceType: type })
   }
@@ -253,6 +306,11 @@ export class MaplibreDrawAdapter {
 
   // MapControls' D-pad, routed here via mapProvider.activeMoveTarget once a vertex is
   // selected — bridged into the mode via event, same as setInterfaceType.
+  /**
+   * @param {number} dx
+   * @param {number} dy
+   * @param {boolean} isLargeStep
+   */
   nudgeSelectedVertex (dx, dy, isLargeStep) {
     this._map.fire(CUSTOM_DRAW_EVENTS.NUDGE_VERTEX, { dx, dy, isLargeStep })
   }
@@ -276,24 +334,28 @@ export class MaplibreDrawAdapter {
 
   // Moves the live vertex/midpoint cursor to `index` — preview only, no geometry change.
   // Bridged into the mode via a custom event, same pattern as nudgeSelectedVertex.
+  /** @param {number} index */
   selectVertex (index) {
     this._map.fire(CUSTOM_DRAW_EVENTS.SELECT_VERTEX, { index })
   }
 
   // Commits a new vertex exactly at midpoint `index` (no directional offset, unlike the
   // keyboard/D-pad path) — the destructive counterpart to selectVertex's preview-only move.
+  /** @param {number} index */
   insertVertexAtMidpoint (index) {
     this._map.fire(CUSTOM_DRAW_EVENTS.INSERT_VERTEX_AT_MIDPOINT, { index })
   }
 
   // Replaces the edited shape as a single undoable change. Bridged into
   // the mode via a custom event, same pattern as insertVertexAtMidpoint.
+  /** @param {SetGeometryEvent['geometry']} geometry */
   setGeometry (geometry) {
     this._map.fire(CUSTOM_DRAW_EVENTS.SET_GEOMETRY, { geometry })
   }
 
   // Record whether the in-progress shape can be finished, so the draw mode can block finish
   // gestures (double-click / click-to-close) while its latest check has failed.
+  /** @param {boolean} canFinish */
   setCanFinish (canFinish) {
     this._map._drawCanFinish = canFinish
   }
@@ -301,23 +363,31 @@ export class MaplibreDrawAdapter {
   // The api entry points assign the session's onGeometryPreview callback to the adapter
   // (see validation/commitChecks.js's startCheckSession); store it on the map (like
   // _drawCanFinish) so modes can veto placements synchronously.
+  /** @param {PreviewValidator | null | undefined} fn */
   set _previewValidator (fn) { this._map._drawPreviewValidator = fn }
+  /** @returns {PreviewValidator | null | undefined} */
   get _previewValidator () { return this._map._drawPreviewValidator }
 
   // Committed-verdict write (events.js, edit mode): routed through the live-stroke
   // controller so its cached state stays in sync with the rendered layers.
+  /** @param {boolean} invalid */
   setInvalid (invalid) {
     this._liveStroke.set(invalid)
   }
 
   // Swaps which overlaid stroke layer is visible (solid vs dashed); fill is hidden while
   // invalid. Only the live-stroke controller calls this — everything else goes through setInvalid.
+  /** @param {boolean} invalid */
   _applyStrokeInvalid (invalid) {
     this._setLayerVisibility('stroke-active', !invalid)
     this._setLayerVisibility('stroke-active-invalid', invalid)
     this._setLayerVisibility('fill-active', !invalid)
   }
 
+  /**
+   * @param {string} id - the layer id, without the `.hot` or `.cold` suffix
+   * @param {boolean} visible
+   */
   _setLayerVisibility (id, visible) {
     ['hot', 'cold'].forEach((suffix) => {
       const layerId = `${id}.${suffix}`
@@ -333,6 +403,7 @@ export class MaplibreDrawAdapter {
     // The OL adapter implements this for real; here it only satisfies the shared interface.
   }
 
+  /** @param {string} id */
   get (id) { return this._draw.get(id) }
 
   _nextSortKey () {
@@ -342,6 +413,10 @@ export class MaplibreDrawAdapter {
 
   // A directly-added Point skips draw_point's own icon-resolving handler, so it must be
   // resolved here instead, or styles.js's point-symbol layer renders nothing.
+  /**
+   * @param {Feature<Geometry, Record<string, unknown>>} feature
+   * @returns {string[]} the ids of the added features
+   */
   add (feature) {
     // Only a genuinely new feature gets a fresh sort key — setStyle() re-adds an existing one
     // (via a shallow properties spread) to re-render it, and must not bump it back to the front.
@@ -359,6 +434,10 @@ export class MaplibreDrawAdapter {
   // Patches an existing feature's style properties and re-renders via add(), so a Point's
   // icon gets re-resolved the same way a directly-added one does. A key patched to undefined
   // is removed — add() replaces the feature's properties as a whole.
+  /**
+   * @param {string} id
+   * @param {Record<string, unknown>} properties
+   */
   setStyle (id, properties) {
     const feature = this._draw.get(id)
     if (!feature) {
@@ -367,15 +446,18 @@ export class MaplibreDrawAdapter {
     this.add({ ...feature, properties: definedOnly({ ...feature.properties, ...properties }) })
   }
 
+  /** @param {string | string[]} id */
   delete (id) { this._draw.delete(id) }
   deleteAll () { this._draw.deleteAll() }
 
+  /** @param {boolean} bool */
   setSnapEnabled (bool) {
     this._mapProvider.snapEnabled = bool
     this._applySnapStatus()
   }
 
   // Snaps only while the user has snap on and it's available
+  /** @param {boolean} bool */
   setSnapAvailable (bool) {
     if (bool === this._snapAvailable) {
       return
@@ -396,6 +478,7 @@ export class MaplibreDrawAdapter {
     }
   }
 
+  /** @param {string[] | null} [layers] - null or undefined restores the default snap layers */
   setSnapLayers (layers) {
     const snap = getSnapInstance(this._map)
     if (snap?.setSnapLayers) {
@@ -411,6 +494,11 @@ export class MaplibreDrawAdapter {
     return this._mapProvider.snapEnabled === true && this._snapAvailable
   }
 
+  /**
+   * @param {string} id
+   * @param {string} property
+   * @param {unknown} value
+   */
   setFeatureProperty (id, property, value) {
     this._draw.setFeatureProperty(id, property, value)
   }
@@ -418,6 +506,10 @@ export class MaplibreDrawAdapter {
   // Merges data properties into an existing feature (a shallow merge; setStyle handles style).
   // Written in place rather than re-added like setStyle, so it's safe while the feature is
   // still in an edit mode.
+  /**
+   * @param {string} id
+   * @param {Record<string, unknown>} properties
+   */
   setProperties (id, properties) {
     if (!this._draw.get(id)) { return }
     for (const [key, value] of Object.entries(properties)) {
@@ -427,6 +519,10 @@ export class MaplibreDrawAdapter {
 
   // Tags the in-progress rubber-band feature (no stable id yet) with a property and
   // re-renders — used for live preview styling, e.g. split's valid/invalid line colour.
+  /**
+   * @param {string} property
+   * @param {unknown} value
+   */
   setDrawingPreviewProperty (property, value) {
     const event = this._currentDrawEvent
     if (event?.properties) {
@@ -435,14 +531,25 @@ export class MaplibreDrawAdapter {
     event?.ctx?.store?.render()
   }
 
+  /**
+   * @template T
+   * @param {string} type
+   * @param {(detail: T) => void} handler
+   */
   on (type, handler) {
     this._bus.on(type, handler)
   }
 
+  /**
+   * @template T
+   * @param {string} type
+   * @param {(detail: T) => void} handler
+   */
   off (type, handler) {
     this._bus.off(type, handler)
   }
 
+  /** @param {{ mode: string }} event */
   _handleModeChange (event) {
     const DRAW_MODES = new Set(['draw_polygon', 'draw_line', 'draw_point', 'edit_vertex', 'edit_point'])
     if (!DRAW_MODES.has(event.mode)) {
@@ -459,7 +566,8 @@ export class MaplibreDrawAdapter {
     // A style reload resets layers to spec-default visibility — re-assert the cached stroke
     // state so an invalid shape stays dashed.
     this._liveStroke.refresh()
-    const layers = style.layers || []
+    // Only a background layer has no `source`; reading it there gives undefined
+    const layers = /** @type {Array<LayerSpecification & { source?: string }>} */ (style.layers || [])
     if (!layers.length || layers[layers.length - 1].source?.startsWith('mapbox-gl-draw')) {
       return
     }

@@ -58,6 +58,18 @@ describe('Hints — rendering', () => {
     expect(desc.innerHTML).toBe('Shift + ? Arrow keys to move')
   })
 
+  it('renders entity-encoded markup in the hint text as text', () => {
+    setup()
+    useConfig.mockReturnValue({
+      id: 'test-map',
+      keyboardHintText: 'Press &lt;img src="x" onerror="alert(1)"&gt;'
+    })
+    const { container } = render(<Hints />)
+    const desc = container.querySelector('#test-map-keyboard-desc')
+    expect(desc.querySelector('img')).toBeNull()
+    expect(desc.textContent).toBe('Press <img src="x" onerror="alert(1)">')
+  })
+
   it('renders no hint content when there is no active hint', () => {
     setup()
     const { container } = render(<Hints />)

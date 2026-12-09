@@ -1,3 +1,9 @@
+/**
+ * @import { ReactNode } from 'react'
+ * @import { DatasetsMenuGroup } from '../../types.js'
+ */
+
+/** @param {{ menuGroup: DatasetsMenuGroup, children?: ReactNode }} props */
 export const LayersMenuGroupWrapper = ({ menuGroup, children }) => {
   if (!menuGroup.groupLabel) {
     return <>{children}</>

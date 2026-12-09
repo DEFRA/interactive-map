@@ -1,5 +1,7 @@
 import { SYMBOL_STYLE_KEYS } from '../../../../src/config/symbolConfig.js'
 
+/** @import { DatasetDefinition, DatasetDefinitionStyle, ResolvedDatasetStyle } from '../types.js' */
+
 const datasetDefaults = {
   minZoom: 6,
   maxZoom: 24,
@@ -25,12 +27,19 @@ const STYLE_PROPS = [
 // `stroke: null` or `fill: 'transparent'`, indicates a custom visual style.
 const VISUAL_STYLE_PROPS = ['stroke', 'fill', 'fillPattern', 'fillPatternSvgContent', 'symbol', 'symbolSvgContent']
 
+/**
+ * @param {DatasetDefinitionStyle} style
+ * @returns {boolean}
+ */
 const hasCustomVisualStyle = (style) =>
   VISUAL_STYLE_PROPS.some(prop => prop in style)
 
 /**
  * Apply the default style to a style. The default stroke and symbolDescription apply only when
  * the style has no custom visual style; the default strokeWidth always applies.
+ *
+ * @param {DatasetDefinitionStyle} [style]
+ * @returns {ResolvedDatasetStyle}
  */
 const applyStyleDefaults = (style = {}) => {
   if (!hasCustomVisualStyle(style)) {
@@ -41,13 +50,17 @@ const applyStyleDefaults = (style = {}) => {
 
 // The dataset's own style is kept as given. Style defaults are applied by Dataset.style, after a
 // sublayer's style is merged with its parent's, so a sublayer can inherit any style prop.
+/**
+ * @param {DatasetDefinition} dataset
+ * @returns {DatasetDefinition}
+ */
 const applyDatasetDefaultsWithoutFlattening = (dataset) => {
   // Allow for existing configs that use visibility instead of visible, but default to visible if neither is set
   if (dataset.visible !== true && dataset.visible !== false) {
     dataset.visible = dataset.visibility !== 'hidden'
   }
   const datasetWithDefaults = { ...datasetDefaults, ...dataset, style: { ...dataset.style } }
-  STYLE_PROPS.forEach(prop => delete datasetWithDefaults[prop])
+  STYLE_PROPS.forEach(prop => delete /** @type {Record<string, unknown>} */ (datasetWithDefaults)[prop])
   return datasetWithDefaults
 }
 

@@ -18,6 +18,11 @@ export const layoutSlots = Object.freeze({
   MODAL: 'modal' // internal only
 })
 
+/**
+ * The slots each kind of item can be placed in.
+ *
+ * @type {Readonly<{ control: readonly string[], panel: readonly string[], button: readonly string[] }>}
+ */
 export const allowedSlots = Object.freeze({
   control: [
     layoutSlots.HEADER,
