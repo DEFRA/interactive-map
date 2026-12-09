@@ -10,10 +10,22 @@ import { useMapAnnouncements } from '../../hooks/useMapAnnouncements'
 import { useMapProviderOverrides } from '../../hooks/useMapProviderOverrides'
 import { useVisibleGeometry } from '../../hooks/useVisibleGeometry'
 import { getInitialMapState } from '../../../utils/mapStateSync'
+import { logger } from '../../../services/logger.js'
 import { scaleFactor } from '../../../config/appConfig'
 import { scalePoints } from '../../../utils/scalePoints.js'
 
+/**
+ * @import { RefObject } from 'react'
+ * @import { Sides } from '../../../types.js'
+ */
+
+/**
+ * @typedef {Object} MapControllerProps
+ * @property {RefObject<HTMLDivElement | null>} mapContainerRef - the element the map is drawn in
+ */
+
 // sonarjs/disable-next-line function-name
+/** @param {MapControllerProps} props */
 export const MapController = ({ mapContainerRef }) => {
   const config = useConfig()
   const { id, mapProvider } = config
@@ -23,7 +35,11 @@ export const MapController = ({ mapContainerRef }) => {
   const isMapInitialized = useRef(false)
 
   // Determine initial map state based on URL, bounds, or center/zoom
-  const initialState = getInitialMapState({ id, center, zoom, bounds, urlPosition: config.urlPosition })
+  /** @type {{ center?: [number, number], zoom?: number, bounds?: [number, number, number, number] }} */
+  // getInitialMapState types center and zoom as set, but they come from the config, where they are optional
+  const initialState = getInitialMapState(/** @type {Parameters<typeof getInitialMapState>[0]} */ (
+    { id, center, zoom, bounds, urlPosition: config.urlPosition }
+  ))
 
   // Initialize map provider when props are available
   useEffect(() => {
@@ -42,7 +58,7 @@ export const MapController = ({ mapContainerRef }) => {
         bounds: initialState.bounds,
         mapStyle,
         mapSize
-      })
+      }).catch((error) => logger.error('failed to initialise the map', error))
     })
 
     isMapInitialized.current = true
@@ -70,7 +86,8 @@ export const MapController = ({ mapContainerRef }) => {
     if (!isMapReady || !syncMapPadding) {
       return
     }
-    mapProvider.setPadding(scalePoints(safeZoneInset, scaleFactor[mapSize]))
+    // The map is only ready once initMap has run, which needs safeZoneInset
+    mapProvider.setPadding(scalePoints(/** @type {Sides} */ (safeZoneInset), scaleFactor[mapSize]))
   }, [isMapReady, mapSize, breakpoint, safeZoneInset])
 
   return null

@@ -1,6 +1,15 @@
+/**
+ * An event handler. Written as a method type so that a handler can declare the types of the
+ * arguments its event is emitted with.
+ *
+ * @typedef {{ bivarianceHack(...args: unknown[]): void }['bivarianceHack']} EventHandler
+ */
+
 class EventBus {
   constructor () {
+    /** @type {Record<string, EventHandler[]>} */
     this.events = {}
+    /** @type {Record<string, unknown[]>} */
     this._queued = {}
   }
 
@@ -10,7 +19,7 @@ class EventBus {
    * value and the queue is cleared.
    *
    * @param {string} eventName
-   * @param {Function} handler
+   * @param {EventHandler} handler
    * @returns {this}
    */
   on (eventName, handler) {
@@ -35,10 +44,11 @@ class EventBus {
    * Register a one-time handler that removes itself after the first call.
    *
    * @param {string} eventName
-   * @param {Function} handler
+   * @param {EventHandler} handler
    * @returns {this}
    */
   once (eventName, handler) {
+    /** @param {...unknown} args */
     const wrapper = (...args) => {
       this.off(eventName, wrapper)
       handler(...args)
@@ -50,7 +60,7 @@ class EventBus {
    * Remove a handler for an event. Omit `handler` to remove all handlers.
    *
    * @param {string} eventName
-   * @param {Function} [handler]
+   * @param {EventHandler} [handler]
    * @returns {this}
    */
   off (eventName, handler) {
@@ -69,7 +79,7 @@ class EventBus {
    * Emit an event, calling all registered handlers synchronously.
    *
    * @param {string} eventName
-   * @param {...*} args
+   * @param {...unknown} args
    * @returns {this}
    */
   emit (eventName, ...args) {
@@ -97,7 +107,7 @@ class EventBus {
    * (e.g. called from `map:ready` before React effects have run).
    *
    * @param {string} eventName
-   * @param {...*} args
+   * @param {...unknown} args
    * @returns {this}
    */
   emitWhenReady (eventName, ...args) {
@@ -116,8 +126,8 @@ class EventBus {
    * const removeRegistryListener = eventBus.emitWhenRequested('datasets:registry', datasetRegistry)
    *
    * @param {string} eventName
-   * @param {...*} args
-   * @returns {Function} A function to remove the listener for the `Required` event.
+   * @param {...unknown} args
+   * @returns {() => EventBus} A function to remove the listener for the `Required` event.
    */
   emitWhenRequested (eventName, ...args) {
     const eventRequestedName = `${eventName}Requested`
@@ -139,7 +149,7 @@ class EventBus {
    * via `eventBus.emitWhenRequested('datasets:registry', datasetRegistry)`.
    *
    * @param {string} eventName
-   * @param {Function} eventHandler
+   * @param {EventHandler} eventHandler
    * @returns {this}
    */
   requestOnce (eventName, eventHandler) {

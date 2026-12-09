@@ -2,7 +2,16 @@ import MapboxSnap from 'mapbox-gl-snap/dist/esm/MapboxSnap.js'
 import { patchSourceData } from './sourceData.js'
 import { SNAP_HELPER_LAYER } from './constants.js'
 
-/** Remove any stale snap helper source/layer before creating a new instance */
+/** @import MapboxDraw from '@mapbox/mapbox-gl-draw' */
+/** @import { Map as MapboxMap } from 'mapbox-gl' */
+/** @import { PatchableSource } from './sourceData.js' */
+/** @import { DrawMap, SnapConfig, SnapInstance } from '../types.js' */
+
+/**
+ * Remove any stale snap helper source/layer before creating a new instance
+ *
+ * @param {DrawMap} map
+ */
 function cleanupOldSnap (map) {
   if (map.getLayer(SNAP_HELPER_LAYER)) {
     map.removeLayer(SNAP_HELPER_LAYER)
@@ -31,6 +40,10 @@ const SNAP_ACTIVE_MODES = new Set(['draw_polygon', 'draw_line', 'draw_point', 'e
  * mouse move after leaving draw/edit mode, since mapbox-gl-draw's public
  * changeMode API is silent by default and rarely gives us a mode-change event
  * to react to.
+ *
+ * @param {SnapInstance} snap
+ * @param {boolean} initialStatus
+ * @param {MapboxDraw} draw
  */
 function defineControlledStatus (snap, initialStatus, draw) {
   let controlledStatus = initialStatus
@@ -50,7 +63,12 @@ function defineControlledStatus (snap, initialStatus, draw) {
   }
 }
 
-/** Store default snap layers and expose a per-call override setter (null resets) */
+/**
+ * Store default snap layers and expose a per-call override setter (null resets)
+ *
+ * @param {SnapInstance} snap
+ * @param {string[]} layers
+ */
 function configureSnapLayers (snap, layers) {
   snap._defaultLayers = layers
   snap._activeLayers = null
@@ -66,7 +84,15 @@ function configureSnapLayers (snap, layers) {
   }
 }
 
-/** Create the snap instance once the draw source is available */
+/**
+ * Create the snap instance once the draw source is available
+ *
+ * @param {DrawMap} map
+ * @param {MapboxDraw} draw
+ * @param {PatchableSource} source
+ * @param {SnapConfig} config
+ * @returns {SnapInstance | null | undefined}
+ */
 export function createSnapInstance (map, draw, source, config) {
   // Prevent duplicate creation (race between initial poll and style.load)
   if (map._snapInstance || map._snapCreating) {
@@ -77,14 +103,17 @@ export function createSnapInstance (map, draw, source, config) {
   cleanupOldSnap(map)
   patchSourceData(source)
 
-  /** @type {any} */
-  const snap = new MapboxSnap({
-    map,
+  // mapbox-gl-snap is typed for a mapbox-gl map; it works with MapLibre's map, which has the same
+  // API for the calls it makes. SnapInstance describes the instance as this adapter uses it,
+  // including the members added below.
+  const mapboxMap = /** @type {MapboxMap} */ (/** @type {unknown} */ (map))
+  const snap = /** @type {SnapInstance} */ (/** @type {unknown} */ (new MapboxSnap({
+    map: mapboxMap,
     drawing: draw,
     options: { layers: config.layers, radius: config.radius, rules: config.rules },
     status: config.status,
     onSnapped: config.onSnapped
-  })
+  })))
 
   defineControlledStatus(snap, config.status, draw)
   configureSnapLayers(snap, config.layers)
@@ -99,7 +128,11 @@ export function createSnapInstance (map, draw, source, config) {
   return snap
 }
 
-/** Ensure the snap helper source and layer exist after a style change */
+/**
+ * Ensure the snap helper source and layer exist after a style change
+ *
+ * @param {DrawMap} map
+ */
 export function ensureSnapLayer (map) {
   if (!map.getSource(SNAP_HELPER_LAYER)) {
     map.addSource(SNAP_HELPER_LAYER, {

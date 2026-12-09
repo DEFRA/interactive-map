@@ -1,10 +1,22 @@
 /**
+ * A handler for an event on the bus. Written as a method type so that a handler can declare the
+ * payload type it expects.
+ *
+ * @typedef {{ bivarianceHack(...args: unknown[]): void }['bivarianceHack']} BusHandler
+ */
+
+/**
  * Simple pub-sub event bus for plugin-internal communication.
  * Used to decouple components that need to communicate events.
  *
- * @returns {{on: Function, off: Function, emit: Function}}
+ * @returns {{
+ *   on: (type: string, handler: BusHandler) => void,
+ *   off: (type: string, handler: BusHandler) => void,
+ *   emit: (type: string, ...args: unknown[]) => void
+ * }}
  */
 export const createEventBus = () => {
+  /** @type {Map<string, Set<BusHandler>>} */
   const listeners = new Map()
 
   return {
@@ -12,7 +24,7 @@ export const createEventBus = () => {
       if (!listeners.has(type)) {
         listeners.set(type, new Set())
       }
-      listeners.get(type).add(handler)
+      /** @type {Set<BusHandler>} */ (listeners.get(type)).add(handler)
     },
 
     off (type, handler) {

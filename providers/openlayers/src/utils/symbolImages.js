@@ -4,6 +4,11 @@ import ImageState from 'ol/ImageState.js'
 import { RecentImageSets } from '../../../../src/utils/recentImageSets.js'
 
 /**
+ * @import { ImageAttributes } from 'ol/dom.js'
+ * @import { MapStyleConfig, SymbolRegistry, SymbolStyle } from '../../../../src/types.js'
+ */
+
+/**
  * The OL "last mile" for symbolRegistry's rasterised symbol images: turns the ImageData
  * rasteriseSymbolImage() produces into something OL can render, cached by the same imageId
  * symbolRegistry computes. OL has no map-level image registry like MapLibre's map.addImage, so
@@ -16,37 +21,68 @@ import { RecentImageSets } from '../../../../src/utils/recentImageSets.js'
  * styles used are dropped, so the cache doesn't build up as the map size or style changes.
  */
 export class SymbolImageCache {
+  /** @type {Map<string, HTMLCanvasElement>} */
   images = new Map() // imageId → HTMLCanvasElement
+  /** @type {Map<string, string>} */
   dataUris = new Map() // imageId → data URI string
+  /** @type {Map<string, string>} */
   activeImageIds = new Map() // normal imageId → active imageId
+  /** @type {Map<string, string>} */
   selectedImageIds = new Map() // normal imageId → selected imageId
   recentImageSets = new RecentImageSets()
 
-  /** Synchronous lookup for style functions — undefined until the image has been registered. */
+  /**
+   * Synchronous lookup for style functions — undefined until the image has been registered.
+   *
+   * @param {string} imageId
+   * @returns {HTMLCanvasElement | undefined}
+   */
   getImage (imageId) {
     return this.images.get(imageId)
   }
 
-  /** Synchronous lookup for a flat style's icon-src — undefined until the image has been registered. */
+  /**
+   * Synchronous lookup for a flat style's icon-src — undefined until the image has been registered.
+   *
+   * @param {string} imageId
+   * @returns {string | undefined}
+   */
   getDataUri (imageId) {
     return this.dataUris.get(imageId)
   }
 
-  /** A symbol's active (keyboard cursor) variant, from its normal imageId */
+  /**
+   * A symbol's active (keyboard cursor) variant, from its normal imageId
+   *
+   * @param {string} normalId
+   * @returns {string | null}
+   */
   getActiveImageId (normalId) {
     return this.activeImageIds.get(normalId) ?? null
   }
 
-  /** A symbol's selected variant, from its normal imageId */
+  /**
+   * A symbol's selected variant, from its normal imageId
+   *
+   * @param {string} normalId
+   * @returns {string | null}
+   */
   getSelectedImageId (normalId) {
     return this.selectedImageIds.get(normalId) ?? null
   }
 
+  /**
+   * @param {string} imageId
+   * @param {ImageData} imageData
+   * @param {boolean} withDataUri - also keep a data URI, for a flat style's icon-src
+   */
   addImage (imageId, imageData, withDataUri) {
     const canvas = document.createElement('canvas')
     canvas.width = imageData.width
     canvas.height = imageData.height
-    canvas.getContext('2d').putImageData(imageData, 0, 0)
+    // A new canvas always has a 2D context
+    const context = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'))
+    context.putImageData(imageData, 0, 0)
     this.images.set(imageId, canvas)
     if (withDataUri) {
       const dataUri = canvas.toDataURL()
@@ -56,10 +92,15 @@ export class SymbolImageCache {
       // asynchronously and draws nothing for that icon until it has — a visible flicker each
       // time styles switch to new images, as on every map-size change. Set rather than got, so
       // it also replaces an unloaded entry left by removeImage.
-      iconImageCache.set(dataUri, null, new IconImage(canvas, dataUri, undefined, ImageState.LOADED, null))
+      // IconImage reads imageAttributes with optional chaining, so it accepts undefined, though its
+      // typings require an object
+      const imageAttributes = /** @type {ImageAttributes} */ (/** @type {unknown} */ (undefined))
+      iconImageCache.set(dataUri, null,
+        new IconImage(canvas, dataUri, imageAttributes, ImageState.LOADED, null))
     }
   }
 
+  /** @param {string} imageId */
   removeImage (imageId) {
     const dataUri = this.dataUris.get(imageId)
     this.dataUris.delete(imageId)
@@ -67,7 +108,10 @@ export class SymbolImageCache {
     // nothing, and OL's own cache limit can clear it. Two images can draw identical pixels, so
     // it's left alone while a kept image still has the same data URI.
     if (dataUri && !Array.from(this.dataUris.values()).includes(dataUri)) {
-      iconImageCache.set(dataUri, null, new IconImage(undefined, dataUri, undefined, ImageState.IDLE, null))
+      // IconImage accepts an undefined image and imageAttributes, though its typings do not say so
+      const image = /** @type {null} */ (/** @type {unknown} */ (undefined))
+      const imageAttributes = /** @type {ImageAttributes} */ (/** @type {unknown} */ (undefined))
+      iconImageCache.set(dataUri, null, new IconImage(image, dataUri, imageAttributes, ImageState.IDLE, null))
     }
     this.images.delete(imageId)
     this.activeImageIds.delete(imageId)
@@ -78,9 +122,9 @@ export class SymbolImageCache {
    * Rasterises and caches one symbol's normal, active and selected images, and maps its normal
    * imageId to the other two. Images already cached are reused.
    *
-   * @param {Object} style - a symbol style (symbol/symbolSvgContent plus token overrides)
-   * @param {Object} mapStyle - current map style config
-   * @param {Object} symbolRegistry
+   * @param {SymbolStyle} style - a symbol style (symbol/symbolSvgContent plus token overrides)
+   * @param {MapStyleConfig} mapStyle - current map style config
+   * @param {SymbolRegistry} symbolRegistry
    * @param {number} pixelRatio
    * @returns {Promise<string[]>} the symbol's image ids
    */
@@ -96,7 +140,8 @@ export class SymbolImageCache {
       if (this.images.has(imageId)) {
         return
       }
-      const result = await symbolRegistry.rasteriseSymbolImage(style, mapStyle, variant, pixelRatio)
+      const result = await symbolRegistry.rasteriseSymbolImage(style, mapStyle,
+        /** @type {'normal' | 'active' | 'selected'} */ (variant), pixelRatio)
       if (result && !this.images.has(result.imageId)) {
         this.addImage(result.imageId, result.imageData, variant === 'normal')
       }
@@ -108,9 +153,9 @@ export class SymbolImageCache {
    * Registers several symbols in parallel, then drops images only map sizes and styles older
    * than the previous one used.
    *
-   * @param {Object[]} styles
-   * @param {Object} mapStyle
-   * @param {Object} symbolRegistry
+   * @param {SymbolStyle[]} styles
+   * @param {MapStyleConfig} mapStyle
+   * @param {SymbolRegistry} symbolRegistry
    * @param {number} pixelRatio
    * @returns {Promise<void>}
    */

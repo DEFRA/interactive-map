@@ -1,8 +1,15 @@
 import { siblingDrawLayerId } from './drawLayerBuckets.js'
+/**
+ * @import { Map as MaplibreMap, MapMouseEvent, PointLike, StyleLayer } from 'maplibre-gl'
+ */
 
 // layerIds is a config-derived list, built once and never refreshed as features move between
 // mapbox-gl-draw's cold/hot buckets (see drawLayerBuckets.js) — adding each sibling keeps a
 // query finding a feature that has since moved to the other bucket.
+/**
+ * @param {string[]} layerIds
+ * @returns {string[]}
+ */
 const expandDrawLayerSiblings = (layerIds) => {
   const expanded = new Set(layerIds)
   layerIds.forEach(id => {
@@ -14,11 +21,19 @@ const expandDrawLayerSiblings = (layerIds) => {
   return [...expanded]
 }
 
+/**
+ * @param {MaplibreMap} map
+ * @param {string[]} layerIds - ids of layers the map has
+ * @returns {{ lineLayers: string[], otherLayers: string[] }}
+ */
 const splitLayers = (map, layerIds) => {
+  /** @type {string[]} */
   const lineLayers = []
+  /** @type {string[]} */
   const otherLayers = []
   for (const id of layerIds) {
-    const type = map.getLayer(id).type
+    // The caller passes only layers the map has
+    const type = /** @type {StyleLayer} */ (map.getLayer(id)).type
     if (type === 'line') {
       const fillId = id.endsWith('-stroke') ? id.slice(0, -7) : null // NOSONAR
       const hasFillCompanion = fillId !== null && layerIds.includes(fillId)
@@ -40,10 +55,10 @@ const splitLayers = (map, layerIds) => {
  * fill layer are skipped — the fill handles hover. Fill and symbol layers use
  * exact point hit-testing.
  *
- * @param {Object} map - MapLibre map instance
- * @param {string[]} layerIds - Layer IDs to watch
- * @param {Function|null} prevHandler - Previous mousemove handler to remove
- * @returns {Function|null} The new handler, or null if layerIds is empty
+ * @param {MaplibreMap} map - MapLibre map instance
+ * @param {string[] | undefined} layerIds - Layer IDs to watch
+ * @param {((e: MapMouseEvent) => void) | null | undefined} prevHandler - Previous mousemove handler to remove
+ * @returns {((e: MapMouseEvent) => void) | null} The new handler, or null if layerIds is empty
  */
 export const setupHoverCursor = (map, layerIds, prevHandler) => {
   const canvas = map.getCanvas()
@@ -57,6 +72,7 @@ export const setupHoverCursor = (map, layerIds, prevHandler) => {
     return null
   }
 
+  /** @param {MapMouseEvent} e */
   const handler = (e) => {
     const existingLayers = expandDrawLayerSiblings(layerIds).filter(id => map.getLayer(id))
     if (existingLayers.length === 0) {
@@ -66,6 +82,7 @@ export const setupHoverCursor = (map, layerIds, prevHandler) => {
 
     const { lineLayers, otherLayers } = splitLayers(map, existingLayers)
     const { x, y } = e.point
+    /** @type {[PointLike, PointLike]} */
     const bbox = [[x - 10, y - 10], [x + 10, y + 10]]
     const lineHit = lineLayers.length > 0 && map.queryRenderedFeatures(bbox, { layers: lineLayers }).length > 0
     const otherHit = otherLayers.length > 0 && map.queryRenderedFeatures(e.point, { layers: otherLayers }).length > 0

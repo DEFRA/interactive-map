@@ -11,13 +11,14 @@
  * 3. Fallback to 'light' property
  * 4. First value in object
  *
- * @param {any} value - Simple value or variant object
+ * @template {string | number | boolean | null | undefined} V - a simple value
+ * @param {V | Record<string, V>} value - Simple value or variant object
  * @param {string} scheme - Current color scheme ('light' or 'dark')
- * @param {string|null} styleId - Map style ID for per-style customization
- * @returns {any} Resolved value
+ * @param {string|null} [styleId] - Map style ID for per-style customization
+ * @returns {V} Resolved value
  */
 export const getValueForStyle = (value, scheme, styleId = null) => {
-  if (typeof value !== 'object' || value === null) {
+  if (typeof value !== 'object' || !value) {
     return value
   }
   if (styleId && value[styleId] !== undefined) {

@@ -1,16 +1,17 @@
 import { createGraphic } from '../graphic.js'
 
 /**
- * @import { Feature } from 'geojson'
- * @import { PluginContext } from '../../../../src/types.js'
+ * @import { Feature, Polygon } from 'geojson'
+ * @import { MapStyleConfig } from '../../../../src/types.js'
+ * @import { DrawEsApiContext } from '../types.js'
  */
 
 /**
  * Add a polygon `GeoJSON.Feature` to the map.
  *
- * @param {PluginContext} context - Supplied by the map: callers don't pass it.
- * @param {Feature} feature - The polygon to add.
- * @param {{ simplify?: boolean, allowHoles?: boolean }} [simplifyOptions] - How the geometry is checked before it's drawn.
+ * @param {DrawEsApiContext} context - Supplied by the map: callers don't pass it.
+ * @param {Feature<Polygon>} feature - The polygon to add.
+ * @param {Object} [simplifyOptions] - How the geometry is checked before it's drawn.
  * @param {boolean} [simplifyOptions.simplify=true] - Simplifies a geometry that isn't simple, such as one that crosses itself. It isn't drawn if it can't be simplified.
  * @param {boolean} [simplifyOptions.allowHoles=false] - Draws a geometry with more than one ring, such as a polygon with holes.
  * @returns {{ success: boolean }} `success` is `false` if the geometry couldn't be drawn.
@@ -21,7 +22,9 @@ export const addFeature = ({ pluginState, mapState, mapProvider, services }, fea
   const { sketchViewModel, sketchLayer, emptySketchLayer } = mapProvider
   const { eventBus } = services
 
-  const graphic = createGraphic(feature.id, feature.geometry.coordinates, mapStyle.mapColorScheme, simplifyOptions)
+  // Cast: the map style is set before the map is ready, and the API is used after that
+  const graphic = createGraphic(feature.id, feature.geometry.coordinates,
+    /** @type {MapStyleConfig} */ (mapStyle).mapColorScheme, simplifyOptions)
   const result = {
     success: true
   }

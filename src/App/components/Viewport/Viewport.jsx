@@ -12,21 +12,38 @@ import { useKeyboardHint } from '../../hooks/useKeyboardHint.js'
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts.js'
 import { useMapEvents } from '../../hooks/useMapEvents.js'
 import { MapStatus } from './MapStatus.jsx'
-import { stripHtml } from '../../../services/hints.js'
+import { htmlToPlainText } from '../../../utils/htmlToPlainText.js'
 import { getInterfaceType } from '../../../utils/detectInterfaceType.js'
 import { CrossHair } from '../CrossHair/CrossHair'
 import { SpatialList } from './SpatialList'
 import { Markers } from '../Markers/Markers'
 
+/**
+ * @import { CSSProperties, RefObject } from 'react'
+ * @import { LayoutRefs } from '../../../types.js'
+ */
+
+/**
+ * The layout refs with the safe zone ref that Viewport reads. No code sets safeZoneRef.
+ *
+ * @typedef {LayoutRefs & { safeZoneRef?: RefObject<HTMLDivElement | null> }} ViewportLayoutRefs
+ */
+
+/**
+ * @typedef {Object} ViewportProps
+ * @property {boolean} [isMapLoading=false] - whether the map is still loading
+ */
+
 // sonarjs/disable-next-line function-name
+/** @param {ViewportProps} props */
 export const Viewport = ({ isMapLoading = false }) => {
   const { id, mapProvider, mapLabel, mapLoading, mapLoadingText, mapLoadedText, mapLoadingTimeoutText, keyboardHintText, focusOnMount } = useConfig()
   const { layoutRefs, safeZoneInset, dispatch } = useApp()
   const { mapSize, isMapReady } = useMap()
   const { eventBus, hints, mapFocus, announce } = useService()
 
-  const mapContainerRef = useRef(null)
-  const spatialListRef = useRef(null)
+  const mapContainerRef = useRef(/** @type {HTMLDivElement | null} */ (null))
+  const spatialListRef = useRef(/** @type {HTMLUListElement | null} */ (null))
 
   const { items: spatialListItems, multiselectable, label: spatialListLabel, focusable: spatialListFocusable } = useSpatialListItems(eventBus)
   // Same reference point as Alt+Enter's highlightLabelAtCenter — lets the listbox's entry
@@ -43,7 +60,7 @@ export const Viewport = ({ isMapLoading = false }) => {
   useEffect(() => {
     const handler = () => dispatch({ type: 'SET_LISTBOX_ACTIVE' })
     eventBus.on('interact:listboxcapable', handler)
-    return () => eventBus.off('interact:listboxcapable', handler)
+    return () => { eventBus.off('interact:listboxcapable', handler) }
   }, [eventBus])
 
   const onSpatialListFocus = () => { handleSpatialListFocus(); hints.show(keyboardHintText, { duration: 0 }) }
@@ -82,7 +99,7 @@ export const Viewport = ({ isMapLoading = false }) => {
     }
     const message = mapLoading?.hasTimedOut() ? mapLoadingTimeoutText : mapLoadedText
     if (getInterfaceType() === 'keyboard') {
-      hints.show(keyboardHintText, { duration: 0, announce: `${message}. ${stripHtml(keyboardHintText)}` })
+      hints.show(keyboardHintText, { duration: 0, announce: `${message}. ${htmlToPlainText(keyboardHintText)}` })
     } else {
       announce(message)
     }
@@ -96,7 +113,7 @@ export const Viewport = ({ isMapLoading = false }) => {
   // Focus the viewport on mount when opened by a genuine launcher click (see InteractiveMap.js's _handleButtonClick), never on an auto-load or resize.
   useEffect(() => {
     if (focusOnMount) {
-      layoutRefs.viewportRef?.current.focus()
+      layoutRefs.viewportRef?.current?.focus()
     }
   }, [])
 
@@ -107,7 +124,7 @@ export const Viewport = ({ isMapLoading = false }) => {
         id={`${id}-viewport`}
         className={`im-c-viewport im-c-viewport--${mapSize}`}
         role='application'
-        tabIndex='0' // nosonar
+        tabIndex={0} // nosonar
         data-map-keyboard-scope
         onFocus={handleFocus}
         onBlur={(event) => { handleBlur(event); mapFocus.clear() }}
@@ -119,7 +136,12 @@ export const Viewport = ({ isMapLoading = false }) => {
       >
         <div className='im-c-viewport__map-container' ref={mapContainerRef} aria-hidden='true' />
         <MapStatus />
-        <div className='im-c-viewport__safezone' style={safeZoneInset} ref={layoutRefs.safeZoneRef}>
+        <div
+          className='im-c-viewport__safezone'
+          // Sides are valid style properties, and a null style renders none
+          style={/** @type {CSSProperties | undefined} */ (safeZoneInset)}
+          ref={/** @type {ViewportLayoutRefs} */ (layoutRefs).safeZoneRef}
+        >
           <CrossHair />
         </div>
         <div className='im-c-viewport__markers' aria-hidden='true'>

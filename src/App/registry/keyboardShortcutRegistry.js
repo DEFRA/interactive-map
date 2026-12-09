@@ -1,8 +1,21 @@
 // src/core/registry/keyboardShortcutRegistry.js
 import { coreShortcuts } from '../controls/keyboardShortcuts.js'
 
+/** @import { KeyboardShortcutDefinition } from '../../types.js' */
+
+/**
+ * @typedef {Object} KeyboardShortcutState
+ * @property {KeyboardShortcutDefinition[]} pluginShortcutHelp - the plugin shortcuts in the order they were registered
+ * @property {Set<string>} pluginShortcutIds - the ids of the plugin shortcuts
+ * @property {Set<string>} providerSupportedIds - the ids of the core shortcuts the map provider supports
+ */
+
 // State is passed in explicitly, rather than held at module scope, so each map instance gets its own registry and can't leak shortcuts or provider support into another map's help panel.
 
+/**
+ * @param {KeyboardShortcutState} state
+ * @param {{ pluginId?: string, shortcut: KeyboardShortcutDefinition }} args
+ */
 const _registerKeyboardShortcut = (state, { shortcut }) => {
   const { pluginShortcutHelp, pluginShortcutIds } = state
   if (pluginShortcutIds.has(shortcut.id)) {
@@ -13,10 +26,19 @@ const _registerKeyboardShortcut = (state, { shortcut }) => {
   }
 }
 
+/**
+ * @param {KeyboardShortcutState} state
+ * @param {string[]} [ids]
+ */
 const _setProviderSupportedShortcuts = (state, ids = []) => {
   state.providerSupportedIds = new Set(ids)
 }
 
+/**
+ * @param {KeyboardShortcutState} state
+ * @param {Record<string, unknown>} [appConfig]
+ * @returns {KeyboardShortcutDefinition[]}
+ */
 const _getKeyboardShortcuts = (state, appConfig = {}) => {
   const filteredCore = coreShortcuts.filter(s => {
     // Must be supported by the map provider, unless the shortcut is map-provider-agnostic (no capability dependency, so no adapter needs to declare it).
@@ -38,6 +60,7 @@ const _getKeyboardShortcuts = (state, appConfig = {}) => {
 
 // One instance per map — see initialiseApp.js's getOrCreateRegistries.
 export function createKeyboardShortcutRegistry () {
+  /** @type {KeyboardShortcutState} */
   const state = {
     // Stores the actual shortcut objects in insertion order
     pluginShortcutHelp: [],
@@ -47,8 +70,11 @@ export function createKeyboardShortcutRegistry () {
   }
 
   return {
+    /** @param {{ pluginId?: string, shortcut: KeyboardShortcutDefinition }} args */
     registerKeyboardShortcut: (args) => _registerKeyboardShortcut(state, args),
+    /** @param {string[]} [ids] */
     setProviderSupportedShortcuts: (ids) => _setProviderSupportedShortcuts(state, ids),
+    /** @param {Record<string, unknown>} [appConfig] */
     getKeyboardShortcuts: (appConfig) => _getKeyboardShortcuts(state, appConfig)
   }
 }

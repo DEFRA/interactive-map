@@ -1,3 +1,16 @@
+/**
+ * @import { ChangeEventHandler } from 'react'
+ * @import { DatasetRegistry, DatasetsMenuItem } from '../../types.js'
+ */
+
+/**
+ * @typedef {Object} LayersMenuCheckboxProps
+ * @property {DatasetsMenuItem} menuGroupItem
+ * @property {DatasetRegistry} datasetRegistry
+ * @property {ChangeEventHandler<HTMLInputElement>} onChange
+ */
+
+/** @param {LayersMenuCheckboxProps} props */
 export const LayersMenuCheckbox = ({ menuGroupItem, datasetRegistry, onChange }) => {
   const registryDataset = datasetRegistry.getDataset(menuGroupItem.id)
   if (!registryDataset) {

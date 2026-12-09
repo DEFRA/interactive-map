@@ -9,6 +9,45 @@ import Icon from 'ol/style/Icon.js'
 import { collectTileFragments } from './vtTileFragments.js'
 import { hasSymbol } from '../../../../src/utils/symbolUtils.js'
 
+/**
+ * @import OlMap from 'ol/Map.js'
+ * @import OlGeometry from 'ol/geom/Geometry.js'
+ * @import { StyleFunction } from 'ol/style/Style.js'
+ * @import { Geometry, Position } from 'geojson'
+ * @import { HighlightFeature, HighlightStyle } from '../../../../src/types.js'
+ * @import { SymbolImageCache } from './symbolImages.js'
+ * @import { TaggedVectorLayer, TaggedVectorTileLayer } from '../types.js'
+ */
+
+/**
+ * A vector tile layer, with the style it had before highlighting and the highlight style
+ * function installed on it.
+ *
+ * @typedef {TaggedVectorTileLayer & {
+ *   _highlightOriginalStyle?: StyleFunction,
+ *   _highlightWrappedStyle?: StyleFunction
+ * }} HighlightedVectorTileLayer
+ */
+
+/**
+ * The symbol properties of a drawn point, set by the draw plugin.
+ *
+ * @typedef {Object} SymbolFeatureProperties
+ * @property {unknown} [symbol]
+ * @property {unknown} [symbolSvgContent]
+ * @property {string} [symbolActiveImageId]
+ * @property {string} [symbolSelectedImageId]
+ * @property {number[]} [symbolImageAnchor] - [x, y] as fractions from the top left
+ * @property {number} [symbolPixelRatio]
+ */
+
+/**
+ * The resolved normal symbol image of a dataset layer, tagged on the layer as 'symbolMeta' by the
+ * datasets plugin.
+ *
+ * @typedef {{ imageId: string, anchor: number[], pixelRatio: number }} SymbolMeta
+ */
+
 const CRS = 'EPSG:27700'
 const geoJsonFormat = new GeoJSON({ dataProjection: CRS, featureProjection: CRS })
 
@@ -20,6 +59,11 @@ const HIGHLIGHT_Z = 999
 // other plugins (e.g. draw) as independently-bundled scripts, each with its own copy of
 // ol, so a class reference from this bundle never matches an instance built by another.
 
+/**
+ * @param {HighlightStyle | undefined} styleEntry
+ * @param {boolean} isActive
+ * @returns {Style[]}
+ */
 const buildHighlightStyles = (styleEntry, isActive) => {
   if (!styleEntry) {
     return []
@@ -40,6 +84,10 @@ const buildHighlightStyles = (styleEntry, isActive) => {
   return styles
 }
 
+/**
+ * @param {Style | Style[] | void} style
+ * @returns {Style[]}
+ */
 const toStyleArray = (style) => {
   if (!style) {
     return []
@@ -51,8 +99,14 @@ const toStyleArray = (style) => {
 // the active/selected variant of that same icon instead — with the anchor and pixel ratio draw
 // resolved it at. Returns null (not []) for a non-symbol feature so the caller falls through to
 // buildHighlightStyles.
+/**
+ * @param {SymbolFeatureProperties | undefined} properties
+ * @param {boolean} isActive
+ * @param {SymbolImageCache | undefined} symbolImages
+ * @returns {Style[] | null}
+ */
 const buildSymbolHighlightStyle = (properties, isActive, symbolImages) => {
-  if (!hasSymbol(properties)) {
+  if (!properties || !hasSymbol(properties)) {
     return null
   }
   const imageId = isActive ? properties.symbolActiveImageId : properties.symbolSelectedImageId
@@ -73,8 +127,14 @@ const buildSymbolHighlightStyle = (properties, isActive, symbolImages) => {
 // filter-based behaviour.
 // ---------------------------------------------------------------------------
 
+/**
+ * @param {HighlightFeature[] | null | undefined} features
+ * @returns {{ keys: Set<string>, idProps: Record<string, string> }}
+ */
 const buildFeatureKeyIndex = (features) => {
+  /** @type {Set<string>} */
   const keys = new Set()
+  /** @type {Record<string, string>} */
   const idProps = {} // styleLayerId → idProperty
 
   for (const { layerId, featureId, idProperty } of features ?? []) {
@@ -87,11 +147,19 @@ const buildFeatureKeyIndex = (features) => {
   return { keys, idProps }
 }
 
+/**
+ * @param {OlMap} map
+ * @param {Set<string>} selectedKeys
+ * @param {Set<string>} activeKeys
+ * @param {Record<string, string>} idPropsMap - style layer id → id property
+ * @param {Record<string, HighlightStyle> | null | undefined} stylesMap
+ */
 const wrapVtLayers = (map, selectedKeys, activeKeys, idPropsMap, stylesMap) => {
-  map.getLayers().forEach(layer => {
-    if (layer.get('layerType') !== 'vectorTile') {
+  map.getLayers().forEach(mapLayer => {
+    if (mapLayer.get('layerType') !== 'vectorTile') {
       return
     }
+    const layer = /** @type {HighlightedVectorTileLayer} */ (mapLayer)
 
     const hasSelection = selectedKeys.size > 0 || activeKeys.size > 0
 
@@ -109,8 +177,10 @@ const wrapVtLayers = (map, selectedKeys, activeKeys, idPropsMap, stylesMap) => {
     if (!layer._highlightOriginalStyle || layer.getStyleFunction() !== layer._highlightWrappedStyle) {
       layer._highlightOriginalStyle = layer.getStyleFunction()
     }
-    const orig = layer._highlightOriginalStyle
+    // Set just above; a vector tile layer always has a style function
+    const orig = /** @type {StyleFunction} */ (layer._highlightOriginalStyle)
 
+    /** @type {StyleFunction} */
     const wrappedStyle = (feature, resolution) => {
       const base = orig(feature, resolution)
       // draw-ol's MVT tiles carry a 'mapbox-layer' object; tiles-backed datasets tag the OL
@@ -150,8 +220,13 @@ const wrapVtLayers = (map, selectedKeys, activeKeys, idPropsMap, stylesMap) => {
 // so a simple overlay Feature works correctly and needs no style-wrap.
 // ---------------------------------------------------------------------------
 
+/**
+ * @param {OlMap} map
+ * @returns {TaggedVectorLayer}
+ */
 const getOrCreateHighlightLayer = (map) => {
-  let layer = map.getLayers().getArray().find(mapLayer => mapLayer.get(HIGHLIGHT_MARKER))
+  let layer = /** @type {TaggedVectorLayer | undefined} */ (
+    map.getLayers().getArray().find(mapLayer => mapLayer.get(HIGHLIGHT_MARKER)))
   if (!layer) {
     layer = new VectorLayer({ source: new VectorSource(), zIndex: HIGHLIGHT_Z + 2 })
     layer.set(HIGHLIGHT_MARKER, true)
@@ -161,14 +236,25 @@ const getOrCreateHighlightLayer = (map) => {
   return layer
 }
 
+/**
+ * @param {OlMap} map
+ * @param {string} layerId
+ * @returns {TaggedVectorLayer | undefined}
+ */
 const findVectorLayer = (map, layerId) =>
-  map.getLayers().getArray().find(mapLayer =>
+  /** @type {TaggedVectorLayer | undefined} */ (map.getLayers().getArray().find(mapLayer =>
     mapLayer.get('layerType') === 'vector' && !mapLayer.get(HIGHLIGHT_MARKER) && mapLayer.get('layerId') === layerId
-  )
+  ))
 
 // interact's selectedFeatures carry a `properties` snapshot taken at selection time, which
 // goes stale for the symbol icon path once a map style change re-resolves the point's image
 // ids — reading straight off the live feature avoids showing the previous theme's variant.
+/**
+ * @param {OlMap} map
+ * @param {string} layerId
+ * @param {string | number | null | undefined} featureId
+ * @returns {SymbolFeatureProperties | undefined}
+ */
 const getLiveProperties = (map, layerId, featureId) => {
   if (featureId == null) {
     return undefined
@@ -179,7 +265,15 @@ const getLiveProperties = (map, layerId, featureId) => {
 
 // A dataset symbol point (unlike a drawn one) has no active/selected id of its own — every
 // feature in the layer shares one base imageId, so the variant is resolved from that instead.
+/**
+ * @param {OlMap} map
+ * @param {string} layerId
+ * @param {boolean} isActive
+ * @param {SymbolImageCache | undefined} symbolImages
+ * @returns {Style[] | null}
+ */
 const buildDatasetSymbolHighlightStyle = (map, layerId, isActive, symbolImages) => {
+  /** @type {SymbolMeta | null | undefined} */
   const symbolMeta = findVectorLayer(map, layerId)?.get('symbolMeta')
   if (!symbolMeta || !symbolImages) {
     return null
@@ -192,6 +286,14 @@ const buildDatasetSymbolHighlightStyle = (map, layerId, isActive, symbolImages) 
   return [new Style({ image: new Icon({ img: canvas, anchor: symbolMeta.anchor, scale: 1 / symbolMeta.pixelRatio }), zIndex: HIGHLIGHT_Z })]
 }
 
+/**
+ * @param {OlMap} map
+ * @param {VectorSource} source - the highlight overlay's source
+ * @param {HighlightFeature[]} features
+ * @param {boolean} isActive
+ * @param {Record<string, HighlightStyle> | null | undefined} stylesMap
+ * @param {SymbolImageCache | undefined} symbolImages
+ */
 const addVectorHighlights = (map, source, features, isActive, stylesMap, symbolImages) => {
   for (const { layerId, featureId, geometry } of features ?? []) {
     if (!geometry) {
@@ -202,7 +304,9 @@ const addVectorHighlights = (map, source, features, isActive, stylesMap, symbolI
       buildDatasetSymbolHighlightStyle(map, layerId, isActive, symbolImages) ??
       buildHighlightStyles(stylesMap?.[layerId], isActive)
     if (styles.length) {
-      const olFeature = new Feature({ geometry: geoJsonFormat.readGeometry(geometry) })
+      // A GeoJSON geometry always reads as an OpenLayers geometry
+      const olGeometry = /** @type {OlGeometry} */ (geoJsonFormat.readGeometry(geometry))
+      const olFeature = new Feature({ geometry: olGeometry })
       olFeature.setStyle(styles)
       source.addFeature(olFeature)
     }
@@ -213,24 +317,38 @@ const addVectorHighlights = (map, source, features, isActive, stylesMap, symbolI
 // Bounds
 // ---------------------------------------------------------------------------
 
+/**
+ * Calls `cb` with each position of a GeoJSON geometry.
+ *
+ * @param {{ type: string, coordinates?: unknown }} geometry
+ * @param {(x: number, y: number) => void} cb
+ */
 const expandBoundsFromGeometry = (geometry, cb) => {
   const { type, coordinates } = geometry
+  /** @param {Position} position */
   const visitCoord = ([x, y]) => cb(x, y)
+  /** @param {Position[]} ring */
   const visitRing = (ring) => ring.forEach(visitCoord)
 
+  // The type says what shape the coordinates have
   if (type === 'Point') {
-    visitCoord(coordinates)
+    visitCoord(/** @type {Position} */ (coordinates))
   } else if (type === 'MultiPoint' || type === 'LineString') {
-    coordinates.forEach(visitCoord)
+    /** @type {Position[]} */ (coordinates).forEach(visitCoord)
   } else if (type === 'MultiLineString' || type === 'Polygon') {
-    coordinates.forEach(visitRing)
+    /** @type {Position[][]} */ (coordinates).forEach(visitRing)
   } else if (type === 'MultiPolygon') {
-    coordinates.forEach(poly => poly.forEach(visitRing))
+    /** @type {Position[][][]} */ (coordinates).forEach(poly => poly.forEach(visitRing))
   } else {
     // unsupported/unrecognised geometry type — nothing to expand bounds by
   }
 }
 
+/**
+ * @param {OlMap} map
+ * @param {HighlightFeature} feature
+ * @returns {Geometry[]}
+ */
 const resolveGeometries = (map, { layerId, featureId, idProperty, geometry }) => {
   if (featureId != null) {
     const fragments = collectTileFragments(map, layerId, featureId, idProperty)
@@ -241,6 +359,10 @@ const resolveGeometries = (map, { layerId, featureId, idProperty, geometry }) =>
   return geometry ? [geometry] : []
 }
 
+/**
+ * @param {Geometry[]} geometries
+ * @returns {[number, number, number, number] | null}
+ */
 const computeBounds = (geometries) => {
   if (!geometries.length) {
     return null
@@ -273,6 +395,13 @@ const computeBounds = (geometries) => {
  *   load after selection) render the highlight automatically.
  * - VectorLayers (draw etc.): overlay Feature at zIndex 1001.
  * Returns EPSG:27700 bounds [minX, minY, maxX, maxY] for selected features, or null.
+ *
+ * @param {OlMap | null | undefined} map
+ * @param {HighlightFeature[] | null | undefined} selectedFeatures
+ * @param {HighlightFeature[] | null | undefined} activeFeatures
+ * @param {Record<string, HighlightStyle> | null | undefined} stylesMap
+ * @param {SymbolImageCache} [symbolImages]
+ * @returns {[number, number, number, number] | null}
  */
 export const updateHighlightedFeatures = (map, selectedFeatures, activeFeatures, stylesMap, symbolImages) => {
   if (!map) {
@@ -280,6 +409,7 @@ export const updateHighlightedFeatures = (map, selectedFeatures, activeFeatures,
   }
 
   // Determine which layerIds belong to plain VectorLayers vs VT layers
+  /** @type {Set<string>} */
   const vectorLayerIds = new Set()
   map.getLayers().forEach(l => {
     if (l.get('layerType') === 'vector' && !l.get(HIGHLIGHT_MARKER)) {
@@ -298,7 +428,8 @@ export const updateHighlightedFeatures = (map, selectedFeatures, activeFeatures,
 
   // VectorLayers — overlay
   const hlLayer = getOrCreateHighlightLayer(map)
-  const hlSource = hlLayer.getSource()
+  // The highlight layer is created with a source
+  const hlSource = /** @type {VectorSource} */ (hlLayer.getSource())
   hlSource.clear()
 
   const vecSelected = (selectedFeatures ?? []).filter(f => vectorLayerIds.has(f.layerId))

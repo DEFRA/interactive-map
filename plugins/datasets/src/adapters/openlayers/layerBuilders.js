@@ -9,6 +9,42 @@ import TileGrid from 'ol/tilegrid/TileGrid.js'
 import { logger } from '../../../../../src/services/logger.js'
 import { buildCanvasPatternStyle } from './canvasPatternStyle.js'
 
+/**
+ * @import { FeatureCollection } from 'geojson'
+ * @import OlFeature from 'ol/Feature.js'
+ * @import Layer from 'ol/layer/Layer.js'
+ * @import { StyleFunction } from 'ol/style/Style.js'
+ * @import { OpenLayersStyleContext } from '../../types.js'
+ * @import { OpenLayersDataset, OpenLayersFlatStyle } from './registry/openLayersDataset.js'
+ */
+
+/**
+ * A dataset's OL source: GeoJSON features, or vector tiles read as ol/Feature objects.
+ *
+ * @typedef {VectorSource<OlFeature> | VectorTileSource<OlFeature>} DatasetSource
+ */
+
+/**
+ * A dataset's OL layer.
+ *
+ * @typedef {VectorLayer<VectorSource<OlFeature>> | VectorTileLayer<VectorTileSource<OlFeature>, OlFeature>}
+ *   DatasetLayer
+ */
+
+/**
+ * The options createDatasetLayer passes to the layer class it picks for the source.
+ *
+ * @typedef {Object} DatasetLayerOptions
+ * @property {DatasetSource} source
+ * @property {OpenLayersFlatStyle | StyleFunction} style
+ * @property {number} opacity
+ * @property {boolean} visible
+ * @property {number} [minZoom]
+ * @property {number} [maxZoom]
+ * @property {number} zIndex
+ * @property {'vector'} [renderMode]
+ */
+
 // Data and map both use British National Grid, so no coordinate transformation is needed. The
 // OpenLayers provider registers the projection with OL.
 const PROJECTION = 'EPSG:27700'
@@ -20,7 +56,15 @@ const format = new GeoJSON({ dataProjection: PROJECTION, featureProjection: PROJ
 // at the shared default minZoom:6 vanished exactly at the map's own minZoom:6. Shifting both
 // bounds down by a tiny epsilon reproduces the Mapbox-style semantics using OL's opposite sense.
 const ZOOM_EPSILON = 1e-6
+/**
+ * @param {number | undefined} minZoom
+ * @returns {number | undefined}
+ */
 const toOlMinZoom = (minZoom) => (minZoom === undefined ? undefined : minZoom - ZOOM_EPSILON)
+/**
+ * @param {number | undefined} maxZoom
+ * @returns {number | undefined}
+ */
 const toOlMaxZoom = (maxZoom) => (maxZoom === undefined ? undefined : maxZoom - ZOOM_EPSILON)
 
 // Symbol (icon) layers always render above fill/stroke layers, regardless of add/remove order —
@@ -36,6 +80,7 @@ const DEFAULT_Z_INDEX = 0
 const OS_ORIGIN_EASTING = -238375
 const OS_ORIGIN_NORTHING = 1376256
 const OS_EXTENT_AT_ZOOM_0 = 1835008
+/** @type {{ origin: [number, number], extentAtZoom0: number }} */
 const OS_TILE_MATRIX_SET = {
   origin: [OS_ORIGIN_EASTING, OS_ORIGIN_NORTHING],
   extentAtZoom0: OS_EXTENT_AT_ZOOM_0
@@ -64,19 +109,20 @@ const OS_TILE_GRID = createTileGrid(OS_TILE_MATRIX_SET)
  * Reads GeoJSON into OL Features, promoting idProperty onto each feature's id first —
  * ol/format/GeoJSON has no "promoteId" source option like MapLibre's, so a property can only
  * become the feature's id by rewriting the raw GeoJSON before it's parsed.
- * @param {Object} geojson - a GeoJSON FeatureCollection
- * @param {string|null} idProperty
- * @returns {import('ol/Feature.js').default[]}
+ * @param {FeatureCollection} geojson - a GeoJSON FeatureCollection
+ * @param {string|null|undefined} idProperty
+ * @returns {OlFeature[]}
  */
 export const readGeoJSONFeatures = (geojson, idProperty) => {
+  // The format is created without a featureClass, so it reads ol/Feature objects
   if (!idProperty) {
-    return format.readFeatures(geojson)
+    return /** @type {OlFeature[]} */ (format.readFeatures(geojson))
   }
   const withPromotedIds = {
     ...geojson,
     features: geojson.features.map(feature => ({ ...feature, id: feature.properties?.[idProperty] ?? feature.id }))
   }
-  return format.readFeatures(withPromotedIds)
+  return /** @type {OlFeature[]} */ (format.readFeatures(withPromotedIds))
 }
 
 /**
@@ -97,8 +143,9 @@ const populateFromUrl = (olSource, url, idProperty, datasetId) => {
       }
       return response.json()
     })
-    .then(geojson => olSource.addFeatures(readGeoJSONFeatures(geojson, idProperty)))
-    .catch(error => logger.warn(`OpenLayers datasets adapter: failed to fetch geojson for dataset "${datasetId}" — ${error.message}`))
+    .then((/** @type {FeatureCollection} */ geojson) => olSource.addFeatures(readGeoJSONFeatures(geojson, idProperty)))
+    // fetch and response.json reject with an Error
+    .catch((/** @type {Error} */ error) => logger.warn(`OpenLayers datasets adapter: failed to fetch geojson for dataset "${datasetId}" — ${error.message}`))
 }
 
 /**
@@ -110,8 +157,8 @@ const populateFromUrl = (olSource, url, idProperty, datasetId) => {
  * tiles URL (see Dataset.sourceId), so the adapter's source cache naturally shares one
  * VectorTileSource between them; only the per-layer style/filter (see OpenLayersDataset.filter)
  * distinguishes which sourceLayer each one actually renders.
- * @param {Object} registryDataset - an OpenLayersDataset
- * @returns {import('ol/source/Vector.js').default|import('ol/source/VectorTile.js').default|null}
+ * @param {OpenLayersDataset} registryDataset - an OpenLayersDataset
+ * @returns {DatasetSource|null}
  */
 export const createDatasetSource = (registryDataset) => {
   const { source, id, idStrategy } = registryDataset
@@ -119,6 +166,7 @@ export const createDatasetSource = (registryDataset) => {
     return null
   }
   if (source.type === 'geojson') {
+    /** @type {VectorSource<OlFeature>} */
     const olSource = new VectorSource()
     if (typeof source.data === 'string') {
       populateFromUrl(olSource, source.data, idStrategy, id)
@@ -134,17 +182,21 @@ export const createDatasetSource = (registryDataset) => {
     // this codebase — see Dataset.sourceId's own Array.isArray check — but VectorTileSource's
     // urls option requires a real array.
     const urls = Array.isArray(source.tiles) ? source.tiles : [source.tiles]
+    // A real ol/Feature (not MVT's default RenderFeature) — needed so canvasPatternStyle.js's
+    // filter evaluator can call feature.getGeometry()/getProperties() the same way it does for
+    // GeoJSON-backed features, and so getFeaturesInExtent-style consumers work uniformly.
+    /** @type {MVT<OlFeature>} */
+    const mvtFormat = new MVT({ featureClass: Feature, idProperty: idStrategy || undefined })
     return new VectorTileSource({
-      // A real ol/Feature (not MVT's default RenderFeature) — needed so canvasPatternStyle.js's
-      // filter evaluator can call feature.getGeometry()/getProperties() the same way it does for
-      // GeoJSON-backed features, and so getFeaturesInExtent-style consumers work uniformly.
-      format: new MVT({ featureClass: Feature, idProperty: idStrategy || undefined }),
+      format: mvtFormat,
       urls,
       projection: PROJECTION,
       tileGrid: source.tileMatrixSet ? createTileGrid(source.tileMatrixSet) : OS_TILE_GRID
     })
   }
-  logger.warn(`OpenLayers datasets adapter: unsupported source type "${source.type}" (dataset "${id}")`)
+  // Not reached for a source built by OpenLayersDataset, which is always geojson or vector
+  const unsupportedSource = /** @type {{ type: string }} */ (source)
+  logger.warn(`OpenLayers datasets adapter: unsupported source type "${unsupportedSource.type}" (dataset "${id}")`)
   return null
 }
 
@@ -153,11 +205,12 @@ export const createDatasetSource = (registryDataset) => {
  * flat style, except for a pattern fill, which needs the genuinely crisp, CanvasPattern-based
  * style function from canvasPatternStyle.js instead — see that module's doc for why flat-style's
  * fill-pattern-src can't achieve this.
- * @param {Object} registryDataset - an OpenLayersDataset
- * @param {{ mapStyleId: string, pixelRatio: number, patternRegistry: Object, symbolRegistry: Object, getSymbolDataUri: Function, getPatternFill: Function, buildFilterEvaluator: Function }} context
- * @returns {Object|Array<Object>|import('ol/style/Style.js').StyleFunction}
+ * @param {OpenLayersDataset} registryDataset - an OpenLayersDataset
+ * @param {OpenLayersStyleContext} [context] - the adapter's style context. The default (empty) context
+ *   serves only a dataset with no pattern or symbol.
+ * @returns {OpenLayersFlatStyle|StyleFunction}
  */
-export const resolveLayerStyle = (registryDataset, context = {}) => {
+export const resolveLayerStyle = (registryDataset, context = /** @type {OpenLayersStyleContext} */ ({})) => {
   if (registryDataset.hasPattern) {
     return buildCanvasPatternStyle(registryDataset, context)
   }
@@ -168,14 +221,17 @@ export const resolveLayerStyle = (registryDataset, context = {}) => {
  * Build the OL layer for a dataset, wired to the given source — a Canvas VectorTileLayer for a
  * tiles-backed dataset, or a Canvas VectorLayer otherwise. For canvas patterns, also picks the
  * style pipeline (see resolveLayerStyle).
- * @param {Object} registryDataset - an OpenLayersDataset
- * @param {import('ol/source/Vector.js').default} olSource
- * @param {{ mapStyleId: string, pixelRatio: number, patternRegistry: Object, symbolRegistry: Object, getSymbolDataUri: Function, getPatternFill: Function, buildFilterEvaluator: Function }} context
- * @returns {import('ol/layer/Layer.js').default}
+ * @param {OpenLayersDataset} registryDataset - an OpenLayersDataset
+ * @param {DatasetSource} olSource
+ * @param {OpenLayersStyleContext} context
+ * @returns {DatasetLayer}
  */
 export const createDatasetLayer = (registryDataset, olSource, context) => {
   const isTileSource = olSource instanceof VectorTileSource
-  const LayerClass = isTileSource ? VectorTileLayer : VectorLayer
+  // The layer class is picked to match the source
+  const LayerClass = /** @type {new (options: DatasetLayerOptions) => DatasetLayer} */ (
+    isTileSource ? VectorTileLayer : VectorLayer
+  )
   const layer = new LayerClass({
     source: olSource,
     style: resolveLayerStyle(registryDataset, context),

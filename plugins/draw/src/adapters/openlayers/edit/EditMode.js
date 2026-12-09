@@ -12,6 +12,37 @@ import { ADAPTER_EVENTS } from '../../../adapterEvents.js'
 import { STYLES_CHANGED_EVENT } from '../core/internalEvents.js'
 import { createLiveStroke } from '../../../validation/liveStroke.js'
 
+/** @import OLMap from 'ol/Map.js' */
+/** @import SimpleGeometry from 'ol/geom/SimpleGeometry.js' */
+/** @import { Coordinate } from 'ol/coordinate.js' */
+/** @import { DrawManager } from '../core/OLDrawManager.js' */
+/** @import { FeatureStore } from '../core/featureStore.js' */
+/** @import { DrawStyles } from '../core/styles.js' */
+/** @import { SnapController } from '../snap/snapManager.js' */
+/** @import { HandleLayers, SelectionState } from './selectionState.js' */
+/** @import { TouchHandler } from './touchHandler.js' */
+/**
+ * @import { DrawModeInstance, EditFeature, InterfaceType, LiveStroke, ModeOptions, PlainGeometry,
+ *   UndoOp, UndoStack, VertexUndoOp } from '../types.js'
+ */
+
+/** @typedef {ReturnType<typeof wireLiveStroke>} LiveStrokeWiring */
+/** @typedef {ReturnType<typeof createVertexActions>} VertexActions */
+/** @typedef {ReturnType<typeof createKeyboardHandler>} KeyboardHandler */
+
+/**
+ * The parts of an edit_vertex session that buildModeApi drives and tears down.
+ *
+ * @typedef {Object} EditModeParts
+ * @property {TouchHandler} touchHandler
+ * @property {KeyboardHandler} keyboardHandler
+ * @property {{ destroy: () => void }} pointerHandlers
+ * @property {{ destroy: () => void }} modify
+ * @property {{ destroy: () => void }} mapSync
+ * @property {HandleLayers} layers
+ * @property {LiveStrokeWiring} live
+ */
+
 const TOUCH_INTERFACE = 'touch'
 const VERTEX_TYPE = 'vertex'
 // Live invalid-stroke wiring: re-validate the displayed geometry on every geometry
@@ -30,10 +61,16 @@ const VERTEX_TYPE = 'vertex'
 // edit and rebuild mid-drag, killing the in-progress drag. A style function +
 // map.render() repaints without ever touching the feature, so Modify's listener
 // never fires from our own bookkeeping.
+/** @param {{ map: OLMap, manager: DrawManager, olFeature: EditFeature }} deps */
 const wireLiveStroke = ({ map, manager, olFeature }) => {
   let invalid = false
   olFeature.setStyle(() => (invalid ? manager.styles.editFeatureStyleInvalid : manager.styles.editFeatureStyle))
-  const liveStroke = createLiveStroke({
+  // createLiveStroke also returns refresh(), which its JSDoc leaves out
+  const liveStroke = /** @type {LiveStroke} */ (/** @type {unknown} */ (createLiveStroke({
+    /**
+     * @param {boolean} next
+     * @param {string | null} reason
+     */
     onChange: (next, reason) => {
       invalid = next
       map.render()
@@ -41,7 +78,7 @@ const wireLiveStroke = ({ map, manager, olFeature }) => {
       // validity flips also gate the Done button (events.js dispatches them).
       manager.emit(ADAPTER_EVENTS.VALIDITY_CHANGE, { valid: !next, reason })
     }
-  })
+  })))
   const updateLiveValidity = () => {
     const geom = olFeature.getGeometry()
     const type = geom.getType()
@@ -50,7 +87,8 @@ const wireLiveStroke = ({ map, manager, olFeature }) => {
       ? Math.max(0, (coordinates[0]?.length ?? 1) - 1)
       : coordinates.length
     liveStroke.update({
-      feature: { type: 'Feature', geometry: { type, coordinates } },
+      // The OL geometry type names match GeoJSON's
+      feature: { type: 'Feature', geometry: /** @type {PlainGeometry} */ ({ type, coordinates }) },
       context: { mode: 'edit_vertex' },
       numVertices,
       onGeometryPreview: manager._previewValidator
@@ -77,6 +115,13 @@ const wireLiveStroke = ({ map, manager, olFeature }) => {
  */
 
 // Delete-selected-vertex and undo operations, shared by pointer, touch and keyboard input
+/**
+ * @param {Object} deps
+ * @param {EditFeature} deps.olFeature
+ * @param {UndoStack<UndoOp>} deps.undoStack
+ * @param {SelectionState} deps.selection
+ * @param {() => TouchHandler} deps.getTouchHandler
+ */
 const createVertexActions = ({ olFeature, undoStack, selection, getTouchHandler }) => {
   const { state, setState, syncGeom, emitGeometryValidation } = selection
 
@@ -100,7 +145,8 @@ const createVertexActions = ({ olFeature, undoStack, selection, getTouchHandler 
       return
     }
     const previousIndex = state.selectedVertexIndex
-    const restoredIndex = applyUndo(olFeature, op)
+    // The stack is cleared when a mode ends, so it holds only edit_vertex's own operations
+    const restoredIndex = applyUndo(olFeature, /** @type {VertexUndoOp} */ (op))
     syncGeom()
     // An undo commits the inverse change, so it must re-validate like any other
     // commit — otherwise the invalid stroke and the Done gate go stale.
@@ -119,8 +165,20 @@ const createVertexActions = ({ olFeature, undoStack, selection, getTouchHandler 
   return { doDeleteVertex, doUndo }
 }
 
+/**
+ * @param {Object} deps
+ * @param {OLMap} deps.map
+ * @param {HTMLElement} deps.container
+ * @param {DrawManager} deps.manager
+ * @param {SnapController | null} deps.snap
+ * @param {EditFeature} deps.olFeature
+ * @param {UndoStack<UndoOp>} deps.undoStack
+ * @param {SelectionState} deps.selection
+ * @returns {TouchHandler}
+ */
 const wireTouchHandler = ({ map, container, manager, snap, olFeature, undoStack, selection }) => {
   const { state, getState, setState, syncGeom, emitGeometryValidation } = selection
+  /** @param {number} index */
   const selectVertex = (index) => setState({ selectedVertexIndex: index, selectedVertexType: VERTEX_TYPE })
 
   const touchHandler = createTouchHandler({
@@ -172,6 +230,17 @@ const wireTouchHandler = ({ map, container, manager, snap, olFeature, undoStack,
   return touchHandler
 }
 
+/**
+ * @param {Object} deps
+ * @param {OLMap} deps.map
+ * @param {HTMLElement} deps.container
+ * @param {SnapController | null} deps.snap
+ * @param {UndoStack<UndoOp>} deps.undoStack
+ * @param {SelectionState} deps.selection
+ * @param {TouchHandler} deps.touchHandler
+ * @param {VertexActions} deps.actions
+ * @returns {KeyboardHandler}
+ */
 const wireKeyboardHandler = ({ map, container, snap, undoStack, selection, touchHandler, actions }) => {
   const { state, getState, setState, syncGeom, emitGeometryValidation } = selection
 
@@ -205,9 +274,19 @@ const wireKeyboardHandler = ({ map, container, snap, undoStack, selection, touch
 }
 
 // Style hot-swap on map style change + touch-target reposition on map resize
+/**
+ * @param {Object} deps
+ * @param {OLMap} deps.map
+ * @param {DrawManager} deps.manager
+ * @param {HandleLayers} deps.layers
+ * @param {SelectionState} deps.selection
+ * @param {TouchHandler} deps.touchHandler
+ * @param {LiveStrokeWiring} deps.live
+ */
 const wireMapSync = ({ map, manager, layers, selection, touchHandler, live }) => {
   const { state } = selection
 
+  /** @param {DrawStyles} styles */
   const onStylesChanged = (styles) => {
     // Re-assert through the live-stroke controller so an invalid (dashed) shape
     // stays dashed across a map style change.
@@ -239,11 +318,24 @@ const wireMapSync = ({ map, manager, layers, selection, touchHandler, live }) =>
 }
 
 // The mode interface consumed by OLDrawManager
+/**
+ * @param {Object} deps
+ * @param {DrawManager} deps.manager
+ * @param {FeatureStore} deps.store
+ * @param {EditFeature} deps.olFeature
+ * @param {ReturnType<EditFeature['getStyle']>} deps.originalFeatureStyle
+ * @param {SelectionState} deps.selection
+ * @param {VertexActions} deps.actions
+ * @param {EditModeParts} deps.parts
+ * @param {UndoStack<UndoOp>} deps.undoStack
+ * @returns {DrawModeInstance}
+ */
 const buildModeApi = ({ manager, store, olFeature, originalFeatureStyle, selection, actions, parts, undoStack }) => {
   const { state, setState, syncGeom, emitGeometryValidation } = selection
   const { touchHandler } = parts
 
   return {
+    /** @param {InterfaceType} type */
     setInterfaceType (type) {
       if (type === state.interfaceType) {
         return
@@ -262,6 +354,7 @@ const buildModeApi = ({ manager, store, olFeature, originalFeatureStyle, selecti
 
     // Committed-verdict write (events.js): routed through the live-stroke
     // controller so its cached state stays in sync with the rendered style.
+    /** @param {boolean} invalid */
     setInvalid (invalid) {
       parts.live.liveStroke.set(invalid)
     },
@@ -285,6 +378,7 @@ const buildModeApi = ({ manager, store, olFeature, originalFeatureStyle, selecti
     // change — for the spatial listbox's roving-tabindex move. Same shape as the local
     // selectVertex closure in wireTouchHandler above, promoted here since buildModeApi needs
     // its own entry point too.
+    /** @param {number} index */
     selectVertex (index) {
       setState({ selectedVertexIndex: index, selectedVertexType: index < state.vertices.length ? VERTEX_TYPE : 'midpoint' })
       touchHandler.updateTargetPosition()
@@ -295,6 +389,7 @@ const buildModeApi = ({ manager, store, olFeature, originalFeatureStyle, selecti
     // Enter/Space confirm on a midpoint item. Mirrors onTap's own midpoint-insert handling
     // above exactly (insertAtMidpoint already inserts with no offset — that's how tap-to-insert
     // already works, no keyboard-style directional nudge to strip).
+    /** @param {number} index - a flat index: midpoints follow the vertices */
     insertVertexAtMidpoint (index) {
       const result = insertAtMidpoint(olFeature, state.midpoints, index, state.vertices.length)
       if (!result) {
@@ -309,9 +404,15 @@ const buildModeApi = ({ manager, store, olFeature, originalFeatureStyle, selecti
 
     // Replaces the whole shape (e.g. a corrected boundary from the consumer) as one undoable
     // commit. Vertex indices no longer refer to the same points, so the selection is cleared.
+    /** @param {{ coordinates: PlainGeometry['coordinates'] | Coordinate }} geometry - the new coordinates */
     setGeometry (geometry) {
-      const geom = olFeature.getGeometry()
-      undoStack.push({ type: 'replace_geometry', previousCoordinates: geom.getCoordinates() })
+      // Read as a SimpleGeometry, whose setCoordinates takes any of the shapes' coordinate arrays
+      const geom = /** @type {SimpleGeometry} */ (olFeature.getGeometry())
+      undoStack.push({
+        type: 'replace_geometry',
+        // A line or polygon always has coordinates
+        previousCoordinates: /** @type {PlainGeometry['coordinates']} */ (geom.getCoordinates())
+      })
       geom.setCoordinates(geometry.coordinates)
       syncGeom()
       emitGeometryValidation()
@@ -336,13 +437,17 @@ const buildModeApi = ({ manager, store, olFeature, originalFeatureStyle, selecti
 }
 
 /**
- * @returns {{ setInterfaceType, done, cancel, undo, deleteVertex, nudgeSelectedVertex, getVertexItems, selectVertex, insertVertexAtMidpoint, destroy } | null}
+ * @param {{ map: OLMap, manager: DrawManager, options: ModeOptions }} params
+ * @returns {DrawModeInstance | null} the mode API (setInterfaceType, done, setInvalid, cancel, undo,
+ *   deleteVertex, nudgeSelectedVertex, getVertexItems, selectVertex, insertVertexAtMidpoint,
+ *   setGeometry, destroy), or null when the feature is not in the store
  */
 export const createEditMode = ({ map, manager, options }) => {
   const { featureId, container, interfaceType, deleteVertexButtonId, snap } = options
   const { store, undoStack } = manager
 
-  const olFeature = store.getOL(featureId)
+  // edit_vertex is entered only for a line or polygon feature
+  const olFeature = /** @type {EditFeature | null} */ (store.getOL(featureId))
   if (!olFeature) {
     return null
   }

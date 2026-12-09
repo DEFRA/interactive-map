@@ -3,6 +3,10 @@ import { ARROW_KEYS, ARROW_OFFSETS, isInteractiveElementFocused, isUndoShortcut,
 import { getCoords } from './geometryHelpers.js'
 import { stopIfGlobalAltKey } from '../../../../../../../src/utils/globalAltShortcuts.js'
 
+/** @import { LngLat } from 'maplibre-gl' */
+/** @import { ArrowKey, Coord, LngLatPair } from '../../types.js' */
+/** @import { EditVertexContext, EditVertexState } from './types.js' */
+
 /**
  * Keyboard interaction for the vertex-edit mode: arrow-key vertex movement/insertion,
  * space-to-select, Escape, and Cmd/Ctrl+Z undo. Mixed into EditVertexMode.
@@ -10,6 +14,11 @@ import { stopIfGlobalAltKey } from '../../../../../../../src/utils/globalAltShor
 export const keyboardHandlers = {
   ...sharedKeyboardHandlers,
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {KeyboardEvent} event
+   */
   onKeydown (state, event) {
     if (isInteractiveElementFocused(state)) {
       return
@@ -36,6 +45,11 @@ export const keyboardHandlers = {
   },
 
   // Space always cancels the default; with no active selection it starts keyboard editing.
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {KeyboardEvent} event
+   */
   handleSpace (state, event) {
     event.preventDefault()
     if (state.selectedVertexIndex < 0) {
@@ -44,17 +58,26 @@ export const keyboardHandlers = {
   },
 
   // Alt+arrow steps to the next vertex/midpoint; a plain arrow nudges the selected vertex.
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {KeyboardEvent} event - an arrow key
+   */
   handleArrowKey (state, event) {
     event.preventDefault()
     event.stopPropagation()
     if (event.altKey) {
-      this.updateVertex(state, event.key)
+      this.updateVertex(state, /** @type {ArrowKey} */ (event.key))
       return
     }
     this.moveVertexByKey(state, event)
   },
 
   // Space with no active selection: select the first vertex for keyboard editing.
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   */
   startKeyboardSelection (state) {
     const snap = getSnapInstance(this.map)
     if (snap) {
@@ -72,6 +95,11 @@ export const keyboardHandlers = {
   },
 
   // Arrow key with a selected vertex: insert (midpoint) or nudge the vertex, honouring snap.
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {KeyboardEvent} event - an arrow key
+   */
   moveVertexByKey (state, event) {
     if (state.selectedVertexType === 'midpoint') {
       this.insertVertex(state, event)
@@ -96,11 +124,23 @@ export const keyboardHandlers = {
   // Resolve the destination coordinate for a keyboard nudge, applying or breaking
   // snap — delegates to the shared resolver (utils/snapMovement.js) also used by
   // MapControls' nudgeVertexByDelta, so both snap identically.
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {KeyboardEvent} event - an arrow key
+   * @param {Coord} currentCoord
+   * @returns {LngLat | LngLatPair}
+   */
   _keyboardMoveTarget (state, event, currentCoord) {
     const [dx, dy] = ARROW_OFFSETS[event.key]
     return this.resolveSnapTarget(state, dx, dy, currentCoord, () => this.getNewCoord(state, event))
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {KeyboardEvent} event
+   */
   onKeyup (state, event) {
     if (isInteractiveElementFocused(state)) {
       return

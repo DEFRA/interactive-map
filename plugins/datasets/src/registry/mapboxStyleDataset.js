@@ -1,6 +1,16 @@
 import { Dataset } from './dataset.js'
 import { hashString } from '../../../../src/utils/hashString.js'
 
+/** @import { FilterExpression } from '../index.js' */
+
+/**
+ * The layers a dataset renders to, with the value of one of the dataset's properties.
+ *
+ * @template {MapboxStyleDataset} D
+ * @template {'visibility' | 'opacity' | 'filter'} K
+ * @typedef {{ layerIds: string[] } & Pick<D, K>} LayersWithValue
+ */
+
 /**
  * Adds the Mapbox Style Spec's declarative model on top of Dataset: filter expressions,
  * the sources/layers split (sourceId/leafLayerIds/layerIds), and aggregating opacity/
@@ -8,6 +18,7 @@ import { hashString } from '../../../../src/utils/hashString.js'
  * expression dialect); Esri has no equivalent, so EsriDataset extends Dataset directly.
  */
 export class MapboxStyleDataset extends Dataset {
+  /** @returns {FilterExpression} */
   get _hiddenFeaturesIdExpression () {
     if (this.hasDynamicGeoJSON) {
       return this.dynamicGeoJSON.hiddenFeaturesIdExpression
@@ -18,6 +29,7 @@ export class MapboxStyleDataset extends Dataset {
     return ['to-string', ['id']]
   }
 
+  /** @returns {FilterExpression | null} */
   get _hiddenFeaturesFilter () {
     const hiddenFeatures = this.hiddenFeatures?.filter(id => id !== -1)
     if (!hiddenFeatures?.length) {
@@ -26,7 +38,9 @@ export class MapboxStyleDataset extends Dataset {
     return ['!', ['in', this._hiddenFeaturesIdExpression, ['literal', hiddenFeatures.map(String)]]]
   }
 
+  /** @returns {FilterExpression | null} */
   get filter () {
+    /** @type {FilterExpression} */
     const filter = ['all']
     if (this.parent?.filter) {
       filter.push(this.parent.filter)
@@ -41,14 +55,17 @@ export class MapboxStyleDataset extends Dataset {
     if (filter.length === 1) {
       return null
     }
-    return filter.length > 2 ? filter : filter[1]
+    // With one condition, filter[1] is that condition's expression
+    return filter.length > 2 ? filter : /** @type {FilterExpression} */ (filter[1])
   }
 
   // Layer ids this dataset renders to — override per adapter (MapLibre: up to 3; OL: at most 1).
+  /** @returns {string[]} */
   get leafLayerIds () {
     return []
   }
 
+  /** @returns {string[]} */
   get layerIds () {
     if (this.hasSublayers) {
       return this.sublayers.flatMap(sublayer => sublayer.layerIds).filter(Boolean)
@@ -56,13 +73,20 @@ export class MapboxStyleDataset extends Dataset {
     return this.leafLayerIds
   }
 
+  /**
+   * @template {'visibility' | 'opacity' | 'filter'} K
+   * @param {K} valueName
+   * @param {false | 'hasHiddenFeatures'} [condition] - only include layers of datasets where this is true
+   * @returns {Array<LayersWithValue<this, K>>}
+   */
   getLayersWithValue (valueName, condition = false) {
+    /** @type {Array<LayersWithValue<this, K>>} */
     const response = []
     if (condition === false || this[condition]) {
       const layerIds = this.leafLayerIds
       if (layerIds.length) {
         const value = this[valueName]
-        response.push({ layerIds, [valueName]: value })
+        response.push(/** @type {LayersWithValue<this, K>} */ ({ layerIds, [valueName]: value }))
       }
     }
 
@@ -92,8 +116,10 @@ export class MapboxStyleDataset extends Dataset {
     return this.getLayersWithValue('filter', 'hasHiddenFeatures')
   }
 
+  /** @returns {string} */
   get sourceId () {
-    if (this.isSublayer) { return this.parent.sourceId }
+    // A sublayer's parent is in the registry
+    if (this.isSublayer) { return /** @type {this} */ (this.parent).sourceId }
     if (this.hasDynamicGeoJSON) { return this.dynamicGeoJSON.sourceId }
     if (this.tiles) {
       const tilesKey = Array.isArray(this.tiles) ? this.tiles.join(',') : this.tiles

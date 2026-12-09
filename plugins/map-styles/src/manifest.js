@@ -2,6 +2,9 @@
 import { MapStylesInit } from './MapStylesInit.jsx'
 import { MapStyles } from './MapStyles.jsx'
 
+/** @import { PluginManifest } from '../../../src/types.js' */
+
+/** @type {PluginManifest} */
 export const manifest = {
   InitComponent: MapStylesInit,
 

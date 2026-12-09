@@ -2,6 +2,8 @@ import { useEffect } from 'react'
 import { useConfig } from '../store/configContext.js'
 import { useService } from '../store/serviceContext.js'
 
+/** @import { EventHandler } from '../../services/eventBus.js' */
+
 /**
  * Subscribes to map events via the shared event bus for the lifetime of
  * the consuming component. Handlers are automatically unsubscribed on
@@ -10,7 +12,7 @@ import { useService } from '../store/serviceContext.js'
  * Supported events include clicks, pans, zooms, style changes and more
  * — see `EVENTS` in `config/events.js` for the full list.
  *
- * @param {Object<string, Function>} [eventMap={}] - A map of event names to
+ * @param {Record<string, EventHandler>} [eventMap={}] - A map of event names to
  *   callback functions.
  */
 export function useMapEvents (eventMap = {}) {
@@ -22,10 +24,11 @@ export function useMapEvents (eventMap = {}) {
       return undefined
     }
 
+    /** @type {Record<string, EventHandler>} */
     const handlers = {}
 
     Object.entries(eventMap).forEach(([eventName, callback]) => {
-      const handler = (event) => callback(event)
+      const handler = (/** @type {unknown} */ event) => callback(event)
       handlers[eventName] = handler
       eventBus.on(eventName, handler)
     })

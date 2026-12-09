@@ -15,7 +15,8 @@ export function useMapLoading () {
   const [isMapLoading, setIsMapLoading] = useState(() => Boolean(mapLoading?.isLoading()))
 
   useLayoutEffect(() => {
-    mapLoading?.attachTo(layoutRefs.appContainerRef.current)
+    // attachTo() ignores a missing element
+    mapLoading?.attachTo(/** @type {HTMLElement} */ (layoutRefs.appContainerRef.current))
   }, [])
 
   useEffect(() => {

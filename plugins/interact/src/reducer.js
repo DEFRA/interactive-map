@@ -1,3 +1,29 @@
+/**
+ * @import { Geometry } from 'geojson'
+ * @import { InteractStateValues, ListboxActiveFeature, SelectedFeature } from './types.js'
+ */
+
+/**
+ * The payload of TOGGLE_SELECTED_FEATURES.
+ *
+ * @typedef {Object} ToggleSelectedFeaturesPayload
+ * @property {string | number} featureId
+ * @property {boolean} [multiSelect] - whether the feature is added to or removed from the selection
+ * @property {string} [layerId]
+ * @property {string} [idProperty]
+ * @property {boolean} [addToExisting=true] - `false` unselects the feature
+ * @property {boolean} [replaceAll=false] - whether the feature replaces the selection, even with multiSelect
+ * @property {Record<string, unknown> | null} [properties]
+ * @property {Geometry} [geometry]
+ */
+
+/**
+ * The payload of the marker selection actions.
+ *
+ * @typedef {{ markerId: string, multiSelect?: boolean }} MarkerSelectionPayload
+ */
+
+/** @type {InteractStateValues} */
 const initialState = {
   enabled: false,
   layers: [],
@@ -13,6 +39,11 @@ const initialState = {
   listboxFocused: false
 }
 
+/**
+ * @param {InteractStateValues} state
+ * @param {Partial<InteractStateValues>} payload - the options to enable with
+ * @returns {InteractStateValues}
+ */
 const enable = (state, payload) => {
   return {
     ...state,
@@ -21,6 +52,10 @@ const enable = (state, payload) => {
   }
 }
 
+/**
+ * @param {InteractStateValues} state
+ * @returns {InteractStateValues}
+ */
 const disable = (state) => {
   return {
     ...state,
@@ -34,6 +69,10 @@ const disable = (state) => {
 /**
  * Toggle a feature in the selectedFeatures Set.
  * Structure of items in Set: { featureId: string, layerId: string, idProperty: string }
+ *
+ * @param {InteractStateValues} state
+ * @param {ToggleSelectedFeaturesPayload} payload
+ * @returns {InteractStateValues}
  */
 const toggleSelectedFeatures = (state, payload) => {
   const { featureId, multiSelect, layerId, idProperty, addToExisting = true, replaceAll = false, properties, geometry } = payload
@@ -51,6 +90,7 @@ const toggleSelectedFeatures = (state, payload) => {
 
   // Define the feature object once to avoid repetition
   const featureObj = { featureId, layerId, idProperty, properties, geometry }
+  /** @type {SelectedFeature[]} */
   let nextSelected
 
   // 2. Determine New State
@@ -73,6 +113,11 @@ const toggleSelectedFeatures = (state, payload) => {
   return { ...state, selectedFeatures: nextSelected, selectedMarkers: multiSelect && !replaceAll ? state.selectedMarkers : [] }
 }
 
+/**
+ * @param {InteractStateValues} state
+ * @param {MarkerSelectionPayload} payload
+ * @returns {InteractStateValues}
+ */
 const toggleSelectedMarkers = (state, { markerId, multiSelect }) => {
   const current = state.selectedMarkers
   const exists = current.includes(markerId)
@@ -87,6 +132,10 @@ const toggleSelectedMarkers = (state, { markerId, multiSelect }) => {
   }
 }
 
+/**
+ * @param {InteractStateValues} state
+ * @returns {InteractStateValues}
+ */
 const clearSelectedFeatures = (state) => {
   return {
     ...state,
@@ -95,14 +144,28 @@ const clearSelectedFeatures = (state) => {
   }
 }
 
+/**
+ * @param {InteractStateValues} state
+ * @param {ListboxActiveFeature | null | undefined} payload
+ * @returns {InteractStateValues}
+ */
 const setListboxActive = (state, payload) => ({ ...state, listboxActiveItem: payload ?? null })
 
+/**
+ * @param {InteractStateValues} state
+ * @param {boolean} payload - whether focus is in the listbox
+ * @returns {InteractStateValues}
+ */
 const setListboxFocused = (state, payload) => ({ ...state, listboxFocused: !!payload })
 
 /**
  * Explicitly select a marker. Has no effect if already selected.
  * In single-select mode, clears selectedFeatures and replaces the selection.
  * In multi-select mode, adds to the existing selection.
+ *
+ * @param {InteractStateValues} state
+ * @param {MarkerSelectionPayload} payload
+ * @returns {InteractStateValues}
  */
 const selectMarker = (state, { markerId, multiSelect }) => {
   const current = state.selectedMarkers
@@ -119,6 +182,10 @@ const selectMarker = (state, { markerId, multiSelect }) => {
 
 /**
  * Explicitly unselect a marker. Has no effect if not selected.
+ *
+ * @param {InteractStateValues} state
+ * @param {MarkerSelectionPayload} payload
+ * @returns {InteractStateValues}
  */
 const unselectMarker = (state, { markerId }) => {
   const current = state.selectedMarkers
@@ -131,6 +198,11 @@ const unselectMarker = (state, { markerId }) => {
   }
 }
 
+/**
+ * @param {InteractStateValues} state
+ * @param {SelectedFeature[]} features
+ * @returns {InteractStateValues}
+ */
 const setSelectedFeatures = (state, features) => ({
   ...state,
   selectedFeatures: features

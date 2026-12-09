@@ -2,6 +2,28 @@ import { addDatasetToMenu, removeDatasetsFromMenu } from './datasetsToMenu.js'
 import { mappedDatasetsReducer } from './mappedDatasetsReducer.js'
 import { logger } from '../../../../src/services/logger.js'
 
+/**
+ * @import { MapStyleConfig } from '../../../../src/types.js'
+ * @import { Dataset, DatasetStyle } from '../index.js'
+ * @import {
+ *   AdapterMethodName, DatasetDefinition, DatasetsGlobals, DatasetsMenuGroup, DatasetsPluginStateValues
+ * } from '../types.js'
+ */
+
+/**
+ * The reducer's state. The dataset registry is added to the initial state by manifest.js.
+ *
+ * @typedef {Omit<DatasetsPluginStateValues, 'datasetRegistry'>
+ *   & Partial<Pick<DatasetsPluginStateValues, 'datasetRegistry'>>} DatasetsReducerState
+ */
+
+/**
+ * Which dataset's features to show or hide. A call without a scope gives a null id, which is not found.
+ *
+ * @typedef {{ datasetId: string | null, featureIds: Array<string | number> }} FeatureVisibilityPayload
+ */
+
+/** @type {DatasetsReducerState} */
 const initialState = {
   globals: {
     visible: true,
@@ -22,18 +44,41 @@ const initialState = {
   menuInitialised: false
 }
 
+/**
+ * Logs an error when the dataset is not in the state.
+ *
+ * @param {DatasetsReducerState} state
+ * @param {string | null} datasetId
+ * @param {string} prefix - the start of the error message
+ * @param {string} [suffix] - the end of the error message
+ * @returns {datasetId is string} whether the dataset is in the state (a null id is not)
+ */
 const validateDatasetExists = (state, datasetId, prefix, suffix = 'not found') => {
-  if (!state.mappedDatasets[datasetId]) {
+  // A null id is looked up as the key 'null', so is not found
+  if (!state.mappedDatasets[/** @type {string} */ (datasetId)]) {
     logger.error(`${prefix}: Dataset with id '${datasetId}' ${suffix}`)
     return false
   }
   return true
 }
 
+/**
+ * Queues a layer adapter method call, for DatasetsInit to run.
+ *
+ * @param {AdapterMethodName} method
+ * @param {unknown[]} parameters
+ * @param {DatasetsReducerState} state
+ * @returns {DatasetsReducerState}
+ */
 const addAction = (method, parameters, state) => {
   return { ...state, actionsArray: [...state.actionsArray, { method, parameters }] }
 }
 
+/**
+ * @param {DatasetsReducerState} state
+ * @param {Partial<DatasetsGlobals>} payload
+ * @returns {DatasetsReducerState}
+ */
 const setGlobalState = (state, payload) => {
   // For now we only have opacityMode, but if we add more global state
   // properties we may not require applyGlobalOpacity to be triggered here.
@@ -43,6 +88,11 @@ const setGlobalState = (state, payload) => {
   })
 }
 
+/**
+ * @param {DatasetsReducerState} state
+ * @param {{ menu: DatasetsMenuGroup[] }} payload
+ * @returns {DatasetsReducerState}
+ */
 const setMenu = (state, payload) => {
   const { menu } = payload
   return {
@@ -52,6 +102,11 @@ const setMenu = (state, payload) => {
   }
 }
 
+/**
+ * @param {DatasetsReducerState} state
+ * @param {{ mappedDatasets: Record<string, DatasetDefinition>, orderedDatasets: string[] }} payload
+ * @returns {DatasetsReducerState}
+ */
 const setDatasets = (state, payload) => {
   const { mappedDatasets, orderedDatasets } = payload
 
@@ -62,6 +117,11 @@ const setDatasets = (state, payload) => {
   }
 }
 
+/**
+ * @param {DatasetsReducerState} state
+ * @param {{ dataset: Dataset, mapStyle: MapStyleConfig | null | undefined }} payload
+ * @returns {DatasetsReducerState}
+ */
 const addDataset = (state, payload) => {
   const { dataset, mapStyle } = payload
   if (state.mappedDatasets[dataset.id]) {
@@ -79,6 +139,11 @@ const addDataset = (state, payload) => {
   })
 }
 
+/**
+ * @param {DatasetsReducerState} state
+ * @param {{ id: string }} payload
+ * @returns {DatasetsReducerState}
+ */
 const removeDataset = (state, payload) => {
   const { id } = payload
   if (!validateDatasetExists(state, id, 'removeDataset')) {
@@ -98,6 +163,11 @@ const removeDataset = (state, payload) => {
   }
 }
 
+/**
+ * @param {DatasetsReducerState} state
+ * @param {{ datasetId: string, visible: boolean }} payload
+ * @returns {DatasetsReducerState}
+ */
 const setDatasetVisibility = (state, payload) => {
   const { datasetId, visible } = payload
   if (!validateDatasetExists(state, datasetId, 'setDatasetVisibility')) {
@@ -113,6 +183,11 @@ const setDatasetVisibility = (state, payload) => {
   })
 }
 
+/**
+ * @param {DatasetsReducerState} state
+ * @param {{ visible: boolean }} payload
+ * @returns {DatasetsReducerState}
+ */
 const setGlobalVisibility = (state, payload) => {
   const { visible } = payload
 
@@ -122,6 +197,11 @@ const setGlobalVisibility = (state, payload) => {
   })
 }
 
+/**
+ * @param {DatasetsReducerState} state
+ * @param {FeatureVisibilityPayload} payload
+ * @returns {DatasetsReducerState}
+ */
 const hideFeatures = (state, payload) => {
   const { datasetId, featureIds } = payload
   if (!validateDatasetExists(state, datasetId, 'setFeatureVisibility - hideFeatures')) {
@@ -138,6 +218,11 @@ const hideFeatures = (state, payload) => {
   })
 }
 
+/**
+ * @param {DatasetsReducerState} state
+ * @param {FeatureVisibilityPayload} payload
+ * @returns {DatasetsReducerState}
+ */
 const showFeatures = (state, payload) => {
   const { datasetId, featureIds } = payload
   if (!validateDatasetExists(state, datasetId, 'setFeatureVisibility - showFeatures')) {
@@ -154,6 +239,11 @@ const showFeatures = (state, payload) => {
   })
 }
 
+/**
+ * @param {DatasetsReducerState} state
+ * @param {DatasetsReducerState['actionsArray'] | undefined} completedActions - the actions DatasetsInit has run
+ * @returns {DatasetsReducerState}
+ */
 const removeAdapterActions = (state, completedActions) => {
   if (!completedActions?.length) { return state }
   return {
@@ -162,6 +252,11 @@ const removeAdapterActions = (state, completedActions) => {
   }
 }
 
+/**
+ * @param {DatasetsReducerState} state
+ * @param {{ datasetId: string, styleChanges: DatasetStyle, mapStyle: MapStyleConfig | null | undefined }} payload
+ * @returns {DatasetsReducerState}
+ */
 const setDatasetStyle = (state, payload) => {
   const { datasetId, styleChanges, mapStyle } = payload
   if (!validateDatasetExists(state, datasetId, 'setDatasetStyle')) {
@@ -176,6 +271,11 @@ const setDatasetStyle = (state, payload) => {
   })
 }
 
+/**
+ * @param {DatasetsReducerState} state
+ * @param {{ datasetId: string, opacity: number }} payload
+ * @returns {DatasetsReducerState}
+ */
 const setOpacity = (state, payload) => {
   const { datasetId, opacity } = payload
   if (!validateDatasetExists(state, datasetId, 'setOpacity')) {
@@ -190,6 +290,11 @@ const setOpacity = (state, payload) => {
   })
 }
 
+/**
+ * @param {DatasetsReducerState} state
+ * @param {{ opacity: number }} payload
+ * @returns {DatasetsReducerState}
+ */
 const setGlobalOpacity = (state, payload) => {
   const { opacity } = payload
   return addAction('applyGlobalOpacity', [], {

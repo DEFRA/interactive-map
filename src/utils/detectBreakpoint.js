@@ -1,3 +1,19 @@
+/** @typedef {'mobile' | 'tablet' | 'desktop'} Breakpoint */
+
+/**
+ * @typedef {Object} BreakpointDetector
+ * @property {(fn: (type: Breakpoint) => void) => () => boolean} subscribe - adds a listener; returns a
+ *   function that removes it
+ * @property {() => Breakpoint | 'unknown'} getBreakpoint
+ * @property {() => void} destroy
+ */
+
+/**
+ * @param {number} width
+ * @param {number} maxMobileWidth
+ * @param {number} minDesktopWidth
+ * @returns {Breakpoint}
+ */
 function getBreakpointType (width, maxMobileWidth, minDesktopWidth) {
   if (width <= maxMobileWidth) {
     return 'mobile'
@@ -8,6 +24,14 @@ function getBreakpointType (width, maxMobileWidth, minDesktopWidth) {
   return 'tablet'
 }
 
+/**
+ * Detects the breakpoint from the width of a container element.
+ *
+ * @param {HTMLElement} containerEl
+ * @param {(width: number) => Breakpoint} getType
+ * @param {(type: Breakpoint) => void} notifyListeners
+ * @returns {{ initialType: Breakpoint, cleanup: () => void }}
+ */
 function createContainerDetector (containerEl, getType, notifyListeners) {
   containerEl.style.containerType = 'inline-size'
 
@@ -16,7 +40,8 @@ function createContainerDetector (containerEl, getType, notifyListeners) {
   containerEl.dataset.breakpoint = initialType
 
   const observer = new window.ResizeObserver((entries) => {
-    const width = entries[0]?.borderBoxSize?.[0]?.inlineSize || entries[0]?.contentRect.width
+    // The observer always reports an entry for the one element it observes
+    const width = /** @type {number} */ (entries[0]?.borderBoxSize?.[0]?.inlineSize || entries[0]?.contentRect.width)
     const type = getType(width)
     containerEl.dataset.breakpoint = type
     notifyListeners(type)
@@ -34,6 +59,14 @@ function createContainerDetector (containerEl, getType, notifyListeners) {
   }
 }
 
+/**
+ * Detects the breakpoint from the width of the viewport, using media queries.
+ *
+ * @param {number} maxMobileWidth
+ * @param {number} minDesktopWidth
+ * @param {(type: Breakpoint) => void} notifyListeners
+ * @returns {{ cleanup: () => void }}
+ */
 function createViewportDetector (maxMobileWidth, minDesktopWidth, notifyListeners) {
   const mq = {
     mobile: window.matchMedia(`(max-width: ${maxMobileWidth}px)`),
@@ -41,6 +74,7 @@ function createViewportDetector (maxMobileWidth, minDesktopWidth, notifyListener
   }
 
   const detect = () => {
+    /** @type {Breakpoint} */
     let type = 'tablet'
     if (mq.mobile.matches) {
       type = 'mobile'
@@ -64,10 +98,23 @@ function createViewportDetector (maxMobileWidth, minDesktopWidth, notifyListener
   }
 }
 
+/**
+ * Tracks the current breakpoint, from the container's width if a container is given, otherwise from
+ * the viewport's.
+ *
+ * @param {Object} options
+ * @param {number} options.maxMobileWidth
+ * @param {number} options.minDesktopWidth
+ * @param {HTMLElement | null} [options.containerEl]
+ * @returns {BreakpointDetector}
+ */
 function createBreakpointDetector ({ maxMobileWidth, minDesktopWidth, containerEl }) {
+  /** @type {Breakpoint | 'unknown'} */
   let lastBreakpoint = 'unknown'
+  /** @type {Set<(type: Breakpoint) => void>} */
   const listeners = new Set()
 
+  /** @param {Breakpoint} type */
   const notifyListeners = (type) => {
     if (type !== lastBreakpoint) {
       lastBreakpoint = type
@@ -79,6 +126,7 @@ function createBreakpointDetector ({ maxMobileWidth, minDesktopWidth, containerE
     }
   }
 
+  /** @param {number} width */
   const getType = (width) => getBreakpointType(width, maxMobileWidth, minDesktopWidth)
 
   let cleanup

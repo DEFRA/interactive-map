@@ -5,6 +5,19 @@ import { rasteriseToImageData } from '../utils/rasteriseToImageData.js'
 import { hashString } from '../utils/hashString.js'
 import { createImageDataCache } from '../utils/imageDataCache.js'
 
+/** @import { PatternStyle } from '../types.js' */
+
+/** @typedef {{ id: string, svgContent: string }} PatternDef */
+
+/**
+ * What the shared pattern image methods read from the registry they're called on.
+ *
+ * @typedef {Object} PatternImageContext
+ * @property {(id: string) => PatternDef | undefined} get
+ * @property {(style: PatternStyle) => string | null} getPatternInnerContent
+ * @property {(dataset: PatternStyle, mapStyleId: string, pixelRatio: number) => string | null} getPatternImageId
+ */
+
 // Shared by every registry: imageId → ImageData. Every style or pixel-ratio change brings new
 // ids, so it's bounded.
 const IMAGE_DATA_CACHE_SIZE = 128
@@ -20,7 +33,8 @@ const patternImageMethods = {
    * Returns the raw (un-coloured) inner SVG content for a style's pattern.
    * Precedence: inline fillPatternSvgContent → named fillPattern from registry.
    *
-   * @param {Object} style
+   * @this {PatternImageContext}
+   * @param {PatternStyle} style
    * @returns {string|null}
    */
   getPatternInnerContent (style) {
@@ -38,7 +52,8 @@ const patternImageMethods = {
    * Returns { border, content } where border is the rounded-rect outline and content
    * is the pattern fill. Returns null if the style has no pattern.
    *
-   * @param {Object} style
+   * @this {PatternImageContext}
+   * @param {PatternStyle} style
    * @param {string} mapStyleId
    * @returns {{ border: string, content: string }|null}
    */
@@ -60,7 +75,8 @@ const patternImageMethods = {
   /**
    * Returns a deterministic image ID for a pattern + resolved colour + pixel ratio combination.
    *
-   * @param {Object} dataset
+   * @this {PatternImageContext}
+   * @param {PatternStyle} dataset
    * @param {string} mapStyleId
    * @param {number} pixelRatio - Device pixel ratio × map size scale factor
    * @returns {string|null}
@@ -79,7 +95,8 @@ const patternImageMethods = {
   /**
    * Rasterise a pattern to ImageData, cached by imageId, for a map provider to register.
    *
-   * @param {Object} style - Dataset or marker config with fillPattern* properties
+   * @this {PatternImageContext}
+   * @param {PatternStyle} style - Dataset or marker config with fillPattern* properties
    * @param {string} mapStyleId - Current style/theme identifier
    * @param {number} pixelRatio - Device pixel ratio × map size scale factor
    * @returns {Promise<{imageId: string, imageData: ImageData}|null>}
@@ -109,11 +126,11 @@ const patternImageMethods = {
 
 /**
  * Creates a pattern registry: the built-in fill patterns plus any registered custom ones. Each
- * map instance has its own, so maps on the same page can register different patterns.
- *
- * @returns {Object} the registry
+ * map instance has its own, so maps on the same page can register different patterns. Returns the
+ * registry.
  */
 export const createPatternRegistry = () => {
+  /** @type {Map<string, PatternDef>} */
   const patterns = new Map()
 
   const registry = {
@@ -132,7 +149,7 @@ export const createPatternRegistry = () => {
      * Retrieve a registered pattern by name.
      *
      * @param {string} id
-     * @returns {{ id: string, svgContent: string }|undefined}
+     * @returns {PatternDef|undefined}
      */
     get (id) {
       return patterns.get(id)
@@ -141,7 +158,7 @@ export const createPatternRegistry = () => {
     /**
      * Returns all registered patterns.
      *
-     * @returns {{ id: string, svgContent: string }[]}
+     * @returns {PatternDef[]}
      */
     list () {
       return [...patterns.values()]

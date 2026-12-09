@@ -1,6 +1,25 @@
 import { getValueForStyle } from '../../../../../src/utils/getValueForStyle.js'
 import { KeySvg } from './KeySvg.jsx'
 
+/**
+ * @import { MapStyleConfig, PatternRegistry, SymbolRegistry } from '../../../../../src/types.js'
+ * @import { MapKeyKeyDefinition } from '../../types.js'
+ */
+
+/**
+ * @typedef {Object} KeyItemProps
+ * @property {MapKeyKeyDefinition} keyDefinition
+ * @property {'ramp'} [groupStyle]
+ * @property {MapStyleConfig} mapStyle
+ * @property {SymbolRegistry} symbolRegistry
+ * @property {PatternRegistry} patternRegistry
+ */
+
+/**
+ * A key entry: its symbol and label.
+ *
+ * @param {KeyItemProps} props
+ */
 export const KeyItem = ({ keyDefinition, groupStyle, mapStyle, symbolRegistry, patternRegistry }) => {
   // Pure derivations of props — computed directly on every render rather than staged through
   // useState/useEffect, so there's no post-mount frame where the label/description are blank

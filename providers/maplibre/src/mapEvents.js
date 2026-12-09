@@ -1,9 +1,27 @@
 import { debounce } from '../../../src/utils/debounce.js'
 import { throttle } from '../../../src/utils/throttle.js'
 
+/**
+ * @import { Map as MaplibreMap, MapEventType, MapMouseEvent, MapSourceDataEvent } from 'maplibre-gl'
+ * @import { EventBus } from '../../../src/types.js'
+ */
+
 const DEBOUNCE_IDLE_TIME = 500
 const MOVE_THROTTLE_TIME = 10
 
+/**
+ * Re-publishes the map's own events on the app's event bus.
+ *
+ * @param {Object} options
+ * @param {MaplibreMap} options.map
+ * @param {Record<string, string>} options.events - event name constants
+ * @param {EventBus} options.eventBus
+ * @param {() => [number, number]} options.getCenter
+ * @param {() => number} options.getZoom
+ * @param {() => [number, number, number, number]} options.getBounds
+ * @param {() => number} options.getResolution
+ * @returns {{ remove: () => void }}
+ */
 export function attachMapEvents ({
   map,
   events,
@@ -13,7 +31,9 @@ export function attachMapEvents ({
   getBounds,
   getResolution
 }) {
+  /** @type {[keyof MapEventType, (e: never) => void][]} */
   const handlers = []
+  /** @type {{ cancel: () => void }[]} */
   const debouncers = []
 
   const getMapState = () => {
@@ -28,6 +48,10 @@ export function attachMapEvents ({
     }
   }
 
+  /**
+   * @param {string} name
+   * @param {unknown} [state]
+   */
   const emitEvent = (name, state) => eventBus.emit(name, state)
 
   // loaded
@@ -71,6 +95,7 @@ export function attachMapEvents ({
     emitEvent(events.MAP_DATA_CHANGE, getMapState())
   }, DEBOUNCE_IDLE_TIME)
 
+  /** @param {MapSourceDataEvent} e */
   const onSourceData = (e) => {
     if (e.isSourceLoaded) {
       onDataChange()
@@ -87,6 +112,7 @@ export function attachMapEvents ({
   handlers.push(['style.load', onStyleChange])
 
   // click
+  /** @param {MapMouseEvent} e */
   const onClick = (e) => emitEvent(events.MAP_CLICK, {
     point: e.point,
     coords: [e.lngLat.lng, e.lngLat.lat]
@@ -94,13 +120,15 @@ export function attachMapEvents ({
 
   map.on('click', onClick)
   handlers.push(['click', onClick])
-  debouncers.push(onMoveEnd, onMove, onDataChange)
+  // throttle() returns no cancel(), so remove() would throw on it: a known bug, not fixed here
+  debouncers.push(onMoveEnd, /** @type {{ cancel: () => void } & typeof onMove} */ (onMove), onDataChange)
 
   // Cleanup
   return {
     remove () {
       debouncers.forEach(d => d.cancel())
-      handlers.forEach(([event, fn]) => map.off(event, fn))
+      // Each handler was registered with map.on() for its own event, so takes that event's type
+      handlers.forEach(([event, fn]) => map.off(event, /** @type {() => void} */ (fn)))
     }
   }
 }

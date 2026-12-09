@@ -5,9 +5,23 @@ import { KeySvgRect } from './KeySvgRect.jsx'
 import { KeySvgRamp } from './KeySvgRamp.jsx'
 import { RAMP } from '../../utils/groupStyles.js'
 
+/**
+ * @import { MapStyleConfig, PatternRegistry, SymbolRegistry } from '../../../../../src/types.js'
+ * @import { MapKeyKeyDefinition } from '../../types.js'
+ */
+
 // Pure derivation of keyDefinition — computed directly during render (see KeyItem.jsx for why:
 // staging this through useState/useEffect meant every fresh mount painted a blank symbol first).
 
+/**
+ * Works out how to draw an entry's symbol.
+ *
+ * @param {MapKeyKeyDefinition} keyDefinition
+ * @param {'ramp' | undefined} groupStyle
+ * @param {MapStyleConfig} mapStyle
+ * @param {SymbolRegistry} symbolRegistry
+ * @returns {{ symbolShape: string | null, keySymbol: { svg: string, viewBox: string } | null }}
+ */
 const getSymbolShape = (keyDefinition, groupStyle, mapStyle, symbolRegistry) => {
   if (!keyDefinition) {
     return { symbolShape: null, keySymbol: null }
@@ -31,6 +45,11 @@ const getSymbolShape = (keyDefinition, groupStyle, mapStyle, symbolRegistry) => 
   return { symbolShape: 'rect', keySymbol: null }
 }
 
+/**
+ * The symbol for a key entry.
+ *
+ * @param {import('./KeyItem.jsx').KeyItemProps} props
+ */
 export const KeySvg = ({ keyDefinition, groupStyle, mapStyle, symbolRegistry, patternRegistry }) => {
   const { symbolShape, keySymbol } = getSymbolShape(keyDefinition, groupStyle, mapStyle, symbolRegistry)
 

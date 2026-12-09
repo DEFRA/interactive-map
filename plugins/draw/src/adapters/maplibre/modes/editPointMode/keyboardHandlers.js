@@ -1,6 +1,10 @@
 import { ARROW_KEYS, ARROW_OFFSETS, isInteractiveElementFocused, isUndoShortcut, sharedKeyboardHandlers } from '../../utils/keyboardShortcuts.js'
 import { stopIfGlobalAltKey } from '../../../../../../../src/utils/globalAltShortcuts.js'
 
+/** @import { LngLat } from 'maplibre-gl' */
+/** @import { Coord, LngLatPair } from '../../types.js' */
+/** @import { EditPointContext, EditPointState } from './types.js' */
+
 /**
  * Keyboard interaction for the point-edit mode: arrow-key/Shift+arrow nudge and Cmd/Ctrl+Z
  * undo. Mixed into EditPointMode. Unlike editVertexMode: the point is always selected (no
@@ -11,6 +15,11 @@ import { stopIfGlobalAltKey } from '../../../../../../../src/utils/globalAltShor
 export const keyboardHandlers = {
   ...sharedKeyboardHandlers,
 
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   * @param {KeyboardEvent} event
+   */
   onKeydown (state, event) {
     if (isInteractiveElementFocused(state)) {
       return
@@ -36,12 +45,22 @@ export const keyboardHandlers = {
   // A plain or Shift+arrow nudges the point (Shift's finer-step-vs-coarse-step distinction
   // lives in pointOperations.js's getOffset). Alt+arrow is left unhandled — nothing to
   // navigate to with a single coordinate.
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   * @param {KeyboardEvent} event - an arrow key
+   */
   handleArrowKey (state, event) {
     event.preventDefault()
     event.stopPropagation()
     this.movePointByKey(state, event)
   },
 
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   * @param {KeyboardEvent} event - an arrow key
+   */
   movePointByKey (state, event) {
     const currentCoord = this.getPointCoord(state)
     if (!currentCoord) {
@@ -59,11 +78,23 @@ export const keyboardHandlers = {
   // Resolve the destination coordinate for a keyboard nudge, applying or breaking snap —
   // delegates to the shared resolver (utils/snapMovement.js) also used by MapControls'
   // nudgePointByDelta, so both snap identically.
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   * @param {KeyboardEvent} event - an arrow key
+   * @param {Coord} currentCoord
+   * @returns {LngLat | LngLatPair}
+   */
   _keyboardMoveTarget (state, event, currentCoord) {
     const [dx, dy] = ARROW_OFFSETS[event.key]
     return this.resolveSnapTarget(state, dx, dy, currentCoord, () => this.getNewCoord(state, event))
   },
 
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   * @param {KeyboardEvent} event
+   */
   onKeyup (state, event) {
     if (isInteractiveElementFocused(state)) {
       return

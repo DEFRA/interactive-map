@@ -2,6 +2,22 @@ import { useCallback, useEffect, useRef } from 'react'
 
 const LISTBOX_SELECTOR = '[role="listbox"], [role="option"]'
 
+/**
+ * @import { AppState, PluginAction } from '../../../../src/types.js'
+ * @import { InteractCrossHair } from '../types.js'
+ */
+
+/**
+ * Shows the cross hair while the plugin is enabled and a target is needed, or the keyboard can move
+ * the map, and hides it otherwise.
+ *
+ * @param {Object} options
+ * @param {InteractCrossHair} options.crossHair
+ * @param {boolean} options.enabled
+ * @param {boolean} options.targetNeeded
+ * @param {AppState} options.appState
+ * @param {(action: PluginAction) => void} [options.dispatch]
+ */
 export function useCrossHairVisibility ({ crossHair, enabled, targetNeeded, appState, dispatch }) {
   const enabledRef = useRef(enabled)
   enabledRef.current = enabled
@@ -35,6 +51,7 @@ export function useCrossHairVisibility ({ crossHair, enabled, targetNeeded, appS
   useEffect(() => {
     const container = appState.layoutRefs?.appContainerRef?.current
     if (!container) { return undefined }
+    /** @param {boolean} inListbox */
     const setListboxFocus = (inListbox) => {
       listboxFocusRef.current = inListbox
       // Mirrored into plugin state so the Select button (manifest hiddenWhen) hides with the crosshair.
@@ -44,9 +61,12 @@ export function useCrossHairVisibility ({ crossHair, enabled, targetNeeded, appS
     if (document.activeElement?.closest(LISTBOX_SELECTOR)) {
       setListboxFocus(true)
     }
+    /** @param {FocusEvent} e */
     const handleFocusIn = (e) => {
-      const inListbox = !!e.target.closest(LISTBOX_SELECTOR)
-      const inMapKeyboardScope = !!e.target.closest('[data-map-keyboard-scope]')
+      // focusin targets are always elements
+      const target = /** @type {Element} */ (e.target)
+      const inListbox = !!target.closest(LISTBOX_SELECTOR)
+      const inMapKeyboardScope = !!target.closest('[data-map-keyboard-scope]')
       const listboxChanged = listboxFocusRef.current !== inListbox
       const changed = listboxChanged || mapKeyboardScopedRef.current !== inMapKeyboardScope
       if (listboxChanged) {

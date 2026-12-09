@@ -5,10 +5,13 @@
 
 import { TOLERANCES } from '../../../defaults.js'
 
+/** @import { Point, PointLike } from 'maplibre-gl' */
+/** @import { DrawMap, LngLatPair, ScreenPoint, SnapInstance } from '../types.js' */
+
 /**
  * Get the snap instance from the map
- * @param {maplibregl.Map} map - Map instance
- * @returns {MapboxSnap|null} Snap instance or null
+ * @param {DrawMap | null | undefined} map - Map instance
+ * @returns {SnapInstance | null} Snap instance or null
  */
 export function getSnapInstance (map) {
   return map?._snapInstance ?? null
@@ -16,18 +19,18 @@ export function getSnapInstance (map) {
 
 /**
  * Check if snapping is currently active
- * @param {MapboxSnap} snap - Snap instance
- * @returns {boolean} True if snap is active with valid coordinates
+ * @param {SnapInstance | null | undefined} snap - Snap instance
+ * @returns {snap is SnapInstance & { snapCoords: number[] }} True if snap is active with valid coordinates
  */
 export function isSnapActive (snap) {
   // Also check snap.status to ensure snap feature is enabled
-  return !!(snap?.status && snap?.snapStatus && snap.snapCoords?.length >= 2)
+  return !!(snap?.status && snap?.snapStatus && (snap.snapCoords?.length ?? 0) >= 2)
 }
 
 /**
  * Get snapped coordinates as lngLat object
- * @param {MapboxSnap} snap - Snap instance
- * @returns {{ lng: number, lat: number }|null} Snapped coordinates or null
+ * @param {SnapInstance | null | undefined} snap - Snap instance
+ * @returns {LngLatPair | null} Snapped coordinates or null
  */
 export function getSnapLngLat (snap) {
   if (!isSnapActive(snap)) {
@@ -41,8 +44,8 @@ export function getSnapLngLat (snap) {
 
 /**
  * Get snapped coordinates as array [lng, lat]
- * @param {MapboxSnap} snap - Snap instance
- * @returns {[number, number]|null} Snapped coordinates or null
+ * @param {SnapInstance | null | undefined} snap - Snap instance
+ * @returns {[number, number] | null} Snapped coordinates or null
  */
 export function getSnapCoords (snap) {
   if (!isSnapActive(snap)) {
@@ -54,9 +57,9 @@ export function getSnapCoords (snap) {
 /**
  * Trigger snap detection at a given point. Marked `_explicit` so it still runs even while
  * setAutoSnapSuspended (below) has silenced the library's own auto-query.
- * @param {MapboxSnap} snap - Snap instance
- * @param {maplibregl.Map} map - Map instance
- * @param {{ x: number, y: number }} point - Screen point
+ * @param {SnapInstance | null | undefined} snap - Snap instance
+ * @param {DrawMap | null | undefined} map - Map instance
+ * @param {ScreenPoint} point - Screen point
  * @returns {boolean} True if snap was triggered
  */
 export function triggerSnapAtPoint (snap, map, point) {
@@ -64,7 +67,8 @@ export function triggerSnapAtPoint (snap, map, point) {
     return false
   }
 
-  const lngLat = map.unproject(point)
+  // MapLibre converts an { x, y } object with Point.convert
+  const lngLat = map.unproject(/** @type {PointLike} */ (point))
   snap.snapToClosestPoint({ point, lngLat, _explicit: true })
   return true
 }
@@ -72,7 +76,7 @@ export function triggerSnapAtPoint (snap, map, point) {
 /**
  * Silences the snap library's own mousemove-driven auto-query (see prototypePatches.js), which
  * otherwise re-snaps at the raw cursor and fights an edit mode's own offset-aware drag query.
- * @param {MapboxSnap} snap - Snap instance
+ * @param {SnapInstance | null | undefined} snap - Snap instance
  * @param {boolean} suspended
  */
 export function setAutoSnapSuspended (snap, suspended) {
@@ -83,8 +87,8 @@ export function setAutoSnapSuspended (snap, suspended) {
 
 /**
  * Trigger snap detection at map center (for touch/keyboard modes)
- * @param {MapboxSnap} snap - Snap instance
- * @param {maplibregl.Map} map - Map instance
+ * @param {SnapInstance | null | undefined} snap - Snap instance
+ * @param {DrawMap | null | undefined} map - Map instance
  * @returns {boolean} True if snap was triggered
  */
 export function triggerSnapAtCenter (snap, map) {
@@ -101,8 +105,8 @@ export function triggerSnapAtCenter (snap, map) {
 
 /**
  * Clear the snap indicator circle and all internal snap state
- * @param {MapboxSnap} snap - Snap instance
- * @param {maplibregl.Map} [map] - Optional map instance for direct layer control
+ * @param {SnapInstance | null | undefined} snap - Snap instance
+ * @param {DrawMap | null} [map] - Optional map instance for direct layer control
  */
 export function clearSnapIndicator (snap, map) {
   if (snap) {
@@ -129,7 +133,7 @@ export function clearSnapIndicator (snap, map) {
 
 /**
  * Clear all snap state (for use between drag operations)
- * @param {MapboxSnap} snap - Snap instance
+ * @param {SnapInstance | null | undefined} snap - Snap instance
  */
 export function clearSnapState (snap) {
   if (!snap) {
@@ -151,7 +155,7 @@ export function clearSnapState (snap) {
 
 /**
  * Get snap radius in pixels
- * @param {MapboxSnap} snap - Snap instance
+ * @param {SnapInstance | null | undefined} snap - Snap instance
  * @returns {number} Snap radius in pixels (falls back to the configured default)
  */
 export function getSnapRadius (snap) {
@@ -160,7 +164,8 @@ export function getSnapRadius (snap) {
 
 /**
  * Check if snapping is enabled for a given state
- * @param {object} state - Mode state with optional getSnapEnabled function
+ * @param {{ getSnapEnabled?: () => boolean } | null | undefined} state - Mode state with optional
+ *   getSnapEnabled function
  * @returns {boolean} True if snapping is enabled
  */
 export function isSnapEnabled (state) {
@@ -173,9 +178,10 @@ export function isSnapEnabled (state) {
 
 /**
  * Create a synthetic map event with snapped coordinates
- * @param {object} e - Original event
- * @param {MapboxSnap} snap - Snap instance
- * @returns {object} Event with snapped lngLat or original event
+ * @template {{ lngLat: LngLatPair }} E
+ * @param {E} e - Original event
+ * @param {SnapInstance | null | undefined} snap - Snap instance
+ * @returns {E} Event with snapped lngLat or original event
  */
 export function createSnappedEvent (e, snap) {
   const lngLat = getSnapLngLat(snap)
@@ -191,9 +197,10 @@ export function createSnappedEvent (e, snap) {
 
 /**
  * Create a synthetic click event at snapped coordinates
- * @param {maplibregl.Map} map - Map instance
- * @param {MapboxSnap} snap - Snap instance
- * @returns {object|null} Synthetic event or null if no snap
+ * @param {DrawMap} map - Map instance
+ * @param {SnapInstance | null | undefined} snap - Snap instance
+ * @returns {{ lngLat: LngLatPair, point: Point, originalEvent: MouseEvent } | null} Synthetic event
+ *   or null if no snap
  */
 export function createSnappedClickEvent (map, snap) {
   const lngLat = getSnapLngLat(snap)

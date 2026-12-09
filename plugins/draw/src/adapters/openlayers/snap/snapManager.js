@@ -16,6 +16,18 @@ import { createSnapEngine } from './snapEngine.js'
 import { createSnapIndicator } from './snapIndicator.js'
 import { createSnapInteraction } from './snapInteraction.js'
 
+/** @import OLMap from 'ol/Map.js' */
+/** @import { Coordinate } from 'ol/coordinate.js' */
+/** @import { DrawColors, SnapLayer } from '../types.js' */
+
+/** @typedef {NonNullable<ReturnType<typeof createSnapManager>>} SnapController */
+
+/**
+ * @param {OLMap} map
+ * @param {SnapLayer[] | null} snapLayers
+ * @param {DrawColors} colors
+ * @param {number} snapRadius - in pixels
+ */
 export const createSnapManager = (map, snapLayers, colors, snapRadius) => {
   if (!snapLayers?.length) {
     return null
@@ -33,13 +45,16 @@ export const createSnapManager = (map, snapLayers, colors, snapRadius) => {
   let active = false
 
   return {
+    snapRadius,
+
     /**
      * Apply snap at coord. Updates the indicator and returns the snapped
      * coordinate, or the original coordinate when no snap candidate is found.
      * Returns original coord unchanged when snap is disabled.
+     *
+     * @param {Coordinate} coord
+     * @returns {Coordinate}
      */
-    snapRadius,
-
     apply (coord) {
       if (!active) {
         return coord
@@ -57,6 +72,7 @@ export const createSnapManager = (map, snapLayers, colors, snapRadius) => {
       indicator.hide()
     },
 
+    /** @param {boolean} value */
     setIndicatorActive (value) {
       indicatorActive = value
       if (!value) {
@@ -64,6 +80,7 @@ export const createSnapManager = (map, snapLayers, colors, snapRadius) => {
       }
     },
 
+    /** @param {boolean} value */
     setActive (value) {
       active = value
       interaction.setActive(value)
@@ -73,20 +90,25 @@ export const createSnapManager = (map, snapLayers, colors, snapRadius) => {
     },
 
     /**
-     * Remove and re-add the OL interaction so it sits at the top of the
-     * interaction stack (last-added = first to handle pointermove).
-     * Call after each changeMode() so the interaction always runs before
-     * the newly added Draw or Modify interaction.
+     * @param {SnapLayer[] | null} [layers] - the layers to snap to; null or undefined restores the
+     *   configured ones
      */
     setSnapLayers (layers) {
       engine.setLayers(layers === null || layers === undefined ? snapLayers : layers)
     },
 
+    /**
+     * Remove and re-add the OL interaction so it sits at the top of the
+     * interaction stack (last-added = first to handle pointermove).
+     * Call after each changeMode() so the interaction always runs before
+     * the newly added Draw or Modify interaction.
+     */
     reattach () {
       map.removeInteraction(interaction)
       map.addInteraction(interaction)
     },
 
+    /** @param {DrawColors} newColors */
     updateColors (newColors) {
       indicator.updateColors(newColors)
     },

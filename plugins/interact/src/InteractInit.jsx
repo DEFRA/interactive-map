@@ -8,6 +8,23 @@ import { useCrossHairVisibility } from './hooks/useCrossHairVisibility.js'
 import { useAttachEvents } from './hooks/useAttachEvents.js'
 import { needsTarget } from './utils/needsTarget.js'
 
+/**
+ * @import { EventBus, MarkersState } from '../../../src/types.js'
+ * @import { InteractLayerConfig } from './index.js'
+ * @import { InteractInitProps, InteractionMode } from './types.js'
+ */
+
+/**
+ * Emits `interact:listboxcapable` while enabled when there are labelled markers or labelled feature
+ * layers to list.
+ *
+ * @param {Object} options
+ * @param {boolean} options.enabled
+ * @param {InteractionMode[] | null} options.interactionModes
+ * @param {MarkersState} options.markers
+ * @param {InteractLayerConfig[]} options.layers
+ * @param {EventBus} options.eventBus
+ */
 function useListboxCapable ({ enabled, interactionModes, markers, layers, eventBus }) {
   useEffect(() => {
     if (!enabled) { return }
@@ -19,6 +36,11 @@ function useListboxCapable ({ enabled, interactionModes, markers, layers, eventB
   }, [enabled, interactionModes, markers, layers, eventBus])
 }
 
+/**
+ * Sets up the interact plugin's selection, highlighting, listbox and cross hair behaviour.
+ *
+ * @param {InteractInitProps} props
+ */
 export const InteractInit = ({
   appState,
   mapState,

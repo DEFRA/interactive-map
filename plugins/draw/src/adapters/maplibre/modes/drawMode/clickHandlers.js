@@ -4,8 +4,17 @@ import {
 import { attemptPlacement } from '../../../../validation/validateGeometry.js'
 import { CHANGE_PHASE } from '../../../../adapterEvents.js'
 
+/** @import { DrawFeature, DrawMouseEvent } from '@mapbox/mapbox-gl-draw' */
+/** @import MapboxDraw from '@mapbox/mapbox-gl-draw' */
+/** @import { Coord, DrawMap } from '../../types.js' */
+/** @import { DrawCreateEvent, DrawModeContext, DrawModeDeps, DrawModeState } from './types.js' */
+
 // The commit-level geometrychange payload for a vertex commit: the placed-only
 // geometry (trailing rubber-band point dropped so validation tests the committed shape).
+/**
+ * @param {DrawFeature} feature - the feature being drawn
+ * @param {DrawModeDeps['getCoords']} getCoords
+ */
 const placedDrawGeometryChange = (feature, getCoords) => {
   const placed = getCoords(feature).slice(0, -1)
   const type = feature.toGeoJSON().geometry.type
@@ -17,6 +26,12 @@ const placedDrawGeometryChange = (feature, getCoords) => {
 
 // Fire a commit-level geometrychange for validation, deferred a tick so it runs after
 // the current click settles.
+/**
+ * @param {DrawMap} map
+ * @param {DrawModeDeps['getFeature']} getFeature
+ * @param {DrawModeDeps['getCoords']} getCoords
+ * @param {DrawModeState} state
+ */
 const scheduleDrawValidation = (map, getFeature, getCoords, state) => {
   setTimeout(() => {
     const feature = getFeature(state)
@@ -26,6 +41,11 @@ const scheduleDrawValidation = (map, getFeature, getCoords, state) => {
 }
 
 // Re-id a freshly created feature to the caller's requested id.
+/**
+ * @param {MapboxDraw} api
+ * @param {DrawCreateEvent['features'][number]} feature - the created feature
+ * @param {string} featureId - the id requested by the caller
+ */
 const reidCreatedFeature = (api, feature, featureId) => {
   api.delete(feature.id)
   feature.id = featureId
@@ -33,8 +53,14 @@ const reidCreatedFeature = (api, feature, featureId) => {
 }
 
 // Guards, notifications, and small wiring handlers shared by the click paths.
+/** @param {DrawModeDeps} deps */
 const createClickHelpers = ({ geometryType, getFeature, getCoords }) => ({
   // Non-drawing clicks: secondary buttons, clicks during an undo, or off-canvas.
+  /**
+   * @this {DrawModeContext}
+   * @param {DrawMouseEvent} e
+   * @returns {boolean}
+   */
   _isIgnorableClick (e) {
     return e.originalEvent.button > 0 || this.map._undoInProgress || e.originalEvent.target !== this.map.getCanvas()
   },
@@ -43,6 +69,12 @@ const createClickHelpers = ({ geometryType, getFeature, getCoords }) => ({
   // the vertex never appears and a draw.placementblocked event carries the
   // reason. The trailing rubber-band coord is dropped so the candidate is placed
   // vertices + the point about to be placed.
+  /**
+   * @this {DrawModeContext}
+   * @param {DrawModeState} state
+   * @param {Coord} point - the coordinate about to be placed
+   * @returns {boolean}
+   */
   _canPlaceVertex (state, point) {
     const feature = getFeature(state)
     if (!feature || !point) { return true }
@@ -58,6 +90,10 @@ const createClickHelpers = ({ geometryType, getFeature, getCoords }) => ({
     return result.valid
   },
 
+  /**
+   * @this {DrawModeContext}
+   * @param {Coord[]} coords - the placed vertices, then the rubber band
+   */
   dispatchVertexChange (coords) {
     // Both polygon ring and LineString store [v0...vN, rubber_band] during drawing — subtract 1 to get placed vertex count
     this.map.fire('draw.vertexchange', {
@@ -67,6 +103,10 @@ const createClickHelpers = ({ geometryType, getFeature, getCoords }) => ({
 
   // Emit a commit-level geometrychange after a vertex commit (placement or undo)
   // so the validation layer can gate the Done button.
+  /**
+   * @this {DrawModeContext}
+   * @param {DrawModeState} state
+   */
   emitDrawValidation (state) {
     scheduleDrawValidation(this.map, getFeature, getCoords, state)
   },
@@ -75,13 +115,24 @@ const createClickHelpers = ({ geometryType, getFeature, getCoords }) => ({
 
   },
 
+  /**
+   * @this {DrawModeContext}
+   * @param {DrawModeState} state
+   * @param {MouseEvent} e
+   */
   onVertexButtonClick (state, e) {
     // Only trigger for the specific add vertex button, and skip during undo
-    if (state.addVertexButtonId && !this.map._undoInProgress && e.target.closest(`#${state.addVertexButtonId}`)) {
+    // (the listener is on the window, and a click's target is an element)
+    if (state.addVertexButtonId && !this.map._undoInProgress && /** @type {Element} */ (e.target).closest(`#${state.addVertexButtonId}`)) {
       this.doClick(state)
     }
   },
 
+  /**
+   * @this {DrawModeContext}
+   * @param {DrawModeState} state
+   * @param {DrawCreateEvent} e
+   */
   onCreate (state, e) {
     reidCreatedFeature(this._ctx.api, e.features[0], state.featureId)
   }
@@ -89,11 +140,17 @@ const createClickHelpers = ({ geometryType, getFeature, getCoords }) => ({
 
 // The click paths themselves: mouse clicks and the simulated crosshair click
 // (touch / keyboard / add-vertex button).
+/** @param {DrawModeDeps} deps */
 const createClickActions = ({ ParentMode, getFeature, getCoords, validateClick, finishOnInvalidClick }) => {
   // Snap is inactive: sync the trailing rubber-band point to the click, then guard
   // against a duplicate-coordinate click reaching ParentMode, which would trigger a
   // changeMode chain and cause a runtime error on coords.length access (polygon).
   // Returns false when the click should be dropped without placing a vertex.
+  /**
+   * @param {DrawModeState} state
+   * @param {DrawMouseEvent} e
+   * @returns {boolean}
+   */
   const prepareUnsnappedClick = (state, e) => {
     const coords = getCoords(getFeature(state))
     if (coords.length > 0) {
@@ -103,6 +160,11 @@ const createClickActions = ({ ParentMode, getFeature, getCoords, validateClick, 
   }
 
   return {
+    /**
+     * @this {DrawModeContext}
+     * @param {DrawModeState} state
+     * @param {DrawMouseEvent} e
+     */
     onClick (state, e) {
       // Skip non-primary clicks, undo operations, or clicks outside canvas
       if (this._isIgnorableClick(e)) {
@@ -135,6 +197,10 @@ const createClickActions = ({ ParentMode, getFeature, getCoords, validateClick, 
       }
     },
 
+    /**
+     * @this {DrawModeContext}
+     * @param {DrawModeState} state
+     */
     doClick (state) {
       // Skip during undo operation
       if (this.map._undoInProgress) {
@@ -186,6 +252,10 @@ const createClickActions = ({ ParentMode, getFeature, getCoords, validateClick, 
     // this._placeAtCrossHair?.(state)) — drawPointMode.js defines its own _placeAtCrossHair
     // directly, but polygon/line's equivalent "commit at crosshair" action is doClick above
     // (also used by the touch add-vertex button), just under a different name.
+    /**
+     * @this {DrawModeContext}
+     * @param {DrawModeState} state
+     */
     _placeAtCrossHair (state) {
       this.doClick(state)
     }
@@ -195,6 +265,8 @@ const createClickActions = ({ ParentMode, getFeature, getCoords, validateClick, 
 /**
  * Click / vertex-placement handling for the shared draw mode: mouse clicks, the
  * add-vertex button, and the draw.create re-id step. Part of createDrawMode.
+ *
+ * @param {DrawModeDeps} deps
  */
 export const createClickHandlers = (deps) => ({
   ...createClickHelpers(deps),

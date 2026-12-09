@@ -1,5 +1,25 @@
 import PointerInteraction from 'ol/interaction/Pointer.js'
 
+/** @import OLMap from 'ol/Map.js' */
+/** @import MapBrowserEvent from 'ol/MapBrowserEvent.js' */
+/** @import { Coordinate } from 'ol/coordinate.js' */
+/** @import { SnapController } from '../snap/snapManager.js' */
+/** @import { EditState, PointFeature } from '../types.js' */
+
+/**
+ * @typedef {Object} PointDragOptions
+ * @property {OLMap} map
+ * @property {PointFeature} olFeature
+ * @property {() => EditState} getState
+ * @property {(mapBrowserEvent: MapBrowserEvent) => boolean} condition - gates drag start, e.g.
+ *   buildPointModifyCondition's forEachFeatureAtPixel icon hit-test.
+ * @property {SnapController | null} [snap] - snap/snapManager.js's controller, or
+ *   null/undefined when no snap layers are configured.
+ * @property {(prevCoords: Coordinate[]) => void} onModifyEnd - called once at drag end with
+ *   the single-coordinate vertices array as it stood at drag start — same shape
+ *   edit/modifyInteraction.js's onModifyEnd gets, so callers can share its deriveModifyOp.
+ */
+
 /**
  * Mouse/pointer drag for edit_point — a hand-rolled `ol/interaction/Pointer` rather than
  * edit/modifyInteraction.js's OL `Modify` wrapper. `Modify` snaps the dragged coordinate
@@ -10,24 +30,24 @@ import PointerInteraction from 'ol/interaction/Pointer.js'
  * snap/snapInteraction.js may already have rewritten .coordinate to something near the raw
  * pointer) rather than the raw pointer itself, for the same reason.
  *
- * @param {{ map, olFeature, getState, condition, snap, onModifyEnd }} options
- * @param {(mapBrowserEvent) => boolean} options.condition - gates drag start, e.g.
- *   buildPointModifyCondition's forEachFeatureAtPixel icon hit-test.
- * @param {{ apply } | null} [options.snap] - snap/snapManager.js's controller, or
- *   null/undefined when no snap layers are configured.
- * @param {(prevCoords: number[][]) => void} options.onModifyEnd - called once at drag end with
- *   the single-coordinate vertices array as it stood at drag start — same shape
- *   edit/modifyInteraction.js's onModifyEnd gets, so callers can share its deriveModifyOp.
+ * @param {PointDragOptions} options
  * @returns {{ destroy: () => void }}
  */
 export const createPointDragInteraction = ({ map, olFeature, getState, condition, snap, onModifyEnd }) => {
+  /** @type {number[] | null} */
   let grabOffset = null // [dx, dy] map-coordinate offset (anchor − pointer), held for the drag
+  /** @type {Coordinate | null} */
   let startCoord = null
 
   // .pixel is never rewritten by snap/snapInteraction.js (unlike .coordinate), so it's the
   // reliable way to get the true pointer position.
+  /** @param {MapBrowserEvent} mapBrowserEvent */
   const pointerCoord = (mapBrowserEvent) => map.getCoordinateFromPixel(mapBrowserEvent.pixel)
 
+  /**
+   * @param {MapBrowserEvent} mapBrowserEvent
+   * @returns {boolean} whether to start a drag
+   */
   const handleDownEvent = (mapBrowserEvent) => {
     if (getState().interfaceType === 'touch' || !condition(mapBrowserEvent)) {
       return false
@@ -39,6 +59,7 @@ export const createPointDragInteraction = ({ map, olFeature, getState, condition
     return true
   }
 
+  /** @param {MapBrowserEvent} mapBrowserEvent */
   const handleDragEvent = (mapBrowserEvent) => {
     if (!grabOffset) {
       return

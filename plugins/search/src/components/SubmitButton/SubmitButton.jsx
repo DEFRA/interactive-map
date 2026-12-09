@@ -1,4 +1,7 @@
 // src/plugins/search/SubmitButton.jsx
+/**
+ * @param {{ defaultExpanded: boolean, submitIcon?: string }} props
+ */
 export const SubmitButton = ({ defaultExpanded, submitIcon }) => {
   return (
     <button

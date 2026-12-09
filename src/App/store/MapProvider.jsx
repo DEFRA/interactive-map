@@ -4,8 +4,20 @@ import { initialState, reducer } from './mapReducer.js'
 import { EVENTS as events } from '../../config/events.js'
 import { getMapSizeScale } from '../../config/mapSizeScales.js'
 
-export const MapContext = createContext(null)
+/**
+ * @import { ReactNode } from 'react'
+ * @import { AppConfig, MapState, MapStateValues, MapStyleConfig } from '../../types.js'
+ */
 
+export const MapContext = createContext(/** @type {MapState | null} */ (null))
+
+/**
+ * @typedef {Object} MapProviderProps
+ * @property {AppConfig} options
+ * @property {ReactNode} [children]
+ */
+
+/** @param {MapProviderProps} props */
 export const MapProvider = ({ options, children }) => {
   const [state, dispatch] = useReducer(reducer, initialState(options))
 
@@ -16,9 +28,10 @@ export const MapProvider = ({ options, children }) => {
     dispatch({ type: 'SET_MAP_READY' })
   }
 
+  /** @param {MapStyleConfig[]} mapStyles */
   const handleInitMapStyles = (mapStyles) => {
     const savedMapStyleId = localStorage.getItem(`${options.id}:mapStyleId`)
-    const mapStyle = mapStyles.find(s => s.id === savedMapStyleId) || mapStyles[0]
+    const mapStyle = mapStyles.find(s => s.id === savedMapStyleId) || mapStyles[0] // NOSONAR: not always false; the types are string | undefined and string | null, so both sides can be the same string
     const savedMapSize = localStorage.getItem(`${options.id}:mapSize`)
     const mapSize = savedMapSize || options.mapSize
     dispatch({ type: 'SET_MAP_STYLES', payload: mapStyles })
@@ -26,10 +39,12 @@ export const MapProvider = ({ options, children }) => {
     dispatch({ type: 'SET_MAP_SIZE', payload: mapSize })
   }
 
+  /** @param {MapStyleConfig} mapStyle */
   const handleSetMapStyle = (mapStyle) => {
     dispatch({ type: 'SET_MAP_STYLE', payload: mapStyle })
   }
 
+  /** @param {MapStateValues['mapSize']} mapSize */
   const handleSetMapSize = (mapSize) => {
     dispatch({ type: 'SET_MAP_SIZE', payload: mapSize })
   }
@@ -66,7 +81,8 @@ export const MapProvider = ({ options, children }) => {
     if (!state.mapStyle || !state.mapSize) {
       return
     }
-    localStorage.setItem(`${options.id}:mapStyleId`, state.mapStyle.id)
+    // A map style without an id is stored as the string "undefined", as before
+    localStorage.setItem(`${options.id}:mapStyleId`, String(state.mapStyle.id))
     localStorage.setItem(`${options.id}:mapSize`, state.mapSize)
   }, [state.mapStyle, state.mapSize])
 

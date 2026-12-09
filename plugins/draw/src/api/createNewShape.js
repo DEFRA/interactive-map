@@ -1,9 +1,16 @@
 import { flattenStyleProperties } from '../utils/flattenStyleProperties.js'
 import { startCheckSession } from '../validation/commitChecks.js'
 
+/** @import { NewShapeOptions } from '../index.js' */
+/** @import { DrawApiContext } from '../types.js' */
+
 // Shared body for newLine/newPolygon — the two are identical except which draw_* mode they
 // enter, so that's the only thing parameterised here. Kept out of newPoint.js: a Point also
 // needs symbol-key extraction (see newPoint.js), a genuine difference, not just the mode string.
+/**
+ * @param {'draw_polygon' | 'draw_line'} mode - the draw mode the API method enters
+ * @returns {(context: DrawApiContext, featureId: string, options?: NewShapeOptions) => void}
+ */
 export const createNewShape = (mode) => ({ appState, appConfig, pluginConfig, pluginState, mapState, mapProvider, services }, featureId, options = {}) => {
   const { dispatch } = pluginState
   const { draw } = mapProvider
@@ -19,7 +26,8 @@ export const createNewShape = (mode) => ({ appState, appConfig, pluginConfig, pl
 
   const snapLayers = options.snapLayers === undefined ? (pluginConfig.snapLayers ?? null) : options.snapLayers
   draw.setSnapLayers(snapLayers)
-  dispatch({ type: 'SET_HAS_SNAP_LAYERS', payload: snapLayers?.length > 0 })
+  // Cast: with no snap layers, the comparison is with undefined, which gives false
+  dispatch({ type: 'SET_HAS_SNAP_LAYERS', payload: /** @type {number} */ (snapLayers?.length) > 0 })
 
   const properties = {
     ...customProperties,

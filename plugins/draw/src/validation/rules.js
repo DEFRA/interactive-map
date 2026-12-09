@@ -1,5 +1,8 @@
 import turfArea from '@turf/area'
 
+/** @import { Position } from 'geojson' */
+/** @import { CheckFeature, CheckGeometry, ValidationResult } from '../types.js' */
+
 /**
  * Engine-agnostic geometry validation.
  *
@@ -20,10 +23,20 @@ import turfArea from '@turf/area'
 
 // Minimum vertices for a finishable shape — the single source for every
 // threshold check (rules, live gating, adapter finish conditions).
+/** @type {{ [type: string]: number | undefined, Polygon: number, LineString: number }} */
 export const MIN_VERTICES = { Polygon: 3, LineString: 2 }
 const MIN_INTERSECT_VERTICES = 4 // need 4+ vertices for two non-adjacent edges to exist
 
+// A feature's geometry, or the value itself when it is a bare geometry
+/**
+ * @param {CheckFeature | null | undefined} feature
+ * @returns {CheckGeometry | null | undefined}
+ */
 const getGeometry = (feature) => feature?.geometry ?? feature
+/**
+ * @param {CheckFeature | null | undefined} feature
+ * @returns {CheckGeometry | null}
+ */
 const getPolygon = (feature) => {
   const geometry = getGeometry(feature)
   return geometry?.type === 'Polygon' ? geometry : null
@@ -33,8 +46,13 @@ const getPolygon = (feature) => {
 // e.g. the rubber band sitting on the just-placed vertex) which would otherwise
 // read as false intersections, then any explicit closing point so open
 // (in-progress) and closed (finished) rings are handled the same way.
+/**
+ * @param {CheckGeometry} geometry - a Polygon
+ * @returns {Position[]}
+ */
 const getRingVertices = (geometry) => {
-  const raw = geometry.coordinates?.[0] ?? []
+  // Cast: a Polygon's coordinates are rings of positions
+  const raw = /** @type {Position[][] | undefined} */ (geometry.coordinates)?.[0] ?? []
   const ring = raw.filter((v, i) => i === 0 || v[0] !== raw[i - 1][0] || v[1] !== raw[i - 1][1])
   while (ring.length > 1 &&
     ring[0][0] === ring[ring.length - 1][0] &&
@@ -44,23 +62,55 @@ const getRingVertices = (geometry) => {
   return ring
 }
 
+/** @param {Position[]} vertices */
 const closeRing = (vertices) => [...vertices, vertices[0]]
 
 // Signed area of the triangle (o, a, b); sign gives orientation, zero = collinear.
+/**
+ * @param {Position} o
+ * @param {Position} a
+ * @param {Position} b
+ * @returns {number}
+ */
 const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
 
 // True when collinear point q lies within the bounding box of segment p→r.
+/**
+ * @param {Position} p
+ * @param {Position} q
+ * @param {Position} r
+ * @returns {boolean}
+ */
 const onSegment = (p, q, r) =>
   Math.min(p[0], r[0]) <= q[0] && q[0] <= Math.max(p[0], r[0]) &&
   Math.min(p[1], r[1]) <= q[1] && q[1] <= Math.max(p[1], r[1])
 
 // True when d1 and d2 lie on opposite sides (one strictly positive, one strictly negative).
+/**
+ * @param {number} d1
+ * @param {number} d2
+ * @returns {boolean}
+ */
 const straddles = (d1, d2) => (d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)
 
 // True when p is collinear with the segment (d === 0) and lies on it.
+/**
+ * @param {number} d - see cross
+ * @param {Position} a
+ * @param {Position} p
+ * @param {Position} b
+ * @returns {boolean}
+ */
 const collinearHit = (d, a, p, b) => d === 0 && onSegment(a, p, b)
 
 // True when segments (p1,p2) and (p3,p4) intersect (including collinear overlap).
+/**
+ * @param {Position} p1
+ * @param {Position} p2
+ * @param {Position} p3
+ * @param {Position} p4
+ * @returns {boolean}
+ */
 const segmentsIntersect = (p1, p2, p3, p4) => {
   const d1 = cross(p3, p4, p1)
   const d2 = cross(p3, p4, p2)
@@ -76,6 +126,11 @@ const segmentsIntersect = (p1, p2, p3, p4) => {
 // Do any two non-adjacent edges cross? When `closed`, the implicit closing edge
 // (last vertex back to the first) is included; when open, only the drawn edges are
 // tested (used to reject a self-crossing vertex placement while drawing).
+/**
+ * @param {Position[]} vertices
+ * @param {boolean} closed
+ * @returns {boolean}
+ */
 const edgesSelfIntersect = (vertices, closed) => {
   const n = vertices.length
   const edgeCount = closed ? n : n - 1
@@ -96,6 +151,9 @@ const edgesSelfIntersect = (vertices, closed) => {
  * candidate path (placed vertices + the point about to be placed) — a failure
  * rejects the placement so the vertex never appears and a genuine self-intersection
  * can't be drawn forward.
+ *
+ * @param {CheckFeature} feature
+ * @returns {boolean}
  */
 const pathSelfIntersects = (feature) => {
   const geometry = getPolygon(feature)
@@ -105,7 +163,12 @@ const pathSelfIntersects = (feature) => {
   return edgesSelfIntersect(vertices, false)
 }
 
-/** Rule-shaped wrapper for pathSelfIntersects (see PLACE_RULES). */
+/**
+ * Rule-shaped wrapper for pathSelfIntersects (see PLACE_RULES).
+ *
+ * @param {CheckFeature} feature
+ * @returns {ValidationResult}
+ */
 export const noPathSelfIntersection = (feature) =>
   pathSelfIntersects(feature)
     ? { valid: false, reason: 'Shape must not intersect itself' }
@@ -114,6 +177,9 @@ export const noPathSelfIntersection = (feature) =>
 /**
  * A polygon must not self-intersect. Gates Done while drawing (a would-be-crossing
  * closing edge disables Done) and while editing.
+ *
+ * @param {CheckFeature} feature
+ * @returns {ValidationResult}
  */
 export const noSelfIntersection = (feature) => {
   const geometry = getPolygon(feature)
@@ -127,6 +193,9 @@ export const noSelfIntersection = (feature) => {
 
 /**
  * A polygon must enclose a non-zero area (rejects collinear / degenerate rings).
+ *
+ * @param {CheckFeature} feature
+ * @returns {ValidationResult}
  */
 export const nonZeroArea = (feature) => {
   const geometry = getPolygon(feature)
@@ -137,7 +206,9 @@ export const nonZeroArea = (feature) => {
 
   let area = 0
   try {
-    area = turfArea({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [closeRing(vertices)] }, properties: {} })
+    area = turfArea({
+      type: 'Feature', geometry: { type: 'Polygon', coordinates: [closeRing(vertices)] }, properties: {}
+    })
   } catch {
     return { valid: true }
   }
@@ -156,6 +227,9 @@ export const MIN_VERTICES_REASONS = {
 
 /**
  * A shape needs enough vertices to be finishable (3 for a polygon, 2 for a line).
+ *
+ * @param {CheckFeature} feature
+ * @returns {ValidationResult}
  */
 export const minVertices = (feature) => {
   const geometry = getGeometry(feature)
@@ -165,7 +239,10 @@ export const minVertices = (feature) => {
       : { valid: false, reason: MIN_VERTICES_REASONS.Polygon }
   }
   if (geometry?.type === 'LineString') {
-    return (geometry.coordinates?.length ?? 0) >= MIN_VERTICES.LineString
+    // Cast: a LineString's coordinates are positions
+    return (
+      /** @type {Position[] | undefined} */ (geometry.coordinates)?.length ?? 0
+    ) >= MIN_VERTICES.LineString
       ? { valid: true }
       : { valid: false, reason: MIN_VERTICES_REASONS.LineString }
   }

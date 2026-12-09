@@ -3,23 +3,97 @@ import { COMMIT_RULES } from './rules.js'
 import { logger } from '../../../../src/services/logger.js'
 import { stripInternalProperties } from '../utils/stripInternalProperties.js'
 
-const IDLE = { revision: 0, status: 'idle', result: null, feature: null, context: null, slow: false, afterPending: false, lastResultStatus: null }
+/** @import { Position } from 'geojson' */
+/** @import { EventBus } from '../../../../src/types.js' */
+/** @import { GeometryChangeEvent } from '../adapterEvents.js' */
+/** @import { DrawPluginOptions, GeometryCheckReturn } from '../index.js' */
+/**
+ * @import {
+ *   CheckFeature, CheckGeometry, CheckSettlement, CheckState, CheckStatus, CommitCheckRun, CommitChecks,
+ *   ConsumerCheck, DrawAdapter, RawCheckResult, ValidationResult
+ * } from '../types.js'
+ */
+
+/**
+ * The session callbacks startCheckSession installs.
+ *
+ * @typedef {Pick<DrawPluginOptions, 'onGeometryPreview' | 'onGeometryChange' | 'onGeometryFinish'>}
+ *   CheckSessionCallbacks
+ */
+
+/** @type {CheckState} */
+const IDLE = {
+  revision: 0,
+  status: 'idle',
+  result: null,
+  feature: null,
+  context: null,
+  slow: false,
+  afterPending: false,
+  lastResultStatus: null
+}
 
 // How long an async check runs before it counts as slow: Done reads "Checking…" and the
 // check is announced. A quicker reply settles without either.
 export const SLOW_CHECK_MS = 300
 
-const isThenable = (value) => typeof value?.then === 'function'
+/**
+ * Whether a value is a Promise or another thenable. The cast lets it read `then` from any value; a value
+ * without one gives undefined.
+ *
+ * @param {unknown} value
+ * @returns {value is PromiseLike<unknown>}
+ */
+const isThenable = (value) =>
+  typeof /** @type {{ then?: unknown } | null | undefined} */ (value)?.then === 'function'
 
+/**
+ * @param {ValidationResult} result
+ * @returns {CheckStatus}
+ */
 const statusFor = (result) => (result.valid ? 'valid' : 'invalid')
 
+/** @type {Set<CheckStatus | null>} */
 const BLOCKING_STATUSES = new Set(['invalid', 'error'])
+
+/**
+ * Calls the consumer's callback and reports its outcome. A plain return value goes to `onResult`
+ * straight away. For a Promise, `onPending` is called first, and `onResult` once it resolves. Whatever
+ * the callback throws or rejects with goes to `onError`.
+ *
+ * @param {Object} params
+ * @param {ConsumerCheck} params.consumerCheck
+ * @param {GeometryChangeEvent} params.event
+ * @param {{ signal: AbortSignal, revision: number }} params.options
+ * @param {(value: RawCheckResult) => void} params.onResult
+ * @param {(error: unknown) => void} params.onError
+ * @param {() => void} params.onPending
+ */
+const callConsumerCheck = ({ consumerCheck, event, options, onResult, onError, onPending }) => {
+  /** @type {GeometryCheckReturn | Promise<GeometryCheckReturn>} */
+  let output
+  try {
+    output = consumerCheck(event, options)
+  } catch (error) {
+    onError(error)
+    return
+  }
+
+  if (!isThenable(output)) { onResult(output); return }
+
+  onPending()
+  output.then(onResult, onError)
+}
 
 // Whether the shape can be finished (the Done button and the map's finish gestures). While a
 // check is pending, Done keeps the state from the last callback result, so a shape that
 // failed can't be finished in the gap before the next result. With no earlier result, it can
 // — except an existing feature opened by editFeature, which may already be invalid, so it
 // waits for its 'edit-start' check rather than showing Done enabled and then disabled.
+/**
+ * @param {Pick<CheckState, 'status' | 'lastResultStatus' | 'context'>} state
+ * @returns {boolean}
+ */
 export const canFinishCheck = ({ status, lastResultStatus, context }) =>
   status === 'valid' ||
   (status === 'pending' && context?.phase !== 'edit-start' && !BLOCKING_STATUSES.has(lastResultStatus))
@@ -49,29 +123,42 @@ export const canFinishCheck = ({ status, lastResultStatus, context }) =>
  *
  * States: 'idle' | 'pending' | 'valid' | 'invalid' | 'error'
  *
- * @returns {{ run: Function, reset: Function, setOnSettle: Function, hold: Function, release: Function, readonly heldId: string|undefined, readonly state: object }}
+ * @returns {CommitChecks}
  */
 export const createCommitChecks = () => {
   let revision = 0
+  /** @type {number | null} */
   let slowRevision = null
+  /** @type {number | null} */
   let slowTimer = null
+  /** @type {AbortController | null} */
   let abortController = null
   let latest = IDLE
+  /** @type {((state: CheckState) => void) | null} */
   let onSettle = null
+  /** @type {{ id: string, revision: number } | null} */
   let held = null
 
   const abortPending = () => {
     abortController?.abort()
     abortController = null
-    clearTimeout(slowTimer)
+    // Cast: clearTimeout ignores null, which the DOM types do not allow
+    clearTimeout(/** @type {number | undefined} */ (slowTimer))
   }
 
+  /**
+   * @param {number} rev - the revision the state is for; ignored unless it is the latest
+   * @param {CheckSettlement} next
+   * @param {{ fromCallback?: boolean }} [options] - fromCallback: the state is a result from the
+   *   consumer's callback
+   */
   const settle = (rev, next, { fromCallback = false } = {}) => {
     if (rev !== revision) { return }
     const lastResultStatus = fromCallback ? next.status : latest.lastResultStatus
     if (next.status !== 'pending') {
       abortController = null
-      clearTimeout(slowTimer)
+      // Cast: clearTimeout ignores null, which the DOM types do not allow
+      clearTimeout(/** @type {number | undefined} */ (slowTimer))
     }
     const slow = !!next.slow
     const afterPending = next.status !== 'pending' && slowRevision === rev
@@ -93,11 +180,7 @@ export const createCommitChecks = () => {
     release () { held = null },
 
     /**
-     * @param {object} params
-     * @param {object} params.feature - the committed GeoJSON feature
-     * @param {object} params.context - { phase, mode, vertexIndex }
-     * @param {Function} [params.consumerCheck] - the consumer's onGeometryChange or onGeometryFinish
-     * @param {Array<Function>} [params.rules] - built-in rules, defaults to COMMIT_RULES
+     * @param {CommitCheckRun} params
      */
     run ({ feature, context, consumerCheck, rules = COMMIT_RULES }) {
       abortPending()
@@ -112,31 +195,30 @@ export const createCommitChecks = () => {
       }
 
       abortController = new AbortController()
-      const onError = (error) => {
-        // A superseded check rejecting (e.g. on its aborted signal) isn't a failure
-        if (rev !== revision) { return }
-        logger.warn(`[draw] geometry check failed (${context?.phase})`, error)
-        settle(rev, { ...base, status: 'error', result: { valid: false, reason: null, source: 'callback' }, error }, { fromCallback: true })
-      }
-
-      let output
-      try {
-        output = consumerCheck({ feature, ...context }, { signal: abortController.signal, revision: rev })
-      } catch (error) {
-        onError(error)
-        return
-      }
-
-      const settleResult = (value) => {
-        const result = withSource(normaliseResult(value), 'callback')
-        settle(rev, { ...base, status: statusFor(result), result }, { fromCallback: true })
-      }
-
-      if (!isThenable(output)) { settleResult(output); return }
-
-      settle(rev, { ...base, status: 'pending', result: null })
-      slowTimer = setTimeout(() => settle(rev, { ...base, status: 'pending', result: null, slow: true }), SLOW_CHECK_MS)
-      output.then(settleResult, onError)
+      callConsumerCheck({
+        consumerCheck,
+        // Cast: the callback's event is the feature with its context, as GeometryChangeEvent describes
+        event: /** @type {GeometryChangeEvent} */ ({ feature, ...context }),
+        options: { signal: abortController.signal, revision: rev },
+        onResult: (value) => {
+          const result = withSource(normaliseResult(value), 'callback')
+          settle(rev, { ...base, status: statusFor(result), result }, { fromCallback: true })
+        },
+        onError: (error) => {
+          // A superseded check rejecting (e.g. on its aborted signal) isn't a failure
+          if (rev !== revision) { return }
+          logger.warn(`[draw] geometry check failed (${context?.phase})`, error)
+          settle(rev, {
+            ...base, status: 'error', result: { valid: false, reason: null, source: 'callback' }, error
+          }, { fromCallback: true })
+        },
+        onPending: () => {
+          /** @type {CheckSettlement} */
+          const pending = { ...base, status: 'pending', result: null }
+          settle(rev, pending)
+          slowTimer = setTimeout(() => settle(rev, { ...pending, slow: true }), SLOW_CHECK_MS)
+        }
+      })
     },
 
     // Ends the session: aborts any check in flight and drops whatever it returns. Returns
@@ -152,9 +234,15 @@ export const createCommitChecks = () => {
   }
 }
 
+/** @type {WeakMap<DrawAdapter, CommitChecks>} */
 const checksByDraw = new WeakMap()
 
-// One controller per draw adapter, so each map on a page keeps its own revisions.
+/**
+ * One controller per draw adapter, so each map on a page keeps its own revisions.
+ *
+ * @param {DrawAdapter} draw
+ * @returns {CommitChecks}
+ */
 export const getCommitChecks = (draw) => {
   let checks = checksByDraw.get(draw)
   if (!checks) {
@@ -166,15 +254,33 @@ export const getCommitChecks = (draw) => {
 
 // Ring closure differs between a placed-vertices commit (open ring) and the finished
 // feature (closed ring), so the closing coordinate is ignored when comparing.
+/**
+ * @param {Position[]} ring
+ * @returns {Position[]}
+ */
 const openRing = (ring) => {
   const first = ring[0]
   const last = ring[ring.length - 1]
   return ring.length > 1 && first[0] === last[0] && first[1] === last[1] ? ring.slice(0, -1) : ring
 }
 
+/**
+ * @param {CheckGeometry} geometry
+ * @returns {unknown}
+ */
 const comparableCoords = (geometry) =>
-  geometry.type === 'Polygon' ? geometry.coordinates.map(openRing) : geometry.coordinates
+  // Cast: a Polygon's coordinates are rings of positions
+  geometry.type === 'Polygon'
+    ? /** @type {Position[][]} */ (geometry.coordinates).map(openRing)
+    : geometry.coordinates
 
+/**
+ * Whether two features have the same geometry, ignoring a ring's closing position.
+ *
+ * @param {CheckFeature | null | undefined} a
+ * @param {CheckFeature | null | undefined} b
+ * @returns {boolean}
+ */
 export const isSameGeometry = (a, b) => {
   const geomA = a?.geometry
   const geomB = b?.geometry
@@ -191,6 +297,11 @@ export const isSameGeometry = (a, b) => {
  *     'preview' and 'place' phases
  *   - `draw._commitValidator`  — onGeometryChange, read by events.js for committed changes
  *   - `draw._finishValidator`  — onGeometryFinish, read by events.js when a shape is finished
+ *
+ * @param {DrawAdapter} draw
+ * @param {CheckSessionCallbacks} [options] - the session's own callbacks
+ * @param {CheckSessionCallbacks} [pluginConfig] - the plugin-level callbacks
+ * @param {EventBus | null} [eventBus] - announces a discarded shape with draw:cancelled
  */
 export const startCheckSession = (draw, options = {}, pluginConfig = {}, eventBus = null) => {
   draw._previewValidator = options.onGeometryPreview ?? pluginConfig.onGeometryPreview
