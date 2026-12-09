@@ -36,6 +36,11 @@ const getFormStyle = (pluginConfig, pluginState, appState) => ({
 
 // The input's combobox state: whether its list of suggestions is shown, and which one is highlighted.
 // Set as attributes on the input itself, not spread, so linters can see the combobox has them
+/**
+ * @param {string} id
+ * @param {SearchPluginState} pluginState
+ * @param {SearchSuggestion[]} suggestions
+ */
 const getComboboxState = (id, pluginState, suggestions) => ({
   isExpanded: Boolean(pluginState.areSuggestionsVisible && suggestions.length),
   activeDescendant: pluginState.selectedIndex >= 0 ? `${id}-search-suggestion-${pluginState.selectedIndex}` : undefined,
@@ -149,3 +154,7 @@ export const Form = ({
     </form>
   )
 }
+
+/**
+ * @import { SearchSuggestion } from '../../index.js'
+ */
