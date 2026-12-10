@@ -1,12 +1,23 @@
 // Storybook builds the map from source with Vite. The stories in test/e2e double as end-to-end
 // tests: `npm run test:e2e` runs each story's play function in Chromium through Vitest.
+import { existsSync, readFileSync } from 'node:fs'
 import path, { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import dotenv from 'dotenv'
 import { transformWithOxc } from 'vite'
 
 const __dirname = dirname(fileURLToPath(import.meta.url)) // NOSONAR - Standard Node.js convention in bundler configs
 const ROOT = path.resolve(__dirname, '..')
 const nodeModule = (name) => path.join(ROOT, 'node_modules', name)
+
+// The variables in .env, as in webpack.dev.mjs, so a story can read process.env.OS_NAMES_URL and
+// the like. Secrets are left out: they'd be in the built Storybook for anyone to read. Without a
+// .env file, as in CI, there are none.
+const ENV_PATH = path.join(ROOT, '.env')
+const envFile = existsSync(ENV_PATH) ? dotenv.parse(readFileSync(ENV_PATH)) : {}
+const ENV_DEFINES = Object.fromEntries(Object.entries(envFile)
+  .filter(([name]) => !name.endsWith('_SECRET'))
+  .map(([name, value]) => [`process.env.${name}`, JSON.stringify(value)]))
 
 // As in webpack.dev.mjs: the app runs on preact
 const JSX_OPTIONS = { runtime: 'automatic', importSource: 'preact' }
@@ -36,7 +47,9 @@ export default {
   staticDirs: [
     { from: '../test/engine-packages/fixture', to: '/fixture' },
     // Canned API responses, such as OS Names search results
-    { from: '../test/e2e/fixtures', to: '/e2e-fixtures' }
+    { from: '../test/e2e/fixtures', to: '/e2e-fixtures' },
+    // GOV.UK Frontend's fonts, at the path its stylesheet loads them from (see preview.js)
+    { from: '../node_modules/govuk-frontend/dist/govuk/assets/fonts', to: '/assets/fonts' }
   ],
   core: { disableTelemetry: true },
   viteFinal: async (config) => ({
@@ -56,6 +69,7 @@ export default {
     // Keeps the app's development-only warnings about misconfigured buttons and panels
     define: {
       ...config.define,
+      ...ENV_DEFINES,
       'process.env.NODE_ENV': JSON.stringify('development')
     },
     optimizeDeps: {
