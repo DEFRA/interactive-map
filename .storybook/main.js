@@ -36,7 +36,9 @@ export default {
   staticDirs: [
     { from: '../test/engine-packages/fixture', to: '/fixture' },
     // Canned API responses, such as OS Names search results
-    { from: '../test/e2e/fixtures', to: '/e2e-fixtures' }
+    { from: '../test/e2e/fixtures', to: '/e2e-fixtures' },
+    // GOV.UK Frontend's fonts, at the path its stylesheet loads them from (see preview.js)
+    { from: '../node_modules/govuk-frontend/dist/govuk/assets/fonts', to: '/assets/fonts' }
   ],
   core: { disableTelemetry: true },
   viteFinal: async (config) => ({

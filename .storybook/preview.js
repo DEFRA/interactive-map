@@ -1,3 +1,6 @@
+// GOV.UK Frontend's styles, which the map's components use (e.g. the Layers panel's checkboxes), as
+// the demo pages load them. Its fonts are served from /assets/fonts (see staticDirs in main.js).
+import 'govuk-frontend/dist/govuk/govuk-frontend.min.css'
 import { destroyMaps } from '../test/e2e/support/mountMap.js'
 
 /** @type {Preview} */
