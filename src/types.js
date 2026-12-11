@@ -150,7 +150,7 @@
  * items and exclude removes them; for any other mode it's the definition. false disables a mode
  * entirely (no class, nothing hidden), whoever sets it.
  *
- * @typedef {Object<string, ApplicationModeOptions | false>} ApplicationModesConfig
+ * @typedef {Record<string, ApplicationModeOptions | false>} ApplicationModesConfig
  */
 
 /**
@@ -839,7 +839,7 @@
  * Public methods exposed by the plugin for external use. These methods can be called via the plugin
  * instance:
  *
- * @property {Object<string, ApplicationModeOptions>} [applicationModes]
+ * @property {Record<string, ApplicationModeOptions>} [applicationModes]
  * The {@link PluginContext.setApplicationMode application modes} your plugin enters, keyed by mode id,
  * and what each one shows. Your plugin enters and leaves them with `setApplicationMode(id)` and
  * `clearApplicationMode(id)`.
