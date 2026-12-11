@@ -5,6 +5,7 @@
 import { setupBehavior, shouldLoadComponent } from './behaviourController.js'
 import * as queryString from '../utils/queryString.js'
 import { updateDOMState } from './domStateManager.js'
+import { EVENTS } from '../config/events.js'
 
 jest.mock('../utils/queryString.js')
 jest.mock('./domStateManager.js', () => ({ updateDOMState: jest.fn().mockReturnValue({ isFullscreen: false }) }))
@@ -197,7 +198,7 @@ describe('setupBehavior', () => {
       handleChange()
 
       expect(updateDOMState).toHaveBeenCalledWith(mockMapInstance)
-      expect(mockMapInstance.eventBus.emit).toHaveBeenCalledWith('app:fullscreenchange', { isFullscreen: false })
+      expect(mockMapInstance.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_FULLSCREEN_CHANGE, { isFullscreen: false })
       expect(mockMapInstance.loadApp).not.toHaveBeenCalled()
       expect(mockMapInstance.showApp).not.toHaveBeenCalled()
     })

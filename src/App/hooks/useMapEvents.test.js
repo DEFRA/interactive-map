@@ -2,6 +2,7 @@ import { renderHook } from '@testing-library/react'
 import { useMapEvents } from './useMapEvents'
 import { useConfig } from '../store/configContext.js'
 import { useService } from '../store/serviceContext.js'
+import { EVENTS } from '../../config/events.js'
 
 jest.mock('../store/configContext.js')
 jest.mock('../store/serviceContext.js')
@@ -31,20 +32,20 @@ describe('useMapEvents', () => {
     const callback1 = jest.fn()
     const callback2 = jest.fn()
     const eventMap = {
-      'map:click': callback1,
+      [EVENTS.MAP_CLICK]: callback1,
       'map:zoom': callback2
     }
 
     renderHook(() => useMapEvents(eventMap))
 
     expect(mockEventBus.on).toHaveBeenCalledTimes(2)
-    expect(mockEventBus.on).toHaveBeenCalledWith('map:click', expect.any(Function))
+    expect(mockEventBus.on).toHaveBeenCalledWith(EVENTS.MAP_CLICK, expect.any(Function))
     expect(mockEventBus.on).toHaveBeenCalledWith('map:zoom', expect.any(Function))
   })
 
   it('calls callbacks when events are triggered', () => {
     const callback = jest.fn()
-    const eventMap = { 'map:click': callback }
+    const eventMap = { [EVENTS.MAP_CLICK]: callback }
 
     renderHook(() => useMapEvents(eventMap))
 
@@ -59,7 +60,7 @@ describe('useMapEvents', () => {
     const callback1 = jest.fn()
     const callback2 = jest.fn()
     const eventMap = {
-      'map:click': callback1,
+      [EVENTS.MAP_CLICK]: callback1,
       'map:zoom': callback2
     }
 
@@ -70,7 +71,7 @@ describe('useMapEvents', () => {
 
     unmount()
 
-    expect(mockEventBus.off).toHaveBeenCalledWith('map:click', handler1)
+    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.MAP_CLICK, handler1)
     expect(mockEventBus.off).toHaveBeenCalledWith('map:zoom', handler2)
   })
 
@@ -80,7 +81,7 @@ describe('useMapEvents', () => {
 
     const { rerender } = renderHook(
       ({ eventMap }) => useMapEvents(eventMap),
-      { initialProps: { eventMap: { 'map:click': callback1 } } }
+      { initialProps: { eventMap: { [EVENTS.MAP_CLICK]: callback1 } } }
     )
 
     expect(mockEventBus.on).toHaveBeenCalledTimes(1)

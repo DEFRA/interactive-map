@@ -1,5 +1,5 @@
 import MapboxDraw from '@mapbox/mapbox-gl-draw'
-import { CUSTOM_DRAW_EVENTS } from '../drawEvents.js'
+import { CUSTOM_DRAW_EVENTS, MAPBOX_DRAW_EVENTS } from '../drawEvents.js'
 import { getCoords } from './editVertexMode/geometryHelpers.js'
 import { scalePoint } from './editVertexMode/helpers.js'
 import { bindEditModeListeners, unbindEditModeListeners, clearActiveSnapIndicator, buildEditModeHandlers } from '../utils/editModeEvents.js'
@@ -107,8 +107,8 @@ export const EditVertexMode = {
     }))
 
     bindEditModeListeners(state, this.map, handlers)
-    this.map.on('draw.selectionchange', handlers.selectionchange)
-    this.map.on('draw.update', handlers.update)
+    this.map.on(MAPBOX_DRAW_EVENTS.SELECTION_CHANGE, handlers.selectionchange)
+    this.map.on(MAPBOX_DRAW_EVENTS.UPDATE, handlers.update)
     this.map.on(CUSTOM_DRAW_EVENTS.SELECT_VERTEX, handlers.selectvertex)
     this.map.on(CUSTOM_DRAW_EVENTS.INSERT_VERTEX_AT_MIDPOINT, handlers.insertvertexatmidpoint)
   },
@@ -325,8 +325,8 @@ export const EditVertexMode = {
     this.map._drawEditContainer = null
     this.map._editingFeatureId = null
     const handlers = this.handlers
-    this.map.off('draw.selectionchange', handlers.selectionchange)
-    this.map.off('draw.update', handlers.update)
+    this.map.off(MAPBOX_DRAW_EVENTS.SELECTION_CHANGE, handlers.selectionchange)
+    this.map.off(MAPBOX_DRAW_EVENTS.UPDATE, handlers.update)
     this.map.off(CUSTOM_DRAW_EVENTS.SELECT_VERTEX, handlers.selectvertex)
     this.map.off(CUSTOM_DRAW_EVENTS.INSERT_VERTEX_AT_MIDPOINT, handlers.insertvertexatmidpoint)
     unbindEditModeListeners(state, this.map, handlers)

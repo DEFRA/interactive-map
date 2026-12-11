@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react'
 import { defaultAppConfig, defaultButtonConfig, scaleFactor } from './appConfig'
 import { logger } from '../services/logger.js'
+import { EVENTS } from './events.js'
 
 jest.mock('../App/store/appContext.js', () => ({
   useApp: () => ({ listboxIsActive: false, keyboardShortcutRegistry: { getKeyboardShortcuts: () => [] } })
@@ -236,7 +237,7 @@ describe('defaultAppConfig', () => {
   it('resetView onClick emits the reset view event', () => {
     const eventBus = { emit: jest.fn() }
     resetViewBtn.onClick({}, { services: { eventBus } })
-    expect(eventBus.emit).toHaveBeenCalledWith('map:resetview')
+    expect(eventBus.emit).toHaveBeenCalledWith(EVENTS.MAP_RESET_VIEW)
   })
 
   it('disables resetView while the map is at the reset view', () => {

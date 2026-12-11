@@ -1,6 +1,7 @@
 import { attachAppEvents } from './appEvents.js'
 
 import { createMapStyleLayer } from './utils/tileLayers.js'
+import { EVENTS } from '../../../src/config/events.js'
 
 const mockLayerInstance = {}
 const mockSourceInstance = {}
@@ -11,10 +12,10 @@ jest.mock('./utils/tileLayers.js', () => ({
 }))
 
 const events = {
-  MAP_SET_STYLE: 'map:setstyle',
-  MAP_STYLE_CHANGE: 'map:stylechange',
-  MAP_SET_PIXEL_RATIO: 'map:setpixelratio',
-  MAP_SIZE_CHANGE: 'map:sizechange'
+  MAP_SET_STYLE: EVENTS.MAP_SET_STYLE,
+  MAP_STYLE_CHANGE: EVENTS.MAP_STYLE_CHANGE,
+  MAP_SET_PIXEL_RATIO: EVENTS.MAP_SET_PIXEL_RATIO,
+  MAP_SIZE_CHANGE: EVENTS.MAP_SIZE_CHANGE
 }
 
 function makeMap () {

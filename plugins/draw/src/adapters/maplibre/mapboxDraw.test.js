@@ -9,6 +9,8 @@ import { TOLERANCES, MAP_SIZE_SCALES } from './defaults.js'
 import { refreshAllPointSymbols } from './pointSymbolImages.js'
 import { logger } from '../../../../../src/services/logger.js'
 import { createMapboxDraw } from './mapboxDraw.js'
+import { CUSTOM_DRAW_EVENTS } from './drawEvents.js'
+import { EVENTS } from '../../../../../src/config/events.js'
 
 jest.mock('@mapbox/mapbox-gl-draw', () => {
   const MockDraw = jest.fn(function () {
@@ -48,8 +50,6 @@ jest.mock('./defaults.js', () => ({
   TOLERANCES: { snapRadius: 12 },
   MAP_SIZE_SCALES: { medium: 1.5 }
 }))
-
-const EVENTS = { MAP_SET_STYLE: 'map:setstyle', MAP_STYLE_CHANGE: 'map:stylechange', MAP_SET_SIZE: 'map:setsize', MAP_SET_PIXEL_RATIO: 'map:setpixelratio', MAP_DATA_CHANGE: 'map:datachange' }
 
 const handlerFor = (mockFn, eventName) =>
   mockFn.mock.calls.find(([name]) => name === eventName)?.[1]
@@ -178,7 +178,7 @@ describe('createMapboxDraw – setup side effects', () => {
     // The callback passed to createUndoStack fires a draw.undochange event
     const undoCallback = createUndoStack.mock.calls[0][0]
     undoCallback(3)
-    expect(map.fire).toHaveBeenCalledWith('draw.undochange', { length: 3 })
+    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.UNDO_CHANGE, { length: 3 })
   })
 
   test('reuses an existing undo stack', () => {
@@ -371,7 +371,7 @@ describe('createMapboxDraw – event handlers', () => {
 
   test('draw.interfacetypechange is not handled here — the adapter normalises it onto the bus', () => {
     const { map } = setup()
-    expect(map.on).not.toHaveBeenCalledWith('draw.interfacetypechange', expect.any(Function))
+    expect(map.on).not.toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE, expect.any(Function))
   })
 
   test('MAP_SET_SIZE fires a scale change using the size lookup', () => {
@@ -379,7 +379,7 @@ describe('createMapboxDraw – event handlers', () => {
 
     handlerFor(eventBus.on, EVENTS.MAP_SET_SIZE)('medium')
 
-    expect(map.fire).toHaveBeenCalledWith('draw.scalechange', { scale: MAP_SIZE_SCALES.medium })
+    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.SCALE_CHANGE, { scale: MAP_SIZE_SCALES.medium })
   })
 
   // map.getPixelRatio() never updates itself from a plain map-size change — nothing in this

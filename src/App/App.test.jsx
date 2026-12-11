@@ -7,6 +7,7 @@ import { PluginProvider } from './store/PluginProvider.jsx'
 import { removeLoadingState } from '../InteractiveMap/domStateManager.js'
 import { PluginInits } from './renderer/PluginInits.jsx'
 import { Layout } from './layout/Layout.jsx'
+import { EVENTS } from '../config/events.js'
 
 // --------------------------------------------------
 // Shared mock
@@ -114,7 +115,7 @@ describe('App', () => {
     render(<App eventBus={mockEventBus} />)
 
     expect(removeLoadingState).toHaveBeenCalledTimes(1)
-    expect(mockEventBus.emit).toHaveBeenCalledWith('app:ready')
+    expect(mockEventBus.emit).toHaveBeenCalledWith(EVENTS.APP_READY)
     expect(mockEventBus.emit).toHaveBeenCalledTimes(1)
   })
 

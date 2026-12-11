@@ -1,4 +1,5 @@
 import { createHarness } from './__helpers__/harness.js'
+import { MAPBOX_DRAW_EVENTS } from '../../drawEvents.js'
 
 describe('keyboardHandlers', () => {
   const keydown = (ctx, state, key, extra = {}) => ctx.onKeydown(state, { key, preventDefault: jest.fn(), stopPropagation: jest.fn(), ...extra })
@@ -67,12 +68,12 @@ describe('keyboardHandlers', () => {
     keyup(ctx, state, 'ArrowRight')
     expect(map._undoStack.pop()).toMatchObject({ type: 'move_point', vertexIndex: 0, previousPosition: [10, 0] })
     // The committed move is announced, as a mouse drag's is (draw:updated)
-    expect(map.fire).toHaveBeenCalledWith('draw.update', expect.objectContaining({ action: 'change_coordinates' }))
+    expect(map.fire).toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.UPDATE, expect.objectContaining({ action: 'change_coordinates' }))
 
     map.fire.mockClear()
     keyup(ctx, state, 'ArrowRight') // no active sequence → no undo
     expect(map._undoStack).toHaveLength(0)
-    expect(map.fire).not.toHaveBeenCalledWith('draw.update', expect.anything())
+    expect(map.fire).not.toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.UPDATE, expect.anything())
 
     const child = document.createElement('button') // focus inside the viewport is non-blocking
     state.container.appendChild(child)

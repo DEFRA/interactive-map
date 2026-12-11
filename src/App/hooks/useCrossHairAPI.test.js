@@ -5,6 +5,7 @@ import { useApp } from '../store/appContext.js'
 import { useMap } from '../store/mapContext.js'
 import { useService } from '../store/serviceContext.js'
 import eventBus from '../../services/eventBus.js'
+import { EVENTS } from '../../config/events.js'
 
 jest.mock('../store/configContext.js')
 jest.mock('../store/appContext.js')
@@ -194,7 +195,7 @@ describe('useCrossHair', () => {
 
   it('subscribes and updates on map:render', () => {
     setup()
-    expect(mockEventBus.on).toHaveBeenCalledWith('map:render', expect.any(Function))
+    expect(mockEventBus.on).toHaveBeenCalledWith(EVENTS.MAP_RENDER, expect.any(Function))
 
     mockCrossHair.coords = { lat: 1, lng: 1 }
     mockCrossHair.isPinnedToMap = true
@@ -220,7 +221,7 @@ describe('useCrossHair', () => {
     let cleanup
     act(() => { cleanup = result.current.crossHairRef(mockElement) })
     act(() => cleanup())
-    expect(mockEventBus.off).toHaveBeenCalledWith('map:render', expect.any(Function))
+    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.MAP_RENDER, expect.any(Function))
   })
 
   it('re-pins on mapSize change', () => {

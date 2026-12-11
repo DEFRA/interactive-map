@@ -6,6 +6,7 @@ import {
 } from './geometryHelpers.js'
 import { sharedSnapMovement } from '../../utils/snapMovement.js'
 import { MIN_VERTICES } from '../../../../validation/rules.js'
+import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
 
 /** @import { GeoJSONSource, LngLat } from 'maplibre-gl' */
 /** @import { DrawFeature } from '@mapbox/mapbox-gl-draw' */
@@ -153,7 +154,7 @@ export const vertexOperations = {
     this._ctx.api.add(geojson)
     state.vertices = this.getVertices(state.featureId)
 
-    this.map.fire('draw.geometrychange', state.feature)
+    this.map.fire(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, state.feature)
   },
 
   /**

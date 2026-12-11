@@ -1,5 +1,6 @@
 import { sharedUndoHandlers } from './geometryValidation.js'
 import { createUndoStack } from '../../../utils/undoStack.js'
+import { MAPBOX_DRAW_EVENTS, CUSTOM_DRAW_EVENTS } from '../drawEvents.js'
 
 const makeCtx = (overrides = {}) => ({
   ...sharedUndoHandlers,
@@ -12,7 +13,7 @@ describe('fireGeometryChange', () => {
   test('fires draw.update only when the feature exists', () => {
     const ctx = makeCtx()
     ctx.fireGeometryChange({ featureId: 'feat-1' })
-    expect(ctx.map.fire).toHaveBeenCalledWith('draw.update', expect.objectContaining({ action: 'change_coordinates' }))
+    expect(ctx.map.fire).toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.UPDATE, expect.objectContaining({ action: 'change_coordinates' }))
 
     ctx.map.fire.mockClear()
     ctx.fireGeometryChange({ featureId: 'missing' })
@@ -29,7 +30,7 @@ describe('emitGeometryValidation', () => {
     expect(ctx.map.fire).not.toHaveBeenCalled()
 
     jest.runAllTimers()
-    expect(ctx.map.fire).toHaveBeenCalledWith('draw.geometrychange', expect.objectContaining({
+    expect(ctx.map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, expect.objectContaining({
       phase: 'change',
       vertexIndex: 2,
       feature: expect.any(Object)
@@ -60,7 +61,7 @@ describe('pushUndo', () => {
     expect(ctx.map._undoStack.length).toBe(1)
 
     jest.runAllTimers()
-    expect(ctx.map.fire).toHaveBeenCalledWith('draw.geometrychange', expect.objectContaining({ phase: 'change' }))
+    expect(ctx.map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, expect.objectContaining({ phase: 'change' }))
     jest.useRealTimers()
   })
 })

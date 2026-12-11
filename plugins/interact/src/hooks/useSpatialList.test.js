@@ -1,14 +1,15 @@
 import { renderHook, act } from '@testing-library/react'
 import { useSpatialList } from './useSpatialList.js'
 import { createSpatialListRegistry } from '../../../../src/App/registry/spatialListRegistry.js'
+import { EVENTS } from '../../../../src/config/events.js'
 
 const MARKER_LABEL = 'Marker One'
 
-const MOVE_END = 'map:moveend'
-const DATA_CHANGE = 'map:datachange'
-const SET_FEATURES = 'map:setspatiallist'
-const SET_ACTIVE = 'map:setactiveitem'
-const CONFIRM = 'map:selectitem'
+const MOVE_END = EVENTS.MAP_MOVE_END
+const DATA_CHANGE = EVENTS.MAP_DATA_CHANGE
+const SET_FEATURES = EVENTS.MAP_SET_SPATIAL_LIST
+const SET_ACTIVE = EVENTS.MAP_SET_ACTIVE_ITEM
+const CONFIRM = EVENTS.MAP_SELECT_ITEM
 
 // Items now carry more than id/label/x/y (isMarker, and for features: featureId/layerId/
 // idProperty/geometry/properties) — see useSpatialList.js's own comment on why. These two

@@ -1,3 +1,5 @@
+import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
+
 /** @import { DrawModeContext, DrawModeDeps, DrawModeState } from './types.js' */
 
 /**
@@ -46,7 +48,7 @@ export const createKeyboardHandlers = ({ ParentMode, getFeature, INTERFACE_KEYS 
     if (e.key === 'Escape') {
       if (state.interfaceType !== 'keyboard') {
         // Mouse/touch: cancel drawing — onKeyUp (capital U) won't fire since container isn't focused
-        this.map.fire('draw.cancel')
+        this.map.fire(CUSTOM_DRAW_EVENTS.CANCEL)
       }
       // Keyboard: onKeyUp (capital U) handles reinitialize (container is focused, event reaches it)
       return

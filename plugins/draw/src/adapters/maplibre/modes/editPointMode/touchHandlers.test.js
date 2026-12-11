@@ -1,4 +1,5 @@
 import { createHarness, svgTarget } from './__helpers__/harness.js'
+import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
 
 describe('touchHandlers', () => {
   test('addTouchPointTarget resolves colours from map._drawPluginConfig', () => {
@@ -40,7 +41,7 @@ describe('touchHandlers', () => {
     const before = [...state.feature.coordinates]
     expect(() => ctx.onTap(state, { featureTarget: undefined })).not.toThrow()
     expect(state.feature.coordinates).toEqual(before)
-    expect(map.fire).not.toHaveBeenCalledWith('draw.geometrychange', expect.anything())
+    expect(map.fire).not.toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, expect.anything())
   })
 
   test('onTouchend records a move undo only when a touch move occurred', () => {

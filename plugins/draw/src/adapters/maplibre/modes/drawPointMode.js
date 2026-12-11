@@ -4,6 +4,7 @@ import { validatePlacement, toPlacementBlocked } from '../../../validation/valid
 import {
   getSnapInstance, isSnapEnabled, isSnapActive, getSnapLngLat, triggerSnapAtPoint, triggerSnapAtCenter
 } from '../utils/snapHelpers.js'
+import { CUSTOM_DRAW_EVENTS, MAPBOX_DRAW_EVENTS } from '../drawEvents.js'
 
 /** @import { DrawModes, DrawMouseEvent, DrawTouchEvent } from '@mapbox/mapbox-gl-draw' */
 /** @import { Coord, DrawMap, InterfaceType, InterfaceTypeChangeEvent, LngLatPair } from '../types.js' */
@@ -32,7 +33,7 @@ const canPlace = (map, coord) => {
   const context = { mode: MODE, vertexIndex: 0 }
   const result = validatePlacement(candidate, context, { onGeometryPreview: map._drawPreviewValidator })
   if (!result.valid) {
-    map.fire('draw.placementblocked', toPlacementBlocked(candidate, result, context))
+    map.fire(CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED, toPlacementBlocked(candidate, result, context))
   }
   return result.valid
 }
@@ -235,7 +236,7 @@ const pointHandlers = {
    */
   onKeyup (state, event) {
     if (event.key === 'Escape') {
-      this.map.fire('draw.cancel')
+      this.map.fire(CUSTOM_DRAW_EVENTS.CANCEL)
       return
     }
     if (document.activeElement !== state.container) { return }
@@ -296,7 +297,7 @@ const pointHandlers = {
   _commit (state, lngLat) {
     if (!canPlace(this.map, [lngLat.lng, lngLat.lat])) { return }
     state.point.updateCoordinate('', lngLat.lng, lngLat.lat)
-    this.map.fire('draw.create', { features: [state.point.toGeoJSON()] })
+    this.map.fire(MAPBOX_DRAW_EVENTS.CREATE, { features: [state.point.toGeoJSON()] })
   }
 }
 

@@ -1,6 +1,7 @@
 import {
   getSnapInstance, isSnapEnabled, getSnapLngLat, triggerSnapAtPoint, triggerSnapAtCenter
 } from '../../utils/snapHelpers.js'
+import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
 
 /** @import { DrawMouseEvent, DrawTouchEvent } from '@mapbox/mapbox-gl-draw' */
 /** @import { InterfaceTypeChangeEvent } from '../../types.js' */
@@ -82,7 +83,7 @@ export const createPointerHandlers = ({ ParentMode, getFeature, getCoords }) => 
 
     // Fired after the parent updates the rubber band so the payload (and the live
     // invalid-stroke check driven by it) reflects the current cursor position.
-    this.map.fire('draw.geometrychange', state.polygon || state.line)
+    this.map.fire(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, state.polygon || state.line)
   },
 
   // The crosshair/rubber-band candidate normally only tracks the map centre for
@@ -124,7 +125,7 @@ export const createPointerHandlers = ({ ParentMode, getFeature, getCoords }) => 
         this._ctx.store.render()
         // Parity with _simulateMouse: report the rubber-band move so the live
         // invalid-stroke check sees snapped touch/keyboard moves too.
-        this.map.fire('draw.geometrychange', state.polygon || state.line)
+        this.map.fire(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, state.polygon || state.line)
       } else {
         this._simulateMouse('mousemove', ParentMode.onMouseMove, state)
       }

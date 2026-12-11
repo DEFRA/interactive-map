@@ -12,6 +12,7 @@ import { renderError } from './renderError.js'
 import { createBreakpointDetector } from '../utils/detectBreakpoint.js'
 import { createInterfaceDetector } from '../utils/detectInterfaceType.js'
 import { createReverseGeocode } from '../services/reverseGeocode.js'
+import { EVENTS } from '../config/events.js'
 
 // --- Mocking Setup ---
 jest.mock('../scss/main.scss', () => ({}))
@@ -194,7 +195,7 @@ describe('InteractiveMap — loadApp', () => {
     await map.loadApp()
     expect(map.on).toBe(originalOn)
     expect(typeof map.someMethod).toBe('function')
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:opened', { statePreserved: false, isFullscreen: false })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_OPENED, { statePreserved: false, isFullscreen: false })
   })
 
   it('defaults focusOnMount to false when not passed', async () => {
@@ -292,7 +293,7 @@ describe('InteractiveMap — removeApp and destroy', () => {
     expect(mockButtonInstance.removeAttribute).toHaveBeenCalledWith('style')
     expect(mockButtonInstance.focus).toHaveBeenCalled()
     expect(updateDOMState).toHaveBeenCalledWith(map, { isFullscreen: false })
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:closed', { statePreserved: false })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_CLOSED, { statePreserved: false })
   })
 
   it('removeApp: skips unmount when _root is null; skips button when _openButton is null', () => {
@@ -444,7 +445,7 @@ describe('InteractiveMap — hideApp and showApp', () => {
     expect(mockButtonInstance.removeAttribute).toHaveBeenCalledWith('style')
     expect(mockButtonInstance.focus).toHaveBeenCalled()
     expect(document.title).toBe('Original Page Title')
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:closed', { statePreserved: true })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_CLOSED, { statePreserved: true })
   })
 
   it('hideApp: works without _openButton', () => {
@@ -464,7 +465,7 @@ describe('InteractiveMap — hideApp and showApp', () => {
     expect(map.rootEl.style.display).toBe('')
     expect(mockButtonInstance.style.display).toBe('none')
     expect(updateDOMState).toHaveBeenCalledWith(map)
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:opened', { statePreserved: true, isFullscreen: false })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_OPENED, { statePreserved: true, isFullscreen: false })
   })
 
   it('showApp: works without _openButton', () => {
@@ -564,9 +565,9 @@ describe('InteractiveMap — Public API Methods', () => {
     expect(map.eventBus.on).toHaveBeenCalledWith('testEvent', cb)
     expect(map.eventBus.off).toHaveBeenCalledWith('testEvent', cb)
     expect(map.eventBus.emit).toHaveBeenCalledWith('customEvent', 123)
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:addmarker', { id: 'marker-1', coords, options })
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:updatemarker', { id: 'marker-1', options })
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:removemarker', 'marker-1')
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_ADD_MARKER, { id: 'marker-1', coords, options })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_UPDATE_MARKER, { id: 'marker-1', options })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_REMOVE_MARKER, 'marker-1')
   })
 
   it('delegates Panel, Button, and Control API calls', () => {
@@ -583,16 +584,16 @@ describe('InteractiveMap — Public API Methods', () => {
     map.setApplicationMode('review', { include: ['mapStyles'] })
     map.setApplicationMode('focus')
     map.clearApplicationMode('review')
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:setapplicationmode', { id: 'review', include: ['mapStyles'], exclude: null })
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:setapplicationmode', { id: 'focus', include: null, exclude: null })
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:clearapplicationmode', 'review')
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:addbutton', { id: 'btn1', config: buttonConfig })
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:addpanel', { id: 'panel1', config: panelConfig })
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:addcontrol', { id: 'ctrl1', config: controlConfig })
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:removepanel', 'panel1')
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:showpanel', { id: 'panel2', focus: true })
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:hidepanel', 'panel3')
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:togglebuttonstate', { id: 'btn-1', prop: 'disabled', value: true })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SET_APPLICATION_MODE, { id: 'review', include: ['mapStyles'], exclude: null })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SET_APPLICATION_MODE, { id: 'focus', include: null, exclude: null })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_CLEAR_APPLICATION_MODE, 'review')
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_ADD_BUTTON, { id: 'btn1', config: buttonConfig })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_ADD_PANEL, { id: 'panel1', config: panelConfig })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_ADD_CONTROL, { id: 'ctrl1', config: controlConfig })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_REMOVE_PANEL, 'panel1')
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SHOW_PANEL, { id: 'panel2', focus: true })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_HIDE_PANEL, 'panel3')
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_TOGGLE_BUTTON_STATE, { id: 'btn-1', prop: 'disabled', value: true })
   })
 
   describe('showPanel — triggeringElement', () => {
@@ -601,7 +602,7 @@ describe('InteractiveMap — Public API Methods', () => {
     it('passes an explicit triggeringElement through unchanged', () => {
       const el = document.createElement('button')
       map.showPanel('panel1', { triggeringElement: el })
-      expect(map.eventBus.emit).toHaveBeenCalledWith('app:showpanel', { id: 'panel1', focus: true, triggeringElement: el })
+      expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SHOW_PANEL, { id: 'panel1', focus: true, triggeringElement: el })
     })
 
     it('auto-captures the currently focused element when none is given', () => {
@@ -609,13 +610,13 @@ describe('InteractiveMap — Public API Methods', () => {
       document.body.appendChild(el)
       el.focus()
       map.showPanel('panel1')
-      expect(map.eventBus.emit).toHaveBeenCalledWith('app:showpanel', { id: 'panel1', focus: true, triggeringElement: el })
+      expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SHOW_PANEL, { id: 'panel1', focus: true, triggeringElement: el })
     })
 
     it('does not fall back to document.body as a triggeringElement', () => {
       document.body.focus?.() // no-op in jsdom, but document.activeElement defaults to body regardless
       map.showPanel('panel1')
-      expect(map.eventBus.emit).toHaveBeenCalledWith('app:showpanel', { id: 'panel1', focus: true, triggeringElement: undefined })
+      expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SHOW_PANEL, { id: 'panel1', focus: true, triggeringElement: undefined })
     })
 
     it('an explicit triggeringElement takes priority over the currently focused element', () => {
@@ -624,16 +625,16 @@ describe('InteractiveMap — Public API Methods', () => {
       focused.focus()
       const explicit = document.createElement('button')
       map.showPanel('panel1', { triggeringElement: explicit })
-      expect(map.eventBus.emit).toHaveBeenCalledWith('app:showpanel', { id: 'panel1', focus: true, triggeringElement: explicit })
+      expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SHOW_PANEL, { id: 'panel1', focus: true, triggeringElement: explicit })
     })
   })
 
   it('setContinueEnabled enables and disables the journey continue button', () => {
     map.setContinueEnabled(true)
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:togglebuttonstate', { id: 'journeyContinue', prop: 'disabled', value: false })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_TOGGLE_BUTTON_STATE, { id: 'journeyContinue', prop: 'disabled', value: false })
 
     map.setContinueEnabled(false)
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:togglebuttonstate', { id: 'journeyContinue', prop: 'disabled', value: true })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_TOGGLE_BUTTON_STATE, { id: 'journeyContinue', prop: 'disabled', value: true })
   })
 
   it('fitToBounds and setView emit correct events', () => {
@@ -641,20 +642,20 @@ describe('InteractiveMap — Public API Methods', () => {
     const center = [-0.1276, 51.5074]
     map.fitToBounds(bbox, { preferPan: true })
     map.setView({ center, zoom: 12 })
-    expect(map.eventBus.emitWhenReady).toHaveBeenCalledWith('map:fittobounds', bbox, { preferPan: true })
-    expect(map.eventBus.emitWhenReady).toHaveBeenCalledWith('map:setview', { center, zoom: 12 })
+    expect(map.eventBus.emitWhenReady).toHaveBeenCalledWith(EVENTS.MAP_FIT_TO_BOUNDS, bbox, { preferPan: true })
+    expect(map.eventBus.emitWhenReady).toHaveBeenCalledWith(EVENTS.MAP_SET_VIEW, { center, zoom: 12 })
   })
 
   it('resetView emits the reset view event', () => {
     map.resetView()
-    expect(map.eventBus.emitWhenReady).toHaveBeenCalledWith('map:resetview')
+    expect(map.eventBus.emitWhenReady).toHaveBeenCalledWith(EVENTS.MAP_RESET_VIEW)
   })
 
   it('showHint and dismissHint emit correct events', () => {
     map.showHint('Press <kbd>Enter</kbd> to select', { duration: 2000 })
     map.dismissHint()
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:showhint', { text: 'Press <kbd>Enter</kbd> to select', options: { duration: 2000 } })
-    expect(map.eventBus.emit).toHaveBeenCalledWith('app:dismisshint')
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SHOW_HINT, { text: 'Press <kbd>Enter</kbd> to select', options: { duration: 2000 } })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_DISMISS_HINT)
   })
 })
 
@@ -699,7 +700,7 @@ describe('InteractiveMap — map loading', () => {
   it('dismisses the overlay when the map first finishes loading', () => {
     const map = new InteractiveMap('map', { behaviour: 'inline', enableMapLoading: true, mapProvider: mapProviderMock })
 
-    handlerFor(map.eventBus, 'map:firstidle')()
+    handlerFor(map.eventBus, EVENTS.MAP_FIRST_IDLE)()
     expect(lastOverlay().dismiss).toHaveBeenCalled()
   })
 

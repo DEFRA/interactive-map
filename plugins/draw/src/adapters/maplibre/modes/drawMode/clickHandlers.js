@@ -3,6 +3,7 @@ import {
 } from '../../utils/snapHelpers.js'
 import { attemptPlacement } from '../../../../validation/validateGeometry.js'
 import { CHANGE_PHASE } from '../../../../adapterEvents.js'
+import { CUSTOM_DRAW_EVENTS, MAPBOX_DRAW_EVENTS } from '../../drawEvents.js'
 
 /** @import { DrawFeature, DrawMouseEvent } from '@mapbox/mapbox-gl-draw' */
 /** @import MapboxDraw from '@mapbox/mapbox-gl-draw' */
@@ -36,7 +37,7 @@ const scheduleDrawValidation = (map, getFeature, getCoords, state) => {
   setTimeout(() => {
     const feature = getFeature(state)
     if (!feature) { return }
-    map.fire('draw.geometrychange', placedDrawGeometryChange(feature, getCoords))
+    map.fire(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, placedDrawGeometryChange(feature, getCoords))
   }, 0)
 }
 
@@ -85,7 +86,7 @@ const createClickHelpers = ({ geometryType, getFeature, getCoords }) => ({
       onGeometryPreview: this.map._drawPreviewValidator
     })
     if (!result.valid) {
-      this.map.fire('draw.placementblocked', result.blocked)
+      this.map.fire(CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED, result.blocked)
     }
     return result.valid
   },
@@ -96,7 +97,7 @@ const createClickHelpers = ({ geometryType, getFeature, getCoords }) => ({
    */
   dispatchVertexChange (coords) {
     // Both polygon ring and LineString store [v0...vN, rubber_band] during drawing — subtract 1 to get placed vertex count
-    this.map.fire('draw.vertexchange', {
+    this.map.fire(CUSTOM_DRAW_EVENTS.VERTEX_CHANGE, {
       numVertices: Math.max(0, coords.length - 1)
     })
   },
@@ -217,7 +218,7 @@ const createClickActions = ({ ParentMode, getFeature, getCoords, validateClick, 
         // isValidLineClick only returns false with 2+ coords, so coords.length is always > 1 here.
         if (finishOnInvalidClick && this.map._drawCanFinish !== false) {
           coords.pop()
-          this.map.fire('draw.create', { features: [feature.toGeoJSON()] })
+          this.map.fire(MAPBOX_DRAW_EVENTS.CREATE, { features: [feature.toGeoJSON()] })
           this.changeMode('simple_select', { featureIds: [feature.id] })
         }
         return

@@ -1,3 +1,5 @@
+import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
+
 /**
  * Undo handling for the shared draw mode: pushing draw_vertex operations, undoing the
  * last placed vertex, reinitialising a feature, and the rubber-band update that follows.
@@ -149,7 +151,7 @@ const createVertexUndoHandlers = ({ ParentMode, geometryType, getCoords, getFeat
       this._ctx.store.render()
       // Parity with _simulateMouse: an undo can add/remove a crossing, so the live
       // invalid-stroke check must see the new displayed geometry immediately.
-      this.map.fire('draw.geometrychange', state.polygon || state.line)
+      this.map.fire(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, state.polygon || state.line)
     }
     this.dispatchVertexChange(coords)
   }
@@ -207,7 +209,7 @@ const createFeatureReinitHandlers = ({ ParentMode, featureProp, geometryType }) 
   // dispatchVertexChange(initialCoords): the two placeholder coordinates count as one vertex.
   /** @this {DrawModeContext} */
   _dispatchNoVertices () {
-    this.map.fire('draw.vertexchange', { numVertices: 0 })
+    this.map.fire(CUSTOM_DRAW_EVENTS.VERTEX_CHANGE, { numVertices: 0 })
   },
 
   /**

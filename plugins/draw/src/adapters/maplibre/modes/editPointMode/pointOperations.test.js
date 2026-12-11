@@ -1,4 +1,5 @@
 import { createHarness } from './__helpers__/harness.js'
+import { CUSTOM_DRAW_EVENTS, MAPBOX_DRAW_EVENTS } from '../../drawEvents.js'
 
 // getOffset/getOffsetByDelta/resolveSnapTarget are the shared mixin from
 // utils/snapMovement.js — their own behaviour is covered by utils/snapMovement.test.js.
@@ -19,7 +20,7 @@ describe('pointOperations', () => {
     const { ctx, state, map } = createHarness()
     ctx.movePoint(state, { lng: 1, lat: 2 })
     expect(state.feature.coordinates).toEqual([1, 2])
-    expect(map.fire).toHaveBeenCalledWith('draw.geometrychange', state.feature)
+    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, state.feature)
   })
 
   // Regression: updateCoordinate's own changed() call only marks the feature dirty and fires
@@ -40,7 +41,7 @@ describe('pointOperations', () => {
     ctx.nudgePointByDelta(state, 1, 0, true)
     expect(state.feature.coordinates).not.toEqual(before)
     expect(map._undoStack.pop()).toMatchObject({ type: 'move_point', vertexIndex: 0, previousPosition: before })
-    expect(map.fire).toHaveBeenCalledWith('draw.update', expect.objectContaining({ action: 'change_coordinates' }))
+    expect(map.fire).toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.UPDATE, expect.objectContaining({ action: 'change_coordinates' }))
   })
 
   test('nudgePointByDelta no-ops when the feature is missing', () => {

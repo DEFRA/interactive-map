@@ -1,3 +1,5 @@
+import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
+
 /** @import { DrawDisplayFeature } from '@mapbox/mapbox-gl-draw' */
 /** @import { InterfaceType } from '../../types.js' */
 /** @import { DrawModeContext, DrawModeDeps, DrawModeState, ParentMouseHandler } from './types.js' */
@@ -32,7 +34,7 @@ export const createRenderHelpers = ({ ParentMode, geometryType, getFeature, getP
     })
     this._ctx.store.render()
 
-    this.map.fire('draw.geometrychange', state.polygon || state.line)
+    this.map.fire(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, state.polygon || state.line)
   },
 
   /**
