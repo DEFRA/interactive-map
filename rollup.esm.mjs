@@ -1,6 +1,7 @@
 import path, { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import fs from 'node:fs'
+import process from 'node:process'
 
 import { nodeResolve } from '@rollup/plugin-node-resolve'
 import commonjs from '@rollup/plugin-commonjs'
@@ -22,6 +23,7 @@ const BABEL_RUNTIME_VERSION = JSON.parse(fs.readFileSync(path.resolve(__dirname,
  * Cleans output directories before each build starts.
  * Mirrors the RemoveFilesPlugin (before) behaviour from webpack.esm.mjs.
  */
+/** @param {string[]} dirs */
 const cleanPlugin = (dirs) => ({
   name: 'clean',
   buildStart () {
@@ -41,10 +43,12 @@ const cleanPlugin = (dirs) => ({
  * Lazily loaded chunks keep modern syntax; they only load once the check passes.
  * import/export, import() and import.meta are left for the host's bundler.
  */
+/** @returns {import('rollup').Plugin} */
 const es5InitialChunksPlugin = () => ({
   name: 'es5-initial-chunks',
   async renderChunk (code, chunk, _outputOptions, { chunks }) {
     const initial = new Set()
+    /** @param {string} fileName */
     const addWithStaticImports = (fileName) => {
       if (initial.has(fileName)) {
         return
@@ -64,7 +68,10 @@ const es5InitialChunksPlugin = () => ({
       presets: [['@babel/preset-env', { targets: { ie: '11' }, modules: false }]],
       plugins: [['@babel/plugin-transform-runtime', { version: BABEL_RUNTIME_VERSION }]]
     })
-    return { code: result.code, map: null }
+    if (!result || typeof result.code !== 'string') {
+      return null
+    }
+    return { code: result.code, map: result.map ?? undefined }
   }
 })
 
@@ -72,6 +79,7 @@ const es5InitialChunksPlugin = () => ({
 // output, deriving the name from the imported file's basename.
 // Must run AFTER terser() so the comments survive minification.
 // This lets webpack consumers produce named chunks matching Rollup chunk names.
+/** @returns {import('rollup').Plugin} */
 const webpackChunkNamesPlugin = () => ({
   name: 'webpack-chunk-names',
   renderChunk (code) {
@@ -90,6 +98,7 @@ const webpackChunkNamesPlugin = () => ({
  * Removes any *-full.css artefacts after the core build.
  * Mirrors the RemoveFilesPlugin (after) behaviour from webpack.esm.mjs.
  */
+/** @param {string} cssDir */
 const removeFullCssPlugin = (cssDir) => ({
   name: 'remove-full-css',
   closeBundle () {
@@ -151,6 +160,14 @@ const babelPlugin = () => babel({
   ]
 })
 
+/**
+ * @param {string} entryPath
+ * @param {string} outDir
+ * @param {boolean} [isCore]
+ * @param {((id: string) => string | undefined) | null} [manualChunks]
+ * @param {Record<string, string>} [chunkNames]
+ * @returns {import('rollup').RollupOptions}
+ */
 export const createESMConfig = (entryPath, outDir, isCore = false, manualChunks = null, chunkNames = {}) => {
   const esmDir = path.resolve(__dirname, outDir)
   // Use the parent dir as output.dir so CSS can be emitted to css/index.css
@@ -166,11 +183,12 @@ export const createESMConfig = (entryPath, outDir, isCore = false, manualChunks 
   // The core build's entry module, recorded once the build ends so chunkFileNames can tell
   // the shell chunk (which holds it) from other shared chunks
   const entryModuleIds = new Set()
+  /** @returns {import('rollup').Plugin} */
   const recordEntryModulesPlugin = () => ({
     name: 'record-entry-modules',
     buildEnd () {
       for (const id of this.getModuleIds()) {
-        if (this.getModuleInfo(id).isEntry) { entryModuleIds.add(id) }
+        if (this.getModuleInfo(id)?.isEntry) { entryModuleIds.add(id) }
       }
     }
   })
@@ -273,6 +291,7 @@ export const createESMConfig = (entryPath, outDir, isCore = false, manualChunks 
 }
 
 // === All builds ===
+/** @type {import('./engines.mjs').Build[]} */
 export const ALL_BUILDS = [
   // Core
   { entryPath: './src/index.js', outDir: 'dist/esm', isCore: true },
