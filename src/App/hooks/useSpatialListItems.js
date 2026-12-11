@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react'
+import { EVENTS } from '../../config/events.js'
 
 /**
  * @import { EventBus } from '../../types.js'
  * @import { SpatialListItem, SpatialListItems } from '../registry/spatialListRegistry.js'
  */
 
-const SET_SPATIAL_LIST = 'map:setspatiallist'
-const SET_SPATIAL_LIST_SUPPRESSED = 'map:setspatiallistsuppressed'
+const SET_SPATIAL_LIST = EVENTS.MAP_SET_SPATIAL_LIST
+const SET_SPATIAL_LIST_SUPPRESSED = EVENTS.MAP_SET_SPATIAL_LIST_SUPPRESSED
 
 /**
  * Subscribes to map:setspatiallist for the listbox item list, and

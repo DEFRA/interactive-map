@@ -1,5 +1,6 @@
 import { renderHook, act } from '@testing-library/react'
 import { useSpatialListFocus } from './useSpatialListFocus.js'
+import { EVENTS } from '../../config/events.js'
 
 const ITEMS = [
   { id: 'a', label: 'Feature A' },
@@ -7,8 +8,8 @@ const ITEMS = [
   { id: 'c', label: 'Feature C' }
 ]
 
-const SET_ACTIVE = 'map:setactiveitem' // NOSONAR
-const SELECT = 'map:selectitem'
+const SET_ACTIVE = EVENTS.MAP_SET_ACTIVE_ITEM // NOSONAR
+const SELECT = EVENTS.MAP_SELECT_ITEM
 const SELECTION_CHANGE = 'interact:selectionchange'
 
 const makeEventBus = () => {
@@ -837,7 +838,7 @@ describe('useSpatialListFocus — items change while focused', () => {
     act(() => result.current.onFocus())
     eb.emit.mockClear()
     act(() => { rerender({ items: [{ id: 'x', label: 'X' }] }) }) // 'a' gone
-    expect(eb.emit).toHaveBeenCalledWith('map:setactiveitem', { id: 'x' })
+    expect(eb.emit).toHaveBeenCalledWith(EVENTS.MAP_SET_ACTIVE_ITEM, { id: 'x' })
     unmount()
   })
 
@@ -847,7 +848,7 @@ describe('useSpatialListFocus — items change while focused', () => {
     eb.emit.mockClear()
     act(() => { rerender({ items: [] }) })
     expect(result.current.activeItemId).toBeNull()
-    expect(eb.emit).toHaveBeenCalledWith('map:setactiveitem', { id: null })
+    expect(eb.emit).toHaveBeenCalledWith(EVENTS.MAP_SET_ACTIVE_ITEM, { id: null })
     unmount()
   })
 })

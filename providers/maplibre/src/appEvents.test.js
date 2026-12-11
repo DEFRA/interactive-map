@@ -1,4 +1,5 @@
 import { attachAppEvents } from './appEvents.js'
+import { EVENTS } from '../../../src/config/events.js'
 
 describe('attachAppEvents', () => {
   let map, mapProvider, eventBus, events
@@ -19,7 +20,7 @@ describe('attachAppEvents', () => {
     events = {
       MAP_SET_STYLE: 'map:set-style',
       MAP_SET_PIXEL_RATIO: 'map:set-pixel-ratio',
-      MAP_STYLE_CHANGE: 'map:stylechange',
+      MAP_STYLE_CHANGE: EVENTS.MAP_STYLE_CHANGE,
       MAP_SIZE_CHANGE: 'map:size-change'
     }
   })

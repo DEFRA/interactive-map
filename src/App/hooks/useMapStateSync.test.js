@@ -3,6 +3,7 @@ import { useMapStateSync } from './useMapStateSync'
 import { useConfig } from '../store/configContext.js'
 import { useMap } from '../store/mapContext.js'
 import { useService } from '../store/serviceContext.js'
+import { EVENTS } from '../../config/events.js'
 
 jest.mock('../store/configContext.js')
 jest.mock('../store/mapContext.js')
@@ -38,15 +39,15 @@ describe('useMapStateSync', () => {
   it('registers event listeners on mount', () => {
     renderHook(() => useMapStateSync())
 
-    expect(mockEventBus.on).toHaveBeenCalledWith('map:move', expect.any(Function))
-    expect(mockEventBus.on).toHaveBeenCalledWith('map:moveend', expect.any(Function))
-    expect(mockEventBus.on).toHaveBeenCalledWith('map:firstidle', expect.any(Function))
+    expect(mockEventBus.on).toHaveBeenCalledWith(EVENTS.MAP_MOVE, expect.any(Function))
+    expect(mockEventBus.on).toHaveBeenCalledWith(EVENTS.MAP_MOVE_END, expect.any(Function))
+    expect(mockEventBus.on).toHaveBeenCalledWith(EVENTS.MAP_FIRST_IDLE, expect.any(Function))
   })
 
   it('handles map:move event', () => {
     renderHook(() => useMapStateSync())
 
-    const handleMapMove = mockEventBus.on.mock.calls.find(call => call[0] === 'map:move')[1]
+    const handleMapMove = mockEventBus.on.mock.calls.find(call => call[0] === EVENTS.MAP_MOVE)[1]
     const payload = { center: { lat: 51.5, lng: -0.1 }, zoom: 12 }
 
     act(() => handleMapMove(payload))
@@ -60,7 +61,7 @@ describe('useMapStateSync', () => {
   it('handles map:moveend event and emits stateupdated', () => {
     renderHook(() => useMapStateSync())
 
-    const handleMapMoveEnd = mockEventBus.on.mock.calls.find(call => call[0] === 'map:moveend')[1]
+    const handleMapMoveEnd = mockEventBus.on.mock.calls.find(call => call[0] === EVENTS.MAP_MOVE_END)[1]
     const payload1 = { center: { lat: 51.5, lng: -0.1 }, zoom: 12 }
     const payload2 = { center: { lat: 52.0, lng: -0.2 }, zoom: 13 }
 
@@ -70,14 +71,14 @@ describe('useMapStateSync', () => {
       type: 'MAP_MOVE_END',
       payload: payload1
     })
-    expect(mockEventBus.emit).toHaveBeenCalledWith('map:stateupdated', {
+    expect(mockEventBus.emit).toHaveBeenCalledWith(EVENTS.MAP_STATE_UPDATED, {
       previous: null,
       current: payload1
     })
 
     act(() => handleMapMoveEnd(payload2))
 
-    expect(mockEventBus.emit).toHaveBeenCalledWith('map:stateupdated', {
+    expect(mockEventBus.emit).toHaveBeenCalledWith(EVENTS.MAP_STATE_UPDATED, {
       previous: payload1,
       current: payload2
     })
@@ -86,7 +87,7 @@ describe('useMapStateSync', () => {
   it('handles map:firstidle only once (line 47)', () => {
     renderHook(() => useMapStateSync())
 
-    const handleMapFirstIdle = mockEventBus.on.mock.calls.find(call => call[0] === 'map:firstidle')[1]
+    const handleMapFirstIdle = mockEventBus.on.mock.calls.find(call => call[0] === EVENTS.MAP_FIRST_IDLE)[1]
     const payload = { ready: true }
 
     act(() => handleMapFirstIdle(payload))
@@ -110,15 +111,15 @@ describe('useMapStateSync', () => {
   it('cleans up event listeners on unmount', () => {
     const { unmount } = renderHook(() => useMapStateSync())
 
-    const handleMapMove = mockEventBus.on.mock.calls.find(call => call[0] === 'map:move')[1]
-    const handleMapMoveEnd = mockEventBus.on.mock.calls.find(call => call[0] === 'map:moveend')[1]
-    const handleMapFirstIdle = mockEventBus.on.mock.calls.find(call => call[0] === 'map:firstidle')[1]
+    const handleMapMove = mockEventBus.on.mock.calls.find(call => call[0] === EVENTS.MAP_MOVE)[1]
+    const handleMapMoveEnd = mockEventBus.on.mock.calls.find(call => call[0] === EVENTS.MAP_MOVE_END)[1]
+    const handleMapFirstIdle = mockEventBus.on.mock.calls.find(call => call[0] === EVENTS.MAP_FIRST_IDLE)[1]
 
     unmount()
 
-    expect(mockEventBus.off).toHaveBeenCalledWith('map:move', handleMapMove)
-    expect(mockEventBus.off).toHaveBeenCalledWith('map:moveend', handleMapMoveEnd)
-    expect(mockEventBus.off).toHaveBeenCalledWith('map:firstidle', handleMapFirstIdle)
+    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.MAP_MOVE, handleMapMove)
+    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.MAP_MOVE_END, handleMapMoveEnd)
+    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.MAP_FIRST_IDLE, handleMapFirstIdle)
   })
 
   it('re-registers listeners when mapProvider changes', () => {

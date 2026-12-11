@@ -3,6 +3,7 @@ import { useMapAnnouncements } from './useMapAnnouncements'
 import { useConfig } from '../store/configContext.js'
 import { useService } from '../store/serviceContext.js'
 import { getMapStatusMessage } from '../../utils/getMapStatusMessage.js'
+import { EVENTS } from '../../config/events.js'
 
 jest.mock('../store/configContext.js')
 jest.mock('../store/serviceContext.js')
@@ -41,14 +42,14 @@ describe('useMapAnnouncements', () => {
   test('subscribes to map:stateupdated event on mount', () => {
     const { eventBus } = setup()
     renderHook(() => useMapAnnouncements())
-    expect(eventBus.on).toHaveBeenCalledWith('map:stateupdated', expect.any(Function))
+    expect(eventBus.on).toHaveBeenCalledWith(EVENTS.MAP_STATE_UPDATED, expect.any(Function))
   })
 
   test('unsubscribes from event on unmount', () => {
     const { eventBus } = setup()
     const { unmount } = renderHook(() => useMapAnnouncements())
     unmount()
-    expect(eventBus.off).toHaveBeenCalledWith('map:stateupdated', expect.any(Function))
+    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_STATE_UPDATED, expect.any(Function))
   })
 
   test('does not announce while a map focus message is holding announcements', () => {

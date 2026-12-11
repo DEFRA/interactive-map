@@ -7,6 +7,7 @@ import { attachMapEvents } from './mapEvents.js'
 import { attachAppEvents, createMapStyleLayer } from './appEvents.js'
 import { getExtentFromGeoJSON } from './utils/spatial.js'
 import View from 'ol/View.js'
+import { EVENTS } from '../../../src/config/events.js'
 
 const mockAnimate = jest.fn()
 const mockGetCenter = jest.fn(() => [400000.126, 300000.455])
@@ -74,9 +75,9 @@ jest.mock('./utils/spatial.js', () => ({
 }))
 
 const events = {
-  MAP_READY: 'map:ready',
-  MAP_SET_STYLE: 'map:setstyle',
-  MAP_STYLE_CHANGE: 'map:stylechange'
+  MAP_READY: EVENTS.MAP_READY,
+  MAP_SET_STYLE: EVENTS.MAP_SET_STYLE,
+  MAP_STYLE_CHANGE: EVENTS.MAP_STYLE_CHANGE
 }
 
 const defaultInitConfig = {

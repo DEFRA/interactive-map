@@ -1,4 +1,5 @@
 import { attachEvents } from './events.js'
+import { EVENTS } from '../../../src/config/events.js'
 
 const MOCK_POINT = { x: 1, y: 2 }
 const MOCK_COORDS = [1, 2]
@@ -18,7 +19,7 @@ const createParams = () => {
       crossHair: { getDetail: jest.fn(() => ({ point: { x: 0, y: 0 }, coords: [0, 0] })) }
     },
     buttonConfig: { selectAtTarget: {} },
-    events: { MAP_CLICK: 'map:click' },
+    events: { MAP_CLICK: EVENTS.MAP_CLICK },
     eventBus: { on: jest.fn(), off: jest.fn(), emit: jest.fn() },
     handleInteraction: jest.fn()
   }
@@ -111,7 +112,7 @@ describe('attachEvents — click handling', () => {
     params.clickReadyRef.current = true
     cleanup = attachEvents(params)
 
-    const handler = params.eventBus.on.mock.calls.find(c => c[0] === 'map:click')[1]
+    const handler = params.eventBus.on.mock.calls.find(c => c[0] === EVENTS.MAP_CLICK)[1]
     handler({ point: MOCK_POINT, coords: MOCK_COORDS })
 
     expect(params.handleInteraction).toHaveBeenCalledWith({ point: MOCK_POINT, coords: MOCK_COORDS })
@@ -121,7 +122,7 @@ describe('attachEvents — click handling', () => {
     const params = createParams()
     cleanup = attachEvents(params)
 
-    const handler = params.eventBus.on.mock.calls.find(c => c[0] === 'map:click')[1]
+    const handler = params.eventBus.on.mock.calls.find(c => c[0] === EVENTS.MAP_CLICK)[1]
     handler({ point: MOCK_POINT, coords: MOCK_COORDS })
 
     expect(params.handleInteraction).not.toHaveBeenCalled()

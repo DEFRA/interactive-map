@@ -4,6 +4,7 @@ import { useConfig } from '../store/configContext.js'
 import { useApp } from '../store/appContext.js'
 import { useMap } from '../store/mapContext.js'
 import { useService } from '../store/serviceContext.js'
+import { EVENTS } from '../../config/events.js'
 
 jest.mock('../store/configContext.js')
 jest.mock('../store/appContext.js')
@@ -13,7 +14,7 @@ jest.mock('../store/serviceContext.js')
 describe('useUserMoveTracking', () => {
   let container, dispatch, eventBus, handlers
 
-  const moveStart = () => handlers['map:movestart']()
+  const moveStart = () => handlers[EVENTS.MAP_MOVE_START]()
   // mapState.isUserMove: false until the first change is sent
   const lastIsUserMove = () => dispatch.mock.calls.at(-1)?.[0].payload.isUserMove ?? false
 
@@ -107,9 +108,9 @@ describe('useUserMoveTracking', () => {
 
   it('removes its listeners on unmount', () => {
     const { unmount } = renderHook(() => useUserMoveTracking())
-    const moveStartHandler = handlers['map:movestart']
+    const moveStartHandler = handlers[EVENTS.MAP_MOVE_START]
     unmount()
-    expect(eventBus.off).toHaveBeenCalledWith('map:movestart', moveStartHandler)
+    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_MOVE_START, moveStartHandler)
     container.dispatchEvent(new Event('wheel'))
     moveStartHandler()
     expect(lastIsUserMove()).toBe(false)

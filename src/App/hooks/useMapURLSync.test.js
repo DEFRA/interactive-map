@@ -3,6 +3,7 @@ import { useMapURLSync } from './useMapURLSync'
 import { useConfig } from '../store/configContext.js'
 import { useService } from '../store/serviceContext.js'
 import * as mapStateSync from '../../utils/mapStateSync.js'
+import { EVENTS } from '../../config/events.js'
 
 jest.mock('../store/configContext.js')
 jest.mock('../store/serviceContext.js')
@@ -28,10 +29,10 @@ describe('useMapURLSync', () => {
     useConfig.mockReturnValue({ id: 'map123', urlPosition: 'sync' })
 
     const { unmount } = renderHook(() => useMapURLSync())
-    expect(mockEventBus.on).toHaveBeenCalledWith('map:stateupdated', expect.any(Function))
+    expect(mockEventBus.on).toHaveBeenCalledWith(EVENTS.MAP_STATE_UPDATED, expect.any(Function))
 
     unmount()
-    expect(mockEventBus.off).toHaveBeenCalledWith('map:stateupdated', handleEvent)
+    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.MAP_STATE_UPDATED, handleEvent)
   })
 
   it('calls setMapStateInURL on map:stateupdated', () => {

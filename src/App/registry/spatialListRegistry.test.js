@@ -1,6 +1,7 @@
 import { createSpatialListRegistry } from './spatialListRegistry.js'
+import { EVENTS } from '../../config/events.js'
 
-const SET_FEATURES = 'map:setspatiallist'
+const SET_FEATURES = EVENTS.MAP_SET_SPATIAL_LIST
 
 const makeEventBus = () => ({ emit: jest.fn() })
 
