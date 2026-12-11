@@ -1,9 +1,31 @@
 // The map engines that each get their own package, built from the shared source into
 // packages/<engine>/. Used by rollup.engine.mjs (ESM) and webpack.engine.umd.mjs (UMD).
 import path, { dirname } from 'node:path'
+import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = dirname(fileURLToPath(import.meta.url)) // NOSONAR - Standard Node.js convention in bundler configs
+
+/**
+ * @typedef {{
+ *   exclude: string[],
+ *   rename: Record<string, string>,
+ *   replace: Record<string, string>,
+ *   providerChunk: Record<string, string>,
+ *   umd: boolean,
+ *   copy: string[]
+ * }} Engine
+ */
+
+/**
+ * @typedef {{
+ *   entryPath: string,
+ *   outDir: string,
+ *   isCore?: boolean,
+ *   manualChunks?: (id: string) => string | undefined,
+ *   chunkNames?: Record<string, string>
+ * }} Build
+ */
 
 // Every provider has its own build, but engine packages bundle theirs into the core build
 const ENGINE_PROVIDERS = ['providers/maplibre', 'providers/openlayers', 'providers/esri']
@@ -23,6 +45,7 @@ const DRAW_ADAPTER = 'plugins/draw/src/adapters/loadDrawAdapter.js'
  * - umd: whether the package has UMD scripts
  * - copy: folders copied into the package as they are, such as the GOV.UK Prototype Kit templates
  */
+/** @type {Record<string, Engine>} */
 export const ENGINES = {
   maplibre: {
     exclude: [...ENGINE_PROVIDERS, 'plugins/draw-es'],
@@ -65,8 +88,8 @@ export const ENGINES = {
 /**
  * The engines to build: the one named by the ENGINE environment variable, or else all of them.
  *
- * @param {(engine: Object) => boolean} [include] - Leaves out engines this returns false for.
- * @returns {Array<[string, Object]>} Engine names and settings.
+ * @param {(engine: Engine) => boolean} [include] - Leaves out engines this returns false for.
+ * @returns {Array<[string, Engine]>} Engine names and settings.
  */
 export const enginesToBuild = (include = () => true) => {
   const name = process.env.ENGINE
@@ -76,14 +99,19 @@ export const enginesToBuild = (include = () => true) => {
   return Object.entries(ENGINES).filter(([engineName, engine]) => (!name || engineName === name) && include(engine))
 }
 
+/**
+ * @param {string} outDir
+ * @param {string} dir
+ * @returns {boolean}
+ */
 const isWithin = (outDir, dir) => outDir === dir || outDir.startsWith(`${dir}/`)
 
 /**
  * The builds an engine's package includes.
  *
- * @param {Object} engine - Engine settings from ENGINES.
- * @param {Array<{outDir: string}>} builds - Every build, from the ESM or UMD build list.
- * @returns {Array<Object>} The builds that aren't for another engine.
+ * @param {Engine} engine - Engine settings from ENGINES.
+ * @param {Build[]} builds - Every build, from the ESM or UMD build list.
+ * @returns {Build[]} The builds that aren't for another engine.
  */
 export const buildsForEngine = (engine, builds) => builds.filter(b => !engine.exclude.some(dir => isWithin(b.outDir, dir)))
 
@@ -91,7 +119,7 @@ export const buildsForEngine = (engine, builds) => builds.filter(b => !engine.ex
  * Where a build's output goes in an engine's package.
  *
  * @param {string} engineName - Engine name.
- * @param {Object} engine - Engine settings from ENGINES.
+ * @param {Engine} engine - Engine settings from ENGINES.
  * @param {string} outDir - The build's output folder in the repo, e.g. 'plugins/draw-es/dist/esm'.
  * @returns {string} The output folder in the package, e.g. 'packages/esri/plugins/draw/dist/esm'.
  */
@@ -106,7 +134,7 @@ export const packageOutDir = (engineName, engine, outDir) => {
 /**
  * The engine's adapter modules, keyed by the absolute path of the runtime lookup they replace.
  *
- * @param {Object} engine - Engine settings from ENGINES.
+ * @param {Engine} engine - Engine settings from ENGINES.
  * @returns {Map<string, string>} Absolute paths: runtime lookup → engine version.
  */
 export const adapterReplacements = (engine) => new Map(Object.entries(engine.replace).map(([from, to]) => [
