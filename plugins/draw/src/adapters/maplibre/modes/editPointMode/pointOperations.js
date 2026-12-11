@@ -1,4 +1,5 @@
 import { sharedSnapMovement } from '../../utils/snapMovement.js'
+import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
 
 /** @import { LngLat } from 'maplibre-gl' */
 /** @import { Coord, LngLatPair } from '../../types.js' */
@@ -57,7 +58,7 @@ export const pointOperations = {
   movePoint (state, coord) {
     state.feature.updateCoordinate('', coord.lng, coord.lat)
     this._ctx.store.render()
-    this.map.fire('draw.geometrychange', state.feature)
+    this.map.fire(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, state.feature)
   },
 
   // Moves the point by an explicit (dx, dy) unit direction — the entry point for

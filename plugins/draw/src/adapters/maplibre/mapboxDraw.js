@@ -14,6 +14,7 @@ import { resolveColors } from '../../utils/resolveColors.js'
 import { TOLERANCES, MAP_SIZE_SCALES } from './defaults.js'
 import { refreshAllPointSymbols } from './pointSymbolImages.js'
 import { logger } from '../../../../../src/services/logger.js'
+import { CUSTOM_DRAW_EVENTS } from './drawEvents.js'
 
 /** @import { FeatureCollection } from 'geojson' */
 /** @import { LayerSpecification } from 'maplibre-gl' */
@@ -215,7 +216,7 @@ export const createMapboxDraw = ({ mapStyle, mapProvider, symbolRegistry, events
   // Initialize undo stack (reuse if already exists)
   let undoStack = mapProvider.undoStack
   if (!undoStack) {
-    undoStack = createUndoStack((length) => map.fire('draw.undochange', { length }))
+    undoStack = createUndoStack((length) => map.fire(CUSTOM_DRAW_EVENTS.UNDO_CHANGE, { length }))
     mapProvider.undoStack = undoStack
   }
   map._undoStack = undoStack
@@ -243,7 +244,7 @@ export const createMapboxDraw = ({ mapStyle, mapProvider, symbolRegistry, events
   // --- Update map scale ---
   /** @param {keyof typeof MAP_SIZE_SCALES} e - the new map size */
   const handleSetMapSize = (e) => {
-    map.fire('draw.scalechange', { scale: MAP_SIZE_SCALES[e] })
+    map.fire(CUSTOM_DRAW_EVENTS.SCALE_CHANGE, { scale: MAP_SIZE_SCALES[e] })
   }
   eventBus.on(events.MAP_SET_SIZE, handleSetMapSize)
 

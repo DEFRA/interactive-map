@@ -1,4 +1,5 @@
 import { CHANGE_PHASE } from '../../../adapterEvents.js'
+import { MAPBOX_DRAW_EVENTS, CUSTOM_DRAW_EVENTS } from '../drawEvents.js'
 
 /** @import { EditUndoOp, UndoHandlerContext } from '../types.js' */
 
@@ -16,7 +17,7 @@ export const sharedUndoHandlers = {
   fireGeometryChange (state) {
     const feature = this.getFeature(state.featureId)
     if (feature) {
-      this.map.fire('draw.update', {
+      this.map.fire(MAPBOX_DRAW_EVENTS.UPDATE, {
         features: [feature.toGeoJSON()],
         action: 'change_coordinates'
       })
@@ -35,7 +36,7 @@ export const sharedUndoHandlers = {
     setTimeout(() => {
       const feature = this.getFeature(featureId)
       if (!feature) { return }
-      this.map.fire('draw.geometrychange', { feature: feature.toGeoJSON(), phase: CHANGE_PHASE, vertexIndex })
+      this.map.fire(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, { feature: feature.toGeoJSON(), phase: CHANGE_PHASE, vertexIndex })
     }, 0)
   },
 

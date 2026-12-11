@@ -5,6 +5,7 @@ import {
 } from '../../utils/snapHelpers.js'
 import { handleEditModeDrag } from '../../utils/editModeEvents.js'
 import { validatePlacement, toPlacementBlocked } from '../../../../validation/validateGeometry.js'
+import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
 
 /** @import { DrawMouseEvent } from '@mapbox/mapbox-gl-draw' */
 /** @import { Coord, DrawMap, SnapInstance } from '../../types.js' */
@@ -26,7 +27,7 @@ const canPlaceAt = (map, coord) => {
   const context = { mode: MODE, vertexIndex: 0 }
   const result = validatePlacement(candidate, context, { onGeometryPreview: map._drawPreviewValidator })
   if (!result.valid) {
-    map.fire('draw.placementblocked', toPlacementBlocked(candidate, result, context))
+    map.fire(CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED, toPlacementBlocked(candidate, result, context))
   }
   return result.valid
 }

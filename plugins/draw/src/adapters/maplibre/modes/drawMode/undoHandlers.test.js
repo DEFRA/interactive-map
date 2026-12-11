@@ -1,4 +1,5 @@
 import { setup, clickAt, firedWith, DrawPolygonMode, DrawLineMode, CENTER } from './__helpers__/harness.js'
+import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
 
 describe('cmd/ctrl+z undo', () => {
   const undoKey = (overrides = {}) => {
@@ -80,10 +81,10 @@ describe('undo via draw.undo event and reinitialisation', () => {
     clickAt(ctx, state, 10, 10)
     // A non-draw op on top of the stack is popped but not undone.
     ctx.map._undoStack.push({ type: 'edit_vertex' })
-    ctx.map.fire('draw.undo')
+    ctx.map.fire(CUSTOM_DRAW_EVENTS.UNDO)
     expect(state.polygon.coordinates[0]).toHaveLength(4)
     // The next op is a draw_vertex → the last vertex is removed.
-    ctx.map.fire('draw.undo')
+    ctx.map.fire(CUSTOM_DRAW_EVENTS.UNDO)
     expect(state.polygon.coordinates[0]).toHaveLength(3)
   })
 
@@ -97,7 +98,7 @@ describe('undo via draw.undo event and reinitialisation', () => {
     ctx.map.fire.mockClear()
     ctx.onUndo(state)
     jest.runAllTimers()
-    expect(firedWith(ctx.map, 'draw.geometrychange').pop()).toEqual(expect.objectContaining({
+    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE).pop()).toEqual(expect.objectContaining({
       phase: 'change',
       feature: expect.any(Object)
     }))
@@ -127,7 +128,7 @@ describe('undo via draw.undo event and reinitialisation', () => {
     expect(state.polygon.id).toBe(id)
     expect(state.currentVertexPosition).toBe(0)
     // Nothing placed now, so Undo has nothing left to undo
-    expect(firedWith(ctx.map, 'draw.vertexchange').pop()).toEqual({ numVertices: 0 })
+    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.VERTEX_CHANGE).pop()).toEqual({ numVertices: 0 })
   })
 
   test('undoing the only line vertex restarts draw_line with the same feature id', () => {
@@ -141,7 +142,7 @@ describe('undo via draw.undo event and reinitialisation', () => {
       container: state.container,
       properties: state.properties
     }))
-    expect(firedWith(ctx.map, 'draw.vertexchange').pop()).toEqual({ numVertices: 0 })
+    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.VERTEX_CHANGE).pop()).toEqual({ numVertices: 0 })
   })
 
   test('Escape (container keyUp) during keyboard drawing clears the undo stack and reinitialises', () => {

@@ -1,4 +1,5 @@
 import { stopIfGlobalAltKey } from '../../../../../../../src/utils/globalAltShortcuts.js'
+import { MAPBOX_DRAW_EVENTS, CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
 
 /** @import { DrawFeature } from '@mapbox/mapbox-gl-draw' */
 /**
@@ -95,10 +96,10 @@ export const createLifecycle = ({ ParentMode, featureProp, excludeFeatureIdFromS
       [container, 'pointermove', this.pointermoveHandler],
       [container, 'pointerup', this.pointerupHandler],
       [map, 'pointerdown', this.pointerdownHandler],
-      [map, 'draw.create', this.createHandler],
+      [map, MAPBOX_DRAW_EVENTS.CREATE, this.createHandler],
       [map, 'move', this.moveHandler],
-      [map, 'draw.undo', this.undoHandler],
-      [map, 'draw.interfacetypechange', this.interfaceTypeChangeHandler]
+      [map, CUSTOM_DRAW_EVENTS.UNDO, this.undoHandler],
+      [map, CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE, this.interfaceTypeChangeHandler]
     ]
     // Each DOM listener receives the DOM event it is registered for
     this._listeners.forEach(([target, eventName, handler, opts]) => target.addEventListener
@@ -134,6 +135,6 @@ export const createLifecycle = ({ ParentMode, featureProp, excludeFeatureIdFromS
     }
     // Sync the final interfaceType from draw mode back to app state so crosshair
     // visibility is correct when exiting draw mode (e.g., if user switched from mouse to keyboard)
-    this.map.fire('draw.interfacetypechange', { interfaceType: state.interfaceType })
+    this.map.fire(CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE, { interfaceType: state.interfaceType })
   }
 })

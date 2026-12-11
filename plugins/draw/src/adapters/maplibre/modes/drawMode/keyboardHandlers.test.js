@@ -1,4 +1,5 @@
 import { setup, clickAt, firedWith, DrawPolygonMode } from './__helpers__/harness.js'
+import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
 
 describe('keyboard interface', () => {
   test('arrow keys switch to keyboard interface, show the crosshair and move the rubber band to center', () => {
@@ -9,7 +10,7 @@ describe('keyboard interface', () => {
     expect(state.interfaceType).toBe('keyboard')
     expect(marker.style.display).toBe('block')
     expect(state.polygon.coordinates[0].at(-1)).toEqual([5, 5])
-    expect(firedWith(ctx.map, 'draw.geometrychange').length).toBeGreaterThan(0)
+    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE).length).toBeGreaterThan(0)
   })
 
   test('other keys, unfocused container and Escape do not switch interface', () => {
@@ -41,11 +42,11 @@ describe('keyboard interface', () => {
   test('Escape keyup cancels drawing for mouse/touch but not keyboard', () => {
     const { ctx, state } = setup(DrawPolygonMode)
     ctx.keyupHandler(new KeyboardEvent('keyup', { key: 'Escape' }))
-    expect(firedWith(ctx.map, 'draw.cancel')).toHaveLength(1)
+    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.CANCEL)).toHaveLength(1)
 
     state.interfaceType = 'keyboard'
     ctx.keyupHandler(new KeyboardEvent('keyup', { key: 'Escape' }))
-    expect(firedWith(ctx.map, 'draw.cancel')).toHaveLength(1)
+    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.CANCEL)).toHaveLength(1)
   })
 
   test('keyup of a non-Enter interface key while focused switches interface without committing a vertex', () => {

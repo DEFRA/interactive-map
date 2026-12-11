@@ -1,4 +1,5 @@
 import { setup, firedWith, DrawPolygonMode, DrawLineMode } from './__helpers__/harness.js'
+import { CUSTOM_DRAW_EVENTS, MAPBOX_DRAW_EVENTS } from '../../drawEvents.js'
 
 describe('setup and crosshair', () => {
   test('mouse interface hides the vertex marker, keyboard shows it', () => {
@@ -90,13 +91,13 @@ describe('onStop', () => {
     const { ctx, state, marker, container } = setup(DrawPolygonMode, { interfaceType: 'mouse' })
     ctx.onStop(state)
     expect(marker.style.display).toBe('none')
-    expect(firedWith(ctx.map, 'draw.interfacetypechange')).toEqual([{ interfaceType: 'mouse' }])
+    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE)).toEqual([{ interfaceType: 'mouse' }])
 
     // Window/container/map listeners are gone: keydown no longer shows the crosshair
     container.focus()
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
     expect(marker.style.display).toBe('none')
-    expect(ctx.map.off).toHaveBeenCalledWith('draw.create', ctx.createHandler)
+    expect(ctx.map.off).toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.CREATE, ctx.createHandler)
   })
 
   // A touch/keyboard session leaving draw mode lands in interact mode, which needs the same
@@ -105,8 +106,8 @@ describe('onStop', () => {
     const { ctx, state, marker, container } = setup(DrawPolygonMode, { interfaceType: 'keyboard' })
     ctx.onStop(state)
     expect(marker.style.display).toBe('block')
-    expect(firedWith(ctx.map, 'draw.interfacetypechange')).toEqual([{ interfaceType: 'keyboard' }])
-    expect(ctx.map.off).toHaveBeenCalledWith('draw.create', ctx.createHandler)
+    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE)).toEqual([{ interfaceType: 'keyboard' }])
+    expect(ctx.map.off).toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.CREATE, ctx.createHandler)
 
     container.focus()
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
