@@ -36,7 +36,7 @@ Each function receives a [PluginContext](./plugin-context.md) as its first argum
 
 <!-- jsdoc property PluginManifest.applicationModes -->
 ### `applicationModes`
-**Type:** `Object<string, ApplicationModeOptions>`
+**Type:** `Record<string, ApplicationModeOptions>`
 
 The [application modes](./plugin-context.md#setapplicationmode) your plugin enters, keyed by mode id, and what each one shows. Your plugin enters and leaves them with `setApplicationMode(id)` and `clearApplicationMode(id)`.
 <!-- /jsdoc -->

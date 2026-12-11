@@ -65,7 +65,7 @@ Uses a dark colour scheme. |
 
 <!-- jsdoc property InteractiveMapConfig.applicationModes -->
 ### `applicationModes`
-**Type:** `Object<string, ApplicationModeOptions | false>`
+**Type:** `Record<string, ApplicationModeOptions | false>`
 
 Adjusts plugins' [application modes](#setapplicationmodeid-options), or defines your own, keyed by mode id. Plugins document the modes they set — for example the [draw plugin](./plugins/draw.md#application-mode) sets `'draw'` while drawing or editing. Your settings apply whenever that mode is current, whoever sets it.
 <!-- /jsdoc -->
