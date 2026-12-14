@@ -21,17 +21,28 @@ const transformGeocodeRequest = (request) => {
 
 const transformVtsRequest3857 = (url, resourceType) => {
   let headers = {}
+  let requestUrl = null
+
+  try {
+    requestUrl = new URL(url)
+  } catch (e) {
+    requestUrl = null
+  }
+
+  const isTrustedOsApi =
+    requestUrl &&
+    requestUrl.protocol === 'https:' &&
+    requestUrl.hostname === 'api.os.uk'
 
   // OS Vector Tile API
-  if (resourceType !== 'Style' && url.startsWith('https://api.os.uk')) {
-    url = new URL(url)
-    if (!url.searchParams.has('key')) {
-      url.searchParams.append('key', process.env.OS_CLIENT_ID)
+  if (resourceType !== 'Style' && isTrustedOsApi) {
+    if (!requestUrl.searchParams.has('key')) {
+      requestUrl.searchParams.append('key', process.env.OS_CLIENT_ID)
     }
-    if (!url.searchParams.has('srs')) {
-      url.searchParams.append('srs', 3857)
+    if (!requestUrl.searchParams.has('srs')) {
+      requestUrl.searchParams.append('srs', 3857)
     }
-    url = new Request(url).url
+    url = new Request(requestUrl).url
   }
 
   return {
