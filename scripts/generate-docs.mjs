@@ -29,6 +29,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
+import * as prettier from 'prettier'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SOURCE_ROOTS = ['src', 'plugins', 'providers']
@@ -1476,7 +1477,7 @@ const render = (pages, lookup, targets, warnings) => {
   }
 }
 
-const main = () => {
+const main = async () => {
   const check = process.argv.includes('--check')
   const lookup = new Lookup(loadSources())
   const files = walk(path.join(ROOT, DOCS_ROOT), (name) => /\.mdx?$/.test(name))
@@ -1525,7 +1526,11 @@ const main = () => {
 
   const stale = []
   for (const page of pages) {
-    const output = assemble(page)
+    const prettierOptions = (await prettier.resolveConfig(page.file)) ?? {}
+    const output = await prettier.format(assemble(page), {
+      ...prettierOptions,
+      filepath: page.file
+    })
     if (output !== page.text) {
       stale.push(rel(page.file))
       if (!check) {
@@ -1555,4 +1560,4 @@ const main = () => {
   }
 }
 
-main()
+await main()
