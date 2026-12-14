@@ -8,6 +8,7 @@
 // a declaration still refers to a package that the engine's package doesn't depend on.
 import fs from 'node:fs'
 import path, { dirname } from 'node:path'
+import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
 import { ALL_BUILDS } from '../rollup.esm.mjs'
@@ -113,6 +114,7 @@ const indexDeclaration = (indexFile, entry, entrySource) => {
   ].join('\n')
 }
 
+/** @type {string[]} */
 const problems = []
 
 for (const [engineName, engine] of enginesToBuild()) {

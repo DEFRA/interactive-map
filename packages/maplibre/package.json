@@ -97,7 +97,7 @@
   "dependencies": {
     "@babel/runtime": "^7.28.6",
     "@types/geojson": "^7946.0.16",
-    "maplibre-gl": "^6.14.0",
+    "maplibre-gl": "^6.20.0",
     "preact": "^10.27.2"
   }
 }

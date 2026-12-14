@@ -2,7 +2,7 @@
 // map size. The choice is saved in localStorage, under the map's id, and restored next time.
 import { EVENTS } from '../../../src/config/events.js'
 import createMapStylesPlugin from '../../../plugins/map-styles/src/index.js'
-import { getMap, mountMap, OPEN_MAP_STYLE, once } from '../support/mountMap.js'
+import { BASE_MAP_STYLE, getMap, mountMap, once } from '../support/mountMap.js'
 // Last import: eslint-plugin-storybook's await-interactions rule only checks a file whose last
 // import is from storybook/test
 import { expect, userEvent, waitFor, within } from 'storybook/test'
@@ -18,7 +18,7 @@ const PLAIN_STYLE = {
 }
 
 const MAP_STYLES = [
-  { id: 'liberty', label: 'Liberty', ...OPEN_MAP_STYLE.mapStyle },
+  { id: 'base', label: 'Base map', ...BASE_MAP_STYLE },
   PLAIN_STYLE,
   // A style without a url isn't offered
   { id: 'no-url', label: 'No url' }
@@ -62,9 +62,12 @@ const styleChangesUntil = (map, mapStyleId) => new Promise(resolve => {
   map.on(EVENTS.MAP_STYLE_CHANGE, handler)
 })
 
+// Opens the panel and waits for focus to move into it: it handles Escape only from inside
 const openPanel = async (canvas) => {
   await userEvent.click(canvas.getByRole('button', { name: 'Styles' }))
-  return canvas.findByRole('dialog', { name: 'Map styles' })
+  const panel = await canvas.findByRole('dialog', { name: 'Map styles' })
+  await waitFor(() => expect(panel).toContainElement(/** @type {HTMLElement} */ (document.activeElement)))
+  return panel
 }
 
 export const ChooseAStyle = {
@@ -75,12 +78,12 @@ export const ChooseAStyle = {
 
     await step('The map starts on the first style', async () => {
       await expect(map.engineMap.getStyle().name).not.toBe('Engine package check')
-      await waitFor(() => expect(localStorage.getItem(`${map.id}:mapStyleId`)).toBe('liberty'))
+      await waitFor(() => expect(localStorage.getItem(`${map.id}:mapStyleId`)).toBe('base'))
     })
 
     await step('Styles opens a panel offering each style that has a url', async () => {
       panel = within(await openPanel(canvas))
-      await expect(panel.getByRole('button', { name: 'Liberty' })).toHaveAttribute('aria-pressed', 'true')
+      await expect(panel.getByRole('button', { name: 'Base map' })).toHaveAttribute('aria-pressed', 'true')
       await expect(panel.getByRole('button', { name: 'Plain' })).toHaveAttribute('aria-pressed', 'false')
       await expect(panel.queryByRole('button', { name: 'No url' })).not.toBeInTheDocument()
     })
@@ -94,7 +97,7 @@ export const ChooseAStyle = {
 
     await step('The panel shows it as chosen, and the map shows its attribution', async () => {
       await waitFor(() => expect(panel.getByRole('button', { name: 'Plain' })).toHaveAttribute('aria-pressed', 'true'))
-      await expect(panel.getByRole('button', { name: 'Liberty' })).toHaveAttribute('aria-pressed', 'false')
+      await expect(panel.getByRole('button', { name: 'Base map' })).toHaveAttribute('aria-pressed', 'false')
       await expect(canvasElement.querySelector('.im-c-attributions')).toHaveTextContent('Plain test style')
     })
 
@@ -103,11 +106,11 @@ export const ChooseAStyle = {
     })
 
     await step('Choosing the first style again switches back', async () => {
-      const changes = styleChangesUntil(map, 'liberty')
-      await userEvent.click(panel.getByRole('button', { name: 'Liberty' }))
-      await expect(await changes).toEqual([{ mapStyleId: 'liberty' }])
+      const changes = styleChangesUntil(map, 'base')
+      await userEvent.click(panel.getByRole('button', { name: 'Base map' }))
+      await expect(await changes).toEqual([{ mapStyleId: 'base' }])
       await expect(map.engineMap.getStyle().name).not.toBe('Engine package check')
-      await waitFor(() => expect(localStorage.getItem(`${map.id}:mapStyleId`)).toBe('liberty'))
+      await waitFor(() => expect(localStorage.getItem(`${map.id}:mapStyleId`)).toBe('base'))
     })
   }
 }
@@ -191,6 +194,6 @@ export const IgnoresUnknownSavedStyle = {
 
     // A saved style that's no longer offered falls back to the first
     await expect(map.engineMap.getStyle().name).not.toBe('Engine package check')
-    await waitFor(() => expect(localStorage.getItem(`${map.id}:mapStyleId`)).toBe('liberty'))
+    await waitFor(() => expect(localStorage.getItem(`${map.id}:mapStyleId`)).toBe('base'))
   }
 }

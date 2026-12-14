@@ -20,6 +20,9 @@ const MOVE_THROTTLE_TIME = 10
  * @param {() => number} options.getZoom
  * @param {() => [number, number, number, number]} options.getBounds
  * @param {() => number} options.getResolution
+ * @param {(lngLat: [number, number]) => [number, number]} [options.fromLngLat] - Converts MapLibre's
+ *   lng/lat to the map's CRS
+ * @param {number} [options.zoomOffset] - What to add to an API zoom to get MapLibre's own
  * @returns {{ remove: () => void }}
  */
 export function attachMapEvents ({
@@ -29,7 +32,9 @@ export function attachMapEvents ({
   getCenter,
   getZoom,
   getBounds,
-  getResolution
+  getResolution,
+  fromLngLat = lngLat => lngLat,
+  zoomOffset = 0
 }) {
   /** @type {[keyof MapEventType, (e: never) => void][]} */
   const handlers = []
@@ -43,8 +48,8 @@ export function attachMapEvents ({
       bounds: getBounds(),
       resolution: getResolution(),
       zoom,
-      isAtMaxZoom: map.getMaxZoom() <= zoom,
-      isAtMinZoom: map.getMinZoom() >= zoom
+      isAtMaxZoom: map.getMaxZoom() - zoomOffset <= zoom,
+      isAtMinZoom: map.getMinZoom() - zoomOffset >= zoom
     }
   }
 
@@ -113,7 +118,7 @@ export function attachMapEvents ({
   /** @param {MapMouseEvent} e */
   const onClick = (e) => emitEvent(events.MAP_CLICK, {
     point: e.point,
-    coords: [e.lngLat.lng, e.lngLat.lat]
+    coords: fromLngLat([e.lngLat.lng, e.lngLat.lat])
   })
 
   map.on('click', onClick)

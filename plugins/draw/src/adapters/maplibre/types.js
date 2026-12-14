@@ -13,8 +13,9 @@
  *   FeatureCollection, LineString, MultiLineString, MultiPoint, MultiPolygon, Polygon, Position
  * } from 'geojson'
  */
-/** @import { Point as GeoJSONPoint } from 'geojson' */
+/** @import { Point as GeoJSONPoint, Feature as GeoJSONFeature } from 'geojson' */
 /** @import MapboxDraw from '@mapbox/mapbox-gl-draw' */
+/** @import { CoordinateConverter } from '../../../../../providers/maplibre/src/utils/coordinates.js' */
 /**
  * @import {
  *   DrawContext, DrawCoordinates, DrawFeature, DrawGeoJSONFeature, DrawPosition
@@ -431,6 +432,8 @@
  * @property {unknown} [draw] - the MapboxDraw control, which DrawInit then replaces with the adapter
  * @property {boolean} [snapEnabled] - whether the user has snapping on
  * @property {UndoStack<UndoOp>} [undoStack] - kept so that a recreated adapter reuses it
+ * @property {CoordinateConverter['geojsonToLngLat']} geojsonToLngLat - converts the map's CRS to lng/lat
+ * @property {CoordinateConverter['geojsonFromLngLat']} geojsonFromLngLat - converts lng/lat to the map's CRS
  */
 
 /**
@@ -488,6 +491,16 @@
  */
 
 /**
+ * `draw.placementblocked` as the adapter receives it: the blocked feature, with the `type` and
+ * `target` MapLibre's fire() adds.
+ *
+ * @typedef {Object} PlacementBlockedMapEvent
+ * @property {GeoJSONFeature} feature
+ * @property {string} [type]
+ * @property {unknown} [target]
+ */
+
+/**
  * The adapter's listeners for the map's draw events (see MaplibreDrawAdapter.js).
  *
  * @typedef {Object} AdapterMapHandlers
@@ -499,7 +512,7 @@
  * @property {(event: { length: number }) => void} undochange
  * @property {(event: DrawFeaturesEvent) => void} update
  * @property {(event: GeometryChangeMapEvent) => void} geometrychange
- * @property {(event: unknown) => void} placementblocked - forwarded unchanged
+ * @property {(event: PlacementBlockedMapEvent) => void} placementblocked
  * @property {(event: InterfaceTypeChangeEvent) => void} interfacetypechange
  * @property {(event: { mode: string }) => void} modechange
  * @property {() => void} styledata
