@@ -3,13 +3,17 @@ const osAuth = { token: null, expiresAt: 0 }
 
 const transformGeocodeRequest = (request) => {
   // Add API key to OS Names service
-  if (request.url.startsWith('https://api.os.uk')) {
+  try {
     const url = new URL(request.url)
-    url.searchParams.set('key', process.env.OS_CLIENT_ID)
-    return new Request(url.toString(), {
-      method: request.method,
-      headers: request.headers
-    })
+    if (url.protocol === 'https:' && url.hostname === 'api.os.uk') {
+      url.searchParams.set('key', process.env.OS_CLIENT_ID)
+      return new Request(url.toString(), {
+        method: request.method,
+        headers: request.headers
+      })
+    }
+  } catch (err) {
+    // Ignore invalid URLs and return original request
   }
 
   return request
