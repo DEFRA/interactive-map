@@ -46,12 +46,10 @@ const setupVT = ({ features, withTileGrid = true, fillNeighbour = false }) => {
   const vtLayer = new VectorTileLayer({})
   vtLayer.set('layerType', 'vectorTile') // mirrors the provider's own tagging in tileLayers.js
   if (withTileGrid) {
-    jest
-      .spyOn(vtLayer, 'getSource')
-      .mockReturnValue({
-        getTileGrid: () => tileGrid,
-        getProjection: () => null
-      })
+    jest.spyOn(vtLayer, 'getSource').mockReturnValue({
+      getTileGrid: () => tileGrid,
+      getProjection: () => null
+    })
   }
   map.layers.push(vtLayer)
   map.forEachFeatureAtPixel.mockImplementation((pixel, visit, opts) => {

@@ -212,20 +212,24 @@ $open-panel: '.im-c-panel:not([hidden]):not([style*="display: none"])';
 }
 
 .im-o-app__left {
-  grid-template-rows: minmax(auto, max-content) minmax(
+  grid-template-rows:
+    minmax(auto, max-content) minmax(
       var(--left-slot-gap, var(--divider-gap)),
       1fr
-    ) minmax(auto, max-content);
+    )
+    minmax(auto, max-content);
   left: var(--primary-gap);
   top: var(--left-offset-top);
   bottom: var(--left-offset-bottom);
 }
 
 .im-o-app__right {
-  grid-template-rows: minmax(auto, max-content) minmax(
+  grid-template-rows:
+    minmax(auto, max-content) minmax(
       var(--right-slot-gap, var(--divider-gap)),
       1fr
-    ) minmax(auto, max-content);
+    )
+    minmax(auto, max-content);
   right: var(--primary-gap);
   top: var(--right-offset-top);
   bottom: var(--right-offset-bottom);
