@@ -12,7 +12,11 @@ describe('isMac', () => {
   })
 
   const setNavigator = (value) => {
-    Object.defineProperty(global, 'navigator', { value, configurable: true, writable: true })
+    Object.defineProperty(global, 'navigator', {
+      value,
+      configurable: true,
+      writable: true
+    })
   }
 
   test('returns false when navigator is undefined', () => {

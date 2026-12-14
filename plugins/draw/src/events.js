@@ -6,7 +6,11 @@
  * All MapLibre / OL specifics live in the adapter.
  */
 import { ADAPTER_EVENTS } from './adapterEvents.js'
-import { getCommitChecks, isSameGeometry, canFinishCheck } from './validation/commitChecks.js'
+import {
+  getCommitChecks,
+  isSameGeometry,
+  canFinishCheck
+} from './validation/commitChecks.js'
 import { MIN_VERTICES_REASONS } from './validation/rules.js'
 import { stripInternalProperties } from './utils/stripInternalProperties.js'
 import { mergeFeatureProperties } from './utils/mergeFeatureProperties.js'
@@ -82,12 +86,14 @@ const FINISH_PHASES = new Set(['create', 'edit-finish'])
  * @returns {boolean}
  */
 const needsFinishCheck = (draw, { result, context }) =>
-  !FINISH_PHASES.has(context?.phase) && (typeof draw._finishValidator === 'function' || !!result?.recheckOnFinish)
+  !FINISH_PHASES.has(context?.phase) &&
+  (typeof draw._finishValidator === 'function' || !!result?.recheckOnFinish)
 /**
  * @param {DrawAdapter} draw
  * @returns {ConsumerCheck | null | undefined}
  */
-const finishValidatorFor = (draw) => draw._finishValidator ?? draw._commitValidator
+const finishValidatorFor = (draw) =>
+  draw._finishValidator ?? draw._commitValidator
 
 // The latest onGeometryFinish result, if it passed for this shape; otherwise null.
 // onGeometryChange standing in for it, or a result for different geometry, doesn't count.
@@ -97,9 +103,16 @@ const finishValidatorFor = (draw) => draw._finishValidator ?? draw._commitValida
  * @param {CheckFeature | null | undefined} feature - the finished shape
  * @returns {ValidationResult | null}
  */
-const getPassingFinishResult = (draw, { status, result, context, feature: checkedFeature }, feature) => {
-  const isPassingFinishResult = typeof draw._finishValidator === 'function' && FINISH_PHASES.has(context?.phase) &&
-    status === 'valid' && isSameGeometry(checkedFeature, feature)
+const getPassingFinishResult = (
+  draw,
+  { status, result, context, feature: checkedFeature },
+  feature
+) => {
+  const isPassingFinishResult =
+    typeof draw._finishValidator === 'function' &&
+    FINISH_PHASES.has(context?.phase) &&
+    status === 'valid' &&
+    isSameGeometry(checkedFeature, feature)
   return isPassingFinishResult ? result : null
 }
 
@@ -113,9 +126,18 @@ const getPassingFinishResult = (draw, { status, result, context, feature: checke
  * @returns {Feature | null | undefined}
  */
 const applyFinishProperties = (draw, feature, mapState) => {
-  const properties = getPassingFinishResult(draw, getCommitChecks(draw).state, feature)?.properties
-  if (!properties) { return feature }
-  mergeFeatureProperties(draw, feature.id, properties, { caller: 'onGeometryFinish', styleIds: mapStyleIds(mapState) })
+  const properties = getPassingFinishResult(
+    draw,
+    getCommitChecks(draw).state,
+    feature
+  )?.properties
+  if (!properties) {
+    return feature
+  }
+  mergeFeatureProperties(draw, feature.id, properties, {
+    caller: 'onGeometryFinish',
+    styleIds: mapStyleIds(mapState)
+  })
   return draw.get(feature.id)
 }
 
@@ -153,7 +175,8 @@ const applyCanFinish = (draw, dispatch, state) => {
  * @param {string} reason
  * @returns {boolean}
  */
-const isIncompleteShape = (reason) => Object.values(MIN_VERTICES_REASONS).includes(reason)
+const isIncompleteShape = (reason) =>
+  Object.values(MIN_VERTICES_REASONS).includes(reason)
 
 // A discrete, one-shot invalid result (a rejected placement, a finished-but-invalid
 // shape, or a completed commit that failed validation — never a continuous live-drag
@@ -167,10 +190,14 @@ const isIncompleteShape = (reason) => Object.values(MIN_VERTICES_REASONS).includ
  * @param {Hints} hints
  * @returns {(payload: GeometryInvalidPayload) => void}
  */
-const createGeometryInvalidEmitter = (eventBus, hints) => ({ announcement, ...payload }) => {
-  eventBus.emit(GEOMETRY_INVALID_EVENT, payload)
-  if (!announcement && payload.reason && !isIncompleteShape(payload.reason)) { hints.show(payload.reason) }
-}
+const createGeometryInvalidEmitter =
+  (eventBus, hints) =>
+  ({ announcement, ...payload }) => {
+    eventBus.emit(GEOMETRY_INVALID_EVENT, payload)
+    if (!announcement && payload.reason && !isIncompleteShape(payload.reason)) {
+      hints.show(payload.reason)
+    }
+  }
 
 // Claims MapControls' D-pad for the currently selected vertex — see the generic
 // mapProvider.activeMoveTarget contract (MapControls.jsx). Any plugin could use
@@ -193,14 +220,23 @@ const buildVertexMoveTarget = (draw) => ({
  *   onVertexChange: (event: AdapterEventMap['vertexchange']) => void
  * }}
  */
-const createVertexSelectionHandlers = ({ draw, pluginState, mapProvider, eventBus }) => ({
+const createVertexSelectionHandlers = ({
+  draw,
+  pluginState,
+  mapProvider,
+  eventBus
+}) => ({
   onVertexSelection: (event) => {
     pluginState.dispatch({ type: 'SET_SELECTED_VERTEX_INDEX', payload: event })
-    mapProvider.activeMoveTarget = event.index >= 0 ? buildVertexMoveTarget(draw) : null
+    mapProvider.activeMoveTarget =
+      event.index >= 0 ? buildVertexMoveTarget(draw) : null
     eventBus.emit('draw:vertexselection', event)
   },
   onVertexChange: (event) => {
-    pluginState.dispatch({ type: 'SET_SELECTED_VERTEX_INDEX', payload: { index: -1, numVertices: event.numVertices } })
+    pluginState.dispatch({
+      type: 'SET_SELECTED_VERTEX_INDEX',
+      payload: { index: -1, numVertices: event.numVertices }
+    })
     mapProvider.activeMoveTarget = null
   }
 })
@@ -217,7 +253,11 @@ const createVertexSelectionHandlers = ({ draw, pluginState, mapProvider, eventBu
  * @param {string} featureId
  * @param {string | undefined} geometryType - the shape's GeoJSON geometry type
  */
-const enterEditMode = ({ draw, appState, appConfig, mapState, dispatch, eventBus }, featureId, geometryType) => {
+const enterEditMode = (
+  { draw, appState, appConfig, mapState, dispatch, eventBus },
+  featureId,
+  geometryType
+) => {
   const mode = geometryType === 'Point' ? 'edit_point' : EDIT_VERTEX_MODE
   draw.changeMode(mode, {
     container: appState?.layoutRefs?.viewportRef?.current,
@@ -232,12 +272,19 @@ const enterEditMode = ({ draw, appState, appConfig, mapState, dispatch, eventBus
   const editing = draw.get(featureId)
   const state = getCommitChecks(draw).state
   const { status, result } = state
-  dispatch({ type: 'SET_FEATURE', payload: { feature: editing, tempFeature: editing } })
+  dispatch({
+    type: 'SET_FEATURE',
+    payload: { feature: editing, tempFeature: editing }
+  })
   dispatch({ type: 'SET_MODE', payload: mode })
   dispatch({ type: 'SET_VALIDATION_STATUS', payload: status })
   applyCanFinish(draw, dispatch, state)
   draw.setInvalid?.(status === 'invalid')
-  eventBus.emit('draw:reopened', { feature: stripInternalProperties(editing), status, reason: result?.reason ?? null })
+  eventBus.emit('draw:reopened', {
+    feature: stripInternalProperties(editing),
+    status,
+    reason: result?.reason ?? null
+  })
 }
 
 // Screen reader messages for a slow check (see SLOW_CHECK_MS). A check that settles quickly
@@ -261,11 +308,15 @@ const announceCheck = (announce, { status, result, slow, afterPending }) => {
   if (result?.announcement) {
     announce?.(result.announcement, 'action')
   } else if (status === 'pending') {
-    if (slow) { announce?.(CHECK_MESSAGES.pending, 'action') }
+    if (slow) {
+      announce?.(CHECK_MESSAGES.pending, 'action')
+    }
   } else if (afterPending) {
     // Cast: an invalid check always has a result
     announce?.(
-      (status === 'invalid' && /** @type {ValidationResult} */ (result).reason) || CHECK_MESSAGES[status],
+      (status === 'invalid' &&
+        /** @type {ValidationResult} */ (result).reason) ||
+        CHECK_MESSAGES[status],
       'action'
     )
   } else {
@@ -283,28 +334,44 @@ const announceCheck = (announce, { status, result, slow, afterPending }) => {
  * @param {PluginServices['announce']} [params.announce]
  * @returns {(state: CheckState) => void}
  */
-const createCheckStateHandler = ({ draw, dispatch, emitGeometryInvalid, announce }) => (state) => {
-  const { status, result, context, feature } = state
-  const valid = status === 'valid'
-  // A slow check is the same pending check, now shown as "Checking…"
-  dispatch(state.slow ? { type: 'SET_CHECK_SLOW' } : { type: 'SET_VALIDATION_STATUS', payload: status })
-  announceCheck(announce, state)
-  // A shape finished while its check is pending is held until it settles (see
-  // createFinishHandlers).
-  applyCanFinish(draw, dispatch, state)
-  if (status === 'pending' || status === 'error') { return }
-  // The invalid stroke is committed-validity-driven in edit mode only; in draw mode the
-  // adapters drive it live from the displayed geometry (placed vertices + cursor).
-  if (isEditMode(draw.getMode())) {
-    draw.setInvalid?.(!valid)
+const createCheckStateHandler =
+  ({ draw, dispatch, emitGeometryInvalid, announce }) =>
+  (state) => {
+    const { status, result, context, feature } = state
+    const valid = status === 'valid'
+    // A slow check is the same pending check, now shown as "Checking…"
+    dispatch(
+      state.slow
+        ? { type: 'SET_CHECK_SLOW' }
+        : { type: 'SET_VALIDATION_STATUS', payload: status }
+    )
+    announceCheck(announce, state)
+    // A shape finished while its check is pending is held until it settles (see
+    // createFinishHandlers).
+    applyCanFinish(draw, dispatch, state)
+    if (status === 'pending' || status === 'error') {
+      return
+    }
+    // The invalid stroke is committed-validity-driven in edit mode only; in draw mode the
+    // adapters drive it live from the displayed geometry (placed vertices + cursor).
+    if (isEditMode(draw.getMode())) {
+      draw.setInvalid?.(!valid)
+    }
+    // edit-start is the baseline check on opening a feature, not a change the user made
+    if (!valid && context?.phase !== 'edit-start') {
+      // Cast: an invalid check always has a result
+      const { reason, source, announcement } = /** @type {ValidationResult} */ (
+        result
+      )
+      emitGeometryInvalid({
+        reason,
+        source,
+        announcement,
+        ...context,
+        feature: stripInternalProperties(feature)
+      })
+    }
   }
-  // edit-start is the baseline check on opening a feature, not a change the user made
-  if (!valid && context?.phase !== 'edit-start') {
-    // Cast: an invalid check always has a result
-    const { reason, source, announcement } = /** @type {ValidationResult} */ (result)
-    emitGeometryInvalid({ reason, source, announcement, ...context, feature: stripInternalProperties(feature) })
-  }
-}
 
 // Finishing a new shape: created when its check passes, otherwise reopened in edit mode —
 // as is a shape whose passing onGeometryFinish result asks to reopen it. A shape finished
@@ -322,7 +389,15 @@ const createCheckStateHandler = ({ draw, dispatch, emitGeometryInvalid, announce
  *   onEditFinish: (feature: DrawFeature) => void
  * }}
  */
-function createFinishHandlers ({ appState, appConfig, mapState, draw, dispatch, eventBus, resetState }) {
+function createFinishHandlers({
+  appState,
+  appConfig,
+  mapState,
+  draw,
+  dispatch,
+  eventBus,
+  resetState
+}) {
   const checks = getCommitChecks(draw)
 
   /** @param {DrawFeature} feature */
@@ -337,7 +412,15 @@ function createFinishHandlers ({ appState, appConfig, mapState, draw, dispatch, 
    */
   const reopenFeature = (featureId, geometryType) => {
     pendingCreateIds.set(draw, featureId)
-    setTimeout(() => enterEditMode({ draw, appState, appConfig, mapState, dispatch, eventBus }, featureId, geometryType), 0)
+    setTimeout(
+      () =>
+        enterEditMode(
+          { draw, appState, appConfig, mapState, dispatch, eventBus },
+          featureId,
+          geometryType
+        ),
+      0
+    )
   }
 
   // A passing result creates the shape, unless its onGeometryFinish result asked to reopen it,
@@ -347,7 +430,9 @@ function createFinishHandlers ({ appState, appConfig, mapState, draw, dispatch, 
    * @param {CheckState} state - the settled check state
    */
   const createOrReopenFeature = (feature, state) => {
-    const shouldReopen = state.context?.phase === 'create' && !!getPassingFinishResult(draw, state, feature)?.reopen
+    const shouldReopen =
+      state.context?.phase === 'create' &&
+      !!getPassingFinishResult(draw, state, feature)?.reopen
     if (shouldReopen) {
       reopenFeature(feature.id, feature.geometry?.type)
     } else {
@@ -375,13 +460,18 @@ function createFinishHandlers ({ appState, appConfig, mapState, draw, dispatch, 
    */
   const checkFinishedFeature = (feature) => {
     const { status, feature: checkedFeature } = checks.state
-    const isReusable = (status === 'valid' || status === 'pending') && isSameGeometry(checkedFeature, feature) &&
+    const isReusable =
+      (status === 'valid' || status === 'pending') &&
+      isSameGeometry(checkedFeature, feature) &&
       !needsFinishCheck(draw, checks.state)
     if (!isReusable) {
       // Cast: a new shape is finished in a draw mode
       checks.run({
         feature,
-        context: { phase: 'create', mode: /** @type {string} */ (draw.getMode()) },
+        context: {
+          phase: 'create',
+          mode: /** @type {string} */ (draw.getMode())
+        },
         consumerCheck: finishValidatorFor(draw)
       })
     }
@@ -406,7 +496,9 @@ function createFinishHandlers ({ appState, appConfig, mapState, draw, dispatch, 
     // needs a finishing check, unknown until the pending check settled, is checked again.
     onCheckSettled: (state) => {
       const heldId = checks.heldId
-      if (heldId === undefined || state.status === 'pending') { return }
+      if (heldId === undefined || state.status === 'pending') {
+        return
+      }
       checks.release()
       // Cast: a held shape stays in draw's store until a new session or a cancel discards it, and draw's
       // features have string IDs
@@ -442,7 +534,7 @@ function createFinishHandlers ({ appState, appConfig, mapState, draw, dispatch, 
  * @param {Dispatch} params.dispatch
  * @returns {{ handleDone: () => void, onEditCheckSettled: (state: CheckState) => void }}
  */
-function createEditFinishHandlers ({ draw, dispatch }) {
+function createEditFinishHandlers({ draw, dispatch }) {
   const checks = getCommitChecks(draw)
 
   /** @param {number} revision - the revision of the check to wait for */
@@ -465,7 +557,10 @@ function createEditFinishHandlers ({ draw, dispatch }) {
     // feature, and the mode is an edit mode
     checks.run({
       feature: /** @type {CheckFeature} */ (state.feature),
-      context: { phase: 'edit-finish', mode: /** @type {string} */ (draw.getMode()) },
+      context: {
+        phase: 'edit-finish',
+        mode: /** @type {string} */ (draw.getMode())
+      },
       consumerCheck: finishValidatorFor(draw)
     })
     const next = checks.state
@@ -487,9 +582,13 @@ function createEditFinishHandlers ({ draw, dispatch }) {
       draw.done()
     },
     onEditCheckSettled: (state) => {
-      if (!editFinishRevisions.has(draw)) { return }
+      if (!editFinishRevisions.has(draw)) {
+        return
+      }
       const isAwaitedCheck = editFinishRevisions.get(draw) === state.revision
-      if (isAwaitedCheck && state.status === 'pending') { return }
+      if (isAwaitedCheck && state.status === 'pending') {
+        return
+      }
       editFinishRevisions.delete(draw)
       if (isAwaitedCheck && state.status === 'valid') {
         finishEdit(state)
@@ -506,7 +605,17 @@ function createEditFinishHandlers ({ draw, dispatch }) {
  *   resetState: () => void
  * }} params
  */
-function createHandlers ({ appState, appConfig, mapState, pluginState, mapProvider, eventBus, emitGeometryInvalid, announce, resetState }) {
+function createHandlers({
+  appState,
+  appConfig,
+  mapState,
+  pluginState,
+  mapProvider,
+  eventBus,
+  emitGeometryInvalid,
+  announce,
+  resetState
+}) {
   // Cast: attachEvents is called only once the draw adapter is loaded
   const { draw } = /** @type {DrawReadyMapProvider} */ (mapProvider)
   const { feature, tempFeature } = pluginState
@@ -518,17 +627,23 @@ function createHandlers ({ appState, appConfig, mapState, pluginState, mapProvid
     handleCancel: () => {
       const mode = draw.getMode()
       const isEditing = isEditMode(mode) && !!tempFeature?.id
-      const isReopened = isEditing && pendingCreateIds.get(draw) === tempFeature.id
+      const isReopened =
+        isEditing && pendingCreateIds.get(draw) === tempFeature.id
       // A new shape that's finished but not yet created (held, or reopened for fixing) has
       // no earlier version to restore, so it's discarded
-      const unfinishedId = checks.heldId ?? (isReopened ? tempFeature.id : undefined)
+      const unfinishedId =
+        checks.heldId ?? (isReopened ? tempFeature.id : undefined)
       // Cast: a session sets feature and tempFeature together, so an edit has the feature as it was
-      if (isEditing && !isReopened) { draw.add(/** @type {Feature} */ (feature)) }
+      if (isEditing && !isReopened) {
+        draw.add(/** @type {Feature} */ (feature))
+      }
       pendingCreateIds.delete(draw)
       checks.release()
       draw.cancel()
       // Cast: draw's features have string IDs
-      if (unfinishedId !== undefined) { draw.delete(/** @type {string} */ (unfinishedId)) }
+      if (unfinishedId !== undefined) {
+        draw.delete(/** @type {string} */ (unfinishedId))
+      }
       resetState()
       eventBus.emit('draw:cancelled', stripInternalProperties(feature))
     },
@@ -538,23 +653,49 @@ function createHandlers ({ appState, appConfig, mapState, pluginState, mapProvid
       pluginState.dispatch({ type: 'TOGGLE_SNAP' })
       draw.setSnapEnabled(!pluginState.snap)
     },
-    onCancel: () => { checks.reset() },
-    ...createFinishHandlers({ appState, appConfig, mapState, draw, dispatch, eventBus, resetState }),
-    ...createVertexSelectionHandlers({ draw, pluginState, mapProvider, eventBus }),
+    onCancel: () => {
+      checks.reset()
+    },
+    ...createFinishHandlers({
+      appState,
+      appConfig,
+      mapState,
+      draw,
+      dispatch,
+      eventBus,
+      resetState
+    }),
+    ...createVertexSelectionHandlers({
+      draw,
+      pluginState,
+      mapProvider,
+      eventBus
+    }),
     /** @param {number} undoStackLength */
-    onUndoChange: (undoStackLength) => { pluginState.dispatch({ type: 'SET_UNDO_STACK_LENGTH', payload: undoStackLength }) },
+    onUndoChange: (undoStackLength) => {
+      pluginState.dispatch({
+        type: 'SET_UNDO_STACK_LENGTH',
+        payload: undoStackLength
+      })
+    },
     /** @param {DrawFeature} updatedFeature */
-    onUpdate: (updatedFeature) => { eventBus.emit('draw:updated', stripInternalProperties(updatedFeature)) },
+    onUpdate: (updatedFeature) => {
+      eventBus.emit('draw:updated', stripInternalProperties(updatedFeature))
+    },
     /** @param {AdapterEventMap['geometrychange']} event */
     onGeometryChange: (event) => {
       // Only commit-level changes carry a `phase` ('change').
       // Preview events (e.g. split's live preview) have none and are ignored.
-      if (!event?.phase) { return }
+      if (!event?.phase) {
+        return
+      }
 
       // A commit that lands after the session has ended (the adapters defer them a tick)
       // is dropped rather than calling onGeometryChange.
       const mode = draw.getMode()
-      if (!isCheckedMode(mode)) { return }
+      if (!isCheckedMode(mode)) {
+        return
+      }
 
       // Rules only gate the Done button — never revert. A shape can pass through
       // interim invalid states while being built or reshaped. The result is applied
@@ -562,7 +703,11 @@ function createHandlers ({ appState, appConfig, mapState, pluginState, mapProvid
       // Cast: isCheckedMode says the mode is set
       checks.run({
         feature: event.feature,
-        context: /** @type {CheckContext} */ ({ phase: event.phase, vertexIndex: event.vertexIndex, mode }),
+        context: /** @type {CheckContext} */ ({
+          phase: event.phase,
+          vertexIndex: event.vertexIndex,
+          mode
+        }),
         consumerCheck: draw._commitValidator
       })
     },
@@ -570,8 +715,13 @@ function createHandlers ({ appState, appConfig, mapState, pluginState, mapProvid
     // on the public bus with phase 'place', and as a hint toast, so the reason is visible.
     /** @param {PlacementBlockedEvent} event */
     onPlacementBlocked: (event) => {
-      if (event.announcement) { announce?.(event.announcement, 'action') }
-      emitGeometryInvalid({ ...event, feature: stripInternalProperties(event.feature) })
+      if (event.announcement) {
+        announce?.(event.announcement, 'action')
+      }
+      emitGeometryInvalid({
+        ...event,
+        feature: stripInternalProperties(event.feature)
+      })
     },
     // Live (mid-drag) validity flip while editing — the displayed shape is exactly
     // what Done finishes there, so it gates the Done button in real time alongside
@@ -584,13 +734,18 @@ function createHandlers ({ appState, appConfig, mapState, pluginState, mapProvid
     // never looks active when a tap would be rejected.
     /** @param {AdapterEventMap['canplacechange']} event */
     onCanPlaceChange: (event) => {
-      pluginState.dispatch({ type: 'SET_CAN_ADD_POINT', payload: event.canPlace })
+      pluginState.dispatch({
+        type: 'SET_CAN_ADD_POINT',
+        payload: event.canPlace
+      })
     },
     // The mode's interface type changed (device switch mid-draw, or the final
     // value on mode exit) — relay so the app can sync appState.interfaceType.
     /** @param {AdapterEventMap['interfacetypechange']} event */
     onInterfaceTypeChange: (event) => {
-      eventBus.emit('draw:interfacetypechange', { interfaceType: event.interfaceType })
+      eventBus.emit('draw:interfacetypechange', {
+        interfaceType: event.interfaceType
+      })
     }
   }
 }
@@ -601,20 +756,25 @@ function createHandlers ({ appState, appConfig, mapState, pluginState, mapProvid
  * @param {Record<string, RegisteredButton>} buttonConfig - the plugin's buttons
  * @param {DrawHandlers} handlers
  */
-function attachButtonHandlers (buttonConfig, handlers) {
-  const { drawDone, drawCancel, drawUndo, drawDeletePoint, drawSnap } = buttonConfig
+function attachButtonHandlers(buttonConfig, handlers) {
+  const { drawDone, drawCancel, drawUndo, drawDeletePoint, drawSnap } =
+    buttonConfig
   drawDone.onClick = handlers.handleDone
   drawCancel.onClick = handlers.handleCancel
   drawUndo.onClick = handlers.handleUndo
-  if (drawDeletePoint) { drawDeletePoint.onClick = handlers.handleDeleteVertex }
-  if (drawSnap) { drawSnap.onClick = handlers.handleSnap }
+  if (drawDeletePoint) {
+    drawDeletePoint.onClick = handlers.handleDeleteVertex
+  }
+  if (drawSnap) {
+    drawSnap.onClick = handlers.handleSnap
+  }
 }
 
 /**
  * @param {DrawAdapter} draw
  * @param {DrawHandlers} handlers
  */
-function attachDrawEvents (draw, handlers) {
+function attachDrawEvents(draw, handlers) {
   draw.on(ADAPTER_EVENTS.CREATE, handlers.onCreate)
   draw.on(ADAPTER_EVENTS.EDIT_FINISH, handlers.onEditFinish)
   draw.on(ADAPTER_EVENTS.CANCEL, handlers.onCancel)
@@ -630,20 +790,25 @@ function attachDrawEvents (draw, handlers) {
 }
 
 /** @param {Record<string, RegisteredButton>} buttonConfig - the plugin's buttons */
-function detachButtonHandlers (buttonConfig) {
-  const { drawDone, drawCancel, drawUndo, drawDeletePoint, drawSnap } = buttonConfig
+function detachButtonHandlers(buttonConfig) {
+  const { drawDone, drawCancel, drawUndo, drawDeletePoint, drawSnap } =
+    buttonConfig
   drawDone.onClick = null
   drawCancel.onClick = null
   drawUndo.onClick = null
-  if (drawDeletePoint) { drawDeletePoint.onClick = null }
-  if (drawSnap) { drawSnap.onClick = null }
+  if (drawDeletePoint) {
+    drawDeletePoint.onClick = null
+  }
+  if (drawSnap) {
+    drawSnap.onClick = null
+  }
 }
 
 /**
  * @param {DrawAdapter} draw
  * @param {DrawHandlers} handlers
  */
-function detachDrawEvents (draw, handlers) {
+function detachDrawEvents(draw, handlers) {
   draw.off(ADAPTER_EVENTS.CREATE, handlers.onCreate)
   draw.off(ADAPTER_EVENTS.EDIT_FINISH, handlers.onEditFinish)
   draw.off(ADAPTER_EVENTS.CANCEL, handlers.onCancel)
@@ -664,12 +829,25 @@ function detachDrawEvents (draw, handlers) {
  * @param {EventsContext} params
  * @returns {() => void} detaches them again
  */
-export function attachEvents ({ appState, appConfig, mapState, pluginState, mapProvider, buttonConfig, eventBus, hints, announce }) {
+export function attachEvents({
+  appState,
+  appConfig,
+  mapState,
+  pluginState,
+  mapProvider,
+  buttonConfig,
+  eventBus,
+  hints,
+  announce
+}) {
   // Cast: DrawInit calls this only once the draw adapter is loaded
   const { draw } = /** @type {DrawReadyMapProvider} */ (mapProvider)
   const resetState = () => {
     pluginState.dispatch({ type: 'SET_MODE', payload: null })
-    pluginState.dispatch({ type: 'SET_FEATURE', payload: { feature: null, tempFeature: null } })
+    pluginState.dispatch({
+      type: 'SET_FEATURE',
+      payload: { feature: null, tempFeature: null }
+    })
     // Release MapControls' D-pad back to panning the map whenever a draw/edit
     // session ends — a stale claim here would silently hijack it for good.
     mapProvider.activeMoveTarget = null
@@ -679,9 +857,24 @@ export function attachEvents ({ appState, appConfig, mapState, pluginState, mapP
     editFinishRevisions.delete(draw)
   }
   const emitGeometryInvalid = createGeometryInvalidEmitter(eventBus, hints)
-  const handlers = createHandlers({ appState, appConfig, mapState, pluginState, mapProvider, eventBus, emitGeometryInvalid, announce, resetState })
+  const handlers = createHandlers({
+    appState,
+    appConfig,
+    mapState,
+    pluginState,
+    mapProvider,
+    eventBus,
+    emitGeometryInvalid,
+    announce,
+    resetState
+  })
   const checks = getCommitChecks(draw)
-  const applyCheckState = createCheckStateHandler({ draw, dispatch: pluginState.dispatch, emitGeometryInvalid, announce })
+  const applyCheckState = createCheckStateHandler({
+    draw,
+    dispatch: pluginState.dispatch,
+    emitGeometryInvalid,
+    announce
+  })
   checks.setOnSettle((state) => {
     applyCheckState(state)
     handlers.onCheckSettled(state)
@@ -689,5 +882,9 @@ export function attachEvents ({ appState, appConfig, mapState, pluginState, mapP
   })
   attachButtonHandlers(buttonConfig, handlers)
   attachDrawEvents(draw, handlers)
-  return () => { checks.setOnSettle(null); detachButtonHandlers(buttonConfig); detachDrawEvents(draw, handlers) }
+  return () => {
+    checks.setOnSettle(null)
+    detachButtonHandlers(buttonConfig)
+    detachDrawEvents(draw, handlers)
+  }
 }

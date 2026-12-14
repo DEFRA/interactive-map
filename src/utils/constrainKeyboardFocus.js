@@ -5,7 +5,7 @@
  * @param {HTMLElement} containerEl
  * @param {KeyboardEvent} e
  */
-export function constrainKeyboardFocus (containerEl, e) {
+export function constrainKeyboardFocus(containerEl, e) {
   if (e.key !== 'Tab') {
     return
   }
@@ -18,8 +18,12 @@ export function constrainKeyboardFocus (containerEl, e) {
     'select:not([disabled]):not([tabindex="-1"])',
     '*[tabindex="0"]:not([disabled])'
   ]
-  let focusableEls = /** @type {HTMLElement[]} */ (Array.from(containerEl.querySelectorAll(selectors.join(','))))
-  focusableEls = focusableEls.filter(focusableEl => !!focusableEl.offsetParent)
+  let focusableEls = /** @type {HTMLElement[]} */ (
+    Array.from(containerEl.querySelectorAll(selectors.join(',')))
+  )
+  focusableEls = focusableEls.filter(
+    (focusableEl) => !!focusableEl.offsetParent
+  )
 
   // Help with testing
   if (focusableEls.length === 0) {
@@ -29,11 +33,15 @@ export function constrainKeyboardFocus (containerEl, e) {
   const firstFocusableEl = focusableEls[0]
   const lastFocusableEl = focusableEls[focusableEls.length - 1]
 
-  if (e.shiftKey && (document.activeElement === containerEl || document.activeElement === firstFocusableEl)) {
+  if (
+    e.shiftKey &&
+    (document.activeElement === containerEl ||
+      document.activeElement === firstFocusableEl)
+  ) {
     lastFocusableEl.focus()
     e.preventDefault()
   }
-  if (!e.shiftKey && (document.activeElement === lastFocusableEl)) {
+  if (!e.shiftKey && document.activeElement === lastFocusableEl) {
     firstFocusableEl.focus()
     e.preventDefault()
   }

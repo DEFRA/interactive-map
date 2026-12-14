@@ -15,13 +15,17 @@ import { MAPBOX_DRAW_EVENTS, CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
  * @template {ParentDrawState & import('./types.js').DrawSessionFields} S - the full mode state
  * @param {LifecycleDeps<S>} deps
  */
-export const createLifecycle = ({ ParentMode, featureProp, excludeFeatureIdFromSetup }) => ({
+export const createLifecycle = ({
+  ParentMode,
+  featureProp,
+  excludeFeatureIdFromSetup
+}) => ({
   /**
    * @this {LifecycleContext<S>}
    * @param {DrawEntryOptions} options
    * @returns {S}
    */
-  onSetup (options) {
+  onSetup(options) {
     const { map } = this
 
     // Some parent modes (DrawLineString) interpret featureId as "continue existing"
@@ -37,13 +41,18 @@ export const createLifecycle = ({ ParentMode, featureProp, excludeFeatureIdFromS
     })
 
     // Add initial props (the parent's onSetup created the feature)
-    ;/** @type {DrawFeature} */ (state[featureProp]).properties = options.properties
+    ;/** @type {DrawFeature} */ (state[featureProp]).properties =
+      options.properties
 
     const { container, vertexMarkerId, getInterfaceType } = state
-    const currentInterfaceType = getInterfaceType ? getInterfaceType() : state.interfaceType
+    const currentInterfaceType = getInterfaceType
+      ? getInterfaceType()
+      : state.interfaceType
     state.interfaceType = currentInterfaceType
     // The marker, when there is one, is an HTML element
-    const vertexMarker = /** @type {HTMLElement | null} */ (container.querySelector(`#${vertexMarkerId}`))
+    const vertexMarker = /** @type {HTMLElement | null} */ (
+      container.querySelector(`#${vertexMarkerId}`)
+    )
     state.vertexMarker = vertexMarker
     if (['touch', 'keyboard'].includes(currentInterfaceType)) {
       this._showCrossHair(state)
@@ -80,7 +89,9 @@ export const createLifecycle = ({ ParentMode, featureProp, excludeFeatureIdFromS
       interfaceTypeChangeHandler: this.onInterfaceTypeChange
     }
     // Object.entries types the keys as strings; they are the keys of handlers
-    Object.entries(handlers).forEach(([k, fn]) => bind(/** @type {DrawModeListenerName} */ (k), fn))
+    Object.entries(handlers).forEach(([k, fn]) =>
+      bind(/** @type {DrawModeListenerName} */ (k), fn)
+    )
 
     // Register events
     /** @type {ListenerEntry[]} */
@@ -99,12 +110,22 @@ export const createLifecycle = ({ ParentMode, featureProp, excludeFeatureIdFromS
       [map, MAPBOX_DRAW_EVENTS.CREATE, this.createHandler],
       [map, 'move', this.moveHandler],
       [map, CUSTOM_DRAW_EVENTS.UNDO, this.undoHandler],
-      [map, CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE, this.interfaceTypeChangeHandler]
+      [
+        map,
+        CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE,
+        this.interfaceTypeChangeHandler
+      ]
     ]
     // Each DOM listener receives the DOM event it is registered for
-    this._listeners.forEach(([target, eventName, handler, opts]) => target.addEventListener
-      ? target.addEventListener(eventName, /** @type {EventListener} */ (handler), opts)
-      : target.on(eventName, handler))
+    this._listeners.forEach(([target, eventName, handler, opts]) =>
+      target.addEventListener
+        ? target.addEventListener(
+            eventName,
+            /** @type {EventListener} */ (handler),
+            opts
+          )
+        : target.on(eventName, handler)
+    )
 
     return state
   },
@@ -113,11 +134,17 @@ export const createLifecycle = ({ ParentMode, featureProp, excludeFeatureIdFromS
    * @this {LifecycleContext<S>}
    * @param {S} state
    */
-  onStop (state) {
+  onStop(state) {
     ParentMode.onStop.call(this, state)
-    this._listeners.forEach(([target, eventName, handler, opts]) => target.removeEventListener
-      ? target.removeEventListener(eventName, /** @type {EventListener} */ (handler), opts)
-      : target.off(eventName, handler))
+    this._listeners.forEach(([target, eventName, handler, opts]) =>
+      target.removeEventListener
+        ? target.removeEventListener(
+            eventName,
+            /** @type {EventListener} */ (handler),
+            opts
+          )
+        : target.off(eventName, handler)
+    )
     // Don't leave a stale closure over this mode's state on the shared crossHair object once
     // it's gone — the next owner (e.g. interact re-enabling) assigns its own before this one
     // could ever be invoked again, but this avoids relying on that ordering.
@@ -135,6 +162,8 @@ export const createLifecycle = ({ ParentMode, featureProp, excludeFeatureIdFromS
     }
     // Sync the final interfaceType from draw mode back to app state so crosshair
     // visibility is correct when exiting draw mode (e.g., if user switched from mouse to keyboard)
-    this.map.fire(CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE, { interfaceType: state.interfaceType })
+    this.map.fire(CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE, {
+      interfaceType: state.interfaceType
+    })
   }
 })

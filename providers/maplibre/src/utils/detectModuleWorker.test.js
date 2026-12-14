@@ -12,7 +12,10 @@ describe('supportsModuleWorkers', () => {
   it('returns true when calc(infinity) is supported', () => {
     globalThis.CSS = { supports: jest.fn(() => true) }
     expect(supportsModuleWorkers()).toBe(true)
-    expect(globalThis.CSS.supports).toHaveBeenCalledWith('width', 'calc(infinity * 1px)')
+    expect(globalThis.CSS.supports).toHaveBeenCalledWith(
+      'width',
+      'calc(infinity * 1px)'
+    )
   })
 
   it('returns false when calc(infinity) is not supported', () => {

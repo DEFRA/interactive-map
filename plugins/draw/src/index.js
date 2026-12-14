@@ -243,14 +243,16 @@ import './draw.scss'
  * @param {DrawPluginOptions} [options]
  * @returns {DrawPlugin}
  */
-export default function createPlugin (options = {}) {
+export default function createPlugin(options = {}) {
   // Cast: the methods are added when the map is ready (see PluginInits.jsx)
   return /** @type {DrawPlugin} */ ({
     ...options,
     id: 'draw',
     /** @returns {Promise<PluginManifest>} */
     load: async () => {
-      const module = (await import(/* webpackChunkName: "im-draw-plugin" */ './manifest.js')).manifest
+      const module = (
+        await import(/* webpackChunkName: "im-draw-plugin" */ './manifest.js')
+      ).manifest
       return module
     }
   })

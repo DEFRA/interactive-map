@@ -14,7 +14,7 @@
  * @param {number} minDesktopWidth
  * @returns {Breakpoint}
  */
-function getBreakpointType (width, maxMobileWidth, minDesktopWidth) {
+function getBreakpointType(width, maxMobileWidth, minDesktopWidth) {
   if (width <= maxMobileWidth) {
     return 'mobile'
   }
@@ -32,7 +32,7 @@ function getBreakpointType (width, maxMobileWidth, minDesktopWidth) {
  * @param {(type: Breakpoint) => void} notifyListeners
  * @returns {{ initialType: Breakpoint, cleanup: () => void }}
  */
-function createContainerDetector (containerEl, getType, notifyListeners) {
+function createContainerDetector(containerEl, getType, notifyListeners) {
   containerEl.style.containerType = 'inline-size'
 
   const initialWidth = containerEl.getBoundingClientRect().width
@@ -41,7 +41,10 @@ function createContainerDetector (containerEl, getType, notifyListeners) {
 
   const observer = new window.ResizeObserver((entries) => {
     // The observer always reports an entry for the one element it observes
-    const width = /** @type {number} */ (entries[0]?.borderBoxSize?.[0]?.inlineSize || entries[0]?.contentRect.width)
+    const width = /** @type {number} */ (
+      entries[0]?.borderBoxSize?.[0]?.inlineSize ||
+        entries[0]?.contentRect.width
+    )
     const type = getType(width)
     containerEl.dataset.breakpoint = type
     notifyListeners(type)
@@ -67,7 +70,11 @@ function createContainerDetector (containerEl, getType, notifyListeners) {
  * @param {(type: Breakpoint) => void} notifyListeners
  * @returns {{ cleanup: () => void }}
  */
-function createViewportDetector (maxMobileWidth, minDesktopWidth, notifyListeners) {
+function createViewportDetector(
+  maxMobileWidth,
+  minDesktopWidth,
+  notifyListeners
+) {
   const mq = {
     mobile: window.matchMedia(`(max-width: ${maxMobileWidth}px)`),
     desktop: window.matchMedia(`(min-width: ${minDesktopWidth}px)`)
@@ -108,7 +115,11 @@ function createViewportDetector (maxMobileWidth, minDesktopWidth, notifyListener
  * @param {HTMLElement | null} [options.containerEl]
  * @returns {BreakpointDetector}
  */
-function createBreakpointDetector ({ maxMobileWidth, minDesktopWidth, containerEl }) {
+function createBreakpointDetector({
+  maxMobileWidth,
+  minDesktopWidth,
+  containerEl
+}) {
   /** @type {Breakpoint | 'unknown'} */
   let lastBreakpoint = 'unknown'
   /** @type {Set<(type: Breakpoint) => void>} */
@@ -120,23 +131,32 @@ function createBreakpointDetector ({ maxMobileWidth, minDesktopWidth, containerE
       lastBreakpoint = type
       requestAnimationFrame(() => {
         if (lastBreakpoint === type) {
-          listeners.forEach(fn => fn(type))
+          listeners.forEach((fn) => fn(type))
         }
       })
     }
   }
 
   /** @param {number} width */
-  const getType = (width) => getBreakpointType(width, maxMobileWidth, minDesktopWidth)
+  const getType = (width) =>
+    getBreakpointType(width, maxMobileWidth, minDesktopWidth)
 
   let cleanup
   if (containerEl) {
-    const detector = createContainerDetector(containerEl, getType, notifyListeners)
+    const detector = createContainerDetector(
+      containerEl,
+      getType,
+      notifyListeners
+    )
     lastBreakpoint = detector.initialType
     notifyListeners(detector.initialType)
     cleanup = detector.cleanup
   } else {
-    const detector = createViewportDetector(maxMobileWidth, minDesktopWidth, notifyListeners)
+    const detector = createViewportDetector(
+      maxMobileWidth,
+      minDesktopWidth,
+      notifyListeners
+    )
     cleanup = detector.cleanup
   }
 

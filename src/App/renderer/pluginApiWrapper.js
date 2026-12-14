@@ -31,11 +31,16 @@ import { usePlugin } from '../store/PluginProvider.jsx'
  * @param {RefObject<PluginApiState | null>} options.stateRef - Ref holding the current state
  * @returns {(...args: unknown[]) => unknown} Wrapped function callable anywhere
  */
-export function withPluginApiContexts (fn, { pluginId, pluginConfig, stateRef }) {
+export function withPluginApiContexts(
+  fn,
+  { pluginId, pluginConfig, stateRef }
+) {
   return (/** @type {unknown[]} */ ...args) => {
     const state = stateRef.current
     if (!state) {
-      throw new Error(`Plugin API "${pluginId}" called before state is initialized`)
+      throw new Error(
+        `Plugin API "${pluginId}" called before state is initialized`
+      )
     }
     return fn({ ...state, pluginConfig, pluginId }, ...args)
   }
@@ -50,7 +55,7 @@ export function withPluginApiContexts (fn, { pluginId, pluginConfig, stateRef })
  * @param {string} pluginId
  * @returns {RefObject<PluginApiState | null>}
  */
-export function usePluginApiState (pluginId) {
+export function usePluginApiState(pluginId) {
   const stateRef = useRef(/** @type {PluginApiState | null} */ (null))
 
   const appConfig = useConfig()

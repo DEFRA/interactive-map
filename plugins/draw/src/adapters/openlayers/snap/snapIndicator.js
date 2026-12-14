@@ -56,7 +56,8 @@ export const createSnapIndicator = (map, colors) => {
   const source = new VectorSource()
   const layer = new VectorLayer({
     source,
-    style: (f) => styles[/** @type {SnapResult['type']} */ (f.get('snapType'))] ?? null,
+    style: (f) =>
+      styles[/** @type {SnapResult['type']} */ (f.get('snapType'))] ?? null,
     // Below the draw layer (zIndex 100) and its vertex/midpoint handles (101-103), matching
     // the ML adapter — the indicator sits behind the symbols/vertices it's snapping to.
     zIndex: 99,
@@ -73,7 +74,7 @@ export const createSnapIndicator = (map, colors) => {
      * @param {Coordinate} coord
      * @param {SnapResult['type']} type
      */
-    show (coord, type) {
+    show(coord, type) {
       feature.setGeometry(new Point(coord))
       feature.set('snapType', type, true)
       if (showing) {
@@ -84,7 +85,7 @@ export const createSnapIndicator = (map, colors) => {
       }
     },
 
-    hide () {
+    hide() {
       if (!showing) {
         return
       }
@@ -93,14 +94,14 @@ export const createSnapIndicator = (map, colors) => {
     },
 
     /** @param {DrawColors} newColors */
-    updateColors (newColors) {
+    updateColors(newColors) {
       styles = makeStyles(newColors)
       if (showing) {
         source.changed()
       }
     },
 
-    remove () {
+    remove() {
       source.clear()
       map.removeLayer(layer)
     }

@@ -54,7 +54,11 @@ const buildGridrefRequest = (query, crs = 'wgs84') => {
     const northingStr = parts[1]?.trim()
     const easting = Number(eastingStr)
     const northing = Number(northingStr)
-    if (!Number.isNaN(easting) && !Number.isNaN(northing) && eastingStr.length === northingStr.length) {
+    if (
+      !Number.isNaN(easting) &&
+      !Number.isNaN(northing) &&
+      eastingStr.length === northingStr.length
+    ) {
       params.set('easting', easting)
       params.set('northing', northing)
     } else {
@@ -77,42 +81,62 @@ const parseGridrefResults = (json, query) => {
   const isEastingNorthing = clean.includes(',')
 
   const formattedQuery = isEastingNorthing
-    ? clean.split(',').map(part => part.trim().replace(/\s+/g, '')).join(', ')
+    ? clean
+        .split(',')
+        .map((part) => part.trim().replace(/\s+/g, ''))
+        .join(', ')
     : formatGridRef(clean)
 
-  const point = isWgs84
-    ? [json.lon, json.lat]
-    : [json.easting, json.northing]
+  const point = isWgs84 ? [json.lon, json.lat] : [json.easting, json.northing]
 
   const bounds = isWgs84
-    ? [json.bounds.min_lon, json.bounds.min_lat, json.bounds.max_lon, json.bounds.max_lat]
-    : [json.bounds.min_easting, json.bounds.min_northing, json.bounds.max_easting, json.bounds.max_northing]
+    ? [
+        json.bounds.min_lon,
+        json.bounds.min_lat,
+        json.bounds.max_lon,
+        json.bounds.max_lat
+      ]
+    : [
+        json.bounds.min_easting,
+        json.bounds.min_northing,
+        json.bounds.max_easting,
+        json.bounds.max_northing
+      ]
 
-  return [{
-    id: formattedQuery,
-    point,
-    bounds,
-    text: formattedQuery,
-    marked: `<mark>${formattedQuery}</mark> (Grid reference)`,
-    type: 'gridref'
-  }]
+  return [
+    {
+      id: formattedQuery,
+      point,
+      bounds,
+      text: formattedQuery,
+      marked: `<mark>${formattedQuery}</mark> (Grid reference)`,
+      type: 'gridref'
+    }
+  ]
 }
 
 const buildParcelRequest = (query) => {
-  const sanitisedQuery = query.replace(/ /g,'')
-  const url = `${process.env.FARMING_API_URL}/parcel/{query}`.replace('{query}', encodeURIComponent(sanitisedQuery))
+  const sanitisedQuery = query.replace(/ /g, '')
+  const url = `${process.env.FARMING_API_URL}/parcel/{query}`.replace(
+    '{query}',
+    encodeURIComponent(sanitisedQuery)
+  )
   return new Request(url)
 }
 
 const parseParcelResults = (json, query) => {
   const formattedParcelId = formatParcelId(query)
 
-  return json ? [{
-    ...json,
-    text: formattedParcelId,
-    marked: `<mark>${formattedParcelId}</mark> (Field parcel)`,
-    type: 'parcel'
-  }] : []
+  return json
+    ? [
+        {
+          ...json,
+          text: formattedParcelId,
+          marked: `<mark>${formattedParcelId}</mark> (Field parcel)`,
+          type: 'parcel'
+        }
+      ]
+    : []
 }
 
 const parcelSearch = {
@@ -120,25 +144,23 @@ const parcelSearch = {
   includeRegex: /^[A-Z]{2}\s?\d{4}\s?\d{4}$/i,
   buildRequest: buildParcelRequest,
   parseResults: parseParcelResults,
-  exclusive: true,
+  exclusive: true
 }
 
 const gridRefSearchETRS89 = {
   name: 'gridref',
-  includeRegex: /^(?:[A-Za-z]{2}\s*(?:\d{3}\s*\d{3}|\d{4}\s*\d{4}|\d{5}\s*\d{5})|\d+\s*,\s*\d+)$/i,
+  includeRegex:
+    /^(?:[A-Za-z]{2}\s*(?:\d{3}\s*\d{3}|\d{4}\s*\d{4}|\d{5}\s*\d{5})|\d+\s*,\s*\d+)$/i,
   buildRequest: (query) => buildGridrefRequest(query, 'wgs84'),
   parseResults: parseGridrefResults
 }
 
 const gridRefSearchOSGB36 = {
   name: 'gridref',
-  includeRegex: /^(?:[A-Za-z]{2}\s*(?:\d{3}\s*\d{3}|\d{4}\s*\d{4}|\d{5}\s*\d{5})|\d+\s*,\s*\d+)$/i,
+  includeRegex:
+    /^(?:[A-Za-z]{2}\s*(?:\d{3}\s*\d{3}|\d{4}\s*\d{4}|\d{5}\s*\d{5})|\d+\s*,\s*\d+)$/i,
   buildRequest: (query) => buildGridrefRequest(query, 'osgb36'),
   parseResults: parseGridrefResults
 }
 
-export {
-  parcelSearch,
-  gridRefSearchETRS89,
-  gridRefSearchOSGB36
-}
+export { parcelSearch, gridRefSearchETRS89, gridRefSearchOSGB36 }

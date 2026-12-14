@@ -5,12 +5,12 @@
  */
 export class LayerAdapter {
   /** @param {Map<string, DynamicSource>} dynamicSources - keyed by dataset id */
-  attachDynamicSources (dynamicSources) {
+  attachDynamicSources(dynamicSources) {
     this._dynamicSources = dynamicSources
   }
 
   /** @returns {Map<string, DynamicSource> | undefined} */
-  get dynamicSources () {
+  get dynamicSources() {
     return this._dynamicSources
   }
 }

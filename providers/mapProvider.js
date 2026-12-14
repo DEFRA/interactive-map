@@ -14,7 +14,7 @@ export class MapProvider {
    * @param {string} method
    * @returns {never}
    */
-  _notImplemented (method) {
+  _notImplemented(method) {
     // A subclass sets its name, for example `'MapLibreProvider'`. It isn't declared here, as a class field
     // would hide a subclass's name getter.
     const { name } = /** @type {MapProvider & { name?: string }} */ (this)
@@ -22,7 +22,7 @@ export class MapProvider {
   }
 
   /** @returns {boolean} */
-  isBaseMapReady () {
+  isBaseMapReady() {
     this._notImplemented('isBaseMapReady')
   }
 
@@ -36,7 +36,7 @@ export class MapProvider {
    * @param {number} [_pixelRatio] - defaults to the map's current pixel ratio
    * @returns {Promise<void>}
    */
-  addSymbolsToMap (_symbolConfigs, _mapStyle, _symbolRegistry, _pixelRatio) {
+  addSymbolsToMap(_symbolConfigs, _mapStyle, _symbolRegistry, _pixelRatio) {
     this._notImplemented('addSymbolsToMap')
   }
 
@@ -50,7 +50,12 @@ export class MapProvider {
    * @param {number} [_pixelRatio] - defaults to the map's current pixel ratio
    * @returns {Promise<void>}
    */
-  addPatternsToMap (_patternConfigs, _mapStyleId, _patternRegistry, _pixelRatio) {
+  addPatternsToMap(
+    _patternConfigs,
+    _mapStyleId,
+    _patternRegistry,
+    _pixelRatio
+  ) {
     this._notImplemented('addPatternsToMap')
   }
 
@@ -60,7 +65,7 @@ export class MapProvider {
    * @param {string} _normalImageId
    * @returns {string|null}
    */
-  getActiveSymbolImageId (_normalImageId) {
+  getActiveSymbolImageId(_normalImageId) {
     this._notImplemented('getActiveSymbolImageId')
   }
 
@@ -70,7 +75,7 @@ export class MapProvider {
    * @param {string} _normalImageId
    * @returns {string|null}
    */
-  getSelectedSymbolImageId (_normalImageId) {
+  getSelectedSymbolImageId(_normalImageId) {
     this._notImplemented('getSelectedSymbolImageId')
   }
 }

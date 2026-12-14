@@ -41,7 +41,10 @@ const setFeature = (state, payload) => {
   return {
     ...state,
     feature: payload.feature === undefined ? state.feature : payload.feature,
-    tempFeature: payload.tempFeature === undefined ? state.tempFeature : payload.tempFeature
+    tempFeature:
+      payload.tempFeature === undefined
+        ? state.tempFeature
+        : payload.tempFeature
   }
 }
 
@@ -51,7 +54,4 @@ const actions = {
   SET_FEATURE_ID: setFeatureId
 }
 
-export {
-  initialState,
-  actions
-}
+export { initialState, actions }

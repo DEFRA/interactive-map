@@ -1,5 +1,8 @@
 import { renderHook } from '@testing-library/react'
-import { useUserMoveTracking, USER_INPUT_WINDOW_MS } from './useUserMoveTracking'
+import {
+  useUserMoveTracking,
+  USER_INPUT_WINDOW_MS
+} from './useUserMoveTracking'
 import { useConfig } from '../store/configContext.js'
 import { useApp } from '../store/appContext.js'
 import { useMap } from '../store/mapContext.js'
@@ -16,7 +19,8 @@ describe('useUserMoveTracking', () => {
 
   const moveStart = () => handlers[EVENTS.MAP_MOVE_START]()
   // mapState.isUserMove: false until the first change is sent
-  const lastIsUserMove = () => dispatch.mock.calls.at(-1)?.[0].payload.isUserMove ?? false
+  const lastIsUserMove = () =>
+    dispatch.mock.calls.at(-1)?.[0].payload.isUserMove ?? false
 
   beforeEach(() => {
     jest.useFakeTimers()
@@ -25,11 +29,15 @@ describe('useUserMoveTracking', () => {
     dispatch = jest.fn()
     handlers = {}
     eventBus = {
-      on: jest.fn((name, handler) => { handlers[name] = handler }),
+      on: jest.fn((name, handler) => {
+        handlers[name] = handler
+      }),
       off: jest.fn()
     }
     useConfig.mockReturnValue({ mapProvider: {} })
-    useApp.mockReturnValue({ layoutRefs: { appContainerRef: { current: container } } })
+    useApp.mockReturnValue({
+      layoutRefs: { appContainerRef: { current: container } }
+    })
     useMap.mockReturnValue({ dispatch })
     useService.mockReturnValue({ eventBus })
   })
@@ -53,7 +61,10 @@ describe('useUserMoveTracking', () => {
     moveStart()
     moveStart()
     expect(dispatch).toHaveBeenCalledTimes(1)
-    expect(dispatch).toHaveBeenCalledWith({ type: 'MAP_MOVE_START', payload: { isUserMove: true } })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'MAP_MOVE_START',
+      payload: { isUserMove: true }
+    })
 
     jest.advanceTimersByTime(USER_INPUT_WINDOW_MS + 1)
     moveStart()
@@ -62,12 +73,15 @@ describe('useUserMoveTracking', () => {
     expect(lastIsUserMove()).toBe(false)
   })
 
-  it.each(['wheel', 'keydown', 'keyup'])('marks a move straight after a %s as the user\'s', (type) => {
-    renderHook(() => useUserMoveTracking())
-    container.dispatchEvent(new Event(type, { bubbles: true }))
-    moveStart()
-    expect(lastIsUserMove()).toBe(true)
-  })
+  it.each(['wheel', 'keydown', 'keyup'])(
+    "marks a move straight after a %s as the user's",
+    (type) => {
+      renderHook(() => useUserMoveTracking())
+      container.dispatchEvent(new Event(type, { bubbles: true }))
+      moveStart()
+      expect(lastIsUserMove()).toBe(true)
+    }
+  )
 
   it('stops counting input once the window has passed', () => {
     renderHook(() => useUserMoveTracking())
@@ -77,7 +91,7 @@ describe('useUserMoveTracking', () => {
     expect(lastIsUserMove()).toBe(false)
   })
 
-  it('counts moves while the pointer is down, however long the drag, until it\'s released', () => {
+  it("counts moves while the pointer is down, however long the drag, until it's released", () => {
     renderHook(() => useUserMoveTracking())
     container.dispatchEvent(new Event('pointerdown'))
     jest.advanceTimersByTime(USER_INPUT_WINDOW_MS * 4)
@@ -101,7 +115,9 @@ describe('useUserMoveTracking', () => {
     useConfig.mockReturnValue({ mapProvider: null })
     renderHook(() => useUserMoveTracking())
     useConfig.mockReturnValue({ mapProvider: {} })
-    useApp.mockReturnValue({ layoutRefs: { appContainerRef: { current: null } } })
+    useApp.mockReturnValue({
+      layoutRefs: { appContainerRef: { current: null } }
+    })
     renderHook(() => useUserMoveTracking())
     expect(eventBus.on).not.toHaveBeenCalled()
   })
@@ -110,7 +126,10 @@ describe('useUserMoveTracking', () => {
     const { unmount } = renderHook(() => useUserMoveTracking())
     const moveStartHandler = handlers[EVENTS.MAP_MOVE_START]
     unmount()
-    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_MOVE_START, moveStartHandler)
+    expect(eventBus.off).toHaveBeenCalledWith(
+      EVENTS.MAP_MOVE_START,
+      moveStartHandler
+    )
     container.dispatchEvent(new Event('wheel'))
     moveStartHandler()
     expect(lastIsUserMove()).toBe(false)

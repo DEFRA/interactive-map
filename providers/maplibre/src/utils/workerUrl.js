@@ -9,7 +9,10 @@
  * @returns {string} The worker URL.
  */
 export const getWorkerUrl = (version) => {
-  const url = new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url)
+  const url = new URL(
+    'maplibre-gl/dist/maplibre-gl-worker.mjs',
+    import.meta.url
+  )
   url.searchParams.set('v', version)
   return url.href
 }
@@ -24,4 +27,5 @@ const UNBUNDLED_WORKER_PATH = '/maplibre-gl/dist/maplibre-gl-worker.mjs'
  * @param {string} url - The worker URL.
  * @returns {boolean} true if the worker wasn't included in the build.
  */
-export const isUnbundledWorkerUrl = (url) => new URL(url).pathname.endsWith(UNBUNDLED_WORKER_PATH)
+export const isUnbundledWorkerUrl = (url) =>
+  new URL(url).pathname.endsWith(UNBUNDLED_WORKER_PATH)

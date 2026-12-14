@@ -1,4 +1,9 @@
-import { flattenStyleProperties, toStyleChanges, definedOnly, mapStyleIds } from '../utils/flattenStyleProperties.js'
+import {
+  flattenStyleProperties,
+  toStyleChanges,
+  definedOnly,
+  mapStyleIds
+} from '../utils/flattenStyleProperties.js'
 import { stripInternalProperties } from '../utils/stripInternalProperties.js'
 import { logger } from '../../../../src/services/logger.js'
 
@@ -18,7 +23,8 @@ const SUPPORTED_GEOMETRY_TYPES = new Set(['Point', 'LineString', 'Polygon'])
  * @returns {boolean}
  */
 const isValidFeature = (feature) =>
-  SUPPORTED_GEOMETRY_TYPES.has(feature.geometry?.type) && feature.geometry?.coordinates !== undefined
+  SUPPORTED_GEOMETRY_TYPES.has(feature.geometry?.type) &&
+  feature.geometry?.coordinates !== undefined
 
 /**
  * Add a `Point`, `LineString` or `Polygon` feature to the map without a draw session, e.g. to load
@@ -46,7 +52,11 @@ export const addFeature = ({ mapState, mapProvider, services }, feature) => {
     ...featureRest,
     properties: definedOnly({
       ...savedProperties,
-      ...toStyleChanges(savedProperties, { stroke, fill, strokeWidth }, mapStyleIds(mapState))
+      ...toStyleChanges(
+        savedProperties,
+        { stroke, fill, strokeWidth },
+        mapStyleIds(mapState)
+      )
     })
   }
 

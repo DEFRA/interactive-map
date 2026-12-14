@@ -14,7 +14,7 @@ import { stringToKebab } from '../../utils/stringToKebab.js'
  * @param {{ items: T[], keyFn: (item: T) => string | null | undefined }} options
  * @returns {Map<string|null, T[]>}
  */
-export function groupByKey ({ items, keyFn }) {
+export function groupByKey({ items, keyFn }) {
   /** @type {Map<string|null, T[]>} */
   const buckets = new Map()
 

@@ -1,9 +1,18 @@
-import { setup, clickAt, DrawPolygonMode } from './drawMode/__helpers__/harness.js'
+import {
+  setup,
+  clickAt,
+  DrawPolygonMode
+} from './drawMode/__helpers__/harness.js'
 
 const drawVertexMarkers = (ctx, state, geometry) => {
   const display = jest.fn()
-  ctx.toDisplayFeatures(state, { type: 'Feature', properties: { id: state.polygon.id }, geometry }, display)
-  return display.mock.calls.map(([f]) => f)
+  ctx.toDisplayFeatures(
+    state,
+    { type: 'Feature', properties: { id: state.polygon.id }, geometry },
+    display
+  )
+  return display.mock.calls
+    .map(([f]) => f)
     .filter((f) => f.properties.meta === 'draw-vertex')
     .map((m) => m.geometry.coordinates)
 }
@@ -21,7 +30,19 @@ describe('DrawPolygonMode config', () => {
   test('getPlacedCoords marks every placed vertex, excluding the rubber band and closing point', () => {
     const { ctx, state } = setup(DrawPolygonMode)
     // Display ring: [v0..vN, rubber_band, v0_closing] → placed = slice(0, -2)
-    const ring = [[0, 0], [10, 0], [10, 10], [5, 5], [0, 0]]
-    expect(drawVertexMarkers(ctx, state, { type: 'Polygon', coordinates: [ring] })).toEqual([[0, 0], [10, 0], [10, 10]])
+    const ring = [
+      [0, 0],
+      [10, 0],
+      [10, 10],
+      [5, 5],
+      [0, 0]
+    ]
+    expect(
+      drawVertexMarkers(ctx, state, { type: 'Polygon', coordinates: [ring] })
+    ).toEqual([
+      [0, 0],
+      [10, 0],
+      [10, 10]
+    ])
   })
 })

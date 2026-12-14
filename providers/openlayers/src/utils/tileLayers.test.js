@@ -5,8 +5,17 @@ import TileLayer from 'ol/layer/Tile.js'
 import VectorTileSource from 'ol/source/VectorTile.js'
 import VectorTileLayer from 'ol/layer/VectorTile.js'
 import { stylefunction } from 'ol-mapbox-style'
-import { createTileSource, createWMSTileSource, createMapStyleLayer, createVectorTileLayer } from './tileLayers.js'
-import { TILE_GRID_RESOLUTIONS, TILE_GRID_ORIGIN, TILE_SIZE } from '../defaults.js'
+import {
+  createTileSource,
+  createWMSTileSource,
+  createMapStyleLayer,
+  createVectorTileLayer
+} from './tileLayers.js'
+import {
+  TILE_GRID_RESOLUTIONS,
+  TILE_GRID_ORIGIN,
+  TILE_SIZE
+} from '../defaults.js'
 
 const mockTileGridInstance = {}
 const mockSourceInstance = {}
@@ -17,18 +26,49 @@ const mockOGCVectorTileSourceInstance = { supportedMediaTypes: [] }
 const mockVectorTileLayerInstance = { set: jest.fn() }
 const mockMVTInstance = { supportedMediaTypes: [] }
 
-jest.mock('ol/source/XYZ.js', () => ({ __esModule: true, default: jest.fn(() => mockSourceInstance) }))
-jest.mock('ol/source/TileWMS.js', () => ({ __esModule: true, default: jest.fn(() => mockWMSSourceInstance) }))
-jest.mock('ol/layer/Tile.js', () => ({ __esModule: true, default: jest.fn(() => mockTileLayerInstance) }))
-jest.mock('ol/tilegrid/TileGrid.js', () => ({ __esModule: true, default: jest.fn(() => mockTileGridInstance) }))
-jest.mock('ol/TileState.js', () => ({ __esModule: true, default: { ERROR: 'error' } }))
-jest.mock('ol/source/VectorTile.js', () => ({ __esModule: true, default: jest.fn(() => mockVectorTileSourceInstance) }))
-jest.mock('ol/source/OGCVectorTile.js', () => ({ __esModule: true, default: jest.fn(() => mockOGCVectorTileSourceInstance) }))
-jest.mock('ol/layer/VectorTile.js', () => ({ __esModule: true, default: jest.fn(() => mockVectorTileLayerInstance) }))
-jest.mock('ol/format/MVT.js', () => ({ __esModule: true, default: jest.fn(() => mockMVTInstance) }))
-jest.mock('ol-mapbox-style', () => ({ __esModule: true, stylefunction: jest.fn(), recordStyleLayer: jest.fn() }))
+jest.mock('ol/source/XYZ.js', () => ({
+  __esModule: true,
+  default: jest.fn(() => mockSourceInstance)
+}))
+jest.mock('ol/source/TileWMS.js', () => ({
+  __esModule: true,
+  default: jest.fn(() => mockWMSSourceInstance)
+}))
+jest.mock('ol/layer/Tile.js', () => ({
+  __esModule: true,
+  default: jest.fn(() => mockTileLayerInstance)
+}))
+jest.mock('ol/tilegrid/TileGrid.js', () => ({
+  __esModule: true,
+  default: jest.fn(() => mockTileGridInstance)
+}))
+jest.mock('ol/TileState.js', () => ({
+  __esModule: true,
+  default: { ERROR: 'error' }
+}))
+jest.mock('ol/source/VectorTile.js', () => ({
+  __esModule: true,
+  default: jest.fn(() => mockVectorTileSourceInstance)
+}))
+jest.mock('ol/source/OGCVectorTile.js', () => ({
+  __esModule: true,
+  default: jest.fn(() => mockOGCVectorTileSourceInstance)
+}))
+jest.mock('ol/layer/VectorTile.js', () => ({
+  __esModule: true,
+  default: jest.fn(() => mockVectorTileLayerInstance)
+}))
+jest.mock('ol/format/MVT.js', () => ({
+  __esModule: true,
+  default: jest.fn(() => mockMVTInstance)
+}))
+jest.mock('ol-mapbox-style', () => ({
+  __esModule: true,
+  stylefunction: jest.fn(),
+  recordStyleLayer: jest.fn()
+}))
 
-const flushPromises = () => new Promise(resolve => setTimeout(resolve, 0))
+const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 const mockStyleJson = {
   sources: { esri: { url: 'https://example.com/caps.json' } },
@@ -40,14 +80,18 @@ const mockServiceJson = {
   fullExtent: { xmin: -238375, ymin: 0, xmax: 700000, ymax: 1300000 },
   tileInfo: {
     origin: { x: -238375, y: 1376256 },
-    lods: Array.from({ length: 20 }, (_, i) => ({ resolution: 896 / Math.pow(2, i) })),
+    lods: Array.from({ length: 20 }, (_, i) => ({
+      resolution: 896 / Math.pow(2, i)
+    })),
     rows: 256,
     spatialReference: { latestWkid: 27700 }
   },
   tiles: ['https://example.com/tiles/{z}/{x}/{y}.pbf']
 }
 
-const mockSpritesJson = { myIcon: { x: 0, y: 0, width: 16, height: 16, pixelRatio: 1 } }
+const mockSpritesJson = {
+  myIcon: { x: 0, y: 0, width: 16, height: 16, pixelRatio: 1 }
+}
 
 const mockOGCStyleJson = {
   sources: { ngd: { url: 'https://example.com/ogc/tiles' } },
@@ -56,18 +100,33 @@ const mockOGCStyleJson = {
 }
 
 const mockTilesetJson = {
-  links: [{ rel: 'http://www.opengis.net/def/rel/ogc/1.0/tiling-scheme', href: 'https://example.com/ogc/tms' }]
+  links: [
+    {
+      rel: 'http://www.opengis.net/def/rel/ogc/1.0/tiling-scheme',
+      href: 'https://example.com/ogc/tms'
+    }
+  ]
 }
 
 const mockTMSJson = {
   tileMatrices: [
-    { cellSize: 896, pointOfOrigin: [-238375, 1376256], tileHeight: 256, tileWidth: 256 },
-    { cellSize: 448, pointOfOrigin: [-238375, 1376256], tileHeight: 256, tileWidth: 256 }
+    {
+      cellSize: 896,
+      pointOfOrigin: [-238375, 1376256],
+      tileHeight: 256,
+      tileWidth: 256
+    },
+    {
+      cellSize: 448,
+      pointOfOrigin: [-238375, 1376256],
+      tileHeight: 256,
+      tileWidth: 256
+    }
   ]
 }
 
-function makeOGCFetchMock (styleJson = mockOGCStyleJson) {
-  return jest.fn().mockImplementation(url => {
+function makeOGCFetchMock(styleJson = mockOGCStyleJson) {
+  return jest.fn().mockImplementation((url) => {
     if (url === 'https://example.com/ogc/tiles') {
       return Promise.resolve({ json: () => Promise.resolve(mockTilesetJson) })
     }
@@ -81,8 +140,8 @@ function makeOGCFetchMock (styleJson = mockOGCStyleJson) {
   })
 }
 
-function makeVectorFetchMock (styleJson = mockStyleJson) {
-  return jest.fn().mockImplementation(url => {
+function makeVectorFetchMock(styleJson = mockStyleJson) {
+  return jest.fn().mockImplementation((url) => {
     if (url === styleJson.sources[Object.keys(styleJson.sources)[0]].url) {
       return Promise.resolve({ json: () => Promise.resolve(mockServiceJson) })
     }
@@ -107,7 +166,9 @@ describe('createTileSource', () => {
 
   it('creates XYZ source with EPSG:27700 projection', () => {
     createTileSource('https://tiles.example.com/{z}/{x}/{y}', null)
-    expect(XYZ).toHaveBeenCalledWith(expect.objectContaining({ projection: 'EPSG:27700' }))
+    expect(XYZ).toHaveBeenCalledWith(
+      expect.objectContaining({ projection: 'EPSG:27700' })
+    )
   })
 
   it('tileUrlFunction substitutes z, x, y into url template', () => {
@@ -165,12 +226,14 @@ describe('createWMSTileSource', () => {
 
   it('creates TileWMS source with EPSG:27700 projection and params', () => {
     createWMSTileSource('https://wms.example.com/wms', wmsParams, null)
-    expect(TileWMS).toHaveBeenCalledWith(expect.objectContaining({
-      url: 'https://wms.example.com/wms',
-      params: wmsParams,
-      projection: 'EPSG:27700',
-      tileGrid: mockTileGridInstance
-    }))
+    expect(TileWMS).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: 'https://wms.example.com/wms',
+        params: wmsParams,
+        projection: 'EPSG:27700',
+        tileGrid: mockTileGridInstance
+      })
+    )
   })
 
   it('does not set tileLoadFunction when transformRequest is null', () => {
@@ -200,7 +263,7 @@ describe('tileLoadFunction (via transformRequest)', () => {
     })
   })
 
-  function getTileLoadFn (transformRequest) {
+  function getTileLoadFn(transformRequest) {
     createTileSource('https://tiles.example.com/{z}/{x}/{y}', transformRequest)
     return XYZ.mock.calls[0][0].tileLoadFunction
   }
@@ -213,11 +276,16 @@ describe('tileLoadFunction (via transformRequest)', () => {
   })
 
   it('uses url and headers from transformRequest result', async () => {
-    const transformRequest = jest.fn(() => ({ url: 'https://proxied.example.com/tile', headers: { Authorization: 'Bearer abc' } }))
+    const transformRequest = jest.fn(() => ({
+      url: 'https://proxied.example.com/tile',
+      headers: { Authorization: 'Bearer abc' }
+    }))
     const fn = getTileLoadFn(transformRequest)
     fn(mockTile, url)
     await flushPromises()
-    expect(fetch).toHaveBeenCalledWith('https://proxied.example.com/tile', { headers: { Authorization: 'Bearer abc' } })
+    expect(fetch).toHaveBeenCalledWith('https://proxied.example.com/tile', {
+      headers: { Authorization: 'Bearer abc' }
+    })
   })
 
   it('falls back to original src and empty headers when transformRequest returns null', async () => {
@@ -253,45 +321,85 @@ describe('createMapStyleLayer', () => {
 
   it('creates a WMS tile layer and source when mapStyle.type is wms', async () => {
     const params = { LAYERS: 'MyLayer' }
-    const result = await createMapStyleLayer({ url: 'https://wms.example.com/wms', type: 'wms', params }, null)
+    const result = await createMapStyleLayer(
+      { url: 'https://wms.example.com/wms', type: 'wms', params },
+      null
+    )
     expect(TileLayer).toHaveBeenCalledWith({ source: mockWMSSourceInstance })
-    expect(result).toEqual({ layer: mockTileLayerInstance, source: mockWMSSourceInstance })
+    expect(result).toEqual({
+      layer: mockTileLayerInstance,
+      source: mockWMSSourceInstance
+    })
   })
 
   it('creates a raster tile layer and source when mapStyle.type is raster', async () => {
-    const result = await createMapStyleLayer({ url: 'https://tiles.example.com/{z}/{x}/{y}', type: 'raster' }, null)
+    const result = await createMapStyleLayer(
+      { url: 'https://tiles.example.com/{z}/{x}/{y}', type: 'raster' },
+      null
+    )
     expect(TileLayer).toHaveBeenCalledWith({ source: mockSourceInstance })
-    expect(result).toEqual({ layer: mockTileLayerInstance, source: mockSourceInstance })
+    expect(result).toEqual({
+      layer: mockTileLayerInstance,
+      source: mockSourceInstance
+    })
   })
 
   it('passes mapStyle.extent through to the raster TileGrid', async () => {
     const extent = [-233752.41, -4325.11, 609472.1, 1278448.84]
-    await createMapStyleLayer({ url: 'https://tiles.example.com/{z}/{x}/{y}', type: 'raster', extent }, null)
+    await createMapStyleLayer(
+      { url: 'https://tiles.example.com/{z}/{x}/{y}', type: 'raster', extent },
+      null
+    )
     expect(TileGrid).toHaveBeenCalledWith(expect.objectContaining({ extent }))
   })
 
   it('creates an OGC vector tile layer and source when mapStyle.type is ogc-vt', async () => {
     global.fetch = makeOGCFetchMock()
-    const result = await createMapStyleLayer({ url: 'https://example.com/ogc-styles', type: 'ogc-vt' }, null)
-    expect(VectorTileLayer).toHaveBeenCalledWith({ source: mockOGCVectorTileSourceInstance, declutter: true })
-    expect(result).toEqual({ layer: mockVectorTileLayerInstance, source: mockOGCVectorTileSourceInstance })
+    const result = await createMapStyleLayer(
+      { url: 'https://example.com/ogc-styles', type: 'ogc-vt' },
+      null
+    )
+    expect(VectorTileLayer).toHaveBeenCalledWith({
+      source: mockOGCVectorTileSourceInstance,
+      declutter: true
+    })
+    expect(result).toEqual({
+      layer: mockVectorTileLayerInstance,
+      source: mockOGCVectorTileSourceInstance
+    })
   })
 
   it('creates a vector tile layer and source when mapStyle.type is vector', async () => {
-    const result = await createMapStyleLayer({ url: styleUrl, type: 'vector' }, null)
-    expect(VectorTileLayer).toHaveBeenCalledWith({ source: mockVectorTileSourceInstance, declutter: true })
-    expect(result).toEqual({ layer: mockVectorTileLayerInstance, source: mockVectorTileSourceInstance })
+    const result = await createMapStyleLayer(
+      { url: styleUrl, type: 'vector' },
+      null
+    )
+    expect(VectorTileLayer).toHaveBeenCalledWith({
+      source: mockVectorTileSourceInstance,
+      declutter: true
+    })
+    expect(result).toEqual({
+      layer: mockVectorTileLayerInstance,
+      source: mockVectorTileSourceInstance
+    })
   })
 
   it('throws when mapStyle.type is unsupported', async () => {
-    await expect(createMapStyleLayer({ url: styleUrl, type: 'unsupported' }, null))
-      .rejects.toThrow("Unsupported map style type: 'unsupported'")
+    await expect(
+      createMapStyleLayer({ url: styleUrl, type: 'unsupported' }, null)
+    ).rejects.toThrow("Unsupported map style type: 'unsupported'")
   })
 
   it('creates a vector tile layer and source when mapStyle.type is missing', async () => {
     const result = await createMapStyleLayer({ url: styleUrl }, null)
-    expect(VectorTileLayer).toHaveBeenCalledWith({ source: mockVectorTileSourceInstance, declutter: true })
-    expect(result).toEqual({ layer: mockVectorTileLayerInstance, source: mockVectorTileSourceInstance })
+    expect(VectorTileLayer).toHaveBeenCalledWith({
+      source: mockVectorTileSourceInstance,
+      declutter: true
+    })
+    expect(result).toEqual({
+      layer: mockVectorTileLayerInstance,
+      source: mockVectorTileSourceInstance
+    })
   })
 })
 
@@ -310,12 +418,17 @@ describe('createVectorTileLayer', () => {
 
   it('fetches capabilities from first source url in style JSON', async () => {
     await createVectorTileLayer(styleUrl, null)
-    expect(fetch).toHaveBeenCalledWith('https://example.com/caps.json', { headers: {} })
+    expect(fetch).toHaveBeenCalledWith('https://example.com/caps.json', {
+      headers: {}
+    })
   })
 
   it('fetches sprite JSON from sprite base + .json', async () => {
     await createVectorTileLayer(styleUrl, null)
-    expect(fetch).toHaveBeenCalledWith('https://example.com/sprites/sprite.json', { headers: {} })
+    expect(fetch).toHaveBeenCalledWith(
+      'https://example.com/sprites/sprite.json',
+      { headers: {} }
+    )
   })
 
   it('creates TileGrid from capabilities tileInfo', async () => {
@@ -336,12 +449,14 @@ describe('createVectorTileLayer', () => {
 
   it('creates VectorTileSource with MVT format and 27700 projection', async () => {
     await createVectorTileLayer(styleUrl, null)
-    expect(VectorTileSource).toHaveBeenCalledWith(expect.objectContaining({
-      format: mockMVTInstance,
-      url: 'https://example.com/tiles/{z}/{x}/{y}.pbf',
-      projection: 'EPSG:27700',
-      tileGrid: mockTileGridInstance
-    }))
+    expect(VectorTileSource).toHaveBeenCalledWith(
+      expect.objectContaining({
+        format: mockMVTInstance,
+        url: 'https://example.com/tiles/{z}/{x}/{y}.pbf',
+        projection: 'EPSG:27700',
+        tileGrid: mockTileGridInstance
+      })
+    )
   })
 
   it('does not set tileLoadFunction on VectorTileSource', async () => {
@@ -352,12 +467,17 @@ describe('createVectorTileLayer', () => {
 
   it('creates VectorTileLayer with source and declutter true', async () => {
     await createVectorTileLayer(styleUrl, null)
-    expect(VectorTileLayer).toHaveBeenCalledWith({ source: mockVectorTileSourceInstance, declutter: true })
+    expect(VectorTileLayer).toHaveBeenCalledWith({
+      source: mockVectorTileSourceInstance,
+      declutter: true
+    })
   })
 
   it('passes renderMode to VectorTileLayer when provided', async () => {
     await createVectorTileLayer(styleUrl, null, { renderMode: 'vector' })
-    expect(VectorTileLayer).toHaveBeenCalledWith(expect.objectContaining({ renderMode: 'vector' }))
+    expect(VectorTileLayer).toHaveBeenCalledWith(
+      expect.objectContaining({ renderMode: 'vector' })
+    )
   })
 
   it('applies stylefunction with layer, styleJson, sourceId, resolutions, spritesJson, spritesPngUrl', async () => {
@@ -379,12 +499,22 @@ describe('createVectorTileLayer', () => {
   })
 
   it('inserts sprite extension before query string when sprite URL has one', async () => {
-    const styleWithQuery = { ...mockStyleJson, sprite: 'https://example.com/sprites/sprite?key=abc123' }
+    const styleWithQuery = {
+      ...mockStyleJson,
+      sprite: 'https://example.com/sprites/sprite?key=abc123'
+    }
     global.fetch = makeVectorFetchMock(styleWithQuery)
     await createVectorTileLayer(styleUrl, null)
-    expect(fetch).toHaveBeenCalledWith('https://example.com/sprites/sprite.json?key=abc123', { headers: {} })
+    expect(fetch).toHaveBeenCalledWith(
+      'https://example.com/sprites/sprite.json?key=abc123',
+      { headers: {} }
+    )
     expect(stylefunction).toHaveBeenCalledWith(
-      expect.anything(), expect.anything(), expect.anything(), expect.anything(), expect.anything(),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
       'https://example.com/sprites/sprite.png?key=abc123'
     )
   })
@@ -394,12 +524,18 @@ describe('createVectorTileLayer', () => {
       url: url + '&auth=1',
       headers: { Authorization: 'Bearer token' }
     }))
-    global.fetch = jest.fn().mockImplementation(url => {
-      if (url.includes('caps.json')) { return Promise.resolve({ json: () => Promise.resolve(mockServiceJson) }) }
-      if (url.includes('.json')) { return Promise.resolve({ json: () => Promise.resolve(mockSpritesJson) }) }
+    global.fetch = jest.fn().mockImplementation((url) => {
+      if (url.includes('caps.json')) {
+        return Promise.resolve({ json: () => Promise.resolve(mockServiceJson) })
+      }
+      if (url.includes('.json')) {
+        return Promise.resolve({ json: () => Promise.resolve(mockSpritesJson) })
+      }
       return Promise.resolve({ json: () => Promise.resolve(mockStyleJson) })
     })
     await createVectorTileLayer(styleUrl, transformRequest)
-    expect(fetch).toHaveBeenCalledWith(styleUrl + '&auth=1', { headers: { Authorization: 'Bearer token' } })
+    expect(fetch).toHaveBeenCalledWith(styleUrl + '&auth=1', {
+      headers: { Authorization: 'Bearer token' }
+    })
   })
 })

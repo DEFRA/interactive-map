@@ -1,4 +1,8 @@
-import { getPixelRatio, resolvePointSymbol, refreshAllPointSymbols } from './pointSymbolImages.js'
+import {
+  getPixelRatio,
+  resolvePointSymbol,
+  refreshAllPointSymbols
+} from './pointSymbolImages.js'
 import { createSymbolRegistry } from '../../../../../src/services/symbolRegistry.js'
 import { logger } from '../../../../../src/services/logger.js'
 import { getSymbolIconLayout } from '../../../../../providers/maplibre/src/utils/symbolImages.js'
@@ -32,8 +36,12 @@ const createDraw = (features = []) => ({
   getAll: jest.fn(() => ({ features }))
 })
 
-const point = (id, properties, coordinates = [1, 2]) =>
-  ({ id, type: 'Feature', geometry: { type: 'Point', coordinates }, properties })
+const point = (id, properties, coordinates = [1, 2]) => ({
+  id,
+  type: 'Feature',
+  geometry: { type: 'Point', coordinates },
+  properties
+})
 
 describe('getPixelRatio', () => {
   it('reads map.getPixelRatio()', () => {
@@ -51,7 +59,14 @@ describe('resolvePointSymbol', () => {
     const map = createMap()
     const mapProvider = createMapProvider()
     const draw = createDraw()
-    await resolvePointSymbol({ draw, mapProvider, map, symbolRegistry, featureId: 'p1', properties: {} })
+    await resolvePointSymbol({
+      draw,
+      mapProvider,
+      map,
+      symbolRegistry,
+      featureId: 'p1',
+      properties: {}
+    })
     expect(mapProvider.addSymbolsToMap).not.toHaveBeenCalled()
     expect(draw.add).not.toHaveBeenCalled()
   })
@@ -62,10 +77,27 @@ describe('resolvePointSymbol', () => {
     const properties = { symbol: 'pin', label: 'a point' }
     const draw = createDraw([point('p1', properties)])
 
-    await resolvePointSymbol({ draw, mapProvider, map, symbolRegistry, featureId: 'p1', properties })
+    await resolvePointSymbol({
+      draw,
+      mapProvider,
+      map,
+      symbolRegistry,
+      featureId: 'p1',
+      properties
+    })
 
-    expect(mapProvider.addSymbolsToMap).toHaveBeenCalledWith([properties], mapStyle, symbolRegistry, 2)
-    const expectedImageId = symbolRegistry.getSymbolImageId(properties, mapStyle, 'normal', 2)
+    expect(mapProvider.addSymbolsToMap).toHaveBeenCalledWith(
+      [properties],
+      mapStyle,
+      symbolRegistry,
+      2
+    )
+    const expectedImageId = symbolRegistry.getSymbolImageId(
+      properties,
+      mapStyle,
+      'normal',
+      2
+    )
     expect(draw.add).toHaveBeenCalledWith({
       id: 'p1',
       type: 'Feature',
@@ -84,25 +116,58 @@ describe('resolvePointSymbol', () => {
     // registered into the point-symbol layers' icon-offset match expression instead of onto
     // the feature (see registerSymbolIconOffset's comment for why).
     expect(map._symbolIconOffsetMap[expectedImageId]).toEqual([0, 8.75])
-    expect(map.setLayoutProperty).toHaveBeenCalledWith('point-symbol.hot', 'icon-offset', [
-      'match', ['get', 'user_symbolImageId'], expectedImageId, ['literal', [0, 8.75]], ['literal', [0, 0]]
-    ])
-    expect(map.setLayoutProperty).toHaveBeenCalledWith('point-symbol.cold', 'icon-offset', [
-      'match', ['get', 'user_symbolImageId'], expectedImageId, ['literal', [0, 8.75]], ['literal', [0, 0]]
-    ])
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(
+      'point-symbol.hot',
+      'icon-offset',
+      [
+        'match',
+        ['get', 'user_symbolImageId'],
+        expectedImageId,
+        ['literal', [0, 8.75]],
+        ['literal', [0, 0]]
+      ]
+    )
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(
+      'point-symbol.cold',
+      'icon-offset',
+      [
+        'match',
+        ['get', 'user_symbolImageId'],
+        expectedImageId,
+        ['literal', [0, 8.75]],
+        ['literal', [0, 0]]
+      ]
+    )
   })
 
   it('only applies the icon-offset expression to point-symbol layers that actually exist on the map', async () => {
     const map = createMap()
-    map.getLayer.mockImplementation((layerId) => layerId === 'point-symbol.cold') // hot copy absent
+    map.getLayer.mockImplementation(
+      (layerId) => layerId === 'point-symbol.cold'
+    ) // hot copy absent
     const mapProvider = createMapProvider()
     const properties = { symbol: 'pin' }
     const draw = createDraw([point('p1', properties)])
 
-    await resolvePointSymbol({ draw, mapProvider, map, symbolRegistry, featureId: 'p1', properties })
+    await resolvePointSymbol({
+      draw,
+      mapProvider,
+      map,
+      symbolRegistry,
+      featureId: 'p1',
+      properties
+    })
 
-    expect(map.setLayoutProperty).toHaveBeenCalledWith('point-symbol.cold', 'icon-offset', expect.anything())
-    expect(map.setLayoutProperty).not.toHaveBeenCalledWith('point-symbol.hot', 'icon-offset', expect.anything())
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(
+      'point-symbol.cold',
+      'icon-offset',
+      expect.anything()
+    )
+    expect(map.setLayoutProperty).not.toHaveBeenCalledWith(
+      'point-symbol.hot',
+      'icon-offset',
+      expect.anything()
+    )
   })
 
   it('writes the icon-offset expression into draw.options.styles so re-added layers keep it', async () => {
@@ -119,11 +184,32 @@ describe('resolvePointSymbol', () => {
       ]
     }
 
-    await resolvePointSymbol({ draw, mapProvider, map, symbolRegistry, featureId: 'p1', properties })
+    await resolvePointSymbol({
+      draw,
+      mapProvider,
+      map,
+      symbolRegistry,
+      featureId: 'p1',
+      properties
+    })
 
-    const expectedImageId = symbolRegistry.getSymbolImageId(properties, mapStyle, 'normal', 2)
-    const expression = ['match', ['get', 'user_symbolImageId'], expectedImageId, ['literal', [0, 8.75]], ['literal', [0, 0]]]
-    expect(draw.options.styles[0].layout).toEqual({ 'icon-anchor': 'x', 'icon-offset': expression })
+    const expectedImageId = symbolRegistry.getSymbolImageId(
+      properties,
+      mapStyle,
+      'normal',
+      2
+    )
+    const expression = [
+      'match',
+      ['get', 'user_symbolImageId'],
+      expectedImageId,
+      ['literal', [0, 8.75]],
+      ['literal', [0, 0]]
+    ]
+    expect(draw.options.styles[0].layout).toEqual({
+      'icon-anchor': 'x',
+      'icon-offset': expression
+    })
     expect(draw.options.styles[1].layout).toEqual({ 'icon-offset': expression })
     expect(draw.options.styles[2].layout).toEqual({})
     expect(map.setLayoutProperty).not.toHaveBeenCalled()
@@ -135,10 +221,24 @@ describe('resolvePointSymbol', () => {
     const properties = { symbol: 'pin' }
     const draw = createDraw([point('p1', properties), point('p2', properties)])
 
-    await resolvePointSymbol({ draw, mapProvider, map, symbolRegistry, featureId: 'p1', properties })
+    await resolvePointSymbol({
+      draw,
+      mapProvider,
+      map,
+      symbolRegistry,
+      featureId: 'p1',
+      properties
+    })
     map.setLayoutProperty.mockClear()
 
-    await resolvePointSymbol({ draw, mapProvider, map, symbolRegistry, featureId: 'p2', properties })
+    await resolvePointSymbol({
+      draw,
+      mapProvider,
+      map,
+      symbolRegistry,
+      featureId: 'p2',
+      properties
+    })
 
     expect(map.setLayoutProperty).not.toHaveBeenCalled()
   })
@@ -147,20 +247,38 @@ describe('resolvePointSymbol', () => {
     const map = createMap()
     const properties = { symbol: 'pin' }
     const draw = createDraw([point('p1', properties)])
-    const expectedImageId = symbolRegistry.getSymbolImageId(properties, mapStyle, 'normal', 2)
+    const expectedImageId = symbolRegistry.getSymbolImageId(
+      properties,
+      mapStyle,
+      'normal',
+      2
+    )
     const mapProvider = createMapProvider({
-      getActiveSymbolImageId: jest.fn((imageId) => imageId === expectedImageId ? 'symbol-act-xyz' : null),
-      getSelectedSymbolImageId: jest.fn((imageId) => imageId === expectedImageId ? 'symbol-sel-xyz' : null)
+      getActiveSymbolImageId: jest.fn((imageId) =>
+        imageId === expectedImageId ? 'symbol-act-xyz' : null
+      ),
+      getSelectedSymbolImageId: jest.fn((imageId) =>
+        imageId === expectedImageId ? 'symbol-sel-xyz' : null
+      )
     })
 
-    await resolvePointSymbol({ draw, mapProvider, map, symbolRegistry, featureId: 'p1', properties })
+    await resolvePointSymbol({
+      draw,
+      mapProvider,
+      map,
+      symbolRegistry,
+      featureId: 'p1',
+      properties
+    })
 
-    expect(draw.add).toHaveBeenCalledWith(expect.objectContaining({
-      properties: expect.objectContaining({
-        symbolActiveImageId: 'symbol-act-xyz',
-        symbolSelectedImageId: 'symbol-sel-xyz'
+    expect(draw.add).toHaveBeenCalledWith(
+      expect.objectContaining({
+        properties: expect.objectContaining({
+          symbolActiveImageId: 'symbol-act-xyz',
+          symbolSelectedImageId: 'symbol-sel-xyz'
+        })
       })
-    }))
+    )
   })
 
   it('does nothing when getSymbolImageId resolves null (e.g. an unresolvable symbol id)', async () => {
@@ -168,9 +286,18 @@ describe('resolvePointSymbol', () => {
     const mapProvider = createMapProvider()
     const properties = { symbol: 'not-a-real-symbol' }
     const draw = createDraw([point('p1', properties)])
-    const spy = jest.spyOn(symbolRegistry, 'getSymbolImageId').mockReturnValueOnce(null)
+    const spy = jest
+      .spyOn(symbolRegistry, 'getSymbolImageId')
+      .mockReturnValueOnce(null)
 
-    await resolvePointSymbol({ draw, mapProvider, map, symbolRegistry, featureId: 'p1', properties })
+    await resolvePointSymbol({
+      draw,
+      mapProvider,
+      map,
+      symbolRegistry,
+      featureId: 'p1',
+      properties
+    })
 
     expect(draw.add).not.toHaveBeenCalled()
     spy.mockRestore()
@@ -180,30 +307,58 @@ describe('resolvePointSymbol', () => {
     const map = createMap()
     const properties = { symbol: 'pin' }
     let resolveRegistration
-    const mapProvider = createMapProvider({ addSymbolsToMap: jest.fn(() => new Promise((resolve) => { resolveRegistration = resolve })) })
+    const mapProvider = createMapProvider({
+      addSymbolsToMap: jest.fn(
+        () =>
+          new Promise((resolve) => {
+            resolveRegistration = resolve
+          })
+      )
+    })
     const draw = createDraw() // empty — feature already gone
 
-    const pending = resolvePointSymbol({ draw, mapProvider, map, symbolRegistry, featureId: 'p1', properties })
+    const pending = resolvePointSymbol({
+      draw,
+      mapProvider,
+      map,
+      symbolRegistry,
+      featureId: 'p1',
+      properties
+    })
     resolveRegistration()
     await pending
 
     expect(draw.add).not.toHaveBeenCalled()
   })
 
-  it('anchors a built-in shape\'s symbolAnchor override to the shape itself, not its padded viewBox', async () => {
+  it("anchors a built-in shape's symbolAnchor override to the shape itself, not its padded viewBox", async () => {
     const map = createMap()
     const mapProvider = createMapProvider()
     const properties = { symbol: 'circle', symbolAnchor: [0, 0] }
     const draw = createDraw([point('p1', properties)])
 
-    await resolvePointSymbol({ draw, mapProvider, map, symbolRegistry, featureId: 'p1', properties })
+    await resolvePointSymbol({
+      draw,
+      mapProvider,
+      map,
+      symbolRegistry,
+      featureId: 'p1',
+      properties
+    })
 
     // [0, 0] is the circle's own top-left — 9px in from the 44×44 viewBox's corner (the ring
     // padding) — so it snaps to 'top-left' and the offset moves it the remaining 9px
-    expect(draw.add).toHaveBeenCalledWith(expect.objectContaining({
-      properties: expect.objectContaining({ symbolIconAnchor: 'top-left' })
-    }))
-    const expectedImageId = symbolRegistry.getSymbolImageId(properties, mapStyle, 'normal', 2)
+    expect(draw.add).toHaveBeenCalledWith(
+      expect.objectContaining({
+        properties: expect.objectContaining({ symbolIconAnchor: 'top-left' })
+      })
+    )
+    const expectedImageId = symbolRegistry.getSymbolImageId(
+      properties,
+      mapStyle,
+      'normal',
+      2
+    )
     expect(map._symbolIconOffsetMap[expectedImageId]).toEqual([-9, -9])
   })
 
@@ -213,27 +368,57 @@ describe('resolvePointSymbol', () => {
     const properties = { symbol: 'circle', symbolAnchor: [0.5, 1] }
     const draw = createDraw([point('p1', properties)])
 
-    await resolvePointSymbol({ draw, mapProvider, map, symbolRegistry, featureId: 'p1', properties })
+    await resolvePointSymbol({
+      draw,
+      mapProvider,
+      map,
+      symbolRegistry,
+      featureId: 'p1',
+      properties
+    })
 
     // the circle's bottom edge sits 9px above its 44×44 viewBox's — off the grid, so it snaps to
     // icon-anchor 'bottom' (the viewBox edge) and the offset moves it back up those 9px
-    expect(draw.add).toHaveBeenCalledWith(expect.objectContaining({
-      properties: expect.objectContaining({ symbolIconAnchor: 'bottom' })
-    }))
-    const expectedImageId = symbolRegistry.getSymbolImageId(properties, mapStyle, 'normal', 2)
+    expect(draw.add).toHaveBeenCalledWith(
+      expect.objectContaining({
+        properties: expect.objectContaining({ symbolIconAnchor: 'bottom' })
+      })
+    )
+    const expectedImageId = symbolRegistry.getSymbolImageId(
+      properties,
+      mapStyle,
+      'normal',
+      2
+    )
     expect(map._symbolIconOffsetMap[expectedImageId]).toEqual([0, 9])
   })
 
   it('respects a custom symbolViewBox when computing the offset', async () => {
     const map = createMap()
     const mapProvider = createMapProvider()
-    const properties = { symbolSvgContent: '<circle/>', symbolViewBox: '0 0 100 100', symbolAnchor: [0.5, 0.9] }
+    const properties = {
+      symbolSvgContent: '<circle/>',
+      symbolViewBox: '0 0 100 100',
+      symbolAnchor: [0.5, 0.9]
+    }
     const draw = createDraw([point('p1', properties)])
 
-    await resolvePointSymbol({ draw, mapProvider, map, symbolRegistry, featureId: 'p1', properties })
+    await resolvePointSymbol({
+      draw,
+      mapProvider,
+      map,
+      symbolRegistry,
+      featureId: 'p1',
+      properties
+    })
 
     // anchor [0.5, 0.9] against the custom 100×100 viewBox
-    const expectedImageId = symbolRegistry.getSymbolImageId(properties, mapStyle, 'normal', 2)
+    const expectedImageId = symbolRegistry.getSymbolImageId(
+      properties,
+      mapStyle,
+      'normal',
+      2
+    )
     expect(map._symbolIconOffsetMap[expectedImageId]).toEqual([0, 10])
   })
 
@@ -241,10 +426,21 @@ describe('resolvePointSymbol', () => {
     const map = createMap()
     const properties = { symbol: 'pin' }
     const error = new Error('rasterise failed')
-    const mapProvider = createMapProvider({ addSymbolsToMap: jest.fn(() => Promise.reject(error)) })
+    const mapProvider = createMapProvider({
+      addSymbolsToMap: jest.fn(() => Promise.reject(error))
+    })
     const draw = createDraw([point('p1', properties)])
 
-    await expect(resolvePointSymbol({ draw, mapProvider, map, symbolRegistry, featureId: 'p1', properties })).rejects.toBe(error)
+    await expect(
+      resolvePointSymbol({
+        draw,
+        mapProvider,
+        map,
+        symbolRegistry,
+        featureId: 'p1',
+        properties
+      })
+    ).rejects.toBe(error)
     expect(draw.add).not.toHaveBeenCalled()
   })
 })
@@ -253,15 +449,32 @@ describe('refreshAllPointSymbols', () => {
   it('re-resolves every point feature with a symbol config, ignoring non-point and unstyled features', async () => {
     const map = createMap()
     const mapProvider = createMapProvider()
-    const pointWithSymbol = { id: 'p1', geometry: { type: 'Point' }, properties: { symbol: 'pin' } }
-    const pointWithoutSymbol = { id: 'p2', geometry: { type: 'Point' }, properties: {} }
-    const polygon = { id: 'poly1', geometry: { type: 'Polygon' }, properties: { symbol: 'pin' } }
+    const pointWithSymbol = {
+      id: 'p1',
+      geometry: { type: 'Point' },
+      properties: { symbol: 'pin' }
+    }
+    const pointWithoutSymbol = {
+      id: 'p2',
+      geometry: { type: 'Point' },
+      properties: {}
+    }
+    const polygon = {
+      id: 'poly1',
+      geometry: { type: 'Polygon' },
+      properties: { symbol: 'pin' }
+    }
     const draw = createDraw([pointWithSymbol, pointWithoutSymbol, polygon])
 
     await refreshAllPointSymbols({ draw, mapProvider, map, symbolRegistry })
 
     expect(mapProvider.addSymbolsToMap).toHaveBeenCalledTimes(1)
-    expect(mapProvider.addSymbolsToMap).toHaveBeenCalledWith([pointWithSymbol.properties], mapStyle, symbolRegistry, 2)
+    expect(mapProvider.addSymbolsToMap).toHaveBeenCalledWith(
+      [pointWithSymbol.properties],
+      mapStyle,
+      symbolRegistry,
+      2
+    )
   })
 
   it('registers images at pixelRatioOverride, so they match the ids worked out at it', async () => {
@@ -269,11 +482,28 @@ describe('refreshAllPointSymbols', () => {
     const mapProvider = createMapProvider()
     const draw = createDraw([point('p1', { symbol: 'pin' })])
 
-    await refreshAllPointSymbols({ draw, mapProvider, map, symbolRegistry, pixelRatioOverride: 3 })
+    await refreshAllPointSymbols({
+      draw,
+      mapProvider,
+      map,
+      symbolRegistry,
+      pixelRatioOverride: 3
+    })
 
-    expect(mapProvider.addSymbolsToMap).toHaveBeenCalledWith([expect.objectContaining({ symbol: 'pin' })], mapStyle, symbolRegistry, 3)
-    const [{ features: [written] }] = draw.add.mock.calls[0]
-    expect(written.properties.symbolImageId).toBe(symbolRegistry.getSymbolImageId({ symbol: 'pin' }, mapStyle, 'normal', 3))
+    expect(mapProvider.addSymbolsToMap).toHaveBeenCalledWith(
+      [expect.objectContaining({ symbol: 'pin' })],
+      mapStyle,
+      symbolRegistry,
+      3
+    )
+    const [
+      {
+        features: [written]
+      }
+    ] = draw.add.mock.calls[0]
+    expect(written.properties.symbolImageId).toBe(
+      symbolRegistry.getSymbolImageId({ symbol: 'pin' }, mapStyle, 'normal', 3)
+    )
   })
 
   it('does nothing when there are no drawn points', async () => {
@@ -284,48 +514,102 @@ describe('refreshAllPointSymbols', () => {
     expect(mapProvider.addSymbolsToMap).not.toHaveBeenCalled()
   })
 
-  it('drops an older refresh\'s results when a newer one has started since', async () => {
+  it("drops an older refresh's results when a newer one has started since", async () => {
     const map = createMap()
     const draw = createDraw([point('p1', { symbol: 'pin' })])
     // the first refresh's image registration is held until after the second has finished
     let releaseFirst
-    const held = new Promise((resolve) => { releaseFirst = resolve })
-    const mapProvider = createMapProvider({ addSymbolsToMap: jest.fn().mockImplementationOnce(() => held).mockResolvedValue(undefined) })
+    const held = new Promise((resolve) => {
+      releaseFirst = resolve
+    })
+    const mapProvider = createMapProvider({
+      addSymbolsToMap: jest
+        .fn()
+        .mockImplementationOnce(() => held)
+        .mockResolvedValue(undefined)
+    })
 
-    const first = refreshAllPointSymbols({ draw, mapProvider, map, symbolRegistry, pixelRatioOverride: 1 })
-    await refreshAllPointSymbols({ draw, mapProvider, map, symbolRegistry, pixelRatioOverride: 2 })
+    const first = refreshAllPointSymbols({
+      draw,
+      mapProvider,
+      map,
+      symbolRegistry,
+      pixelRatioOverride: 1
+    })
+    await refreshAllPointSymbols({
+      draw,
+      mapProvider,
+      map,
+      symbolRegistry,
+      pixelRatioOverride: 2
+    })
     releaseFirst()
     await first
 
     expect(draw.add).toHaveBeenCalledTimes(1)
-    const [{ features: [written] }] = draw.add.mock.calls[0]
-    expect(written.properties.symbolImageId).toBe(symbolRegistry.getSymbolImageId({ symbol: 'pin' }, mapStyle, 'normal', 2))
+    const [
+      {
+        features: [written]
+      }
+    ] = draw.add.mock.calls[0]
+    expect(written.properties.symbolImageId).toBe(
+      symbolRegistry.getSymbolImageId({ symbol: 'pin' }, mapStyle, 'normal', 2)
+    )
   })
 
   it('drops icon offsets for image ids no drawn point uses any more, keeping the rest', async () => {
     const map = createMap()
     const mapProvider = createMapProvider()
-    let features = [point('p1', { symbol: 'pin', symbolImageId: 'symbol-stale-1x' })]
+    let features = [
+      point('p1', { symbol: 'pin', symbolImageId: 'symbol-stale-1x' })
+    ]
     // a draw whose add() really replaces the stored features, as mapbox-gl-draw's does
     const draw = {
       getAll: jest.fn(() => ({ features })),
       get: jest.fn((id) => features.find((f) => f.id === id) ?? null),
-      add: jest.fn(({ features: added }) => { features = added })
+      add: jest.fn(({ features: added }) => {
+        features = added
+      })
     }
     map._symbolIconOffsetMap = { 'symbol-stale-1x': [0, 4] }
 
-    await refreshAllPointSymbols({ draw, mapProvider, map, symbolRegistry, pixelRatioOverride: 2 })
+    await refreshAllPointSymbols({
+      draw,
+      mapProvider,
+      map,
+      symbolRegistry,
+      pixelRatioOverride: 2
+    })
 
-    const freshId = symbolRegistry.getSymbolImageId({ symbol: 'pin' }, mapStyle, 'normal', 2)
+    const freshId = symbolRegistry.getSymbolImageId(
+      { symbol: 'pin' },
+      mapStyle,
+      'normal',
+      2
+    )
     expect(Object.keys(map._symbolIconOffsetMap)).toEqual([freshId])
 
     // a second refresh at the same ratio has nothing new to register or prune
     const calls = map.setLayoutProperty.mock.calls.length
-    await refreshAllPointSymbols({ draw, mapProvider, map, symbolRegistry, pixelRatioOverride: 2 })
+    await refreshAllPointSymbols({
+      draw,
+      mapProvider,
+      map,
+      symbolRegistry,
+      pixelRatioOverride: 2
+    })
     expect(map.setLayoutProperty.mock.calls.length).toBe(calls)
-    expect(map.setLayoutProperty).toHaveBeenLastCalledWith('point-symbol.cold', 'icon-offset', [
-      'match', ['get', 'user_symbolImageId'], freshId, ['literal', [0, 8.75]], ['literal', [0, 0]]
-    ])
+    expect(map.setLayoutProperty).toHaveBeenLastCalledWith(
+      'point-symbol.cold',
+      'icon-offset',
+      [
+        'match',
+        ['get', 'user_symbolImageId'],
+        freshId,
+        ['literal', [0, 8.75]],
+        ['literal', [0, 0]]
+      ]
+    )
   })
 
   // A style change re-resolves every point concurrently; each one's addSymbolsToMap()
@@ -342,13 +626,28 @@ describe('refreshAllPointSymbols', () => {
     // timed rasterisation.
     let resolveP1, resolveP2
     const mapProvider = createMapProvider({
-      addSymbolsToMap: jest.fn((configs) => new Promise((resolve) => {
-        const target = configs[0].symbol === 'pin' ? (v) => { resolveP1 = v } : (v) => { resolveP2 = v }
-        target(resolve)
-      }))
+      addSymbolsToMap: jest.fn(
+        (configs) =>
+          new Promise((resolve) => {
+            const target =
+              configs[0].symbol === 'pin'
+                ? (v) => {
+                    resolveP1 = v
+                  }
+                : (v) => {
+                    resolveP2 = v
+                  }
+            target(resolve)
+          })
+      )
     })
 
-    const pending = refreshAllPointSymbols({ draw, mapProvider, map, symbolRegistry })
+    const pending = refreshAllPointSymbols({
+      draw,
+      mapProvider,
+      map,
+      symbolRegistry
+    })
     resolveP2()
     await Promise.resolve()
     resolveP1()
@@ -367,14 +666,19 @@ describe('refreshAllPointSymbols', () => {
     const draw = createDraw([p1, p2])
     const mapProvider = createMapProvider({
       addSymbolsToMap: jest.fn((configs) =>
-        configs[0].symbol === 'not-a-real-symbol' ? Promise.reject(new Error('rasterise failed')) : Promise.resolve()
+        configs[0].symbol === 'not-a-real-symbol'
+          ? Promise.reject(new Error('rasterise failed'))
+          : Promise.resolve()
       )
     })
     const loggerError = jest.spyOn(logger, 'error').mockImplementation(() => {})
 
     await refreshAllPointSymbols({ draw, mapProvider, map, symbolRegistry })
 
-    expect(loggerError).toHaveBeenCalledWith('[draw] failed to resolve point symbol', expect.any(Error))
+    expect(loggerError).toHaveBeenCalledWith(
+      '[draw] failed to resolve point symbol',
+      expect.any(Error)
+    )
     expect(draw.add).toHaveBeenCalledTimes(1)
     const [{ features }] = draw.add.mock.calls[0]
     expect(features.map((f) => f.id)).toEqual(['p1'])

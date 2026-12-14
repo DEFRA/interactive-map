@@ -1,10 +1,19 @@
-import { setup, firedWith, DrawLineMode } from './drawMode/__helpers__/harness.js'
+import {
+  setup,
+  firedWith,
+  DrawLineMode
+} from './drawMode/__helpers__/harness.js'
 import { MAPBOX_DRAW_EVENTS } from '../drawEvents.js'
 
 const drawVertexMarkers = (ctx, state, geometry) => {
   const display = jest.fn()
-  ctx.toDisplayFeatures(state, { type: 'Feature', properties: { id: state.line.id }, geometry }, display)
-  return display.mock.calls.map(([f]) => f)
+  ctx.toDisplayFeatures(
+    state,
+    { type: 'Feature', properties: { id: state.line.id }, geometry },
+    display
+  )
+  return display.mock.calls
+    .map(([f]) => f)
     .filter((f) => f.properties.meta === 'draw-vertex')
     .map((m) => m.geometry.coordinates)
 }
@@ -25,7 +34,15 @@ describe('DrawLineMode config', () => {
   test('getPlacedCoords marks every placed vertex, excluding the rubber band', () => {
     const { ctx, state } = setup(DrawLineMode)
     // Display coords: [v0..vN, rubber_band] → placed = slice(0, -1)
-    expect(drawVertexMarkers(ctx, state, { type: 'LineString', coordinates: [[5, 5], [8, 8]] })).toEqual([[5, 5]])
+    expect(
+      drawVertexMarkers(ctx, state, {
+        type: 'LineString',
+        coordinates: [
+          [5, 5],
+          [8, 8]
+        ]
+      })
+    ).toEqual([[5, 5]])
   })
 
   test('finishOnInvalidClick finishes the line when the same spot is clicked twice', () => {
@@ -33,6 +50,8 @@ describe('DrawLineMode config', () => {
     ctx.doClick(state)
     ctx.doClick(state) // same spot → finish (like a double-click)
     expect(firedWith(ctx.map, MAPBOX_DRAW_EVENTS.CREATE)).toHaveLength(1)
-    expect(ctx.changeMode).toHaveBeenCalledWith('simple_select', { featureIds: [state.line.id] })
+    expect(ctx.changeMode).toHaveBeenCalledWith('simple_select', {
+      featureIds: [state.line.id]
+    })
   })
 })

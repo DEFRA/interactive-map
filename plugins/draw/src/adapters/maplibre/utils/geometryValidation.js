@@ -14,7 +14,7 @@ export const sharedUndoHandlers = {
    * @this {UndoHandlerContext}
    * @param {{ featureId: string }} state
    */
-  fireGeometryChange (state) {
+  fireGeometryChange(state) {
     const feature = this.getFeature(state.featureId)
     if (feature) {
       this.map.fire(MAPBOX_DRAW_EVENTS.UPDATE, {
@@ -32,11 +32,17 @@ export const sharedUndoHandlers = {
    * @param {number | undefined} vertexIndex
    * @param {string} featureId
    */
-  emitGeometryValidation (vertexIndex, featureId) {
+  emitGeometryValidation(vertexIndex, featureId) {
     setTimeout(() => {
       const feature = this.getFeature(featureId)
-      if (!feature) { return }
-      this.map.fire(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, { feature: feature.toGeoJSON(), phase: CHANGE_PHASE, vertexIndex })
+      if (!feature) {
+        return
+      }
+      this.map.fire(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, {
+        feature: feature.toGeoJSON(),
+        phase: CHANGE_PHASE,
+        vertexIndex
+      })
     }, 0)
   },
 
@@ -46,7 +52,7 @@ export const sharedUndoHandlers = {
    * @this {UndoHandlerContext}
    * @param {EditUndoOp} operation
    */
-  pushUndo (operation) {
+  pushUndo(operation) {
     const undoStack = this.map._undoStack
     if (!undoStack) {
       return

@@ -24,12 +24,20 @@ describe('spatial utils', () => {
   })
 
   test('array bounds triggers all branches', () => {
-    const dims = spatial.getAreaDimensions([[0, 0], [0.01, 0.02]])
+    const dims = spatial.getAreaDimensions([
+      [0, 0],
+      [0.01, 0.02]
+    ])
     expect(dims).toMatch(/by/)
   })
 
   test('LngLatBounds object triggers getWest/getSouth branch', () => {
-    const fakeBounds = { getWest: () => 0, getSouth: () => 0, getEast: () => 0.01, getNorth: () => 0.02 }
+    const fakeBounds = {
+      getWest: () => 0,
+      getSouth: () => 0,
+      getEast: () => 0.01,
+      getNorth: () => 0.02
+    }
     expect(spatial.getAreaDimensions(fakeBounds)).toMatch(/by/)
   })
 
@@ -43,14 +51,18 @@ describe('spatial utils', () => {
     expect(spatial.getCardinalMove([0, 0], [0, -0.5])).toMatch(/south/)
     expect(spatial.getCardinalMove([0, 0], [0.5, 0])).toMatch(/east/)
     expect(spatial.getCardinalMove([0, 0], [-0.5, 0])).toMatch(/west/)
-    expect(spatial.getCardinalMove([0, 0], [0.5, 0.5])).toMatch(/north.*east|east.*north/)
+    expect(spatial.getCardinalMove([0, 0], [0.5, 0.5])).toMatch(
+      /north.*east|east.*north/
+    )
     expect(spatial.getCardinalMove([0, 0], [0.00001, 0.00001])).toBe('')
   })
 
   test('cardinal moves use great-circle distance', () => {
     // 1 degree of latitude on a 6371 km sphere is 111,195 metres (69.09 miles)
     expect(spatial.getCardinalMove([0, 0], [0, 1])).toBe('north 69 miles')
-    expect(spatial.getCardinalMove([-0.12, 51.5], [-0.12, 51.5009])).toBe('north 100 metres')
+    expect(spatial.getCardinalMove([-0.12, 51.5], [-0.12, 51.5009])).toBe(
+      'north 100 metres'
+    )
   })
 
   test('getResolution returns positive value', () => {
@@ -59,9 +71,11 @@ describe('spatial utils', () => {
 
   test('getPaddedBounds returns bounds', () => {
     const map = {
-      getContainer: () => ({ getBoundingClientRect: () => ({ width: 100, height: 200 }) }),
+      getContainer: () => ({
+        getBoundingClientRect: () => ({ width: 100, height: 200 })
+      }),
       getPadding: () => ({ top: 1, right: 2, bottom: 3, left: 4 }),
-      unproject: p => ({ x: p[0], y: p[1] })
+      unproject: (p) => ({ x: p[0], y: p[1] })
     }
     const LngLatBounds = function (sw, ne) {
       return { sw, ne }
@@ -73,7 +87,11 @@ describe('spatial utils', () => {
 
   test('getBboxFromGeoJSON delegates to @turf/bbox and returns flat bbox array', () => {
     const turfBbox = require('@turf/bbox')
-    const feature = { type: 'Feature', geometry: { type: 'Point', coordinates: [1, 52] }, properties: {} }
+    const feature = {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [1, 52] },
+      properties: {}
+    }
 
     const result = spatial.getBboxFromGeoJSON(feature)
 

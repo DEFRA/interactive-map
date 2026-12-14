@@ -5,18 +5,20 @@ import { ScaleBar } from './ScaleBar.jsx'
 
 /** @type {PluginManifest} */
 export const manifest = {
-  controls: [{
-    id: 'scaleBar',
-    label: 'Scale bar',
-    mobile: {
-      slot: 'right-bottom'
-    },
-    tablet: {
-      slot: 'right-bottom'
-    },
-    desktop: {
-      slot: 'right-bottom'
-    },
-    render: ScaleBar
-  }]
+  controls: [
+    {
+      id: 'scaleBar',
+      label: 'Scale bar',
+      mobile: {
+        slot: 'right-bottom'
+      },
+      tablet: {
+        slot: 'right-bottom'
+      },
+      desktop: {
+        slot: 'right-bottom'
+      },
+      render: ScaleBar
+    }
+  ]
 }

@@ -26,7 +26,14 @@ const MODE_CHANGE_DELAY = 50
  * @param {AttachEventsOptions} options
  * @returns {(() => void) | null} a function that detaches them, or `null` if there is no sketch view model
  */
-export function attachEvents ({ pluginState, mapProvider, events, eventBus, buttonConfig, mapColorScheme }) {
+export function attachEvents({
+  pluginState,
+  mapProvider,
+  events,
+  eventBus,
+  buttonConfig,
+  mapColorScheme
+}) {
   const { view, sketchViewModel, sketchLayer, emptySketchLayer } = mapProvider
 
   if (!sketchViewModel) {
@@ -45,7 +52,7 @@ export function attachEvents ({ pluginState, mapProvider, events, eventBus, butt
     // Cancel and wait, but only if we're in update mode (not create mode)
     if (sketchViewModel.state === 'active' && activeGraphicId) {
       sketchViewModel.cancel()
-      await new Promise(resolve => setTimeout(resolve, MODE_CHANGE_DELAY))
+      await new Promise((resolve) => setTimeout(resolve, MODE_CHANGE_DELAY))
     }
 
     // Update the default symbol for new polygons
@@ -53,7 +60,7 @@ export function attachEvents ({ pluginState, mapProvider, events, eventBus, butt
 
     // Update existing graphics
     // Cast: the plugin's graphics are polygons
-    sketchLayer?.graphics.items.forEach(graphic => {
+    sketchLayer?.graphics.items.forEach((graphic) => {
       const newGraphic = createGraphic(
         graphic.attributes.id,
         /** @type {Polygon} */ (graphic.geometry).rings,
@@ -120,8 +127,9 @@ export function attachEvents ({ pluginState, mapProvider, events, eventBus, butt
     // TODO - refactor this when rings and/or multipolygons are supported
     if (toolInfoType === 'reshape-stop') {
       // Casts: the plugin's graphics are polygons
-      const isSimple = simplifyOperator.isSimple(/** @type {Polygon} */ (graphic.geometry)) &&
-      /** @type {Polygon} */ (graphic.geometry).rings.length === 1
+      const isSimple =
+        simplifyOperator.isSimple(/** @type {Polygon} */ (graphic.geometry)) &&
+        /** @type {Polygon} */ (graphic.geometry).rings.length === 1
       if (!isSimple) {
         sketchViewModel.undo()
       }
@@ -173,18 +181,27 @@ export function attachEvents ({ pluginState, mapProvider, events, eventBus, butt
 
   const handleDone = () => {
     // Cast: the sketch layer is always one of the plugin's graphics layers
-    if (!(
-      /** @type {DrawEsGraphicsLayer | null | undefined} */ (sketchViewModel?.layer)?.graphics?.items?.length
-    )) {
+    if (
+      !(
+        /** @type {DrawEsGraphicsLayer | null | undefined} */ (
+          sketchViewModel?.layer
+        )?.graphics?.items?.length
+      )
+    ) {
       // Done has been pressed but the graphic hasn't been finalised,
       // so we need to add pluginState.tempFeature
       // Cast: Done is only enabled when there is a temporary feature
-      addFeature(/** @type {Feature<GeoJsonPolygon>} */ (pluginState.tempFeature))
+      addFeature(
+        /** @type {Feature<GeoJsonPolygon>} */ (pluginState.tempFeature)
+      )
     }
     sketchViewModel.cancel()
     sketchViewModel.layer = emptySketchLayer
     dispatch({ type: 'SET_MODE', payload: null })
-    dispatch({ type: 'SET_FEATURE', payload: { feature: null, tempFeature: null } })
+    dispatch({
+      type: 'SET_FEATURE',
+      payload: { feature: null, tempFeature: null }
+    })
     eventBus.emit('draw:done', { newFeature: pluginState.tempFeature })
   }
 
@@ -192,7 +209,9 @@ export function attachEvents ({ pluginState, mapProvider, events, eventBus, butt
   const addFeature = (feature) => {
     const graphic = createGraphic(
       // Cast: a feature without an id has an id property (graphicToGeoJSON always sets one)
-      feature.id || /** @type {{ id?: string }} */ (feature.properties).id || pluginState.featureId,
+      feature.id ||
+        /** @type {{ id?: string }} */ (feature.properties).id ||
+        pluginState.featureId,
       feature.geometry.coordinates,
       mapColorScheme
     )

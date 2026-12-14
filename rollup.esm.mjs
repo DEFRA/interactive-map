@@ -17,7 +17,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url)) // NOSONAR - Standard 
 
 // The @babel/runtime range we ship. Without it, the runtime transform assumes an old runtime and
 // imports the CommonJS-only @babel/runtime/regenerator, which Rollup can't load without a plugin.
-const BABEL_RUNTIME_VERSION = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')).dependencies['@babel/runtime']
+const BABEL_RUNTIME_VERSION = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')
+).dependencies['@babel/runtime']
 
 /**
  * Cleans output directories before each build starts.
@@ -26,7 +28,7 @@ const BABEL_RUNTIME_VERSION = JSON.parse(fs.readFileSync(path.resolve(__dirname,
 /** @param {string[]} dirs */
 const cleanPlugin = (dirs) => ({
   name: 'clean',
-  buildStart () {
+  buildStart() {
     for (const dir of dirs) {
       if (fs.existsSync(dir)) {
         fs.rmSync(dir, { recursive: true, force: true })
@@ -46,7 +48,7 @@ const cleanPlugin = (dirs) => ({
 /** @returns {import('rollup').Plugin} */
 const es5InitialChunksPlugin = () => ({
   name: 'es5-initial-chunks',
-  async renderChunk (code, chunk, _outputOptions, { chunks }) {
+  async renderChunk(code, chunk, _outputOptions, { chunks }) {
     const initial = new Set()
     /** @param {string} fileName */
     const addWithStaticImports = (fileName) => {
@@ -56,7 +58,9 @@ const es5InitialChunksPlugin = () => ({
       initial.add(fileName)
       chunks[fileName]?.imports.forEach(addWithStaticImports)
     }
-    Object.values(chunks).filter(c => c.isEntry).forEach(c => addWithStaticImports(c.fileName))
+    Object.values(chunks)
+      .filter((c) => c.isEntry)
+      .forEach((c) => addWithStaticImports(c.fileName))
 
     if (!initial.has(chunk.fileName)) {
       return null
@@ -65,8 +69,12 @@ const es5InitialChunksPlugin = () => ({
       babelrc: false,
       configFile: false,
       sourceType: 'module',
-      presets: [['@babel/preset-env', { targets: { ie: '11' }, modules: false }]],
-      plugins: [['@babel/plugin-transform-runtime', { version: BABEL_RUNTIME_VERSION }]]
+      presets: [
+        ['@babel/preset-env', { targets: { ie: '11' }, modules: false }]
+      ],
+      plugins: [
+        ['@babel/plugin-transform-runtime', { version: BABEL_RUNTIME_VERSION }]
+      ]
     })
     if (!result || typeof result.code !== 'string') {
       return null
@@ -82,12 +90,13 @@ const es5InitialChunksPlugin = () => ({
 /** @returns {import('rollup').Plugin} */
 const webpackChunkNamesPlugin = () => ({
   name: 'webpack-chunk-names',
-  renderChunk (code) {
+  renderChunk(code) {
     return {
       // Matches import("./some-chunk-name.js") — flat relative paths only
       code: code.replace(
         /import\("(\.\/([^/"]+))\.js"\)/g,
-        (_, relPath, chunkName) => `import(/* webpackChunkName: "${chunkName}" */ "${relPath}.js")`
+        (_, relPath, chunkName) =>
+          `import(/* webpackChunkName: "${chunkName}" */ "${relPath}.js")`
       ),
       map: null
     }
@@ -102,9 +111,18 @@ const webpackChunkNamesPlugin = () => ({
  */
 const copyUrlModulesPlugin = () => ({
   name: 'copy-url-modules',
-  transform (code, id) {
-    for (const [, fileName] of code.matchAll(/new URL\('\.\/([^/']+\.mjs)', import\.meta\.url\)/g)) {
-      this.emitFile({ type: 'asset', fileName: `esm/${fileName}`, source: fs.readFileSync(path.resolve(path.dirname(id), fileName), 'utf8') })
+  transform(code, id) {
+    for (const [, fileName] of code.matchAll(
+      /new URL\('\.\/([^/']+\.mjs)', import\.meta\.url\)/g
+    )) {
+      this.emitFile({
+        type: 'asset',
+        fileName: `esm/${fileName}`,
+        source: fs.readFileSync(
+          path.resolve(path.dirname(id), fileName),
+          'utf8'
+        )
+      })
     }
     return null
   }
@@ -117,13 +135,13 @@ const copyUrlModulesPlugin = () => ({
 /** @param {string} cssDir */
 const removeFullCssPlugin = (cssDir) => ({
   name: 'remove-full-css',
-  closeBundle () {
+  closeBundle() {
     if (!fs.existsSync(cssDir)) {
       return
     }
     fs.readdirSync(cssDir)
-      .filter(f => f.endsWith('-full.css'))
-      .forEach(f => fs.unlinkSync(path.join(cssDir, f)))
+      .filter((f) => f.endsWith('-full.css'))
+      .forEach((f) => fs.unlinkSync(path.join(cssDir, f)))
   }
 })
 
@@ -156,25 +174,39 @@ export const MAP_ENGINE_EXTERNALS = [
   /^@arcgis\/core/
 ]
 
-const babelPlugin = () => babel({
-  // 'runtime' mode imports helpers from @babel/runtime rather than
-  // inlining them.  This prevents Rollup from deduplicating helpers across
-  // chunks (which caused static imports between entry and lazy chunks).
-  babelHelpers: 'runtime',
-  exclude: /node_modules/,
-  extensions: ['.js', '.jsx'],
-  plugins: [['@babel/plugin-transform-runtime', { version: BABEL_RUNTIME_VERSION }]],
-  // Override babel.config.json targets for ESM: target browsers that
-  // natively support ES modules (Chrome 61+, Firefox 60+, Safari 10.1+).
-  // The UMD build targets old browsers; the ESM build ships modern syntax
-  // and lets the consumer's bundler handle their own browser targets.
-  // This avoids transpiling classes, arrow functions, async/await etc.
-  // into verbose ES5 — the single biggest driver of ESM bundle size.
-  presets: [
-    ['@babel/preset-env', { targets: { chrome: '92', edge: '92', firefox: '90', safari: '15.4', ios: '15.4' } }],
-    ['@babel/preset-react', { runtime: 'automatic' }]
-  ]
-})
+const babelPlugin = () =>
+  babel({
+    // 'runtime' mode imports helpers from @babel/runtime rather than
+    // inlining them.  This prevents Rollup from deduplicating helpers across
+    // chunks (which caused static imports between entry and lazy chunks).
+    babelHelpers: 'runtime',
+    exclude: /node_modules/,
+    extensions: ['.js', '.jsx'],
+    plugins: [
+      ['@babel/plugin-transform-runtime', { version: BABEL_RUNTIME_VERSION }]
+    ],
+    // Override babel.config.json targets for ESM: target browsers that
+    // natively support ES modules (Chrome 61+, Firefox 60+, Safari 10.1+).
+    // The UMD build targets old browsers; the ESM build ships modern syntax
+    // and lets the consumer's bundler handle their own browser targets.
+    // This avoids transpiling classes, arrow functions, async/await etc.
+    // into verbose ES5 — the single biggest driver of ESM bundle size.
+    presets: [
+      [
+        '@babel/preset-env',
+        {
+          targets: {
+            chrome: '92',
+            edge: '92',
+            firefox: '90',
+            safari: '15.4',
+            ios: '15.4'
+          }
+        }
+      ],
+      ['@babel/preset-react', { runtime: 'automatic' }]
+    ]
+  })
 
 /**
  * @param {string} entryPath
@@ -184,7 +216,13 @@ const babelPlugin = () => babel({
  * @param {Record<string, string>} [chunkNames]
  * @returns {import('rollup').RollupOptions}
  */
-export const createESMConfig = (entryPath, outDir, isCore = false, manualChunks = null, chunkNames = {}) => {
+export const createESMConfig = (
+  entryPath,
+  outDir,
+  isCore = false,
+  manualChunks = null,
+  chunkNames = {}
+) => {
   const esmDir = path.resolve(__dirname, outDir)
   // Use the parent dir as output.dir so CSS can be emitted to css/index.css
   // (a sibling subdir) without Rollup 4's ban on ".." in emitted file names.
@@ -192,9 +230,7 @@ export const createESMConfig = (entryPath, outDir, isCore = false, manualChunks 
   const cssDir = path.resolve(rootDir, 'css')
 
   // Core build also cleans the shared dist/css before rebuilding
-  const dirsToClean = isCore
-    ? [cssDir, esmDir]
-    : [esmDir]
+  const dirsToClean = isCore ? [cssDir, esmDir] : [esmDir]
 
   // The core build's entry module, recorded once the build ends so chunkFileNames can tell
   // the shell chunk (which holds it) from other shared chunks
@@ -202,9 +238,11 @@ export const createESMConfig = (entryPath, outDir, isCore = false, manualChunks 
   /** @returns {import('rollup').Plugin} */
   const recordEntryModulesPlugin = () => ({
     name: 'record-entry-modules',
-    buildEnd () {
+    buildEnd() {
       for (const id of this.getModuleIds()) {
-        if (this.getModuleInfo(id)?.isEntry) { entryModuleIds.add(id) }
+        if (this.getModuleInfo(id)?.isEntry) {
+          entryModuleIds.add(id)
+        }
       }
     }
   })
@@ -267,15 +305,23 @@ export const createESMConfig = (entryPath, outDir, isCore = false, manualChunks 
       // webpackChunkNamesPlugin must come after terser so comments survive
       webpackChunkNamesPlugin(),
 
-      ...(isCore ? [removeFullCssPlugin(cssDir), recordEntryModulesPlugin()] : []),
+      ...(isCore
+        ? [removeFullCssPlugin(cssDir), recordEntryModulesPlugin()]
+        : []),
 
       // Only runs when ANALYZE=1 is set; writes stats to dist/stats/<name>.html
       ...(process.env.ANALYZE
-        ? [visualizer({
-            filename: path.resolve(__dirname, 'dist/stats', `${outDir.replace(/\//g, '-')}.html`), // NOSONAR replaceAll() requires Chrome 84 or later
-            open: false,
-            gzipSize: true
-          })]
+        ? [
+            visualizer({
+              filename: path.resolve(
+                __dirname,
+                'dist/stats',
+                `${outDir.replace(/\//g, '-')}.html`
+              ), // NOSONAR replaceAll() requires Chrome 84 or later
+              open: false,
+              gzipSize: true
+            })
+          ]
         : [])
     ],
 
@@ -291,9 +337,15 @@ export const createESMConfig = (entryPath, outDir, isCore = false, manualChunks 
       // - anything else → im-shared.js (code shared only by lazy chunks, loaded when the map opens)
       chunkFileNames: isCore
         ? (chunk) => {
-            if (chunk.name === 'initialiseApp') { return 'esm/im-core.js' }
-            if (chunkNames[chunk.name]) { return `esm/${chunkNames[chunk.name]}.js` }
-            return chunk.moduleIds.some(id => entryModuleIds.has(id)) ? 'esm/im-shell.js' : 'esm/im-shared.js'
+            if (chunk.name === 'initialiseApp') {
+              return 'esm/im-core.js'
+            }
+            if (chunkNames[chunk.name]) {
+              return `esm/${chunkNames[chunk.name]}.js`
+            }
+            return chunk.moduleIds.some((id) => entryModuleIds.has(id))
+              ? 'esm/im-shell.js'
+              : 'esm/im-shared.js'
           }
         : (chunk) => `esm/${chunkNames[chunk.name] || chunk.name}.js`,
       // Rollup ignores webpack magic comments; manualChunks is how we assign
@@ -301,9 +353,7 @@ export const createESMConfig = (entryPath, outDir, isCore = false, manualChunks 
       // Core: no manualChunks — Rollup's natural algorithm keeps shared source
       // modules in the entry chunk, so the lazy initialiseApp split has no static
       // back-imports into index.js.  The chunk gets a name via chunkFileNames.
-      manualChunks: isCore
-        ? undefined
-        : (manualChunks || undefined)
+      manualChunks: isCore ? undefined : manualChunks || undefined
     }
   }
 }
@@ -319,57 +369,71 @@ export const ALL_BUILDS = [
     entryPath: './providers/maplibre/src/index.js',
     outDir: 'providers/maplibre/dist/esm',
     // maplibre-gl is external; only the provider class itself becomes a chunk
-    manualChunks: (id) => id.includes('/maplibreProvider') ? 'im-maplibre-provider' : undefined,
+    manualChunks: (id) =>
+      id.includes('/maplibreProvider') ? 'im-maplibre-provider' : undefined,
     chunkNames: { bngTransform: 'im-maplibre-bng' }
   },
   {
     entryPath: './providers/open-names/src/index.js',
     outDir: 'providers/open-names/dist/esm',
-    manualChunks: (id) => id.includes('/reverseGeocode') ? 'im-reverse-geocode' : undefined
+    manualChunks: (id) =>
+      id.includes('/reverseGeocode') ? 'im-reverse-geocode' : undefined
   },
   {
     entryPath: './providers/esri/src/index.js',
     outDir: 'providers/esri/dist/esm',
-    manualChunks: (id) => id.includes('/esriProvider') ? 'im-esri-provider' : undefined
+    manualChunks: (id) =>
+      id.includes('/esriProvider') ? 'im-esri-provider' : undefined
   },
   {
     entryPath: './providers/openlayers/src/index.js',
     outDir: 'providers/openlayers/dist/esm',
-    manualChunks: (id) => id.includes('/openlayersProvider') ? 'im-openlayers-provider' : undefined
+    manualChunks: (id) =>
+      id.includes('/openlayersProvider') ? 'im-openlayers-provider' : undefined
   },
 
   // Plugins — each lazy-loads ./manifest.js; manualChunks names that split chunk
   {
     entryPath: './plugins/scale-bar/src/index.js',
     outDir: 'plugins/scale-bar/dist/esm',
-    manualChunks: (id) => id.includes('/manifest') ? 'im-scale-bar-plugin' : undefined
+    manualChunks: (id) =>
+      id.includes('/manifest') ? 'im-scale-bar-plugin' : undefined
   },
   {
     entryPath: './plugins/use-location/src/index.js',
     outDir: 'plugins/use-location/dist/esm',
-    manualChunks: (id) => id.includes('/manifest') ? 'im-use-location-plugin' : undefined
+    manualChunks: (id) =>
+      id.includes('/manifest') ? 'im-use-location-plugin' : undefined
   },
   {
     entryPath: './plugins/search/src/index.js',
     outDir: 'plugins/search/dist/esm',
-    manualChunks: (id) => id.includes('/manifest') ? 'im-search-plugin' : undefined
+    manualChunks: (id) =>
+      id.includes('/manifest') ? 'im-search-plugin' : undefined
   },
   {
     entryPath: './plugins/interact/src/index.js',
     outDir: 'plugins/interact/dist/esm',
-    manualChunks: (id) => id.includes('/manifest') ? 'im-interact-plugin' : undefined
+    manualChunks: (id) =>
+      id.includes('/manifest') ? 'im-interact-plugin' : undefined
   },
   {
     entryPath: './plugins/datasets/src/index.js',
     outDir: 'plugins/datasets/dist/esm',
     // Adapters renamed rather than in manualChunks — see the draw build below
-    manualChunks: (id) => id.includes('/manifest') ? 'im-datasets-plugin' : undefined,
-    chunkNames: { maplibreLayerAdapter: 'im-datasets-ml-adapter', openlayersLayerAdapter: 'im-datasets-ol-adapter', esriLayerAdapter: 'im-datasets-esri-adapter' }
+    manualChunks: (id) =>
+      id.includes('/manifest') ? 'im-datasets-plugin' : undefined,
+    chunkNames: {
+      maplibreLayerAdapter: 'im-datasets-ml-adapter',
+      openlayersLayerAdapter: 'im-datasets-ol-adapter',
+      esriLayerAdapter: 'im-datasets-esri-adapter'
+    }
   },
   {
     entryPath: './plugins/map-styles/src/index.js',
     outDir: 'plugins/map-styles/dist/esm',
-    manualChunks: (id) => id.includes('/manifest') ? 'im-map-styles-plugin' : undefined
+    manualChunks: (id) =>
+      id.includes('/manifest') ? 'im-map-styles-plugin' : undefined
   },
   {
     entryPath: './plugins/draw/src/index.js',
@@ -378,37 +442,51 @@ export const ALL_BUILDS = [
     // dependencies, which put helpers shared by both adapters inside the MapLibre one, so
     // OpenLayers hosts downloaded the whole MapLibre adapter.  Left to Rollup, shared
     // helpers get a small chunk of their own.
-    manualChunks: (id) => id.includes('/manifest') ? 'im-draw-plugin' : undefined,
-    chunkNames: { MaplibreDrawAdapter: 'im-draw-ml-adapter', OLDrawAdapter: 'im-draw-ol-adapter' }
+    manualChunks: (id) =>
+      id.includes('/manifest') ? 'im-draw-plugin' : undefined,
+    chunkNames: {
+      MaplibreDrawAdapter: 'im-draw-ml-adapter',
+      OLDrawAdapter: 'im-draw-ol-adapter'
+    }
   },
   {
     entryPath: './plugins/draw-es/src/index.js',
     outDir: 'plugins/draw-es/dist/esm',
-    manualChunks: (id) => id.includes('/manifest') ? 'im-draw-es-plugin' : undefined
+    manualChunks: (id) =>
+      id.includes('/manifest') ? 'im-draw-es-plugin' : undefined
   },
   {
     entryPath: './plugins/frame/src/index.js',
     outDir: 'plugins/frame/dist/esm',
-    manualChunks: (id) => id.includes('/manifest') ? 'im-frame-plugin' : undefined
+    manualChunks: (id) =>
+      id.includes('/manifest') ? 'im-frame-plugin' : undefined
   },
   {
     entryPath: './plugins/map-key/src/index.js',
     outDir: 'plugins/map-key/dist/esm',
-    manualChunks: (id) => id.includes('/manifest') ? 'im-map-key-plugin' : undefined
+    manualChunks: (id) =>
+      id.includes('/manifest') ? 'im-map-key-plugin' : undefined
   },
   {
     entryPath: './plugins/menu/src/index.js',
     outDir: 'plugins/menu/dist/esm',
-    manualChunks: (id) => id.includes('/manifest') ? 'im-menu-plugin' : undefined
+    manualChunks: (id) =>
+      id.includes('/manifest') ? 'im-menu-plugin' : undefined
   }
 ]
 
 // === Filter via environment variable ===
 const BUILD_TARGET = process.env.BUILD_TARGET // e.g., 'scale-bar' or 'dist/esm' (core)
 const buildsToRun = BUILD_TARGET
-  ? ALL_BUILDS.filter(b => b.outDir.includes(BUILD_TARGET))
+  ? ALL_BUILDS.filter((b) => b.outDir.includes(BUILD_TARGET))
   : ALL_BUILDS
 
-export default buildsToRun.map(b =>
-  createESMConfig(b.entryPath, b.outDir, b.isCore || false, b.manualChunks || null, b.chunkNames)
+export default buildsToRun.map((b) =>
+  createESMConfig(
+    b.entryPath,
+    b.outDir,
+    b.isCore || false,
+    b.manualChunks || null,
+    b.chunkNames
+  )
 )

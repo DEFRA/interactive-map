@@ -23,7 +23,9 @@ const DRAW_PROVIDER_ID = 'draw'
  */
 const projectToScreen = (mapProvider, mapSizeScale, coord) => {
   // Cast: draw's vertices and midpoints are 2D positions
-  const { x, y } = mapProvider.mapToScreen(/** @type {[number, number]} */ (coord))
+  const { x, y } = mapProvider.mapToScreen(
+    /** @type {[number, number]} */ (coord)
+  )
   return { x: x * mapSizeScale, y: y * mapSizeScale }
 }
 
@@ -40,7 +42,10 @@ const projectToScreen = (mapProvider, mapSizeScale, coord) => {
  * @returns {VertexListItem[]}
  */
 const buildVertexItems = (mapProvider, mapSizeScale) => {
-  const { vertices, midpoints } = mapProvider.draw?.getVertexItems?.() ?? { vertices: [], midpoints: [] }
+  const { vertices, midpoints } = mapProvider.draw?.getVertexItems?.() ?? {
+    vertices: [],
+    midpoints: []
+  }
   /**
    * @param {Position} coord
    * @param {number} i
@@ -94,10 +99,20 @@ const buildVertexItems = (mapProvider, mapSizeScale) => {
  * @param {RefObject<VertexListItem[]>} params.itemsRef - the items, kept for useConfirmHandler
  * @param {EventBus} params.eventBus
  */
-function useVertexItemSync ({ pluginState, mapProvider, mapSizeScale, spatialListRegistry, itemsRef, eventBus }) {
+function useVertexItemSync({
+  pluginState,
+  mapProvider,
+  mapSizeScale,
+  spatialListRegistry,
+  itemsRef,
+  eventBus
+}) {
   useEffect(() => {
     const rebuild = () => {
-      itemsRef.current = pluginState.mode === EDIT_VERTEX_MODE ? buildVertexItems(mapProvider, mapSizeScale) : []
+      itemsRef.current =
+        pluginState.mode === EDIT_VERTEX_MODE
+          ? buildVertexItems(mapProvider, mapSizeScale)
+          : []
       spatialListRegistry.notifyItemsChanged(DRAW_PROVIDER_ID)
     }
     rebuild()
@@ -111,7 +126,14 @@ function useVertexItemSync ({ pluginState, mapProvider, mapSizeScale, spatialLis
       eventBus.off(EVENTS.MAP_MOVE_END, rebuild)
       draw.off(ADAPTER_EVENTS.UPDATE, rebuild)
     }
-  }, [pluginState.mode, mapProvider, mapSizeScale, spatialListRegistry, itemsRef, eventBus])
+  }, [
+    pluginState.mode,
+    mapProvider,
+    mapSizeScale,
+    spatialListRegistry,
+    itemsRef,
+    eventBus
+  ])
 
   // Registers once, for the lifetime of the hook — safe outside edit_vertex too, since an
   // exclusive-capable provider only ever contributes while it holds the claim (see
@@ -123,10 +145,17 @@ function useVertexItemSync ({ pluginState, mapProvider, mapSizeScale, spatialLis
       // arrow-key nudge/Alt+Arrow navigate, so this list exists purely for Voice Control and a
       // screen reader's own virtual-cursor discovery + activation. See SpatialList.jsx's own
       // comment on why forcing every item's tabIndex to -1 is deliberate here.
-      getItems: () => ({ items: itemsRef.current, multiselectable: false, label: 'Shape points', focusable: false }),
+      getItems: () => ({
+        items: itemsRef.current,
+        multiselectable: false,
+        label: 'Shape points',
+        focusable: false
+      }),
       exclusive: true
     })
-    return () => { spatialListRegistry.unregisterItemProvider(DRAW_PROVIDER_ID) }
+    return () => {
+      spatialListRegistry.unregisterItemProvider(DRAW_PROVIDER_ID)
+    }
   }, [spatialListRegistry, itemsRef])
 
   useEffect(() => {
@@ -153,7 +182,12 @@ function useVertexItemSync ({ pluginState, mapProvider, mapSizeScale, spatialLis
  * @param {DrawPluginState} params.pluginState
  * @param {RefObject<string | null>} params.activeIdRef - the ID of the item the listbox cursor is on
  */
-function useActiveVertexHandler ({ eventBus, mapProvider, pluginState, activeIdRef }) {
+function useActiveVertexHandler({
+  eventBus,
+  mapProvider,
+  pluginState,
+  activeIdRef
+}) {
   useEffect(() => {
     /** @param {{ id: string | null }} event */
     const handle = ({ id }) => {
@@ -164,7 +198,9 @@ function useActiveVertexHandler ({ eventBus, mapProvider, pluginState, activeIdR
       mapProvider.draw?.selectVertex?.(Number(id))
     }
     eventBus.on(EVENTS.MAP_SET_ACTIVE_ITEM, handle)
-    return () => { eventBus.off(EVENTS.MAP_SET_ACTIVE_ITEM, handle) }
+    return () => {
+      eventBus.off(EVENTS.MAP_SET_ACTIVE_ITEM, handle)
+    }
   }, [eventBus, mapProvider, pluginState.mode, activeIdRef])
 }
 
@@ -188,13 +224,24 @@ function useActiveVertexHandler ({ eventBus, mapProvider, pluginState, activeIdR
  * @param {RefObject<HTMLDivElement | null>} params.viewportRef
  * @param {PluginServices['announce']} params.announce
  */
-function useConfirmHandler ({ eventBus, mapProvider, pluginState, activeIdRef, itemsRef, viewportRef, announce }) {
+function useConfirmHandler({
+  eventBus,
+  mapProvider,
+  pluginState,
+  activeIdRef,
+  itemsRef,
+  viewportRef,
+  announce
+}) {
   useEffect(() => {
     const handleConfirm = () => {
-      if (pluginState.mode !== EDIT_VERTEX_MODE || activeIdRef.current === null) {
+      if (
+        pluginState.mode !== EDIT_VERTEX_MODE ||
+        activeIdRef.current === null
+      ) {
         return
       }
-      const item = itemsRef.current.find(i => i.id === activeIdRef.current)
+      const item = itemsRef.current.find((i) => i.id === activeIdRef.current)
       if (!item) {
         return
       }
@@ -207,8 +254,18 @@ function useConfirmHandler ({ eventBus, mapProvider, pluginState, activeIdRef, i
       viewportRef.current?.focus()
     }
     eventBus.on(EVENTS.MAP_SELECT_ITEM, handleConfirm)
-    return () => { eventBus.off(EVENTS.MAP_SELECT_ITEM, handleConfirm) }
-  }, [eventBus, mapProvider, pluginState.mode, activeIdRef, itemsRef, viewportRef, announce])
+    return () => {
+      eventBus.off(EVENTS.MAP_SELECT_ITEM, handleConfirm)
+    }
+  }, [
+    eventBus,
+    mapProvider,
+    pluginState.mode,
+    activeIdRef,
+    itemsRef,
+    viewportRef,
+    announce
+  ])
 }
 
 /**
@@ -229,14 +286,36 @@ function useConfirmHandler ({ eventBus, mapProvider, pluginState, activeIdRef, i
  * @param {RefObject<HTMLDivElement | null>} params.viewportRef - the map viewport, which gets focus back
  *   after a confirm
  */
-export function useSpatialList ({ mapState, pluginState, services, mapProvider, spatialListRegistry, viewportRef }) {
+export function useSpatialList({
+  mapState,
+  pluginState,
+  services,
+  mapProvider,
+  spatialListRegistry,
+  viewportRef
+}) {
   const { mapSizeScale } = mapState
   const { eventBus, announce } = services
   /** @type {RefObject<VertexListItem[]>} */
   const itemsRef = useRef([])
   /** @type {RefObject<string | null>} */
   const activeIdRef = useRef(null)
-  useVertexItemSync({ pluginState, mapProvider, mapSizeScale, spatialListRegistry, itemsRef, eventBus })
+  useVertexItemSync({
+    pluginState,
+    mapProvider,
+    mapSizeScale,
+    spatialListRegistry,
+    itemsRef,
+    eventBus
+  })
   useActiveVertexHandler({ eventBus, mapProvider, pluginState, activeIdRef })
-  useConfirmHandler({ eventBus, mapProvider, pluginState, activeIdRef, itemsRef, viewportRef, announce })
+  useConfirmHandler({
+    eventBus,
+    mapProvider,
+    pluginState,
+    activeIdRef,
+    itemsRef,
+    viewportRef,
+    announce
+  })
 }

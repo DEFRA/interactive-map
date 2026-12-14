@@ -29,13 +29,18 @@ const SPLITTER_ID = '_splitter'
  */
 const computeIsValid = (polygonFeature, feature) => {
   // Cast: the split line is a LineString
-  const coordinates = /** @type {LineString | undefined} */ (feature.geometry)?.coordinates
+  const coordinates = /** @type {LineString | undefined} */ (feature.geometry)
+    ?.coordinates
   if (!coordinates || coordinates.length < MIN_LINE_VERTICES) {
     return false
   }
   // Cast: splitPolygon reads only the line's geometry
   return !!splitPolygon(
-    polygonFeature, /** @type {Feature<LineString>} */ ({ id: SPLITTER_ID, geometry: feature.geometry })
+    polygonFeature,
+    /** @type {Feature<LineString>} */ ({
+      id: SPLITTER_ID,
+      geometry: feature.geometry
+    })
   )
 }
 
@@ -68,7 +73,8 @@ const applySplitCommit = ({ draw, dispatch, polygonFeature, feature }) => {
  * @param {boolean} isValid
  * @returns {GeometryCheckResult}
  */
-const toResult = (isValid) => (isValid ? { valid: true } : { valid: false, reason: INVALID_REASON })
+const toResult = (isValid) =>
+  isValid ? { valid: true } : { valid: false, reason: INVALID_REASON }
 
 // Installed as draw._previewValidator. 'preview' only colours the line and 'place' is a
 // no-op — a split isn't complete until its last vertex, so an invalid verdict would
@@ -77,10 +83,14 @@ const toResult = (isValid) => (isValid ? { valid: true } : { valid: false, reaso
  * @param {SplitTarget} target
  * @returns {OnGeometryPreview}
  */
-const createSplitPreviewValidator = ({ draw, polygonFeature }) => ({ feature, phase }) => {
-  if (phase === 'preview') { applySplitPreview({ draw, polygonFeature, feature }) }
-  return { valid: true }
-}
+const createSplitPreviewValidator =
+  ({ draw, polygonFeature }) =>
+  ({ feature, phase }) => {
+    if (phase === 'preview') {
+      applySplitPreview({ draw, polygonFeature, feature })
+    }
+    return { valid: true }
+  }
 
 // Installed as draw._commitValidator. 'create' is a no-op — checking it would
 // hijack an early finish into edit mode.
@@ -88,8 +98,12 @@ const createSplitPreviewValidator = ({ draw, polygonFeature }) => ({ feature, ph
  * @param {SplitTarget & { dispatch: (action: PluginAction) => void }} target
  * @returns {OnGeometryChange}
  */
-const createSplitCommitValidator = ({ draw, dispatch, polygonFeature }) => ({ feature, phase }) =>
-  phase === CHANGE_PHASE ? toResult(applySplitCommit({ draw, dispatch, polygonFeature, feature })) : { valid: true }
+const createSplitCommitValidator =
+  ({ draw, dispatch, polygonFeature }) =>
+  ({ feature, phase }) =>
+    phase === CHANGE_PHASE
+      ? toResult(applySplitCommit({ draw, dispatch, polygonFeature, feature }))
+      : { valid: true }
 
 /**
  * Start drawing a line across a polygon to split it in two. It always snaps to the polygon's own
@@ -103,7 +117,11 @@ const createSplitCommitValidator = ({ draw, dispatch, polygonFeature }) => ({ fe
  * @param {object} [options] - Options for the split.
  * @param {string[]} [options.snapLayers] - More layers to snap to, as well as the polygon's own outline.
  */
-export const split = ({ appState, appConfig, pluginState, mapState, mapProvider, services }, featureId, options = {}) => {
+export const split = (
+  { appState, appConfig, pluginState, mapState, mapProvider, services },
+  featureId,
+  options = {}
+) => {
   const { dispatch } = pluginState
   const { draw } = mapProvider
   const { eventBus } = services
@@ -120,7 +138,11 @@ export const split = ({ appState, appConfig, pluginState, mapState, mapProvider,
   const previousValidator = draw._commitValidator
   const previousFinishValidator = draw._finishValidator
   draw._previewValidator = createSplitPreviewValidator({ draw, polygonFeature })
-  draw._commitValidator = createSplitCommitValidator({ draw, dispatch, polygonFeature })
+  draw._commitValidator = createSplitCommitValidator({
+    draw,
+    dispatch,
+    polygonFeature
+  })
   draw._finishValidator = null
   getCommitChecks(draw).reset()
 
@@ -156,10 +178,14 @@ export const split = ({ appState, appConfig, pluginState, mapState, mapProvider,
     draw.delete(SPLITTER_ID)
     // Cast: split draws a line
     const featureCollection = splitPolygon(
-      polygonFeature, /** @type {Feature<LineString>} */ (geojsonFeature)
+      polygonFeature,
+      /** @type {Feature<LineString>} */ (geojsonFeature)
     )
 
-    dispatch({ type: 'SET_ACTION', payload: { name: 'split', isValid: !!featureCollection } })
+    dispatch({
+      type: 'SET_ACTION',
+      payload: { name: 'split', isValid: !!featureCollection }
+    })
 
     if (featureCollection) {
       eventBus.emit('draw:split', {
@@ -170,7 +196,9 @@ export const split = ({ appState, appConfig, pluginState, mapState, mapProvider,
   }
 
   // Abandoned (e.g. Escape) — just stop listening.
-  const onSplitCancel = () => { stopListening() }
+  const onSplitCancel = () => {
+    stopListening()
+  }
 
   draw.on(ADAPTER_EVENTS.CREATE, onSplitCreate)
   draw.on(ADAPTER_EVENTS.CANCEL, onSplitCancel)

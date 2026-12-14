@@ -29,9 +29,12 @@ export const resolveColors = (mapStyle, pluginConfig = {}) => {
   const scheme = mapStyle?.mapColorScheme ?? 'light'
   const styleId = mapStyle?.id ?? null
   /** @param {ColorKey} key */
-  const resolveColor = (key) => getValueForStyle(
-    /** @type {DrawColor} */ (pluginConfig[key] ?? COLORS[key]), scheme, styleId
-  )
+  const resolveColor = (key) =>
+    getValueForStyle(
+      /** @type {DrawColor} */ (pluginConfig[key] ?? COLORS[key]),
+      scheme,
+      styleId
+    )
 
   return {
     editStroke: resolveColor('editStroke'),

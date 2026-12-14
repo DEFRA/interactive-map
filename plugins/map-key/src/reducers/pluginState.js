@@ -15,7 +15,8 @@ const initialState = {
  * @param {string} [label]
  * @returns {string | null}
  */
-const labelToId = (label) => label ? label.toLowerCase().replace(/\s+/g, '-') : null
+const labelToId = (label) =>
+  label ? label.toLowerCase().replace(/\s+/g, '-') : null
 /**
  * @param {string} id
  * @param {string | null} groupId
@@ -35,9 +36,11 @@ const createNewGroup = (id, groupId, groupLabel) => {
  * @returns {MapKeyStateGroup | undefined}
  */
 const findGroup = (state, id, groupId) => {
-  return state.groups.find(group => {
-    return (group.type === 'group' && group.id === groupId) ||
-    (group.type === 'flat' && group.id === id)
+  return state.groups.find((group) => {
+    return (
+      (group.type === 'group' && group.id === groupId) ||
+      (group.type === 'flat' && group.id === id)
+    )
   })
 }
 
@@ -52,16 +55,21 @@ const addSymbol = (state, keyDefinition) => {
   // Check for an existingGroup
   const existingGroup = findGroup(state, id, groupId)
   // If no existing group is found, create a new one
-  const newGroup = existingGroup ? null : createNewGroup(id, groupId, groupLabel)
+  const newGroup = existingGroup
+    ? null
+    : createNewGroup(id, groupId, groupLabel)
   // Add the new group to the state if it was created
   const groups = newGroup ? [...state.groups, newGroup] : state.groups
   // Add the key definition to the state. Cast: the key components need a style with a strokeWidth,
   // which `addSymbol` does not require or default
-  const keyDefinitions = [...state.keyDefinitions, /** @type {MapKeyKeyDefinition} */ ({
-    ...keyDefinition,
-    type: 'manual',
-    ...(groupId ? { groupId } : {})
-  })]
+  const keyDefinitions = [
+    ...state.keyDefinitions,
+    /** @type {MapKeyKeyDefinition} */ ({
+      ...keyDefinition,
+      type: 'manual',
+      ...(groupId ? { groupId } : {})
+    })
+  ]
 
   // Return the updated state with the new key definitions and groups
   return {
@@ -80,7 +88,7 @@ const removeSymbol = (state, keyDefinition) => {
   const { id } = keyDefinition
   return {
     ...state,
-    keyDefinitions: state.keyDefinitions.filter(key => key.id !== id)
+    keyDefinitions: state.keyDefinitions.filter((key) => key.id !== id)
   }
 }
 
@@ -101,7 +109,10 @@ const addKeyGroups = (state, groups) => {
  * @param {MapKeyDatasetRegistry | null} datasetRegistry
  * @returns {MapKeyStateValues}
  */
-const setDatasetRegistry = (state, datasetRegistry) => ({ ...state, datasetRegistry })
+const setDatasetRegistry = (state, datasetRegistry) => ({
+  ...state,
+  datasetRegistry
+})
 
 const actions = {
   SET_DATASET_REGISTRY: setDatasetRegistry,
@@ -110,7 +121,4 @@ const actions = {
   ADD_KEY_GROUPS: addKeyGroups
 }
 
-export {
-  initialState,
-  actions
-}
+export { initialState, actions }

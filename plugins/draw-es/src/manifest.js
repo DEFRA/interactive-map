@@ -22,20 +22,26 @@ export const manifest = {
 
   InitComponent: DrawInit,
 
-  buttons: [{
-    id: 'drawDone',
-    label: 'Done',
-    variant: 'primary',
-    hiddenWhen: (/** @type {DrawEsCallbackContext} */ { pluginState }) => !pluginState.mode,
-    enableWhen: (/** @type {DrawEsCallbackContext} */ { pluginState }) => !!pluginState.tempFeature,
-    ...buttonSlots
-  }, {
-    id: 'drawCancel',
-    label: 'Cancel',
-    variant: 'tertiary',
-    hiddenWhen: (/** @type {DrawEsCallbackContext} */ { pluginState }) => !pluginState.mode,
-    ...buttonSlots
-  }],
+  buttons: [
+    {
+      id: 'drawDone',
+      label: 'Done',
+      variant: 'primary',
+      hiddenWhen: (/** @type {DrawEsCallbackContext} */ { pluginState }) =>
+        !pluginState.mode,
+      enableWhen: (/** @type {DrawEsCallbackContext} */ { pluginState }) =>
+        !!pluginState.tempFeature,
+      ...buttonSlots
+    },
+    {
+      id: 'drawCancel',
+      label: 'Cancel',
+      variant: 'tertiary',
+      hiddenWhen: (/** @type {DrawEsCallbackContext} */ { pluginState }) =>
+        !pluginState.mode,
+      ...buttonSlots
+    }
+  ],
 
   // keyboardShortcuts: [{
   //   id: 'drawStart',

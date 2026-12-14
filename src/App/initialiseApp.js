@@ -65,10 +65,18 @@ const getOrCreateRegistries = (rootElement, eventBus) => {
       registerButton: buttonRegistry.registerButton,
       registerPanel: panelRegistry.registerPanel,
       registerControl: controlRegistry.registerControl,
-      registerKeyboardShortcut: keyboardShortcutRegistry.registerKeyboardShortcut
+      registerKeyboardShortcut:
+        keyboardShortcutRegistry.registerKeyboardShortcut
     })
 
-    registries = { buttonRegistry, panelRegistry, controlRegistry, pluginRegistry, keyboardShortcutRegistry, spatialListRegistry }
+    registries = {
+      buttonRegistry,
+      panelRegistry,
+      controlRegistry,
+      pluginRegistry,
+      keyboardShortcutRegistry,
+      spatialListRegistry
+    }
     registryMap.set(rootElement, registries)
   }
   return registries
@@ -85,7 +93,12 @@ const loadPlugins = async (plugins, registerPlugin) => {
   for (const plugin of plugins) {
     if (typeof plugin.load === 'function') {
       const module = await plugin.load() // NOSONAR: Await inside a for loop is fine, parent function is async
-      const { id: pluginId, load, manifest: overrideManifest, ...config } = plugin
+      const {
+        id: pluginId,
+        load,
+        manifest: overrideManifest,
+        ...config
+      } = plugin
       const { InitComponent, api, reducer, ...baseManifest } = module
 
       // Merge runtime overrides with module manifest
@@ -112,29 +125,46 @@ const loadPlugins = async (plugins, registerPlugin) => {
  * @param {InitialiseAppOptions} options
  * @returns {Promise<AppInstance>}
  */
-export async function initialiseApp (rootElement, {
-  MapProvider: MapProviderClass,
-  mapProviderConfig,
-  mapFramework,
-  plugins = [],
-  ...restProps
-}) {
+export async function initialiseApp(
+  rootElement,
+  {
+    MapProvider: MapProviderClass,
+    mapProviderConfig,
+    mapFramework,
+    plugins = [],
+    ...restProps
+  }
+) {
   const { eventBus } = restProps
 
   // Reuse or create mapProvider
   let mapProvider = mapProviderMap.get(rootElement)
   if (!mapProvider) {
-    mapProvider = new MapProviderClass({ mapFramework, mapProviderConfig, events, eventBus })
+    mapProvider = new MapProviderClass({
+      mapFramework,
+      mapProviderConfig,
+      events,
+      eventBus
+    })
     mapProviderMap.set(rootElement, mapProvider)
   }
 
   // Reuse or create registries (persist across app open/close cycles)
-  const { buttonRegistry, panelRegistry, controlRegistry, pluginRegistry, keyboardShortcutRegistry, spatialListRegistry } = getOrCreateRegistries(rootElement, eventBus)
+  const {
+    buttonRegistry,
+    panelRegistry,
+    controlRegistry,
+    pluginRegistry,
+    keyboardShortcutRegistry,
+    spatialListRegistry
+  } = getOrCreateRegistries(rootElement, eventBus)
   const { registerPlugin } = pluginRegistry
 
   // Register provider-supported shortcuts
   if (mapProvider.capabilities?.supportedShortcuts) {
-    keyboardShortcutRegistry.setProviderSupportedShortcuts(mapProvider.capabilities.supportedShortcuts)
+    keyboardShortcutRegistry.setProviderSupportedShortcuts(
+      mapProvider.capabilities.supportedShortcuts
+    )
   }
 
   // Clear previous plugins (but keep runtime additions)
@@ -162,7 +192,7 @@ export async function initialiseApp (rootElement, {
     off: eventBus.off,
     emit: eventBus.emit,
 
-    unmount () {
+    unmount() {
       root.unmount()
       rootMap.delete(rootElement)
       mapProvider.destroyMap?.()

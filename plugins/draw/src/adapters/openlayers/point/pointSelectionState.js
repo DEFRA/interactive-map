@@ -16,11 +16,16 @@ import { ADAPTER_EVENTS, CHANGE_PHASE } from '../../../adapterEvents.js'
  * @returns {(vertexIndex?: number) => void} called with the vertex that changed, or with
  *   nothing when the whole shape was replaced
  */
-const createGeometryValidationEmitter = (manager, store, olFeature) => (vertexIndex) => {
-  setTimeout(() => {
-    manager.emit(ADAPTER_EVENTS.GEOMETRY_CHANGE, { feature: store.toGeoJSON(olFeature), phase: CHANGE_PHASE, vertexIndex })
-  }, 0)
-}
+const createGeometryValidationEmitter =
+  (manager, store, olFeature) => (vertexIndex) => {
+    setTimeout(() => {
+      manager.emit(ADAPTER_EVENTS.GEOMETRY_CHANGE, {
+        feature: store.toGeoJSON(olFeature),
+        phase: CHANGE_PHASE,
+        vertexIndex
+      })
+    }, 0)
+  }
 
 /**
  * Mutable edit_point state, matching edit/selectionState.js's public surface
@@ -37,7 +42,12 @@ const createGeometryValidationEmitter = (manager, store, olFeature) => (vertexIn
  * @param {PointFeature} options.olFeature
  * @param {InterfaceType} [options.interfaceType]
  */
-export const createPointSelectionState = ({ manager, store, olFeature, interfaceType }) => {
+export const createPointSelectionState = ({
+  manager,
+  store,
+  olFeature,
+  interfaceType
+}) => {
   /** @type {EditState} */
   const state = {
     olFeature,
@@ -51,7 +61,9 @@ export const createPointSelectionState = ({ manager, store, olFeature, interface
   /** @type {SelectionHooks} */
   const hooks = { onUpdate: null }
   /** @param {SelectionHooks} newHooks */
-  const setHooks = ({ onUpdate }) => { hooks.onUpdate = onUpdate }
+  const setHooks = ({ onUpdate }) => {
+    hooks.onUpdate = onUpdate
+  }
 
   const refreshCoord = () => {
     state.vertices = [olFeature.getGeometry().getCoordinates()]
@@ -78,7 +90,11 @@ export const createPointSelectionState = ({ manager, store, olFeature, interface
     manager.emit(ADAPTER_EVENTS.UPDATE, store.toGeoJSON(olFeature))
   }
 
-  const emitGeometryValidation = createGeometryValidationEmitter(manager, store, olFeature)
+  const emitGeometryValidation = createGeometryValidationEmitter(
+    manager,
+    store,
+    olFeature
+  )
 
   // Keeps the cached coordinate in sync on every geometry change (e.g. during a Modify drag)
   const onGeometryChange = () => refreshCoord()
@@ -94,7 +110,7 @@ export const createPointSelectionState = ({ manager, store, olFeature, interface
     syncGeom,
     emitGeometryValidation,
     setHooks,
-    destroy () {
+    destroy() {
       olFeature.getGeometry().un('change', onGeometryChange)
     }
   }

@@ -38,7 +38,9 @@ Options are passed to the factory function when creating the plugin.
 ---
 
 <!-- jsdoc property MapStylesPluginOptions.mapStyles -->
+
 ### `mapStyles`
+
 **Type:** `MapStyleConfig[]`
 **Required**
 
@@ -75,7 +77,9 @@ createMapStylesPlugin({
 ---
 
 <!-- jsdoc property MapStylesPluginOptions.manifest -->
+
 ### `manifest`
+
 **Type:** `Partial<PluginManifest>`
 
 Overrides for the plugin's buttons, panels and controls, matched by `id`. See [`PluginDescriptor.manifest`](./plugin-descriptor.md#manifest).
@@ -87,11 +91,11 @@ Overrides for the plugin's buttons, panels and controls, matched by `id`. See [`
 
 When the active map provider supports map sizes (i.e. `mapProvider.capabilities.supportsMapSizes` is `true`), the panel also shows a map size control. This lets users choose between three size levels:
 
-| Size | Description |
-|------|-------------|
-| `small` | Default size |
-| `medium` | 1.5× scale |
-| `large` | 2× scale |
+| Size     | Description  |
+| -------- | ------------ |
+| `small`  | Default size |
+| `medium` | 1.5× scale   |
+| `large`  | 2× scale     |
 
 Increasing the map size scales all features — labels, lines, polygons, and symbols — proportionally larger. If the map provider does not support this capability, the size control is not shown.
 

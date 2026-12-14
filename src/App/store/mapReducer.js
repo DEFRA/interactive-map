@@ -8,20 +8,14 @@ import { actionsMap } from './mapActionsMap.js'
  * @returns {MapStateValues}
  */
 export const initialState = (config) => {
-  const {
-    center,
-    zoom,
-    bounds,
-    extent,
-    mapStyle,
-    mapSize,
-    markers
-  } = config
+  const { center, zoom, bounds, extent, mapStyle, mapSize, markers } = config
 
   const { registeredPlugins } = config.pluginRegistry
 
   // Does a plugin handle map styles
-  const pluginHandlesMapStyles = !!registeredPlugins?.find(plugin => plugin.config?.handlesMapStyle)
+  const pluginHandlesMapStyles = !!registeredPlugins?.find(
+    (plugin) => plugin.config?.handlesMapStyle
+  )
 
   const initialMapStyle = pluginHandlesMapStyles ? null : mapStyle
   return {

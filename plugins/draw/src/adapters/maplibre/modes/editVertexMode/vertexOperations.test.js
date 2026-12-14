@@ -17,12 +17,18 @@ describe('vertexOperations', () => {
     const { ctx, state, api } = createHarness()
     state.selectedVertexIndex = 0
     ctx.updateVertex(state, 'ArrowRight')
-    expect(api.changeMode).toHaveBeenCalledWith('edit_vertex', expect.objectContaining({
-      selectedVertexIndex: expect.any(Number)
-    }))
+    expect(api.changeMode).toHaveBeenCalledWith(
+      'edit_vertex',
+      expect.objectContaining({
+        selectedVertexIndex: expect.any(Number)
+      })
+    )
 
     api.changeMode.mockClear()
-    ctx.updateVertex({ featureId: 'missing', vertices: [], selectedVertexIndex: -1 }, 'ArrowRight')
+    ctx.updateVertex(
+      { featureId: 'missing', vertices: [], selectedVertexIndex: -1 },
+      'ArrowRight'
+    )
     expect(api.changeMode).not.toHaveBeenCalled()
 
     // A vertex target carries a coordPath; a midpoint target does not
@@ -40,14 +46,22 @@ describe('vertexOperations', () => {
     state.selectedVertexType = 'midpoint'
     ctx.insertVertex(state)
     expect(api.add).toHaveBeenCalled()
-    expect(map._undoStack.pop()).toMatchObject({ type: 'insert_vertex', vertexIndex: 1 })
-    expect(map.fire).toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.UPDATE, expect.objectContaining({ action: 'change_coordinates' }))
+    expect(map._undoStack.pop()).toMatchObject({
+      type: 'insert_vertex',
+      vertexIndex: 1
+    })
+    expect(map.fire).toHaveBeenCalledWith(
+      MAPBOX_DRAW_EVENTS.UPDATE,
+      expect.objectContaining({ action: 'change_coordinates' })
+    )
   })
 
   test('getNewCoord offsets the currently selected vertex', () => {
     const { ctx, state } = createHarness()
     state.selectedVertexIndex = 1
-    expect(ctx.getNewCoord(state, { key: 'ArrowRight', shiftKey: false })).toHaveProperty('lng')
+    expect(
+      ctx.getNewCoord(state, { key: 'ArrowRight', shiftKey: false })
+    ).toHaveProperty('lng')
   })
 
   test('nudgeVertexByDelta moves the selected vertex and pushes a single undo entry, or no-ops for a midpoint/no selection', () => {
@@ -57,11 +71,23 @@ describe('vertexOperations', () => {
     const before = [...state.vertices[0]]
     ctx.nudgeVertexByDelta(state, 1, 0, true)
     expect(state.vertices[0]).not.toEqual(before)
-    expect(map._undoStack.pop()).toMatchObject({ type: 'move_vertex', vertexIndex: 0, previousPosition: before })
-    expect(map.fire).toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.UPDATE, expect.objectContaining({ action: 'change_coordinates' }))
+    expect(map._undoStack.pop()).toMatchObject({
+      type: 'move_vertex',
+      vertexIndex: 0,
+      previousPosition: before
+    })
+    expect(map.fire).toHaveBeenCalledWith(
+      MAPBOX_DRAW_EVENTS.UPDATE,
+      expect.objectContaining({ action: 'change_coordinates' })
+    )
 
     map._undoStack.clear()
-    ctx.nudgeVertexByDelta({ ...state, selectedVertexType: 'midpoint' }, 1, 0, true)
+    ctx.nudgeVertexByDelta(
+      { ...state, selectedVertexType: 'midpoint' },
+      1,
+      0,
+      true
+    )
     ctx.nudgeVertexByDelta({ ...state, selectedVertexIndex: -1 }, 1, 0, true)
     // Passes the type/index guard but resolves to no coordinate — missing feature,
     // and a valid feature with an out-of-range index.
@@ -79,7 +105,12 @@ describe('vertexOperations', () => {
     state.selectedVertexIndex = 1
     state.selectedVertexType = 'vertex'
     state.getSnapEnabled = () => true
-    map._snapInstance = { status: true, snapStatus: true, snapCoords: [7, 8], snapToClosestPoint: jest.fn() }
+    map._snapInstance = {
+      status: true,
+      snapStatus: true,
+      snapCoords: [7, 8],
+      snapToClosestPoint: jest.fn()
+    }
     ctx.nudgeVertexByDelta(state, 0, -1, true)
     expect(state._isSnapped).toBe(true)
     expect(state.vertices[1]).toEqual([7, 8])
@@ -87,23 +118,44 @@ describe('vertexOperations', () => {
 
   test('insertVertex splits a midpoint into a new vertex, records undo and selects it', () => {
     const { ctx, state, api } = createHarness()
-    ctx.insertVertex({ ...state, selectedVertexIndex: state.vertices.length, selectedVertexType: 'midpoint' }, { key: 'ArrowRight', shiftKey: false })
+    ctx.insertVertex(
+      {
+        ...state,
+        selectedVertexIndex: state.vertices.length,
+        selectedVertexType: 'midpoint'
+      },
+      { key: 'ArrowRight', shiftKey: false }
+    )
     expect(api.add).toHaveBeenCalled()
     expect(state.map ?? ctx.map._undoStack.length).toBeGreaterThan(0)
-    expect(api.changeMode).toHaveBeenCalledWith('edit_vertex', expect.objectContaining({
-      selectedVertexType: 'vertex'
-    }))
+    expect(api.changeMode).toHaveBeenCalledWith(
+      'edit_vertex',
+      expect.objectContaining({
+        selectedVertexType: 'vertex'
+      })
+    )
 
     // Also works for an open line segment
     const line = createHarness(LINE())
-    line.ctx.insertVertex({ ...line.state, selectedVertexIndex: line.state.vertices.length, selectedVertexType: 'midpoint' }, { key: 'ArrowRight', shiftKey: false })
+    line.ctx.insertVertex(
+      {
+        ...line.state,
+        selectedVertexIndex: line.state.vertices.length,
+        selectedVertexType: 'midpoint'
+      },
+      { key: 'ArrowRight', shiftKey: false }
+    )
     expect(line.api.add).toHaveBeenCalled()
   })
 
   test('insertVertex bails out when the midpoint maps to no segment', () => {
     const { ctx, state, api } = createHarness()
     // midIdx beyond the segment's midpoint count, but with a defined midpoint coord
-    const badState = { ...state, selectedVertexIndex: state.vertices.length + 4, midpoints: [...state.midpoints, [5, 5]] }
+    const badState = {
+      ...state,
+      selectedVertexIndex: state.vertices.length + 4,
+      midpoints: [...state.midpoints, [5, 5]]
+    }
     api.add.mockClear()
     ctx.insertVertex(badState, { key: 'ArrowRight', shiftKey: false })
     expect(api.add).not.toHaveBeenCalled()
@@ -125,7 +177,11 @@ describe('vertexOperations', () => {
 
     // checkSnap requested but no active snap → coordinate used as-is
     const h = createHarness()
-    h.ctx.moveVertex({ ...h.state, selectedVertexIndex: 0 }, { lng: 1, lat: 2 }, { checkSnap: true })
+    h.ctx.moveVertex(
+      { ...h.state, selectedVertexIndex: 0 },
+      { lng: 1, lat: 2 },
+      { checkSnap: true }
+    )
     expect(h.ctx.getVertices('feat-1')[0]).toEqual([1, 2])
   })
 
@@ -135,15 +191,31 @@ describe('vertexOperations', () => {
     ctx.deleteVertex({ ...state, selectedVertexIndex: 99 })
     expect(api.changeMode).not.toHaveBeenCalled()
 
-    const triangle = createHarness({ type: 'Polygon', coordinates: [[[0, 0], [10, 0], [5, 10], [0, 0]]] })
+    const triangle = createHarness({
+      type: 'Polygon',
+      coordinates: [
+        [
+          [0, 0],
+          [10, 0],
+          [5, 10],
+          [0, 0]
+        ]
+      ]
+    })
     triangle.state.selectedVertexIndex = 0
     triangle.ctx.deleteVertex(triangle.state) // 3 vertices → at minimum, rejected
     expect(triangle.api.changeMode).not.toHaveBeenCalled()
 
     state.selectedVertexIndex = 1
     ctx.deleteVertex(state)
-    expect(ctx.map._undoStack.pop()).toMatchObject({ type: 'delete_vertex', vertexIndex: 1 })
-    expect(api.changeMode).toHaveBeenCalledWith('edit_vertex', expect.objectContaining({ selectedVertexIndex: -1 }))
+    expect(ctx.map._undoStack.pop()).toMatchObject({
+      type: 'delete_vertex',
+      vertexIndex: 1
+    })
+    expect(api.changeMode).toHaveBeenCalledWith(
+      'edit_vertex',
+      expect.objectContaining({ selectedVertexIndex: -1 })
+    )
 
     // Also works on an open line segment
     const line = createHarness(LINE())

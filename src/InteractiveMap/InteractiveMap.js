@@ -16,11 +16,19 @@ import { parseDataProperties } from './parseDataProperties.js'
 import { checkDeviceSupport } from './deviceChecker.js'
 import { createButton } from './buttonManager.js'
 import { setupBehavior, shouldLoadComponent } from './behaviourController.js'
-import { getIsFullscreen, updateDOMState, removeLoadingState, showPageIfMapInline } from './domStateManager.js'
+import {
+  getIsFullscreen,
+  updateDOMState,
+  removeLoadingState,
+  showPageIfMapInline
+} from './domStateManager.js'
 import { renderError } from './renderError.js'
 import { mergeConfig } from '../config/mergeConfig.js'
 import { createBreakpointDetector } from '../utils/detectBreakpoint.js'
-import { createInterfaceDetector, getInterfaceType } from '../utils/detectInterfaceType.js'
+import {
+  createInterfaceDetector,
+  getInterfaceType
+} from '../utils/detectInterfaceType.js'
 import { createReverseGeocode } from '../services/reverseGeocode.js'
 import { EVENTS as events } from '../config/events.js'
 import { createEventBus } from '../services/eventBus.js'
@@ -63,7 +71,7 @@ export default class InteractiveMap {
    * @param {string} id - The DOM element ID to mount the map into.
    * @param {Partial<InteractiveMapConfig>} [props={}] - Configuration options.
    */
-  constructor (id, props = {}) {
+  constructor(id, props = {}) {
     this.id = id
     // The constructor throws below if there is no element
     this.rootEl = /** @type {HTMLElement} */ (document.getElementById(id))
@@ -99,10 +107,12 @@ export default class InteractiveMap {
    * @param {Partial<InteractiveMapConfig>} props
    * @returns {ResolvedConfig}
    */
-  _buildConfig (props) {
+  _buildConfig(props) {
     // The data-* attributes are the same options as props, written as JSON. They are the page's own markup,
     // so they are trusted to have the documented types.
-    const parsedDataset = /** @type {Partial<InteractiveMapConfig>} */ (parseDataProperties(this.rootEl))
+    const parsedDataset = /** @type {Partial<InteractiveMapConfig>} */ (
+      parseDataProperties(this.rootEl)
+    )
     return mergeConfig({
       id: this.id,
       title: document.title,
@@ -111,7 +121,7 @@ export default class InteractiveMap {
     })
   }
 
-  _initialize () {
+  _initialize() {
     if (['buttonFirst', 'hybrid'].includes(this.config.behaviour)) {
       this._openButton = createButton(this.config, this.rootEl, (e) => {
         this._handleButtonClick(e)
@@ -136,7 +146,7 @@ export default class InteractiveMap {
    *
    * @private
    */
-  _setupMapLoading () {
+  _setupMapLoading() {
     if (!this.config.enableMapLoading) {
       return
     }
@@ -150,7 +160,7 @@ export default class InteractiveMap {
   }
 
   /** @param {MouseEvent} e */
-  _handleButtonClick (e) {
+  _handleButtonClick(e) {
     // The listener is on the open button
     const button = /** @type {HTMLAnchorElement} */ (e.currentTarget)
     if (this._isHidden) {
@@ -160,7 +170,9 @@ export default class InteractiveMap {
       this.showApp()
       // App is already mounted, so focus the viewport directly rather than via a mount effect.
       // The viewport is an HTML element
-      const viewport = /** @type {HTMLElement | null} */ (this.rootEl.querySelector('[role="application"]'))
+      const viewport = /** @type {HTMLElement | null} */ (
+        this.rootEl.querySelector('[role="application"]')
+      )
       viewport?.focus()
     } else if (this._root) {
       // app already open — no-op, no push
@@ -178,7 +190,7 @@ export default class InteractiveMap {
    * @param {string} key
    * @returns {string}
    */
-  _removeMapParamFromUrl (href, key) {
+  _removeMapParamFromUrl(href, key) {
     const regex = new RegExp(`[?&]${key}=[^&]*(&|$)`)
 
     if (!regex.test(href)) {
@@ -192,7 +204,7 @@ export default class InteractiveMap {
       .replace(/\?$/, '')
   }
 
-  _handleExitClick () {
+  _handleExitClick() {
     if (!this.config.manageHistoryState) {
       if (this.config.preserveStateOnClose) {
         this.hideApp()
@@ -214,7 +226,9 @@ export default class InteractiveMap {
       this._isClosingViaBack = true
       history.back()
       // Safety net: clear flag if popstate never fires (e.g. nothing to go back to)
-      setTimeout(() => { this._isClosingViaBack = false }, 1000)
+      setTimeout(() => {
+        this._isClosingViaBack = false
+      }, 1000)
     } else {
       // Direct URL / bookmark: no popstate coming, so close immediately.
       if (this.config.preserveStateOnClose) {
@@ -236,26 +250,32 @@ export default class InteractiveMap {
    * @param {boolean} [options.focusOnMount=false] - Focus the viewport once mounted; only set by a genuine launcher click.
    * @returns {Promise<void>}
    */
-  async loadApp ({ focusOnMount = false } = {}) {
+  async loadApp({ focusOnMount = false } = {}) {
     if (this._root || this._isLoading) {
       return
     }
     this._isLoading = true
 
-    this._mapLoading?.show({ container: this.rootEl, isFullscreen: getIsFullscreen(this.config) })
+    this._mapLoading?.show({
+      container: this.rootEl,
+      isFullscreen: getIsFullscreen(this.config)
+    })
 
     if (this._openButton) {
       this._openButton.style.display = 'none'
     }
 
     try {
-      const { initialiseApp } = await import(/* webpackChunkName: "im-core" */ '../App/initialiseApp.js')
+      const { initialiseApp } = await import(
+        /* webpackChunkName: "im-core" */ '../App/initialiseApp.js'
+      )
       const { mapProvider } = this.config
       if (!mapProvider) {
         // Reading load() of a missing provider threw a TypeError here; this names the problem instead
         throw new Error('InteractiveMap: no mapProvider is configured')
       }
-      const { MapProvider, mapFramework, mapProviderConfig } = await mapProvider.load()
+      const { MapProvider, mapFramework, mapProviderConfig } =
+        await mapProvider.load()
 
       // Initialise reverseGeocode service if provided, using crs from mapProvider
       if (this.config.reverseGeocodeProvider) {
@@ -276,7 +296,9 @@ export default class InteractiveMap {
         id: this.id,
         // Given the root element as its container, the detector measures it straight away, so the
         // breakpoint is never 'unknown'
-        initialBreakpoint: /** @type {Breakpoint} */ (this._breakpointDetector.getBreakpoint()),
+        initialBreakpoint: /** @type {Breakpoint} */ (
+          this._breakpointDetector.getBreakpoint()
+        ),
         initialInterfaceType: getInterfaceType(),
         focusOnMount,
         ...this.config,
@@ -296,12 +318,18 @@ export default class InteractiveMap {
 
       // Only assign properties but don't eventBus methods
       const protectedKeys = new Set(['on', 'off', 'emit'])
-      Object.assign(this, Object.fromEntries(
-        Object.entries(appInstance).filter(([key]) => !protectedKeys.has(key))
-      ))
+      Object.assign(
+        this,
+        Object.fromEntries(
+          Object.entries(appInstance).filter(([key]) => !protectedKeys.has(key))
+        )
+      )
 
       const { isFullscreen } = updateDOMState(this)
-      this.eventBus.emit(events.APP_OPENED, { statePreserved: false, isFullscreen })
+      this.eventBus.emit(events.APP_OPENED, {
+        statePreserved: false,
+        isFullscreen
+      })
     } catch (err) {
       this._mapLoading?.dismiss()
       this._openButton?.removeAttribute('style')
@@ -318,11 +346,12 @@ export default class InteractiveMap {
    *
    * @internal Not intended for end-user use.
    */
-  removeApp () {
+  removeApp() {
     this._mapLoading?.dismiss()
 
     // loadApp copies the app's unmount onto the instance
-    const { unmount } = /** @type {InteractiveMap & { unmount?: () => void }} */ (this)
+    const { unmount } =
+      /** @type {InteractiveMap & { unmount?: () => void }} */ (this)
     if (this._root && typeof unmount === 'function') {
       unmount()
       this._root = null
@@ -345,7 +374,7 @@ export default class InteractiveMap {
    *
    * @internal Not intended for end-user use.
    */
-  hideApp () {
+  hideApp() {
     this._isHidden = true
     this.rootEl.style.display = 'none'
 
@@ -377,7 +406,7 @@ export default class InteractiveMap {
    *
    * @internal Not intended for end-user use.
    */
-  showApp () {
+  showApp() {
     this._isHidden = false
     this.rootEl.style.display = ''
 
@@ -387,7 +416,10 @@ export default class InteractiveMap {
 
     const { isFullscreen } = updateDOMState(this)
 
-    this.eventBus.emit(events.APP_OPENED, { statePreserved: true, isFullscreen })
+    this.eventBus.emit(events.APP_OPENED, {
+      statePreserved: true,
+      isFullscreen
+    })
   }
 
   /**
@@ -395,7 +427,7 @@ export default class InteractiveMap {
    *
    * @internal Not intended for end-user use.
    */
-  destroy () {
+  destroy() {
     this.removeApp()
     this._breakpointDetector?.destroy()
     this._interfaceDetectorCleanup?.()
@@ -410,7 +442,7 @@ export default class InteractiveMap {
    * @param {string} eventName - Event name. See {@link events Events} for the event names.
    * @param {EventHandler} handler - Event handler.
    */
-  on (eventName, handler) {
+  on(eventName, handler) {
     this.eventBus.on(eventName, handler)
   }
 
@@ -420,7 +452,7 @@ export default class InteractiveMap {
    * @param {string} eventName - Event name.
    * @param {EventHandler} handler - The event handler to remove.
    */
-  off (eventName, handler) {
+  off(eventName, handler) {
     this.eventBus.off(eventName, handler)
   }
 
@@ -430,7 +462,7 @@ export default class InteractiveMap {
    * @param {string} event - Event name.
    * @param {...unknown} data - Event data.
    */
-  emit (event, ...data) {
+  emit(event, ...data) {
     this.eventBus.emit(event, ...data)
   }
 
@@ -441,7 +473,7 @@ export default class InteractiveMap {
    * @param {[number, number]} coords - Coordinates [lng, lat] or [easting, northing] depending on CRS.
    * @param {MarkerOptions} [options] - Marker appearance options. See {@link MarkerOptions}.
    */
-  addMarker (id, coords, options) {
+  addMarker(id, coords, options) {
     this.eventBus.emit(events.APP_ADD_MARKER, { id, coords, options })
   }
 
@@ -454,7 +486,7 @@ export default class InteractiveMap {
    * @param {string} id - Marker identifier to update.
    * @param {MarkerOptions & { coords?: [number, number] }} [options] - Properties to merge into the marker.
    */
-  updateMarker (id, options) {
+  updateMarker(id, options) {
     this.eventBus.emit(events.APP_UPDATE_MARKER, { id, options })
   }
 
@@ -463,7 +495,7 @@ export default class InteractiveMap {
    *
    * @param {string} id - Marker identifier to remove.
    */
-  removeMarker (id) {
+  removeMarker(id) {
     this.eventBus.emit(events.APP_REMOVE_MARKER, id)
   }
 
@@ -473,7 +505,7 @@ export default class InteractiveMap {
    * @param {string} id - Unique button identifier.
    * @param {ButtonDefinition} config - Button configuration. See {@link ButtonDefinition}.
    */
-  addButton (id, config) {
+  addButton(id, config) {
     this.eventBus.emit(events.APP_ADD_BUTTON, { id, config })
   }
 
@@ -485,7 +517,7 @@ export default class InteractiveMap {
    * @param {'hidden' | 'pressed' | 'disabled' | 'expanded'} prop - The button state to change.
    * @param {boolean} [value] - If provided, sets state explicitly; otherwise toggles.
    */
-  toggleButtonState (id, prop, value) {
+  toggleButtonState(id, prop, value) {
     this.eventBus.emit(events.APP_TOGGLE_BUTTON_STATE, { id, prop, value })
   }
 
@@ -497,7 +529,7 @@ export default class InteractiveMap {
    *
    * @param {boolean} enabled - `true` to enable the Continue button, `false` to disable it.
    */
-  setContinueEnabled (enabled) {
+  setContinueEnabled(enabled) {
     this.toggleButtonState('journeyContinue', 'disabled', !enabled)
   }
 
@@ -508,7 +540,7 @@ export default class InteractiveMap {
    * @param {string} id - Unique panel identifier.
    * @param {PanelDefinition} config - Panel configuration. See {@link PanelDefinition}.
    */
-  addPanel (id, config) {
+  addPanel(id, config) {
     this.eventBus.emit(events.APP_ADD_PANEL, { id, config })
   }
 
@@ -518,7 +550,7 @@ export default class InteractiveMap {
    *
    * @param {string} id - Panel identifier to remove.
    */
-  removePanel (id) {
+  removePanel(id) {
     this.eventBus.emit(events.APP_REMOVE_PANEL, id)
   }
 
@@ -537,10 +569,17 @@ export default class InteractiveMap {
    * @param {boolean} [options.focus=true] - Whether to move focus to the panel.
    * @param {HTMLElement} [options.triggeringElement] - Element to return focus to when the panel closes. Defaults to the focused element.
    */
-  showPanel (id, { focus = true, triggeringElement } = {}) {
-    const resolvedTriggeringElement = triggeringElement ??
-      (document.activeElement && document.activeElement !== document.body ? document.activeElement : undefined)
-    this.eventBus.emit(events.APP_SHOW_PANEL, { id, focus, triggeringElement: resolvedTriggeringElement })
+  showPanel(id, { focus = true, triggeringElement } = {}) {
+    const resolvedTriggeringElement =
+      triggeringElement ??
+      (document.activeElement && document.activeElement !== document.body
+        ? document.activeElement
+        : undefined)
+    this.eventBus.emit(events.APP_SHOW_PANEL, {
+      id,
+      focus,
+      triggeringElement: resolvedTriggeringElement
+    })
   }
 
   /**
@@ -551,7 +590,7 @@ export default class InteractiveMap {
    *
    * @param {string} id - Panel identifier to hide.
    */
-  hidePanel (id) {
+  hidePanel(id) {
     this.eventBus.emit(events.APP_HIDE_PANEL, id)
   }
 
@@ -567,8 +606,12 @@ export default class InteractiveMap {
    * @param {string[] | null} [options.include] - Buttons, panels and controls to keep visible. If nothing else defines the mode, only these stay visible.
    * @param {string[] | null} [options.exclude] - Buttons, panels and controls to hide.
    */
-  setApplicationMode (id, { include = null, exclude = null } = {}) {
-    this.eventBus.emit(events.APP_SET_APPLICATION_MODE, { id, include, exclude })
+  setApplicationMode(id, { include = null, exclude = null } = {}) {
+    this.eventBus.emit(events.APP_SET_APPLICATION_MODE, {
+      id,
+      include,
+      exclude
+    })
   }
 
   /**
@@ -576,7 +619,7 @@ export default class InteractiveMap {
    *
    * @param {string} id - Mode id.
    */
-  clearApplicationMode (id) {
+  clearApplicationMode(id) {
     this.eventBus.emit(events.APP_CLEAR_APPLICATION_MODE, id)
   }
 
@@ -586,7 +629,7 @@ export default class InteractiveMap {
    * @param {string} id - Unique control identifier. Also the id to list in an application mode's `include`/`exclude`, e.g. in {@link InteractiveMapConfig.applicationModes applicationModes}.
    * @param {ControlDefinition} config - Control configuration. See {@link ControlDefinition}.
    */
-  addControl (id, config) {
+  addControl(id, config) {
     this.eventBus.emit(events.APP_ADD_CONTROL, { id, config })
   }
 
@@ -597,7 +640,7 @@ export default class InteractiveMap {
    * @param {string} text - Hint text. May contain simple HTML (e.g. `<kbd>`).
    * @param {HintOptions} [options] - How long the hint shows, and what's announced.
    */
-  showHint (text, options) {
+  showHint(text, options) {
     this.eventBus.emit(events.APP_SHOW_HINT, { text, options })
   }
 
@@ -605,7 +648,7 @@ export default class InteractiveMap {
    * Dismiss the active toast hint, if any. No-op if no hint is showing. Mainly useful for hints shown
    * with `{ duration: 0 }`, which otherwise persist indefinitely.
    */
-  dismissHint () {
+  dismissHint() {
     this.eventBus.emit(events.APP_DISMISS_HINT)
   }
 
@@ -616,7 +659,7 @@ export default class InteractiveMap {
    * @param {[number, number, number, number] | Feature | FeatureCollection | Geometry} bounds - Bounds as [west, south, east, north] or [minX, minY, maxX, maxY] depending on CRS, or a GeoJSON Feature, FeatureCollection, or geometry, whose bbox is computed automatically.
    * @param {import('../types.js').FitToBoundsOptions} [options] - How the bounds are fitted.
    */
-  fitToBounds (bounds, options) {
+  fitToBounds(bounds, options) {
     this.eventBus.emitWhenReady(events.MAP_FIT_TO_BOUNDS, bounds, options)
   }
 
@@ -627,7 +670,7 @@ export default class InteractiveMap {
    * @param {[number, number]} [options.center] - Center [lng, lat] or [easting, northing] depending on CRS. NOTE - if value is null/undefined/0/false/etc this becomes a no-op
    * @param {number} [options.zoom] - Zoom level.
    */
-  setView (options) {
+  setView(options) {
     this.eventBus.emitWhenReady(events.MAP_SET_VIEW, options)
   }
 
@@ -635,7 +678,7 @@ export default class InteractiveMap {
    * Move the map to the configured `bounds` or `extent`, or to `center` and `zoom` if no bounds are set.
    * Ignores any view read from the URL when the map loaded. Safe zone padding is automatically applied.
    */
-  resetView () {
+  resetView() {
     this.eventBus.emitWhenReady(events.MAP_RESET_VIEW)
   }
 
@@ -643,7 +686,7 @@ export default class InteractiveMap {
    * Programmatically open the map. Equivalent to the user clicking the open button. If the map has been
    * hidden (e.g. in hybrid mode), it will be shown; otherwise the app will be loaded for the first time.
    */
-  open () {
+  open() {
     if (this._isHidden) {
       this.showApp()
     } else if (this._root) {
@@ -658,7 +701,7 @@ export default class InteractiveMap {
    * `preserveStateOnClose` is `true`, the map is hidden but not destroyed; otherwise the app is removed
    * entirely.
    */
-  close () {
+  close() {
     this._handleExitClick()
   }
 }

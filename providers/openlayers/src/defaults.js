@@ -1,10 +1,15 @@
 // OS Maps API WMTS tile grid for EPSG:27700 — used by the tile source only
-export const TILE_GRID_RESOLUTIONS = [896, 448, 224, 112, 56, 28, 14, 7, 3.5, 1.75, 0.875, 0.4375, 0.21875, 0.109375]
+export const TILE_GRID_RESOLUTIONS = [
+  896, 448, 224, 112, 56, 28, 14, 7, 3.5, 1.75, 0.875, 0.4375, 0.21875, 0.109375
+]
 
 // View resolutions for 'uk' zoom levels: the OS tile grid's, then on past its finest level, where
 // the map zooms further by stretching the finest tiles. Zoom 22 matches the MapLibre provider's limit.
 const UK_VIEW_ZOOM_LEVELS = 23
-export const UK_VIEW_RESOLUTIONS = Array.from({ length: UK_VIEW_ZOOM_LEVELS }, (_, zoom) => TILE_GRID_RESOLUTIONS[0] / 2 ** zoom)
+export const UK_VIEW_RESOLUTIONS = Array.from(
+  { length: UK_VIEW_ZOOM_LEVELS },
+  (_, zoom) => TILE_GRID_RESOLUTIONS[0] / 2 ** zoom
+)
 
 // The OS tile grid's finest level, the default maximum zoom for 'uk'
 export const UK_DEFAULT_MAX_ZOOM = TILE_GRID_RESOLUTIONS.length - 1
@@ -17,8 +22,9 @@ export const WORLD_LOD_RESOLUTIONS = [
   9783.939620500008, 4891.969810250004, 2445.984905125002, 1222.992452562501,
   611.4962262812505, 305.74811314062526, 152.87405657031263, 76.43702828515632,
   38.21851414257816, 19.10925707128908, 9.55462853564454, 4.77731426782227,
-  2.388657133911135, 1.1943285669555674, 0.5971642834777837, 0.29858214173889186,
-  0.14929107086944593, 0.07464553543472296, 0.03732276771736148, 0.01866138385868074
+  2.388657133911135, 1.1943285669555674, 0.5971642834777837,
+  0.29858214173889186, 0.14929107086944593, 0.07464553543472296,
+  0.03732276771736148, 0.01866138385868074
 ]
 
 // ESRI LOD 6 (~2446 m/px) matches the ESRI SDK's minimum zoom for EPSG:27700
@@ -41,4 +47,11 @@ export const DEFAULTS = {
 // Zoom level tolerance for min/max checks (fractional zoom)
 export const ZOOM_TOLERANCE = 0.01
 
-export const supportedShortcuts = ['showKeyboardHelp', 'selectControl', 'moveLarge', 'nudgeMap', 'zoomLarge', 'nudgeZoom']
+export const supportedShortcuts = [
+  'showKeyboardHelp',
+  'selectControl',
+  'moveLarge',
+  'nudgeMap',
+  'zoomLarge',
+  'nudgeZoom'
+]

@@ -21,12 +21,17 @@ describe('actions.UPDATE_MENU_STATE', () => {
   it('merges payload into menuState', () => {
     const state = { ...initialState, menuState: { datasets: 'floodZones' } }
     const result = actions.UPDATE_MENU_STATE(state, { timeframe: 'presentDay' })
-    expect(result.menuState).toEqual({ datasets: 'floodZones', timeframe: 'presentDay' })
+    expect(result.menuState).toEqual({
+      datasets: 'floodZones',
+      timeframe: 'presentDay'
+    })
   })
 
   it('overwrites an existing key', () => {
     const state = { ...initialState, menuState: { datasets: 'floodZones' } }
-    const result = actions.UPDATE_MENU_STATE(state, { datasets: 'riverNetwork' })
+    const result = actions.UPDATE_MENU_STATE(state, {
+      datasets: 'riverNetwork'
+    })
     expect(result.menuState).toEqual({ datasets: 'riverNetwork' })
   })
 })

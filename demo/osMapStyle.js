@@ -17,9 +17,11 @@ export const OS_LOGO_URLS = {
 }
 
 export const OS_VTS_STYLE_URLS = {
-  outdoor: 'https://raw.githubusercontent.com/OrdnanceSurvey/OS-Vector-Tile-API-Stylesheets/main/OS_VTS_3857_Open_Outdoor.json',
+  outdoor:
+    'https://raw.githubusercontent.com/OrdnanceSurvey/OS-Vector-Tile-API-Stylesheets/main/OS_VTS_3857_Open_Outdoor.json',
   dark: 'https://raw.githubusercontent.com/OrdnanceSurvey/OS-Vector-Tile-API-Stylesheets/main/OS_VTS_3857_Open_Dark.json',
-  blackWhite: 'https://raw.githubusercontent.com/OrdnanceSurvey/OS-Vector-Tile-API-Stylesheets/main/OS_VTS_3857_Open_Black_and_White.json'
+  blackWhite:
+    'https://raw.githubusercontent.com/OrdnanceSurvey/OS-Vector-Tile-API-Stylesheets/main/OS_VTS_3857_Open_Black_and_White.json'
 }
 
 // The style JSON itself needs no key — only the tile/font requests it triggers
@@ -46,7 +48,8 @@ export const useOsTransformRequest = () => {
   return createTransformRequest(siteConfig.customFields?.osApiKey)
 }
 
-export const OS_NAMES_URL = 'https://api.os.uk/search/names/v1/find?query={query}&fq=local_type:postcode%20local_type:hamlet%20local_type:village%20local_type:town%20local_type:city%20local_type:other_settlement&maxresults=8'
+export const OS_NAMES_URL =
+  'https://api.os.uk/search/names/v1/find?query={query}&fq=local_type:postcode%20local_type:hamlet%20local_type:village%20local_type:town%20local_type:city%20local_type:other_settlement&maxresults=8'
 
 // The search plugin's transformRequest works on a Request object (not a url string,
 // unlike the map's transformRequest above) — same key requirement, different shape

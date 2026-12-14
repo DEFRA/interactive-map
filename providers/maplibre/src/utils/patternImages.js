@@ -15,7 +15,7 @@ export class PatternImages {
   recentImageSets = new RecentImageSets()
 
   /** @param {MaplibreMap} map - MapLibre map instance */
-  constructor (map) {
+  constructor(map) {
     this.map = map
   }
 
@@ -29,27 +29,40 @@ export class PatternImages {
    * @param {number} pixelRatio - Device pixel ratio × map size scale factor
    * @returns {Promise<void>}
    */
-  async registerPatterns (styleArray, mapStyleId, patternRegistry, pixelRatio) {
+  async registerPatterns(styleArray, mapStyleId, patternRegistry, pixelRatio) {
     const { map } = this
     /** @type {Map<string, PatternStyle>} */
     const stylesByImageId = new Map()
     styleArray.forEach((style) => {
-      const imageId = patternRegistry.getPatternImageId(style, mapStyleId, pixelRatio)
+      const imageId = patternRegistry.getPatternImageId(
+        style,
+        mapStyleId,
+        pixelRatio
+      )
       if (imageId && !stylesByImageId.has(imageId)) {
         stylesByImageId.set(imageId, style)
       }
     })
     const effectiveRatio = getEffectivePixelRatio(pixelRatio)
-    await Promise.all(Array.from(stylesByImageId, async ([imageId, style]) => {
-      if (map.hasImage(imageId)) {
-        return
-      }
-      const result = await patternRegistry.rasterisePatternImage(style, mapStyleId, pixelRatio)
-      if (result && !map.hasImage(result.imageId)) {
-        map.addImage(result.imageId, result.imageData, { pixelRatio: effectiveRatio })
-      }
-    }))
-    this.recentImageSets.add(`${mapStyleId}|${pixelRatio}`, Array.from(stylesByImageId.keys()))
+    await Promise.all(
+      Array.from(stylesByImageId, async ([imageId, style]) => {
+        if (map.hasImage(imageId)) {
+          return
+        }
+        const result = await patternRegistry.rasterisePatternImage(
+          style,
+          mapStyleId,
+          pixelRatio
+        )
+        if (result && !map.hasImage(result.imageId)) {
+          map.addImage(result.imageId, result.imageData, {
+            pixelRatio: effectiveRatio
+          })
+        }
+      })
+    )
+    this.recentImageSets
+      .add(`${mapStyleId}|${pixelRatio}`, Array.from(stylesByImageId.keys()))
       .forEach((imageId) => {
         if (map.hasImage(imageId)) {
           map.removeImage(imageId)

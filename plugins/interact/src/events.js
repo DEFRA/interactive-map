@@ -18,23 +18,29 @@
  * @param {() => InteractPluginState} getPluginState
  * @returns {(args: FeatureEventArgs, addToExisting: boolean) => void}
  */
-const createFeatureHandler = (mapState, getPluginState) => (args, addToExisting) => {
-  const pluginState = getPluginState()
-  mapState.markers.remove('location')
-  pluginState.dispatch({
-    type: 'TOGGLE_SELECTED_FEATURES',
-    payload: {
-      multiSelect: pluginState.multiSelect,
-      addToExisting,
-      ...args
-    }
-  })
-}
+const createFeatureHandler =
+  (mapState, getPluginState) => (args, addToExisting) => {
+    const pluginState = getPluginState()
+    mapState.markers.remove('location')
+    pluginState.dispatch({
+      type: 'TOGGLE_SELECTED_FEATURES',
+      payload: {
+        multiSelect: pluginState.multiSelect,
+        addToExisting,
+        ...args
+      }
+    })
+  }
 
 // A modified Enter (Alt+Enter, Ctrl+Enter, etc.) is a different shortcut, not a
 // select-at-target trigger — e.g. Alt+Enter is core's highlightLabelAtCenter.
 /** @param {KeyboardEvent} event */
-const isPlainEnter = (event) => event.key === 'Enter' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
+const isPlainEnter = (event) =>
+  event.key === 'Enter' &&
+  !event.altKey &&
+  !event.ctrlKey &&
+  !event.metaKey &&
+  !event.shiftKey
 
 /**
  * @param {RefObject<HTMLDivElement | null>} viewportRef
@@ -43,7 +49,10 @@ const isPlainEnter = (event) => event.key === 'Enter' && !event.altKey && !event
 const createKeyboardHandlers = (viewportRef, onSelectAtTarget) => {
   let enterOnViewport = false
   /** @param {KeyboardEvent} event */
-  const handleKeydown = (event) => { enterOnViewport = isPlainEnter(event) && viewportRef.current === event.target }
+  const handleKeydown = (event) => {
+    enterOnViewport =
+      isPlainEnter(event) && viewportRef.current === event.target
+  }
   /** @param {KeyboardEvent} event */
   const handleKeyup = (event) => {
     if (isPlainEnter(event) && enterOnViewport) {
@@ -68,7 +77,7 @@ const createKeyboardHandlers = (viewportRef, onSelectAtTarget) => {
  * @param {RefObject<boolean>} options.clickReadyRef - whether map clicks are handled yet
  * @returns {() => void} removes the handlers
  */
-export function attachEvents ({
+export function attachEvents({
   getAppState,
   mapState,
   getPluginState,
@@ -80,11 +89,19 @@ export function attachEvents ({
 }) {
   const { selectAtTarget } = buttonConfig
 
-  const handleSelectAtTarget = () => handleInteraction(mapState.crossHair.getDetail())
+  const handleSelectAtTarget = () =>
+    handleInteraction(mapState.crossHair.getDetail())
   /** @param {InteractionEvent} mapEvent */
-  const handleMapClick = (mapEvent) => { if (clickReadyRef.current) { handleInteraction(mapEvent) } }
+  const handleMapClick = (mapEvent) => {
+    if (clickReadyRef.current) {
+      handleInteraction(mapEvent)
+    }
+  }
 
-  const { handleKeydown, handleKeyup } = createKeyboardHandlers(getAppState().layoutRefs.viewportRef, handleSelectAtTarget)
+  const { handleKeydown, handleKeyup } = createKeyboardHandlers(
+    getAppState().layoutRefs.viewportRef,
+    handleSelectAtTarget
+  )
 
   const toggleFeature = createFeatureHandler(mapState, getPluginState)
   /** @param {FeatureEventArgs} args */

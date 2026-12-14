@@ -106,11 +106,19 @@ const readBalanced = (text, open, close) => {
       if (ch === quote && text[i - 1] !== '\\') {
         quote = null
       }
-    } else if (ch === '\'' || ch === '"' || ch === '`') {
+    } else if (ch === "'" || ch === '"' || ch === '`') {
       quote = ch
-    } else if (ch === open || (open === '[' && ch === '{') || (open === '{' && ch === '[')) {
+    } else if (
+      ch === open ||
+      (open === '[' && ch === '{') ||
+      (open === '{' && ch === '[')
+    ) {
       depth++
-    } else if (ch === close || (open === '[' && ch === '}') || (open === '{' && ch === ']')) {
+    } else if (
+      ch === close ||
+      (open === '[' && ch === '}') ||
+      (open === '{' && ch === ']')
+    ) {
       depth--
       if (depth === 0) {
         return [text.slice(1, i), text.slice(i + 1)]
@@ -198,7 +206,10 @@ const codeName = (after) => {
   for (const pattern of CODE_NAME_PATTERNS) {
     const match = pattern.exec(firstLine)
     if (match) {
-      return { name: match[1] || 'default', isDefault: /export\s+default/.test(firstLine) }
+      return {
+        name: match[1] || 'default',
+        isDefault: /export\s+default/.test(firstLine)
+      }
     }
   }
   return null
@@ -223,8 +234,14 @@ const parseSource = (abs) => {
   const functions = new Map()
   /** @type {Set<string>} */
   const geojson = new Set()
-  for (const match of text.matchAll(/@import\s*\{([^}]*)\}\s*from\s*['"]geojson['"]/g)) {
-    match[1].split(',').map((s) => s.trim()).filter(Boolean).forEach((n) => geojson.add(n))
+  for (const match of text.matchAll(
+    /@import\s*\{([^}]*)\}\s*from\s*['"]geojson['"]/g
+  )) {
+    match[1]
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .forEach((n) => geojson.add(n))
   }
   for (const match of text.matchAll(/\/\*\*([\s\S]*?)\*\//g)) {
     const { description, tags } = parseComment(match[1])
@@ -238,28 +255,58 @@ const parseSource = (abs) => {
         .map((t) => parseNamedTag(t.text))
       const templates = tags
         .filter((t) => t.tag === 'template')
-        .flatMap((t) => t.text.split(',').map((n) => n.trim().split(/\s+/)[0]).filter(Boolean))
-      typedefs.set(name, { kind: 'typedef', file, name, type, description, properties, templates })
+        .flatMap((t) =>
+          t.text
+            .split(',')
+            .map((n) => n.trim().split(/\s+/)[0])
+            .filter(Boolean)
+        )
+      typedefs.set(name, {
+        kind: 'typedef',
+        file,
+        name,
+        type,
+        description,
+        properties,
+        templates
+      })
       continue
     }
-    if (!tags.some((t) => ['param', 'returns', 'return'].includes(t.tag)) && !description) {
+    if (
+      !tags.some((t) => ['param', 'returns', 'return'].includes(t.tag)) &&
+      !description
+    ) {
       continue
     }
     const found = codeName(text.slice(match.index + match[0].length))
     if (!found) {
       continue
     }
-    const params = tags.filter((t) => t.tag === 'param').map((t) => parseNamedTag(t.text))
-    const returnsTag = tags.find((t) => t.tag === 'returns' || t.tag === 'return')
+    const params = tags
+      .filter((t) => t.tag === 'param')
+      .map((t) => parseNamedTag(t.text))
+    const returnsTag = tags.find(
+      (t) => t.tag === 'returns' || t.tag === 'return'
+    )
     let returns
     if (returnsTag) {
       const braced = readBalanced(returnsTag.text.trimStart(), '{', '}')
       returns = braced
-        ? { type: collapse(braced[0]), description: braced[1].replace(/^\s*-?\s*/, '').trim() }
+        ? {
+            type: collapse(braced[0]),
+            description: braced[1].replace(/^\s*-?\s*/, '').trim()
+          }
         : { type: '', description: returnsTag.text }
     }
     /** @type {FunctionSymbol} */
-    const fn = { kind: 'function', file, name: found.name, description, params, returns }
+    const fn = {
+      kind: 'function',
+      file,
+      name: found.name,
+      description,
+      params,
+      returns
+    }
     functions.set(found.name, fn)
     if (found.isDefault) {
       functions.set('default', fn)
@@ -271,7 +318,11 @@ const parseSource = (abs) => {
 /** @returns {Map<string, SourceFile>} */
 const loadSources = () => {
   const files = SOURCE_ROOTS.flatMap((dir) =>
-    walk(path.join(ROOT, dir), (name) => /\.(m?js|jsx)$/.test(name) && !/\.test\./.test(name)))
+    walk(
+      path.join(ROOT, dir),
+      (name) => /\.(m?js|jsx)$/.test(name) && !/\.test\./.test(name)
+    )
+  )
   /** @type {Map<string, SourceFile>} */
   const sources = new Map()
   for (const abs of files) {
@@ -291,7 +342,7 @@ const loadSources = () => {
 
 class Lookup {
   /** @param {Map<string, SourceFile>} sources */
-  constructor (sources) {
+  constructor(sources) {
     this.sources = sources
   }
 
@@ -303,11 +354,15 @@ class Lookup {
    * @param {string | null} [explicitFile]
    * @returns {DocSymbol | undefined}
    */
-  find (name, kinds, scopes, explicitFile) {
+  find(name, kinds, scopes, explicitFile) {
     /** @type {DocSymbol[]} */
     const candidates = []
     for (const [file, source] of this.sources) {
-      if (explicitFile && file !== explicitFile && !file.endsWith('/' + explicitFile)) {
+      if (
+        explicitFile &&
+        file !== explicitFile &&
+        !file.endsWith('/' + explicitFile)
+      ) {
         continue
       }
       for (const kind of kinds) {
@@ -321,18 +376,24 @@ class Lookup {
       return candidates[0]
     }
     for (const scope of scopes) {
-      const scoped = candidates.filter((c) => c.file === scope || c.file.startsWith(scope + '/'))
+      const scoped = candidates.filter(
+        (c) => c.file === scope || c.file.startsWith(scope + '/')
+      )
       if (scoped.length === 1) {
         return scoped[0]
       }
       if (scoped.length > 1) {
         // Prefer a public API file for a function, then the file nearest the scope root
         /** @param {DocSymbol} s */
-        const rank = (s) => (s.kind === 'function' && /\/api\//.test(s.file) ? 0 : 100) + s.file.split('/').length
+        const rank = (s) =>
+          (s.kind === 'function' && /\/api\//.test(s.file) ? 0 : 100) +
+          s.file.split('/').length
         return scoped.slice().sort((a, b) => rank(a) - rank(b))[0]
       }
     }
-    throw new Error(`"${name}" is ambiguous: ${candidates.map((c) => c.file).join(', ')}. Name its file.`)
+    throw new Error(
+      `"${name}" is ambiguous: ${candidates.map((c) => c.file).join(', ')}. Name its file.`
+    )
   }
 
   // Resolves a marker reference, e.g. "Dataset.label", "setOpacity" or "src/types.js#PluginContext".
@@ -342,11 +403,14 @@ class Lookup {
    * @param {string[]} scopes
    * @returns {{symbol: DocSymbol, property?: DocParameter}}
    */
-  resolve (ref, kinds, scopes) {
-    const [explicitFile, name] = ref.includes('#') ? ref.split('#') : [null, ref]
-    const [symbolName, member] = kinds.includes('functions') && !kinds.includes('typedefs')
-      ? [name, undefined]
-      : splitMember(name)
+  resolve(ref, kinds, scopes) {
+    const [explicitFile, name] = ref.includes('#')
+      ? ref.split('#')
+      : [null, ref]
+    const [symbolName, member] =
+      kinds.includes('functions') && !kinds.includes('typedefs')
+        ? [name, undefined]
+        : splitMember(name)
     const symbol = this.find(symbolName, kinds, scopes, explicitFile)
     if (!symbol) {
       throw new Error(`Can't find "${ref}" in the JSDoc`)
@@ -355,17 +419,21 @@ class Lookup {
       return { symbol }
     }
     if (symbol.kind !== 'typedef') {
-      throw new Error(`${symbol.name} (${symbol.file}) has no property "${member}"`)
+      throw new Error(
+        `${symbol.name} (${symbol.file}) has no property "${member}"`
+      )
     }
     const property = symbol.properties?.find((p) => p.name === member)
     if (!property) {
-      throw new Error(`${symbol.name} (${symbol.file}) has no property "${member}"`)
+      throw new Error(
+        `${symbol.name} (${symbol.file}) has no property "${member}"`
+      )
     }
     return { symbol, property }
   }
 
   /** @param {string} file */
-  geojsonNames (file) {
+  geojsonNames(file) {
     return this.sources.get(file)?.geojson ?? new Set()
   }
 }
@@ -373,7 +441,9 @@ class Lookup {
 /** @param {string} name @returns {[string, string | undefined]} */
 const splitMember = (name) => {
   const dot = name.indexOf('.')
-  return dot === -1 ? [name, undefined] : [name.slice(0, dot), name.slice(dot + 1)]
+  return dot === -1
+    ? [name, undefined]
+    : [name.slice(0, dot), name.slice(dot + 1)]
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -382,11 +452,12 @@ const splitMember = (name) => {
 
 // GitHub-style heading slug, as Docusaurus makes them.
 /** @param {string} heading */
-const slug = (heading) => heading
-  .toLowerCase()
-  .replace(/[<>]/g, '')
-  .replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '')
-  .replace(/\s/g, '-')
+const slug = (heading) =>
+  heading
+    .toLowerCase()
+    .replace(/[<>]/g, '')
+    .replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '')
+    .replace(/\s/g, '-')
 
 /** @param {string} markdown @returns {HeadingSlug[]} */
 const headingSlugs = (markdown) => {
@@ -399,12 +470,17 @@ const headingSlugs = (markdown) => {
     if (/^\s*```/.test(line)) {
       inFence = !inFence
     }
-    const match = !inFence && /^(#{1,6})\s+(.*?)\s*(?:<!--.*-->)?\s*$/.exec(line)
+    const match =
+      !inFence && /^(#{1,6})\s+(.*?)\s*(?:<!--.*-->)?\s*$/.exec(line)
     if (match) {
       const base = slug(match[2])
       const count = counts.get(base) ?? 0
       counts.set(base, count + 1)
-      slugs.push({ index, level: match[1].length, slug: count ? `${base}-${count}` : base })
+      slugs.push({
+        index,
+        level: match[1].length,
+        slug: count ? `${base}-${count}` : base
+      })
     }
   })
   return slugs
@@ -415,8 +491,17 @@ const headingSlugs = (markdown) => {
  * @param {string} type
  * @param {(name: string, offset: number, chunk: string) => string} replacer
  */
-const replaceNames = (type, replacer) => type.split(/('[^']*'|"[^"]*")/).map((chunk, i) =>
-  i % 2 ? chunk : chunk.replace(/\b[A-Z]\w*\b/g, (name, offset) => replacer(name, offset, chunk))).join('')
+const replaceNames = (type, replacer) =>
+  type
+    .split(/('[^']*'|"[^"]*")/)
+    .map((chunk, i) =>
+      i % 2
+        ? chunk
+        : chunk.replace(/\b[A-Z]\w*\b/g, (name, offset) =>
+            replacer(name, offset, chunk)
+          )
+    )
+    .join('')
 
 // Union aliases such as `StyleColor` are shown as what they stand for, which readers can use
 // without looking it up.
@@ -426,27 +511,40 @@ const replaceNames = (type, replacer) => type.split(/('[^']*'|"[^"]*")/).map((ch
  * @param {Lookup} lookup
  * @returns {string}
  */
-const expandAliases = (type, symbolFile, lookup) => replaceNames(type, (name, offset, chunk) => {
-  if (chunk[offset - 1] === '.') {
-    return name
-  }
-  let alias
-  try {
-    alias = lookup.find(name, ['typedefs'], [path.dirname(symbolFile)])
-  } catch {
-    return name
-  }
-  if (!alias || alias.kind !== 'typedef' || alias.properties.length || !alias.type.includes('|') || /^Object$/i.test(alias.type)) {
-    return name
-  }
-  const expanded = formatType(alias.type, alias.file, lookup)
-  const bare = chunk.trim() === name
-  const next = chunk[offset + name.length]
-  const prev = chunk.slice(0, offset).trimEnd().slice(-1)
-  return bare || !(next === '[' || prev === '&' || (next === ' ' && chunk.slice(offset + name.length).trimStart()[0] === '&'))
-    ? expanded
-    : `(${expanded})`
-})
+const expandAliases = (type, symbolFile, lookup) =>
+  replaceNames(type, (name, offset, chunk) => {
+    if (chunk[offset - 1] === '.') {
+      return name
+    }
+    let alias
+    try {
+      alias = lookup.find(name, ['typedefs'], [path.dirname(symbolFile)])
+    } catch {
+      return name
+    }
+    if (
+      !alias ||
+      alias.kind !== 'typedef' ||
+      alias.properties.length ||
+      !alias.type.includes('|') ||
+      /^Object$/i.test(alias.type)
+    ) {
+      return name
+    }
+    const expanded = formatType(alias.type, alias.file, lookup)
+    const bare = chunk.trim() === name
+    const next = chunk[offset + name.length]
+    const prev = chunk.slice(0, offset).trimEnd().slice(-1)
+    return bare ||
+      !(
+        next === '[' ||
+        prev === '&' ||
+        (next === ' ' &&
+          chunk.slice(offset + name.length).trimStart()[0] === '&')
+      )
+      ? expanded
+      : `(${expanded})`
+  })
 
 // Function type aliases such as `ContextCallback<boolean>` are shown as their signature, e.g.
 // `(context: CallbackContext) => boolean`, with any type arguments put in place. Aliases inside type
@@ -481,25 +579,41 @@ const expandFunctionAliases = (type, symbolFile, lookup) => {
     let alias
     try {
       // A name found in more than one place is taken from the documented file's top-level folder
-      alias = lookup.find(name, ['typedefs'], [path.dirname(symbolFile), symbolFile.split('/')[0]])
+      alias = lookup.find(
+        name,
+        ['typedefs'],
+        [path.dirname(symbolFile), symbolFile.split('/')[0]]
+      )
     } catch {
       alias = null
     }
     // Component types keep their name: a props signature is harder to read than `ComponentType`.
-    if (!alias || alias.kind !== 'typedef' || alias.properties.length || !/^\(.*\)\s*=>/.test(alias.type) || /=>\s*ReactNode$/.test(alias.type)) {
+    if (
+      !alias ||
+      alias.kind !== 'typedef' ||
+      alias.properties.length ||
+      !/^\(.*\)\s*=>/.test(alias.type) ||
+      /=>\s*ReactNode$/.test(alias.type)
+    ) {
       out += name
       i += name.length
       continue
     }
     let signature = alias.type
     alias.templates.forEach((template, index) => {
-      signature = signature.replace(new RegExp(`\\b${template}\\b`, 'g'), args[index] ?? 'unknown')
+      signature = signature.replace(
+        new RegExp(`\\b${template}\\b`, 'g'),
+        args[index] ?? 'unknown'
+      )
     })
     signature = formatType(signature, alias.file, lookup)
     // Parenthesised where it is part of a union, an intersection or an array type
     const before = out.trimEnd().slice(-1)
     const after = type.slice(end).trimStart()[0]
-    out += '|&'.includes(before || ' ') || '|&['.includes(after || ' ') ? `(${signature})` : signature
+    out +=
+      '|&'.includes(before || ' ') || '|&['.includes(after || ' ')
+        ? `(${signature})`
+        : signature
     i = end
   }
   return out
@@ -517,8 +631,14 @@ const formatType = (type, symbolFile, lookup) => {
     type
       .replace(/import\(['"]geojson['"]\)\./g, 'GeoJSON.')
       .replace(/import\(['"][^'"]+['"]\)\./g, ''),
-    (name, offset, chunk) => geojson.has(name) && chunk[offset - 1] !== '.' ? `GeoJSON.${name}` : name)
-  return expandAliases(expandFunctionAliases(out, symbolFile, lookup), symbolFile, lookup)
+    (name, offset, chunk) =>
+      geojson.has(name) && chunk[offset - 1] !== '.' ? `GeoJSON.${name}` : name
+  )
+  return expandAliases(
+    expandFunctionAliases(out, symbolFile, lookup),
+    symbolFile,
+    lookup
+  )
 }
 
 /** @param {string} text */
@@ -583,29 +703,39 @@ const proseBlocks = (text) => {
 }
 
 /** @param {string} text @param {(text: string) => string} linkify */
-const renderProse = (text, linkify) => proseBlocks(text).map((block) => {
-  if (block.type === 'code') {
-    return block.lines.join('\n')
-  }
-  if (block.type === 'list') {
-    return block.items.map((item) => `- ${linkify(item)}`).join('\n')
-  }
-  return linkify(block.text)
-}).join('\n\n')
+const renderProse = (text, linkify) =>
+  proseBlocks(text)
+    .map((block) => {
+      if (block.type === 'code') {
+        return block.lines.join('\n')
+      }
+      if (block.type === 'list') {
+        return block.items.map((item) => `- ${linkify(item)}`).join('\n')
+      }
+      return linkify(block.text)
+    })
+    .join('\n\n')
 
 /** @param {string} text @param {(text: string) => string} linkify */
-const renderInline = (text, linkify) => proseBlocks(text).map((block) => {
-  if (block.type === 'code') {
-    return block.lines.slice(1, -1).map((l) => l.trim()).join(' ')
-  }
-  if (block.type === 'list') {
-    return block.items.map((item) => stripPeriod(linkify(item))).join('; ')
-  }
-  return linkify(block.text)
-}).join(' ')
+const renderInline = (text, linkify) =>
+  proseBlocks(text)
+    .map((block) => {
+      if (block.type === 'code') {
+        return block.lines
+          .slice(1, -1)
+          .map((l) => l.trim())
+          .join(' ')
+      }
+      if (block.type === 'list') {
+        return block.items.map((item) => stripPeriod(linkify(item))).join('; ')
+      }
+      return linkify(block.text)
+    })
+    .join(' ')
 
 /** @param {DocParameter} property */
-const required = (property) => !property.optional && property.defaultValue === undefined
+const required = (property) =>
+  !property.optional && property.defaultValue === undefined
 
 /**
  * @param {TypedefSymbol} typedef
@@ -613,11 +743,14 @@ const required = (property) => !property.optional && property.defaultValue === u
  * @param {RenderContext} ctx
  */
 const propertyRows = (typedef, { include, exclude }, ctx) => {
-  const header = '| Property | Type | Description |\n|----------|------|-------------|'
+  const header =
+    '| Property | Type | Description |\n|----------|------|-------------|'
   const listed = include ? include.split(',') : null
   const excluded = exclude ? exclude.split(',') : []
   const rows = typedef.properties
-    .filter((p) => (!listed || listed.includes(p.name)) && !excluded.includes(p.name))
+    .filter(
+      (p) => (!listed || listed.includes(p.name)) && !excluded.includes(p.name)
+    )
     .map((p) => {
       const parts = []
       if (required(p)) {
@@ -643,7 +776,9 @@ const renderProperty = ({ symbol, property }, opts, ctx) => {
   const hashes = '#'.repeat(Number(opts.level ?? 3))
   const lines = [`${hashes} \`${property.name}\``]
   if (property.type) {
-    lines.push(`**Type:** \`${formatType(property.type, symbol.file, ctx.lookup)}\``)
+    lines.push(
+      `**Type:** \`${formatType(property.type, symbol.file, ctx.lookup)}\``
+    )
   }
   if (property.defaultValue !== undefined) {
     lines.push(`**Default:** \`${property.defaultValue}\``)
@@ -651,7 +786,9 @@ const renderProperty = ({ symbol, property }, opts, ctx) => {
     lines.push('**Required**')
   }
   const description = renderProse(property.description, ctx.linkify)
-  return description ? `${lines.join('\n')}\n\n${description}` : lines.join('\n')
+  return description
+    ? `${lines.join('\n')}\n\n${description}`
+    : lines.join('\n')
 }
 
 // Splits a type at its top-level occurrences of `separator`.
@@ -683,13 +820,16 @@ const mergeProperties = (properties) => {
   const merged = new Map()
   properties.forEach((property) => {
     const existing = merged.get(property.name)
-    merged.set(property.name, existing
-      ? {
-          ...existing,
-          optional: existing.optional && property.optional,
-          description: existing.description || property.description
-        }
-      : property)
+    merged.set(
+      property.name,
+      existing
+        ? {
+            ...existing,
+            optional: existing.optional && property.optional,
+            description: existing.description || property.description
+          }
+        : property
+    )
   })
   return [...merged.values()]
 }
@@ -702,25 +842,40 @@ const mergeProperties = (properties) => {
  * @param {Lookup} lookup
  * @returns {DocParameter[]}
  */
-const typeProperties = (type, file, lookup) => mergeProperties(splitTopLevel(type.replace(/import\(['"][^'"]+['"]\)\./g, ''), '&').flatMap((part) => {
-  if (part.startsWith('{')) {
-    return splitTopLevel(part.slice(1, -1), ',').map((member) => {
-      const match = /^(\w+)(\?)?\s*:\s*([\s\S]+)$/.exec(member)
-      return match && { name: match[1], optional: !!match[2], type: match[3].trim(), description: '' }
-    }).filter((property) => property !== null)
-  }
-  const typedef = lookup.find(part, ['typedefs'], [path.dirname(file)])
-  if (!typedef || typedef.kind !== 'typedef') {
-    throw new Error(`Can't expand type "${part}"`)
-  }
-  return typedef.properties.length
-    ? typedef.properties.map((p) => ({ ...p, file: typedef.file }))
-    : typeProperties(typedef.type, typedef.file, lookup)
-}))
+const typeProperties = (type, file, lookup) =>
+  mergeProperties(
+    splitTopLevel(type.replace(/import\(['"][^'"]+['"]\)\./g, ''), '&').flatMap(
+      (part) => {
+        if (part.startsWith('{')) {
+          return splitTopLevel(part.slice(1, -1), ',')
+            .map((member) => {
+              const match = /^(\w+)(\?)?\s*:\s*([\s\S]+)$/.exec(member)
+              return (
+                match && {
+                  name: match[1],
+                  optional: !!match[2],
+                  type: match[3].trim(),
+                  description: ''
+                }
+              )
+            })
+            .filter((property) => property !== null)
+        }
+        const typedef = lookup.find(part, ['typedefs'], [path.dirname(file)])
+        if (!typedef || typedef.kind !== 'typedef') {
+          throw new Error(`Can't expand type "${part}"`)
+        }
+        return typedef.properties.length
+          ? typedef.properties.map((p) => ({ ...p, file: typedef.file }))
+          : typeProperties(typedef.type, typedef.file, lookup)
+      }
+    )
+  )
 
 /** @param {DocParameter} param @param {number} index */
 const isContextParam = (param, index) =>
-  index === 0 && (/\bPluginContext\b/.test(param.type) || param.name === 'context')
+  index === 0 &&
+  (/\bPluginContext\b/.test(param.type) || param.name === 'context')
 
 // Top-level parameters, with their nested `name.member` parameters.
 /** @param {FunctionSymbol} fn @returns {Array<{param: DocParameter, children: DocParameter[]}>} */
@@ -743,7 +898,9 @@ const topLevelParams = (fn) => {
 
 /** @param {string} name @param {FunctionSymbol} fn */
 const signature = (name, fn) =>
-  `${name}(${topLevelParams(fn).map(({ param }) => param.name + (param.optional ? '?' : '')).join(', ')})`
+  `${name}(${topLevelParams(fn)
+    .map(({ param }) => param.name + (param.optional ? '?' : ''))
+    .join(', ')})`
 
 /**
  * @param {DocParameter} param
@@ -781,7 +938,11 @@ const expandParams = (fn, opts, ctx) => {
     const properties = typeProperties(param.type, fn.file, ctx.lookup)
     return {
       param,
-      children: properties.map((p) => ({ ...p, name: `${param.name}.${p.name}`, optional: p.optional || p.defaultValue !== undefined }))
+      children: properties.map((p) => ({
+        ...p,
+        name: `${param.name}.${p.name}`,
+        optional: p.optional || p.defaultValue !== undefined
+      }))
     }
   })
 }
@@ -799,15 +960,29 @@ const renderMethod = ({ symbol: fn }, opts, ctx) => {
     out.push(renderProse(fn.description, ctx.linkify))
   }
   if (fn.returns && !/^(void|undefined|Promise<void>)$/.test(fn.returns.type)) {
-    const description = fn.returns.description ? ` ${renderInline(fn.returns.description, ctx.linkify)}` : ''
-    out.push(`**Returns:** \`${formatType(fn.returns.type, fn.file, ctx.lookup)}\`.${description}`)
+    const description = fn.returns.description
+      ? ` ${renderInline(fn.returns.description, ctx.linkify)}`
+      : ''
+    out.push(
+      `**Returns:** \`${formatType(fn.returns.type, fn.file, ctx.lookup)}\`.${description}`
+    )
   }
   const params = expandParams(fn, opts, ctx)
   if (params.length) {
-    const rows = params.flatMap(({ param, children }) => children.length
-      ? children.map((child) => argumentRow(child, param.optional || child.optional, fn, ctx))
-      : [argumentRow(param, param.optional, fn, ctx)])
-    out.push(['| Argument | Type | Description |', '|----------|------|-------------|', ...rows].join('\n'))
+    const rows = params.flatMap(({ param, children }) =>
+      children.length
+        ? children.map((child) =>
+            argumentRow(child, param.optional || child.optional, fn, ctx)
+          )
+        : [argumentRow(param, param.optional, fn, ctx)]
+    )
+    out.push(
+      [
+        '| Argument | Type | Description |',
+        '|----------|------|-------------|',
+        ...rows
+      ].join('\n')
+    )
   }
   return out.join('\n\n')
 }
@@ -820,7 +995,11 @@ const RENDERERS = {
       if (!resolved.property) {
         throw new Error('A property block needs Typedef.property')
       }
-      return renderProperty({ symbol: resolved.symbol, property: resolved.property }, opts, ctx)
+      return renderProperty(
+        { symbol: resolved.symbol, property: resolved.property },
+        opts,
+        ctx
+      )
     }
   },
   table: {
@@ -849,18 +1028,30 @@ const RENDERERS = {
       }
       const rows = symbols.map((fn) => {
         const parts = [renderInline(fn.description, ctx.linkify)]
-        if (fn.returns && !/^(void|undefined|Promise<void>)$/.test(fn.returns.type)) {
-          const description = fn.returns.description ? `: ${stripPeriod(renderInline(fn.returns.description, ctx.linkify))}` : ''
-          parts.push(`Returns \`${formatType(fn.returns.type, fn.file, ctx.lookup)}\`${description}`)
+        if (
+          fn.returns &&
+          !/^(void|undefined|Promise<void>)$/.test(fn.returns.type)
+        ) {
+          const description = fn.returns.description
+            ? `: ${stripPeriod(renderInline(fn.returns.description, ctx.linkify))}`
+            : ''
+          parts.push(
+            `Returns \`${formatType(fn.returns.type, fn.file, ctx.lookup)}\`${description}`
+          )
         }
         return `| \`${signature(fn.name, fn)}\` | ${escapeCell(stripPeriod(parts.join(' ')))} |`
       })
-      return ['| Method | Description |', '|--------|-------------|', ...rows].join('\n')
+      return [
+        '| Method | Description |',
+        '|--------|-------------|',
+        ...rows
+      ].join('\n')
     }
   },
   description: {
     kinds: ['typedefs', 'functions'],
-    render: ({ symbol, property }, opts, ctx) => renderProse(property?.description ?? symbol.description, ctx.linkify)
+    render: ({ symbol, property }, opts, ctx) =>
+      renderProse(property?.description ?? symbol.description, ctx.linkify)
   }
 }
 
@@ -872,8 +1063,14 @@ const START = /^<!-- jsdoc (\w+) (\S+)((?: \w+=\S+)*) -->$/
 const END = '<!-- /jsdoc -->'
 
 /** @param {string} text @returns {Record<string, string>} */
-const parseOpts = (text) => Object.fromEntries(
-  text.trim().split(/\s+/).filter(Boolean).map((pair) => pair.split('=')))
+const parseOpts = (text) =>
+  Object.fromEntries(
+    text
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((pair) => pair.split('='))
+  )
 
 /** @param {string} kind @returns {kind is BlockKind} */
 const isBlockKind = (kind) => Object.hasOwn(RENDERERS, kind)
@@ -921,17 +1118,27 @@ const parsePage = (file) => {
         parts.push(block)
         block = null
       } else if (start) {
-        throw new Error(`${rel(file)}:${i + 1}: block starts before the last one ended`)
+        throw new Error(
+          `${rel(file)}:${i + 1}: block starts before the last one ended`
+        )
       }
       continue
     }
     if (start) {
       if (!isBlockKind(start[1])) {
-        throw new Error(`${rel(file)}:${i + 1}: unknown block kind "${start[1]}"`)
+        throw new Error(
+          `${rel(file)}:${i + 1}: unknown block kind "${start[1]}"`
+        )
       }
       parts.push({ hand: hand.join('\n') })
       hand = []
-      block = { kind: start[1], ref: start[2], opts: parseOpts(start[3]), line: i + 1, output: '' }
+      block = {
+        kind: start[1],
+        ref: start[2],
+        opts: parseOpts(start[3]),
+        line: i + 1,
+        output: ''
+      }
     } else {
       hand.push(line)
     }
@@ -940,20 +1147,32 @@ const parsePage = (file) => {
     throw new Error(`${rel(file)}:${block.line}: block isn't ended with ${END}`)
   }
   parts.push({ hand: hand.join('\n') })
-  const scopes = [...text.matchAll(/<!-- jsdoc-source (.+?) -->/g)].flatMap((m) => m[1].trim().split(/[\s,]+/))
-  const ignore = new Set([...text.matchAll(/<!-- jsdoc-ignore (.+?) -->/g)].flatMap((m) => m[1].trim().split(/[\s,]+/)))
+  const scopes = [...text.matchAll(/<!-- jsdoc-source (.+?) -->/g)].flatMap(
+    (m) => m[1].trim().split(/[\s,]+/)
+  )
+  const ignore = new Set(
+    [...text.matchAll(/<!-- jsdoc-ignore (.+?) -->/g)].flatMap((m) =>
+      m[1].trim().split(/[\s,]+/)
+    )
+  )
   return { file, text, parts, scopes, ignore }
 }
 
 /** @param {BlockPart} block */
 const markerLine = (block) => {
-  const opts = Object.entries(block.opts).map(([k, v]) => ` ${k}=${v}`).join('')
+  const opts = Object.entries(block.opts)
+    .map(([k, v]) => ` ${k}=${v}`)
+    .join('')
   return `<!-- jsdoc ${block.kind} ${block.ref}${opts} -->`
 }
 
 /** @param {Page} page */
-const assemble = (page) => page.parts.map((part) =>
-  'hand' in part ? part.hand : `${markerLine(part)}\n${part.output}\n${END}`).join('\n')
+const assemble = (page) =>
+  page.parts
+    .map((part) =>
+      'hand' in part ? part.hand : `${markerLine(part)}\n${part.output}\n${END}`
+    )
+    .join('\n')
 
 // Adds blocks for the properties of each typedef that has property blocks but not all of them.
 /** @param {Page[]} pages @param {Lookup} lookup @returns {string[]} */
@@ -964,18 +1183,27 @@ const completeTypedefs = (pages, lookup) => {
   const tabled = new Map()
   for (const page of pages) {
     for (const part of page.parts) {
-      if ('hand' in part || (part.kind !== 'table' && part.kind !== 'property')) {
+      if (
+        'hand' in part ||
+        (part.kind !== 'table' && part.kind !== 'property')
+      ) {
         continue
       }
       const symbol = typedefFor(part)
       const key = `${symbol.file}#${symbol.name}`
       if (part.kind === 'table') {
         const names = tabled.get(key) ?? new Set()
-        const listed = part.opts.include ? part.opts.include.split(',') : symbol.properties.map((p) => p.name)
+        const listed = part.opts.include
+          ? part.opts.include.split(',')
+          : symbol.properties.map((p) => p.name)
         listed.forEach((name) => names.add(name))
         tabled.set(key, names)
       } else {
-        const entry = documented.get(key) ?? { symbol, names: new Set(), last: null }
+        const entry = documented.get(key) ?? {
+          symbol,
+          names: new Set(),
+          last: null
+        }
         entry.names.add(propertyFor(part).name)
         entry.last = { page, part }
         documented.set(key, entry)
@@ -990,8 +1218,11 @@ const completeTypedefs = (pages, lookup) => {
       throw new Error(`No property block found for ${symbol.name}`)
     }
     /** @param {string} name */
-    const ignored = (name) => [...pages].some((p) => p.ignore.has(`${symbol.name}.${name}`))
-    const missing = symbol.properties.filter((p) => !names.has(p.name) && !ignored(p.name))
+    const ignored = (name) =>
+      [...pages].some((p) => p.ignore.has(`${symbol.name}.${name}`))
+    const missing = symbol.properties.filter(
+      (p) => !names.has(p.name) && !ignored(p.name)
+    )
     if (!missing.length) {
       continue
     }
@@ -1000,7 +1231,15 @@ const completeTypedefs = (pages, lookup) => {
     /** @param {DocParameter} property @returns {BlockPart} */
     const newBlock = (property) => {
       added.push(`${rel(page.file)}: ${symbol.name}.${property.name}`)
-      return { kind: 'property', ref: `${ref}${symbol.name}.${property.name}`, opts: { ...part.opts }, line: part.line, output: '', symbol, property }
+      return {
+        kind: 'property',
+        ref: `${ref}${symbol.name}.${property.name}`,
+        opts: { ...part.opts },
+        line: part.line,
+        output: '',
+        symbol,
+        property
+      }
     }
     // Where the page lists the properties alphabetically, each new one goes in its place
     const siblings = page.parts.filter(
@@ -1008,13 +1247,24 @@ const completeTypedefs = (pages, lookup) => {
       (p) => !('hand' in p) && p.kind === 'property' && p.symbol === symbol
     )
     const order = siblings.map((p) => propertyFor(p).name.toLowerCase())
-    if (siblings.length > 1 && order.every((name, i) => i === 0 || order[i - 1] <= name)) {
+    if (
+      siblings.length > 1 &&
+      order.every((name, i) => i === 0 || order[i - 1] <= name)
+    ) {
       const later = []
-      const sorted = missing.slice().sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+      const sorted = missing
+        .slice()
+        .sort((a, b) =>
+          a.name.toLowerCase().localeCompare(b.name.toLowerCase())
+        )
       for (const property of sorted) {
-        const next = siblings.find((p) => propertyFor(p).name.toLowerCase() > property.name.toLowerCase())
+        const next = siblings.find(
+          (p) => propertyFor(p).name.toLowerCase() > property.name.toLowerCase()
+        )
         if (next) {
-          page.parts.splice(page.parts.indexOf(next), 0, newBlock(property), { hand: '\n---\n' })
+          page.parts.splice(page.parts.indexOf(next), 0, newBlock(property), {
+            hand: '\n---\n'
+          })
         } else {
           later.push(property)
         }
@@ -1037,7 +1287,9 @@ const completeTypedefs = (pages, lookup) => {
       if (sep !== -1) {
         const head = after.hand.slice(0, sep)
         const tail = after.hand.slice(sep)
-        page.parts.splice(index + 1, 1, { hand: head }, ...newParts, { hand: tail })
+        page.parts.splice(index + 1, 1, { hand: head }, ...newParts, {
+          hand: tail
+        })
         continue
       }
     }
@@ -1052,9 +1304,13 @@ const completeTypedefs = (pages, lookup) => {
  * @param {string | undefined} anchor
  */
 const relativeLink = (fromFile, toFile, anchor) => {
-  const target = fromFile === toFile
-    ? ''
-    : toPosix(path.relative(path.dirname(fromFile), toFile)).replace(/^(?!\.)/, './')
+  const target =
+    fromFile === toFile
+      ? ''
+      : toPosix(path.relative(path.dirname(fromFile), toFile)).replace(
+          /^(?!\.)/,
+          './'
+        )
   return `${target}${anchor ? '#' + anchor : ''}`
 }
 
@@ -1068,16 +1324,25 @@ const buildTargets = (pages) => {
     const slugs = headingSlugs(markdown)
     const markdownLines = markdown.split('\n')
     const pageTitle = /^# (.*)$/m.exec(markdown)?.[1].trim()
-    targets.headings.set(page.file, slugs.map((s) => {
-      const raw = markdownLines[s.index].replace(/^#+\s+/, '').trim()
-      return { text: raw.replace(/`/g, ''), code: raw.includes('`'), slug: s.slug }
-    }))
+    targets.headings.set(
+      page.file,
+      slugs.map((s) => {
+        const raw = markdownLines[s.index].replace(/^#+\s+/, '').trim()
+        return {
+          text: raw.replace(/`/g, ''),
+          code: raw.includes('`'),
+          slug: s.slug
+        }
+      })
+    )
     let line = 0
     /** @type {Map<PagePart, number>} */
     const lineOf = new Map()
     for (const part of page.parts) {
       lineOf.set(part, line + ('hand' in part ? 0 : 1))
-      line += (('hand' in part ? part.hand : `x\n${part.output}\nx`).split('\n').length)
+      line += ('hand' in part ? part.hand : `x\n${part.output}\nx`).split(
+        '\n'
+      ).length
     }
     /** @param {number} index */
     const headingAt = (index) => slugs.filter((s) => s.index <= index).pop()
@@ -1093,20 +1358,29 @@ const buildTargets = (pages) => {
       const symbol = symbolFor(part)
       const key = `${symbol.file}#${symbol.name}`
       /** @param {string} k @param {string | undefined} anchor */
-      const set = (k, anchor) => { if (!targets.symbols.has(k)) targets.symbols.set(k, { page: page.file, anchor }) }
+      const set = (k, anchor) => {
+        if (!targets.symbols.has(k))
+          targets.symbols.set(k, { page: page.file, anchor })
+      }
       if (part.kind === 'property') {
         set(`${key}.${propertyFor(part).name}`, own?.slug)
         // The typedef itself: its page, when the page is named after it, else the heading above its
         // first property
-        const above = slugs.filter((s) => s.index < start && s.level < (own?.level ?? 7)).pop()
+        const above = slugs
+          .filter((s) => s.index < start && s.level < (own?.level ?? 7))
+          .pop()
         set(key, pageTitle === symbol.name ? undefined : above?.slug)
       } else if (part.kind === 'method') {
         set(key, own?.slug)
       } else if (part.kind === 'summary') {
         if (!part.symbols) {
-          throw new Error(`Summary block "${part.ref}" has no resolved functions`)
+          throw new Error(
+            `Summary block "${part.ref}" has no resolved functions`
+          )
         }
-        part.symbols.forEach((fn) => set(`${fn.file}#${fn.name}`, headingAt(start - 1)?.slug))
+        part.symbols.forEach((fn) =>
+          set(`${fn.file}#${fn.name}`, headingAt(start - 1)?.slug)
+        )
       } else {
         set(key, headingAt(start - 1)?.slug)
       }
@@ -1124,37 +1398,56 @@ const buildTargets = (pages) => {
  * @returns {(text: string) => string}
  */
 const makeLinkify = (page, symbolFile, lookup, targets, warnings) => (text) =>
-  text.replace(/\{@link\s+([^\s}|]+)(?:[\s|]+([^}]*))?\}/g, (all, target, label) => {
-    if (/^https?:/.test(target)) {
-      return `[${label ?? target}](${target})`
-    }
-    const [explicitFile, name] = target.includes('#') ? target.split('#') : [null, target]
-    const trimmed = label?.trim()
-    let text = !trimmed ? `\`${name}\`` : /^[\w.:]+$/.test(trimmed) ? `\`${trimmed}\`` : trimmed
-    let symbol
-    let member
-    try {
-      const [symbolName, m] = splitMember(name)
-      symbol = lookup.find(symbolName, ['typedefs', 'functions'], [path.dirname(symbolFile), ...page.scopes], explicitFile)
-      member = m
-    } catch {}
-    let found = symbol && targets.symbols.get(`${symbol.file}#${symbol.name}${member ? '.' + member : ''}`)
-    if (!found && !explicitFile) {
-      // A heading on this page, such as an event's or a method's
-      const headings = targets.headings.get(page.file) ?? []
-      const heading = headings.find((h) => h.text.startsWith(name + '(')) ??
-        headings.find((h) => h.text === name || h.slug === name)
-      found = heading && { page: page.file, anchor: heading.slug }
-      if (heading && !trimmed && !heading.code) {
-        text = name
+  text.replace(
+    /\{@link\s+([^\s}|]+)(?:[\s|]+([^}]*))?\}/g,
+    (all, target, label) => {
+      if (/^https?:/.test(target)) {
+        return `[${label ?? target}](${target})`
       }
+      const [explicitFile, name] = target.includes('#')
+        ? target.split('#')
+        : [null, target]
+      const trimmed = label?.trim()
+      let text = !trimmed
+        ? `\`${name}\``
+        : /^[\w.:]+$/.test(trimmed)
+          ? `\`${trimmed}\``
+          : trimmed
+      let symbol
+      let member
+      try {
+        const [symbolName, m] = splitMember(name)
+        symbol = lookup.find(
+          symbolName,
+          ['typedefs', 'functions'],
+          [path.dirname(symbolFile), ...page.scopes],
+          explicitFile
+        )
+        member = m
+      } catch {}
+      let found =
+        symbol &&
+        targets.symbols.get(
+          `${symbol.file}#${symbol.name}${member ? '.' + member : ''}`
+        )
+      if (!found && !explicitFile) {
+        // A heading on this page, such as an event's or a method's
+        const headings = targets.headings.get(page.file) ?? []
+        const heading =
+          headings.find((h) => h.text.startsWith(name + '(')) ??
+          headings.find((h) => h.text === name || h.slug === name)
+        found = heading && { page: page.file, anchor: heading.slug }
+        if (heading && !trimmed && !heading.code) {
+          text = name
+        }
+      }
+      if (!found) {
+        warnings.add(`${rel(page.file)}: no docs to link {@link ${target}} to`)
+        return text
+      }
+      return `[${text}](${relativeLink(page.file, found.page, found.anchor)})`
     }
-    if (!found) {
-      warnings.add(`${rel(page.file)}: no docs to link {@link ${target}} to`)
-      return text
-    }
-    return `[${text}](${relativeLink(page.file, found.page, found.anchor)})`
-  })
+  )
 
 /** @param {Page[]} pages @param {Lookup} lookup @param {TargetIndex} targets @param {Set<string>} warnings */
 const render = (pages, lookup, targets, warnings) => {
@@ -1163,12 +1456,22 @@ const render = (pages, lookup, targets, warnings) => {
       if ('hand' in part) {
         continue
       }
-      const linkify = makeLinkify(page, symbolFor(part).file, lookup, targets, warnings)
-      part.output = RENDERERS[part.kind].render({
-        symbol: symbolFor(part),
-        property: part.property,
-        symbols: part.symbols
-      }, part.opts, { lookup, linkify })
+      const linkify = makeLinkify(
+        page,
+        symbolFor(part).file,
+        lookup,
+        targets,
+        warnings
+      )
+      part.output = RENDERERS[part.kind].render(
+        {
+          symbol: symbolFor(part),
+          property: part.property,
+          symbols: part.symbols
+        },
+        part.opts,
+        { lookup, linkify }
+      )
     }
   }
 }
@@ -1197,10 +1500,15 @@ const main = () => {
           })
           part.symbol = part.symbols[0]
         } else {
-          Object.assign(part, lookup.resolve(part.ref, RENDERERS[part.kind].kinds, page.scopes))
+          Object.assign(
+            part,
+            lookup.resolve(part.ref, RENDERERS[part.kind].kinds, page.scopes)
+          )
         }
       } catch (error) {
-        errors.push(`${rel(page.file)}:${part.line}: ${error instanceof Error ? error.message : String(error)}`)
+        errors.push(
+          `${rel(page.file)}:${part.line}: ${error instanceof Error ? error.message : String(error)}`
+        )
       }
     }
   }
@@ -1231,13 +1539,19 @@ const main = () => {
     added.forEach((a) => console.error(`undocumented: ${a}`))
     stale.forEach((s) => console.error(`out of date: ${s}`))
     if (stale.length) {
-      console.error('\nRun `npm run docs:generate` to update the docs from the JSDoc.')
+      console.error(
+        '\nRun `npm run docs:generate` to update the docs from the JSDoc.'
+      )
       process.exit(1)
     }
     console.log(`Docs are up to date with the JSDoc (${pages.length} pages).`)
   } else {
     added.forEach((a) => console.log(`added: ${a}`))
-    console.log(stale.length ? `Updated ${stale.join(', ')}` : `No changes (${pages.length} pages).`)
+    console.log(
+      stale.length
+        ? `Updated ${stale.join(', ')}`
+        : `No changes (${pages.length} pages).`
+    )
   }
 }
 

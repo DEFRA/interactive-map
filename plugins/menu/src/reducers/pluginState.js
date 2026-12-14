@@ -37,7 +37,4 @@ const actions = {
   UPDATE_MENU_STATE: updateMenuState
 }
 
-export {
-  initialState,
-  actions
-}
+export { initialState, actions }

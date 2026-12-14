@@ -10,9 +10,11 @@
  *
  * @returns {string|undefined}
  */
-function getUnsupportedReason () {
+function getUnsupportedReason() {
   // documentMode only exists in Internet Explorer
-  if (/** @type {Document & { documentMode?: number }} */ (document).documentMode) {
+  if (
+    /** @type {Document & { documentMode?: number }} */ (document).documentMode
+  ) {
     return 'Internet Explorer is not supported'
   }
   if (!document.createElement('canvas').getContext) {
@@ -30,7 +32,7 @@ function getUnsupportedReason () {
  * @param {OpenLayersProviderConfig} [config={}] - Optional provider configuration overrides.
  * @returns {MapProviderDescriptor} The map provider descriptor.
  */
-export default function createOpenLayersProvider ({ zoomAlignment } = {}) {
+export default function createOpenLayersProvider({ zoomAlignment } = {}) {
   return {
     checkDeviceCapabilities: () => {
       const error = getUnsupportedReason()
@@ -41,7 +43,11 @@ export default function createOpenLayersProvider ({ zoomAlignment } = {}) {
     },
     /** @returns {Promise<MapProviderLoadResult>} */
     load: async () => {
-      const MapProvider = (await import(/* webpackChunkName: "im-openlayers-provider" */ './openlayersProvider.js')).default
+      const MapProvider = (
+        await import(
+          /* webpackChunkName: "im-openlayers-provider" */ './openlayersProvider.js'
+        )
+      ).default
 
       /** @type {MapProviderConfig & OpenLayersProviderConfig} */
       const mapProviderConfig = {

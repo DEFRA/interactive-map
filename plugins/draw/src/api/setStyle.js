@@ -1,4 +1,8 @@
-import { toStyleChanges, definedOnly, mapStyleIds } from '../utils/flattenStyleProperties.js'
+import {
+  toStyleChanges,
+  definedOnly,
+  mapStyleIds
+} from '../utils/flattenStyleProperties.js'
 import { logger } from '../../../../src/services/logger.js'
 
 /**
@@ -15,7 +19,12 @@ const STYLE_KEYS = new Set(['stroke', 'fill', 'strokeWidth'])
  * @returns {Record<string, unknown>}
  */
 const toPayload = (changes) =>
-  Object.fromEntries(Object.entries(changes).map(([key, value]) => [key, value === undefined ? null : value]))
+  Object.fromEntries(
+    Object.entries(changes).map(([key, value]) => [
+      key,
+      value === undefined ? null : value
+    ])
+  )
 
 /**
  * Change a feature's style: its `stroke`, `fill` and `strokeWidth` or, for a point, its symbol
@@ -27,7 +36,11 @@ const toPayload = (changes) =>
  * @param {DrawStyleChanges} [styleChanges] - The style properties to change: any mix of `stroke`, `fill`, `strokeWidth`, or the `symbol`-family properties listed under {@link newPoint}.
  * @returns {boolean} `false` if the feature doesn't exist.
  */
-export const setStyle = ({ mapState, mapProvider, services }, featureId, styleChanges = {}) => {
+export const setStyle = (
+  { mapState, mapProvider, services },
+  featureId,
+  styleChanges = {}
+) => {
   const { draw } = mapProvider
   const { eventBus } = services
 
@@ -46,19 +59,24 @@ export const setStyle = ({ mapState, mapProvider, services }, featureId, styleCh
   /** @type {Record<string, unknown>} */
   const symbolProps = {}
   for (const [key, value] of Object.entries(styleChanges)) {
-    (STYLE_KEYS.has(key) ? styleProps : symbolProps)[key] = value
+    ;(STYLE_KEYS.has(key) ? styleProps : symbolProps)[key] = value
   }
   // A partial patch: style keys left out stay as they are. Setting one replaces all of its
   // per-style values, which reach the adapter as undefined, meaning remove.
   const changes = {
     // Cast: features in draw's store have a properties object (toStyleChanges would throw on null)
     ...toStyleChanges(
-      /** @type {Record<string, unknown>} */ (feature.properties), styleProps, mapStyleIds(mapState)
+      /** @type {Record<string, unknown>} */ (feature.properties),
+      styleProps,
+      mapStyleIds(mapState)
     ),
     ...definedOnly(symbolProps)
   }
 
   draw.setStyle(featureId, changes)
-  eventBus.emit('draw:stylechange', { featureId, properties: toPayload(changes) })
+  eventBus.emit('draw:stylechange', {
+    featureId,
+    properties: toPayload(changes)
+  })
   return true
 }

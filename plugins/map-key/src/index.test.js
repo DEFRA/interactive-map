@@ -1,7 +1,9 @@
 import createPlugin from './index.js'
 
 jest.mock('./mapKey.scss', () => {})
-jest.mock('./manifest.js', () => ({ manifest: { InitComponent: 'MapKeyInit', panels: [] } }))
+jest.mock('./manifest.js', () => ({
+  manifest: { InitComponent: 'MapKeyInit', panels: [] }
+}))
 
 describe('createPlugin', () => {
   it('returns the mapKey id', () => {
@@ -17,7 +19,9 @@ describe('createPlugin', () => {
   })
 
   it('allows noKeyItemText to be overridden', () => {
-    expect(createPlugin({ noKeyItemText: 'Nothing here' }).noKeyItemText).toBe('Nothing here')
+    expect(createPlugin({ noKeyItemText: 'Nothing here' }).noKeyItemText).toBe(
+      'Nothing here'
+    )
   })
 
   it('merges additional options into the returned object', () => {

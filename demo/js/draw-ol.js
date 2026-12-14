@@ -1,6 +1,10 @@
 // InteractiveMap with OpenLayers provider and draw plugin
 import InteractiveMap from '../../src/index.js'
-import { vtsMapStyles27700, ngdMapStyles27700, apgbAerialStyle } from './mapStyles.js'
+import {
+  vtsMapStyles27700,
+  ngdMapStyles27700,
+  apgbAerialStyle
+} from './mapStyles.js'
 import { transformGeocodeRequest, transformVtsRequest27700 } from './auth.js'
 // Providers
 import openLayersProvider from '/providers/openlayers/src/index.js'
@@ -15,17 +19,20 @@ const interactPlugin = createInteractPlugin({
   // layers: [{
   //   layerId: 'OS/NGD/lnd_fts_land/Arable Or Grazing Land'
   // }],
-  layers: [{
-    layerId: 'draw',
-    labelProperty: 'label'
-  },{
-    layerId: 'OS/TopographicArea_1/Agricultural Land',
-    idProperty: 'TOID'
-  }],
+  layers: [
+    {
+      layerId: 'draw',
+      labelProperty: 'label'
+    },
+    {
+      layerId: 'OS/TopographicArea_1/Agricultural Land',
+      idProperty: 'TOID'
+    }
+  ],
   interactionModes: ['selectMarker', 'selectFeature'],
   multiSelect: true,
   contiguous: false,
-  deselectOnClickOutside: true,
+  deselectOnClickOutside: true
   // debug: true
 })
 
@@ -39,14 +46,21 @@ const getAllCoordinates = (coordinates) => {
   if (typeof coordinates[0] === 'number') {
     return [coordinates]
   }
-  return Array.isArray(coordinates[0][0]) ? coordinates.flatMap(getAllCoordinates) : coordinates
+  return Array.isArray(coordinates[0][0])
+    ? coordinates.flatMap(getAllCoordinates)
+    : coordinates
 }
 
 const isEastOfWalesBorder = (geometry) =>
-  getAllCoordinates(geometry.coordinates).every(([lng]) => lng > WALES_BORDER_EASTING)
+  getAllCoordinates(geometry.coordinates).every(
+    ([lng]) => lng > WALES_BORDER_EASTING
+  )
 
 const drawPlugin = createDrawPlugin({
-  snapLayers: ['OS/TopographicArea_1/Agricultural Land', 'OS/TopographicLine/Building Outline'],
+  snapLayers: [
+    'OS/TopographicArea_1/Agricultural Land',
+    'OS/TopographicLine/Building Outline'
+  ],
   snapMinZoom: 15,
   onGeometryPreview: (event) => ({
     valid: isEastOfWalesBorder(event.feature.geometry),
@@ -83,7 +97,7 @@ const interactiveMap = new InteractiveMap('map', {
       transformRequest: transformGeocodeRequest,
       osNamesURL: process.env.OS_NAMES_URL,
       width: '300px',
-      showMarker: false,
+      showMarker: false
     }),
     mapStylesPlugin({
       mapStyles: [...vtsMapStyles27700, apgbAerialStyle] // ngdMapStyles27700
@@ -104,89 +118,104 @@ interactiveMap.on('map:ready', function (e) {
     mobile: { slot: 'top-middle', order: 3 },
     tablet: { slot: 'top-middle', order: 3 },
     desktop: { slot: 'top-middle', order: 3 },
-    menuItems: [{
-      id: 'addPoint',
-      label: 'Add point',
-      iconSvgContent: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
-      onClick: function (e) {
-        interactiveMap.toggleButtonState('geometryActions', 'hidden', true)
-        drawPlugin.newPoint(crypto.randomUUID(), {
-          symbol: 'pin',
-          symbolBackgroundColor: { outdoor: '#1d70b8', dark: '#4c9ed9' }
-        })
-      }
-    },{
-      id: 'drawPolygon',
-      label: 'Draw polygon',
-      iconSvgContent: '<path d="M19.5 7v10M4.5 7v10M7 19.5h10M7 4.5h10"/><path d="M22 18v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1zm0-15v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1zM7 18v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1zM7 3v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1z"/>',
-      onClick: function (e) {
-        interactiveMap.toggleButtonState('geometryActions', 'hidden', true)
-        drawPlugin.newPolygon(crypto.randomUUID(), {
-          stroke: '#e6c700',
-          fill: 'rgba(255, 221, 0, 0.1)'
-        })
-      }
-    },{
-      id: 'drawLine',
-      label: 'Draw line',
-      iconSvgContent: '<path d="M5.706 16.294L16.294 5.706"/><path d="M21 2v3c0 .549-.451 1-1 1h-3c-.549 0-1-.451-1-1V2c0-.549.451-1 1-1h3c.549 0 1 .451 1 1zM6 17v3c0 .549-.451 1-1 1H2c-.549 0-1-.451-1-1v-3c0-.549.451-1 1-1h3c.549 0 1 .451 1 1z"/>',
-      onClick: function (e) {
-        interactiveMap.toggleButtonState('geometryActions', 'hidden', true)
-        drawPlugin.newLine(crypto.randomUUID(), {
-          stroke: { outdoor: '#99704a', dark: '#ffffff' },
-          strokeWidth: 6
-        })
-      }
-    },{
-      id: 'editShape',
-      label: 'Edit geometry',
-      iconSvgContent: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
-      isDisabled: true,
-      onClick: function (e) {
-        const editSuccess = drawPlugin.editFeature(selectedFeatureIds[0])
-        if (!editSuccess) {
-          return
+    menuItems: [
+      {
+        id: 'addPoint',
+        label: 'Add point',
+        iconSvgContent:
+          '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+        onClick: function (e) {
+          interactiveMap.toggleButtonState('geometryActions', 'hidden', true)
+          drawPlugin.newPoint(crypto.randomUUID(), {
+            symbol: 'pin',
+            symbolBackgroundColor: { outdoor: '#1d70b8', dark: '#4c9ed9' }
+          })
         }
-        interactiveMap.toggleButtonState('geometryActions', 'hidden', true)
-        interactPlugin.disable()
+      },
+      {
+        id: 'drawPolygon',
+        label: 'Draw polygon',
+        iconSvgContent:
+          '<path d="M19.5 7v10M4.5 7v10M7 19.5h10M7 4.5h10"/><path d="M22 18v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1zm0-15v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1zM7 18v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1zM7 3v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1z"/>',
+        onClick: function (e) {
+          interactiveMap.toggleButtonState('geometryActions', 'hidden', true)
+          drawPlugin.newPolygon(crypto.randomUUID(), {
+            stroke: '#e6c700',
+            fill: 'rgba(255, 221, 0, 0.1)'
+          })
+        }
+      },
+      {
+        id: 'drawLine',
+        label: 'Draw line',
+        iconSvgContent:
+          '<path d="M5.706 16.294L16.294 5.706"/><path d="M21 2v3c0 .549-.451 1-1 1h-3c-.549 0-1-.451-1-1V2c0-.549.451-1 1-1h3c.549 0 1 .451 1 1zM6 17v3c0 .549-.451 1-1 1H2c-.549 0-1-.451-1-1v-3c0-.549.451-1 1-1h3c.549 0 1 .451 1 1z"/>',
+        onClick: function (e) {
+          interactiveMap.toggleButtonState('geometryActions', 'hidden', true)
+          drawPlugin.newLine(crypto.randomUUID(), {
+            stroke: { outdoor: '#99704a', dark: '#ffffff' },
+            strokeWidth: 6
+          })
+        }
+      },
+      {
+        id: 'editShape',
+        label: 'Edit geometry',
+        iconSvgContent:
+          '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+        isDisabled: true,
+        onClick: function (e) {
+          const editSuccess = drawPlugin.editFeature(selectedFeatureIds[0])
+          if (!editSuccess) {
+            return
+          }
+          interactiveMap.toggleButtonState('geometryActions', 'hidden', true)
+          interactPlugin.disable()
+        }
+      },
+      {
+        id: 'splitShape',
+        label: 'Split shape',
+        iconSvgContent:
+          '<path d="M8 19H5c-1 0-2-1-2-2V7c0-1 1-2 2-2h3"/><path d="M16 5h3c1 0 2 1 2 2v10c0 1-1 2-2 2h-3"/><line x1="12" x2="12" y1="4" y2="20"/>',
+        isDisabled: true,
+        onClick: function (e) {
+          drawPlugin.split(selectedFeatureIds[0])
+          interactiveMap.toggleButtonState('geometryActions', 'hidden', true)
+          interactPlugin.disable()
+        }
+      },
+      {
+        id: 'mergeShapes',
+        label: 'Merge shapes',
+        iconSvgContent:
+          '<path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3a1 1 0 0 0 1 1h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-3a1 1 0 0 0-1-1z"/>',
+        isDisabled: true,
+        onClick: function (e) {
+          drawPlugin.merge(selectedFeatureIds)
+          interactPlugin.clear()
+        }
+      },
+      {
+        id: 'deleteFeature',
+        label: 'Delete feature',
+        iconSvgContent:
+          '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+        isDisabled: true,
+        onClick: function (e) {
+          interactiveMap.toggleButtonState('geometryActions', 'hidden', false)
+          drawPlugin.deleteFeature(selectedFeatureIds)
+          interactPlugin.clear()
+          interactiveMap.toggleButtonState('addPoint', 'disabled', false)
+          interactiveMap.toggleButtonState('drawPolygon', 'disabled', false)
+          interactiveMap.toggleButtonState('drawLine', 'disabled', false)
+          interactiveMap.toggleButtonState('editShape', 'disabled', true)
+          interactiveMap.toggleButtonState('splitShape', 'disabled', true)
+          interactiveMap.toggleButtonState('mergeShapes', 'disabled', true)
+          interactiveMap.toggleButtonState('deleteFeature', 'disabled', true)
+        }
       }
-    },{
-      id: 'splitShape',
-      label: 'Split shape',
-      iconSvgContent: '<path d="M8 19H5c-1 0-2-1-2-2V7c0-1 1-2 2-2h3"/><path d="M16 5h3c1 0 2 1 2 2v10c0 1-1 2-2 2h-3"/><line x1="12" x2="12" y1="4" y2="20"/>',
-      isDisabled: true,
-      onClick: function (e) {
-        drawPlugin.split(selectedFeatureIds[0])
-        interactiveMap.toggleButtonState('geometryActions', 'hidden', true)
-        interactPlugin.disable()
-      }
-    },{
-      id: 'mergeShapes',
-      label: 'Merge shapes',
-      iconSvgContent: '<path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3a1 1 0 0 0 1 1h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-3a1 1 0 0 0-1-1z"/>',
-      isDisabled: true,
-      onClick: function (e) {
-        drawPlugin.merge(selectedFeatureIds)
-        interactPlugin.clear()
-      }
-    },{
-      id: 'deleteFeature',
-      label: 'Delete feature',
-      iconSvgContent: '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
-      isDisabled: true,
-      onClick: function (e) {
-        interactiveMap.toggleButtonState('geometryActions', 'hidden', false)
-        drawPlugin.deleteFeature(selectedFeatureIds)
-        interactPlugin.clear()
-        interactiveMap.toggleButtonState('addPoint', 'disabled', false)
-        interactiveMap.toggleButtonState('drawPolygon', 'disabled', false)
-        interactiveMap.toggleButtonState('drawLine', 'disabled', false)
-        interactiveMap.toggleButtonState('editShape', 'disabled', true)
-        interactiveMap.toggleButtonState('splitShape', 'disabled', true)
-        interactiveMap.toggleButtonState('mergeShapes', 'disabled', true)
-        interactiveMap.toggleButtonState('deleteFeature', 'disabled', true)
-      }
-    }]
+    ]
   })
 })
 
@@ -289,22 +318,34 @@ interactiveMap.on('draw:merge', function (e) {
   })
 })
 
-
 interactiveMap.on('interact:selectionchange', function (e) {
   const singleFeature = e.selectedFeatures.length === 1
   const anyFeature = e.selectedFeatures.length > 0
-  const isDrawFeature = singleFeature && e.selectedFeatures[0].layerId === 'draw'
-  const isPolygon = singleFeature && e.selectedFeatures[0].geometryType === 'Polygon'
-  const allDrawFeatures = anyFeature && e.selectedFeatures.every(function (f) { return f.layerId === 'draw' })
-  const canMerge = allDrawFeatures && e.contiguous && e.selectedFeatures.length > 1
-  selectedFeatureIds = e.selectedFeatures.map(function (f) { return f.featureId })
+  const isDrawFeature =
+    singleFeature && e.selectedFeatures[0].layerId === 'draw'
+  const isPolygon =
+    singleFeature && e.selectedFeatures[0].geometryType === 'Polygon'
+  const allDrawFeatures =
+    anyFeature &&
+    e.selectedFeatures.every(function (f) {
+      return f.layerId === 'draw'
+    })
+  const canMerge =
+    allDrawFeatures && e.contiguous && e.selectedFeatures.length > 1
+  selectedFeatureIds = e.selectedFeatures.map(function (f) {
+    return f.featureId
+  })
   interactiveMap.toggleButtonState('addPoint', 'disabled', !!anyFeature)
   interactiveMap.toggleButtonState('drawPolygon', 'disabled', !!anyFeature)
   interactiveMap.toggleButtonState('drawLine', 'disabled', !!anyFeature)
   interactiveMap.toggleButtonState('editShape', 'disabled', !isDrawFeature)
   interactiveMap.toggleButtonState('splitShape', 'disabled', !isPolygon)
   interactiveMap.toggleButtonState('mergeShapes', 'disabled', !canMerge)
-  interactiveMap.toggleButtonState('deleteFeature', 'disabled', !allDrawFeatures)
+  interactiveMap.toggleButtonState(
+    'deleteFeature',
+    'disabled',
+    !allDrawFeatures
+  )
 })
 
 interactiveMap.on('interact:markerchange', function (e) {

@@ -62,9 +62,13 @@ describe('mapReducer', () => {
     })
 
     test('sets mapStyle to null when a plugin handles map styles', () => {
-      mockPluginRegistry.registeredPlugins.push({ config: { handlesMapStyle: true } })
+      mockPluginRegistry.registeredPlugins.push({
+        config: { handlesMapStyle: true }
+      })
 
-      const state = initialState(getConfig({ mapStyle: { id: 'custom' }, center: [10, 20], zoom: 12 }))
+      const state = initialState(
+        getConfig({ mapStyle: { id: 'custom' }, center: [10, 20], zoom: 12 })
+      )
 
       expect(state.mapStyle).toBeNull()
       expect(state.mapStyles).toEqual([])
@@ -79,19 +83,23 @@ describe('mapReducer', () => {
     })
 
     test('uses extent when bounds is not provided', () => {
-      const state = initialState(getConfig({
-        bounds: undefined,
-        extent: [5, 6, 7, 8]
-      }))
+      const state = initialState(
+        getConfig({
+          bounds: undefined,
+          extent: [5, 6, 7, 8]
+        })
+      )
 
       expect(state.bounds).toEqual([5, 6, 7, 8])
     })
 
     test('prefers bounds over extent when both are provided', () => {
-      const state = initialState(getConfig({
-        bounds: [1, 2, 3, 4],
-        extent: [5, 6, 7, 8]
-      }))
+      const state = initialState(
+        getConfig({
+          bounds: [1, 2, 3, 4],
+          extent: [5, 6, 7, 8]
+        })
+      )
 
       expect(state.bounds).toEqual([1, 2, 3, 4])
     })

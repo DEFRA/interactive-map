@@ -10,7 +10,9 @@ export default {
 }
 
 const focusMap = async (canvas) => {
-  const viewport = canvas.getByRole('application', { name: 'Interactive map application' })
+  const viewport = canvas.getByRole('application', {
+    name: 'Interactive map application'
+  })
   viewport.focus()
   await expect(viewport).toHaveFocus()
   return viewport
@@ -21,7 +23,9 @@ export const Inline = {
     const map = await getMap(canvasElement)
     const canvas = within(canvasElement)
 
-    await expect(canvas.getByRole('application', { name: 'Interactive map application' })).toBeVisible()
+    await expect(
+      canvas.getByRole('application', { name: 'Interactive map application' })
+    ).toBeVisible()
     await expect(map.engineMap.getZoom()).toBeCloseTo(14)
   }
 }
@@ -70,13 +74,19 @@ export const KeyboardShortcutsHelp = {
 
     await step('Shift + ? opens the keyboard shortcuts', async () => {
       await userEvent.keyboard('?')
-      const dialog = await canvas.findByRole('dialog', { name: 'Keyboard shortcuts' })
+      const dialog = await canvas.findByRole('dialog', {
+        name: 'Keyboard shortcuts'
+      })
       await expect(dialog).toBeVisible()
     })
 
     await step('Escape closes them and returns focus to the map', async () => {
       await userEvent.keyboard('{Escape}')
-      await waitFor(() => expect(canvas.queryByRole('dialog', { name: 'Keyboard shortcuts' })).not.toBeInTheDocument())
+      await waitFor(() =>
+        expect(
+          canvas.queryByRole('dialog', { name: 'Keyboard shortcuts' })
+        ).not.toBeInTheDocument()
+      )
       await waitFor(() => expect(viewport).toHaveFocus())
     })
   }

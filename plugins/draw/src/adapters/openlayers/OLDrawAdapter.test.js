@@ -35,7 +35,10 @@ const fakeManager = () => ({
 })
 
 jest.mock('./olDraw.js', () => ({
-  createOLDraw: jest.fn(({ mapProvider }) => ({ manager: mapProvider._testManager, remove: jest.fn() }))
+  createOLDraw: jest.fn(({ mapProvider }) => ({
+    manager: mapProvider._testManager,
+    remove: jest.fn()
+  }))
 }))
 const setup = (extraOptions = {}) => {
   const manager = fakeManager()
@@ -54,24 +57,32 @@ afterEach(() => jest.clearAllMocks())
 
 test('wires olDraw with the plugin options and uses the returned manager', () => {
   const { manager, adapter } = setup()
-  expect(createOLDraw).toHaveBeenCalledWith(expect.objectContaining({
-    pluginConfig: { snapLayers: ['boundaries'] },
-    mapStyle: { id: 'default' }
-  }))
+  expect(createOLDraw).toHaveBeenCalledWith(
+    expect.objectContaining({
+      pluginConfig: { snapLayers: ['boundaries'] },
+      mapStyle: { id: 'default' }
+    })
+  )
   expect(adapter.getMode()).toBe('disabled')
   expect(manager.getMode).toHaveBeenCalled()
 })
 
-test('passes the app\'s symbol registry through to olDraw', () => {
+test("passes the app's symbol registry through to olDraw", () => {
   const symbolRegistry = { id: 'app-symbol-registry' }
   setup({ symbolRegistry })
-  expect(createOLDraw).toHaveBeenCalledWith(expect.objectContaining({ symbolRegistry }))
+  expect(createOLDraw).toHaveBeenCalledWith(
+    expect.objectContaining({ symbolRegistry })
+  )
 })
 
 test('forwards the full pluginConfig (colour/size overrides too), not just snapLayers', () => {
   const manager = fakeManager()
   const mapProvider = { _testManager: manager }
-  const pluginConfig = { snapLayers: ['boundaries'], shapeStroke: '#custom', strokeWidth: 5 }
+  const pluginConfig = {
+    snapLayers: ['boundaries'],
+    shapeStroke: '#custom',
+    strokeWidth: 5
+  }
   // eslint-disable-next-line no-new
   new OLDrawAdapter(mapProvider, {
     events: { MAP_SET_STYLE: 's' },
@@ -79,17 +90,29 @@ test('forwards the full pluginConfig (colour/size overrides too), not just snapL
     pluginConfig,
     mapStyle: { id: 'default' }
   })
-  expect(createOLDraw).toHaveBeenCalledWith(expect.objectContaining({ pluginConfig }))
+  expect(createOLDraw).toHaveBeenCalledWith(
+    expect.objectContaining({ pluginConfig })
+  )
 })
 
 test('changeMode injects the mapProvider and the OL geometry type per draw mode', () => {
   const { manager, mapProvider, adapter } = setup()
   adapter.changeMode('draw_polygon', { featureId: 'f1' })
-  expect(manager.changeMode).toHaveBeenCalledWith('draw_polygon', { featureId: 'f1', mapProvider, geometryType: 'Polygon' })
+  expect(manager.changeMode).toHaveBeenCalledWith('draw_polygon', {
+    featureId: 'f1',
+    mapProvider,
+    geometryType: 'Polygon'
+  })
   adapter.changeMode('draw_line')
-  expect(manager.changeMode).toHaveBeenCalledWith('draw_line', { mapProvider, geometryType: 'LineString' })
+  expect(manager.changeMode).toHaveBeenCalledWith('draw_line', {
+    mapProvider,
+    geometryType: 'LineString'
+  })
   adapter.changeMode('edit_vertex', { featureId: 'f1' })
-  expect(manager.changeMode).toHaveBeenCalledWith('edit_vertex', { featureId: 'f1', mapProvider })
+  expect(manager.changeMode).toHaveBeenCalledWith('edit_vertex', {
+    featureId: 'f1',
+    mapProvider
+  })
 })
 
 test('done and cancel clear the undo stack before delegating', () => {
@@ -112,7 +135,10 @@ test('snap state is tracked locally and forwarded, tolerating a missing snap man
 
   // The shared sentinel translates onto the draw plugin's own VectorLayer instance.
   adapter.setSnapLayers([DRAW_OUTLINE_STYLE_LAYER, 'x'])
-  expect(manager.snap.setSnapLayers).toHaveBeenCalledWith([fakeVectorLayer, 'x'])
+  expect(manager.snap.setSnapLayers).toHaveBeenCalledWith([
+    fakeVectorLayer,
+    'x'
+  ])
 
   manager.snap = null
   adapter.setSnapEnabled(false)
@@ -135,7 +161,10 @@ test('remaining calls delegate straight through; setFeatureProperty is a deliber
   adapter.off('create', handler)
   expect(adapter.setFeatureProperty('f1', 'stroke', '#000')).toBeUndefined()
   adapter.setDrawingPreviewProperty('splitter', 'valid')
-  expect(manager.setDrawingPreviewProperty).toHaveBeenCalledWith('splitter', 'valid')
+  expect(manager.setDrawingPreviewProperty).toHaveBeenCalledWith(
+    'splitter',
+    'valid'
+  )
   expect(manager.setInterfaceType).toHaveBeenCalledWith('touch')
   expect(manager.on).toHaveBeenCalledWith('create', handler)
   expect(manager.off).toHaveBeenCalledWith('create', handler)
@@ -143,7 +172,10 @@ test('remaining calls delegate straight through; setFeatureProperty is a deliber
   expect(manager.deleteVertex).toHaveBeenCalled()
   expect(manager.nudgeSelectedVertex).toHaveBeenCalledWith(1, 0, true)
 
-  expect(adapter.getVertexItems()).toEqual({ vertices: [[0, 0]], midpoints: [] })
+  expect(adapter.getVertexItems()).toEqual({
+    vertices: [[0, 0]],
+    midpoints: []
+  })
   adapter.selectVertex(2)
   adapter.insertVertexAtMidpoint(3)
   expect(manager.selectVertex).toHaveBeenCalledWith(2)
@@ -160,7 +192,10 @@ describe('add() and point symbol resolution', () => {
     const { manager, adapter } = setup()
     const olFeature = {}
     manager.add.mockReturnValue(olFeature)
-    const feature = { geometry: { type: 'Point', coordinates: [0, 0] }, properties: { symbol: 'pin' } }
+    const feature = {
+      geometry: { type: 'Point', coordinates: [0, 0] },
+      properties: { symbol: 'pin' }
+    }
 
     const result = adapter.add(feature)
 
@@ -172,14 +207,20 @@ describe('add() and point symbol resolution', () => {
   test('does not attempt resolution for a Point with no symbol properties', () => {
     const { manager, adapter } = setup()
     manager.add.mockReturnValue({})
-    adapter.add({ geometry: { type: 'Point', coordinates: [0, 0] }, properties: {} })
+    adapter.add({
+      geometry: { type: 'Point', coordinates: [0, 0] },
+      properties: {}
+    })
     expect(manager.updatePointSymbol).not.toHaveBeenCalled()
   })
 
   test('does not attempt resolution for a non-Point geometry', () => {
     const { manager, adapter } = setup()
     manager.add.mockReturnValue({})
-    adapter.add({ geometry: { type: 'Polygon', coordinates: [[]] }, properties: { symbol: 'pin' } })
+    adapter.add({
+      geometry: { type: 'Polygon', coordinates: [[]] },
+      properties: { symbol: 'pin' }
+    })
     expect(manager.updatePointSymbol).not.toHaveBeenCalled()
   })
 
@@ -199,7 +240,7 @@ describe('setStyle()', () => {
     getProperties: jest.fn(() => properties)
   })
 
-  test('patches the feature\'s properties (not silently, so VectorSource still redraws)', () => {
+  test("patches the feature's properties (not silently, so VectorSource still redraws)", () => {
     const { manager, adapter } = setup()
     const olFeature = fakeOLFeature('Polygon')
     manager.store.getOL.mockReturnValue(olFeature)
@@ -254,7 +295,10 @@ describe('setProperties()', () => {
     const olFeature = { setProperties: jest.fn() }
     manager.store.getOL.mockReturnValue(olFeature)
     adapter.setProperties('a', { name: 'North field', ref: null })
-    expect(olFeature.setProperties).toHaveBeenCalledWith({ name: 'North field', ref: null })
+    expect(olFeature.setProperties).toHaveBeenCalledWith({
+      name: 'North field',
+      ref: null
+    })
   })
 
   test('does nothing for an id with no existing feature', () => {

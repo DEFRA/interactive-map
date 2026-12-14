@@ -22,7 +22,11 @@ export const setupTouchClickWorkaround = (map, draw) => {
   /** @param {TouchEvent} e */
   const handleTouchStart = (e) => {
     if (e.touches.length === 1) {
-      touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, time: Date.now() }
+      touchStart = {
+        x: e.touches[0].clientX,
+        y: e.touches[0].clientY,
+        time: Date.now()
+      }
     }
   }
 
@@ -39,13 +43,19 @@ export const setupTouchClickWorkaround = (map, draw) => {
     const duration = Date.now() - touchStart.time
 
     // Only synthesize click for quick taps with minimal movement
-    if (duration < MAX_TAP_DURATION_MS && Math.abs(dx) < MAX_TAP_MOVEMENT_PX && Math.abs(dy) < MAX_TAP_MOVEMENT_PX) {
-      canvas.dispatchEvent(new MouseEvent('click', {
-        bubbles: true,
-        cancelable: true,
-        clientX: touch.clientX,
-        clientY: touch.clientY
-      }))
+    if (
+      duration < MAX_TAP_DURATION_MS &&
+      Math.abs(dx) < MAX_TAP_MOVEMENT_PX &&
+      Math.abs(dy) < MAX_TAP_MOVEMENT_PX
+    ) {
+      canvas.dispatchEvent(
+        new MouseEvent('click', {
+          bubbles: true,
+          cancelable: true,
+          clientX: touch.clientX,
+          clientY: touch.clientY
+        })
+      )
     }
 
     touchStart = null
@@ -55,7 +65,7 @@ export const setupTouchClickWorkaround = (map, draw) => {
   canvas.addEventListener('touchend', handleTouchEnd, { passive: true })
 
   return {
-    remove () {
+    remove() {
       canvas.removeEventListener('touchstart', handleTouchStart)
       canvas.removeEventListener('touchend', handleTouchEnd)
     }

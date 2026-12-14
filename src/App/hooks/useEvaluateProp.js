@@ -17,7 +17,7 @@ import { getIconRegistry } from '../registry/iconRegistry.js'
  *
  * @returns {EvaluateProp & { ctx: Omit<CallbackContext, 'pluginConfig' | 'pluginState' | 'pluginStates'> }}
  */
-export function useEvaluateProp () {
+export function useEvaluateProp() {
   const appConfig = useConfig()
   const appState = useApp()
   const mapState = useMap()
@@ -37,11 +37,17 @@ export function useEvaluateProp () {
    * @param {string} [pluginId]
    * @returns {Pick<CallbackContext, 'pluginConfig' | 'pluginState' | 'pluginStates'>}
    */
-  function buildPluginContext (pluginId) {
-    if (!pluginId) { return { pluginStates: pluginContext?.state ?? {} } }
+  function buildPluginContext(pluginId) {
+    if (!pluginId) {
+      return { pluginStates: pluginContext?.state ?? {} }
+    }
 
-    const pluginEntry = appConfig.pluginRegistry.registeredPlugins.find(p => p.id === pluginId)
-    const pluginConfig = pluginEntry ? { pluginId: pluginEntry.id, ...pluginEntry.config } : {}
+    const pluginEntry = appConfig.pluginRegistry.registeredPlugins.find(
+      (p) => p.id === pluginId
+    )
+    const pluginConfig = pluginEntry
+      ? { pluginId: pluginEntry.id, ...pluginEntry.config }
+      : {}
 
     // Only include isolated plugin state when the plugin has registered a reducer.
     // Framework entries like 'appConfig' have no reducer so their buttons get pluginStates instead.
@@ -51,7 +57,8 @@ export function useEvaluateProp () {
       // routes by action.pluginId, so an unscoped dispatch would be a no-op.
       const pluginState = {
         ...stateForPlugin,
-        dispatch: (/** @type {PluginAction} */ action) => pluginContext?.dispatch?.({ ...action, pluginId })
+        dispatch: (/** @type {PluginAction} */ action) =>
+          pluginContext?.dispatch?.({ ...action, pluginId })
       }
       return { pluginConfig, pluginState }
     }
@@ -65,10 +72,12 @@ export function useEvaluateProp () {
    * @param {string} [pluginId]
    * @returns {T}
    */
-  function evaluateProp (prop, pluginId) {
+  function evaluateProp(prop, pluginId) {
     /** @type {CallbackContext} */
     const fullContext = { ...ctx, ...buildPluginContext(pluginId) }
-    return typeof prop === 'function' ? /** @type {ContextCallback<T>} */ (prop)(fullContext) : prop
+    return typeof prop === 'function'
+      ? /** @type {ContextCallback<T>} */ (prop)(fullContext)
+      : prop
   }
 
   evaluateProp.ctx = ctx

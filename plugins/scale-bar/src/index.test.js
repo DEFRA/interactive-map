@@ -50,7 +50,7 @@ describe('createPlugin', () => {
       const plugin = createPlugin()
       const manifest = await plugin.load()
 
-      const scaleBarControl = manifest.controls.find(c => c.id === 'scaleBar')
+      const scaleBarControl = manifest.controls.find((c) => c.id === 'scaleBar')
       expect(scaleBarControl).toBeDefined()
       expect(scaleBarControl.label).toBe('Scale bar')
     })

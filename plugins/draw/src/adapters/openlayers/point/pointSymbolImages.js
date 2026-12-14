@@ -18,7 +18,8 @@ import { hasSymbol } from '../../../../../../src/utils/symbolUtils.js'
  * @param {OLMapProvider | undefined} mapProvider
  * @returns {number}
  */
-export const getPixelRatio = (mapProvider) => mapProvider?.map?.getPixelRatio?.() || 1
+export const getPixelRatio = (mapProvider) =>
+  mapProvider?.map?.getPixelRatio?.() || 1
 
 /**
  * Resolve one point feature's symbol image and write it back onto the feature.
@@ -35,7 +36,13 @@ export const getPixelRatio = (mapProvider) => mapProvider?.map?.getPixelRatio?.(
  *   newer refresh has started since
  * @returns {Promise<void>} rejects if the symbol's images couldn't be registered
  */
-export const resolvePointSymbol = async ({ manager, mapProvider, olFeature, pixelRatioOverride, refreshId }) => {
+export const resolvePointSymbol = async ({
+  manager,
+  mapProvider,
+  olFeature,
+  pixelRatioOverride,
+  refreshId
+}) => {
   const properties = olFeature.getProperties()
   if (!hasSymbol(properties)) {
     return
@@ -46,11 +53,25 @@ export const resolvePointSymbol = async ({ manager, mapProvider, olFeature, pixe
   const symbolRegistry = /** @type {SymbolRegistry} */ (manager.symbolRegistry)
   const pixelRatio = pixelRatioOverride ?? getPixelRatio(mapProvider)
 
-  await mapProvider.addSymbolsToMap([properties], mapStyle, symbolRegistry, pixelRatio)
-  const symbolImageId = symbolRegistry.getSymbolImageId(properties, mapStyle, 'normal', pixelRatio)
+  await mapProvider.addSymbolsToMap(
+    [properties],
+    mapStyle,
+    symbolRegistry,
+    pixelRatio
+  )
+  const symbolImageId = symbolRegistry.getSymbolImageId(
+    properties,
+    mapStyle,
+    'normal',
+    pixelRatio
+  )
   // Unresolvable (e.g. an unknown symbol id), deleted/cancelled while registering, or
   // superseded by a newer refresh (another size or style change)
-  if (!symbolImageId || !manager.store.source.hasFeature(olFeature) || (refreshId !== undefined && refreshId !== manager.pointSymbolRefreshId)) {
+  if (
+    !symbolImageId ||
+    !manager.store.source.hasFeature(olFeature) ||
+    (refreshId !== undefined && refreshId !== manager.pointSymbolRefreshId)
+  ) {
     return
   }
   // One write, so the feature changes (and re-renders) once
@@ -59,7 +80,9 @@ export const resolvePointSymbol = async ({ manager, mapProvider, olFeature, pixe
     symbolActiveImageId: mapProvider.getActiveSymbolImageId(symbolImageId),
     symbolSelectedImageId: mapProvider.getSelectedSymbolImageId(symbolImageId),
     // The symbol is known, since its image id resolved
-    symbolImageAnchor: /** @type {SymbolDef} */ (symbolRegistry.getSymbolDef(properties)).anchor,
+    symbolImageAnchor: /** @type {SymbolDef} */ (
+      symbolRegistry.getSymbolDef(properties)
+    ).anchor,
     // ol/style/Icon draws its source canvas at native pixel size — core/styles.js reads this
     // back to apply `scale: 1 / symbolPixelRatio`, correcting for the canvas being rasterised
     // at pixelRatio device pixels for crispness.
@@ -77,13 +100,31 @@ export const resolvePointSymbol = async ({ manager, mapProvider, olFeature, pixe
  * @param {number} [params.pixelRatioOverride] - see resolvePointSymbol
  * @returns {Promise<void[]>}
  */
-export const refreshAllPointSymbols = ({ manager, mapProvider, pixelRatioOverride }) => {
+export const refreshAllPointSymbols = ({
+  manager,
+  mapProvider,
+  pixelRatioOverride
+}) => {
   // Refreshes overlap when the map size or style changes again before one finishes; only the
   // latest may write back, so an older one finishing last can't restore its stale images
   manager.pointSymbolRefreshId = (manager.pointSymbolRefreshId ?? 0) + 1
   const refreshId = manager.pointSymbolRefreshId
-  const points = manager.store.source.getFeatures().filter(
-    (feature) => feature.getGeometry()?.getType() === 'Point' && hasSymbol(feature.getProperties())
+  const points = manager.store.source
+    .getFeatures()
+    .filter(
+      (feature) =>
+        feature.getGeometry()?.getType() === 'Point' &&
+        hasSymbol(feature.getProperties())
+    )
+  return Promise.all(
+    points.map((olFeature) =>
+      resolvePointSymbol({
+        manager,
+        mapProvider,
+        olFeature,
+        pixelRatioOverride,
+        refreshId
+      })
+    )
   )
-  return Promise.all(points.map((olFeature) => resolvePointSymbol({ manager, mapProvider, olFeature, pixelRatioOverride, refreshId })))
 }

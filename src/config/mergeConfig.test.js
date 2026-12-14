@@ -30,7 +30,9 @@ describe('mergeConfig', () => {
   it('warns when deprecated mapViewParamKey is used', () => {
     const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
     mergeConfig({ mapViewParamKey: 'view' })
-    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('mapViewParamKey is deprecated'))
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.stringContaining('mapViewParamKey is deprecated')
+    )
     warnSpy.mockRestore()
   })
 
@@ -45,12 +47,19 @@ describe('mergeConfig', () => {
     const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
     const result = mergeConfig({ behaviour: 'mapOnly', hasExitButton: true })
     expect(result.hasExitButton).toBe(false)
-    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("hasExitButton has no effect when behaviour is 'mapOnly'"))
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.stringContaining(
+        "hasExitButton has no effect when behaviour is 'mapOnly'"
+      )
+    )
     warnSpy.mockRestore()
   })
 
   it('leaves hasExitButton alone for non-mapOnly behaviours', () => {
-    const result = mergeConfig({ behaviour: 'buttonFirst', hasExitButton: true })
+    const result = mergeConfig({
+      behaviour: 'buttonFirst',
+      hasExitButton: true
+    })
     expect(result.hasExitButton).toBe(true)
   })
 

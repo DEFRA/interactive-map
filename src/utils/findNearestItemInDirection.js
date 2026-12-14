@@ -16,14 +16,16 @@ import { spatialNavigate } from './spatialNavigate.js'
  * @param {'ArrowUp'|'ArrowDown'|'ArrowLeft'|'ArrowRight'} direction
  * @returns {string|null} The id to move to — currentId unchanged if nothing qualifies.
  */
-export function findNearestItemInDirection (items, currentId, direction) {
-  const positioned = items.filter(item => item.x != null && item.y != null)
+export function findNearestItemInDirection(items, currentId, direction) {
+  const positioned = items.filter((item) => item.x != null && item.y != null)
   if (!positioned.length) {
     return currentId
   }
   // The filter above guarantees x and y
-  const pixels = positioned.map(item => /** @type {[number, number]} */ ([item.x, item.y]))
-  const currentIndex = positioned.findIndex(item => item.id === currentId)
+  const pixels = positioned.map(
+    (item) => /** @type {[number, number]} */ ([item.x, item.y])
+  )
+  const currentIndex = positioned.findIndex((item) => item.id === currentId)
   const start = currentIndex === -1 ? pixels[0] : pixels[currentIndex]
   const nextIndex = spatialNavigate(start, pixels, direction)
   return positioned[nextIndex]?.id ?? currentId

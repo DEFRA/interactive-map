@@ -9,7 +9,9 @@ let _pluginStateRef = {}
  *
  * @param {MenuPluginStateRef} pluginStateRef
  */
-export const attachPluginStateRef = (pluginStateRef) => { _pluginStateRef = pluginStateRef }
+export const attachPluginStateRef = (pluginStateRef) => {
+  _pluginStateRef = pluginStateRef
+}
 
 /**
  * @param {Record<string, string[]>} menuVisibleWhen - selected values allowed, keyed by group `id`
@@ -47,8 +49,13 @@ export const isVisibleWhen = (visibleWhen) => {
   }
   if (typeof visibleWhen === 'object') {
     // check each property of the visibleWhen object against the relevant pluginState property
-    for (const [visibleWhenKey, visibleWhenValue] of Object.entries(visibleWhen)) {
-      if (visibleWhenKey === 'menu' && !_isVisibleWhenMenuCheck(visibleWhenValue)) {
+    for (const [visibleWhenKey, visibleWhenValue] of Object.entries(
+      visibleWhen
+    )) {
+      if (
+        visibleWhenKey === 'menu' &&
+        !_isVisibleWhenMenuCheck(visibleWhenValue)
+      ) {
         return false
       }
     }

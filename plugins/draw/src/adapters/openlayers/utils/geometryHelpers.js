@@ -24,11 +24,18 @@ export const getCoords = (geom) => {
     return []
   }
   switch (geom.type) {
-    case 'LineString': return geom.coordinates
-    case 'Polygon': return geom.coordinates.flatMap(ring => ring.slice(0, -1))
-    case 'MultiLineString': return geom.coordinates.flat(1)
-    case 'MultiPolygon': return geom.coordinates.flatMap(poly => poly.flatMap(ring => ring.slice(0, -1)))
-    default: return []
+    case 'LineString':
+      return geom.coordinates
+    case 'Polygon':
+      return geom.coordinates.flatMap((ring) => ring.slice(0, -1))
+    case 'MultiLineString':
+      return geom.coordinates.flat(1)
+    case 'MultiPolygon':
+      return geom.coordinates.flatMap((poly) =>
+        poly.flatMap((ring) => ring.slice(0, -1))
+      )
+    default:
+      return []
   }
 }
 
@@ -49,7 +56,12 @@ export const getRingSegments = (geom) => {
 
   switch (geom.type) {
     case 'LineString':
-      segments.push({ start: 0, length: geom.coordinates.length, path: [], closed: false })
+      segments.push({
+        start: 0,
+        length: geom.coordinates.length,
+        path: [],
+        closed: false
+      })
       break
     case 'Polygon':
       geom.coordinates.forEach((ring, i) => {

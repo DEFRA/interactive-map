@@ -25,13 +25,17 @@ describe('isVisibleWhen', () => {
 
   it('returns true if all properties of visibleWhen object are satisfied', () => {
     setMenuState({ datasets: 'floodZones', timeframe: 'climateChange' })
-    const visibleWhen = { menu: { datasets: ['floodZones'], timeframe: ['climateChange'] } }
+    const visibleWhen = {
+      menu: { datasets: ['floodZones'], timeframe: ['climateChange'] }
+    }
     expect(isVisibleWhen(visibleWhen)).toBe(true)
   })
 
   it('returns false if any property of visibleWhen object is not satisfied', () => {
     setMenuState({ datasets: 'floodZones', timeframe: 'climateChange' })
-    const visibleWhen = { menu: { datasets: ['floodZones'], timeframe: ['presentDay'] } }
+    const visibleWhen = {
+      menu: { datasets: ['floodZones'], timeframe: ['presentDay'] }
+    }
     expect(isVisibleWhen(visibleWhen)).toBe(false)
   })
 
@@ -42,7 +46,9 @@ describe('isVisibleWhen', () => {
 
   it('falls back to false if menu state is not attached', () => {
     attachPluginStateRef(null)
-    const visibleWhen = { menu: { datasets: ['floodZones'], timeframe: ['climateChange'] } }
+    const visibleWhen = {
+      menu: { datasets: ['floodZones'], timeframe: ['climateChange'] }
+    }
     expect(isVisibleWhen(visibleWhen)).toBe(false)
   })
 })

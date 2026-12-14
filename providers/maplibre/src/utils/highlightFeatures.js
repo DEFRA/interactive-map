@@ -58,7 +58,8 @@ const SELECTED_PREFIX = 'selected-highlight'
 
 // Inner and selected both use the selected colour/width (black, thin)
 /** @param {string} prefix */
-const usesSelectedStyle = (prefix) => prefix === SELECTED_PREFIX || prefix === ACTIVE_INNER_PREFIX
+const usesSelectedStyle = (prefix) =>
+  prefix === SELECTED_PREFIX || prefix === ACTIVE_INNER_PREFIX
 
 // Which variant of a symbol a highlight shows: its image id lookup on the provider's
 // symbolImages, and draw's per-feature property holding the same id
@@ -67,9 +68,17 @@ const usesSelectedStyle = (prefix) => prefix === SELECTED_PREFIX || prefix === A
  * @param {'active' | 'selected'} variant
  * @returns {SymbolVariant}
  */
-const symbolVariant = (symbolImages, variant) => variant === 'active'
-  ? { property: 'user_symbolActiveImageId', getImageId: (imageId) => symbolImages?.getActiveImageId(imageId) ?? null }
-  : { property: 'user_symbolSelectedImageId', getImageId: (imageId) => symbolImages?.getSelectedImageId(imageId) ?? null }
+const symbolVariant = (symbolImages, variant) =>
+  variant === 'active'
+    ? {
+        property: 'user_symbolActiveImageId',
+        getImageId: (imageId) => symbolImages?.getActiveImageId(imageId) ?? null
+      }
+    : {
+        property: 'user_symbolSelectedImageId',
+        getImageId: (imageId) =>
+          symbolImages?.getSelectedImageId(imageId) ?? null
+      }
 
 // Grouped by layerId, not sourceId: mapbox-gl-draw stores every geometry type in the same
 // cold/hot sources, so a point (symbol layer) and a polygon (fill layer) selected together
@@ -84,7 +93,12 @@ const symbolVariant = (symbolImages, variant) => variant === 'active'
  * @param {string} layerId
  * @param {HighlightFeature} feature
  */
-const addFeatureUnderLayer = (map, featuresByLayer, layerId, { featureId, idProperty, geometry }) => {
+const addFeatureUnderLayer = (
+  map,
+  featuresByLayer,
+  layerId,
+  { featureId, idProperty, geometry }
+) => {
   const layer = map.getLayer(layerId)
   if (!layer) {
     return
@@ -100,7 +114,10 @@ const addFeatureUnderLayer = (map, featuresByLayer, layerId, { featureId, idProp
     }
   }
 
-  if (geometry && (geometry.type === 'Polygon' || geometry.type === 'MultiPolygon')) {
+  if (
+    geometry &&
+    (geometry.type === 'Polygon' || geometry.type === 'MultiPolygon')
+  ) {
     featuresByLayer[layerId].hasFillGeometry = true
     featuresByLayer[layerId].fillIds.add(featureId)
   }
@@ -135,10 +152,10 @@ const groupFeaturesByLayer = (map, selectedFeatures) => {
  * @param {string} prefix
  */
 const cleanupStaleLayers = (map, previousLayerIds, currentLayerIds, prefix) => {
-  previousLayerIds.forEach(layerId => {
+  previousLayerIds.forEach((layerId) => {
     if (!currentLayerIds.has(layerId)) {
       const base = `${prefix}-${layerId}`
-      ;[`${base}-fill`, `${base}-line`, `${base}-symbol`].forEach(id => {
+      ;[`${base}-fill`, `${base}-line`, `${base}-symbol`].forEach((id) => {
         if (map.getLayer(id)) {
           map.setFilter(id, ['==', 'id', ''])
         }
@@ -167,18 +184,30 @@ const clearPrefixLayers = (map, prefix) => {
  * @param {HighlightPaint} paint - fill paint for a fill layer, line paint for a line layer
  * @param {FilterSpecification} filter
  */
-const applyHighlightLayer = (map, id, type, sourceId, srcLayer, paint, filter) => {
+const applyHighlightLayer = (
+  map,
+  id,
+  type,
+  sourceId,
+  srcLayer,
+  paint,
+  filter
+) => {
   const existed = !!map.getLayer(id)
   if (!existed) {
-    map.addLayer(/** @type {AddLayerObject} */ ({
-      id,
-      type,
-      source: sourceId,
-      ...(srcLayer && { 'source-layer': srcLayer }),
-      paint
-    }))
+    map.addLayer(
+      /** @type {AddLayerObject} */ ({
+        id,
+        type,
+        source: sourceId,
+        ...(srcLayer && { 'source-layer': srcLayer }),
+        paint
+      })
+    )
   }
-  /** @type {[keyof AllPaintProperties, string | number][]} */ (Object.entries(paint)).forEach(([prop, value]) => {
+  ;/** @type {[keyof AllPaintProperties, string | number][]} */ (
+    Object.entries(paint)
+  ).forEach(([prop, value]) => {
     map.setPaintProperty(id, prop, value)
   })
   map.setFilter(id, filter)
@@ -194,7 +223,15 @@ const applyHighlightLayer = (map, id, type, sourceId, srcLayer, paint, filter) =
  * @param {string | ExpressionSpecification} imageId
  * @param {FilterSpecification} filter
  */
-const applySymbolHighlightLayer = (map, id, sourceId, srcLayer, originalLayerId, imageId, filter) => {
+const applySymbolHighlightLayer = (
+  map,
+  id,
+  sourceId,
+  srcLayer,
+  originalLayerId,
+  imageId,
+  filter
+) => {
   // icon-offset only exists on layers needing anchor precision correction (draw's point-symbol
   // layer) — read off the original layer, omitted when absent.
   const iconOffset = map.getLayoutProperty(originalLayerId, 'icon-offset')
@@ -206,7 +243,8 @@ const applySymbolHighlightLayer = (map, id, sourceId, srcLayer, originalLayerId,
       ...(srcLayer && { 'source-layer': srcLayer }),
       layout: {
         [ICON_IMAGE]: imageId,
-        'icon-anchor': map.getLayoutProperty(originalLayerId, 'icon-anchor') ?? 'center',
+        'icon-anchor':
+          map.getLayoutProperty(originalLayerId, 'icon-anchor') ?? 'center',
         ...(iconOffset !== undefined && { 'icon-offset': iconOffset }),
         'icon-allow-overlap': true
       }
@@ -232,16 +270,25 @@ const calculateBounds = (LngLatBounds, renderedFeatures) => {
 
   const bounds = new LngLatBounds()
 
-  renderedFeatures.forEach(f => {
+  renderedFeatures.forEach((f) => {
     /** @param {NestedPositions} c */
-    const add = (c) => typeof c[0] === 'number'
-      ? bounds.extend(/** @type {[number, number]} */ (c))
-      : /** @type {NestedPositions[]} */ (c).forEach(add)
+    const add = (c) =>
+      typeof c[0] === 'number'
+        ? bounds.extend(/** @type {[number, number]} */ (c))
+        : /** @type {NestedPositions[]} */ (c).forEach(add)
     // Rendered features are never geometry collections
-    add(/** @type {Exclude<Geometry, GeometryCollection>} */ (f.geometry).coordinates)
+    add(
+      /** @type {Exclude<Geometry, GeometryCollection>} */ (f.geometry)
+        .coordinates
+    )
   })
 
-  return [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()]
+  return [
+    bounds.getWest(),
+    bounds.getSouth(),
+    bounds.getEast(),
+    bounds.getNorth()
+  ]
 }
 
 // Draw's point-symbol layer has a per-feature data-driven icon-image, so there's no single
@@ -256,16 +303,40 @@ const calculateBounds = (LngLatBounds, renderedFeatures) => {
  * @param {FilterSpecification} filter
  * @param {SymbolVariant} variant
  */
-const applySymbolGeomHighlight = (map, base, sourceId, srcLayer, layerId, filter, variant) => {
+const applySymbolGeomHighlight = (
+  map,
+  base,
+  sourceId,
+  srcLayer,
+  layerId,
+  filter,
+  variant
+) => {
   const imageId = map.getLayoutProperty(layerId, ICON_IMAGE)
   if (Array.isArray(imageId)) {
-    applySymbolHighlightLayer(map, `${base}-symbol`, sourceId, srcLayer, layerId, ['get', variant.property], filter)
+    applySymbolHighlightLayer(
+      map,
+      `${base}-symbol`,
+      sourceId,
+      srcLayer,
+      layerId,
+      ['get', variant.property],
+      filter
+    )
     return
   }
   // Every other icon-image is a plain image id
   const symbolImageId = variant.getImageId(/** @type {string} */ (imageId))
   if (symbolImageId) {
-    applySymbolHighlightLayer(map, `${base}-symbol`, sourceId, srcLayer, layerId, symbolImageId, filter)
+    applySymbolHighlightLayer(
+      map,
+      `${base}-symbol`,
+      sourceId,
+      srcLayer,
+      layerId,
+      symbolImageId,
+      filter
+    )
   }
 }
 
@@ -279,17 +350,39 @@ const applySymbolGeomHighlight = (map, base, sourceId, srcLayer, layerId, filter
  * @param {{ isSelected: boolean, idExpression: ExpressionSpecification, fillIds: Set<string | number>, fill: string,
  *   lineColor: string, lineWidth: number, filter: FilterSpecification }} options
  */
-const applyFillGeomHighlight = (map, base, sourceId, srcLayer, { isSelected, idExpression, fillIds, fill, lineColor, lineWidth, filter }) => {
+const applyFillGeomHighlight = (
+  map,
+  base,
+  sourceId,
+  srcLayer,
+  { isSelected, idExpression, fillIds, fill, lineColor, lineWidth, filter }
+) => {
   if (isSelected) {
     /** @type {(string | number)[]} */
     const fillIdsArray = []
-    fillIds.forEach(id => fillIdsArray.push(id))
+    fillIds.forEach((id) => fillIdsArray.push(id))
     /** @type {FilterSpecification} */
     const fillFilter = ['in', idExpression, ['literal', fillIdsArray]]
     // Only apply fill highlight to polygon features, not to any co-selected line features
-    applyHighlightLayer(map, `${base}-fill`, 'fill', sourceId, srcLayer, { 'fill-color': fill }, fillFilter)
+    applyHighlightLayer(
+      map,
+      `${base}-fill`,
+      'fill',
+      sourceId,
+      srcLayer,
+      { 'fill-color': fill },
+      fillFilter
+    )
   }
-  applyHighlightLayer(map, `${base}-line`, 'line', sourceId, srcLayer, { 'line-color': lineColor, 'line-width': lineWidth }, filter)
+  applyHighlightLayer(
+    map,
+    `${base}-line`,
+    'line',
+    sourceId,
+    srcLayer,
+    { 'line-color': lineColor, 'line-width': lineWidth },
+    filter
+  )
 }
 
 /**
@@ -299,20 +392,35 @@ const applyFillGeomHighlight = (map, base, sourceId, srcLayer, { isSelected, idE
  * @param {{ ids: Set<string | number>, lineColor: string, lineWidth: number,
  *   idExpression: ExpressionSpecification }} options
  */
-const applyFillExtrusionHighlight = (map, base, layerId, { ids, lineColor, lineWidth, idExpression }) => {
+const applyFillExtrusionHighlight = (
+  map,
+  base,
+  layerId,
+  { ids, lineColor, lineWidth, idExpression }
+) => {
   // forEach bypasses broken Set iterator polyfill in the Docusaurus/core-js environment
   /** @type {(string | number)[]} */
   const newIds = []
-  ids.forEach(id => newIds.push(id))
+  ids.forEach((id) => newIds.push(id))
 
   /** @type {FilterSpecification} */
   const filter = ['in', idExpression, ['literal', newIds]]
   // The caller has checked that the layer exists
-  const { source, sourceLayer } = /** @type {StyleLayer} */ (map.getLayer(layerId))
+  const { source, sourceLayer } = /** @type {StyleLayer} */ (
+    map.getLayer(layerId)
+  )
 
   // A line layer moved to the top of the stack renders above the fill-extrusion 3D pass.
   // fill-extrusion has no outline/stroke property, so this is the only way to show a stroke.
-  applyHighlightLayer(map, `${base}-line`, 'line', source, sourceLayer, { 'line-color': lineColor, 'line-width': lineWidth }, filter)
+  applyHighlightLayer(
+    map,
+    `${base}-line`,
+    'line',
+    source,
+    sourceLayer,
+    { 'line-color': lineColor, 'line-width': lineWidth },
+    filter
+  )
 }
 
 /**
@@ -334,11 +442,27 @@ const resolveLineStyle = (style, selectedStyle) => ({
  * @param {number} lineWidth
  * @param {FilterSpecification} filter
  */
-const applyLineHighlight = (map, base, sourceId, srcLayer, lineColor, lineWidth, filter) => {
+const applyLineHighlight = (
+  map,
+  base,
+  sourceId,
+  srcLayer,
+  lineColor,
+  lineWidth,
+  filter
+) => {
   if (map.getLayer(`${base}-fill`)) {
     map.setFilter(`${base}-fill`, ['==', 'id', ''])
   }
-  applyHighlightLayer(map, `${base}-line`, 'line', sourceId, srcLayer, { 'line-color': lineColor, 'line-width': lineWidth }, filter)
+  applyHighlightLayer(
+    map,
+    `${base}-line`,
+    'line',
+    sourceId,
+    srcLayer,
+    { 'line-color': lineColor, 'line-width': lineWidth },
+    filter
+  )
 }
 
 // Only the recorded layerId is registered in stylesMap — falls back to its cold/hot sibling
@@ -350,7 +474,10 @@ const applyLineHighlight = (map, base, sourceId, srcLayer, lineColor, lineWidth,
  */
 const resolveHighlightStyle = (stylesMap, layerId) => {
   const siblingLayerId = siblingDrawLayerId(layerId)
-  return stylesMap?.[layerId] ?? (siblingLayerId ? stylesMap?.[siblingLayerId] : undefined)
+  return (
+    stylesMap?.[layerId] ??
+    (siblingLayerId ? stylesMap?.[siblingLayerId] : undefined)
+  )
 }
 
 // Orchestrates highlight layers for a single layer. prefix drives which visual style is used:
@@ -365,8 +492,16 @@ const resolveHighlightStyle = (stylesMap, layerId) => {
  * @param {string} prefix
  * @param {SymbolVariant} variant
  */
-const applyLayerHighlight = (map, layerId, featuresByLayer, stylesMap, prefix, variant) => {
-  const { ids, fillIds, idProperty, sourceId, hasFillGeometry } = featuresByLayer[layerId]
+const applyLayerHighlight = (
+  map,
+  layerId,
+  featuresByLayer,
+  stylesMap,
+  prefix,
+  variant
+) => {
+  const { ids, fillIds, idProperty, sourceId, hasFillGeometry } =
+    featuresByLayer[layerId]
   const baseLayer = map.getLayer(layerId)
   const style = resolveHighlightStyle(stylesMap, layerId)
 
@@ -387,19 +522,48 @@ const applyLayerHighlight = (map, layerId, featuresByLayer, stylesMap, prefix, v
   const filter = ['in', idExpression, ['literal', idsArray]]
 
   if (baseLayer.type === 'fill-extrusion') {
-    applyFillExtrusionHighlight(map, base, layerId, { ids, lineColor, lineWidth, idExpression })
+    applyFillExtrusionHighlight(map, base, layerId, {
+      ids,
+      lineColor,
+      lineWidth,
+      idExpression
+    })
     return
   }
 
   switch (geom) {
     case 'fill':
-      applyFillGeomHighlight(map, base, sourceId, srcLayer, { isSelected, idExpression, fillIds, fill, lineColor, lineWidth, filter })
+      applyFillGeomHighlight(map, base, sourceId, srcLayer, {
+        isSelected,
+        idExpression,
+        fillIds,
+        fill,
+        lineColor,
+        lineWidth,
+        filter
+      })
       break
     case 'line':
-      applyLineHighlight(map, base, sourceId, srcLayer, lineColor, lineWidth, filter)
+      applyLineHighlight(
+        map,
+        base,
+        sourceId,
+        srcLayer,
+        lineColor,
+        lineWidth,
+        filter
+      )
       break
     case 'symbol':
-      applySymbolGeomHighlight(map, base, sourceId, srcLayer, layerId, filter, variant)
+      applySymbolGeomHighlight(
+        map,
+        base,
+        sourceId,
+        srcLayer,
+        layerId,
+        filter,
+        variant
+      )
       break
     default:
       break
@@ -423,7 +587,16 @@ const applyFeatureHighlights = (map, features, stylesMap, prefix, variant) => {
 
   cleanupStaleLayers(map, previousLayerIds, currentLayerIds, prefix)
   map[storageKey] = currentLayerIds
-  currentLayerIds.forEach(layerId => applyLayerHighlight(map, layerId, featuresByLayer, stylesMap, prefix, variant))
+  currentLayerIds.forEach((layerId) =>
+    applyLayerHighlight(
+      map,
+      layerId,
+      featuresByLayer,
+      stylesMap,
+      prefix,
+      variant
+    )
+  )
 
   return featuresByLayer
 }
@@ -444,7 +617,14 @@ const applyFeatureHighlights = (map, features, stylesMap, prefix, variant) => {
  * @param {SymbolImageVariants} [opts.symbolImages] - the provider's SymbolImageVariants, for symbol highlights
  * @returns {[number, number, number, number] | null} [west, south, east, north] bounds or null if nothing is selected
  */
-export function updateHighlightedFeatures ({ LngLatBounds, map, selectedFeatures, activeFeatures, stylesMap, symbolImages }) {
+export function updateHighlightedFeatures({
+  LngLatBounds,
+  map,
+  selectedFeatures,
+  activeFeatures,
+  stylesMap,
+  symbolImages
+}) {
   if (!map) {
     return null
   }
@@ -452,9 +632,21 @@ export function updateHighlightedFeatures ({ LngLatBounds, map, selectedFeatures
   const selectedVariant = symbolVariant(symbolImages, 'selected')
   // Active cursor features — rendered first so selected layers appear on top
   if (activeFeatures?.length) {
-    applyFeatureHighlights(map, activeFeatures, stylesMap, ACTIVE_PREFIX, activeVariant)
+    applyFeatureHighlights(
+      map,
+      activeFeatures,
+      stylesMap,
+      ACTIVE_PREFIX,
+      activeVariant
+    )
     // Black selected stroke on top of yellow active (mirrors resolveActive for symbols)
-    applyFeatureHighlights(map, activeFeatures, stylesMap, ACTIVE_INNER_PREFIX, selectedVariant)
+    applyFeatureHighlights(
+      map,
+      activeFeatures,
+      stylesMap,
+      ACTIVE_INNER_PREFIX,
+      selectedVariant
+    )
   } else {
     clearPrefixLayers(map, ACTIVE_PREFIX)
     clearPrefixLayers(map, ACTIVE_INNER_PREFIX)
@@ -464,7 +656,13 @@ export function updateHighlightedFeatures ({ LngLatBounds, map, selectedFeatures
   /** @type {Record<string, LayerFeatureGroup>} */
   let featuresByLayer = {}
   if (selectedFeatures?.length) {
-    featuresByLayer = applyFeatureHighlights(map, selectedFeatures, stylesMap, SELECTED_PREFIX, selectedVariant)
+    featuresByLayer = applyFeatureHighlights(
+      map,
+      selectedFeatures,
+      stylesMap,
+      SELECTED_PREFIX,
+      selectedVariant
+    )
   } else {
     clearPrefixLayers(map, SELECTED_PREFIX)
   }
@@ -476,7 +674,7 @@ export function updateHighlightedFeatures ({ LngLatBounds, map, selectedFeatures
     renderedFeatures.push(
       ...map
         .queryRenderedFeatures({ layers: [layerId] })
-        .filter(f => ids.has(idProperty ? f.properties?.[idProperty] : f.id))
+        .filter((f) => ids.has(idProperty ? f.properties?.[idProperty] : f.id))
     )
   })
 

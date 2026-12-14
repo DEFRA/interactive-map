@@ -7,7 +7,11 @@ import { EVENTS as events } from '../../config/events.js'
 import { getMapSizeScale } from '../../config/mapSizeScales.js'
 import { MAP_PANEL_SLOT_REFS } from '../../config/mapPanelSlots.js'
 import { getPanelElementId } from '../../utils/getPanelElementId.js'
-import { getScreenBox, getRelativeBox, isOverlapping } from '../../utils/screenBox.js'
+import {
+  getScreenBox,
+  getRelativeBox,
+  isOverlapping
+} from '../../utils/screenBox.js'
 
 /**
  * @import { GeoJsonShape, LayoutRefs, MapProvider, MapStateValues, PanelDefinition } from '../../types.js'
@@ -29,8 +33,10 @@ import { getScreenBox, getRelativeBox, isOverlapping } from '../../utils/screenB
  * @returns {boolean}
  */
 const isOverMap = (panel, layoutRefs) =>
-  MAP_PANEL_SLOT_REFS.some(refName =>
-    layoutRefs[/** @type {keyof LayoutRefs} */ (refName)]?.current?.contains(panel)
+  MAP_PANEL_SLOT_REFS.some((refName) =>
+    layoutRefs[/** @type {keyof LayoutRefs} */ (refName)]?.current?.contains(
+      panel
+    )
   )
 
 /**
@@ -47,12 +53,25 @@ const isOverMap = (panel, layoutRefs) =>
  * @param {IsUnderPanelOptions} options
  * @returns {boolean}
  */
-const isUnderPanel = ({ visibleGeometry, panelRect, mapProvider, viewport, mapSize }) => {
+const isUnderPanel = ({
+  visibleGeometry,
+  panelRect,
+  mapProvider,
+  viewport,
+  mapSize
+}) => {
   if (!viewport) {
     return false
   }
-  const box = getScreenBox(visibleGeometry, (coords) => mapProvider.mapToScreen(coords), getMapSizeScale(mapSize))
-  return isOverlapping(box, getRelativeBox(panelRect, viewport.getBoundingClientRect()))
+  const box = getScreenBox(
+    visibleGeometry,
+    (coords) => mapProvider.mapToScreen(coords),
+    getMapSizeScale(mapSize)
+  )
+  return isOverlapping(
+    box,
+    getRelativeBox(panelRect, viewport.getBoundingClientRect())
+  )
 }
 
 export const useVisibleGeometry = () => {
@@ -62,7 +81,12 @@ export const useVisibleGeometry = () => {
   const evaluateProp = useEvaluateProp()
 
   // Read in the event handler, so it uses the latest of each, not the first render's
-  const latestRef = useRef({ panelConfig, panelRegistry, mapSize, evaluateProp })
+  const latestRef = useRef({
+    panelConfig,
+    panelRegistry,
+    mapSize,
+    evaluateProp
+  })
   latestRef.current = { panelConfig, panelRegistry, mapSize, evaluateProp }
 
   useEffect(() => {
@@ -72,20 +96,35 @@ export const useVisibleGeometry = () => {
 
     /** @param {PanelOpenedEvent} event */
     const handlePanelOpened = ({ panelId, ...openedOptions }) => {
-      const { panelConfig: config, panelRegistry: registry, evaluateProp: evaluate } = latestRef.current
-      const resolvedConfig = config?.[panelId] ? config : (registry?.getPanelConfig() ?? config)
+      const {
+        panelConfig: config,
+        panelRegistry: registry,
+        evaluateProp: evaluate
+      } = latestRef.current
+      const resolvedConfig = config?.[panelId]
+        ? config
+        : (registry?.getPanelConfig() ?? config)
       // A panel that opens as it's added sends its options with the event, as the registry may not
       // have them yet. visibleGeometry can be a function of the context, like a panel's label
-      const { visibleGeometry: geometryOption, preferPan = true, paddingPercent, pluginId } = { ...resolvedConfig?.[panelId], ...openedOptions }
+      const {
+        visibleGeometry: geometryOption,
+        preferPan = true,
+        paddingPercent,
+        pluginId
+      } = { ...resolvedConfig?.[panelId], ...openedOptions }
       const visibleGeometry = evaluate(geometryOption, pluginId)
-      const panel = layoutRefs.appContainerRef.current?.querySelector(`#${getPanelElementId(id, panelId)}`)
+      const panel = layoutRefs.appContainerRef.current?.querySelector(
+        `#${getPanelElementId(id, panelId)}`
+      )
 
       if (!visibleGeometry) {
         return
       }
 
       const waitForPanel = () => {
-        if (!panel || !isOverMap(panel, layoutRefs)) { return }
+        if (!panel || !isOverMap(panel, layoutRefs)) {
+          return
+        }
         const panelRect = panel.getBoundingClientRect()
 
         if (!panelRect || panelRect.width === 0 || panelRect.height === 0) {
@@ -97,15 +136,24 @@ export const useVisibleGeometry = () => {
         // Only move the map when the panel opens over the geometry. Once the user has moved the
         // map, a geometry elsewhere or off screen is theirs to come back to.
         const viewport = layoutRefs.viewportRef?.current
-        if (!isUnderPanel({ visibleGeometry, panelRect, mapProvider, viewport, mapSize: latestRef.current.mapSize })) {
+        if (
+          !isUnderPanel({
+            visibleGeometry,
+            panelRect,
+            mapProvider,
+            viewport,
+            mapSize: latestRef.current.mapSize
+          })
+        ) {
           return
         }
 
         // The panel has a size, so the safe zone now allows for it. With preferPan, the map pans
         // to centre the geometry in the safe zone, only zooming out if it doesn't fit.
         // useMapProviderOverrides replaces fitToBounds with one that takes these options
-        /** @type {OverriddenFitToBounds} */ (mapProvider.fitToBounds)(
-          visibleGeometry, { preferPan, paddingPercent }
+        ;/** @type {OverriddenFitToBounds} */ (mapProvider.fitToBounds)(
+          visibleGeometry,
+          { preferPan, paddingPercent }
         )
       }
 

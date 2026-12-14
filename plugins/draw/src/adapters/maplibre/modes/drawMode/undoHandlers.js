@@ -19,7 +19,7 @@ const createUndoStackHandlers = ({ geometryType, getFeature }) => ({
    * @this {DrawModeContext}
    * @param {DrawModeState} state
    */
-  pushDrawUndo (state) {
+  pushDrawUndo(state) {
     const undoStack = this.map._undoStack
     // Don't push during undo operations
     if (!undoStack || this.map._undoInProgress) {
@@ -39,7 +39,7 @@ const createUndoStackHandlers = ({ geometryType, getFeature }) => ({
    * @this {DrawModeContext}
    * @param {DrawModeState} state
    */
-  onUndo (state) {
+  onUndo(state) {
     const undoStack = this.map._undoStack
     if (!undoStack || undoStack.length === 0) {
       return
@@ -48,7 +48,9 @@ const createUndoStackHandlers = ({ geometryType, getFeature }) => ({
     if (operation?.type === 'draw_vertex') {
       // Prevent click interference during undo
       this.map._undoInProgress = true
-      setTimeout(() => { this.map._undoInProgress = false }, 100)
+      setTimeout(() => {
+        this.map._undoInProgress = false
+      }, 100)
       this.undoVertex(state)
       // An undo commits a vertex removal, so it must re-validate like any other
       // commit — otherwise the Done gate goes stale.
@@ -61,7 +63,7 @@ const createUndoStackHandlers = ({ geometryType, getFeature }) => ({
    * @param {DrawModeState} state
    * @param {KeyboardEvent} e
    */
-  _handleUndoKeydown (state, e) {
+  _handleUndoKeydown(state, e) {
     const tag = document.activeElement?.tagName
     if (tag === 'INPUT' || tag === 'TEXTAREA') {
       return
@@ -74,7 +76,13 @@ const createUndoStackHandlers = ({ geometryType, getFeature }) => ({
 
 // Vertex-level undo: removing the last vertex and keeping the rubber band in sync.
 /** @param {DrawModeDeps} deps */
-const createVertexUndoHandlers = ({ ParentMode, geometryType, getCoords, getFeature, RUBBER_BAND_OFFSET }) => ({
+const createVertexUndoHandlers = ({
+  ParentMode,
+  geometryType,
+  getCoords,
+  getFeature,
+  RUBBER_BAND_OFFSET
+}) => ({
   /**
    * Undo the last added vertex during drawing
    *
@@ -82,7 +90,7 @@ const createVertexUndoHandlers = ({ ParentMode, geometryType, getCoords, getFeat
    * @param {DrawModeState} state
    * @returns {boolean} false when there is no vertex to undo
    */
-  undoVertex (state) {
+  undoVertex(state) {
     const feature = getFeature(state)
     const coords = getCoords(feature)
 
@@ -107,10 +115,13 @@ const createVertexUndoHandlers = ({ ParentMode, geometryType, getCoords, getFeat
    * @param {DrawFeature} feature - the feature being drawn
    * @param {Coord[]} coords - its placed vertices, then the rubber band
    */
-  _removeLastVertex (state, feature, coords) {
+  _removeLastVertex(state, feature, coords) {
     // Structure during drawing: [v1, v2, ..., vN, rubber_band]
     // (a Polygon's coordinates are a list of rings)
-    const ring = geometryType === 'Polygon' ? /** @type {Coord[][]} */ (feature.coordinates)[0] : coords
+    const ring =
+      geometryType === 'Polygon'
+        ? /** @type {Coord[][]} */ (feature.coordinates)[0]
+        : coords
     ring.splice(-RUBBER_BAND_OFFSET, 1)
 
     // Snap rubber band to new last vertex position. undoVertex only calls here with
@@ -131,7 +142,7 @@ const createVertexUndoHandlers = ({ ParentMode, geometryType, getCoords, getFeat
    * @param {DrawModeState} state
    * @param {Coord[]} coords - the placed vertices, then the rubber band
    */
-  _updateRubberBand (state, coords) {
+  _updateRubberBand(state, coords) {
     if (['touch', 'keyboard'].includes(state.interfaceType)) {
       // Touch/keyboard: move to map center for add point to work
       this._simulateMouse('mousemove', ParentMode.onMouseMove, state)
@@ -139,19 +150,26 @@ const createVertexUndoHandlers = ({ ParentMode, geometryType, getCoords, getFeat
     } else {
       // Mouse: keep rubber band at current position. After a vertex removal the
       // rubber band index always resolves to a real coordinate.
-      const rubberBandIndex = geometryType === 'Polygon' ? coords.length - 2 : coords.length - 1
+      const rubberBandIndex =
+        geometryType === 'Polygon' ? coords.length - 2 : coords.length - 1
       const rubberBandPos = coords[rubberBandIndex]
       const lngLat = { lng: rubberBandPos[0], lat: rubberBandPos[1] }
       const point = this.map.project(lngLat)
       ParentMode.onMouseMove.call(this, state, {
         lngLat,
         point,
-        originalEvent: new MouseEvent('mousemove', { clientX: point.x, clientY: point.y })
+        originalEvent: new MouseEvent('mousemove', {
+          clientX: point.x,
+          clientY: point.y
+        })
       })
       this._ctx.store.render()
       // Parity with _simulateMouse: an undo can add/remove a crossing, so the live
       // invalid-stroke check must see the new displayed geometry immediately.
-      this.map.fire(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, state.polygon || state.line)
+      this.map.fire(
+        CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE,
+        state.polygon || state.line
+      )
     }
     this.dispatchVertexChange(coords)
   }
@@ -159,7 +177,11 @@ const createVertexUndoHandlers = ({ ParentMode, geometryType, getCoords, getFeat
 
 // Reinitialising back to zero vertices: reinitialize Polygon in place, restart LineString.
 /** @param {DrawModeDeps} deps */
-const createFeatureReinitHandlers = ({ ParentMode, featureProp, geometryType }) => ({
+const createFeatureReinitHandlers = ({
+  ParentMode,
+  featureProp,
+  geometryType
+}) => ({
   /**
    * Reinitialize feature when undoing to 0 vertices
    *
@@ -168,7 +190,7 @@ const createFeatureReinitHandlers = ({ ParentMode, featureProp, geometryType }) 
    * @param {DrawFeature} feature - the feature being drawn
    * @returns {boolean}
    */
-  _reinitializeFeature (state, feature) {
+  _reinitializeFeature(state, feature) {
     const featureId = feature.id
     this._ctx.store.delete([featureId])
 
@@ -182,7 +204,10 @@ const createFeatureReinitHandlers = ({ ParentMode, featureProp, geometryType }) 
     // Polygon: reinitialize in place
     const center = this.map.getCenter()
     /** @type {Coord[]} */
-    const initialCoords = [[center.lng, center.lat], [center.lng, center.lat]]
+    const initialCoords = [
+      [center.lng, center.lat],
+      [center.lng, center.lat]
+    ]
     const newFeature = this.newFeature({
       type: 'Feature',
       properties: state.properties || {},
@@ -208,7 +233,7 @@ const createFeatureReinitHandlers = ({ ParentMode, featureProp, geometryType }) 
   // Nothing is placed after reinitialising, so Undo has nothing left to undo. Not
   // dispatchVertexChange(initialCoords): the two placeholder coordinates count as one vertex.
   /** @this {DrawModeContext} */
-  _dispatchNoVertices () {
+  _dispatchNoVertices() {
     this.map.fire(CUSTOM_DRAW_EVENTS.VERTEX_CHANGE, { numVertices: 0 })
   },
 
@@ -220,7 +245,7 @@ const createFeatureReinitHandlers = ({ ParentMode, featureProp, geometryType }) 
    * @param {string} featureId
    * @returns {boolean}
    */
-  _restartLineStringDraw (state, featureId) {
+  _restartLineStringDraw(state, featureId) {
     const undoStack = this.map._undoStack
     if (undoStack) {
       undoStack.clear()

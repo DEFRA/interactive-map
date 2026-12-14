@@ -14,7 +14,7 @@ import { logger } from '../../services/logger.js'
  * @param {T | T[]} value
  * @returns {T[]}
  */
-const asArray = (value) => Array.isArray(value) ? value : [value]
+const asArray = (value) => (Array.isArray(value) ? value : [value])
 
 /** @type {Array<'mobile' | 'tablet' | 'desktop'>} */
 const BREAKPOINTS = ['mobile', 'tablet', 'desktop']
@@ -27,12 +27,19 @@ const BREAKPOINTS = ['mobile', 'tablet', 'desktop']
  *   desktop?: ButtonBreakpointConfig | PanelBreakpointConfig | ControlBreakpointConfig }} item
  * @param {'button' | 'panel' | 'control'} type
  */
-function validateSlots (item, type) {
+function validateSlots(item, type) {
   const allowed = allowedSlots[type]
-  BREAKPOINTS.forEach(bp => {
+  BREAKPOINTS.forEach((bp) => {
     const slot = item[bp]?.slot
-    if (slot && !allowed.includes(slot) && !(type === 'panel' && slot.endsWith('-button')) && !(type === 'control' && slot.endsWith('-panel'))) {
-      logger.warn(`${type} "${item.id}" has invalid slot "${slot}" at breakpoint "${bp}". Allowed slots: ${allowed.join(', ')}.`)
+    if (
+      slot &&
+      !allowed.includes(slot) &&
+      !(type === 'panel' && slot.endsWith('-button')) &&
+      !(type === 'control' && slot.endsWith('-panel'))
+    ) {
+      logger.warn(
+        `${type} "${item.id}" has invalid slot "${slot}" at breakpoint "${bp}". Allowed slots: ${allowed.join(', ')}.`
+      )
     }
   })
 }
@@ -48,12 +55,17 @@ function validateSlots (item, type) {
  * @param {(args: { pluginId?: string, shortcut: KeyboardShortcutDefinition }) => void}
  *   registries.registerKeyboardShortcut
  */
-export function createPluginRegistry ({ registerButton, registerPanel, registerControl, registerKeyboardShortcut }) {
+export function createPluginRegistry({
+  registerButton,
+  registerPanel,
+  registerControl,
+  registerKeyboardShortcut
+}) {
   /** @type {RegisteredPlugin[]} */
   const registeredPlugins = []
 
   /** @param {RegisteredPlugin} plugin */
-  function registerPlugin (plugin) {
+  function registerPlugin(plugin) {
     const { manifest } = plugin
 
     const pluginConfig = {
@@ -61,38 +73,40 @@ export function createPluginRegistry ({ registerButton, registerPanel, registerC
     }
 
     if (manifest.buttons) {
-      asArray(manifest.buttons).forEach(button => {
+      asArray(manifest.buttons).forEach((button) => {
         validateSlots(button, 'button')
         registerButton({ [button.id]: { ...pluginConfig, ...button } })
         // Flat button registry including any menu items (isMenuItem prevents slot rendering)
-        button?.menuItems?.forEach(menuItem => {
-          registerButton({ [menuItem.id]: { ...pluginConfig, ...menuItem, isMenuItem: true } })
+        button?.menuItems?.forEach((menuItem) => {
+          registerButton({
+            [menuItem.id]: { ...pluginConfig, ...menuItem, isMenuItem: true }
+          })
         })
       })
     }
 
     if (manifest.panels) {
-      asArray(manifest.panels).forEach(panel => {
+      asArray(manifest.panels).forEach((panel) => {
         validateSlots(panel, 'panel')
         registerPanel({ [panel.id]: { ...pluginConfig, ...panel } })
       })
     }
 
     if (manifest.controls) {
-      asArray(manifest.controls).forEach(control => {
+      asArray(manifest.controls).forEach((control) => {
         validateSlots(control, 'control')
         registerControl({ [control.id]: { ...pluginConfig, ...control } })
       })
     }
 
     if (manifest.icons) {
-      asArray(manifest.icons).forEach(icon =>
+      asArray(manifest.icons).forEach((icon) =>
         registerIcon({ [icon.id]: icon.svgContent })
       )
     }
 
     if (manifest.keyboardShortcuts) {
-      asArray(manifest.keyboardShortcuts).forEach(shortcut =>
+      asArray(manifest.keyboardShortcuts).forEach((shortcut) =>
         registerKeyboardShortcut({ ...pluginConfig, shortcut })
       )
     }
@@ -100,7 +114,7 @@ export function createPluginRegistry ({ registerButton, registerPanel, registerC
     registeredPlugins.push(plugin)
   }
 
-  function clear () {
+  function clear() {
     registeredPlugins.length = 0
   }
 
@@ -112,8 +126,8 @@ export function createPluginRegistry ({ registerButton, registerPanel, registerC
    * @param {string} id - Plugin id, e.g. `'draw'`.
    * @returns {PluginInstance | undefined}
    */
-  function getPlugin (id) {
-    return registeredPlugins.find(plugin => plugin.id === id)?._originalPlugin
+  function getPlugin(id) {
+    return registeredPlugins.find((plugin) => plugin.id === id)?._originalPlugin
   }
 
   return {

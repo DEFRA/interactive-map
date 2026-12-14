@@ -12,20 +12,24 @@ export const buildMenuState = (menu) => {
 
   /** @type {MenuState} */
   const menuState = {}
-  menu.forEach(menuGroup => {
+  menu.forEach((menuGroup) => {
     const searchParamValue = searchParams.get(menuGroup.id)
     if (menuGroup.type === 'radio') {
-      menuState[menuGroup.id] = searchParamValue || menuGroup.value || menuGroup.items?.[0].value
-    } else { // checkBox
+      menuState[menuGroup.id] =
+        searchParamValue || menuGroup.value || menuGroup.items?.[0].value
+    } else {
+      // checkBox
       const { items: configuredCheckboxes } = menuGroup
 
       // Loop through the checkbox items and set their state based on the URL or default checked value
-      configuredCheckboxes.forEach(checkbox => {
+      configuredCheckboxes.forEach((checkbox) => {
         const { id: checkBoxId, checked: checkedInConfig } = checkbox
         // it should be checked if it is set to be checked in the config,
         // unless the URL specifies some values for this group
         // but not this specific one.
-        const shouldBeChecked = searchParamValue ? searchParamValue.includes(checkBoxId) : checkedInConfig
+        const shouldBeChecked = searchParamValue
+          ? searchParamValue.includes(checkBoxId)
+          : checkedInConfig
         menuState[checkBoxId] = shouldBeChecked
       })
     }

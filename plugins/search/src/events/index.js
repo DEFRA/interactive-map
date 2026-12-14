@@ -13,18 +13,22 @@ const DEBOUNCE_FETCH_TIME = 350
  *
  * @param {SearchEventOptions} args
  */
-export function attachEvents (args) {
+export function attachEvents(args) {
   const { dispatch, searchContainerRef } = args
 
   // Debounce data fetching
   const debouncedFetchSuggestions = debounce(
-    (/** @type {string} */ value) => fetchSuggestions(value, args.datasets, dispatch, args.transformRequest),
+    (/** @type {string} */ value) =>
+      fetchSuggestions(value, args.datasets, dispatch, args.transformRequest),
     DEBOUNCE_FETCH_TIME
   )
 
   // Compose all handler sets
   const formHandlers = createFormHandlers(args)
-  const inputHandlers = createInputHandlers({ ...args, debouncedFetchSuggestions })
+  const inputHandlers = createInputHandlers({
+    ...args,
+    debouncedFetchSuggestions
+  })
   const suggestionHandlers = createSuggestionHandlers(args)
 
   // Return single unified event API
@@ -39,8 +43,12 @@ export function attachEvents (args) {
      *
      * @param {Event} e
      */
-    handleOutside (e) {
-      if (/** @type {HTMLDivElement} */ (searchContainerRef.current).contains(/** @type {Node | null} */ (e.target))) {
+    handleOutside(e) {
+      if (
+        /** @type {HTMLDivElement} */ (searchContainerRef.current).contains(
+          /** @type {Node | null} */ (e.target)
+        )
+      ) {
         return
       }
       dispatch({ type: 'TOGGLE_EXPANDED', payload: false })

@@ -34,7 +34,14 @@ describe('ENABLE/DISABLE actions', () => {
 
   it('DISABLE sets enabled to false, clears selection and markers, and preserves other state', () => {
     const marker = { symbol: 'pin', backgroundColor: 'red' }
-    const state = { ...initialState, enabled: true, layers: [1], marker, selectedFeatures: [{ featureId: 'f1' }], selectedMarkers: ['m1'] }
+    const state = {
+      ...initialState,
+      enabled: true,
+      layers: [1],
+      marker,
+      selectedFeatures: [{ featureId: 'f1' }],
+      selectedMarkers: ['m1']
+    }
     const result = actions.DISABLE(state)
 
     expect(result.enabled).toBe(false)
@@ -71,25 +78,46 @@ describe('TOGGLE_SELECTED_FEATURES action', () => {
     expect(state.selectedFeatures).toHaveLength(0)
 
     // Multi-select: add multiple
-    state = actions.TOGGLE_SELECTED_FEATURES(state, { ...createFeature('f1'), multiSelect: true })
-    state = actions.TOGGLE_SELECTED_FEATURES(state, { ...createFeature('f2'), multiSelect: true })
-    expect(state.selectedFeatures.map(f => f.featureId)).toEqual(['f1', 'f2'])
+    state = actions.TOGGLE_SELECTED_FEATURES(state, {
+      ...createFeature('f1'),
+      multiSelect: true
+    })
+    state = actions.TOGGLE_SELECTED_FEATURES(state, {
+      ...createFeature('f2'),
+      multiSelect: true
+    })
+    expect(state.selectedFeatures.map((f) => f.featureId)).toEqual(['f1', 'f2'])
 
     // Multi-select: remove (not last)
-    state = actions.TOGGLE_SELECTED_FEATURES(state, { ...createFeature('f1'), multiSelect: true })
-    expect(state.selectedFeatures.map(f => f.featureId)).toEqual(['f2'])
+    state = actions.TOGGLE_SELECTED_FEATURES(state, {
+      ...createFeature('f1'),
+      multiSelect: true
+    })
+    expect(state.selectedFeatures.map((f) => f.featureId)).toEqual(['f2'])
 
     // Multi-select: remove last
-    state = actions.TOGGLE_SELECTED_FEATURES(state, { ...createFeature('f2'), multiSelect: true })
+    state = actions.TOGGLE_SELECTED_FEATURES(state, {
+      ...createFeature('f2'),
+      multiSelect: true
+    })
     expect(state.selectedFeatures).toHaveLength(0)
 
     // addToExisting false removes feature
-    state = actions.TOGGLE_SELECTED_FEATURES(state, { ...createFeature('f2'), multiSelect: true })
-    state = actions.TOGGLE_SELECTED_FEATURES(state, { ...createFeature('f2'), addToExisting: false })
+    state = actions.TOGGLE_SELECTED_FEATURES(state, {
+      ...createFeature('f2'),
+      multiSelect: true
+    })
+    state = actions.TOGGLE_SELECTED_FEATURES(state, {
+      ...createFeature('f2'),
+      addToExisting: false
+    })
     expect(state.selectedFeatures).toHaveLength(0)
 
     // replaceAll replaces everything
-    state = actions.TOGGLE_SELECTED_FEATURES(state, { ...createFeature('f3'), replaceAll: true })
+    state = actions.TOGGLE_SELECTED_FEATURES(state, {
+      ...createFeature('f3'),
+      replaceAll: true
+    })
     expect(state.selectedFeatures).toHaveLength(1)
     expect(state.selectedFeatures[0].featureId).toBe('f3')
   })
@@ -103,7 +131,10 @@ describe('TOGGLE_SELECTED_FEATURES action', () => {
     expect(single.selectedMarkers).toEqual([])
 
     // multi-select preserves markers
-    const multi = actions.TOGGLE_SELECTED_FEATURES(state, { ...feature, multiSelect: true })
+    const multi = actions.TOGGLE_SELECTED_FEATURES(state, {
+      ...feature,
+      multiSelect: true
+    })
     expect(multi.selectedMarkers).toEqual(['m1'])
   })
 
@@ -113,12 +144,18 @@ describe('TOGGLE_SELECTED_FEATURES action', () => {
     expect(state.selectedFeatures).toHaveLength(1)
 
     state = { ...initialState, selectedFeatures: [] }
-    state = actions.TOGGLE_SELECTED_FEATURES(state, { ...createFeature('f2'), addToExisting: false })
+    state = actions.TOGGLE_SELECTED_FEATURES(state, {
+      ...createFeature('f2'),
+      addToExisting: false
+    })
     expect(state.selectedFeatures).toEqual([])
   })
 
   it('matches by both featureId and layerId', () => {
-    const state = { ...initialState, selectedFeatures: [createFeature('f1', 'layer1')] }
+    const state = {
+      ...initialState,
+      selectedFeatures: [createFeature('f1', 'layer1')]
+    }
     const payload = createFeature('f1', 'layer2')
     const result = actions.TOGGLE_SELECTED_FEATURES(state, payload)
     expect(result.selectedFeatures[0].layerId).toBe('layer2')
@@ -128,27 +165,43 @@ describe('TOGGLE_SELECTED_FEATURES action', () => {
 describe('TOGGLE_SELECTED_MARKERS action', () => {
   it('selects a marker in single-select mode and clears features', () => {
     const state = { ...initialState, selectedFeatures: [{ featureId: 'f1' }] }
-    const result = actions.TOGGLE_SELECTED_MARKERS(state, { markerId: 'm1', multiSelect: false })
+    const result = actions.TOGGLE_SELECTED_MARKERS(state, {
+      markerId: 'm1',
+      multiSelect: false
+    })
     expect(result.selectedMarkers).toEqual(['m1'])
     expect(result.selectedFeatures).toEqual([])
   })
 
   it('toggles off the only selected marker in single-select mode', () => {
     const state = { ...initialState, selectedMarkers: ['m1'] }
-    const result = actions.TOGGLE_SELECTED_MARKERS(state, { markerId: 'm1', multiSelect: false })
+    const result = actions.TOGGLE_SELECTED_MARKERS(state, {
+      markerId: 'm1',
+      multiSelect: false
+    })
     expect(result.selectedMarkers).toEqual([])
   })
 
   it('adds a marker in multi-select mode without clearing features', () => {
-    const state = { ...initialState, selectedFeatures: [{ featureId: 'f1' }], selectedMarkers: ['m1'] }
-    const result = actions.TOGGLE_SELECTED_MARKERS(state, { markerId: 'm2', multiSelect: true })
+    const state = {
+      ...initialState,
+      selectedFeatures: [{ featureId: 'f1' }],
+      selectedMarkers: ['m1']
+    }
+    const result = actions.TOGGLE_SELECTED_MARKERS(state, {
+      markerId: 'm2',
+      multiSelect: true
+    })
     expect(result.selectedMarkers).toEqual(['m1', 'm2'])
     expect(result.selectedFeatures).toEqual([{ featureId: 'f1' }])
   })
 
   it('removes a marker in multi-select mode', () => {
     const state = { ...initialState, selectedMarkers: ['m1', 'm2'] }
-    const result = actions.TOGGLE_SELECTED_MARKERS(state, { markerId: 'm1', multiSelect: true })
+    const result = actions.TOGGLE_SELECTED_MARKERS(state, {
+      markerId: 'm1',
+      multiSelect: true
+    })
     expect(result.selectedMarkers).toEqual(['m2'])
   })
 })
@@ -183,29 +236,53 @@ describe('SET_LISTBOX_ACTIVE action', () => {
 
 describe('SET_LISTBOX_FOCUSED action', () => {
   it('sets listboxFocused from the payload', () => {
-    expect(actions.SET_LISTBOX_FOCUSED(initialState, true).listboxFocused).toBe(true)
-    expect(actions.SET_LISTBOX_FOCUSED({ ...initialState, listboxFocused: true }, false).listboxFocused).toBe(false)
+    expect(actions.SET_LISTBOX_FOCUSED(initialState, true).listboxFocused).toBe(
+      true
+    )
+    expect(
+      actions.SET_LISTBOX_FOCUSED(
+        { ...initialState, listboxFocused: true },
+        false
+      ).listboxFocused
+    ).toBe(false)
   })
 })
 
 describe('SELECT_MARKER action', () => {
   it('adds a marker in single-select mode, clearing selectedFeatures', () => {
-    const state = { ...initialState, selectedFeatures: [{ featureId: 'f1' }], selectedMarkers: [] }
-    const result = actions.SELECT_MARKER(state, { markerId: 'm1', multiSelect: false })
+    const state = {
+      ...initialState,
+      selectedFeatures: [{ featureId: 'f1' }],
+      selectedMarkers: []
+    }
+    const result = actions.SELECT_MARKER(state, {
+      markerId: 'm1',
+      multiSelect: false
+    })
     expect(result.selectedMarkers).toEqual(['m1'])
     expect(result.selectedFeatures).toEqual([])
   })
 
   it('adds a marker in multi-select mode without clearing selectedFeatures', () => {
-    const state = { ...initialState, selectedFeatures: [{ featureId: 'f1' }], selectedMarkers: ['m1'] }
-    const result = actions.SELECT_MARKER(state, { markerId: 'm2', multiSelect: true })
+    const state = {
+      ...initialState,
+      selectedFeatures: [{ featureId: 'f1' }],
+      selectedMarkers: ['m1']
+    }
+    const result = actions.SELECT_MARKER(state, {
+      markerId: 'm2',
+      multiSelect: true
+    })
     expect(result.selectedMarkers).toEqual(['m1', 'm2'])
     expect(result.selectedFeatures).toEqual([{ featureId: 'f1' }])
   })
 
   it('is idempotent — does not change state if marker already selected', () => {
     const state = { ...initialState, selectedMarkers: ['m1'] }
-    const result = actions.SELECT_MARKER(state, { markerId: 'm1', multiSelect: false })
+    const result = actions.SELECT_MARKER(state, {
+      markerId: 'm1',
+      multiSelect: false
+    })
     expect(result).toBe(state)
   })
 })
@@ -228,7 +305,11 @@ describe('SET_SELECTED_FEATURES action', () => {
   it('replaces selectedFeatures', () => {
     const state = {
       ...initialState,
-      selectedFeatures: [{ featureId: 'A' }, { featureId: 'B' }, { featureId: 'C' }]
+      selectedFeatures: [
+        { featureId: 'A' },
+        { featureId: 'B' },
+        { featureId: 'C' }
+      ]
     }
     const trimmed = [{ featureId: 'A' }]
     const result = actions.SET_SELECTED_FEATURES(state, trimmed)
@@ -251,6 +332,6 @@ describe('actions object', () => {
       'SET_LISTBOX_ACTIVE',
       'SET_LISTBOX_FOCUSED'
     ])
-    Object.values(actions).forEach(fn => expect(typeof fn).toBe('function'))
+    Object.values(actions).forEach((fn) => expect(typeof fn).toBe('function'))
   })
 })

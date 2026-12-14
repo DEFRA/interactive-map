@@ -97,7 +97,12 @@ Plugins can expose methods that you call on the plugin instance:
 ```js
 // After map:ready, call methods on the plugin instance
 interactiveMap.on('map:ready', () => {
-  highlightPlugin.add('area-1', [[0, 0], [1, 0], [1, 1], [0, 1]])
+  highlightPlugin.add('area-1', [
+    [0, 0],
+    [1, 0],
+    [1, 1],
+    [0, 1]
+  ])
   highlightPlugin.remove('area-1')
 })
 ```

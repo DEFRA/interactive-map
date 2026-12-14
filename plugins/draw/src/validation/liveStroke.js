@@ -11,10 +11,14 @@ import { validateDisplayedGeometry } from './validateGeometry.js'
  * @returns {number} the id to pass to cancelFrame
  */
 export const requestFrame = (cb) =>
-  (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(cb) : setTimeout(cb, 16))
+  typeof requestAnimationFrame === 'function'
+    ? requestAnimationFrame(cb)
+    : setTimeout(cb, 16)
 /** @param {number} id - from requestFrame */
 export const cancelFrame = (id) =>
-  (typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame(id) : clearTimeout(id))
+  typeof cancelAnimationFrame === 'function'
+    ? cancelAnimationFrame(id)
+    : clearTimeout(id)
 
 /**
  * Engine-agnostic driver for a live validity signal while drawing/editing —
@@ -35,7 +39,10 @@ export const cancelFrame = (id) =>
  *   defaults to validateDisplayedGeometry (the invalid-stroke rules)
  * @returns {LiveStroke}
  */
-export const createLiveStroke = ({ onChange, validate = validateDisplayedGeometry }) => {
+export const createLiveStroke = ({
+  onChange,
+  validate = validateDisplayedGeometry
+}) => {
   let invalid = false
   /** @type {number | null} */
   let frame = null
@@ -43,7 +50,10 @@ export const createLiveStroke = ({ onChange, validate = validateDisplayedGeometr
   let pending = null
 
   const cancelPending = () => {
-    if (frame != null) { cancelFrame(frame); frame = null }
+    if (frame != null) {
+      cancelFrame(frame)
+      frame = null
+    }
     pending = null
   }
 
@@ -60,7 +70,9 @@ export const createLiveStroke = ({ onChange, validate = validateDisplayedGeometr
 
   const runUserRule = () => {
     frame = null
-    if (!pending) { return }
+    if (!pending) {
+      return
+    }
     const { feature, context, onGeometryPreview } = pending
     const { valid, reason } = validate(feature, context, { onGeometryPreview })
     flip(!valid, reason)
@@ -68,31 +80,41 @@ export const createLiveStroke = ({ onChange, validate = validateDisplayedGeometr
 
   return {
     // Re-evaluate the displayed geometry after a rubber-band move.
-    update ({ feature, context = {}, numVertices, onGeometryPreview }) {
+    update({ feature, context = {}, numVertices, onGeometryPreview }) {
       const ctx = { ...context, numVertices }
       // Default rules first, synchronously — immediate feedback on self-intersection / area.
       const base = validate(feature, ctx)
-      if (!base.valid) { cancelPending(); flip(true, base.reason); return }
+      if (!base.valid) {
+        cancelPending()
+        flip(true, base.reason)
+        return
+      }
       // Default rules pass — a user rule (if any) decides, throttled to one frame.
-      if (typeof onGeometryPreview !== 'function') { cancelPending(); flip(false, null); return }
+      if (typeof onGeometryPreview !== 'function') {
+        cancelPending()
+        flip(false, null)
+        return
+      }
       pending = { feature, context: ctx, onGeometryPreview }
-      if (frame == null) { frame = requestFrame(runUserRule) }
+      if (frame == null) {
+        frame = requestFrame(runUserRule)
+      }
     },
     // Authoritative external write — a committed verdict (events.js) or a mode
     // reset. Applies through the same flip guard so the cached state always
     // mirrors what is rendered, and drops any pending user-rule frame so a stale
     // live evaluation can't overwrite it a frame later.
-    set (next, reason) {
+    set(next, reason) {
       cancelPending()
       flip(next, reason ?? null)
     },
     // Re-assert the cached state through onChange unconditionally — for callers
     // whose rendered output was reset behind the controller's back (e.g. a map
     // style reload re-adding layers with their spec-default visibility).
-    refresh () {
+    refresh() {
       onChange(invalid, null)
     },
-    destroy () {
+    destroy() {
       cancelPending()
     }
   }

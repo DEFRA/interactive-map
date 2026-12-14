@@ -24,7 +24,15 @@ jest.mock('../utils/featureQueries.js', () => ({
 
 const square = (x0, y0, x1, y1) => ({
   type: 'Polygon',
-  coordinates: [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]]
+  coordinates: [
+    [
+      [x0, y0],
+      [x1, y0],
+      [x1, y1],
+      [x0, y1],
+      [x0, y0]
+    ]
+  ]
 })
 
 const geomA = square(0, 0, 1, 1)
@@ -36,7 +44,7 @@ const geomD = square(10, 0, 11, 1) // NOSONAR
 /* Helpers                                                            */
 /* ------------------------------------------------------------------ */
 
-const click = result =>
+const click = (result) =>
   act(() =>
     result.current.handleInteraction({
       point: { x: 10, y: 20 },
@@ -52,10 +60,19 @@ const makeMarkerEl = (rect) => ({
   }
 })
 
-const setup = (pluginOverrides = {}, markerItems = [], markerRefs = new Map()) => {
+const setup = (
+  pluginOverrides = {},
+  markerItems = [],
+  markerRefs = new Map()
+) => {
   const deps = {
     mapState: {
-      markers: { add: jest.fn(), remove: jest.fn(), items: markerItems, markerRefs },
+      markers: {
+        add: jest.fn(),
+        remove: jest.fn(),
+        items: markerItems,
+        markerRefs
+      },
       mapSizeScale: 1
     },
     pluginState: {
@@ -144,7 +161,12 @@ describe('DOM marker hit detection', () => {
   it('uses zero offset when marker element has no features container or parentElement', () => {
     // closest and parentElement both null — fallback parentRect { left: 0, top: 0 } should be used
     const markerEl = {
-      getBoundingClientRect: () => ({ left: 5, top: 15, right: 15, bottom: 25 }),
+      getBoundingClientRect: () => ({
+        left: 5,
+        top: 15,
+        right: 15,
+        bottom: 25
+      }),
       closest: () => null,
       parentElement: null
     }
@@ -190,11 +212,10 @@ describe('placeMarker mode', () => {
     expect(deps.pluginState.dispatch).toHaveBeenCalledWith({
       type: 'CLEAR_SELECTED_FEATURES'
     })
-    expect(deps.mapState.markers.add).toHaveBeenCalledWith(
-      'location',
-      [1, 2],
-      { symbol: 'pin', backgroundColor: 'red' }
-    )
+    expect(deps.mapState.markers.add).toHaveBeenCalledWith('location', [1, 2], {
+      symbol: 'pin',
+      backgroundColor: 'red'
+    })
     expect(deps.services.eventBus.emit).toHaveBeenCalledWith(
       'interact:markerchange',
       { coords: [1, 2] }
@@ -226,7 +247,9 @@ it('falls back to placeMarker when selectFeature finds no match', () => {
   featureQueries.getFeaturesAtPoint.mockReturnValue([])
   featureQueries.findMatchingFeature.mockReturnValue(null)
 
-  const { result, deps } = setup({ interactionModes: ['selectFeature', 'placeMarker'] })
+  const { result, deps } = setup({
+    interactionModes: ['selectFeature', 'placeMarker']
+  })
 
   click(result)
 
@@ -285,7 +308,9 @@ describe('deselectOnClickOutside', () => {
 
     click(result)
 
-    expect(deps.pluginState.dispatch).toHaveBeenCalledWith({ type: 'CLEAR_SELECTED_FEATURES' })
+    expect(deps.pluginState.dispatch).toHaveBeenCalledWith({
+      type: 'CLEAR_SELECTED_FEATURES'
+    })
     expect(deps.mapState.markers.add).not.toHaveBeenCalled()
   })
 
@@ -332,7 +357,11 @@ it('does not check markers when selectMarker is not in interactionModes', () => 
   const markerRefs = new Map([['marker-1', markerEl]])
   const markerItems = [{ id: 'marker-1', coords: [1, 2] }]
 
-  const { result, deps } = setup({ interactionModes: ['selectFeature'] }, markerItems, markerRefs)
+  const { result, deps } = setup(
+    { interactionModes: ['selectFeature'] },
+    markerItems,
+    markerRefs
+  )
   click(result)
 
   expect(deps.pluginState.dispatch).not.toHaveBeenCalledWith(
@@ -347,9 +376,25 @@ it('does not check markers when selectMarker is not in interactionModes', () => 
 
 it('emits selectionchange when features are selected', () => {
   const deps = {
-    mapState: { markers: { add: jest.fn(), remove: jest.fn(), items: [], markerRefs: new Map() }, mapSizeScale: 1 },
+    mapState: {
+      markers: {
+        add: jest.fn(),
+        remove: jest.fn(),
+        items: [],
+        markerRefs: new Map()
+      },
+      mapSizeScale: 1
+    },
     pluginState: {
-      selectedFeatures: [{ featureId: 'F1', layerId: 'l1', idProperty: 'id', properties: { name: 'A' }, geometry: { type: 'Point', coordinates: [0, 0] } }],
+      selectedFeatures: [
+        {
+          featureId: 'F1',
+          layerId: 'l1',
+          idProperty: 'id',
+          properties: { name: 'A' },
+          geometry: { type: 'Point', coordinates: [0, 0] }
+        }
+      ],
       selectedMarkers: []
     },
     services: { eventBus: { emit: jest.fn() } },
@@ -361,7 +406,15 @@ it('emits selectionchange when features are selected', () => {
   expect(deps.services.eventBus.emit).toHaveBeenCalledWith(
     'interact:selectionchange',
     expect.objectContaining({
-      selectedFeatures: [{ featureId: 'F1', layerId: 'l1', idProperty: 'id', properties: { name: 'A' }, geometryType: 'Point' }],
+      selectedFeatures: [
+        {
+          featureId: 'F1',
+          layerId: 'l1',
+          idProperty: 'id',
+          properties: { name: 'A' },
+          geometryType: 'Point'
+        }
+      ],
       selectedMarkers: [],
       contiguous: false
     })
@@ -373,12 +426,16 @@ it('skips emission when selection remains empty after being cleared', () => {
 
   // 1. First render with a feature (prev is null, emission happens)
   const { rerender } = renderHook(
-    ({ features }) => useInteractionHandlers({
-      mapState: { markers: { items: [], markerRefs: new Map() }, mapSizeScale: 1 },
-      pluginState: { selectedFeatures: features, selectedMarkers: [] },
-      services: { eventBus },
-      mapProvider: { getFeatureGeometry: jest.fn(() => null) }
-    }),
+    ({ features }) =>
+      useInteractionHandlers({
+        mapState: {
+          markers: { items: [], markerRefs: new Map() },
+          mapSizeScale: 1
+        },
+        pluginState: { selectedFeatures: features, selectedMarkers: [] },
+        services: { eventBus },
+        mapProvider: { getFeatureGeometry: jest.fn(() => null) }
+      }),
     { initialProps: { features: [{ id: 'f1' }] } }
   )
 
@@ -404,17 +461,25 @@ it('skips emission when selection remains empty after being cleared', () => {
 /* ------------------------------------------------------------------ */
 
 it('logs features when debug mode is enabled', () => {
-  const groupSpy = jest.spyOn(console, 'groupCollapsed').mockImplementation(() => {})
+  const groupSpy = jest
+    .spyOn(console, 'groupCollapsed')
+    .mockImplementation(() => {})
   const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {})
-  const groupEndSpy = jest.spyOn(console, 'groupEnd').mockImplementation(() => {})
+  const groupEndSpy = jest
+    .spyOn(console, 'groupEnd')
+    .mockImplementation(() => {})
 
   const { result } = setup({ debug: true })
 
   click(result)
 
-  expect(groupSpy).toHaveBeenCalledWith(expect.stringContaining('[interact] click ('))
+  expect(groupSpy).toHaveBeenCalledWith(
+    expect.stringContaining('[interact] click (')
+  )
   expect(groupSpy).toHaveBeenCalledWith(expect.stringContaining('1 feature'))
-  expect(logSpy).toHaveBeenCalledWith(expect.objectContaining({ layer: 'parcels' }))
+  expect(logSpy).toHaveBeenCalledWith(
+    expect.objectContaining({ layer: 'parcels' })
+  )
   expect(groupEndSpy).toHaveBeenCalled()
 
   groupSpy.mockRestore()
@@ -423,7 +488,9 @@ it('logs features when debug mode is enabled', () => {
 })
 
 it('uses plural label when multiple features are found', () => {
-  const groupSpy = jest.spyOn(console, 'groupCollapsed').mockImplementation(() => {})
+  const groupSpy = jest
+    .spyOn(console, 'groupCollapsed')
+    .mockImplementation(() => {})
   jest.spyOn(console, 'log').mockImplementation(() => {})
   jest.spyOn(console, 'groupEnd').mockImplementation(() => {})
 
@@ -447,7 +514,11 @@ const existingFeature = { featureId: 'P0', layerId: 'parcels', geometry: geomA }
 
 describe('contiguous enforcement — selecting features', () => {
   it('allows first selection when no features already selected', () => {
-    const { result, deps } = setup({ contiguous: true, multiSelect: true, selectedFeatures: [] })
+    const { result, deps } = setup({
+      contiguous: true,
+      multiSelect: true,
+      selectedFeatures: []
+    })
 
     click(result)
 
@@ -458,7 +529,11 @@ describe('contiguous enforcement — selecting features', () => {
 
   it('allows adding a contiguous feature', () => {
     // baseFeature has geomB which shares an edge with geomA (existingFeature)
-    const { result, deps } = setup({ contiguous: true, multiSelect: true, selectedFeatures: [existingFeature] })
+    const { result, deps } = setup({
+      contiguous: true,
+      multiSelect: true,
+      selectedFeatures: [existingFeature]
+    })
 
     click(result)
 
@@ -473,18 +548,33 @@ describe('contiguous enforcement — selecting features', () => {
       feature: { ...baseFeature, geometry: geomD },
       config: { layerId: 'parcels', idProperty: 'parcelId' }
     })
-    const { result, deps } = setup({ contiguous: true, multiSelect: true, selectedFeatures: [existingFeature] })
+    const { result, deps } = setup({
+      contiguous: true,
+      multiSelect: true,
+      selectedFeatures: [existingFeature]
+    })
 
     click(result)
 
     expect(deps.pluginState.dispatch).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'TOGGLE_SELECTED_FEATURES', payload: expect.objectContaining({ replaceAll: true }) })
+      expect.objectContaining({
+        type: 'TOGGLE_SELECTED_FEATURES',
+        payload: expect.objectContaining({ replaceAll: true })
+      })
     )
   })
 
   it('allows deselecting an already-selected feature regardless of contiguity', () => {
-    const alreadySelected = { featureId: 'P1', layerId: 'parcels', geometry: geomB }
-    const { result, deps } = setup({ contiguous: true, multiSelect: true, selectedFeatures: [alreadySelected] })
+    const alreadySelected = {
+      featureId: 'P1',
+      layerId: 'parcels',
+      geometry: geomB
+    }
+    const { result, deps } = setup({
+      contiguous: true,
+      multiSelect: true,
+      selectedFeatures: [alreadySelected]
+    })
 
     click(result)
 
@@ -501,7 +591,11 @@ describe('contiguous enforcement — bypass conditions', () => {
       feature: { ...baseFeature, geometry: geomD },
       config: { layerId: 'parcels', idProperty: 'parcelId' }
     })
-    const { result, deps } = setup({ contiguous: false, multiSelect: true, selectedFeatures: [existingFeature] })
+    const { result, deps } = setup({
+      contiguous: false,
+      multiSelect: true,
+      selectedFeatures: [existingFeature]
+    })
 
     click(result)
 
@@ -516,7 +610,11 @@ describe('contiguous enforcement — bypass conditions', () => {
       feature: { ...baseFeature, geometry: geomD },
       config: { layerId: 'parcels', idProperty: 'parcelId' }
     })
-    const { result, deps } = setup({ contiguous: true, multiSelect: false, selectedFeatures: [existingFeature] })
+    const { result, deps } = setup({
+      contiguous: true,
+      multiSelect: false,
+      selectedFeatures: [existingFeature]
+    })
 
     click(result)
 
@@ -527,57 +625,102 @@ describe('contiguous enforcement — bypass conditions', () => {
 
   it('falls through to normal toggle when selected features have no usable geometry', () => {
     const noGeomFeature = { featureId: 'P0', layerId: 'parcels' }
-    const { result, deps } = setup({ contiguous: true, multiSelect: true, selectedFeatures: [noGeomFeature] })
+    const { result, deps } = setup({
+      contiguous: true,
+      multiSelect: true,
+      selectedFeatures: [noGeomFeature]
+    })
 
     click(result)
 
     expect(deps.pluginState.dispatch).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'TOGGLE_SELECTED_FEATURES', payload: expect.not.objectContaining({ replaceAll: true }) })
+      expect.objectContaining({
+        type: 'TOGGLE_SELECTED_FEATURES',
+        payload: expect.not.objectContaining({ replaceAll: true })
+      })
     )
   })
 })
 
 describe('contiguous enforcement — geometry enrichment', () => {
   it('uses the geometry returned by the provider as the dispatched geometry', () => {
-    const enriched = { type: 'MultiPolygon', coordinates: [[[[0, 0], [1, 0], [1, 1], [0, 0]]]] }
-    const { result, deps } = setup({ contiguous: false, multiSelect: true, selectedFeatures: [] })
+    const enriched = {
+      type: 'MultiPolygon',
+      coordinates: [
+        [
+          [
+            [0, 0],
+            [1, 0],
+            [1, 1],
+            [0, 0]
+          ]
+        ]
+      ]
+    }
+    const { result, deps } = setup({
+      contiguous: false,
+      multiSelect: true,
+      selectedFeatures: []
+    })
     deps.mapProvider.getFeatureGeometry.mockReturnValue(enriched)
 
     click(result)
 
     expect(deps.pluginState.dispatch).toHaveBeenCalledWith(
-      expect.objectContaining({ payload: expect.objectContaining({ geometry: enriched }) })
+      expect.objectContaining({
+        payload: expect.objectContaining({ geometry: enriched })
+      })
     )
   })
 
   it('uses stored geometry when provider returns null', () => {
-    const { result, deps } = setup({ contiguous: false, multiSelect: true, selectedFeatures: [] })
+    const { result, deps } = setup({
+      contiguous: false,
+      multiSelect: true,
+      selectedFeatures: []
+    })
     deps.mapProvider.getFeatureGeometry.mockReturnValue(null)
 
     click(result)
 
     expect(deps.pluginState.dispatch).toHaveBeenCalledWith(
-      expect.objectContaining({ payload: expect.objectContaining({ geometry: baseFeature.geometry }) })
+      expect.objectContaining({
+        payload: expect.objectContaining({ geometry: baseFeature.geometry })
+      })
     )
   })
 
   it('uses stored geometry when provider has no getFeatureGeometry', () => {
-    const { result, deps } = setup({ contiguous: false, multiSelect: true, selectedFeatures: [] })
+    const { result, deps } = setup({
+      contiguous: false,
+      multiSelect: true,
+      selectedFeatures: []
+    })
     deps.mapProvider.getFeatureGeometry = undefined
 
     click(result)
 
     expect(deps.pluginState.dispatch).toHaveBeenCalledWith(
-      expect.objectContaining({ payload: expect.objectContaining({ geometry: baseFeature.geometry }) })
+      expect.objectContaining({
+        payload: expect.objectContaining({ geometry: baseFeature.geometry })
+      })
     )
   })
 
   it('falls through to normal toggle when clicked feature has no geometry', () => {
     featureQueries.findMatchingFeature.mockReturnValue({
-      feature: { properties: { parcelId: 'P1' }, geometry: null, layer: { id: 'parcels' } },
+      feature: {
+        properties: { parcelId: 'P1' },
+        geometry: null,
+        layer: { id: 'parcels' }
+      },
       config: { layerId: 'parcels', idProperty: 'parcelId' }
     })
-    const { result, deps } = setup({ contiguous: true, multiSelect: true, selectedFeatures: [existingFeature] })
+    const { result, deps } = setup({
+      contiguous: true,
+      multiSelect: true,
+      selectedFeatures: [existingFeature]
+    })
 
     click(result)
 
@@ -613,7 +756,11 @@ describe('contiguous enforcement — deselect splits', () => {
   it('uses normal toggle when deselecting an end feature leaves a contiguous set', () => {
     // A-B-C selected; deselect C (override mock to return P2); remaining [A, B] share the x=1 edge
     featureQueries.findMatchingFeature.mockReturnValue({
-      feature: { properties: { parcelId: 'P2' }, geometry: { type: 'Polygon' }, layer: { id: 'parcels' } },
+      feature: {
+        properties: { parcelId: 'P2' },
+        geometry: { type: 'Polygon' },
+        layer: { id: 'parcels' }
+      },
       config: { layerId: 'parcels', idProperty: 'parcelId' }
     })
     const { result, deps } = setup({

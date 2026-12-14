@@ -18,7 +18,12 @@ describe('createButton', () => {
   })
 
   it('creates button with correct attributes and inserts before rootEl', () => {
-    const config = { id: 'map', buttonText: 'View Map', buttonClass: 'custom-btn', mapViewQueryParam: 'mv' }
+    const config = {
+      id: 'map',
+      buttonText: 'View Map',
+      buttonClass: 'custom-btn',
+      mapViewQueryParam: 'mv'
+    }
     button = createButton(config, rootEl, handleClick)
 
     const expectedHref = new URL(window.location.href)
@@ -33,10 +38,18 @@ describe('createButton', () => {
   })
 
   it('prevents default and calls handleClick on click', () => {
-    const config = { id: 'map', buttonText: 'View Map', buttonClass: 'custom-btn', mapViewQueryParam: 'mv' }
+    const config = {
+      id: 'map',
+      buttonText: 'View Map',
+      buttonClass: 'custom-btn',
+      mapViewQueryParam: 'mv'
+    }
     button = createButton(config, rootEl, handleClick)
 
-    const clickEvent = new MouseEvent('click', { bubbles: true, cancelable: true })
+    const clickEvent = new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true
+    })
     const preventDefaultSpy = jest.spyOn(clickEvent, 'preventDefault')
 
     button.dispatchEvent(clickEvent)
@@ -46,7 +59,12 @@ describe('createButton', () => {
   })
 
   it('builds href with map param and preserves existing query params', () => {
-    const config = { id: 'map', buttonText: 'View Map', buttonClass: 'custom-btn', mapViewQueryParam: 'mv' }
+    const config = {
+      id: 'map',
+      buttonText: 'View Map',
+      buttonClass: 'custom-btn',
+      mapViewQueryParam: 'mv'
+    }
     button = createButton(config, rootEl, handleClick)
 
     const url = new URL(button.getAttribute('href'))
@@ -56,7 +74,12 @@ describe('createButton', () => {
 
   it('sets correct href even when no existing query params', () => {
     window.history.replaceState({}, '', '/test') // no query
-    const config = { id: 'map', buttonText: 'View Map', buttonClass: 'custom-btn', mapViewQueryParam: 'mv' }
+    const config = {
+      id: 'map',
+      buttonText: 'View Map',
+      buttonClass: 'custom-btn',
+      mapViewQueryParam: 'mv'
+    }
     button = createButton(config, rootEl, handleClick)
 
     const url = new URL(button.getAttribute('href'))
@@ -65,7 +88,12 @@ describe('createButton', () => {
   })
 
   it('uses a custom mapViewQueryParam in the button href', () => {
-    const config = { id: 'map', buttonText: 'View Map', buttonClass: 'custom-btn', mapViewQueryParam: 'view' }
+    const config = {
+      id: 'map',
+      buttonText: 'View Map',
+      buttonClass: 'custom-btn',
+      mapViewQueryParam: 'view'
+    }
     button = createButton(config, rootEl, handleClick)
 
     const url = new URL(button.getAttribute('href'))

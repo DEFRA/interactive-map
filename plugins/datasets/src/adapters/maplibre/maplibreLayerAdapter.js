@@ -1,4 +1,8 @@
-import { addDatasetLayers, cancelPendingFetch, isLngLatMap } from './layerBuilders.js'
+import {
+  addDatasetLayers,
+  cancelPendingFetch,
+  isLngLatMap
+} from './layerBuilders.js'
 import { MapLibreDataset } from './registry/mapLibreDataset.js'
 import { MapboxStyleLayerAdapter } from '../mapboxStyleLayerAdapter.js'
 
@@ -21,9 +25,13 @@ import { MapboxStyleLayerAdapter } from '../mapboxStyleLayerAdapter.js'
  * @param {string} idProperty
  * @returns {Feature}
  */
-const withPromotedId = (feature, idProperty) => feature.properties?.[idProperty] == null
-  ? { ...feature, properties: { ...feature.properties, [idProperty]: feature.id } }
-  : feature
+const withPromotedId = (feature, idProperty) =>
+  feature.properties?.[idProperty] == null
+    ? {
+        ...feature,
+        properties: { ...feature.properties, [idProperty]: feature.id }
+      }
+    : feature
 
 /**
  * MapLibre GL JS implementation of the LayerAdapter interface for the datasets plugin.
@@ -46,15 +54,22 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
    * @param {PatternRegistry} patternRegistry
    * @param {DatasetRegistry} datasetRegistry - This plugin instance's dataset registry
    */
-  constructor (mapProvider, symbolRegistry, patternRegistry, datasetRegistry) {
+  constructor(mapProvider, symbolRegistry, patternRegistry, datasetRegistry) {
     // importLayerAdapter picks this adapter only for the MapLibre provider, and initialiseDatasets
     // gives the registry this adapter's createDataset, so the registry holds MapLibreDatasets
-    super(/** @type {MaplibreDatasetsProvider} */ (mapProvider), symbolRegistry, patternRegistry,
-      /** @type {DatasetRegistry<MapLibreDataset>} */ (datasetRegistry))
+    super(
+      /** @type {MaplibreDatasetsProvider} */ (mapProvider),
+      symbolRegistry,
+      patternRegistry,
+      /** @type {DatasetRegistry<MapLibreDataset>} */ (datasetRegistry)
+    )
     // datasetId → sourceId, used by setData to update the correct source
     /** @type {Map<string, string | undefined>} */
     this._datasetSourceMap = new Map()
-    const debugWindow = /** @type {Window & { _datasetSourceMap?: Map<string, string | undefined> }} */ (window)
+    const debugWindow =
+      /** @type {Window & { _datasetSourceMap?: Map<string, string | undefined> }} */ (
+        window
+      )
     debugWindow._datasetSourceMap = this._datasetSourceMap // Expose for debugging
     // Tracks all active symbol-type layer IDs so non-symbol layers can be kept below them
     /** @type {Set<string>} */
@@ -70,7 +85,7 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
    * @param {DatasetRegistry<MapLibreDataset>} datasetRegistry
    * @returns {MapLibreDataset}
    */
-  createDataset (datasetDefinition, datasetRegistry) {
+  createDataset(datasetDefinition, datasetRegistry) {
     return new MapLibreDataset(datasetDefinition, datasetRegistry)
   }
 
@@ -80,17 +95,20 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
    * Initialise all datasets: register patterns, add layers, then wait for idle.
    * @returns {Promise<void>} Resolves once the map has processed all layers.
    */
-  async init () {
-    const { patternConfigs, symbolConfigs } = this._datasetRegistry.getPatternAndSymbolConfigs()
+  async init() {
+    const { patternConfigs, symbolConfigs } =
+      this._datasetRegistry.getPatternAndSymbolConfigs()
     await this.addPatternsAndSymbolsToMap(patternConfigs, symbolConfigs)
 
     this._symbolLayerIds.clear()
-    this._datasetRegistry.forEachDataset(registryDataset => this._addLayers(registryDataset))
-    await new Promise(resolve => this._map.once('idle', resolve))
+    this._datasetRegistry.forEachDataset((registryDataset) =>
+      this._addLayers(registryDataset)
+    )
+    await new Promise((resolve) => this._map.once('idle', resolve))
   }
 
   /** @param {string} layerId */
-  removeLayer (layerId) {
+  removeLayer(layerId) {
     if (this._map.getLayer(layerId)) {
       this._map.removeLayer(layerId)
     }
@@ -102,11 +120,15 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
    * @param {ResolvedDatasetStyle[]} symbols - the styles of the datasets with a symbol
    * @returns {Promise<[void, void]>}
    */
-  async addPatternsAndSymbolsToMap (patterns, symbols) {
+  async addPatternsAndSymbolsToMap(patterns, symbols) {
     const mapStyle = this._datasetRegistry.mapStyle
     const mapStyleId = mapStyle.id
     return Promise.all([
-      this._mapProvider.addPatternsToMap(patterns, mapStyleId, this._patternRegistry),
+      this._mapProvider.addPatternsToMap(
+        patterns,
+        mapStyleId,
+        this._patternRegistry
+      ),
       this._mapProvider.addSymbolsToMap(symbols, mapStyle, this._symbolRegistry)
     ])
   }
@@ -114,12 +136,14 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
   /**
    * Remove all layers and sources for the given datasets.
    */
-  destroy () {
+  destroy() {
     /** @type {Set<string>} */
     const removedSourceIds = new Set()
-    this._datasetRegistry.forEachDataset(registryDataset => {
+    this._datasetRegistry.forEachDataset((registryDataset) => {
       const sourceId = registryDataset.sourceId
-      this._getLayersUsingSource(sourceId).forEach(layerId => this.removeLayer(layerId))
+      this._getLayersUsingSource(sourceId).forEach((layerId) =>
+        this.removeLayer(layerId)
+      )
       if (!removedSourceIds.has(sourceId) && this._map.getSource(sourceId)) {
         this._map.removeSource(sourceId)
         removedSourceIds.add(sourceId)
@@ -133,23 +157,26 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
    * then reapply cached dynamic source data and hidden-feature filters.
    * @returns {Promise<void>}
    */
-  async onMapStyleChange () {
+  async onMapStyleChange() {
     // MapLibre wipes all sources/layers on style change — must wait for idle first
-    await new Promise(resolve => this._map.once('idle', resolve))
+    await new Promise((resolve) => this._map.once('idle', resolve))
 
-    const { patternConfigs, symbolConfigs } = this._datasetRegistry.getPatternAndSymbolConfigs()
+    const { patternConfigs, symbolConfigs } =
+      this._datasetRegistry.getPatternAndSymbolConfigs()
     await this.addPatternsAndSymbolsToMap(patternConfigs, symbolConfigs)
     this._symbolLayerIds.clear()
 
-    this._datasetRegistry.forEachDataset(registryDataset => {
+    this._datasetRegistry.forEachDataset((registryDataset) => {
       this._addLayers(registryDataset)
       this._applyFeatureFilter(registryDataset)
     })
 
     // Re-push cached data for dynamic sources. They are attached once init has resolved; a style
     // change before then would throw here (a known issue)
-    const dynamicSources = /** @type {Map<string, DynamicSource>} */ (this.dynamicSources)
-    dynamicSources.forEach(source => source.reapply())
+    const dynamicSources = /** @type {Map<string, DynamicSource>} */ (
+      this.dynamicSources
+    )
+    dynamicSources.forEach((source) => source.reapply())
   }
 
   /**
@@ -157,10 +184,11 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
    * Called when the map size changes so symbols are rasterised at the correct resolution.
    * @returns {Promise<void>}
    */
-  async onMapSizeChange () {
+  async onMapSizeChange() {
     const { mapStyle } = this._datasetRegistry
     const pixelRatio = this._pixelRatio
-    const { patternConfigs, symbolConfigs } = this._datasetRegistry.getPatternAndSymbolConfigs()
+    const { patternConfigs, symbolConfigs } =
+      this._datasetRegistry.getPatternAndSymbolConfigs()
     await this.addPatternsAndSymbolsToMap(patternConfigs, symbolConfigs)
     // A later size change has moved the map on to another ratio while these images were being
     // registered — its own call applies that ratio's images, which may not be registered yet
@@ -168,17 +196,30 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
       return
     }
 
-    this._datasetRegistry.forEach(registryDataset => {
+    this._datasetRegistry.forEach((registryDataset) => {
       const { fillLayerId, symbolLayerId } = registryDataset
-      if (symbolLayerId && this._symbolLayerIds.has(symbolLayerId) && this._map.getLayer(symbolLayerId)) {
-        const imageId = this._symbolRegistry.getSymbolImageId(registryDataset.style, mapStyle, 'normal', pixelRatio)
+      if (
+        symbolLayerId &&
+        this._symbolLayerIds.has(symbolLayerId) &&
+        this._map.getLayer(symbolLayerId)
+      ) {
+        const imageId = this._symbolRegistry.getSymbolImageId(
+          registryDataset.style,
+          mapStyle,
+          'normal',
+          pixelRatio
+        )
         if (imageId) {
           this._map.setLayoutProperty(symbolLayerId, 'icon-image', imageId)
         }
         return
       }
       if (fillLayerId && this._map.getLayer(fillLayerId)) {
-        const imageId = this._patternRegistry.getPatternImageId(registryDataset.style, mapStyle.id, pixelRatio)
+        const imageId = this._patternRegistry.getPatternImageId(
+          registryDataset.style,
+          mapStyle.id,
+          pixelRatio
+        )
         if (imageId) {
           this._map.setPaintProperty(fillLayerId, 'fill-pattern', imageId)
         }
@@ -194,8 +235,11 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
    * @param {MapLibreDataset} registryDataset
    * @returns {Promise<[void, void]>}
    */
-  _registerPatternsAndSymbols (registryDataset) {
-    return this.addPatternsAndSymbolsToMap(registryDataset.patternConfigs, registryDataset.symbolConfigs)
+  _registerPatternsAndSymbols(registryDataset) {
+    return this.addPatternsAndSymbolsToMap(
+      registryDataset.patternConfigs,
+      registryDataset.symbolConfigs
+    )
   }
 
   /**
@@ -204,18 +248,21 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
    * only removed when no other remaining dataset references them.
    * @param {string} datasetId
    */
-  removeDataset (datasetId) {
+  removeDataset(datasetId) {
     const registryDataset = this._datasetRegistry.getDataset(datasetId)
     if (!registryDataset) {
       return
     }
     const { sourceId, layerIds } = registryDataset
     // Remove all layers for this dataset (including sublayers, which share the same source)
-    layerIds.forEach(layerId => this.removeLayer(layerId))
+    layerIds.forEach((layerId) => this.removeLayer(layerId))
 
     // Remove source if no other dataset is using it
-    const sourceIsShared = this._datasetRegistry.topLevelDatasets()
-      .some(dataset => dataset.id !== datasetId && dataset.sourceId === sourceId)
+    const sourceIsShared = this._datasetRegistry
+      .topLevelDatasets()
+      .some(
+        (dataset) => dataset.id !== datasetId && dataset.sourceId === sourceId
+      )
 
     if (!sourceIsShared && this._map.getSource(sourceId)) {
       this._map.removeSource(sourceId)
@@ -230,7 +277,7 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
    * Show/Hide features by updating the layer exclusion filter.
    * @param {string} datasetId
    */
-  applyFeatureFilter (datasetId) {
+  applyFeatureFilter(datasetId) {
     const registryDataset = this._datasetRegistry.getDataset(datasetId)
     if (!registryDataset) {
       return
@@ -244,10 +291,12 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
    * @param {string} datasetId - Updated dataset (style changes already merged in)
    * @returns {Promise<void>}
    */
-  async applyStyle (datasetId) {
+  async applyStyle(datasetId) {
     // Known issue: unlike the other methods, this does not check that the dataset exists
-    const registryDataset = /** @type {MapLibreDataset} */ (this._datasetRegistry.getDataset(datasetId))
-    registryDataset.layerIds.forEach(layerId => this.removeLayer(layerId))
+    const registryDataset = /** @type {MapLibreDataset} */ (
+      this._datasetRegistry.getDataset(datasetId)
+    )
+    registryDataset.layerIds.forEach((layerId) => this.removeLayer(layerId))
     await this._registerPatternsAndSymbols(registryDataset)
     this._addLayers(registryDataset)
   }
@@ -259,7 +308,7 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
    * @param {string} datasetId
    * @param {FeatureCollection} geojson - GeoJSON FeatureCollection in the map's CRS
    */
-  setData (datasetId, geojson) {
+  setData(datasetId, geojson) {
     const source = this._getGeoJSONSource(datasetId)
     if (!source) {
       return
@@ -268,9 +317,16 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
     cancelPendingFetch(source)
     const idProperty = this._getDynamicIdProperty(datasetId)
     const lngLatGeoJSON = this._toLngLat(datasetId, geojson)
-    source.setData(idProperty && lngLatGeoJSON?.features // NOSONAR: this promise only signals completion and cannot reject; MapLibre reports failures through the map's error event
-      ? { ...lngLatGeoJSON, features: lngLatGeoJSON.features.map(feature => withPromotedId(feature, idProperty)) }
-      : lngLatGeoJSON)
+    source.setData(
+      idProperty && lngLatGeoJSON?.features // NOSONAR: this promise only signals completion and cannot reject; MapLibre reports failures through the map's error event
+        ? {
+            ...lngLatGeoJSON,
+            features: lngLatGeoJSON.features.map((feature) =>
+              withPromotedId(feature, idProperty)
+            )
+          }
+        : lngLatGeoJSON
+    )
   }
 
   /**
@@ -278,14 +334,21 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
    * @param {string} datasetId
    * @param {DynamicSourceChanges} changes - Features to add, and IDs of features to remove
    */
-  updateData (datasetId, { add, remove }) {
+  updateData(datasetId, { add, remove }) {
     const source = this._getGeoJSONSource(datasetId)
     if (!source) {
       return
     }
     // Dynamic sources pass changes only for datasets with an idProperty (see createDynamicSource.js)
-    const idProperty = /** @type {string} */ (this._getDynamicIdProperty(datasetId))
-    source.updateData({ add: add.map(feature => withPromotedId(this._featureToLngLat(feature), idProperty)), remove }) // NOSONAR: this promise only signals completion and cannot reject; MapLibre reports failures through the map's error event
+    const idProperty = /** @type {string} */ (
+      this._getDynamicIdProperty(datasetId)
+    )
+    source.updateData({
+      add: add.map((feature) =>
+        withPromotedId(this._featureToLngLat(feature), idProperty)
+      ),
+      remove
+    }) // NOSONAR: this promise only signals completion and cannot reject; MapLibre reports failures through the map's error event
   }
 
   // ─── Private ─────────────────────────────────────────────────────────────────
@@ -299,14 +362,22 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
    * @param {FeatureCollection} geojson - In the map's CRS
    * @returns {FeatureCollection} In lng/lat
    */
-  _toLngLat (datasetId, geojson) {
+  _toLngLat(datasetId, geojson) {
     if (isLngLatMap(this._mapProvider)) {
       return geojson
     }
-    if (geojson?.type !== 'FeatureCollection' || !this._datasetRegistry.getDataset(datasetId)?.hasDynamicGeoJSON) {
+    if (
+      geojson?.type !== 'FeatureCollection' ||
+      !this._datasetRegistry.getDataset(datasetId)?.hasDynamicGeoJSON
+    ) {
       return this._mapProvider.geojsonToLngLat(geojson)
     }
-    return { ...geojson, features: geojson.features.map(feature => this._featureToLngLat(feature)) }
+    return {
+      ...geojson,
+      features: geojson.features.map((feature) =>
+        this._featureToLngLat(feature)
+      )
+    }
   }
 
   /**
@@ -315,12 +386,15 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
    * @param {Feature} feature - In the map's CRS
    * @returns {Feature} In lng/lat
    */
-  _featureToLngLat (feature) {
+  _featureToLngLat(feature) {
     if (isLngLatMap(this._mapProvider)) {
       return feature
     }
     if (!this._lngLatFeatures.has(feature)) {
-      this._lngLatFeatures.set(feature, this._mapProvider.geojsonToLngLat(feature))
+      this._lngLatFeatures.set(
+        feature,
+        this._mapProvider.geojsonToLngLat(feature)
+      )
     }
     return /** @type {Feature} */ (this._lngLatFeatures.get(feature))
   }
@@ -329,45 +403,61 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
    * @param {string} datasetId
    * @returns {string | undefined}
    */
-  _getDynamicIdProperty (datasetId) {
-    return this._datasetRegistry.getDataset(datasetId)?.dynamicGeoJSON?.idProperty
+  _getDynamicIdProperty(datasetId) {
+    return this._datasetRegistry.getDataset(datasetId)?.dynamicGeoJSON
+      ?.idProperty
   }
 
   /**
    * @param {string} datasetId
    * @returns {GeoJSONSource | null}
    */
-  _getGeoJSONSource (datasetId) {
+  _getGeoJSONSource(datasetId) {
     const sourceId = this._datasetSourceMap.get(datasetId)
     // The check below returns only a source with setData, i.e. a GeoJSON source
-    const source = /** @type {GeoJSONSource | undefined} */ (sourceId && this._map.getSource(sourceId))
+    const source = /** @type {GeoJSONSource | undefined} */ (
+      sourceId && this._map.getSource(sourceId)
+    )
     return typeof source?.setData === 'function' ? source : null
   }
 
   /** @param {MapLibreDataset} registryDataset */
-  _addLayers (registryDataset) {
+  _addLayers(registryDataset) {
     const { mapStyle } = this._datasetRegistry
-    const sourceId = addDatasetLayers(this._mapProvider, registryDataset, mapStyle, this._symbolRegistry, this._patternRegistry, this._pixelRatio)
+    const sourceId = addDatasetLayers(
+      this._mapProvider,
+      registryDataset,
+      mapStyle,
+      this._symbolRegistry,
+      this._patternRegistry,
+      this._pixelRatio
+    )
     this._datasetSourceMap.set(registryDataset.id, sourceId)
     this._maintainSymbolOrdering(registryDataset)
   }
 
   /** @returns {string | null} */
-  _getFirstSymbolLayerId () {
+  _getFirstSymbolLayerId() {
     const style = this._map.getStyle()
     if (!style?.layers) {
       return null
     }
-    const layer = style.layers.find(styleLayer => this._symbolLayerIds.has(styleLayer.id))
+    const layer = style.layers.find((styleLayer) =>
+      this._symbolLayerIds.has(styleLayer.id)
+    )
     return layer?.id ?? null
   }
 
   /** @param {MapLibreDataset} registryDataset */
-  _maintainSymbolOrdering (registryDataset) {
+  _maintainSymbolOrdering(registryDataset) {
     // A sublayer's parent is in the registry
-    registryDataset = registryDataset.isSublayer ? /** @type {MapLibreDataset} */ (registryDataset.parent) : registryDataset
-    const layerIds = registryDataset.layerIds.filter(id => id && this._map.getLayer(id))
-    layerIds.forEach(id => {
+    registryDataset = registryDataset.isSublayer
+      ? /** @type {MapLibreDataset} */ (registryDataset.parent)
+      : registryDataset
+    const layerIds = registryDataset.layerIds.filter(
+      (id) => id && this._map.getLayer(id)
+    )
+    layerIds.forEach((id) => {
       if (this._map.getLayer(id)?.type === 'symbol') {
         this._symbolLayerIds.add(id)
       } else {
@@ -378,7 +468,7 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
     if (!firstSymbolId) {
       return
     }
-    layerIds.forEach(id => {
+    layerIds.forEach((id) => {
       if (!this._symbolLayerIds.has(id)) {
         this._map.moveLayer(id, firstSymbolId)
       }
@@ -389,20 +479,23 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
    * @param {string} layerId
    * @param {'visible' | 'none'} visibility
    */
-  _setLayerVisibility (layerId, visibility) {
+  _setLayerVisibility(layerId, visibility) {
     if (this._map.getLayer(layerId)) {
       this._map.setLayoutProperty(layerId, 'visibility', visibility)
     }
   }
 
   /** @param {MapLibreDataset} registryDataset */
-  _applyFeatureFilter (registryDataset) {
+  _applyFeatureFilter(registryDataset) {
     const layersWithFilters = registryDataset.getLayersWithFilters()
     layersWithFilters.forEach(({ layerIds, filter }) => {
-      layerIds.forEach(layerId => {
+      layerIds.forEach((layerId) => {
         if (this._map.getLayer(layerId)) {
           // The filter is a style spec expression
-          this._map.setFilter(layerId, /** @type {FilterSpecification | null} */ (filter))
+          this._map.setFilter(
+            layerId,
+            /** @type {FilterSpecification | null} */ (filter)
+          )
         }
       })
     })
@@ -412,7 +505,7 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
    * @param {string} layerId
    * @param {number} opacity
    */
-  _setLayerOpacity (layerId, opacity) {
+  _setLayerOpacity(layerId, opacity) {
     const layer = this._map.getLayer(layerId)
     if (!layer) {
       return
@@ -427,14 +520,19 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
    * @param {string} sourceId
    * @returns {string[]}
    */
-  _getLayersUsingSource (sourceId) {
+  _getLayersUsingSource(sourceId) {
     const style = this._map.getStyle()
     if (!style?.layers) {
       return []
     }
-    return style.layers
-      // A background layer has no source
-      .filter(layer => /** @type {{ source?: string }} */ (layer).source === sourceId)
-      .map(layer => layer.id)
+    return (
+      style.layers
+        // A background layer has no source
+        .filter(
+          (layer) =>
+            /** @type {{ source?: string }} */ (layer).source === sourceId
+        )
+        .map((layer) => layer.id)
+    )
   }
 }

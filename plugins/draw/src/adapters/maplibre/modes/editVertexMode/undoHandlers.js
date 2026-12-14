@@ -17,7 +17,7 @@ export const undoHandlers = {
    * @this {EditVertexContext}
    * @param {EditVertexState} state
    */
-  handleUndo (state) {
+  handleUndo(state) {
     const undoStack = this.map._undoStack
     if (!undoStack || undoStack.length === 0) {
       return
@@ -47,15 +47,19 @@ export const undoHandlers = {
    * @param {EditVertexState} state
    * @param {MoveVertexOp} op
    */
-  undoMoveVertex (state, op) {
+  undoMoveVertex(state, op) {
     const { vertexIndex, previousPosition, featureId } = op
     const feature = this.getFeature(featureId)
-    if (!feature) { return }
+    if (!feature) {
+      return
+    }
 
     const geojson = feature.toGeoJSON()
     const segments = getRingSegments(feature)
     const result = getSegmentForIndex(segments, vertexIndex)
-    if (!result) { return }
+    if (!result) {
+      return
+    }
 
     const coords = getModifiableCoords(geojson, result.segment.path)
     coords[result.localIdx] = previousPosition
@@ -64,7 +68,10 @@ export const undoHandlers = {
     // Update touch vertex target position
     const vertex = state.vertices[state.selectedVertexIndex]
     if (vertex) {
-      this.updateTouchVertexTarget(state, scalePoint(this.map.project(vertex), state.scale))
+      this.updateTouchVertexTarget(
+        state,
+        scalePoint(this.map.project(vertex), state.scale)
+      )
     }
   },
 
@@ -73,15 +80,19 @@ export const undoHandlers = {
    * @param {EditVertexState} state
    * @param {InsertVertexOp} op
    */
-  undoInsertVertex (state, op) {
+  undoInsertVertex(state, op) {
     const { vertexIndex, featureId } = op
     const feature = this.getFeature(featureId)
-    if (!feature) { return }
+    if (!feature) {
+      return
+    }
 
     const geojson = feature.toGeoJSON()
     const segments = getRingSegments(feature)
     const result = getSegmentForIndex(segments, vertexIndex)
-    if (!result) { return }
+    if (!result) {
+      return
+    }
 
     const coords = getModifiableCoords(geojson, result.segment.path)
     coords.splice(result.localIdx, 1)
@@ -90,7 +101,10 @@ export const undoHandlers = {
     // Clear DirectSelect's coordinate selection
     this.clearSelectedCoordinates()
     this.hideTouchVertexIndicator(state)
-    this.changeMode(state, { selectedVertexIndex: -1, selectedVertexType: null })
+    this.changeMode(state, {
+      selectedVertexIndex: -1,
+      selectedVertexType: null
+    })
   },
 
   /**
@@ -98,7 +112,7 @@ export const undoHandlers = {
    * @param {EditVertexState} state
    * @param {DeleteVertexOp} op
    */
-  undoDeleteVertex (state, op) {
+  undoDeleteVertex(state, op) {
     const { vertexIndex, position, featureId } = op
     const feature = this.getFeature(featureId)
     if (!feature) {
@@ -130,8 +144,15 @@ export const undoHandlers = {
     this._applyUndoAndSync(state, geojson, featureId)
 
     // Re-insertion always lands the vertex back at vertexIndex, so it is guaranteed present
-    this.updateTouchVertexTarget(state, scalePoint(this.map.project(state.vertices[vertexIndex]), state.scale))
-    this.changeMode(state, { selectedVertexIndex: vertexIndex, selectedVertexType: 'vertex', coordPath: this.getCoordPath(state, vertexIndex) })
+    this.updateTouchVertexTarget(
+      state,
+      scalePoint(this.map.project(state.vertices[vertexIndex]), state.scale)
+    )
+    this.changeMode(state, {
+      selectedVertexIndex: vertexIndex,
+      selectedVertexType: 'vertex',
+      coordPath: this.getCoordPath(state, vertexIndex)
+    })
   },
 
   // Swaps in a whole new geometry (setGeometry, or undoing one) and clears the selection,
@@ -142,13 +163,22 @@ export const undoHandlers = {
    * @param {string} featureId
    * @param {EditGeometry} geometry
    */
-  replaceGeometry (state, featureId, geometry) {
+  replaceGeometry(state, featureId, geometry) {
     const feature = this.getFeature(featureId)
-    if (!feature) { return }
-    this._applyUndoAndSync(state, { ...feature.toGeoJSON(), geometry }, featureId)
+    if (!feature) {
+      return
+    }
+    this._applyUndoAndSync(
+      state,
+      { ...feature.toGeoJSON(), geometry },
+      featureId
+    )
     this.clearSelectedCoordinates()
     this.hideTouchVertexIndicator(state)
-    this.changeMode(state, { selectedVertexIndex: -1, selectedVertexType: null })
+    this.changeMode(state, {
+      selectedVertexIndex: -1,
+      selectedVertexType: null
+    })
   },
 
   /**
@@ -157,7 +187,7 @@ export const undoHandlers = {
    * @param {DrawGeoJSONFeature} geojson
    * @param {string} featureId
    */
-  _applyUndoAndSync (state, geojson, featureId) {
+  _applyUndoAndSync(state, geojson, featureId) {
     this._ctx.api.add(geojson)
     state.vertices = this.getVertices(featureId)
     state.midpoints = this.getMidpoints(featureId)

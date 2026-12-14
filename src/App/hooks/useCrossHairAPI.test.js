@@ -16,7 +16,9 @@ jest.mock('../../services/eventBus.js', () => ({
   off: jest.fn(),
   emit: jest.fn()
 }))
-jest.mock('../../config/appConfig.js', () => ({ scaleFactor: { small: 1, medium: 2, large: 3 } }))
+jest.mock('../../config/appConfig.js', () => ({
+  scaleFactor: { small: 1, medium: 2, large: 3 }
+}))
 
 describe('useCrossHair', () => {
   let mockMapProvider, mockDispatch, mockCrossHair, mockElement, mockEventBus
@@ -36,7 +38,10 @@ describe('useCrossHair', () => {
     eventBus.off = jest.fn()
 
     useConfig.mockReturnValue({ mapProvider: mockMapProvider })
-    useApp.mockReturnValue({ safeZoneInset: { left: 10, top: 20 }, expandedButtons: new Set() })
+    useApp.mockReturnValue({
+      safeZoneInset: { left: 10, top: 20 },
+      expandedButtons: new Set()
+    })
     useService.mockReturnValue({ eventBus: mockEventBus })
     useMap.mockReturnValue({
       crossHair: mockCrossHair,
@@ -53,7 +58,10 @@ describe('useCrossHair', () => {
 
   it('returns crossHair and crossHairRef', () => {
     const { result } = renderHook(() => useCrossHair())
-    expect(result.current).toMatchObject({ crossHair: mockCrossHair, crossHairRef: expect.any(Function) })
+    expect(result.current).toMatchObject({
+      crossHair: mockCrossHair,
+      crossHairRef: expect.any(Function)
+    })
   })
 
   it('handles null element', () => {
@@ -77,14 +85,23 @@ describe('useCrossHair', () => {
     expect(mockElement.style.transform).toBe('translate(190px, 380px)')
     expect(mockDispatch).toHaveBeenCalledWith({
       type: 'UPDATE_CROSS_HAIR',
-      payload: { isPinnedToMap: true, isVisible: true, coords: { lat: 1, lng: 1 }, state: 'active' }
+      payload: {
+        isPinnedToMap: true,
+        isVisible: true,
+        coords: { lat: 1, lng: 1 },
+        state: 'active'
+      }
     })
   })
 
   it('fixAtCenter centers marker', () => {
     setup()
     act(() => mockCrossHair.fixAtCenter())
-    expect(mockElement.style).toMatchObject({ left: '50%', top: '50%', transform: 'translate(0,0)' })
+    expect(mockElement.style).toMatchObject({
+      left: '50%',
+      top: '50%',
+      transform: 'translate(0,0)'
+    })
   })
 
   it('remove/show/hide toggle visibility', () => {
@@ -99,10 +116,11 @@ describe('useCrossHair', () => {
     expect(mockElement.style.display).toBe('none')
   })
 
-  const withMapControls = (isOpen) => useApp.mockReturnValue({
-    safeZoneInset: { left: 10, top: 20 },
-    expandedButtons: new Set(isOpen ? ['mapControls'] : [])
-  })
+  const withMapControls = (isOpen) =>
+    useApp.mockReturnValue({
+      safeZoneInset: { left: 10, top: 20 },
+      expandedButtons: new Set(isOpen ? ['mapControls'] : [])
+    })
 
   it('holds back hide() while the map controls are open', () => {
     withMapControls(true)
@@ -110,7 +128,10 @@ describe('useCrossHair', () => {
     act(() => mockCrossHair.show())
     act(() => mockCrossHair.hide())
     expect(mockElement.style.display).toBe('block')
-    expect(mockDispatch).not.toHaveBeenCalledWith({ type: 'UPDATE_CROSS_HAIR', payload: { isVisible: false } })
+    expect(mockDispatch).not.toHaveBeenCalledWith({
+      type: 'UPDATE_CROSS_HAIR',
+      payload: { isVisible: false }
+    })
   })
 
   // UPDATE_CROSS_HAIR replaces the crossHair object, and a plugin can still call an older copy
@@ -118,7 +139,11 @@ describe('useCrossHair', () => {
   const replaceCrossHair = (hook) => {
     const olderCopy = mockCrossHair
     mockCrossHair = { ...mockCrossHair }
-    useMap.mockReturnValue({ crossHair: mockCrossHair, dispatch: mockDispatch, mapSize: 'medium' })
+    useMap.mockReturnValue({
+      crossHair: mockCrossHair,
+      dispatch: mockDispatch,
+      mapSize: 'medium'
+    })
     hook.rerender()
     act(() => hook.result.current.crossHairRef(mockElement))
     return olderCopy
@@ -164,7 +189,10 @@ describe('useCrossHair', () => {
   it('carries out a hide() blocked by MapControls once it closes', () => {
     closeMapControlsAfterBlockedHide()
     expect(mockElement.style.display).toBe('none')
-    expect(mockDispatch).toHaveBeenLastCalledWith({ type: 'UPDATE_CROSS_HAIR', payload: { isVisible: false } })
+    expect(mockDispatch).toHaveBeenLastCalledWith({
+      type: 'UPDATE_CROSS_HAIR',
+      payload: { isVisible: false }
+    })
   })
 
   it('drops a blocked hide() when the crosshair is shown again before MapControls closes', () => {
@@ -186,16 +214,24 @@ describe('useCrossHair', () => {
 
     mockCrossHair.isPinnedToMap = true
     mockCrossHair.coords = { lat: 5, lng: 10 }
-    expect(mockCrossHair.getDetail()).toMatchObject({ coords: { lat: 5, lng: 10 }, zoom: 10 })
+    expect(mockCrossHair.getDetail()).toMatchObject({
+      coords: { lat: 5, lng: 10 },
+      zoom: 10
+    })
 
     mockCrossHair.isPinnedToMap = false
-    expect(mockCrossHair.getDetail()).toMatchObject({ coords: { lat: 0, lng: 0 } })
+    expect(mockCrossHair.getDetail()).toMatchObject({
+      coords: { lat: 0, lng: 0 }
+    })
     expect(mockMapProvider.getCenter).toHaveBeenCalled()
   })
 
   it('subscribes and updates on map:render', () => {
     setup()
-    expect(mockEventBus.on).toHaveBeenCalledWith(EVENTS.MAP_RENDER, expect.any(Function))
+    expect(mockEventBus.on).toHaveBeenCalledWith(
+      EVENTS.MAP_RENDER,
+      expect.any(Function)
+    )
 
     mockCrossHair.coords = { lat: 1, lng: 1 }
     mockCrossHair.isPinnedToMap = true
@@ -219,9 +255,14 @@ describe('useCrossHair', () => {
   it('unsubscribes on cleanup', () => {
     const { result } = renderHook(() => useCrossHair())
     let cleanup
-    act(() => { cleanup = result.current.crossHairRef(mockElement) })
+    act(() => {
+      cleanup = result.current.crossHairRef(mockElement)
+    })
     act(() => cleanup())
-    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.MAP_RENDER, expect.any(Function))
+    expect(mockEventBus.off).toHaveBeenCalledWith(
+      EVENTS.MAP_RENDER,
+      expect.any(Function)
+    )
   })
 
   it('re-pins on mapSize change', () => {
@@ -231,17 +272,27 @@ describe('useCrossHair', () => {
     mockCrossHair.isPinnedToMap = true
     mockDispatch.mockClear()
 
-    useMap.mockReturnValue({ crossHair: mockCrossHair, dispatch: mockDispatch, mapSize: 'large' })
+    useMap.mockReturnValue({
+      crossHair: mockCrossHair,
+      dispatch: mockDispatch,
+      mapSize: 'large'
+    })
     rerender()
 
-    expect(mockDispatch).toHaveBeenCalledWith(expect.objectContaining({ type: 'UPDATE_CROSS_HAIR' }))
+    expect(mockDispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'UPDATE_CROSS_HAIR' })
+    )
   })
 
   it('skips re-pin when not pinned', () => {
     const { rerender } = setup()
     mockDispatch.mockClear()
 
-    useMap.mockReturnValue({ crossHair: mockCrossHair, dispatch: mockDispatch, mapSize: 'large' })
+    useMap.mockReturnValue({
+      crossHair: mockCrossHair,
+      dispatch: mockDispatch,
+      mapSize: 'large'
+    })
     rerender()
 
     expect(mockDispatch).not.toHaveBeenCalled()

@@ -15,7 +15,14 @@ const getUserProp = (mapStyle, prop, defaultValue) => [
   'coalesce',
   // A value for this map style, e.g. user_strokeDark. A style without an id (MapStyleConfig's id
   // is optional) has no values of its own.
-  ...(mapStyle?.id ? [['get', `user_${prop}${mapStyle.id.charAt(0).toUpperCase() + mapStyle.id.slice(1)}`]] : []),
+  ...(mapStyle?.id
+    ? [
+        [
+          'get',
+          `user_${prop}${mapStyle.id.charAt(0).toUpperCase() + mapStyle.id.slice(1)}`
+        ]
+      ]
+    : []),
   ['get', `user_${prop}`],
   defaultValue
 ]
@@ -47,8 +54,17 @@ const fillInactive = (mapStyle, colors) => ({
 const strokeInactive = (mapStyle, colors) => ({
   id: 'stroke-inactive',
   type: 'line',
-  filter: ['all', ['any', ['==', '$type', 'Polygon'], ['==', '$type', 'LineString']], ['==', 'active', 'false'], ['!has', 'user_splitter']],
-  layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': SORT_KEY_PROP },
+  filter: [
+    'all',
+    ['any', ['==', '$type', 'Polygon'], ['==', '$type', 'LineString']],
+    ['==', 'active', 'false'],
+    ['!has', 'user_splitter']
+  ],
+  layout: {
+    'line-cap': 'round',
+    'line-join': 'round',
+    'line-sort-key': SORT_KEY_PROP
+  },
   paint: {
     'line-color': getUserProp(mapStyle, 'stroke', colors.shapeStroke),
     'line-width': colors.strokeWidth
@@ -72,7 +88,12 @@ const fillActive = (editFillColor) => ({
 const strokeActive = (editStrokeColor) => ({
   id: 'stroke-active',
   type: 'line',
-  filter: ['all', ['any', ['==', '$type', 'Polygon'], ['==', '$type', 'LineString']], ['==', 'active', 'true'], ['!has', 'user_splitter']],
+  filter: [
+    'all',
+    ['any', ['==', '$type', 'Polygon'], ['==', '$type', 'LineString']],
+    ['==', 'active', 'true'],
+    ['!has', 'user_splitter']
+  ],
   layout: { 'line-cap': 'round', 'line-join': 'round' },
   paint: { 'line-color': editStrokeColor, 'line-width': 2, 'line-opacity': 1 }
 })
@@ -84,7 +105,12 @@ const strokeActive = (editStrokeColor) => ({
 const strokeActiveInvalid = (invalidStrokeColor) => ({
   id: 'stroke-active-invalid',
   type: 'line',
-  filter: ['all', ['any', ['==', '$type', 'Polygon'], ['==', '$type', 'LineString']], ['==', 'active', 'true'], ['!has', 'user_splitter']],
+  filter: [
+    'all',
+    ['any', ['==', '$type', 'Polygon'], ['==', '$type', 'LineString']],
+    ['==', 'active', 'true'],
+    ['!has', 'user_splitter']
+  ],
   layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'none' },
   paint: {
     'line-color': invalidStrokeColor,
@@ -101,7 +127,12 @@ const strokeActiveInvalid = (invalidStrokeColor) => ({
 const drawInvalidSplitter = (splitInvalidColor) => ({
   id: 'stroke-invalid-splitter',
   type: 'line',
-  filter: ['all', ['==', '$type', 'LineString'], ['==', 'active', 'true'], ['==', 'user_splitter', 'invalid']],
+  filter: [
+    'all',
+    ['==', '$type', 'LineString'],
+    ['==', 'active', 'true'],
+    ['==', 'user_splitter', 'invalid']
+  ],
   layout: { 'line-cap': 'round', 'line-join': 'round' },
   paint: {
     'line-color': splitInvalidColor,
@@ -117,7 +148,12 @@ const drawInvalidSplitter = (splitInvalidColor) => ({
 const drawValidSplitter = (splitValidColor) => ({
   id: 'stroke-valid-splitter',
   type: 'line',
-  filter: ['all', ['==', '$type', 'LineString'], ['==', 'active', 'true'], ['==', 'user_splitter', 'valid']],
+  filter: [
+    'all',
+    ['==', '$type', 'LineString'],
+    ['==', 'active', 'true'],
+    ['==', 'user_splitter', 'valid']
+  ],
   layout: { 'line-cap': 'round', 'line-join': 'round' },
   paint: {
     'line-color': splitValidColor,
@@ -133,9 +169,19 @@ const drawValidSplitter = (splitValidColor) => ({
 const drawPreviewLine = (editStrokeColor) => ({
   id: 'stroke-preview-line',
   type: 'line',
-  filter: ['all', ['==', '$type', 'LineString'], ['==', 'active', 'true'], ['!has', 'user_splitter']],
+  filter: [
+    'all',
+    ['==', '$type', 'LineString'],
+    ['==', 'active', 'true'],
+    ['!has', 'user_splitter']
+  ],
   layout: { 'line-cap': 'round', 'line-join': 'round' },
-  paint: { 'line-color': editStrokeColor, 'line-width': 2, 'line-dasharray': [0.2, 2], 'line-opacity': 1 } // NOSONAR
+  paint: {
+    'line-color': editStrokeColor,
+    'line-width': 2,
+    'line-dasharray': [0.2, 2],
+    'line-opacity': 1
+  } // NOSONAR
 })
 
 // Vertex layers ('draw-vertex' = display-only markers on placed vertices while drawing)
@@ -146,7 +192,11 @@ const drawPreviewLine = (editStrokeColor) => ({
 const vertex = (editVertexColor, vertexRadius) => ({
   id: 'vertex',
   type: 'circle',
-  filter: ['all', ['==', '$type', 'Point'], ['in', 'meta', 'vertex', 'draw-vertex']],
+  filter: [
+    'all',
+    ['==', '$type', 'Point'],
+    ['in', 'meta', 'vertex', 'draw-vertex']
+  ],
   paint: { 'circle-radius': vertexRadius, 'circle-color': editVertexColor }
 })
 
@@ -158,8 +208,18 @@ const vertex = (editVertexColor, vertexRadius) => ({
 const vertexHalo = (editHaloColor, editActiveColor, vertexHaloRadius) => ({
   id: 'vertex-halo',
   type: 'circle',
-  filter: ['all', ['==', '$type', 'Point'], ['==', 'meta', 'vertex'], ['==', 'active', 'true']],
-  paint: { 'circle-radius': vertexHaloRadius, 'circle-stroke-width': 3, 'circle-color': editHaloColor, 'circle-stroke-color': editActiveColor }
+  filter: [
+    'all',
+    ['==', '$type', 'Point'],
+    ['==', 'meta', 'vertex'],
+    ['==', 'active', 'true']
+  ],
+  paint: {
+    'circle-radius': vertexHaloRadius,
+    'circle-stroke-width': 3,
+    'circle-color': editHaloColor,
+    'circle-stroke-color': editActiveColor
+  }
 })
 
 /**
@@ -169,7 +229,12 @@ const vertexHalo = (editHaloColor, editActiveColor, vertexHaloRadius) => ({
 const vertexActive = (editVertexColor, vertexRadius) => ({
   id: 'vertex-active',
   type: 'circle',
-  filter: ['all', ['==', '$type', 'Point'], ['==', 'meta', 'vertex'], ['==', 'active', 'true']],
+  filter: [
+    'all',
+    ['==', '$type', 'Point'],
+    ['==', 'meta', 'vertex'],
+    ['==', 'active', 'true']
+  ],
   paint: { 'circle-radius': vertexRadius, 'circle-color': editVertexColor }
 })
 
@@ -193,8 +258,18 @@ const midpoint = (editMidpointColor, midpointRadius) => ({
 const midpointHalo = (editHaloColor, editActiveColor, midpointHaloRadius) => ({
   id: 'midpoint-halo',
   type: 'circle',
-  filter: ['all', ['==', '$type', 'Point'], ['==', 'meta', 'midpoint'], ['==', 'active', 'true']],
-  paint: { 'circle-radius': midpointHaloRadius, 'circle-stroke-width': 3, 'circle-color': editHaloColor, 'circle-stroke-color': editActiveColor }
+  filter: [
+    'all',
+    ['==', '$type', 'Point'],
+    ['==', 'meta', 'midpoint'],
+    ['==', 'active', 'true']
+  ],
+  paint: {
+    'circle-radius': midpointHaloRadius,
+    'circle-stroke-width': 3,
+    'circle-color': editHaloColor,
+    'circle-stroke-color': editActiveColor
+  }
 })
 
 /**
@@ -204,7 +279,12 @@ const midpointHalo = (editHaloColor, editActiveColor, midpointHaloRadius) => ({
 const midpointActive = (editMidpointColor, midpointRadius) => ({
   id: 'midpoint-active',
   type: 'circle',
-  filter: ['all', ['==', '$type', 'Point'], ['==', 'meta', 'midpoint'], ['==', 'active', 'true']],
+  filter: [
+    'all',
+    ['==', '$type', 'Point'],
+    ['==', 'meta', 'midpoint'],
+    ['==', 'active', 'true']
+  ],
   paint: { 'circle-radius': midpointRadius, 'circle-color': editMidpointColor }
 })
 
@@ -231,7 +311,11 @@ const pointSymbol = () => ({
     'icon-image': [
       'case',
       ['==', ['get', 'active'], 'true'],
-      ['coalesce', ['get', 'user_symbolSelectedImageId'], ['get', 'user_symbolImageId']],
+      [
+        'coalesce',
+        ['get', 'user_symbolSelectedImageId'],
+        ['get', 'user_symbolImageId']
+      ],
       ['get', 'user_symbolImageId']
     ],
     'icon-anchor': ['get', 'user_symbolIconAnchor'],
@@ -247,8 +331,18 @@ const pointSymbol = () => ({
 const touchVertexIndicator = () => ({
   id: 'touch-vertex-indicator',
   type: 'circle',
-  filter: ['all', ['==', '$type', 'Point'], ['==', 'meta', 'touch-vertex-indicator']],
-  paint: { 'circle-radius': 30, 'circle-color': '#3bb2d0', 'circle-stroke-width': 3, 'circle-stroke-color': '#ffffff', 'circle-opacity': 0.9 }
+  filter: [
+    'all',
+    ['==', '$type', 'Point'],
+    ['==', 'meta', 'touch-vertex-indicator']
+  ],
+  paint: {
+    'circle-radius': 30,
+    'circle-color': '#3bb2d0',
+    'circle-stroke-width': 3,
+    'circle-stroke-color': '#ffffff',
+    'circle-opacity': 0.9
+  }
 })
 
 // `pluginConfig` lets callers override any of these colours/strokeWidth (see resolveColors()); unaffected keys fall back to the built-in defaults.
@@ -258,8 +352,11 @@ const touchVertexIndicator = () => ({
  */
 const createDrawStyles = (mapStyle, pluginConfig = {}) => {
   // resolveColors returns every DrawColors field; its own JSDoc declares only `object`
-  const colors = /** @type {DrawColors} */ (resolveColors(mapStyle, pluginConfig))
-  const { vertexRadius, midpointRadius, vertexHaloRadius, midpointHaloRadius } = SIZES
+  const colors = /** @type {DrawColors} */ (
+    resolveColors(mapStyle, pluginConfig)
+  )
+  const { vertexRadius, midpointRadius, vertexHaloRadius, midpointHaloRadius } =
+    SIZES
 
   return [
     fillInactive(mapStyle, colors),
@@ -291,20 +388,25 @@ const createDrawStyles = (mapStyle, pluginConfig = {}) => {
  */
 const updateDrawStyles = (map, mapStyle, pluginConfig = {}) => {
   const layers = createDrawStyles(mapStyle, pluginConfig)
-  layers.forEach(layer => {
+  layers.forEach((layer) => {
     // Object.entries types its keys as string; each is a paint property of the layers above
     Object.entries(layer.paint).forEach(([prop, value]) => {
       if (map.getLayer(`${layer.id}.cold`)) {
-        map.setPaintProperty(`${layer.id}.cold`, /** @type {PaintPropertyName} */ (prop), value)
+        map.setPaintProperty(
+          `${layer.id}.cold`,
+          /** @type {PaintPropertyName} */ (prop),
+          value
+        )
       }
       if (map.getLayer(`${layer.id}.hot`)) {
-        map.setPaintProperty(`${layer.id}.hot`, /** @type {PaintPropertyName} */ (prop), value)
+        map.setPaintProperty(
+          `${layer.id}.hot`,
+          /** @type {PaintPropertyName} */ (prop),
+          value
+        )
       }
     })
   })
 }
 
-export {
-  createDrawStyles,
-  updateDrawStyles
-}
+export { createDrawStyles, updateDrawStyles }

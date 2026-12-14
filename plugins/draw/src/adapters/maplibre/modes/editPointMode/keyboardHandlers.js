@@ -1,4 +1,10 @@
-import { ARROW_KEYS, ARROW_OFFSETS, isInteractiveElementFocused, isUndoShortcut, sharedKeyboardHandlers } from '../../utils/keyboardShortcuts.js'
+import {
+  ARROW_KEYS,
+  ARROW_OFFSETS,
+  isInteractiveElementFocused,
+  isUndoShortcut,
+  sharedKeyboardHandlers
+} from '../../utils/keyboardShortcuts.js'
 import { stopIfGlobalAltKey } from '../../../../../../../src/utils/globalAltShortcuts.js'
 
 /** @import { LngLat } from 'maplibre-gl' */
@@ -20,7 +26,7 @@ export const keyboardHandlers = {
    * @param {EditPointState} state
    * @param {KeyboardEvent} event
    */
-  onKeydown (state, event) {
+  onKeydown(state, event) {
     if (isInteractiveElementFocused(state)) {
       return
     }
@@ -50,7 +56,7 @@ export const keyboardHandlers = {
    * @param {EditPointState} state
    * @param {KeyboardEvent} event - an arrow key
    */
-  handleArrowKey (state, event) {
+  handleArrowKey(state, event) {
     event.preventDefault()
     event.stopPropagation()
     this.movePointByKey(state, event)
@@ -61,7 +67,7 @@ export const keyboardHandlers = {
    * @param {EditPointState} state
    * @param {KeyboardEvent} event - an arrow key
    */
-  movePointByKey (state, event) {
+  movePointByKey(state, event) {
     const currentCoord = this.getPointCoord(state)
     if (!currentCoord) {
       return
@@ -85,9 +91,11 @@ export const keyboardHandlers = {
    * @param {Coord} currentCoord
    * @returns {LngLat | LngLatPair}
    */
-  _keyboardMoveTarget (state, event, currentCoord) {
+  _keyboardMoveTarget(state, event, currentCoord) {
     const [dx, dy] = ARROW_OFFSETS[event.key]
-    return this.resolveSnapTarget(state, dx, dy, currentCoord, () => this.getNewCoord(state, event))
+    return this.resolveSnapTarget(state, dx, dy, currentCoord, () =>
+      this.getNewCoord(state, event)
+    )
   },
 
   /**
@@ -95,7 +103,7 @@ export const keyboardHandlers = {
    * @param {EditPointState} state
    * @param {KeyboardEvent} event
    */
-  onKeyup (state, event) {
+  onKeyup(state, event) {
     if (isInteractiveElementFocused(state)) {
       return
     }
@@ -107,7 +115,12 @@ export const keyboardHandlers = {
 
       // Push undo for the whole held-key move sequence as one step
       if (state._keyboardMoveStartPosition) {
-        this.pushUndo({ type: 'move_point', featureId: state.featureId, vertexIndex: 0, previousPosition: state._keyboardMoveStartPosition })
+        this.pushUndo({
+          type: 'move_point',
+          featureId: state.featureId,
+          vertexIndex: 0,
+          previousPosition: state._keyboardMoveStartPosition
+        })
         state._keyboardMoveStartPosition = null
         // The held-key move is committed: tell listeners (draw:updated), as a mouse drag does
         this.fireGeometryChange(state)

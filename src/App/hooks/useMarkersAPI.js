@@ -48,14 +48,25 @@ export const projectCoords = (coords, mapProvider, mapSize, isMapReady) => {
  * @param {MapStateValues['mapSize']} mapSize - Current map size key
  * @param {boolean} isMapReady - Whether the map has finished initialising
  */
-const updateMarkerPositions = (items, markerRefs, mapProvider, mapSize, isMapReady) => {
-  items.forEach(marker => {
+const updateMarkerPositions = (
+  items,
+  markerRefs,
+  mapProvider,
+  mapSize,
+  isMapReady
+) => {
+  items.forEach((marker) => {
     const ref = markerRefs.get(marker.id)
     if (!ref || !marker.coords) {
       return
     }
 
-    const { x, y } = projectCoords(marker.coords, mapProvider, mapSize, isMapReady)
+    const { x, y } = projectCoords(
+      marker.coords,
+      mapProvider,
+      mapSize,
+      isMapReady
+    )
     ref.style.transform = `translate(${x}px, ${y}px)`
     ref.style.display = 'block'
   })
@@ -136,18 +147,29 @@ export const useMarkers = () => {
 
     markers.add = (id, coords, options) => {
       const { x, y } = projectCoords(coords, mapProvider, mapSize, isMapReady)
-      dispatch({ type: 'UPSERT_LOCATION_MARKER', payload: { id, coords, ...options, x, y, isVisible: true } })
+      dispatch({
+        type: 'UPSERT_LOCATION_MARKER',
+        payload: { id, coords, ...options, x, y, isVisible: true }
+      })
     }
 
     markers.update = (id, options = {}) => {
-      const existing = markers.items.find(m => m.id === id)
+      const existing = markers.items.find((m) => m.id === id)
       if (!existing) {
         return
       }
       const { coords, ...rest } = options
       const resolvedCoords = coords ?? existing.coords
-      const { x, y } = projectCoords(resolvedCoords, mapProvider, mapSize, isMapReady)
-      dispatch({ type: 'UPSERT_LOCATION_MARKER', payload: { id, coords: resolvedCoords, ...rest, x, y } })
+      const { x, y } = projectCoords(
+        resolvedCoords,
+        mapProvider,
+        mapSize,
+        isMapReady
+      )
+      dispatch({
+        type: 'UPSERT_LOCATION_MARKER',
+        payload: { id, coords: resolvedCoords, ...rest, x, y }
+      })
     }
 
     markers.remove = (id) => {
@@ -155,33 +177,42 @@ export const useMarkers = () => {
     }
 
     markers.getMarker = (id) => {
-      return markers.items.find(marker => marker.id === id)
+      return markers.items.find((marker) => marker.id === id)
     }
   }, [mapProvider, markers, dispatch, mapSize])
 
   // Ref callback: stores marker DOM refs and subscribes to MAP_RENDER for repositioning
   /** @type {MarkerRef} */
-  const markerRef = useCallback((id) => (el) => {
-    if (!el) {
-      markerRefs.current.delete(id)
-      return undefined
-    }
-    // A symbol marker's element is an <svg>. The map is typed for HTML elements, but only their style and
-    // position are used, which SVG elements have too.
-    markerRefs.current.set(id, /** @type {HTMLElement} */ (el))
-
-    const updateMarkers = () => {
-      if (!isMapReady || !mapProvider) {
-        return
+  const markerRef = useCallback(
+    (id) => (el) => {
+      if (!el) {
+        markerRefs.current.delete(id)
+        return undefined
       }
-      updateMarkerPositions(markers.items, markerRefs.current, mapProvider, mapSize, isMapReady)
-    }
-    eventBus.on(events.MAP_RENDER, updateMarkers)
+      // A symbol marker's element is an <svg>. The map is typed for HTML elements, but only their style and
+      // position are used, which SVG elements have too.
+      markerRefs.current.set(id, /** @type {HTMLElement} */ (el))
 
-    return () => {
-      eventBus.off(events.MAP_RENDER, updateMarkers)
-    }
-  }, [markers, mapProvider, isMapReady, mapSize])
+      const updateMarkers = () => {
+        if (!isMapReady || !mapProvider) {
+          return
+        }
+        updateMarkerPositions(
+          markers.items,
+          markerRefs.current,
+          mapProvider,
+          mapSize,
+          isMapReady
+        )
+      }
+      eventBus.on(events.MAP_RENDER, updateMarkers)
+
+      return () => {
+        eventBus.off(events.MAP_RENDER, updateMarkers)
+      }
+    },
+    [markers, mapProvider, isMapReady, mapSize]
+  )
 
   // Reproject all markers when the map size changes
   useEffect(() => {
@@ -189,11 +220,20 @@ export const useMarkers = () => {
       return
     }
 
-    updateMarkerPositions(markers.items, markerRefs.current, mapProvider, mapSize, isMapReady)
+    updateMarkerPositions(
+      markers.items,
+      markerRefs.current,
+      mapProvider,
+      mapSize,
+      isMapReady
+    )
   }, [mapSize, markers.items, mapProvider, isMapReady])
 
   // The methods are attached in the layout effect above, before any marker event can arrive
-  useMarkerEventListeners(eventBus, /** @type {RefObject<Required<MarkersState>>} */ (markersRef))
+  useMarkerEventListeners(
+    eventBus,
+    /** @type {RefObject<Required<MarkersState>>} */ (markersRef)
+  )
 
   return { markers, markerRef }
 }

@@ -11,13 +11,17 @@ import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
  *
  * @param {DrawModeDeps} deps
  */
-export const createKeyboardHandlers = ({ ParentMode, getFeature, INTERFACE_KEYS }) => ({
+export const createKeyboardHandlers = ({
+  ParentMode,
+  getFeature,
+  INTERFACE_KEYS
+}) => ({
   /**
    * @this {DrawModeContext}
    * @param {DrawModeState} state
    * @param {KeyboardEvent} e
    */
-  onKeydown (state, e) {
+  onKeydown(state, e) {
     if (e.key === 'z' && (e.metaKey || e.ctrlKey) && !e.shiftKey) {
       this._handleUndoKeydown(state, e)
       return
@@ -44,7 +48,7 @@ export const createKeyboardHandlers = ({ ParentMode, getFeature, INTERFACE_KEYS 
    * @param {DrawModeState} state
    * @param {KeyboardEvent} e
    */
-  onKeyup (state, e) {
+  onKeyup(state, e) {
     if (e.key === 'Escape') {
       if (state.interfaceType !== 'keyboard') {
         // Mouse/touch: cancel drawing — onKeyUp (capital U) won't fire since container isn't focused
@@ -76,9 +80,13 @@ export const createKeyboardHandlers = ({ ParentMode, getFeature, INTERFACE_KEYS 
    * @param {DrawModeState} state
    * @param {KeyboardEvent} e
    */
-  onKeyUp (state, e) {
+  onKeyUp(state, e) {
     const activeEl = document.activeElement
-    if (activeEl && activeEl !== state.container && state.container.contains(activeEl)) {
+    if (
+      activeEl &&
+      activeEl !== state.container &&
+      state.container.contains(activeEl)
+    ) {
       return
     }
     if (e.key === 'Escape') {

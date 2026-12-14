@@ -21,10 +21,7 @@ export const initialState = (config) => {
     controlRegistry
   } = config
 
-  const {
-    preferredColorScheme,
-    prefersReducedMotion
-  } = getMediaState()
+  const { preferredColorScheme, prefersReducedMotion } = getMediaState()
 
   // Initial isFullscreen
   const isFullscreen = getIsFullscreen(config)
@@ -39,11 +36,15 @@ export const initialState = (config) => {
     arePluginsEvaluated: false,
     breakpoint: initialBreakpoint,
     interfaceType: initialInterfaceType,
-    preferredColorScheme: autoColorScheme ? preferredColorScheme : appColorScheme,
+    preferredColorScheme: autoColorScheme
+      ? preferredColorScheme
+      : appColorScheme,
     prefersReducedMotion,
     isFullscreen,
     safeZoneInset: null,
-    disabledButtons: config.backAndContinue?.continueLabel ? new Set(['journeyContinue']) : new Set(),
+    disabledButtons: config.backAndContinue?.continueLabel
+      ? new Set(['journeyContinue'])
+      : new Set(),
     hiddenButtons: new Set(),
     pressedButtons: new Set(),
     expandedButtons: new Set(),

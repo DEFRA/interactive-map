@@ -1,6 +1,16 @@
 import { createFeatureStore } from './featureStore.js'
 
-const geojson = (id, coords = [[[0, 0], [10, 0], [10, 10], [0, 0]]]) => ({
+const geojson = (
+  id,
+  coords = [
+    [
+      [0, 0],
+      [10, 0],
+      [10, 10],
+      [0, 0]
+    ]
+  ]
+) => ({
   type: 'Feature',
   id,
   properties: { label: 'field' },
@@ -11,14 +21,26 @@ test('add returns the OL feature, retrievable by id in both OL and GeoJSON form'
   const store = createFeatureStore()
   const olFeature = store.add(geojson('f1'))
   expect(store.getOL('f1')).toBe(olFeature)
-  expect(store.get('f1')).toMatchObject({ id: 'f1', properties: { label: 'field' } })
+  expect(store.get('f1')).toMatchObject({
+    id: 'f1',
+    properties: { label: 'field' }
+  })
   expect(store.get('f1').geometry.coordinates[0]).toHaveLength(4)
 })
 
 test('adding the same id replaces the existing feature instead of duplicating', () => {
   const store = createFeatureStore()
   store.add(geojson('f1'))
-  store.add(geojson('f1', [[[0, 0], [99, 0], [99, 99], [0, 0]]]))
+  store.add(
+    geojson('f1', [
+      [
+        [0, 0],
+        [99, 0],
+        [99, 99],
+        [0, 0]
+      ]
+    ])
+  )
   expect(store.source.getFeatures()).toHaveLength(1)
   expect(store.get('f1').geometry.coordinates[0][1]).toEqual([99, 0])
 })
@@ -54,5 +76,8 @@ test('toGeoJSON / fromGeoJSON round-trip without touching the source', () => {
   const store = createFeatureStore()
   const olFeature = store.fromGeoJSON(geojson('f9'))
   expect(store.source.getFeatures()).toHaveLength(0)
-  expect(store.toGeoJSON(olFeature)).toMatchObject({ id: 'f9', geometry: { type: 'Polygon' } })
+  expect(store.toGeoJSON(olFeature)).toMatchObject({
+    id: 'f9',
+    geometry: { type: 'Polygon' }
+  })
 })

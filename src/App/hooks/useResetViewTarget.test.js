@@ -17,15 +17,20 @@ describe('useResetViewTarget', () => {
   let viewport, dispatch, eventBus, handlers, mapProvider
 
   const settledState = { center: [1, 2], zoom: 10 }
-  const setTargetAction = (payload) => ({ type: 'SET_RESET_VIEW_TARGET', payload })
+  const setTargetAction = (payload) => ({
+    type: 'SET_RESET_VIEW_TARGET',
+    payload
+  })
   const clearTargetAction = { type: 'CLEAR_RESET_VIEW_TARGET' }
   const lastAction = () => dispatch.mock.calls.at(-1)?.[0]
   const lastTarget = () => lastAction()?.payload
   const reset = () => handlers[EVENTS.MAP_RESET_VIEW]()
   const moveStart = () => handlers[EVENTS.MAP_MOVE_START]()
   const moveEnd = (state = settledState) => handlers[EVENTS.MAP_MOVE_END](state)
-  const firstIdle = (state = settledState) => handlers[EVENTS.MAP_FIRST_IDLE](state)
-  const loadFromURL = () => globalThis.history.replaceState(null, '', '/?map:center=1,2&map:zoom=10')
+  const firstIdle = (state = settledState) =>
+    handlers[EVENTS.MAP_FIRST_IDLE](state)
+  const loadFromURL = () =>
+    globalThis.history.replaceState(null, '', '/?map:center=1,2&map:zoom=10')
 
   beforeEach(() => {
     jest.useFakeTimers()
@@ -34,7 +39,9 @@ describe('useResetViewTarget', () => {
     dispatch = jest.fn()
     handlers = {}
     eventBus = {
-      on: jest.fn((name, handler) => { handlers[name] = handler }),
+      on: jest.fn((name, handler) => {
+        handlers[name] = handler
+      }),
       off: jest.fn()
     }
     mapProvider = {
@@ -43,7 +50,9 @@ describe('useResetViewTarget', () => {
       mapToScreen: ([x, y]) => ({ x: x * 10, y: y * 10 })
     }
     useConfig.mockReturnValue({ id: 'map', mapProvider })
-    useApp.mockReturnValue({ layoutRefs: { viewportRef: { current: viewport } } })
+    useApp.mockReturnValue({
+      layoutRefs: { viewportRef: { current: viewport } }
+    })
     useMap.mockReturnValue({ dispatch })
     useService.mockReturnValue({ eventBus })
   })
@@ -70,7 +79,9 @@ describe('useResetViewTarget', () => {
       renderHook(() => useResetViewTarget())
       firstIdle()
       expect(dispatch).toHaveBeenCalledWith(setTargetAction(settledState))
-      expect(JSON.parse(globalThis.sessionStorage.getItem(STORAGE_KEY))).toEqual(settledState)
+      expect(
+        JSON.parse(globalThis.sessionStorage.getItem(STORAGE_KEY))
+      ).toEqual(settledState)
     })
 
     it('ignores the URL when urlPosition is none', () => {
@@ -83,7 +94,10 @@ describe('useResetViewTarget', () => {
 
     it('uses the saved target when the view from the URL is where the last reset went', () => {
       loadFromURL()
-      globalThis.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(settledState))
+      globalThis.sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(settledState)
+      )
       renderHook(() => useResetViewTarget())
       firstIdle()
       expect(lastTarget()).toEqual(settledState)
@@ -91,7 +105,10 @@ describe('useResetViewTarget', () => {
 
     it('has no target when the view from the URL is somewhere else', () => {
       loadFromURL()
-      globalThis.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ center: [5, 5], zoom: 10 }))
+      globalThis.sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ center: [5, 5], zoom: 10 })
+      )
       renderHook(() => useResetViewTarget())
       firstIdle()
       expect(lastTarget()).toBeNull()
@@ -131,7 +148,9 @@ describe('useResetViewTarget', () => {
       moveStart()
       moveEnd()
       expect(lastTarget()).toEqual(settledState)
-      expect(JSON.parse(globalThis.sessionStorage.getItem(STORAGE_KEY))).toEqual(settledState)
+      expect(
+        JSON.parse(globalThis.sessionStorage.getItem(STORAGE_KEY))
+      ).toEqual(settledState)
     })
 
     it('ignores move ends that are not from a reset, or have no state', () => {
@@ -162,16 +181,19 @@ describe('useResetViewTarget', () => {
       expect(lastTarget()).toEqual(settledState)
     })
 
-    it.each(['pointerdown', 'wheel', 'keydown'])('has no target when the user takes over a reset with a %s on the map', (type) => {
-      renderHook(() => useResetViewTarget())
-      reset()
-      moveStart()
-      viewport.dispatchEvent(new Event(type))
-      moveEnd()
-      jest.advanceTimersByTime(RESET_MOVE_WINDOW_MS)
-      expect(lastTarget()).toBeNull()
-      expect(dispatch).toHaveBeenCalledTimes(2)
-    })
+    it.each(['pointerdown', 'wheel', 'keydown'])(
+      'has no target when the user takes over a reset with a %s on the map',
+      (type) => {
+        renderHook(() => useResetViewTarget())
+        reset()
+        moveStart()
+        viewport.dispatchEvent(new Event(type))
+        moveEnd()
+        jest.advanceTimersByTime(RESET_MOVE_WINDOW_MS)
+        expect(lastTarget()).toBeNull()
+        expect(dispatch).toHaveBeenCalledTimes(2)
+      }
+    )
 
     it('ignores map input when no reset is in progress', () => {
       renderHook(() => useResetViewTarget())
@@ -191,7 +213,9 @@ describe('useResetViewTarget', () => {
     })
 
     it('still sets the target when session storage is blocked', () => {
-      jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
+      jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('blocked')
+      })
       renderHook(() => useResetViewTarget())
       firstIdle()
       expect(lastTarget()).toEqual(settledState)
@@ -206,7 +230,13 @@ describe('useResetViewTarget', () => {
     jest.advanceTimersByTime(RESET_MOVE_WINDOW_MS)
     viewport.dispatchEvent(new Event('pointerdown'))
     expect(dispatch).not.toHaveBeenCalled()
-    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_RESET_VIEW, expect.any(Function))
-    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_FIRST_IDLE, expect.any(Function))
+    expect(eventBus.off).toHaveBeenCalledWith(
+      EVENTS.MAP_RESET_VIEW,
+      expect.any(Function)
+    )
+    expect(eventBus.off).toHaveBeenCalledWith(
+      EVENTS.MAP_FIRST_IDLE,
+      expect.any(Function)
+    )
   })
 })

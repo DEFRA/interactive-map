@@ -34,7 +34,7 @@ describe('attachEvents', () => {
     }
 
     // Mock debounce to return the function immediately
-    debounce.mockImplementation(fn => fn)
+    debounce.mockImplementation((fn) => fn)
 
     createFormHandlers.mockReturnValue({ formHandler: jest.fn() })
     createInputHandlers.mockReturnValue({ inputHandler: jest.fn() })
@@ -72,8 +72,7 @@ describe('attachEvents', () => {
     attachEvents(args)
 
     // grab the debounced function passed to input handlers
-    const { debouncedFetchSuggestions } =
-      createInputHandlers.mock.calls[0][0]
+    const { debouncedFetchSuggestions } = createInputHandlers.mock.calls[0][0]
 
     debouncedFetchSuggestions('query')
 
@@ -84,10 +83,7 @@ describe('attachEvents', () => {
       args.transformRequest
     )
 
-    expect(debounce).toHaveBeenCalledWith(
-      expect.any(Function),
-      350
-    )
+    expect(debounce).toHaveBeenCalledWith(expect.any(Function), 350)
   })
 
   test('handleOutside does nothing when click is inside container', () => {

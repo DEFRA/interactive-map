@@ -24,7 +24,9 @@ backgroundColor: { outdoor: '#d4351c', dark: '#ff6b6b' }
 ---
 
 <!-- jsdoc property SymbolDefaults.symbol -->
+
 ### `symbol`
+
 **Type:** `string`
 **Default:** `'pin'`
 
@@ -34,7 +36,9 @@ Registered symbol ID to use. Built-in values: `'pin'`, `'circle'`, `'square'`, `
 ---
 
 <!-- jsdoc property SymbolDefaults.size -->
+
 ### `size`
+
 **Type:** `'small' | 'medium' | 'large'`
 **Default:** `'medium'`
 
@@ -46,7 +50,9 @@ SVG-template symbols (`svgContent`, or a symbol registered with `svg`) are scale
 ---
 
 <!-- jsdoc property SymbolDefaults.svgContent -->
+
 ### `svgContent`
+
 **Type:** `string`
 
 Inner SVG path content (no `<svg>` wrapper) to render as the symbol. Use `{{token}}` placeholders for colours. When set, `symbol` is ignored.
@@ -69,7 +75,9 @@ See [SVG structure](#svg-structure) for the standard three-layer pattern. Anythi
 ---
 
 <!-- jsdoc property SymbolDefaults.viewBox -->
+
 ### `viewBox`
+
 **Type:** `string`
 **Default:** `'0 0 44 44'`
 
@@ -79,7 +87,9 @@ SVG `viewBox` attribute. Use alongside `svgContent` when your paths use a differ
 ---
 
 <!-- jsdoc property SymbolDefaults.anchor -->
+
 ### `anchor`
+
 **Type:** `[number, number]`
 **Default:** `[0.5, 0.5]`
 
@@ -90,14 +100,16 @@ Normalised `[x, y]` anchor point — which point on the symbol sits on the geogr
 - **On a custom SVG symbol** (`svgContent` or a registered `svg`), it's a fraction of the symbol's `viewBox`.
 
 ```js
-anchor: [0.5, 1]   // bottom-centre
+anchor: [0.5, 1] // bottom-centre
 anchor: [0.5, 0.5] // centre
 ```
 
 ---
 
 <!-- jsdoc property SymbolDefaults.backgroundColor -->
+
 ### `backgroundColor`
+
 **Type:** `string | Record<string, string>`
 **Default:** `'#ca3535'`
 
@@ -107,7 +119,9 @@ Background fill colour of the symbol shape.
 ---
 
 <!-- jsdoc property SymbolDefaults.foregroundColor -->
+
 ### `foregroundColor`
+
 **Type:** `string | Record<string, string>`
 **Default:** `'#ffffff'`
 
@@ -117,7 +131,9 @@ Foreground fill colour — the inner graphic element (e.g. the dot inside a pin)
 ---
 
 <!-- jsdoc property SymbolDefaults.graphic -->
+
 ### `graphic`
+
 **Type:** `string`
 
 SVG `d` attribute value for the foreground graphic path. Replaces the inner shape (e.g. the dot inside a pin) while keeping the background, halo and selection ring intact.
@@ -137,13 +153,13 @@ Path data can use any coordinate space, such as a 24×24 icon. The graphic is ce
 
 Built-in named graphics (16×16 coordinate space, centred at 8,8):
 
-| Name | Shape |
-|------|-------|
-| `'dot'` | Small filled circle — the default for `pin` and `circle` |
-| `'cross'` | Filled plus / cross |
-| `'diamond'` | Filled diamond / rotated square |
-| `'triangle'` | Filled upward-pointing triangle |
-| `'square'` | Filled square |
+| Name         | Shape                                                    |
+| ------------ | -------------------------------------------------------- |
+| `'dot'`      | Small filled circle — the default for `pin` and `circle` |
+| `'cross'`    | Filled plus / cross                                      |
+| `'diamond'`  | Filled diamond / rotated square                          |
+| `'triangle'` | Filled upward-pointing triangle                          |
+| `'square'`   | Filled square                                            |
 
 `graphic` follows the full resolution order above — it can be set as a symbol default, a constructor default, or per item.
 

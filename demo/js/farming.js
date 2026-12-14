@@ -1,7 +1,11 @@
 import InteractiveMap from '../../src/index.js'
 import { openMapStyles, vtsMapStyles3857 } from './mapStyles.js'
 import { parcelSearch, gridRefSearchETRS89 } from './searchCustomDatasets.js'
-import { transformGeocodeRequest, transformVtsRequest3857, transformDataRequest } from './auth.js'
+import {
+  transformGeocodeRequest,
+  transformVtsRequest3857,
+  transformDataRequest
+} from './auth.js'
 // Providers
 import maplibreProvider from '/providers/maplibre/src/index.js'
 import openNamesProvider from '/providers/open-names/src/index.js'
@@ -16,52 +20,77 @@ import searchPlugin from '/plugins/search/src/index.js'
 import createInteractPlugin from '/plugins/interact/src/index.js'
 import createFramePlugin from '/plugins/frame/src/index.js'
 
-var feature = { id: 'test1234', type: 'Feature', geometry: { coordinates: [[[-2.9406643378873127,54.918060570259456],[-2.9092219779267054,54.91564249172612],[-2.904350626383433,54.90329530000005],[-2.909664828067463,54.89540129642464],[-2.9225074821353587,54.88979816151294],[-2.937121536764323,54.88826989853317],[-2.95682836800691,54.88916139231736],[-2.965463945742613,54.898966521920045],[-2.966349646023133,54.910805898763385],[-2.9406643378873127,54.918060570259456]]], type: 'Polygon' }}
+var feature = {
+  id: 'test1234',
+  type: 'Feature',
+  geometry: {
+    coordinates: [
+      [
+        [-2.9406643378873127, 54.918060570259456],
+        [-2.9092219779267054, 54.91564249172612],
+        [-2.904350626383433, 54.90329530000005],
+        [-2.909664828067463, 54.89540129642464],
+        [-2.9225074821353587, 54.88979816151294],
+        [-2.937121536764323, 54.88826989853317],
+        [-2.95682836800691, 54.88916139231736],
+        [-2.965463945742613, 54.898966521920045],
+        [-2.966349646023133, 54.910805898763385],
+        [-2.9406643378873127, 54.918060570259456]
+      ]
+    ],
+    type: 'Polygon'
+  }
+}
 
 var interactPlugin = createInteractPlugin({
-  layers: [{
-    layerId: 'field-parcels',
-    // idProperty: 'gid'
-  },{
-    layerId: 'linked-parcels',
-    // idProperty: 'gid'
-  }],
+  layers: [
+    {
+      layerId: 'field-parcels'
+      // idProperty: 'gid'
+    },
+    {
+      layerId: 'linked-parcels'
+      // idProperty: 'gid'
+    }
+  ],
   interactionModes: ['selectMarker', 'selectFeature', 'placeMarker'], // e.g. ['selectMarker'], ['selectFeature'], ['placeMarker'], or combinations
   multiSelect: true
 })
 
 var datasetsPlugin = createDatasetsPlugin({
-  datasets: [{
-    id: 'field-parcels',
-    label: 'Field parcels',
-    geojson: `${process.env.FARMING_API_URL}/api/collections/parcels/items?sbi=106325052`, // 106200212
-    idProperty: 'id',
-    transformRequest: transformDataRequest,
-    maxFeatures: 50000,
-    // filter: [
-    //   'all',
-    //   ['!=', ['get', 'sbi'], '106223377'],
-    //   ['==', ['get', 'is_dominant_land_cover'], true]
-    // ],
-    // tiles: ['https://farming-tiles-702a60f45633.herokuapp.com/field_parcels_with_hedges_wgs84/{z}/{x}/{y}'],
-    // sourceLayer: 'field_parcels_wgs84',
-    // featureLayer: '',
-    // vectorTileLayer: '',
-    minZoom: 10,
-    maxZoom: 24,
-    showInKey: true,
-    showInMenu: true,
-    style: {
-      stroke: { outdoor: '#0000ff', dark: '#ffffff' },
-      strokeWidth: 2,
-      fill: 'rgba(0,0,255,0.1)',
-      fillPattern: 'diagonal-cross-hatch',
-      fillPatternForegroundColor: { outdoor: '#0000ff', dark: '#ffffff' },
-      fillPatternBackgroundColor: 'transparent',
-      opacity: 0.5
+  datasets: [
+    {
+      id: 'field-parcels',
+      label: 'Field parcels',
+      geojson: `${process.env.FARMING_API_URL}/api/collections/parcels/items?sbi=106325052`, // 106200212
+      idProperty: 'id',
+      transformRequest: transformDataRequest,
+      maxFeatures: 50000,
+      // filter: [
+      //   'all',
+      //   ['!=', ['get', 'sbi'], '106223377'],
+      //   ['==', ['get', 'is_dominant_land_cover'], true]
+      // ],
+      // tiles: ['https://farming-tiles-702a60f45633.herokuapp.com/field_parcels_with_hedges_wgs84/{z}/{x}/{y}'],
+      // sourceLayer: 'field_parcels_wgs84',
+      // featureLayer: '',
+      // vectorTileLayer: '',
+      minZoom: 10,
+      maxZoom: 24,
+      showInKey: true,
+      showInMenu: true,
+      style: {
+        stroke: { outdoor: '#0000ff', dark: '#ffffff' },
+        strokeWidth: 2,
+        fill: 'rgba(0,0,255,0.1)',
+        fillPattern: 'diagonal-cross-hatch',
+        fillPatternForegroundColor: { outdoor: '#0000ff', dark: '#ffffff' },
+        fillPatternBackgroundColor: 'transparent',
+        opacity: 0.5
+      }
     }
-  }
-]})
+  ]
+})
 
 var drawPlugin = createDrawPlugin()
 
@@ -101,7 +130,7 @@ var interactiveMap = new InteractiveMap('map', {
     url: process.env.OZS_OUTDOOR_URL,
     logo: '/assets/images/os-logo.svg',
     logoAltText: 'Ordnance survey logo',
-    attribution: `Contains OS data ${String.fromCharCode(169)} Crown copyright and database rights ${(new Date()).getFullYear()}`,
+    attribution: `Contains OS data ${String.fromCharCode(169)} Crown copyright and database rights ${new Date().getFullYear()}`,
     backgroundColor: '#f5f5f0'
   },
   plugins: [
@@ -110,7 +139,7 @@ var interactiveMap = new InteractiveMap('map', {
       osNamesURL: process.env.OS_NAMES_URL,
       customDatasets: [parcelSearch, gridRefSearchETRS89],
       width: '300px',
-      showMarker: false,
+      showMarker: false
       // expanded: true
     }),
     scaleBarPlugin({
@@ -122,7 +151,7 @@ var interactiveMap = new InteractiveMap('map', {
     mapStylesPlugin({
       mapStyles: vtsMapStyles3857
     }),
-    interactPlugin,
+    interactPlugin
     // framePlugin,
     // drawPlugin
   ]
@@ -151,7 +180,6 @@ interactiveMap.on('draw:ready', function () {
   // drawPlugin.addFeature(feature)
   // drawPlugin.editFeature('test1234')
 })
-
 
 interactiveMap.on('interact:selectionchange', function (e) {
   console.log('interact:selectionchange', e)

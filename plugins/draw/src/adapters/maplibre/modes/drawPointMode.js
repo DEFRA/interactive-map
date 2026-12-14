@@ -1,8 +1,16 @@
 import MapboxDraw from '@mapbox/mapbox-gl-draw'
 import { createLifecycle } from './drawMode/lifecycle.js'
-import { validatePlacement, toPlacementBlocked } from '../../../validation/validateGeometry.js'
 import {
-  getSnapInstance, isSnapEnabled, isSnapActive, getSnapLngLat, triggerSnapAtPoint, triggerSnapAtCenter
+  validatePlacement,
+  toPlacementBlocked
+} from '../../../validation/validateGeometry.js'
+import {
+  getSnapInstance,
+  isSnapEnabled,
+  isSnapActive,
+  getSnapLngLat,
+  triggerSnapAtPoint,
+  triggerSnapAtCenter
 } from '../utils/snapHelpers.js'
 import { CUSTOM_DRAW_EVENTS, MAPBOX_DRAW_EVENTS } from '../drawEvents.js'
 
@@ -18,7 +26,13 @@ const MODE = 'draw_point'
 
 // Only these keys signal a switch to keyboard drawing (matches drawMode/createDrawMode.js's
 // INTERFACE_KEYS) — modifier keys and shortcut chords like cmd+z must not show the crosshair.
-const INTERFACE_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter'])
+const INTERFACE_KEYS = new Set([
+  'ArrowLeft',
+  'ArrowRight',
+  'ArrowUp',
+  'ArrowDown',
+  'Enter'
+])
 
 // A point has no ring/rubber-band to build a candidate from — just the coordinate about to be
 // placed. Mirrors validateGeometry.js's attemptPlacement, but that helper hardcodes
@@ -29,11 +43,20 @@ const INTERFACE_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown
  * @returns {boolean}
  */
 const canPlace = (map, coord) => {
-  const candidate = { type: 'Feature', geometry: { type: 'Point', coordinates: coord }, properties: {} }
+  const candidate = {
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: coord },
+    properties: {}
+  }
   const context = { mode: MODE, vertexIndex: 0 }
-  const result = validatePlacement(candidate, context, { onGeometryPreview: map._drawPreviewValidator })
+  const result = validatePlacement(candidate, context, {
+    onGeometryPreview: map._drawPreviewValidator
+  })
   if (!result.valid) {
-    map.fire(CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED, toPlacementBlocked(candidate, result, context))
+    map.fire(
+      CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED,
+      toPlacementBlocked(candidate, result, context)
+    )
   }
   return result.valid
 }
@@ -47,25 +70,29 @@ const ParentMode = MapboxDraw.modes.draw_point
 // to the ring-of-vertices shape the other clusters (clickHandlers, keyboardHandlers,
 // pointerHandlers, undoHandlers, renderHelpers) are built around. See the mode's own handlers
 // below for why those aren't reused.
-const lifecycle = createLifecycle({ ParentMode, featureProp: 'point', excludeFeatureIdFromSetup: false })
+const lifecycle = createLifecycle({
+  ParentMode,
+  featureProp: 'point',
+  excludeFeatureIdFromSetup: false
+})
 
 const pointHandlers = {
   // Neutralise the built-in's onKeyUp (Escape/Enter both cancel) — this mode's Escape/Enter
   // handling lives entirely in onKeyup (lowercase, window-level) below, which fires for both
   // keyboard-focused and mouse/touch sessions alike, so there is nothing left for the
   // container-scoped capital-U hook to do.
-  onKeyUp () {},
+  onKeyUp() {},
 
   /**
    * @this {DrawPointContext}
    * @param {DrawPointModeState} state
    */
-  _showCrossHair (state) {
+  _showCrossHair(state) {
     // Without a crosshair, the caller passes a vertex marker
     if (state.crossHair) {
       state.crossHair.show()
     } else {
-      /** @type {HTMLElement} */ (state.vertexMarker).style.display = 'block'
+      ;/** @type {HTMLElement} */ (state.vertexMarker).style.display = 'block'
     }
   },
 
@@ -73,12 +100,12 @@ const pointHandlers = {
    * @this {DrawPointContext}
    * @param {DrawPointModeState} state
    */
-  _hideCrossHair (state) {
+  _hideCrossHair(state) {
     // Without a crosshair, the caller passes a vertex marker
     if (state.crossHair) {
       state.crossHair.hide()
     } else {
-      /** @type {HTMLElement} */ (state.vertexMarker).style.display = 'none'
+      ;/** @type {HTMLElement} */ (state.vertexMarker).style.display = 'none'
     }
   },
 
@@ -88,9 +115,11 @@ const pointHandlers = {
    * @param {InterfaceType} type
    * @param {boolean} [show] - whether to show the crosshair
    */
-  _setInterface (state, type, show = true) {
+  _setInterface(state, type, show = true) {
     state.interfaceType = type
-    if (show) { this._showCrossHair(state) }
+    if (show) {
+      this._showCrossHair(state)
+    }
   },
 
   // Re-id the freshly created feature to the caller's requested id — mapbox-gl-draw assigns
@@ -104,7 +133,7 @@ const pointHandlers = {
    * @param {DrawPointModeState} state
    * @param {DrawCreateEvent} event
    */
-  onCreate (state, event) {
+  onCreate(state, event) {
     const feature = event.features[0]
     this._ctx.api.delete(feature.id)
     feature.id = state.featureId
@@ -112,8 +141,8 @@ const pointHandlers = {
     state.resolvePointSymbol?.(state.featureId, feature.properties)
   },
 
-  onUndo () {}, // Nothing to undo before a single-click commit — satisfies createLifecycle's bind contract.
-  onPointerup () {}, // No vertex count to report — ditto.
+  onUndo() {}, // Nothing to undo before a single-click commit — satisfies createLifecycle's bind contract.
+  onPointerup() {}, // No vertex count to report — ditto.
 
   // Keeps the snap indicator live at the crosshair as the map pans underneath it — the
   // point-mode equivalent of drawMode/pointerHandlers.js's onMove, minus the rubber-band
@@ -131,9 +160,13 @@ const pointHandlers = {
    * @param {DrawPointModeState} state
    * @param {MoveTrigger} [event]
    */
-  onMove (state, event) {
+  onMove(state, event) {
     const isProgrammaticMapMove = event?.type === 'move' && !event.originalEvent
-    if ((['touch', 'keyboard'].includes(state.interfaceType) || isProgrammaticMapMove) && isSnapEnabled(state)) {
+    if (
+      (['touch', 'keyboard'].includes(state.interfaceType) ||
+        isProgrammaticMapMove) &&
+      isSnapEnabled(state)
+    ) {
       triggerSnapAtCenter(getSnapInstance(this.map), this.map)
     }
   },
@@ -143,8 +176,10 @@ const pointHandlers = {
    * @param {DrawPointModeState} state
    * @param {FocusEvent} event
    */
-  onBlur (state, event) {
-    if (event.target !== state.container) { this._hideCrossHair(state) }
+  onBlur(state, event) {
+    if (event.target !== state.container) {
+      this._hideCrossHair(state)
+    }
   },
 
   /**
@@ -152,8 +187,10 @@ const pointHandlers = {
    * @param {DrawPointModeState} state
    * @param {PointerEvent} event
    */
-  onPointerdown (state, event) {
-    if (event.pointerType !== 'touch') { this._setInterface(state, 'mouse', false) }
+  onPointerdown(state, event) {
+    if (event.pointerType !== 'touch') {
+      this._setInterface(state, 'mouse', false)
+    }
   },
 
   /**
@@ -161,28 +198,40 @@ const pointHandlers = {
    * @param {DrawPointModeState} state
    * @param {PointerEvent} event
    */
-  onPointermove (state, event) {
-    if (event.pointerType !== 'touch') { this._hideCrossHair(state) }
+  onPointermove(state, event) {
+    if (event.pointerType !== 'touch') {
+      this._hideCrossHair(state)
+    }
   },
 
   /**
    * @this {DrawPointContext}
    * @param {DrawPointModeState} state
    */
-  onTouchStart (state) { this._setInterface(state, 'touch'); this.onMove(state) },
+  onTouchStart(state) {
+    this._setInterface(state, 'touch')
+    this.onMove(state)
+  },
   /**
    * @this {DrawPointContext}
    * @param {DrawPointModeState} state
    */
-  onTouchEnd (state) { this._setInterface(state, 'touch'); this.onMove(state) },
+  onTouchEnd(state) {
+    this._setInterface(state, 'touch')
+    this.onMove(state)
+  },
 
   /**
    * @this {DrawPointContext}
    * @param {DrawPointModeState} state
    * @param {InterfaceTypeChangeEvent} event
    */
-  onInterfaceTypeChange (state, event) {
-    this._setInterface(state, event.interfaceType, ['touch', 'keyboard'].includes(event.interfaceType))
+  onInterfaceTypeChange(state, event) {
+    this._setInterface(
+      state,
+      event.interfaceType,
+      ['touch', 'keyboard'].includes(event.interfaceType)
+    )
     this.onMove(state)
   },
 
@@ -193,7 +242,7 @@ const pointHandlers = {
    * @param {DrawPointModeState} state
    * @param {DrawMouseEvent} event
    */
-  onMouseMove (state, event) {
+  onMouseMove(state, event) {
     if (isSnapEnabled(state)) {
       triggerSnapAtPoint(getSnapInstance(this.map), this.map, event.point)
     }
@@ -204,9 +253,15 @@ const pointHandlers = {
    * @param {DrawPointModeState} state
    * @param {MouseEvent} event
    */
-  onVertexButtonClick (state, event) {
+  onVertexButtonClick(state, event) {
     // (the listener is on the window, and a click's target is an element)
-    if (state.addVertexButtonId && !this.map._undoInProgress && /** @type {Element} */ (event.target).closest(`#${state.addVertexButtonId}`)) {
+    if (
+      state.addVertexButtonId &&
+      !this.map._undoInProgress &&
+      /** @type {Element} */ (event.target).closest(
+        `#${state.addVertexButtonId}`
+      )
+    ) {
       this._placeAtCrossHair(state)
     }
   },
@@ -216,11 +271,20 @@ const pointHandlers = {
    * @param {DrawPointModeState} state
    * @param {KeyboardEvent} event
    */
-  onKeydown (state, event) {
-    if (document.activeElement !== state.container) { return }
-    if (event.key === 'Escape') { event.preventDefault(); return }
-    if (event.key === 'Enter') { state.isActive = true }
-    if (!INTERFACE_KEYS.has(event.key)) { return }
+  onKeydown(state, event) {
+    if (document.activeElement !== state.container) {
+      return
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      return
+    }
+    if (event.key === 'Enter') {
+      state.isActive = true
+    }
+    if (!INTERFACE_KEYS.has(event.key)) {
+      return
+    }
     this._setInterface(state, 'keyboard')
     this.onMove(state)
   },
@@ -234,16 +298,22 @@ const pointHandlers = {
    * @param {DrawPointModeState} state
    * @param {KeyboardEvent} event
    */
-  onKeyup (state, event) {
+  onKeyup(state, event) {
     if (event.key === 'Escape') {
       this.map.fire(CUSTOM_DRAW_EVENTS.CANCEL)
       return
     }
-    if (document.activeElement !== state.container) { return }
-    if (!INTERFACE_KEYS.has(event.key)) { return }
+    if (document.activeElement !== state.container) {
+      return
+    }
+    if (!INTERFACE_KEYS.has(event.key)) {
+      return
+    }
     this._setInterface(state, 'keyboard')
     this.onMove(state)
-    if (event.key === 'Enter' && state.isActive) { this._placeAtCrossHair(state) }
+    if (event.key === 'Enter' && state.isActive) {
+      this._placeAtCrossHair(state)
+    }
   },
 
   /**
@@ -251,12 +321,17 @@ const pointHandlers = {
    * @param {DrawPointModeState} state
    * @param {DrawMouseEvent | DrawTouchEvent} event - a click, or a tap passed on by onTap
    */
-  onClick (state, event) {
+  onClick(state, event) {
     // A tap's TouchEvent has no button, so a tap passes the button check
-    if (/** @type {MouseEvent} */ (event.originalEvent).button > 0 ||
-      event.originalEvent.target !== this.map.getCanvas()) { return }
+    if (
+      /** @type {MouseEvent} */ (event.originalEvent).button > 0 ||
+      event.originalEvent.target !== this.map.getCanvas()
+    ) {
+      return
+    }
     const snap = getSnapInstance(this.map)
-    const snapped = isSnapEnabled(state) && isSnapActive(snap) ? getSnapLngLat(snap) : null
+    const snapped =
+      isSnapEnabled(state) && isSnapActive(snap) ? getSnapLngLat(snap) : null
     this._commit(state, snapped || event.lngLat)
   },
 
@@ -265,7 +340,9 @@ const pointHandlers = {
    * @param {DrawPointModeState} state
    * @param {DrawTouchEvent} event
    */
-  onTap (state, event) { this.onClick(state, event) },
+  onTap(state, event) {
+    this.onClick(state, event)
+  },
 
   // Touch "Add point" button and keyboard Enter both place at the crosshair (map centre),
   // snapping to a candidate under it if one exists. Deliberately bypasses onClick — its
@@ -276,10 +353,13 @@ const pointHandlers = {
    * @this {DrawPointContext}
    * @param {DrawPointModeState} state
    */
-  _placeAtCrossHair (state) {
+  _placeAtCrossHair(state) {
     const snap = getSnapInstance(this.map)
-    if (isSnapEnabled(state)) { triggerSnapAtCenter(snap, this.map) }
-    const snapped = isSnapEnabled(state) && isSnapActive(snap) ? getSnapLngLat(snap) : null
+    if (isSnapEnabled(state)) {
+      triggerSnapAtCenter(snap, this.map)
+    }
+    const snapped =
+      isSnapEnabled(state) && isSnapActive(snap) ? getSnapLngLat(snap) : null
     this._commit(state, snapped || this.map.getCenter())
     // Unlike a real click (dispatched through mapbox-gl-draw's own mode-handler loop, which
     // re-renders automatically after every call), this runs from our own window/container
@@ -294,10 +374,14 @@ const pointHandlers = {
    * @param {DrawPointModeState} state
    * @param {LngLatPair} lngLat
    */
-  _commit (state, lngLat) {
-    if (!canPlace(this.map, [lngLat.lng, lngLat.lat])) { return }
+  _commit(state, lngLat) {
+    if (!canPlace(this.map, [lngLat.lng, lngLat.lat])) {
+      return
+    }
     state.point.updateCoordinate('', lngLat.lng, lngLat.lat)
-    this.map.fire(MAPBOX_DRAW_EVENTS.CREATE, { features: [state.point.toGeoJSON()] })
+    this.map.fire(MAPBOX_DRAW_EVENTS.CREATE, {
+      features: [state.point.toGeoJSON()]
+    })
   }
 }
 

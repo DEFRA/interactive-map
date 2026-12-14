@@ -17,7 +17,10 @@ describe('constrainKeyboardFocus (Concise)', () => {
 
     // Ensure all test elements have focus mocks and are considered 'visible' by JSDOM
     el.focus = jest.fn()
-    Object.defineProperty(el, 'offsetParent', { value: true, configurable: true })
+    Object.defineProperty(el, 'offsetParent', {
+      value: true,
+      configurable: true
+    })
 
     return el
   }
@@ -124,7 +127,10 @@ describe('constrainKeyboardFocus (Concise)', () => {
     const hiddenEl = createFocusableElement('button', 'Hidden')
 
     // Explicitly set offsetParent to null for the hidden element test
-    Object.defineProperty(hiddenEl, 'offsetParent', { value: null, configurable: true })
+    Object.defineProperty(hiddenEl, 'offsetParent', {
+      value: null,
+      configurable: true
+    })
 
     // Focus is on the last VISIBLE element (focusableEl3).
     setActiveElement(focusableEl3)

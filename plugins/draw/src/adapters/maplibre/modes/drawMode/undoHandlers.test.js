@@ -1,9 +1,20 @@
-import { setup, clickAt, firedWith, DrawPolygonMode, DrawLineMode, CENTER } from './__helpers__/harness.js'
+import {
+  setup,
+  clickAt,
+  firedWith,
+  DrawPolygonMode,
+  DrawLineMode,
+  CENTER
+} from './__helpers__/harness.js'
 import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
 
 describe('cmd/ctrl+z undo', () => {
   const undoKey = (overrides = {}) => {
-    const e = new KeyboardEvent('keydown', { key: 'z', metaKey: true, ...overrides })
+    const e = new KeyboardEvent('keydown', {
+      key: 'z',
+      metaKey: true,
+      ...overrides
+    })
     e.preventDefault = jest.fn()
     e.stopPropagation = jest.fn()
     return e
@@ -98,10 +109,14 @@ describe('undo via draw.undo event and reinitialisation', () => {
     ctx.map.fire.mockClear()
     ctx.onUndo(state)
     jest.runAllTimers()
-    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE).pop()).toEqual(expect.objectContaining({
-      phase: 'change',
-      feature: expect.any(Object)
-    }))
+    expect(
+      firedWith(ctx.map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE).pop()
+    ).toEqual(
+      expect.objectContaining({
+        phase: 'change',
+        feature: expect.any(Object)
+      })
+    )
     jest.useRealTimers()
   })
 
@@ -111,7 +126,10 @@ describe('undo via draw.undo event and reinitialisation', () => {
     clickAt(ctx, state, 10, 0)
     clickAt(ctx, state, 10, 10)
     ctx.undoVertex(state)
-    expect(state.polygon.coordinates[0].at(-1)).toEqual([CENTER.lng, CENTER.lat])
+    expect(state.polygon.coordinates[0].at(-1)).toEqual([
+      CENTER.lng,
+      CENTER.lat
+    ])
   })
 
   test('undoVertex returns false with nothing placed', () => {
@@ -128,7 +146,9 @@ describe('undo via draw.undo event and reinitialisation', () => {
     expect(state.polygon.id).toBe(id)
     expect(state.currentVertexPosition).toBe(0)
     // Nothing placed now, so Undo has nothing left to undo
-    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.VERTEX_CHANGE).pop()).toEqual({ numVertices: 0 })
+    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.VERTEX_CHANGE).pop()).toEqual({
+      numVertices: 0
+    })
   })
 
   test('undoing the only line vertex restarts draw_line with the same feature id', () => {
@@ -137,16 +157,23 @@ describe('undo via draw.undo event and reinitialisation', () => {
     ctx.map._undoStack.push({ type: 'draw_vertex' })
     expect(ctx.undoVertex(state)).toBe(true)
     expect(ctx.map._undoStack.length).toBe(0)
-    expect(ctx._ctx.api.changeMode).toHaveBeenCalledWith('draw_line', expect.objectContaining({
-      featureId: state.line.id,
-      container: state.container,
-      properties: state.properties
-    }))
-    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.VERTEX_CHANGE).pop()).toEqual({ numVertices: 0 })
+    expect(ctx._ctx.api.changeMode).toHaveBeenCalledWith(
+      'draw_line',
+      expect.objectContaining({
+        featureId: state.line.id,
+        container: state.container,
+        properties: state.properties
+      })
+    )
+    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.VERTEX_CHANGE).pop()).toEqual({
+      numVertices: 0
+    })
   })
 
   test('Escape (container keyUp) during keyboard drawing clears the undo stack and reinitialises', () => {
-    const { ctx, state, container } = setup(DrawPolygonMode, { interfaceType: 'keyboard' })
+    const { ctx, state, container } = setup(DrawPolygonMode, {
+      interfaceType: 'keyboard'
+    })
     clickAt(ctx, state, 0, 0)
     container.focus()
     const id = state.polygon.id
@@ -158,7 +185,10 @@ describe('undo via draw.undo event and reinitialisation', () => {
   test('container keyUp defers to the parent mode when focus is elsewhere, and ignores focus inside the container', () => {
     const { ctx, state, button, container } = setup(DrawPolygonMode)
     ctx.onKeyUp(state, { key: 'Enter' }) // focus not on container → parent finishes on Enter
-    expect(ctx.changeMode).toHaveBeenCalledWith('simple_select', expect.anything())
+    expect(ctx.changeMode).toHaveBeenCalledWith(
+      'simple_select',
+      expect.anything()
+    )
 
     button.focus()
     ctx.changeMode.mockClear()
@@ -191,8 +221,11 @@ describe('undo-stack and reinitialisation edge cases', () => {
     ctx.doClick(state)
     ctx.map._undoStack = null
     expect(ctx.undoVertex(state)).toBe(true)
-    expect(ctx._ctx.api.changeMode).toHaveBeenCalledWith('draw_line', expect.objectContaining({
-      featureId: state.line.id
-    }))
+    expect(ctx._ctx.api.changeMode).toHaveBeenCalledWith(
+      'draw_line',
+      expect.objectContaining({
+        featureId: state.line.id
+      })
+    )
   })
 })

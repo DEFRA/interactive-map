@@ -1,5 +1,9 @@
 import {
-  getSnapInstance, isSnapEnabled, getSnapLngLat, triggerSnapAtPoint, triggerSnapAtCenter
+  getSnapInstance,
+  isSnapEnabled,
+  getSnapLngLat,
+  triggerSnapAtPoint,
+  triggerSnapAtCenter
 } from '../../utils/snapHelpers.js'
 import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
 
@@ -13,13 +17,17 @@ import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
  *
  * @param {DrawModeDeps} deps
  */
-export const createPointerHandlers = ({ ParentMode, getFeature, getCoords }) => ({
+export const createPointerHandlers = ({
+  ParentMode,
+  getFeature,
+  getCoords
+}) => ({
   /**
    * @this {DrawModeContext}
    * @param {DrawModeState} state
    * @param {DrawTouchEvent} event
    */
-  onTouchStart (state, event) {
+  onTouchStart(state, event) {
     this._setInterface(state, 'touch')
     this.onMove(state, event)
   },
@@ -29,7 +37,7 @@ export const createPointerHandlers = ({ ParentMode, getFeature, getCoords }) => 
    * @param {DrawModeState} state
    * @param {DrawTouchEvent} event
    */
-  onTouchEnd (state, event) {
+  onTouchEnd(state, event) {
     this._setInterface(state, 'touch')
     this.onMove(state, event)
   },
@@ -47,8 +55,12 @@ export const createPointerHandlers = ({ ParentMode, getFeature, getCoords }) => 
    * @param {DrawModeState} state
    * @param {InterfaceTypeChangeEvent} event
    */
-  onInterfaceTypeChange (state, event) {
-    this._setInterface(state, event.interfaceType, ['touch', 'keyboard'].includes(event.interfaceType))
+  onInterfaceTypeChange(state, event) {
+    this._setInterface(
+      state,
+      event.interfaceType,
+      ['touch', 'keyboard'].includes(event.interfaceType)
+    )
     this.onMove(state)
   },
 
@@ -57,7 +69,7 @@ export const createPointerHandlers = ({ ParentMode, getFeature, getCoords }) => 
    * @param {DrawModeState} state
    * @param {FocusEvent} event
    */
-  onBlur (state, event) {
+  onBlur(state, event) {
     if (event.target !== state.container) {
       this._hideCrossHair(state)
     }
@@ -68,7 +80,7 @@ export const createPointerHandlers = ({ ParentMode, getFeature, getCoords }) => 
    * @param {DrawModeState} state
    * @param {DrawMouseEvent} event
    */
-  onMouseMove (state, event) {
+  onMouseMove(state, event) {
     if (isSnapEnabled(state)) {
       const snap = getSnapInstance(this.map)
       triggerSnapAtPoint(snap, this.map, event.point)
@@ -83,7 +95,10 @@ export const createPointerHandlers = ({ ParentMode, getFeature, getCoords }) => 
 
     // Fired after the parent updates the rubber band so the payload (and the live
     // invalid-stroke check driven by it) reflects the current cursor position.
-    this.map.fire(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, state.polygon || state.line)
+    this.map.fire(
+      CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE,
+      state.polygon || state.line
+    )
   },
 
   // The crosshair/rubber-band candidate normally only tracks the map centre for
@@ -100,9 +115,12 @@ export const createPointerHandlers = ({ ParentMode, getFeature, getCoords }) => 
    * @param {DrawModeState} state
    * @param {MoveTrigger} [event]
    */
-  onMove (state, event) {
+  onMove(state, event) {
     const isProgrammaticMapMove = event?.type === 'move' && !event.originalEvent
-    if (['touch', 'keyboard'].includes(state.interfaceType) || isProgrammaticMapMove) {
+    if (
+      ['touch', 'keyboard'].includes(state.interfaceType) ||
+      isProgrammaticMapMove
+    ) {
       if (isSnapEnabled(state)) {
         triggerSnapAtCenter(getSnapInstance(this.map), this.map)
       }
@@ -125,7 +143,10 @@ export const createPointerHandlers = ({ ParentMode, getFeature, getCoords }) => 
         this._ctx.store.render()
         // Parity with _simulateMouse: report the rubber-band move so the live
         // invalid-stroke check sees snapped touch/keyboard moves too.
-        this.map.fire(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, state.polygon || state.line)
+        this.map.fire(
+          CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE,
+          state.polygon || state.line
+        )
       } else {
         this._simulateMouse('mousemove', ParentMode.onMouseMove, state)
       }
@@ -137,7 +158,7 @@ export const createPointerHandlers = ({ ParentMode, getFeature, getCoords }) => 
    * @param {DrawModeState} state
    * @param {PointerEvent} event
    */
-  onPointerdown (state, event) {
+  onPointerdown(state, event) {
     if (event.pointerType !== 'touch') {
       this._setInterface(state, 'mouse', false)
     }
@@ -148,7 +169,7 @@ export const createPointerHandlers = ({ ParentMode, getFeature, getCoords }) => 
    * @param {DrawModeState} state
    * @param {PointerEvent} event
    */
-  onPointermove (state, event) {
+  onPointermove(state, event) {
     if (event.pointerType !== 'touch') {
       this._hideCrossHair(state)
     }
@@ -158,7 +179,7 @@ export const createPointerHandlers = ({ ParentMode, getFeature, getCoords }) => 
    * @this {DrawModeContext}
    * @param {DrawModeState} state
    */
-  onPointerup (state) {
+  onPointerup(state) {
     this.dispatchVertexChange(getCoords(getFeature(state)))
   }
 })

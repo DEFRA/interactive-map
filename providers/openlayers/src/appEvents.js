@@ -1,4 +1,9 @@
-import { createTileSource, createVectorTileLayer, createOGCVectorTileLayer, createMapStyleLayer } from './utils/tileLayers.js'
+import {
+  createTileSource,
+  createVectorTileLayer,
+  createOGCVectorTileLayer,
+  createMapStyleLayer
+} from './utils/tileLayers.js'
 
 /**
  * @import OlMap from 'ol/Map.js'
@@ -17,7 +22,12 @@ import { createTileSource, createVectorTileLayer, createOGCVectorTileLayer, crea
  * @property {(source: Source) => void} onBaseSourceChange - called with the source of a new map style
  */
 
-export { createTileSource, createVectorTileLayer, createOGCVectorTileLayer, createMapStyleLayer }
+export {
+  createTileSource,
+  createVectorTileLayer,
+  createOGCVectorTileLayer,
+  createMapStyleLayer
+}
 
 /**
  * Listens for the app events that change the map style, pixel ratio and map size.
@@ -25,10 +35,20 @@ export { createTileSource, createVectorTileLayer, createOGCVectorTileLayer, crea
  * @param {AppEventsOptions} options
  * @returns {{ remove: () => void }}
  */
-export function attachAppEvents ({ mapProvider, transformRequest, events, eventBus, map, onBaseSourceChange }) {
+export function attachAppEvents({
+  mapProvider,
+  transformRequest,
+  events,
+  eventBus,
+  map,
+  onBaseSourceChange
+}) {
   /** @param {MapStyleConfig} mapStyle */
   const handleSetMapStyle = async (mapStyle) => {
-    const { layer, source } = await createMapStyleLayer(mapStyle, transformRequest)
+    const { layer, source } = await createMapStyleLayer(
+      mapStyle,
+      transformRequest
+    )
     map.getLayers().setAt(0, layer)
     onBaseSourceChange(source)
     eventBus.emit(events.MAP_STYLE_CHANGE, { mapStyleId: mapStyle.id })
@@ -52,7 +72,7 @@ export function attachAppEvents ({ mapProvider, transformRequest, events, eventB
   eventBus.on(events.MAP_SIZE_CHANGE, handleSizeChange)
 
   return {
-    remove () {
+    remove() {
       eventBus.off(events.MAP_SET_STYLE, handleSetMapStyle)
       eventBus.off(events.MAP_SET_PIXEL_RATIO, handleSetPixelRatio)
       eventBus.off(events.MAP_SIZE_CHANGE, handleSizeChange)

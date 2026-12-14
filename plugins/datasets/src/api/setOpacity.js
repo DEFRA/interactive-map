@@ -11,7 +11,11 @@
  * @param {number} opacity - From `0` (transparent) to `1` (fully opaque).
  * @param {DatasetScope} [scope] - The dataset or sublayer. Leave it out to set the global opacity.
  */
-export const setOpacity = ({ pluginState: { dispatch } }, opacity, scope = {}) => {
+export const setOpacity = (
+  { pluginState: { dispatch } },
+  opacity,
+  scope = {}
+) => {
   const { datasetId, sublayerId } = scope
   const fullId = sublayerId ? `${datasetId}-${sublayerId}` : datasetId
   if (fullId) {

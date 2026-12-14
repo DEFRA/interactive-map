@@ -10,7 +10,7 @@ Plugins typically export a factory function that returns a PluginDescriptor. Thi
 
 ```js
 // scale-bar/index.js
-export default function createPlugin ({ units = 'metric' } = {}) {
+export default function createPlugin({ units = 'metric' } = {}) {
   return {
     id: 'scaleBar',
     units,
@@ -29,15 +29,13 @@ Any properties passed to the factory (except `id` and `load`) are available as [
 import createScaleBarPlugin from '@defra/interactive-map/plugins/scale-bar'
 
 const interactiveMap = new InteractiveMap({
-  plugins: [
-    createScaleBarPlugin({ units: 'imperial' })
-  ]
+  plugins: [createScaleBarPlugin({ units: 'imperial' })]
 })
 ```
 
 ```js
 // Accessing configuration within the plugin
-export function ScaleBar ({ mapState, pluginConfig }) {
+export function ScaleBar({ mapState, pluginConfig }) {
   const { units } = pluginConfig
   // ...
 }
@@ -48,7 +46,9 @@ export function ScaleBar ({ mapState, pluginConfig }) {
 ---
 
 <!-- jsdoc property PluginDescriptor.id -->
+
 ### `id`
+
 **Type:** `string`
 **Required**
 
@@ -58,7 +58,9 @@ Unique plugin identifier.
 ---
 
 <!-- jsdoc property PluginDescriptor.load -->
+
 ### `load`
+
 **Type:** `() => Promise<PluginManifest>`
 **Required**
 
@@ -66,13 +68,15 @@ Async function that loads and returns a [`PluginManifest`](./plugin-manifest.md)
 <!-- /jsdoc -->
 
 ```ts
-() => Promise<PluginManifest>
+;() => Promise<PluginManifest>
 ```
 
 ---
 
 <!-- jsdoc property PluginDescriptor.manifest -->
+
 ### `manifest`
+
 **Type:** `Partial<PluginManifest>`
 
 Optional manifest overrides. Allows overriding properties of the loaded [`PluginManifest`](./plugin-manifest.md).
@@ -114,3 +118,4 @@ manifest: {
     }
   ]
 }
+```

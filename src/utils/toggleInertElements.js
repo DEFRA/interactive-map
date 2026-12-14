@@ -24,15 +24,23 @@ const shouldMakeInert = (sibling, el, containerEl, boundaryEl) =>
  * @param {boolean} options.isFullscreen - Whether fullscreen mode is active
  * @param {Element} [options.boundaryEl=document.body] - The outermost ancestor to traverse up to
  */
-export function toggleInertElements ({ containerEl, isFullscreen, boundaryEl = document.body }) {
+export function toggleInertElements({
+  containerEl,
+  isFullscreen,
+  boundaryEl = document.body
+}) {
   // Restore any previously inerted elements
-  let inertElements = /** @type {HTMLElement[]} */ (Array.from(boundaryEl.querySelectorAll('[data-fm-inert]')))
+  let inertElements = /** @type {HTMLElement[]} */ (
+    Array.from(boundaryEl.querySelectorAll('[data-fm-inert]'))
+  )
 
   if (containerEl) {
-    inertElements = inertElements.filter(inertEl => !containerEl.contains(inertEl))
+    inertElements = inertElements.filter(
+      (inertEl) => !containerEl.contains(inertEl)
+    )
   }
 
-  inertElements.forEach(inertEl => {
+  inertElements.forEach((inertEl) => {
     inertEl.removeAttribute('aria-hidden')
     delete inertEl.dataset.fmInert
   })
@@ -44,14 +52,16 @@ export function toggleInertElements ({ containerEl, isFullscreen, boundaryEl = d
   // Entering fullscreen: blur focus left on the page (focus already in the map
   // stays put) and inert all sibling branches
   if (!containerEl?.contains(document.activeElement)) {
-    /** @type {HTMLElement | null} */ (document.activeElement)?.blur()
+    ;/** @type {HTMLElement | null} */ (document.activeElement)?.blur()
   }
 
   /** @type {Node | null} */
   let el = containerEl
   while (el?.parentNode && el !== boundaryEl && el !== document.body) {
     const parent = el.parentNode
-    for (const sibling of /** @type {HTMLCollectionOf<HTMLElement>} */ (parent.children)) {
+    for (const sibling of /** @type {HTMLCollectionOf<HTMLElement>} */ (
+      parent.children
+    )) {
       if (shouldMakeInert(sibling, el, containerEl, boundaryEl)) {
         sibling.setAttribute('aria-hidden', 'true')
         sibling.dataset.fmInert = ''

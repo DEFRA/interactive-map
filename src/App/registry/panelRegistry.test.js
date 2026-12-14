@@ -1,4 +1,10 @@
-import { createPanelRegistry, registerPanel, addPanel, removePanel, getPanelConfig } from './panelRegistry.js'
+import {
+  createPanelRegistry,
+  registerPanel,
+  addPanel,
+  removePanel,
+  getPanelConfig
+} from './panelRegistry.js'
 import { defaultPanelConfig } from '../../config/appConfig.js'
 
 describe('panelRegistry', () => {

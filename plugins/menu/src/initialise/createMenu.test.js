@@ -40,13 +40,19 @@ describe('createMenu', () => {
   it('calls requestOnce for the datasets registry', () => {
     const eventBus = makeEventBus()
     createMenu({ menu, eventBus, dispatch: jest.fn(), pluginStateRef: {} })
-    expect(eventBus.requestOnce).toHaveBeenCalledWith('datasets:registry', setDatasetRegistry)
+    expect(eventBus.requestOnce).toHaveBeenCalledWith(
+      'datasets:registry',
+      setDatasetRegistry
+    )
   })
 
   it('calls emitWhenRequested for menu:state', () => {
     const eventBus = makeEventBus()
     const pluginStateRef = { current: {} }
     createMenu({ menu, eventBus, dispatch: jest.fn(), pluginStateRef })
-    expect(eventBus.emitWhenRequested).toHaveBeenCalledWith('menu:state', pluginStateRef)
+    expect(eventBus.emitWhenRequested).toHaveBeenCalledWith(
+      'menu:state',
+      pluginStateRef
+    )
   })
 })

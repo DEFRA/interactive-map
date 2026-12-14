@@ -4,4 +4,6 @@
  * @param {string} [interfaceType] - the current interface type, e.g. 'keyboard'; undefined if not known
  * @returns {FocusOptions}
  */
-export const getFocusOptions = (interfaceType) => ({ preventScroll: interfaceType !== 'keyboard' })
+export const getFocusOptions = (interfaceType) => ({
+  preventScroll: interfaceType !== 'keyboard'
+})

@@ -4,7 +4,10 @@ const mapControlsOpen = new Set(['mapControls'])
 const closed = new Set()
 
 const check = (interfaceType, expandedButtons, mode = 'draw_polygon') =>
-  needsDrawTarget({ appState: { interfaceType, expandedButtons }, pluginState: { mode } })
+  needsDrawTarget({
+    appState: { interfaceType, expandedButtons },
+    pluginState: { mode }
+  })
 
 describe('needsDrawTarget', () => {
   test.each([
@@ -22,9 +25,12 @@ describe('needsDrawTarget', () => {
     expect(check('touch', closed, mode)).toBe(true)
   })
 
-  test.each(['edit_vertex', 'edit_point', null])('is false in %s, even on touch with map controls open', (mode) => {
-    expect(check('touch', mapControlsOpen, mode)).toBe(false)
-  })
+  test.each(['edit_vertex', 'edit_point', null])(
+    'is false in %s, even on touch with map controls open',
+    (mode) => {
+      expect(check('touch', mapControlsOpen, mode)).toBe(false)
+    }
+  )
 
   test('treats a missing expandedButtons as map controls closed', () => {
     expect(check('mouse', undefined)).toBe(false)

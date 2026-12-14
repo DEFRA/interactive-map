@@ -10,7 +10,7 @@ import { useResizeObserver } from './useResizeObserver.js'
  * @param {RefObject<HTMLElement | null>} targetRef
  * @returns {boolean}
  */
-export function useIsScrollable (targetRef) {
+export function useIsScrollable(targetRef) {
   const [isScrollable, setIsScrollable] = useState(false)
 
   const checkScrollable = useCallback(() => {

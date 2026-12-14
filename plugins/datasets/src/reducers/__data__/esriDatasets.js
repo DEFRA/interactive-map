@@ -4,7 +4,8 @@ export const datasets = [
     label: 'Flood Zones Climate Change',
     groupLabel: 'Datasets',
     esriGroupId: 'flood-zones-group',
-    tiles: 'https://tiles.arcgis.com/tiles/JZM7qJpmv7vJ0Hzx/arcgis/rest/services/Flood_Zones_2_and_3_Rivers_and_Sea_CCP1_NON_PRODUCTION/VectorTileServer',
+    tiles:
+      'https://tiles.arcgis.com/tiles/JZM7qJpmv7vJ0Hzx/arcgis/rest/services/Flood_Zones_2_and_3_Rivers_and_Sea_CCP1_NON_PRODUCTION/VectorTileServer',
     showInKey: true,
     showInMenu: true,
     visible: true,
@@ -13,7 +14,8 @@ export const datasets = [
       {
         id: 'climate-change',
         label: 'Climate change (2070 to 2125)',
-        esriStyleLayerId: 'Flood Zones 2 and 3 Rivers and Sea CCP1/Flood Zones plus climate change/1',
+        esriStyleLayerId:
+          'Flood Zones 2 and 3 Rivers and Sea CCP1/Flood Zones plus climate change/1',
         showInKey: true,
         showInMenu: false,
         style: {
@@ -24,7 +26,8 @@ export const datasets = [
       {
         id: 'data-unavailable',
         label: 'Climate change data unavailable',
-        style: { // This is used just for the key - so that it renders the pattern correctly.
+        style: {
+          // This is used just for the key - so that it renders the pattern correctly.
           fillPattern: 'dot',
           fillPatternForegroundColor: { outdoor: '#000000', dark: '#ffffff' },
           stroke: { outdoor: '#000000', dark: '#FFFFFF' }
@@ -37,14 +40,16 @@ export const datasets = [
         style: {
           stroke: { outdoor: '#000000', dark: '#FFFFFF' }
         },
-        esriStyleLayerId: 'Flood Zones 2 and 3 Rivers and Sea CCP1/Unavailable/0',
+        esriStyleLayerId:
+          'Flood Zones 2 and 3 Rivers and Sea CCP1/Unavailable/0',
         showInKey: false,
         showInMenu: false
       },
       {
         id: 'data-unavailable-light',
         visibleWhen: { mapStyleId: ['outdoor', 'black-and-white'] },
-        esriStyleLayerId: 'Flood Zones 2 and 3 Rivers and Sea CCP1/Unavailable/1',
+        esriStyleLayerId:
+          'Flood Zones 2 and 3 Rivers and Sea CCP1/Unavailable/1',
         esriUseServerStyle: true,
         showInKey: false,
         showInMenu: false
@@ -52,7 +57,8 @@ export const datasets = [
       {
         id: 'data-unavailable-dark',
         visibleWhen: { mapStyleId: ['dark'] },
-        esriStyleLayerId: 'Flood Zones 2 and 3 Rivers and Sea CCP1/Unavailable/2',
+        esriStyleLayerId:
+          'Flood Zones 2 and 3 Rivers and Sea CCP1/Unavailable/2',
         esriUseServerStyle: true,
         showInKey: false,
         showInMenu: false
@@ -64,7 +70,8 @@ export const datasets = [
     label: 'Flood Zones',
     groupLabel: 'Datasets',
     esriGroupId: 'flood-zones-group',
-    tiles: 'https://tiles.arcgis.com/tiles/JZM7qJpmv7vJ0Hzx/arcgis/rest/services/Flood_Zones_2_and_3_Rivers_and_Sea_NON_PRODUCTION/VectorTileServer',
+    tiles:
+      'https://tiles.arcgis.com/tiles/JZM7qJpmv7vJ0Hzx/arcgis/rest/services/Flood_Zones_2_and_3_Rivers_and_Sea_NON_PRODUCTION/VectorTileServer',
     showInKey: true,
     visible: false,
     // showInMenu: true,

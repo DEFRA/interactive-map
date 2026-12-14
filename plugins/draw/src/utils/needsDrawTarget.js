@@ -21,4 +21,5 @@ import { isDrawingMode } from './drawModes.js'
  */
 export const needsDrawTarget = ({ appState, pluginState }) =>
   isDrawingMode(pluginState.mode) &&
-  (appState.interfaceType === 'touch' || !!appState.expandedButtons?.has('mapControls'))
+  (appState.interfaceType === 'touch' ||
+    !!appState.expandedButtons?.has('mapControls'))

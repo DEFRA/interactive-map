@@ -6,4 +6,5 @@ import { stringToKebab } from './stringToKebab.js'
  * @param {string} panelId
  * @returns {string}
  */
-export const getPanelElementId = (idPrefix, panelId) => `${idPrefix}-panel-${stringToKebab(panelId)}`
+export const getPanelElementId = (idPrefix, panelId) =>
+  `${idPrefix}-panel-${stringToKebab(panelId)}`

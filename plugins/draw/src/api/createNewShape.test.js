@@ -8,9 +8,16 @@ jest.mock('../utils/flattenStyleProperties.js', () => ({
 const makeContext = (overrides = {}) => {
   const dispatch = jest.fn()
   const eventBus = { emit: jest.fn() }
-  const draw = { setSnapLayers: jest.fn(), changeMode: jest.fn(), isSnapEnabled: jest.fn(() => false) }
+  const draw = {
+    setSnapLayers: jest.fn(),
+    changeMode: jest.fn(),
+    isSnapEnabled: jest.fn(() => false)
+  }
   const context = {
-    appState: { layoutRefs: { viewportRef: { current: 'viewport' } }, interfaceType: 'mouse' },
+    appState: {
+      layoutRefs: { viewportRef: { current: 'viewport' } },
+      interfaceType: 'mouse'
+    },
     appConfig: { id: 'app' },
     pluginConfig: {},
     pluginState: { dispatch },
@@ -37,17 +44,38 @@ describe('createNewShape', () => {
     const { context, dispatch, eventBus, draw } = makeContext()
     createNewShape('draw_custom')(context, 'f1')
 
-    expect(eventBus.emit).toHaveBeenCalledWith('draw:started', { mode: 'draw_custom', featureId: 'f1' })
-    expect(draw.changeMode).toHaveBeenCalledWith('draw_custom', expect.objectContaining({ featureId: 'f1' }))
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_MODE', payload: 'draw_custom' })
+    expect(eventBus.emit).toHaveBeenCalledWith('draw:started', {
+      mode: 'draw_custom',
+      featureId: 'f1'
+    })
+    expect(draw.changeMode).toHaveBeenCalledWith(
+      'draw_custom',
+      expect.objectContaining({ featureId: 'f1' })
+    )
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_MODE',
+      payload: 'draw_custom'
+    })
   })
 
   test('flattens style properties into the mode-change payload', () => {
     const { context, draw } = makeContext()
-    createNewShape('draw_line')(context, 'f1', { stroke: 'red', fill: 'blue', strokeWidth: 3, properties: { name: 'x' } })
+    createNewShape('draw_line')(context, 'f1', {
+      stroke: 'red',
+      fill: 'blue',
+      strokeWidth: 3,
+      properties: { name: 'x' }
+    })
 
-    expect(flattenStyleProperties).toHaveBeenCalledWith({ stroke: 'red', fill: 'blue', strokeWidth: 3 })
-    expect(draw.changeMode.mock.calls[0][1].properties).toEqual({ name: 'x', _flat: true })
+    expect(flattenStyleProperties).toHaveBeenCalledWith({
+      stroke: 'red',
+      fill: 'blue',
+      strokeWidth: 3
+    })
+    expect(draw.changeMode.mock.calls[0][1].properties).toEqual({
+      name: 'x',
+      _flat: true
+    })
   })
 
   test('two factory instances stay independent — one mode never leaks into the other', () => {
@@ -57,7 +85,13 @@ describe('createNewShape', () => {
     createNewShape('draw_line')(lineCtx, 'f1')
     createNewShape('draw_polygon')(polyCtx, 'f2')
 
-    expect(lineDraw.changeMode).toHaveBeenCalledWith('draw_line', expect.anything())
-    expect(polyDraw.changeMode).toHaveBeenCalledWith('draw_polygon', expect.anything())
+    expect(lineDraw.changeMode).toHaveBeenCalledWith(
+      'draw_line',
+      expect.anything()
+    )
+    expect(polyDraw.changeMode).toHaveBeenCalledWith(
+      'draw_polygon',
+      expect.anything()
+    )
   })
 })

@@ -37,7 +37,7 @@ export class SymbolImageCache {
    * @param {string} imageId
    * @returns {HTMLCanvasElement | undefined}
    */
-  getImage (imageId) {
+  getImage(imageId) {
     return this.images.get(imageId)
   }
 
@@ -47,7 +47,7 @@ export class SymbolImageCache {
    * @param {string} imageId
    * @returns {string | undefined}
    */
-  getDataUri (imageId) {
+  getDataUri(imageId) {
     return this.dataUris.get(imageId)
   }
 
@@ -57,7 +57,7 @@ export class SymbolImageCache {
    * @param {string} normalId
    * @returns {string | null}
    */
-  getActiveImageId (normalId) {
+  getActiveImageId(normalId) {
     return this.activeImageIds.get(normalId) ?? null
   }
 
@@ -67,7 +67,7 @@ export class SymbolImageCache {
    * @param {string} normalId
    * @returns {string | null}
    */
-  getSelectedImageId (normalId) {
+  getSelectedImageId(normalId) {
     return this.selectedImageIds.get(normalId) ?? null
   }
 
@@ -76,12 +76,14 @@ export class SymbolImageCache {
    * @param {ImageData} imageData
    * @param {boolean} withDataUri - also keep a data URI, for a flat style's icon-src
    */
-  addImage (imageId, imageData, withDataUri) {
+  addImage(imageId, imageData, withDataUri) {
     const canvas = document.createElement('canvas')
     canvas.width = imageData.width
     canvas.height = imageData.height
     // A new canvas always has a 2D context
-    const context = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'))
+    const context = /** @type {CanvasRenderingContext2D} */ (
+      canvas.getContext('2d')
+    )
     context.putImageData(imageData, 0, 0)
     this.images.set(imageId, canvas)
     if (withDataUri) {
@@ -94,14 +96,19 @@ export class SymbolImageCache {
       // it also replaces an unloaded entry left by removeImage.
       // IconImage reads imageAttributes with optional chaining, so it accepts undefined, though its
       // typings require an object
-      const imageAttributes = /** @type {ImageAttributes} */ (/** @type {unknown} */ (undefined))
-      iconImageCache.set(dataUri, null,
-        new IconImage(canvas, dataUri, imageAttributes, ImageState.LOADED, null))
+      const imageAttributes = /** @type {ImageAttributes} */ (
+        /** @type {unknown} */ (undefined)
+      )
+      iconImageCache.set(
+        dataUri,
+        null,
+        new IconImage(canvas, dataUri, imageAttributes, ImageState.LOADED, null)
+      )
     }
   }
 
   /** @param {string} imageId */
-  removeImage (imageId) {
+  removeImage(imageId) {
     const dataUri = this.dataUris.get(imageId)
     this.dataUris.delete(imageId)
     // OL's icon cache would otherwise keep the canvas alive; an unloaded entry in its place holds
@@ -110,8 +117,14 @@ export class SymbolImageCache {
     if (dataUri && !Array.from(this.dataUris.values()).includes(dataUri)) {
       // IconImage accepts an undefined image and imageAttributes, though its typings do not say so
       const image = /** @type {null} */ (/** @type {unknown} */ (undefined))
-      const imageAttributes = /** @type {ImageAttributes} */ (/** @type {unknown} */ (undefined))
-      iconImageCache.set(dataUri, null, new IconImage(image, dataUri, imageAttributes, ImageState.IDLE, null))
+      const imageAttributes = /** @type {ImageAttributes} */ (
+        /** @type {unknown} */ (undefined)
+      )
+      iconImageCache.set(
+        dataUri,
+        null,
+        new IconImage(image, dataUri, imageAttributes, ImageState.IDLE, null)
+      )
     }
     this.images.delete(imageId)
     this.activeImageIds.delete(imageId)
@@ -128,24 +141,34 @@ export class SymbolImageCache {
    * @param {number} pixelRatio
    * @returns {Promise<string[]>} the symbol's image ids
    */
-  async registerSymbol (style, mapStyle, symbolRegistry, pixelRatio) {
-    const imageIds = symbolRegistry.getSymbolImageIds(style, mapStyle, pixelRatio)
+  async registerSymbol(style, mapStyle, symbolRegistry, pixelRatio) {
+    const imageIds = symbolRegistry.getSymbolImageIds(
+      style,
+      mapStyle,
+      pixelRatio
+    )
     if (!imageIds) {
       return []
     }
     this.activeImageIds.set(imageIds.normal, imageIds.active)
     this.selectedImageIds.set(imageIds.normal, imageIds.selected)
 
-    await Promise.all(Object.entries(imageIds).map(async ([variant, imageId]) => {
-      if (this.images.has(imageId)) {
-        return
-      }
-      const result = await symbolRegistry.rasteriseSymbolImage(style, mapStyle,
-        /** @type {'normal' | 'active' | 'selected'} */ (variant), pixelRatio)
-      if (result && !this.images.has(result.imageId)) {
-        this.addImage(result.imageId, result.imageData, variant === 'normal')
-      }
-    }))
+    await Promise.all(
+      Object.entries(imageIds).map(async ([variant, imageId]) => {
+        if (this.images.has(imageId)) {
+          return
+        }
+        const result = await symbolRegistry.rasteriseSymbolImage(
+          style,
+          mapStyle,
+          /** @type {'normal' | 'active' | 'selected'} */ (variant),
+          pixelRatio
+        )
+        if (result && !this.images.has(result.imageId)) {
+          this.addImage(result.imageId, result.imageData, variant === 'normal')
+        }
+      })
+    )
     return Object.values(imageIds)
   }
 
@@ -159,9 +182,14 @@ export class SymbolImageCache {
    * @param {number} pixelRatio
    * @returns {Promise<void>}
    */
-  async registerSymbols (styles, mapStyle, symbolRegistry, pixelRatio) {
-    const imageIds = await Promise.all(styles.map((style) => this.registerSymbol(style, mapStyle, symbolRegistry, pixelRatio)))
-    this.recentImageSets.add(`${mapStyle?.id}|${pixelRatio}`, imageIds.flat())
+  async registerSymbols(styles, mapStyle, symbolRegistry, pixelRatio) {
+    const imageIds = await Promise.all(
+      styles.map((style) =>
+        this.registerSymbol(style, mapStyle, symbolRegistry, pixelRatio)
+      )
+    )
+    this.recentImageSets
+      .add(`${mapStyle?.id}|${pixelRatio}`, imageIds.flat())
       .forEach((imageId) => this.removeImage(imageId))
   }
 }

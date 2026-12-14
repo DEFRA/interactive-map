@@ -14,7 +14,11 @@ import { DEFAULT } from '../config.js'
  * @param {string} featureId - ID to give the framed area's feature.
  * @param {FrameConfig} [config] - The frame's shape and size, overriding the plugin options.
  */
-export const addFrame = ({ pluginConfig, pluginState, services }, featureId, config = {}) => {
+export const addFrame = (
+  { pluginConfig, pluginState, services },
+  featureId,
+  config = {}
+) => {
   const { dispatch } = pluginState
   const { eventBus } = services
 

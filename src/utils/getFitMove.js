@@ -16,7 +16,8 @@ const PERCENT_DIVISOR = 100
 const SIDES = ['top', 'right', 'bottom', 'left']
 
 /** @param {number | null | undefined} value */
-const clampPercent = (value) => Math.min(Math.max(Number(value) || 0, 0), MAX_PADDING_PERCENT)
+const clampPercent = (value) =>
+  Math.min(Math.max(Number(value) || 0, 0), MAX_PADDING_PERCENT)
 
 /**
  * Normalise `paddingPercent` into a percentage for each side, limited to 0–25.
@@ -25,9 +26,17 @@ const clampPercent = (value) => Math.min(Math.max(Number(value) || 0, 0), MAX_PA
  * @returns {Sides}
  */
 export const normalisePaddingPercent = (paddingPercent) => {
-  const isPerSide = paddingPercent !== null && typeof paddingPercent === 'object'
+  const isPerSide =
+    paddingPercent !== null && typeof paddingPercent === 'object'
   // Every side is set, from SIDES
-  return /** @type {Sides} */ (Object.fromEntries(SIDES.map(side => [side, clampPercent(isPerSide ? paddingPercent[side] : paddingPercent)])))
+  return /** @type {Sides} */ (
+    Object.fromEntries(
+      SIDES.map((side) => [
+        side,
+        clampPercent(isPerSide ? paddingPercent[side] : paddingPercent)
+      ])
+    )
+  )
 }
 
 /**
@@ -48,15 +57,21 @@ export const normalisePaddingPercent = (paddingPercent) => {
  *   kept clear inside the safe zone, as a percentage of its size.
  * @returns {FitMove}
  */
-export const getFitMove = ({ box, safeZone, panels = [], preferPan = false, paddingPercent }) => {
+export const getFitMove = ({
+  box,
+  safeZone,
+  panels = [],
+  preferPan = false,
+  paddingPercent
+}) => {
   const percent = normalisePaddingPercent(paddingPercent)
   const width = safeZone.right - safeZone.left
   const height = safeZone.bottom - safeZone.top
   const margin = {
-    top: height * percent.top / PERCENT_DIVISOR,
-    right: width * percent.right / PERCENT_DIVISOR,
-    bottom: height * percent.bottom / PERCENT_DIVISOR,
-    left: width * percent.left / PERCENT_DIVISOR
+    top: (height * percent.top) / PERCENT_DIVISOR,
+    right: (width * percent.right) / PERCENT_DIVISOR,
+    bottom: (height * percent.bottom) / PERCENT_DIVISOR,
+    left: (width * percent.left) / PERCENT_DIVISOR
   }
 
   if (!preferPan) {
@@ -66,7 +81,10 @@ export const getFitMove = ({ box, safeZone, panels = [], preferPan = false, padd
   // `box` is required with `preferPan`
   const fitBox = /** @type {ScreenBox} */ (box)
 
-  if (isInside(fitBox, safeZone) && !panels.some(panel => isOverlapping(fitBox, panel))) {
+  if (
+    isInside(fitBox, safeZone) &&
+    !panels.some((panel) => isOverlapping(fitBox, panel))
+  ) {
     return { type: 'none' }
   }
 
@@ -76,7 +94,8 @@ export const getFitMove = ({ box, safeZone, panels = [], preferPan = false, padd
     right: safeZone.right - margin.right,
     bottom: safeZone.bottom - margin.bottom
   }
-  const isFitting = fitBox.right - fitBox.left <= inner.right - inner.left &&
+  const isFitting =
+    fitBox.right - fitBox.left <= inner.right - inner.left &&
     fitBox.bottom - fitBox.top <= inner.bottom - inner.top
 
   if (!isFitting) {

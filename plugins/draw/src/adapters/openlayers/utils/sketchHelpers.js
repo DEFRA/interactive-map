@@ -25,9 +25,10 @@ const TRAILING_COORDS = { Polygon: 2, LineString: 1 }
  */
 export const getPlacedSketchCoords = (geom) => {
   const type = geom.getType()
-  const coords = type === 'Polygon'
-    ? (/** @type {Polygon} */ (geom).getCoordinates()[0] ?? [])
-    : /** @type {LineString} */ (geom).getCoordinates()
+  const coords =
+    type === 'Polygon'
+      ? (/** @type {Polygon} */ (geom).getCoordinates()[0] ?? [])
+      : /** @type {LineString} */ (geom).getCoordinates()
   return coords.slice(0, -TRAILING_COORDS[type])
 }
 
@@ -37,4 +38,5 @@ export const getPlacedSketchCoords = (geom) => {
  * @param {LineString | Polygon} geom
  * @returns {Coordinate | null}
  */
-export const getLastPlacedSketchCoord = (geom) => getPlacedSketchCoords(geom).at(-1) ?? null
+export const getLastPlacedSketchCoord = (geom) =>
+  getPlacedSketchCoords(geom).at(-1) ?? null

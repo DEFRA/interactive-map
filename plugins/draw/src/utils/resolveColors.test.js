@@ -22,11 +22,14 @@ test('a dark map style resolves dark variants and carries its id through', () =>
 })
 
 test('plugin config overrides beat the defaults, as strings or scheme variants', () => {
-  const colors = resolveColors({ id: 'road', mapColorScheme: 'dark' }, {
-    editStroke: '#custom',
-    editFill: { light: '#l', dark: '#d' },
-    strokeWidth: 9
-  })
+  const colors = resolveColors(
+    { id: 'road', mapColorScheme: 'dark' },
+    {
+      editStroke: '#custom',
+      editFill: { light: '#l', dark: '#d' },
+      strokeWidth: 9
+    }
+  )
   expect(colors.editStroke).toBe('#custom')
   expect(colors.editFill).toBe('#d')
   expect(colors.strokeWidth).toBe(9)

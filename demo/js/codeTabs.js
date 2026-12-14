@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
 import CodeBlock from '@theme/CodeBlock'
 
-function dedent (str) {
+function dedent(str) {
   const lines = str.split('\n')
   if (lines[0].trim() === '') {
     lines.shift()
@@ -10,12 +10,15 @@ function dedent (str) {
     lines.pop()
   }
   const indent = lines
-    .filter(line => line.trim())
-    .reduce((min, line) => Math.min(min, line.match(/^\s*/)[0].length), Infinity)
-  return lines.map(line => line.slice(indent)).join('\n')
+    .filter((line) => line.trim())
+    .reduce(
+      (min, line) => Math.min(min, line.match(/^\s*/)[0].length),
+      Infinity
+    )
+  return lines.map((line) => line.slice(indent)).join('\n')
 }
 
-export default function CodeTabs ({ tabs }) {
+export default function CodeTabs({ tabs }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const tabRefs = useRef([])
 
@@ -47,8 +50,8 @@ export default function CodeTabs ({ tabs }) {
   }
 
   return (
-    <div className='govuk-tabs'>
-      <ul className='govuk-tabs__list' role='tablist' onKeyDown={onKeyDown}>
+    <div className="govuk-tabs">
+      <ul className="govuk-tabs__list" role="tablist" onKeyDown={onKeyDown}>
         {tabs.map((tab, i) => {
           const id = `codetab-${tab.label.toLowerCase()}`
           return (
@@ -57,14 +60,19 @@ export default function CodeTabs ({ tabs }) {
               className={`govuk-tabs__list-item${i === activeIndex ? ' govuk-tabs__list-item--selected' : ''}`}
             >
               <a
-                ref={(el) => { tabRefs.current[i] = el }}
-                className='govuk-tabs__tab'
+                ref={(el) => {
+                  tabRefs.current[i] = el
+                }}
+                className="govuk-tabs__tab"
                 href={`#${id}`}
-                role='tab'
+                role="tab"
                 aria-selected={i === activeIndex}
                 aria-controls={`${id}-panel`}
                 tabIndex={i === activeIndex ? 0 : -1}
-                onClick={(e) => { e.preventDefault(); setActiveIndex(i) }}
+                onClick={(e) => {
+                  e.preventDefault()
+                  setActiveIndex(i)
+                }}
               >
                 {tab.label}
               </a>
@@ -79,7 +87,7 @@ export default function CodeTabs ({ tabs }) {
             key={tab.label}
             id={`codetab-${tab.label.toLowerCase()}-panel`}
             className={`govuk-tabs__panel${isActive ? '' : ' govuk-tabs__panel--hidden'}`}
-            role='tabpanel'
+            role="tabpanel"
             aria-labelledby={`codetab-${tab.label.toLowerCase()}`}
             hidden={!isActive}
           >

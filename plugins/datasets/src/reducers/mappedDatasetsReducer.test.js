@@ -20,7 +20,13 @@ describe('mappedDatasetsReducer', () => {
     }
     const result = mappedDatasetsReducer(state)
     expect(result.mappedDatasets).toEqual({
-      roads: { ...datasetDefaults, id: 'roads', label: 'Roads', minZoom: 10, style: {} }
+      roads: {
+        ...datasetDefaults,
+        id: 'roads',
+        label: 'Roads',
+        minZoom: 10,
+        style: {}
+      }
     })
     expect(result.orderedDatasets).toEqual(['roads'])
   })
@@ -35,7 +41,11 @@ describe('mappedDatasetsReducer', () => {
     }
     const result = mappedDatasetsReducer(state)
     expect(result.orderedDatasets).toEqual(['alpha', 'beta', 'gamma'])
-    expect(Object.keys(result.mappedDatasets)).toEqual(['alpha', 'beta', 'gamma'])
+    expect(Object.keys(result.mappedDatasets)).toEqual([
+      'alpha',
+      'beta',
+      'gamma'
+    ])
   })
 
   it('preserves other state properties', () => {
@@ -51,14 +61,16 @@ describe('mappedDatasetsReducer', () => {
 
   describe('with sublayers', () => {
     const state = {
-      datasets: [{
-        id: 'land-covers',
-        label: 'Land covers',
-        sublayers: [
-          { id: 'grassland', label: 'Grassland' },
-          { id: 'woodland', label: 'Woodland', visibility: 'hidden' }
-        ]
-      }]
+      datasets: [
+        {
+          id: 'land-covers',
+          label: 'Land covers',
+          sublayers: [
+            { id: 'grassland', label: 'Grassland' },
+            { id: 'woodland', label: 'Woodland', visibility: 'hidden' }
+          ]
+        }
+      ]
     }
 
     it('removes the sublayers property from the parent dataset', () => {
@@ -82,27 +94,37 @@ describe('mappedDatasetsReducer', () => {
 
     it('sets compound id on flattened sublayer', () => {
       const result = mappedDatasetsReducer(state)
-      expect(result.mappedDatasets['land-covers-grassland'].id).toBe('land-covers-grassland')
+      expect(result.mappedDatasets['land-covers-grassland'].id).toBe(
+        'land-covers-grassland'
+      )
     })
 
     it('sets parentId on flattened sublayer', () => {
       const result = mappedDatasetsReducer(state)
-      expect(result.mappedDatasets['land-covers-grassland'].parentId).toBe('land-covers')
+      expect(result.mappedDatasets['land-covers-grassland'].parentId).toBe(
+        'land-covers'
+      )
     })
 
     it('sets sublayerId to the original sublayer id', () => {
       const result = mappedDatasetsReducer(state)
-      expect(result.mappedDatasets['land-covers-grassland'].sublayerId).toBe('grassland')
+      expect(result.mappedDatasets['land-covers-grassland'].sublayerId).toBe(
+        'grassland'
+      )
     })
 
     it('sets visibility to visible for sublayers without explicit visibility', () => {
       const result = mappedDatasetsReducer(state)
-      expect(result.mappedDatasets['land-covers-grassland'].visibility).toBe('visible')
+      expect(result.mappedDatasets['land-covers-grassland'].visibility).toBe(
+        'visible'
+      )
     })
 
     it('preserves hidden visibility on sublayers', () => {
       const result = mappedDatasetsReducer(state)
-      expect(result.mappedDatasets['land-covers-woodland'].visibility).toBe('hidden')
+      expect(result.mappedDatasets['land-covers-woodland'].visibility).toBe(
+        'hidden'
+      )
     })
 
     it('includes sublayers in orderedDatasets after their parent', () => {

@@ -45,11 +45,15 @@ describe('getCardinalMove', () => {
   })
 
   it('describes north and east movement', () => {
-    expect(getCardinalMove([0, 0], [100, 100])).toBe('north 100 metres, east 100 metres')
+    expect(getCardinalMove([0, 0], [100, 100])).toBe(
+      'north 100 metres, east 100 metres'
+    )
   })
 
   it('describes south and west movement', () => {
-    expect(getCardinalMove([100, 100], [0, 0])).toBe('south 100 metres, west 100 metres')
+    expect(getCardinalMove([100, 100], [0, 0])).toBe(
+      'south 100 metres, west 100 metres'
+    )
   })
 
   it('describes single-axis movement', () => {
@@ -59,8 +63,13 @@ describe('getCardinalMove', () => {
 
 describe('getExtentFromGeoJSON', () => {
   it('returns a 4-element extent from a GeoJSON point, unchanged (no reprojection)', () => {
-    const point = { type: 'Feature', geometry: { type: 'Point', coordinates: [432500, 250000] } }
-    expect(getExtentFromGeoJSON(point)).toEqual([432500, 250000, 432500, 250000])
+    const point = {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [432500, 250000] }
+    }
+    expect(getExtentFromGeoJSON(point)).toEqual([
+      432500, 250000, 432500, 250000
+    ])
   })
 })
 
@@ -74,7 +83,9 @@ describe('getPaddedExtent', () => {
   it('applies padding to sw and ne corner pixels', () => {
     // padding [top=10, right=20, bottom=30, left=40]
     // sw pixel: [left=40, height-bottom=570] → ne pixel: [width-right=780, top=10]
-    expect(getPaddedExtent(makeMap([10, 20, 30, 40]))).toEqual([40, 570, 780, 10])
+    expect(getPaddedExtent(makeMap([10, 20, 30, 40]))).toEqual([
+      40, 570, 780, 10
+    ])
   })
 
   it('uses zero padding when view.padding is null', () => {

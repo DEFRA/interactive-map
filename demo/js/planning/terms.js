@@ -34,8 +34,7 @@ const terms = {
     uploadShape: 'Upload a boundary',
     editShape: 'Edit shape',
     deleteShape: 'Delete shape',
-    getInfo: 'Get info',
-
+    getInfo: 'Get info'
   },
   chance: {
     rsHigh: 'Rivers and sea 1 in 30',
@@ -61,12 +60,14 @@ const terms = {
     depthOver900: '900 to 1200mm',
     depthOver1200: '1200 to 2300mm',
     depthOver2300: 'Over 2300mm'
-
   },
   likelihoodchance: {
-    rsHigh: '<p class="govuk-body-s">3.3% (1 in 30)</br>chance of flooding each year</p>',
-    rsMedium: '<p class="govuk-body-s">Rivers 1% (1 in 100)</br>Sea 0.5% (1 in 200)</br>chance of flooding each year</p>',
-    rsLow: '<p class="govuk-body-s">0.1% (1 in 1000)</br>chance of flooding each year</p>',
+    rsHigh:
+      '<p class="govuk-body-s">3.3% (1 in 30)</br>chance of flooding each year</p>',
+    rsMedium:
+      '<p class="govuk-body-s">Rivers 1% (1 in 100)</br>Sea 0.5% (1 in 200)</br>chance of flooding each year</p>',
+    rsLow:
+      '<p class="govuk-body-s">0.1% (1 in 1000)</br>chance of flooding each year</p>',
     swHigh: '3.3% (1 in 30)</br>chance of flooding each year',
     swMedium: '1% (1 in 100)</br>chance of flooding each year',
     swLow: '0.1% (1 in 1000)</br>chance of flooding each year'

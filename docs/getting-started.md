@@ -20,11 +20,11 @@ This uses [MapLibre](https://maplibre.org) to draw the map, and installs it for 
 
 For a different map engine, install one of the alternatives instead. They work the same way and have the same imports, so only the package name changes.
 
-| Package | Map engine | Use it for |
-|---|---|---|
-| `@defra/interactive-map` | MapLibre | Most services |
-| `@defra/interactive-map-openlayers` | OpenLayers | Maps in British National Grid (EPSG:27700) |
-| `@defra/interactive-map-esri` | Esri (ArcGIS) | Services that need the ArcGIS SDK. It has fewer features, needs a bundler, and doesn't support a strict Content Security Policy |
+| Package                             | Map engine    | Use it for                                                                                                                      |
+| ----------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `@defra/interactive-map`            | MapLibre      | Most services                                                                                                                   |
+| `@defra/interactive-map-openlayers` | OpenLayers    | Maps in British National Grid (EPSG:27700)                                                                                      |
+| `@defra/interactive-map-esri`       | Esri (ArcGIS) | Services that need the ArcGIS SDK. It has fewer features, needs a bundler, and doesn't support a strict Content Security Policy |
 
 ## GOV.UK Prototype Kit
 
@@ -71,7 +71,9 @@ With the Esri package, your bundler needs to handle CSS imports, as the ArcGIS S
 Rollup and esbuild don't bundle MapLibre's worker, so copy `node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs` to your assets and set its URL in [`mapProviderOptions`](./api.md#mapprovideroptions):
 
 ```js
-mapProviderOptions: { workerUrl: '/your-assets-path/maplibre-gl-worker.mjs' }
+mapProviderOptions: {
+  workerUrl: '/your-assets-path/maplibre-gl-worker.mjs'
+}
 ```
 
 ### TypeScript
@@ -80,10 +82,14 @@ The packages include type declarations, so TypeScript checks your options and ed
 
 ```ts
 import InteractiveMap from '@defra/interactive-map'
-import createSearchPlugin, { type SearchPluginOptions } from '@defra/interactive-map/plugins/search'
+import createSearchPlugin, {
+  type SearchPluginOptions
+} from '@defra/interactive-map/plugins/search'
 
 const searchOptions: SearchPluginOptions = { placeholder: 'Search for a place' }
-const interactiveMap: InteractiveMap = new InteractiveMap('map', { plugins: [createSearchPlugin(searchOptions)] })
+const interactiveMap: InteractiveMap = new InteractiveMap('map', {
+  plugins: [createSearchPlugin(searchOptions)]
+})
 ```
 
 With the Esri package, the ArcGIS SDK's own declarations need `"lib": ["ESNext", "DOM"]` in your `tsconfig.json`, unless you set `skipLibCheck`.
@@ -104,30 +110,33 @@ Then add the map to your page:
 ```html
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>My map</title>
-  <link rel="stylesheet" href="/your-assets-path/interactive-map/css/index.css">
-</head>
-<body>
-  <div id="map"></div>
+  <head>
+    <meta charset="utf-8" />
+    <title>My map</title>
+    <link
+      rel="stylesheet"
+      href="/your-assets-path/interactive-map/css/index.css"
+    />
+  </head>
+  <body>
+    <div id="map"></div>
 
-  <script src="/your-assets-path/interactive-map/umd/index.js"></script>
-  <script>
-    const interactiveMap = new defra.InteractiveMap('map', {
-      behaviour: 'hybrid',
-      mapLabel: 'Ambleside',
-      zoom: 14,
-      center: [-2.968, 54.425],
-      containerHeight: '650px',
-      mapStyle: {
-        url: 'https://tiles.openfreemap.org/styles/liberty',
-        attribution: 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap',
-        backgroundColor: '#f5f5f0'
-      }
-    })
-  </script>
-</body>
+    <script src="/your-assets-path/interactive-map/umd/index.js"></script>
+    <script>
+      const interactiveMap = new defra.InteractiveMap('map', {
+        behaviour: 'hybrid',
+        mapLabel: 'Ambleside',
+        zoom: 14,
+        center: [-2.968, 54.425],
+        containerHeight: '650px',
+        mapStyle: {
+          url: 'https://tiles.openfreemap.org/styles/liberty',
+          attribution: 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap',
+          backgroundColor: '#f5f5f0'
+        }
+      })
+    </script>
+  </body>
 </html>
 ```
 
@@ -146,12 +155,12 @@ With `script-src 'self'`, inline scripts are blocked, so move the code that crea
 
 The map also needs:
 
-| Directive | Value |
-|---|---|
-| `worker-src` | `'self'`, for MapLibre's worker. Serve the worker from your own site |
-| `style-src` | `'self'`. No inline styles are needed |
-| `img-src` | `'self' data:`. `data:` is for symbols and fill patterns. With OpenLayers, also add the hosts of raster and WMS basemaps, and `blob:` if you use a `transformRequest` |
-| `connect-src` | `'self'` and the hosts of your map styles, tiles and any services the map calls, such as search |
+| Directive     | Value                                                                                                                                                                 |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `worker-src`  | `'self'`, for MapLibre's worker. Serve the worker from your own site                                                                                                  |
+| `style-src`   | `'self'`. No inline styles are needed                                                                                                                                 |
+| `img-src`     | `'self' data:`. `data:` is for symbols and fill patterns. With OpenLayers, also add the hosts of raster and WMS basemaps, and `blob:` if you use a `transformRequest` |
+| `connect-src` | `'self'` and the hosts of your map styles, tiles and any services the map calls, such as search                                                                       |
 
 For example, for a MapLibre map using Ordnance Survey basemaps:
 
@@ -179,11 +188,13 @@ const interactiveMap = new InteractiveMap('map', {
   // ...your other options
   plugins: [
     createDatasetsPlugin({
-      datasets: [{
-        id: 'my-parcels',
-        label: 'My parcels',
-        geojson: 'https://example.com/api/parcels'
-      }]
+      datasets: [
+        {
+          id: 'my-parcels',
+          label: 'My parcels',
+          geojson: 'https://example.com/api/parcels'
+        }
+      ]
     })
   ]
 })
@@ -196,31 +207,39 @@ Copy the plugin's `plugins/datasets/dist/umd` and `plugins/datasets/dist/css` fo
 ```html
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>My map</title>
-  <link rel="stylesheet" href="/your-assets-path/interactive-map/css/index.css">
-  <link rel="stylesheet" href="/your-assets-path/plugins/datasets/css/index.css">
-</head>
-<body>
-  <div id="map"></div>
+  <head>
+    <meta charset="utf-8" />
+    <title>My map</title>
+    <link
+      rel="stylesheet"
+      href="/your-assets-path/interactive-map/css/index.css"
+    />
+    <link
+      rel="stylesheet"
+      href="/your-assets-path/plugins/datasets/css/index.css"
+    />
+  </head>
+  <body>
+    <div id="map"></div>
 
-  <script src="/your-assets-path/interactive-map/umd/index.js"></script>
-  <script src="/your-assets-path/plugins/datasets/umd/index.js"></script>
-  <script>
-    const interactiveMap = new defra.InteractiveMap('map', {
-      // ...your other options
-      plugins: [
-        defra.datasetsPlugin({
-          datasets: [{
-            id: 'my-parcels',
-            label: 'My parcels',
-            geojson: 'https://example.com/api/parcels'
-          }]
-        })
-      ]
-    })
-  </script>
-</body>
+    <script src="/your-assets-path/interactive-map/umd/index.js"></script>
+    <script src="/your-assets-path/plugins/datasets/umd/index.js"></script>
+    <script>
+      const interactiveMap = new defra.InteractiveMap('map', {
+        // ...your other options
+        plugins: [
+          defra.datasetsPlugin({
+            datasets: [
+              {
+                id: 'my-parcels',
+                label: 'My parcels',
+                geojson: 'https://example.com/api/parcels'
+              }
+            ]
+          })
+        ]
+      })
+    </script>
+  </body>
 </html>
 ```

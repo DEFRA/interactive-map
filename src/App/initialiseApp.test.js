@@ -46,7 +46,9 @@ jest.mock('./registry/pluginRegistry.js', () => ({
 }))
 
 jest.mock('./registry/keyboardShortcutRegistry.js', () => ({
-  createKeyboardShortcutRegistry: jest.fn(() => mockRegistries.keyboardShortcutRegistry)
+  createKeyboardShortcutRegistry: jest.fn(
+    () => mockRegistries.keyboardShortcutRegistry
+  )
 }))
 
 jest.mock('./registry/spatialListRegistry.js', () => ({
@@ -65,7 +67,12 @@ jest.mock('./App.jsx', () => ({
 // Test helpers
 // --------------------------------------------------
 const createMapProviderMock = (capabilities) =>
-  jest.fn(function ({ mapFramework, eventBus, events: evt, mapProviderConfig }) {
+  jest.fn(function ({
+    mapFramework,
+    eventBus,
+    events: evt,
+    mapProviderConfig
+  }) {
     this.mapFramework = mapFramework
     this.eventBus = eventBus
     this.events = evt
@@ -148,7 +155,9 @@ describe('initialiseApp', () => {
   test('skips plugins without load', async () => {
     await initApp({ plugins: [{ id: 'noLoad' }] })
 
-    expect(mockRegistries.pluginRegistry.registerPlugin).toHaveBeenCalledTimes(1)
+    expect(mockRegistries.pluginRegistry.registerPlugin).toHaveBeenCalledTimes(
+      1
+    )
   })
 
   test('reuses cached root and provider', async () => {
@@ -181,26 +190,34 @@ describe('initialiseApp', () => {
 
     await initApp()
 
-    expect(mockRegistries.keyboardShortcutRegistry.setProviderSupportedShortcuts).not.toHaveBeenCalled()
+    expect(
+      mockRegistries.keyboardShortcutRegistry.setProviderSupportedShortcuts
+    ).not.toHaveBeenCalled()
   })
 
   test('registers provider-supported shortcuts on the per-instance registry', async () => {
     await initApp()
 
-    expect(mockRegistries.keyboardShortcutRegistry.setProviderSupportedShortcuts).toHaveBeenCalledWith(['ctrl+a'])
+    expect(
+      mockRegistries.keyboardShortcutRegistry.setProviderSupportedShortcuts
+    ).toHaveBeenCalledWith(['ctrl+a'])
   })
 
   test('passes keyboardShortcutRegistry through to the rendered App', async () => {
     await initApp()
 
     const rendered = createRoot.mock.results[0].value.render.mock.calls[0][0]
-    expect(rendered.props.keyboardShortcutRegistry).toBe(mockRegistries.keyboardShortcutRegistry)
+    expect(rendered.props.keyboardShortcutRegistry).toBe(
+      mockRegistries.keyboardShortcutRegistry
+    )
   })
 
   test('passes spatialListRegistry through to the rendered App', async () => {
     await initApp()
 
     const rendered = createRoot.mock.results[0].value.render.mock.calls[0][0]
-    expect(rendered.props.spatialListRegistry).toBe(mockRegistries.spatialListRegistry)
+    expect(rendered.props.spatialListRegistry).toBe(
+      mockRegistries.spatialListRegistry
+    )
   })
 })

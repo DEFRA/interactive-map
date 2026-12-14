@@ -6,13 +6,48 @@ const mapSizes = {
 
 const units = {
   metric: [
-    { threshold: 1, abbr: 'm', abbrPlural: 'm', unit: 'metre', unitPlural: 'metres', factor: 1 },
-    { threshold: 1000, abbr: 'km', abbrPlural: 'km', unit: 'kilometre', unitPlural: 'kilometres', factor: 0.001 }
+    {
+      threshold: 1,
+      abbr: 'm',
+      abbrPlural: 'm',
+      unit: 'metre',
+      unitPlural: 'metres',
+      factor: 1
+    },
+    {
+      threshold: 1000,
+      abbr: 'km',
+      abbrPlural: 'km',
+      unit: 'kilometre',
+      unitPlural: 'kilometres',
+      factor: 0.001
+    }
   ],
   imperial: [
-    { threshold: 1609.344, abbr: 'mi', abbrPlural: 'mi', unit: 'mile', unitPlural: 'miles', factor: 1 / 1609.344 },
-    { threshold: 0.9144, abbr: 'yd', abbrPlural: 'yds', unit: 'yard', unitPlural: 'yards', factor: 1 / 0.9144 },
-    { threshold: 0.3048, abbr: 'ft', abbrPlural: 'ft', unit: 'foot', unitPlural: 'feet', factor: 1 / 0.3048 }
+    {
+      threshold: 1609.344,
+      abbr: 'mi',
+      abbrPlural: 'mi',
+      unit: 'mile',
+      unitPlural: 'miles',
+      factor: 1 / 1609.344
+    },
+    {
+      threshold: 0.9144,
+      abbr: 'yd',
+      abbrPlural: 'yds',
+      unit: 'yard',
+      unitPlural: 'yards',
+      factor: 1 / 0.9144
+    },
+    {
+      threshold: 0.3048,
+      abbr: 'ft',
+      abbrPlural: 'ft',
+      unit: 'foot',
+      unitPlural: 'feet',
+      factor: 1 / 0.3048
+    }
   ]
 }
 
@@ -53,7 +88,7 @@ const getBestScale = (metersPerPx, maxWidthPx, unitSystem, mapSize) => {
 
     // We want a label like "50 km", not "50000 m"
     if (rounded >= 1 && rounded < 1000) {
-      const width = (rounded / factor) / adjustedMetersPerPx
+      const width = rounded / factor / adjustedMetersPerPx
       if (width <= maxWidthPx) {
         return {
           label: rounded,
@@ -75,7 +110,7 @@ const getBestScale = (metersPerPx, maxWidthPx, unitSystem, mapSize) => {
   return {
     label: fallbackRounded,
     abbr: fallbackAbbr,
-    width: (fallbackRounded / fallback.factor) / adjustedMetersPerPx,
+    width: fallbackRounded / fallback.factor / adjustedMetersPerPx,
     unit: fallbackUnit
   }
 }
@@ -105,6 +140,4 @@ const getRounded = (num) => {
   return rounded * pow10
 }
 
-export {
-  getBestScale
-}
+export { getBestScale }

@@ -24,7 +24,10 @@ const ARIA_LABEL = 'aria-label'
  * @param {RefObject<HTMLElement | null>} options.viewportRef
  * @param {() => string | undefined} [options.getInterfaceType] - returns the current interface type
  */
-export function createMapFocus ({ viewportRef, getInterfaceType = () => undefined }) {
+export function createMapFocus({
+  viewportRef,
+  getInterfaceType = () => undefined
+}) {
   /** @type {string | null} */
   let label = null
   /** @type {string | null} */

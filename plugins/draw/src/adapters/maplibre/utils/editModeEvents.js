@@ -1,6 +1,10 @@
 import DirectSelect from '../../../../../../node_modules/@mapbox/mapbox-gl-draw/src/modes/direct_select.js' // NOSONAR
 import { CUSTOM_DRAW_EVENTS } from '../drawEvents.js'
-import { getSnapInstance, clearSnapIndicator, isSnapEnabled } from './snapHelpers.js'
+import {
+  getSnapInstance,
+  clearSnapIndicator,
+  isSnapEnabled
+} from './snapHelpers.js'
 
 /** @import { DirectSelectState, DrawModeInterface, DrawMouseEvent } from '@mapbox/mapbox-gl-draw' */
 /**
@@ -67,9 +71,15 @@ export const bindEditModeListeners = (state, map, handlers) => {
   state.container.addEventListener('pointerdown', handlers.pointerdown)
   state.container.addEventListener('pointermove', handlers.pointermove)
   state.container.addEventListener('pointerup', handlers.pointerup)
-  state.container.addEventListener('touchstart', handlers.touchstart, { passive: false })
-  state.container.addEventListener('touchmove', handlers.touchmove, { passive: false })
-  state.container.addEventListener('touchend', handlers.touchend, { passive: false })
+  state.container.addEventListener('touchstart', handlers.touchstart, {
+    passive: false
+  })
+  state.container.addEventListener('touchmove', handlers.touchmove, {
+    passive: false
+  })
+  state.container.addEventListener('touchend', handlers.touchend, {
+    passive: false
+  })
   map.on(CUSTOM_DRAW_EVENTS.SCALE_CHANGE, handlers.scalechange)
   map.on('move', handlers.move)
   map.on(CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE, handlers.interfacetypechange)
@@ -93,7 +103,10 @@ export const unbindEditModeListeners = (state, map, handlers) => {
   state.container.removeEventListener('touchend', handlers.touchend)
   map.off(CUSTOM_DRAW_EVENTS.SCALE_CHANGE, handlers.scalechange)
   map.off('move', handlers.move)
-  map.off(CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE, handlers.interfacetypechange)
+  map.off(
+    CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE,
+    handlers.interfacetypechange
+  )
   map.off(CUSTOM_DRAW_EVENTS.NUDGE_VERTEX, handlers.nudge)
   map.off(CUSTOM_DRAW_EVENTS.SET_GEOMETRY, handlers.setgeometry)
   map.dragPan.enable()

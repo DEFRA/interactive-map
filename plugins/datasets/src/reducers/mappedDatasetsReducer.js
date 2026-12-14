@@ -37,17 +37,24 @@ const reduceDatasets = (acc, dataset) => {
   // For sublayers, don't let defaults override the absence of showInKey/showInMenu —
   // the Dataset class inherits these from the parent when not explicitly set by the user
   if (dataset.parentId) {
-    if (!('showInKey' in dataset)) { delete processed.showInKey }
-    if (!('showInMenu' in dataset)) { delete processed.showInMenu }
+    if (!('showInKey' in dataset)) {
+      delete processed.showInKey
+    }
+    if (!('showInMenu' in dataset)) {
+      delete processed.showInMenu
+    }
   }
   acc[id] = processed
   const { orderedDatasets } = acc
   orderedDatasets.push(id)
-  const flattenedSublayers = dataset.sublayers?.map((sublayer) => flattenSublayer(id, sublayer))
+  const flattenedSublayers = dataset.sublayers?.map((sublayer) =>
+    flattenSublayer(id, sublayer)
+  )
   if (flattenedSublayers?.length) {
-    const sublayerIds = flattenedSublayers?.map(sublayer => sublayer.id)
+    const sublayerIds = flattenedSublayers?.map((sublayer) => sublayer.id)
     const sublayers = flattenedSublayers?.reduce(
-      (sublayerAcc, sublayer) => reduceDatasets(sublayerAcc, sublayer), { orderedDatasets }
+      (sublayerAcc, sublayer) => reduceDatasets(sublayerAcc, sublayer),
+      { orderedDatasets }
     )
     // Set just above
     const datasetDefinition = /** @type {DatasetDefinition} */ (acc[id])
@@ -69,9 +76,16 @@ export const mappedDatasetsReducer = (state) => {
   /** @type {MappedDatasetsAccumulator} */
   const initial = { orderedDatasets: [] }
   /** @type {Partial<MappedDatasetsAccumulator>} */
-  const mappedDatasets = datasets.reduce((acc, dataset) => reduceDatasets(acc, dataset), initial)
+  const mappedDatasets = datasets.reduce(
+    (acc, dataset) => reduceDatasets(acc, dataset),
+    initial
+  )
   const { orderedDatasets } = mappedDatasets
   delete mappedDatasets.orderedDatasets
   // reduceDatasets always sets orderedDatasets, and with it removed only the datasets are left
-  return /** @type {ReturnType<typeof mappedDatasetsReducer>} */ ({ ...state, mappedDatasets, orderedDatasets })
+  return /** @type {ReturnType<typeof mappedDatasetsReducer>} */ ({
+    ...state,
+    mappedDatasets,
+    orderedDatasets
+  })
 }

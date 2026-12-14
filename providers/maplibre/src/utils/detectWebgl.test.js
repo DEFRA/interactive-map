@@ -53,7 +53,9 @@ describe('getWebGL', () => {
   it('catches errors from getContext and continues', () => {
     window.WebGLRenderingContext = class {}
     document.createElement = jest.fn(() => ({
-      getContext: jest.fn(() => { throw new Error('fail') })
+      getContext: jest.fn(() => {
+        throw new Error('fail')
+      })
     }))
     expect(getWebGL(['webgl', 'webgl2'])).toEqual({
       isEnabled: false,

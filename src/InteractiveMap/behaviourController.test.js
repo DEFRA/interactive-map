@@ -8,7 +8,9 @@ import { updateDOMState } from './domStateManager.js'
 import { EVENTS } from '../config/events.js'
 
 jest.mock('../utils/queryString.js')
-jest.mock('./domStateManager.js', () => ({ updateDOMState: jest.fn().mockReturnValue({ isFullscreen: false }) }))
+jest.mock('./domStateManager.js', () => ({
+  updateDOMState: jest.fn().mockReturnValue({ isFullscreen: false })
+}))
 
 describe('shouldLoadComponent', () => {
   beforeEach(() => {
@@ -27,25 +29,45 @@ describe('shouldLoadComponent', () => {
     ['inline', true],
     ['buttonFirst', false]
   ])('returns %s for %s behaviour', (behaviour, expected) => {
-    const config = { id: 'test', behaviour, hybridWidth: null, maxMobileWidth: 640 }
+    const config = {
+      id: 'test',
+      behaviour,
+      hybridWidth: null,
+      maxMobileWidth: 640
+    }
     expect(shouldLoadComponent(config)).toBe(expected)
   })
 
   it('returns true for hybrid when viewport is wide (media query does not match)', () => {
     window.matchMedia = jest.fn().mockImplementation(() => ({ matches: false }))
-    const config = { id: 'test', behaviour: 'hybrid', hybridWidth: null, maxMobileWidth: 640 }
+    const config = {
+      id: 'test',
+      behaviour: 'hybrid',
+      hybridWidth: null,
+      maxMobileWidth: 640
+    }
     expect(shouldLoadComponent(config)).toBe(true)
   })
 
   it('returns false for hybrid when viewport is narrow (media query matches)', () => {
     window.matchMedia = jest.fn().mockImplementation(() => ({ matches: true }))
-    const config = { id: 'test', behaviour: 'hybrid', hybridWidth: null, maxMobileWidth: 640 }
+    const config = {
+      id: 'test',
+      behaviour: 'hybrid',
+      hybridWidth: null,
+      maxMobileWidth: 640
+    }
     expect(shouldLoadComponent(config)).toBe(false)
   })
 
   it('returns true when view param matches id', () => {
     queryString.getQueryParam.mockReturnValue('test')
-    const config = { id: 'test', behaviour: 'buttonFirst', hybridWidth: null, maxMobileWidth: 640 }
+    const config = {
+      id: 'test',
+      behaviour: 'buttonFirst',
+      hybridWidth: null,
+      maxMobileWidth: 640
+    }
     expect(shouldLoadComponent(config)).toBe(true)
   })
 })
@@ -57,7 +79,9 @@ describe('setupBehavior', () => {
     jest.clearAllMocks()
     mockBreakpointDetector = {
       getBreakpoint: jest.fn(() => 'desktop'),
-      subscribe: jest.fn(cb => { breakpointCallback = cb }),
+      subscribe: jest.fn((cb) => {
+        breakpointCallback = cb
+      }),
       destroy: jest.fn()
     }
     mockMapInstance = {
@@ -80,7 +104,11 @@ describe('setupBehavior', () => {
   })
 
   it('subscribes to breakpoint changes for buttonFirst behaviour', () => {
-    mockMapInstance.config = { behaviour: 'buttonFirst', hybridWidth: null, maxMobileWidth: 640 }
+    mockMapInstance.config = {
+      behaviour: 'buttonFirst',
+      hybridWidth: null,
+      maxMobileWidth: 640
+    }
     setupBehavior(mockMapInstance)
     expect(mockBreakpointDetector.subscribe).toHaveBeenCalled()
   })
@@ -92,9 +120,16 @@ describe('setupBehavior', () => {
       addEventListener: mockAddEventListener,
       removeEventListener: jest.fn()
     }))
-    mockMapInstance.config = { behaviour: 'hybrid', hybridWidth: null, maxMobileWidth: 640 }
+    mockMapInstance.config = {
+      behaviour: 'hybrid',
+      hybridWidth: null,
+      maxMobileWidth: 640
+    }
     setupBehavior(mockMapInstance)
-    expect(mockAddEventListener).toHaveBeenCalledWith('change', expect.any(Function))
+    expect(mockAddEventListener).toHaveBeenCalledWith(
+      'change',
+      expect.any(Function)
+    )
     expect(mockBreakpointDetector.subscribe).not.toHaveBeenCalled()
   })
 
@@ -104,25 +139,42 @@ describe('setupBehavior', () => {
       addEventListener: jest.fn(),
       removeEventListener: jest.fn()
     }))
-    mockMapInstance.config = { behaviour: 'hybrid', hybridWidth: 768, maxMobileWidth: 640 }
+    mockMapInstance.config = {
+      behaviour: 'hybrid',
+      hybridWidth: 768,
+      maxMobileWidth: 640
+    }
     setupBehavior(mockMapInstance)
     expect(window.matchMedia).toHaveBeenCalledWith('(max-width: 768px)')
   })
 
   it('does not subscribe for mapOnly', () => {
-    mockMapInstance.config = { behaviour: 'mapOnly', hybridWidth: null, maxMobileWidth: 640 }
+    mockMapInstance.config = {
+      behaviour: 'mapOnly',
+      hybridWidth: null,
+      maxMobileWidth: 640
+    }
     setupBehavior(mockMapInstance)
     expect(mockBreakpointDetector.subscribe).not.toHaveBeenCalled()
   })
 
   it('does not subscribe for inline', () => {
-    mockMapInstance.config = { behaviour: 'inline', hybridWidth: null, maxMobileWidth: 640 }
+    mockMapInstance.config = {
+      behaviour: 'inline',
+      hybridWidth: null,
+      maxMobileWidth: 640
+    }
     setupBehavior(mockMapInstance)
     expect(mockBreakpointDetector.subscribe).not.toHaveBeenCalled()
   })
 
   it('loads/removes component based on shouldLoadComponent for buttonFirst', () => {
-    mockMapInstance.config = { id: 'test', behaviour: 'buttonFirst', hybridWidth: null, maxMobileWidth: 640 }
+    mockMapInstance.config = {
+      id: 'test',
+      behaviour: 'buttonFirst',
+      hybridWidth: null,
+      maxMobileWidth: 640
+    }
     setupBehavior(mockMapInstance)
 
     queryString.getQueryParam.mockReturnValue('test')
@@ -141,7 +193,11 @@ describe('setupBehavior', () => {
       addEventListener: jest.fn(),
       removeEventListener: mockRemoveEventListener
     }))
-    mockMapInstance.config = { behaviour: 'hybrid', hybridWidth: null, maxMobileWidth: 640 }
+    mockMapInstance.config = {
+      behaviour: 'hybrid',
+      hybridWidth: null,
+      maxMobileWidth: 640
+    }
     const cleanup = setupBehavior(mockMapInstance)
     expect(typeof cleanup).toBe('function')
     cleanup()
@@ -149,7 +205,11 @@ describe('setupBehavior', () => {
   })
 
   it('returns null for non-hybrid/buttonFirst behaviours', () => {
-    mockMapInstance.config = { behaviour: 'inline', hybridWidth: null, maxMobileWidth: 640 }
+    mockMapInstance.config = {
+      behaviour: 'inline',
+      hybridWidth: null,
+      maxMobileWidth: 640
+    }
     const cleanup = setupBehavior(mockMapInstance)
     expect(cleanup).toBeNull()
   })
@@ -158,13 +218,20 @@ describe('setupBehavior', () => {
     let handleChange
 
     beforeEach(() => {
-      const mockAddEventListener = jest.fn((event, cb) => { handleChange = cb })
+      const mockAddEventListener = jest.fn((event, cb) => {
+        handleChange = cb
+      })
       window.matchMedia = jest.fn().mockImplementation(() => ({
         matches: false,
         addEventListener: mockAddEventListener,
         removeEventListener: jest.fn()
       }))
-      mockMapInstance.config = { id: 'test', behaviour: 'hybrid', hybridWidth: null, maxMobileWidth: 640 }
+      mockMapInstance.config = {
+        id: 'test',
+        behaviour: 'hybrid',
+        hybridWidth: null,
+        maxMobileWidth: 640
+      }
       setupBehavior(mockMapInstance)
     })
 
@@ -198,7 +265,10 @@ describe('setupBehavior', () => {
       handleChange()
 
       expect(updateDOMState).toHaveBeenCalledWith(mockMapInstance)
-      expect(mockMapInstance.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_FULLSCREEN_CHANGE, { isFullscreen: false })
+      expect(mockMapInstance.eventBus.emit).toHaveBeenCalledWith(
+        EVENTS.APP_FULLSCREEN_CHANGE,
+        { isFullscreen: false }
+      )
       expect(mockMapInstance.loadApp).not.toHaveBeenCalled()
       expect(mockMapInstance.showApp).not.toHaveBeenCalled()
     })
@@ -206,7 +276,9 @@ describe('setupBehavior', () => {
     it('calls hideApp when should not load and has root', () => {
       mockMapInstance._root = {}
       // Simulate narrow viewport where shouldLoadComponent returns false
-      window.matchMedia = jest.fn().mockImplementation(() => ({ matches: true }))
+      window.matchMedia = jest
+        .fn()
+        .mockImplementation(() => ({ matches: true }))
       queryString.getQueryParam.mockReturnValue(null)
 
       handleChange()
@@ -219,7 +291,9 @@ describe('setupBehavior', () => {
       mockMapInstance._isHidden = false
 
       // Force shouldLoadComponent === false
-      window.matchMedia = jest.fn().mockImplementation(() => ({ matches: true }))
+      window.matchMedia = jest
+        .fn()
+        .mockImplementation(() => ({ matches: true }))
       queryString.getQueryParam.mockReturnValue(null)
 
       handleChange()

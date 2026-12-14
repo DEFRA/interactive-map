@@ -41,12 +41,19 @@ export const createDrawMode = (ParentMode, config) => {
     excludeFeatureIdFromSetup,
     finishOnInvalidClick,
     // The parent's onSetup creates the feature, so it exists whenever a handler runs
-    getFeature: (/** @type {DrawModeState} */ state) => /** @type {DrawFeature} */ (state[featureProp]),
+    getFeature: (/** @type {DrawModeState} */ state) =>
+      /** @type {DrawFeature} */ (state[featureProp]),
     // ring is [...placed, last_placed, rubber_band]; splice(-2,1) removes last_placed
     RUBBER_BAND_OFFSET: 2,
     // Only these keys signal a switch to keyboard drawing (matches the OL adapter's
     // drawInput) — modifier keys and shortcut chords like cmd+z must not show the crosshair
-    INTERFACE_KEYS: new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter'])
+    INTERFACE_KEYS: new Set([
+      'ArrowLeft',
+      'ArrowRight',
+      'ArrowUp',
+      'ArrowDown',
+      'Enter'
+    ])
   }
 
   return {

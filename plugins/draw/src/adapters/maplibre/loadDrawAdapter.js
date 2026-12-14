@@ -9,4 +9,5 @@ import { MaplibreDrawAdapter } from './MaplibreDrawAdapter.js'
  * @param {MaplibreDrawAdapterOptions} options
  * @returns {Promise<MaplibreDrawAdapter>}
  */
-export const loadDrawAdapter = async (mapProvider, options) => new MaplibreDrawAdapter(mapProvider, options)
+export const loadDrawAdapter = async (mapProvider, options) =>
+  new MaplibreDrawAdapter(mapProvider, options)

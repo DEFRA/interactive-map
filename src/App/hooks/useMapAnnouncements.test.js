@@ -24,7 +24,12 @@ const setup = (overrides = {}) => {
 
   useConfig.mockReturnValue({ mapProvider, ...overrides.config })
   const mapFocus = { isHoldingAnnouncements: jest.fn(() => false) }
-  useService.mockReturnValue({ announce, eventBus, mapFocus, ...overrides.service })
+  useService.mockReturnValue({
+    announce,
+    eventBus,
+    mapFocus,
+    ...overrides.service
+  })
 
   getMapStatusMessage.moved = jest.fn(() => 'Moved north')
   getMapStatusMessage.zoomed = jest.fn(() => 'Zoomed in')
@@ -42,14 +47,20 @@ describe('useMapAnnouncements', () => {
   test('subscribes to map:stateupdated event on mount', () => {
     const { eventBus } = setup()
     renderHook(() => useMapAnnouncements())
-    expect(eventBus.on).toHaveBeenCalledWith(EVENTS.MAP_STATE_UPDATED, expect.any(Function))
+    expect(eventBus.on).toHaveBeenCalledWith(
+      EVENTS.MAP_STATE_UPDATED,
+      expect.any(Function)
+    )
   })
 
   test('unsubscribes from event on unmount', () => {
     const { eventBus } = setup()
     const { unmount } = renderHook(() => useMapAnnouncements())
     unmount()
-    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_STATE_UPDATED, expect.any(Function))
+    expect(eventBus.off).toHaveBeenCalledWith(
+      EVENTS.MAP_STATE_UPDATED,
+      expect.any(Function)
+    )
   })
 
   test('does not announce while a map focus message is holding announcements', () => {
@@ -58,7 +69,10 @@ describe('useMapAnnouncements', () => {
     renderHook(() => useMapAnnouncements())
     const handler = eventBus.on.mock.calls[0][1]
 
-    handler({ previous: { center: [0, 0], zoom: 1 }, current: { center: [1, 1], zoom: 2 } })
+    handler({
+      previous: { center: [0, 0], zoom: 1 },
+      current: { center: [1, 1], zoom: 2 }
+    })
     expect(announce).not.toHaveBeenCalled()
   })
 

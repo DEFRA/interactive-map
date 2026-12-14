@@ -12,7 +12,9 @@ describe('getOpacity', () => {
 
   describe('global (no datasetId)', () => {
     it('returns globals.opacity when set', () => {
-      const ctx = { pluginState: { globals: { opacity: 0.5 }, datasetRegistry } }
+      const ctx = {
+        pluginState: { globals: { opacity: 0.5 }, datasetRegistry }
+      }
       expect(getOpacity(ctx)).toBe(0.5)
     })
 
@@ -39,7 +41,9 @@ describe('getOpacity', () => {
       datasetRegistry.getDataset.mockReturnValue(undefined)
       const ctx = { pluginState: { globals: {}, datasetRegistry } }
       expect(getOpacity(ctx, { datasetId: 'missing' })).toBeNull()
-      expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('missing'))
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining('missing')
+      )
     })
   })
 
@@ -54,14 +58,20 @@ describe('getOpacity', () => {
     it('returns opacity for the combined id', () => {
       datasetRegistry.getDataset.mockReturnValue({ opacity: 0.3 })
       const ctx = { pluginState: { globals: {}, datasetRegistry } }
-      expect(getOpacity(ctx, { datasetId: 'parent', sublayerId: 'child' })).toBe(0.3)
+      expect(
+        getOpacity(ctx, { datasetId: 'parent', sublayerId: 'child' })
+      ).toBe(0.3)
     })
 
     it('returns null and warns when the sublayer dataset is not found', () => {
       datasetRegistry.getDataset.mockReturnValue(undefined)
       const ctx = { pluginState: { globals: {}, datasetRegistry } }
-      expect(getOpacity(ctx, { datasetId: 'parent', sublayerId: 'missing' })).toBeNull()
-      expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('parent-missing'))
+      expect(
+        getOpacity(ctx, { datasetId: 'parent', sublayerId: 'missing' })
+      ).toBeNull()
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining('parent-missing')
+      )
     })
   })
 })

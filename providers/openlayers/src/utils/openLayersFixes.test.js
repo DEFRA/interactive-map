@@ -26,7 +26,9 @@ describe('applyOpenLayersFixes', () => {
   it('willReadFrequently: true wins over an explicit false', () => {
     const spy = jest.fn()
     applyFix(spy)
-    document.createElement('canvas').getContext('2d', { willReadFrequently: false })
+    document
+      .createElement('canvas')
+      .getContext('2d', { willReadFrequently: false })
     expect(spy).toHaveBeenCalledWith('2d', { willReadFrequently: true })
   })
 
@@ -34,7 +36,10 @@ describe('applyOpenLayersFixes', () => {
     const spy = jest.fn()
     applyFix(spy)
     document.createElement('canvas').getContext('2d', { alpha: false })
-    expect(spy).toHaveBeenCalledWith('2d', { alpha: false, willReadFrequently: true })
+    expect(spy).toHaveBeenCalledWith('2d', {
+      alpha: false,
+      willReadFrequently: true
+    })
   })
 
   it('does not modify non-2D context requests', () => {

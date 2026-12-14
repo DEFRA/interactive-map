@@ -33,7 +33,14 @@ import PointerInteraction from 'ol/interaction/Pointer.js'
  * @param {PointDragOptions} options
  * @returns {{ destroy: () => void }}
  */
-export const createPointDragInteraction = ({ map, olFeature, getState, condition, snap, onModifyEnd }) => {
+export const createPointDragInteraction = ({
+  map,
+  olFeature,
+  getState,
+  condition,
+  snap,
+  onModifyEnd
+}) => {
   /** @type {number[] | null} */
   let grabOffset = null // [dx, dy] map-coordinate offset (anchor − pointer), held for the drag
   /** @type {Coordinate | null} */
@@ -42,7 +49,8 @@ export const createPointDragInteraction = ({ map, olFeature, getState, condition
   // .pixel is never rewritten by snap/snapInteraction.js (unlike .coordinate), so it's the
   // reliable way to get the true pointer position.
   /** @param {MapBrowserEvent} mapBrowserEvent */
-  const pointerCoord = (mapBrowserEvent) => map.getCoordinateFromPixel(mapBrowserEvent.pixel)
+  const pointerCoord = (mapBrowserEvent) =>
+    map.getCoordinateFromPixel(mapBrowserEvent.pixel)
 
   /**
    * @param {MapBrowserEvent} mapBrowserEvent
@@ -81,11 +89,15 @@ export const createPointDragInteraction = ({ map, olFeature, getState, condition
     return false // ends the drag sequence — never chains into another
   }
 
-  const interaction = new PointerInteraction({ handleDownEvent, handleDragEvent, handleUpEvent })
+  const interaction = new PointerInteraction({
+    handleDownEvent,
+    handleDragEvent,
+    handleUpEvent
+  })
   map.addInteraction(interaction)
 
   return {
-    destroy () {
+    destroy() {
       map.removeInteraction(interaction)
     }
   }

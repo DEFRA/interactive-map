@@ -10,4 +10,5 @@ import { OLDrawAdapter } from './OLDrawAdapter.js'
  * @param {OLDrawAdapterOptions} options
  * @returns {Promise<OLDrawAdapter>}
  */
-export const loadDrawAdapter = async (mapProvider, options) => new OLDrawAdapter(mapProvider, options)
+export const loadDrawAdapter = async (mapProvider, options) =>
+  new OLDrawAdapter(mapProvider, options)

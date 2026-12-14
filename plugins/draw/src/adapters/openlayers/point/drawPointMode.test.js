@@ -2,7 +2,11 @@ import { createDrawPointMode } from './drawPointMode.js'
 import { wireInputEvents, applyCrossHairVisibility } from '../draw/drawInput.js'
 import { createFeatureStore } from '../core/featureStore.js'
 import { ADAPTER_EVENTS } from '../../../adapterEvents.js'
-import { createFakeMap, createFakeManager, pointFeature } from '../__helpers__/harness.js'
+import {
+  createFakeMap,
+  createFakeManager,
+  pointFeature
+} from '../__helpers__/harness.js'
 
 jest.mock('../draw/drawInput.js', () => ({
   wireInputEvents: jest.fn(() => ({ destroy: jest.fn() })),
@@ -18,7 +22,8 @@ const setup = (options = {}) => {
   const map = createFakeMap()
   const manager = createFakeManager()
   manager.store = createFeatureStore()
-  const emitted = () => manager.emit.mock.calls.map(([type, payload]) => ({ type, payload }))
+  const emitted = () =>
+    manager.emit.mock.calls.map(([type, payload]) => ({ type, payload }))
   const mode = createDrawPointMode({
     map,
     manager,
@@ -45,7 +50,7 @@ describe('createDrawPointMode', () => {
     expect(interaction).toBeDefined()
   })
 
-  test('suppresses OL\'s default sketch style — no blue cursor-following circle', () => {
+  test("suppresses OL's default sketch style — no blue cursor-following circle", () => {
     const { interaction } = setup()
     // OL stores the resolved style on the sketch overlay layer, not on the interaction
     // itself — this is what OL actually calls per frame to render the sketch/hover point.
@@ -54,9 +59,14 @@ describe('createDrawPointMode', () => {
 
   test('drawend commits the sketch under the requested id and fires CREATE', () => {
     const { interaction, manager, emitted } = setup()
-    interaction.dispatchEvent({ type: 'drawend', feature: pointFeature([1, 2], 'ol-generated-id') })
+    interaction.dispatchEvent({
+      type: 'drawend',
+      feature: pointFeature([1, 2], 'ol-generated-id')
+    })
 
-    const created = emitted().filter((event) => event.type === ADAPTER_EVENTS.CREATE)
+    const created = emitted().filter(
+      (event) => event.type === ADAPTER_EVENTS.CREATE
+    )
     expect(created).toHaveLength(1)
     expect(created[0].payload.id).toBe('point-1') // re-id'd, not the OL-generated one
     expect(created[0].payload.geometry.coordinates).toEqual([1, 2])
@@ -67,7 +77,10 @@ describe('createDrawPointMode', () => {
   test('calls the adapter-injected resolvePointSymbol hook with the committed OL feature, after re-id', () => {
     const resolvePointSymbol = jest.fn()
     const { interaction } = setup({ resolvePointSymbol })
-    interaction.dispatchEvent({ type: 'drawend', feature: pointFeature([1, 2], 'ol-generated-id') })
+    interaction.dispatchEvent({
+      type: 'drawend',
+      feature: pointFeature([1, 2], 'ol-generated-id')
+    })
 
     expect(resolvePointSymbol).toHaveBeenCalledTimes(1)
     const [olFeature] = resolvePointSymbol.mock.calls[0]
@@ -76,29 +89,50 @@ describe('createDrawPointMode', () => {
 
   test('does not throw when no resolvePointSymbol hook was supplied', () => {
     const { interaction } = setup()
-    expect(() => interaction.dispatchEvent({ type: 'drawend', feature: pointFeature([1, 2], 'ol-generated-id') })).not.toThrow()
+    expect(() =>
+      interaction.dispatchEvent({
+        type: 'drawend',
+        feature: pointFeature([1, 2], 'ol-generated-id')
+      })
+    ).not.toThrow()
   })
 
   test('defaults properties to {} when none are supplied', () => {
     const { interaction, manager, emitted } = setup({ properties: undefined })
-    interaction.dispatchEvent({ type: 'drawend', feature: pointFeature([1, 2], 'ol-generated-id') })
-    const created = emitted().filter((event) => event.type === ADAPTER_EVENTS.CREATE)
+    interaction.dispatchEvent({
+      type: 'drawend',
+      feature: pointFeature([1, 2], 'ol-generated-id')
+    })
+    const created = emitted().filter(
+      (event) => event.type === ADAPTER_EVENTS.CREATE
+    )
     // OL's GeoJSON writer reports no properties as null (not {}) — the meaningful
     // assertion is what setProperties() was actually called with, on the stored feature.
     expect(created[0].payload.properties).toBeNull()
-    const { geometry, ...nonGeometryProps } = manager.store.getOL('point-1').getProperties()
+    const { geometry, ...nonGeometryProps } = manager.store
+      .getOL('point-1')
+      .getProperties()
     expect(nonGeometryProps).toEqual({})
   })
 
   test('condition vetoes placement via onGeometryPreview', () => {
     const { interaction, manager, emitted } = setup()
-    manager._previewValidator = () => ({ valid: false, reason: 'not allowed here' })
+    manager._previewValidator = () => ({
+      valid: false,
+      reason: 'not allowed here'
+    })
     const condition = interaction.condition_
     const allowed = condition({ coordinate: [1, 2], originalEvent: {} })
     expect(allowed).toBe(false)
-    const blocked = emitted().filter((event) => event.type === ADAPTER_EVENTS.PLACEMENT_BLOCKED)
+    const blocked = emitted().filter(
+      (event) => event.type === ADAPTER_EVENTS.PLACEMENT_BLOCKED
+    )
     expect(blocked).toHaveLength(1)
-    expect(blocked[0].payload).toMatchObject({ reason: 'not allowed here', phase: 'place', mode: 'draw_point' })
+    expect(blocked[0].payload).toMatchObject({
+      reason: 'not allowed here',
+      phase: 'place',
+      mode: 'draw_point'
+    })
   })
 
   test('condition allows an unvetoed placement', () => {
@@ -110,13 +144,17 @@ describe('createDrawPointMode', () => {
   test('condition blocks modifier-key clicks', () => {
     const { interaction } = setup()
     const condition = interaction.condition_
-    expect(condition({ coordinate: [1, 2], originalEvent: { shiftKey: true } })).toBe(false)
+    expect(
+      condition({ coordinate: [1, 2], originalEvent: { shiftKey: true } })
+    ).toBe(false)
   })
 
   test('drawabort emits CANCEL', () => {
     const { interaction, emitted } = setup()
     interaction.dispatchEvent({ type: 'drawabort' })
-    expect(emitted().some((event) => event.type === ADAPTER_EVENTS.CANCEL)).toBe(true)
+    expect(
+      emitted().some((event) => event.type === ADAPTER_EVENTS.CANCEL)
+    ).toBe(true)
   })
 
   describe('touch/keyboard placement (via the wired placeVertex callback)', () => {
@@ -124,14 +162,25 @@ describe('createDrawPointMode', () => {
     // OL's own test suite — what this mode owns is calling them with the right (possibly
     // snapped) coordinate, gated by the same placement veto the mouse path uses.
     const spyOnCommit = (interaction) => ({
-      append: jest.spyOn(interaction, 'appendCoordinates').mockImplementation(() => {}),
-      finish: jest.spyOn(interaction, 'finishDrawing').mockImplementation(() => {})
+      append: jest
+        .spyOn(interaction, 'appendCoordinates')
+        .mockImplementation(() => {}),
+      finish: jest
+        .spyOn(interaction, 'finishDrawing')
+        .mockImplementation(() => {})
     })
 
     test('places at the (possibly snapped) map centre and hides the indicator', () => {
-      const snap = { apply: jest.fn((c) => [c[0] + 1, c[1] + 1]), hideIndicator: jest.fn() }
+      const snap = {
+        apply: jest.fn((c) => [c[0] + 1, c[1] + 1]),
+        hideIndicator: jest.fn()
+      }
       const mapProvider = { getCenter: () => [5, 5] }
-      const { wireArgs, interaction } = setup({ snap, mapProvider, interfaceType: 'touch' })
+      const { wireArgs, interaction } = setup({
+        snap,
+        mapProvider,
+        interfaceType: 'touch'
+      })
       const { append, finish } = spyOnCommit(interaction)
 
       wireArgs.placeVertex()
@@ -142,7 +191,7 @@ describe('createDrawPointMode', () => {
       expect(finish).toHaveBeenCalled()
     })
 
-    test('still snaps with interfaceType mouse — placeVertex is only ever reached via the crosshair path (Enter, the add-vertex button, or the crosshair\'s own click), never a real mouse click', () => {
+    test("still snaps with interfaceType mouse — placeVertex is only ever reached via the crosshair path (Enter, the add-vertex button, or the crosshair's own click), never a real mouse click", () => {
       const snap = { apply: jest.fn(() => [9, 9]), hideIndicator: jest.fn() }
       const { wireArgs, interaction } = setup({ snap, interfaceType: 'mouse' })
       const { append } = spyOnCommit(interaction)
@@ -158,18 +207,26 @@ describe('createDrawPointMode', () => {
       wireArgs.placeVertex()
       expect(append).not.toHaveBeenCalled()
       expect(finish).not.toHaveBeenCalled()
-      expect(emitted().filter((event) => event.type === ADAPTER_EVENTS.PLACEMENT_BLOCKED)).toHaveLength(1)
+      expect(
+        emitted().filter(
+          (event) => event.type === ADAPTER_EVENTS.PLACEMENT_BLOCKED
+        )
+      ).toHaveLength(1)
     })
 
     test('updateRubberbanding shows the snap indicator at the crosshair for touch/keyboard, not mouse', () => {
       const snap = { apply: jest.fn(), hideIndicator: jest.fn() }
       const mapProvider = { getCenter: () => [7, 7] }
-      const { wireArgs } = setup({ snap, mapProvider, interfaceType: 'keyboard' })
+      const { wireArgs } = setup({
+        snap,
+        mapProvider,
+        interfaceType: 'keyboard'
+      })
       wireArgs.updateRubberbanding()
       expect(snap.apply).toHaveBeenCalledWith([7, 7])
     })
 
-    test('updateRubberbanding still refreshes the indicator regardless of interfaceType — the caller decides when it\'s worth calling this at all', () => {
+    test("updateRubberbanding still refreshes the indicator regardless of interfaceType — the caller decides when it's worth calling this at all", () => {
       const snap = { apply: jest.fn(), hideIndicator: jest.fn() }
       const mapProvider = { getCenter: () => [7, 7] }
       const { wireArgs } = setup({ snap, mapProvider, interfaceType: 'mouse' })
@@ -216,7 +273,9 @@ describe('createDrawPointMode', () => {
 
     test('cancel aborts the in-progress sketch', () => {
       const { mode, interaction } = setup()
-      const abortSpy = jest.spyOn(interaction, 'abortDrawing').mockImplementation(() => {})
+      const abortSpy = jest
+        .spyOn(interaction, 'abortDrawing')
+        .mockImplementation(() => {})
       mode.cancel()
       expect(abortSpy).toHaveBeenCalled()
     })
@@ -240,11 +299,15 @@ describe('createDrawPointMode', () => {
       const { mode, map, interaction, emitted } = setup()
       const removeSpy = jest.spyOn(map, 'removeInteraction')
       mode.destroy()
-      expect(emitted().some((event) => event.type === ADAPTER_EVENTS.INTERFACE_TYPE_CHANGE)).toBe(true)
+      expect(
+        emitted().some(
+          (event) => event.type === ADAPTER_EVENTS.INTERFACE_TYPE_CHANGE
+        )
+      ).toBe(true)
       expect(removeSpy).toHaveBeenCalledWith(interaction)
     })
 
-    test('wires crossHair.activate to the same placeVertex callback given to wireInputEvents — the crosshair button\'s own onClick (CrossHair.jsx) does exactly what Enter/the touch add-vertex button already do', () => {
+    test("wires crossHair.activate to the same placeVertex callback given to wireInputEvents — the crosshair button's own onClick (CrossHair.jsx) does exactly what Enter/the touch add-vertex button already do", () => {
       const crossHair = {}
       const { wireArgs } = setup({ crossHair })
       expect(crossHair.activate).toBe(wireArgs.placeVertex)

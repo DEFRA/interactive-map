@@ -1,16 +1,21 @@
-import {
-  injectColors,
-  hasPattern
-} from './patternUtils.js'
+import { injectColors, hasPattern } from './patternUtils.js'
 
 describe('injectColors', () => {
   test('replaces {{foregroundColor}} and {{backgroundColor}} tokens', () => {
-    const result = injectColors('fill="{{foregroundColor}}" bg="{{backgroundColor}}"', 'red', 'blue')
+    const result = injectColors(
+      'fill="{{foregroundColor}}" bg="{{backgroundColor}}"',
+      'red',
+      'blue'
+    )
     expect(result).toBe('fill="red" bg="blue"')
   })
 
   test('replaces all occurrences', () => {
-    const result = injectColors('{{foregroundColor}} {{foregroundColor}}', 'red', 'blue')
+    const result = injectColors(
+      '{{foregroundColor}} {{foregroundColor}}',
+      'red',
+      'blue'
+    )
     expect(result).toBe('red red')
   })
 

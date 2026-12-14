@@ -9,7 +9,9 @@ Definition for a custom icon that can be registered and used by buttons.
 ---
 
 <!-- jsdoc property IconDefinition.id -->
+
 ### `id`
+
 **Type:** `string`
 **Required**
 
@@ -19,7 +21,9 @@ Unique icon identifier. Use this ID to reference the icon in button definitions 
 ---
 
 <!-- jsdoc property IconDefinition.svgContent -->
+
 ### `svgContent`
+
 **Type:** `string`
 **Required**
 

@@ -15,9 +15,16 @@ export const applyOpenLayersFixes = () => {
    * @param {object} [attrs]
    * @param {...unknown} rest
    */
-  const getContext = function (type, attrs, ...rest) { // NOSONAR
-    return _getContext.call(this, type, type === '2d' ? { ...attrs, willReadFrequently: true } : attrs, ...rest)
+  const getContext = function (type, attrs, ...rest) {
+    // NOSONAR
+    return _getContext.call(
+      this,
+      type,
+      type === '2d' ? { ...attrs, willReadFrequently: true } : attrs,
+      ...rest
+    )
   }
   // The patch takes and returns the same values as the original, so it stands in for all its overloads
-  HTMLCanvasElement.prototype.getContext = /** @type {HTMLCanvasElement['getContext']} */ (getContext)
+  HTMLCanvasElement.prototype.getContext =
+    /** @type {HTMLCanvasElement['getContext']} */ (getContext)
 }

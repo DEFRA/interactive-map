@@ -32,8 +32,11 @@
  */
 export const selectApplicationModes = (appState, appConfig) => ({
   entries: appState?.applicationModeEntries ?? [],
-  declarations: (appState?.pluginRegistry?.registeredPlugins ?? []).flatMap(plugin =>
-    Object.entries(plugin.manifest?.applicationModes ?? {}).map(([id, lists]) => ({ id, pluginId: plugin.id, ...lists }))
+  declarations: (appState?.pluginRegistry?.registeredPlugins ?? []).flatMap(
+    (plugin) =>
+      Object.entries(plugin.manifest?.applicationModes ?? {}).map(
+        ([id, lists]) => ({ id, pluginId: plugin.id, ...lists })
+      )
   ),
   config: appConfig?.applicationModes ?? {}
 })
@@ -46,7 +49,7 @@ export const selectApplicationModes = (appState, appConfig) => ({
  * @returns {ApplicationModeEntry | null}
  */
 export const getCurrentApplicationMode = ({ entries, config }) => {
-  const enabledModes = entries.filter(mode => config[mode.id] !== false)
+  const enabledModes = entries.filter((mode) => config[mode.id] !== false)
   return enabledModes[enabledModes.length - 1] ?? null // NOSONAR, .length - 1 used instead of .at(-1) for wider browser support
 }
 
@@ -66,7 +69,7 @@ export const getApplicationModeClass = (modes) => {
  * @param {string[]} ids
  * @returns {boolean}
  */
-const includesAny = (list, ids) => !!list && ids.some(id => list.includes(id))
+const includesAny = (list, ids) => !!list && ids.some((id) => list.includes(id))
 
 /**
  * One list combining several manifests' lists (several manifests can contribute to the same mode)
@@ -77,7 +80,9 @@ const includesAny = (list, ids) => !!list && ids.some(id => list.includes(id))
  */
 const mergeLists = (sources, key) => {
   // filter(Boolean) leaves only the lists that are set
-  const lists = /** @type {string[][]} */ (sources.map(source => source?.[key]).filter(Boolean))
+  const lists = /** @type {string[][]} */ (
+    sources.map((source) => source?.[key]).filter(Boolean)
+  )
   return lists.length ? lists.flat() : null
 }
 
@@ -91,14 +96,25 @@ const mergeLists = (sources, key) => {
  * @returns {{ modeRules: ApplicationModeOptions[], ownerIds: Array<string | undefined> }}
  */
 const getModeRules = (mode, { declarations, config }) => {
-  const manifests = declarations.filter(declaration => declaration.id === mode.id)
+  const manifests = declarations.filter(
+    (declaration) => declaration.id === mode.id
+  )
   // filter(Boolean) leaves only the rules that are set
-  const modeRules = /** @type {ApplicationModeOptions[]} */ ([
-    manifests.length ? { include: mergeLists(manifests, 'include'), exclude: mergeLists(manifests, 'exclude') } : null,
-    config[mode.id] || null,
-    mode.include || mode.exclude ? { include: mode.include, exclude: mode.exclude } : null
-  ].filter(Boolean))
-  return { modeRules, ownerIds: manifests.map(manifest => manifest.pluginId) }
+  const modeRules = /** @type {ApplicationModeOptions[]} */ (
+    [
+      manifests.length
+        ? {
+            include: mergeLists(manifests, 'include'),
+            exclude: mergeLists(manifests, 'exclude')
+          }
+        : null,
+      config[mode.id] || null,
+      mode.include || mode.exclude
+        ? { include: mode.include, exclude: mode.exclude }
+        : null
+    ].filter(Boolean)
+  )
+  return { modeRules, ownerIds: manifests.map((manifest) => manifest.pluginId) }
 }
 
 /**
@@ -131,7 +147,7 @@ export const createApplicationModeFilter = (modes) => {
       return false
     }
     let isVisible = !isTakeover || ownerIds.includes(pluginId)
-    modeRules.forEach(rule => {
+    modeRules.forEach((rule) => {
       if (includesAny(rule.include, ids)) {
         isVisible = true
       }

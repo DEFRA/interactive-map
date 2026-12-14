@@ -11,7 +11,10 @@ import GeoJSON from 'ol/format/GeoJSON.js'
 const PROJECTION = 'EPSG:27700'
 
 // No coordinate transformation: data and map both use BNG.
-const format = new GeoJSON({ dataProjection: PROJECTION, featureProjection: PROJECTION })
+const format = new GeoJSON({
+  dataProjection: PROJECTION,
+  featureProjection: PROJECTION
+})
 
 /**
  * Wraps an OL VectorSource with a GeoJSON-oriented API keyed by feature ID.
@@ -31,7 +34,7 @@ export const createFeatureStore = () => {
      * @param {FeatureId | null | undefined} id
      * @returns {Feature | null}
      */
-    getOL (id) {
+    getOL(id) {
       return source.getFeatureById(String(id)) ?? null
     },
 
@@ -41,13 +44,15 @@ export const createFeatureStore = () => {
      * @param {DrawGeoJSONFeature} geojsonFeature
      * @returns {Feature}
      */
-    add (geojsonFeature) {
+    add(geojsonFeature) {
       const existing = this.getOL(geojsonFeature.id)
       if (existing) {
         source.removeFeature(existing)
       }
       // A single GeoJSON Feature reads as a single OL Feature
-      const olFeature = /** @type {Feature} */ (format.readFeature(geojsonFeature))
+      const olFeature = /** @type {Feature} */ (
+        format.readFeature(geojsonFeature)
+      )
       source.addFeature(olFeature)
       return olFeature
     },
@@ -58,7 +63,7 @@ export const createFeatureStore = () => {
      * @param {FeatureId} id
      * @returns {DrawGeoJSONFeature | null}
      */
-    get (id) {
+    get(id) {
       const feature = this.getOL(id)
       return feature ? format.writeFeatureObject(feature) : null
     },
@@ -68,7 +73,7 @@ export const createFeatureStore = () => {
      *
      * @param {FeatureId | FeatureId[]} id
      */
-    remove (id) {
+    remove(id) {
       const ids = Array.isArray(id) ? id : [id]
       for (const featureId of ids) {
         const feature = this.getOL(featureId)
@@ -79,7 +84,7 @@ export const createFeatureStore = () => {
     },
 
     /** Remove all features. */
-    clear () {
+    clear() {
       source.clear()
     },
 
@@ -89,7 +94,7 @@ export const createFeatureStore = () => {
      * @param {Feature} olFeature
      * @returns {DrawGeoJSONFeature}
      */
-    toGeoJSON (olFeature) {
+    toGeoJSON(olFeature) {
       return format.writeFeatureObject(olFeature)
     },
 
@@ -99,7 +104,7 @@ export const createFeatureStore = () => {
      * @param {DrawGeoJSONFeature} geojsonFeature
      * @returns {Feature}
      */
-    fromGeoJSON (geojsonFeature) {
+    fromGeoJSON(geojsonFeature) {
       // A single GeoJSON Feature reads as a single OL Feature
       return /** @type {Feature} */ (format.readFeature(geojsonFeature))
     }

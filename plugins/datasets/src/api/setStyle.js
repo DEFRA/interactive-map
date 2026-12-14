@@ -13,8 +13,11 @@
  * @param {DatasetStyle} style - Style properties to change. Accepts the same properties as a dataset's `style`.
  * @param {DatasetScope & { datasetId: string }} scope - The dataset, or sublayer, to change.
  */
-export const setStyle = ({ pluginState: { dispatch }, mapState }, style,
-  { datasetId, sublayerId } = /** @type {{ datasetId: string }} */ ({})) => {
+export const setStyle = (
+  { pluginState: { dispatch }, mapState },
+  style,
+  { datasetId, sublayerId } = /** @type {{ datasetId: string }} */ ({})
+) => {
   // The scope is required: its default only stops a call without one from throwing (the dataset is
   // then not found, and a warning or error is logged)
   datasetId = sublayerId ? `${datasetId}-${sublayerId}` : datasetId

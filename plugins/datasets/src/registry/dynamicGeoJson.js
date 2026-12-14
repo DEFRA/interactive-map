@@ -8,7 +8,7 @@ export class DynamicGeoJson {
    * @param {DynamicGeoJSONConfig & { id: string, minZoom?: number }} dynamicGeoJSONDefinition - the
    *   dataset's `dynamicGeoJSON` config, with the dataset's id and minimum zoom
    */
-  constructor (dynamicGeoJSONDefinition) {
+  constructor(dynamicGeoJSONDefinition) {
     this.id = dynamicGeoJSONDefinition.id
     this.url = dynamicGeoJSONDefinition.url
     this.transformRequest = dynamicGeoJSONDefinition.transformRequest
@@ -21,7 +21,9 @@ export class DynamicGeoJson {
     this.source = {
       type: 'geojson',
       data: { type: 'FeatureCollection', features: [] },
-      ...(this.idProperty ? { promoteId: this.idProperty } : { generateId: true })
+      ...(this.idProperty
+        ? { promoteId: this.idProperty }
+        : { generateId: true })
     }
   }
 }

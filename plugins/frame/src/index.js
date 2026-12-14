@@ -55,13 +55,15 @@ import './frame.scss'
  * @param {FramePluginOptions} [options]
  * @returns {FramePlugin}
  */
-export default function createPlugin (options = {}) {
+export default function createPlugin(options = {}) {
   // Cast: the methods are added when the map is ready (see PluginInits.jsx)
   return /** @type {FramePlugin} */ ({
     ...options,
     id: 'frame',
     load: async () => {
-      const module = (await import(/* webpackChunkName: "im-frame-plugin" */ './manifest.js')).manifest
+      const module = (
+        await import(/* webpackChunkName: "im-frame-plugin" */ './manifest.js')
+      ).manifest
       return module
     }
   })

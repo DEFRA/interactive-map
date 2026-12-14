@@ -16,7 +16,7 @@ import { logger } from '../services/logger.js'
  * @param {string} config.deviceNotSupportedText - Message to display if device is unsupported.
  * @returns {boolean} `true` if the device is supported, `false` otherwise.
  */
-export function checkDeviceSupport (rootEl, config) {
+export function checkDeviceSupport(rootEl, config) {
   const { mapProvider, deviceNotSupportedText } = config
   const device = mapProvider?.checkDeviceCapabilities()
 

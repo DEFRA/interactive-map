@@ -12,7 +12,10 @@ describe('setOpacity', () => {
   })
 
   it('combines datasetId and sublayerId for the dispatched datasetId', () => {
-    setOpacity({ pluginState: { dispatch } }, 0.4, { datasetId: 'parent', sublayerId: 'child' })
+    setOpacity({ pluginState: { dispatch } }, 0.4, {
+      datasetId: 'parent',
+      sublayerId: 'child'
+    })
 
     expect(dispatch).toHaveBeenCalledWith({
       type: 'SET_OPACITY',

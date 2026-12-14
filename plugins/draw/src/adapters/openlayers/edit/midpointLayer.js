@@ -27,7 +27,8 @@ export const createMidpointLayer = (map, midpointStyle) => {
   /** @type {VectorSource<Feature<Point>>} */
   const source = new VectorSource()
   /** @param {FeatureLike} feature */
-  const styleFn = (feature) => feature.get('midpointIndex') === selectedIndex ? null : [currentStyle]
+  const styleFn = (feature) =>
+    feature.get('midpointIndex') === selectedIndex ? null : [currentStyle]
   const layer = new VectorLayer({
     source,
     // OL does not render a feature whose style function returns null; its StyleFunction type
@@ -39,7 +40,7 @@ export const createMidpointLayer = (map, midpointStyle) => {
 
   return {
     /** @param {PlainGeometry} geom */
-    update (geom) {
+    update(geom) {
       source.clear()
       const midpoints = getMidpoints(geom)
       const features = midpoints.map((coord, i) => {
@@ -51,26 +52,29 @@ export const createMidpointLayer = (map, midpointStyle) => {
     },
 
     /** @param {number} index - the selected midpoint, or -1 */
-    setSelected (index) {
+    setSelected(index) {
       selectedIndex = index
       source.changed()
     },
 
     /** @param {Style} newMidpointStyle */
-    updateStyle (newMidpointStyle) {
+    updateStyle(newMidpointStyle) {
       currentStyle = newMidpointStyle
       source.changed()
     },
 
     /** @returns {Coordinate[]} */
-    getCoords () {
-      return source.getFeatures()
-        .sort((a, b) => a.get('midpointIndex') - b.get('midpointIndex'))
-        // Every midpoint feature is created with a Point
-        .map(f => /** @type {Point} */ (f.getGeometry()).getCoordinates())
+    getCoords() {
+      return (
+        source
+          .getFeatures()
+          .sort((a, b) => a.get('midpointIndex') - b.get('midpointIndex'))
+          // Every midpoint feature is created with a Point
+          .map((f) => /** @type {Point} */ (f.getGeometry()).getCoordinates())
+      )
     },
 
-    remove () {
+    remove() {
       source.clear()
       map.removeLayer(layer)
     }

@@ -49,7 +49,10 @@ import { hasSymbol } from '../../../../src/utils/symbolUtils.js'
  */
 
 const CRS = 'EPSG:27700'
-const geoJsonFormat = new GeoJSON({ dataProjection: CRS, featureProjection: CRS })
+const geoJsonFormat = new GeoJSON({
+  dataProjection: CRS,
+  featureProjection: CRS
+})
 
 const HIGHLIGHT_MARKER = '_highlight'
 const HIGHLIGHT_Z = 999
@@ -68,18 +71,32 @@ const buildHighlightStyles = (styleEntry, isActive) => {
   if (!styleEntry) {
     return []
   }
-  const { stroke, selectionStroke, fill, strokeWidth, activeStrokeWidth } = styleEntry
+  const { stroke, selectionStroke, fill, strokeWidth, activeStrokeWidth } =
+    styleEntry
 
   if (isActive) {
     return [
-      new Style({ stroke: new Stroke({ color: stroke, width: activeStrokeWidth }), zIndex: HIGHLIGHT_Z }),
-      new Style({ stroke: new Stroke({ color: selectionStroke, width: strokeWidth }), zIndex: HIGHLIGHT_Z + 1 })
+      new Style({
+        stroke: new Stroke({ color: stroke, width: activeStrokeWidth }),
+        zIndex: HIGHLIGHT_Z
+      }),
+      new Style({
+        stroke: new Stroke({ color: selectionStroke, width: strokeWidth }),
+        zIndex: HIGHLIGHT_Z + 1
+      })
     ]
   }
 
-  const styles = [new Style({ stroke: new Stroke({ color: selectionStroke, width: strokeWidth }), zIndex: HIGHLIGHT_Z })]
+  const styles = [
+    new Style({
+      stroke: new Stroke({ color: selectionStroke, width: strokeWidth }),
+      zIndex: HIGHLIGHT_Z
+    })
+  ]
   if (fill && fill !== 'transparent') {
-    styles.push(new Style({ fill: new Fill({ color: fill }), zIndex: HIGHLIGHT_Z }))
+    styles.push(
+      new Style({ fill: new Fill({ color: fill }), zIndex: HIGHLIGHT_Z })
+    )
   }
   return styles
 }
@@ -109,7 +126,9 @@ const buildSymbolHighlightStyle = (properties, isActive, symbolImages) => {
   if (!properties || !hasSymbol(properties)) {
     return null
   }
-  const imageId = isActive ? properties.symbolActiveImageId : properties.symbolSelectedImageId
+  const imageId = isActive
+    ? properties.symbolActiveImageId
+    : properties.symbolSelectedImageId
   const canvas = imageId && symbolImages?.getImage(imageId)
   if (!canvas || !properties.symbolImageAnchor) {
     return null
@@ -117,7 +136,16 @@ const buildSymbolHighlightStyle = (properties, isActive, symbolImages) => {
   // The cached canvas is rasterised at symbolPixelRatio for crispness — ol/style/Icon draws
   // it at native size, so the inverse scale keeps the displayed size correct.
   const scale = 1 / (properties.symbolPixelRatio || 1)
-  return [new Style({ image: new Icon({ img: canvas, anchor: properties.symbolImageAnchor, scale }), zIndex: HIGHLIGHT_Z })]
+  return [
+    new Style({
+      image: new Icon({
+        img: canvas,
+        anchor: properties.symbolImageAnchor,
+        scale
+      }),
+      zIndex: HIGHLIGHT_Z
+    })
+  ]
 }
 
 // ---------------------------------------------------------------------------
@@ -155,7 +183,7 @@ const buildFeatureKeyIndex = (features) => {
  * @param {Record<string, HighlightStyle> | null | undefined} stylesMap
  */
 const wrapVtLayers = (map, selectedKeys, activeKeys, idPropsMap, stylesMap) => {
-  map.getLayers().forEach(mapLayer => {
+  map.getLayers().forEach((mapLayer) => {
     if (mapLayer.get('layerType') !== 'vectorTile') {
       return
     }
@@ -174,7 +202,10 @@ const wrapVtLayers = (map, selectedKeys, activeKeys, idPropsMap, stylesMap) => {
     // A restyle made directly via layer.setStyle() while a selection stays active (e.g. a
     // theme switch) replaces our wrap with a fresh style function — comparing against our own
     // last-installed wrap detects this and re-captures the new live style instead of going stale.
-    if (!layer._highlightOriginalStyle || layer.getStyleFunction() !== layer._highlightWrappedStyle) {
+    if (
+      !layer._highlightOriginalStyle ||
+      layer.getStyleFunction() !== layer._highlightWrappedStyle
+    ) {
       layer._highlightOriginalStyle = layer.getStyleFunction()
     }
     // Set just above; a vector tile layer always has a style function
@@ -185,7 +216,8 @@ const wrapVtLayers = (map, selectedKeys, activeKeys, idPropsMap, stylesMap) => {
       const base = orig(feature, resolution)
       // draw-ol's MVT tiles carry a 'mapbox-layer' object; tiles-backed datasets tag the OL
       // layer itself with 'layerId' instead.
-      const styleLayerId = feature.get('mapbox-layer')?.id ?? layer.get('layerId')
+      const styleLayerId =
+        feature.get('mapbox-layer')?.id ?? layer.get('layerId')
       if (!styleLayerId) {
         return base
       }
@@ -200,7 +232,10 @@ const wrapVtLayers = (map, selectedKeys, activeKeys, idPropsMap, stylesMap) => {
         return base
       }
 
-      const highlightStyles = buildHighlightStyles(stylesMap?.[styleLayerId], isActive)
+      const highlightStyles = buildHighlightStyles(
+        stylesMap?.[styleLayerId],
+        isActive
+      )
       if (!highlightStyles.length) {
         return base
       }
@@ -226,9 +261,16 @@ const wrapVtLayers = (map, selectedKeys, activeKeys, idPropsMap, stylesMap) => {
  */
 const getOrCreateHighlightLayer = (map) => {
   let layer = /** @type {TaggedVectorLayer | undefined} */ (
-    map.getLayers().getArray().find(mapLayer => mapLayer.get(HIGHLIGHT_MARKER)))
+    map
+      .getLayers()
+      .getArray()
+      .find((mapLayer) => mapLayer.get(HIGHLIGHT_MARKER))
+  )
   if (!layer) {
-    layer = new VectorLayer({ source: new VectorSource(), zIndex: HIGHLIGHT_Z + 2 })
+    layer = new VectorLayer({
+      source: new VectorSource(),
+      zIndex: HIGHLIGHT_Z + 2
+    })
     layer.set(HIGHLIGHT_MARKER, true)
     layer.set('layerType', 'vector')
     map.addLayer(layer)
@@ -242,9 +284,17 @@ const getOrCreateHighlightLayer = (map) => {
  * @returns {TaggedVectorLayer | undefined}
  */
 const findVectorLayer = (map, layerId) =>
-  /** @type {TaggedVectorLayer | undefined} */ (map.getLayers().getArray().find(mapLayer =>
-    mapLayer.get('layerType') === 'vector' && !mapLayer.get(HIGHLIGHT_MARKER) && mapLayer.get('layerId') === layerId
-  ))
+  /** @type {TaggedVectorLayer | undefined} */ (
+    map
+      .getLayers()
+      .getArray()
+      .find(
+        (mapLayer) =>
+          mapLayer.get('layerType') === 'vector' &&
+          !mapLayer.get(HIGHLIGHT_MARKER) &&
+          mapLayer.get('layerId') === layerId
+      )
+  )
 
 // interact's selectedFeatures carry a `properties` snapshot taken at selection time, which
 // goes stale for the symbol icon path once a map style change re-resolves the point's image
@@ -259,7 +309,9 @@ const getLiveProperties = (map, layerId, featureId) => {
   if (featureId == null) {
     return undefined
   }
-  const feature = findVectorLayer(map, layerId)?.getSource()?.getFeatureById(String(featureId))
+  const feature = findVectorLayer(map, layerId)
+    ?.getSource()
+    ?.getFeatureById(String(featureId))
   return feature?.getProperties()
 }
 
@@ -272,18 +324,34 @@ const getLiveProperties = (map, layerId, featureId) => {
  * @param {SymbolImageCache | undefined} symbolImages
  * @returns {Style[] | null}
  */
-const buildDatasetSymbolHighlightStyle = (map, layerId, isActive, symbolImages) => {
+const buildDatasetSymbolHighlightStyle = (
+  map,
+  layerId,
+  isActive,
+  symbolImages
+) => {
   /** @type {SymbolMeta | null | undefined} */
   const symbolMeta = findVectorLayer(map, layerId)?.get('symbolMeta')
   if (!symbolMeta || !symbolImages) {
     return null
   }
-  const targetId = isActive ? symbolImages.getActiveImageId(symbolMeta.imageId) : symbolImages.getSelectedImageId(symbolMeta.imageId)
+  const targetId = isActive
+    ? symbolImages.getActiveImageId(symbolMeta.imageId)
+    : symbolImages.getSelectedImageId(symbolMeta.imageId)
   const canvas = targetId && symbolImages.getImage(targetId)
   if (!canvas) {
     return null
   }
-  return [new Style({ image: new Icon({ img: canvas, anchor: symbolMeta.anchor, scale: 1 / symbolMeta.pixelRatio }), zIndex: HIGHLIGHT_Z })]
+  return [
+    new Style({
+      image: new Icon({
+        img: canvas,
+        anchor: symbolMeta.anchor,
+        scale: 1 / symbolMeta.pixelRatio
+      }),
+      zIndex: HIGHLIGHT_Z
+    })
+  ]
 }
 
 /**
@@ -294,18 +362,28 @@ const buildDatasetSymbolHighlightStyle = (map, layerId, isActive, symbolImages) 
  * @param {Record<string, HighlightStyle> | null | undefined} stylesMap
  * @param {SymbolImageCache | undefined} symbolImages
  */
-const addVectorHighlights = (map, source, features, isActive, stylesMap, symbolImages) => {
+const addVectorHighlights = (
+  map,
+  source,
+  features,
+  isActive,
+  stylesMap,
+  symbolImages
+) => {
   for (const { layerId, featureId, geometry } of features ?? []) {
     if (!geometry) {
       continue
     }
     const liveProperties = getLiveProperties(map, layerId, featureId)
-    const styles = buildSymbolHighlightStyle(liveProperties, isActive, symbolImages) ??
+    const styles =
+      buildSymbolHighlightStyle(liveProperties, isActive, symbolImages) ??
       buildDatasetSymbolHighlightStyle(map, layerId, isActive, symbolImages) ??
       buildHighlightStyles(stylesMap?.[layerId], isActive)
     if (styles.length) {
       // A GeoJSON geometry always reads as an OpenLayers geometry
-      const olGeometry = /** @type {OlGeometry} */ (geoJsonFormat.readGeometry(geometry))
+      const olGeometry = /** @type {OlGeometry} */ (
+        geoJsonFormat.readGeometry(geometry)
+      )
       const olFeature = new Feature({ geometry: olGeometry })
       olFeature.setStyle(styles)
       source.addFeature(olFeature)
@@ -334,11 +412,13 @@ const expandBoundsFromGeometry = (geometry, cb) => {
   if (type === 'Point') {
     visitCoord(/** @type {Position} */ (coordinates))
   } else if (type === 'MultiPoint' || type === 'LineString') {
-    /** @type {Position[]} */ (coordinates).forEach(visitCoord)
+    ;/** @type {Position[]} */ (coordinates).forEach(visitCoord)
   } else if (type === 'MultiLineString' || type === 'Polygon') {
-    /** @type {Position[][]} */ (coordinates).forEach(visitRing)
+    ;/** @type {Position[][]} */ (coordinates).forEach(visitRing)
   } else if (type === 'MultiPolygon') {
-    /** @type {Position[][][]} */ (coordinates).forEach(poly => poly.forEach(visitRing))
+    ;/** @type {Position[][][]} */ (coordinates).forEach((poly) =>
+      poly.forEach(visitRing)
+    )
   } else {
     // unsupported/unrecognised geometry type — nothing to expand bounds by
   }
@@ -349,7 +429,10 @@ const expandBoundsFromGeometry = (geometry, cb) => {
  * @param {HighlightFeature} feature
  * @returns {Geometry[]}
  */
-const resolveGeometries = (map, { layerId, featureId, idProperty, geometry }) => {
+const resolveGeometries = (
+  map,
+  { layerId, featureId, idProperty, geometry }
+) => {
   if (featureId != null) {
     const fragments = collectTileFragments(map, layerId, featureId, idProperty)
     if (fragments.length > 0) {
@@ -375,10 +458,18 @@ const computeBounds = (geometries) => {
 
   for (const geometry of geometries) {
     expandBoundsFromGeometry(geometry, (x, y) => {
-      if (x < minX) { minX = x }
-      if (y < minY) { minY = y }
-      if (x > maxX) { maxX = x }
-      if (y > maxY) { maxY = y }
+      if (x < minX) {
+        minX = x
+      }
+      if (y < minY) {
+        minY = y
+      }
+      if (x > maxX) {
+        maxX = x
+      }
+      if (y > maxY) {
+        maxY = y
+      }
     })
   }
 
@@ -403,7 +494,13 @@ const computeBounds = (geometries) => {
  * @param {SymbolImageCache} [symbolImages]
  * @returns {[number, number, number, number] | null}
  */
-export const updateHighlightedFeatures = (map, selectedFeatures, activeFeatures, stylesMap, symbolImages) => {
+export const updateHighlightedFeatures = (
+  map,
+  selectedFeatures,
+  activeFeatures,
+  stylesMap,
+  symbolImages
+) => {
   if (!map) {
     return null
   }
@@ -411,7 +508,7 @@ export const updateHighlightedFeatures = (map, selectedFeatures, activeFeatures,
   // Determine which layerIds belong to plain VectorLayers vs VT layers
   /** @type {Set<string>} */
   const vectorLayerIds = new Set()
-  map.getLayers().forEach(l => {
+  map.getLayers().forEach((l) => {
     if (l.get('layerType') === 'vector' && !l.get(HIGHLIGHT_MARKER)) {
       const id = l.get('layerId')
       if (id) {
@@ -421,8 +518,10 @@ export const updateHighlightedFeatures = (map, selectedFeatures, activeFeatures,
   })
 
   // VT layers — style-wrap
-  const { keys: selectedKeys, idProps: selectedIdProps } = buildFeatureKeyIndex(selectedFeatures)
-  const { keys: activeKeys, idProps: activeIdProps } = buildFeatureKeyIndex(activeFeatures)
+  const { keys: selectedKeys, idProps: selectedIdProps } =
+    buildFeatureKeyIndex(selectedFeatures)
+  const { keys: activeKeys, idProps: activeIdProps } =
+    buildFeatureKeyIndex(activeFeatures)
   const idPropsMap = { ...selectedIdProps, ...activeIdProps }
   wrapVtLayers(map, selectedKeys, activeKeys, idPropsMap, stylesMap)
 
@@ -432,14 +531,27 @@ export const updateHighlightedFeatures = (map, selectedFeatures, activeFeatures,
   const hlSource = /** @type {VectorSource} */ (hlLayer.getSource())
   hlSource.clear()
 
-  const vecSelected = (selectedFeatures ?? []).filter(f => vectorLayerIds.has(f.layerId))
-  const vecActive = (activeFeatures ?? []).filter(f => vectorLayerIds.has(f.layerId))
+  const vecSelected = (selectedFeatures ?? []).filter((f) =>
+    vectorLayerIds.has(f.layerId)
+  )
+  const vecActive = (activeFeatures ?? []).filter((f) =>
+    vectorLayerIds.has(f.layerId)
+  )
 
   // VT features are handled by style-wrap; only add vector features to overlay
   addVectorHighlights(map, hlSource, vecActive, true, stylesMap, symbolImages)
-  addVectorHighlights(map, hlSource, vecSelected, false, stylesMap, symbolImages)
+  addVectorHighlights(
+    map,
+    hlSource,
+    vecSelected,
+    false,
+    stylesMap,
+    symbolImages
+  )
 
   // Bounds from all tile fragments of selected features
-  const allGeoms = (selectedFeatures ?? []).flatMap(feat => resolveGeometries(map, feat))
+  const allGeoms = (selectedFeatures ?? []).flatMap((feat) =>
+    resolveGeometries(map, feat)
+  )
   return computeBounds(allGeoms)
 }

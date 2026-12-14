@@ -18,7 +18,7 @@ export class RecentImageSets {
    * @param {string[]} imageIds
    * @returns {string[]} ids no longer used by any kept size and style
    */
-  add (key, imageIds) {
+  add(key, imageIds) {
     const ids = this.sets.get(key) ?? new Set()
     this.sets.delete(key)
     this.sets.set(key, ids)
@@ -28,11 +28,15 @@ export class RecentImageSets {
     const staleIds = new Set()
     while (this.sets.size > KEPT_SETS) {
       // The map is not empty here, so there is a first entry
-      const [oldestKey, oldestIds] = /** @type {[string, Set<string>]} */ (this.sets.entries().next().value)
+      const [oldestKey, oldestIds] = /** @type {[string, Set<string>]} */ (
+        this.sets.entries().next().value
+      )
       this.sets.delete(oldestKey)
       oldestIds.forEach((imageId) => staleIds.add(imageId))
     }
-    this.sets.forEach((keptIds) => keptIds.forEach((imageId) => staleIds.delete(imageId)))
+    this.sets.forEach((keptIds) =>
+      keptIds.forEach((imageId) => staleIds.delete(imageId))
+    )
     return Array.from(staleIds)
   }
 }

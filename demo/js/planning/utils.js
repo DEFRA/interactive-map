@@ -19,8 +19,8 @@ function getGeometryShape(geometry, tol = 1e-6) {
   // square detection requires exactly 4 corners
   if (pts.length === 4) {
     const side = dist(pts[0], pts[1])
-    const equalSides = pts.every((p, i) =>
-      Math.abs(dist(p, pts[(i + 1) % 4]) - side) <= tol
+    const equalSides = pts.every(
+      (p, i) => Math.abs(dist(p, pts[(i + 1) % 4]) - side) <= tol
     )
 
     const rightAngles = pts.every((p, i) => {
@@ -40,16 +40,16 @@ function getGeometryShape(geometry, tol = 1e-6) {
   return 'polygon'
 }
 
-function getQueryParam (name, defaultValue = null) {
+function getQueryParam(name, defaultValue = null) {
   const value = new URLSearchParams(window.location.search).get(name)
   return value === null ? defaultValue : value
 }
 
-function setQueryParam (key, value) {
+function setQueryParam(key, value) {
   const url = new URL(window.location.href)
   const params = url.searchParams
 
-  if (value === null || value === undefined || value === "") {
+  if (value === null || value === undefined || value === '') {
     params.delete(key)
   } else {
     params.set(key, value)
@@ -59,8 +59,4 @@ function setQueryParam (key, value) {
   window.history.replaceState({}, '', url.toString())
 }
 
-export {
-  getGeometryShape,
-  getQueryParam,
-  setQueryParam
-}
+export { getGeometryShape, getQueryParam, setQueryParam }

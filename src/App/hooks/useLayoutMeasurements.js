@@ -37,7 +37,8 @@ const buttonWidth = (ref) => ref?.current?.offsetWidth ?? 0
  * @param {number} left
  * @param {number} right
  */
-const symmetricWidth = (left, right) => left || right ? Math.max(left, right) : 0
+const symmetricWidth = (left, right) =>
+  left || right ? Math.max(left, right) : 0
 
 // The top of the highest of these bottom row elements that shows, relative to main, or null if none
 // do. Measured from the page, as they're nested at different depths in the row.
@@ -48,9 +49,13 @@ const symmetricWidth = (left, right) => left || right ? Math.max(left, right) : 
  */
 const bottomRowTop = (mainRect, elements) => {
   // The filter removes the missing elements. false?.offsetHeight is undefined, so false is removed as null is.
-  const shown = elements.filter(element => /** @type {HTMLElement | null | undefined} */ (element)?.offsetHeight)
-  const tops = /** @type {HTMLElement[]} */ (shown)
-    .map(element => element.getBoundingClientRect().top - mainRect.top)
+  const shown = elements.filter(
+    (element) =>
+      /** @type {HTMLElement | null | undefined} */ (element)?.offsetHeight
+  )
+  const tops = /** @type {HTMLElement[]} */ (shown).map(
+    (element) => element.getBoundingClientRect().top - mainRect.top
+  )
   return tops.length ? Math.min(...tops) : null
 }
 
@@ -63,9 +68,21 @@ const bottomRowTop = (mainRect, elements) => {
  *   actionsEl: HTMLElement | null | undefined, gap: number }} options
  * @returns {number}
  */
-const hintBottom = ({ main, mainRect, bottom, bottomLeftCol, attributions, actionsEl, gap }) => {
-  const rowTop = bottomRowTop(mainRect, [bottomLeftCol, attributions]) ?? bottom.offsetTop + bottom.offsetHeight
-  const actionsOffset = actionsEl?.offsetHeight ? main.offsetHeight - actionsEl.offsetTop : 0
+const hintBottom = ({
+  main,
+  mainRect,
+  bottom,
+  bottomLeftCol,
+  attributions,
+  actionsEl,
+  gap
+}) => {
+  const rowTop =
+    bottomRowTop(mainRect, [bottomLeftCol, attributions]) ??
+    bottom.offsetTop + bottom.offsetHeight
+  const actionsOffset = actionsEl?.offsetHeight
+    ? main.offsetHeight - actionsEl.offsetTop
+    : 0
   return Math.max(main.offsetHeight - rowTop, actionsOffset) + gap
 }
 
@@ -74,7 +91,9 @@ const hintBottom = ({ main, mainRect, bottom, bottomLeftCol, attributions, actio
  * @returns {DOMRect | null}
  */
 const actionsBarRect = (actionsEl) => {
-  const bar = /** @type {HTMLElement | null | undefined} */ (actionsEl?.querySelector('.im-c-actions'))
+  const bar = /** @type {HTMLElement | null | undefined} */ (
+    actionsEl?.querySelector('.im-c-actions')
+  )
   return bar?.offsetHeight ? bar.getBoundingClientRect() : null
 }
 
@@ -82,21 +101,27 @@ const actionsBarRect = (actionsEl) => {
 // Only add the gap when both sub-slots show something.
 /** @param {ElementRef} ref */
 // renderedBoxes treats a null element as it does a missing one
-const slotHasContent = (ref) => renderedBoxes(/** @type {HTMLElement | undefined} */ (ref?.current)).length > 0
+const slotHasContent = (ref) =>
+  renderedBoxes(/** @type {HTMLElement | undefined} */ (ref?.current)).length >
+  0
 
 /**
  * @param {ElementRef} topRef
  * @param {ElementRef} bottomRef
  * @param {number} gap
  */
-const subSlotGap = (topRef, bottomRef, gap) => slotHasContent(topRef) && slotHasContent(bottomRef) ? gap : 0
+const subSlotGap = (topRef, bottomRef, gap) =>
+  slotHasContent(topRef) && slotHasContent(bottomRef) ? gap : 0
 
 /**
  * @param {ElementRef} topRef
  * @param {ElementRef} bottomRef
  * @param {number} gap
  */
-const columnContentHeight = (topRef, bottomRef, gap) => buttonHeight(topRef) + buttonHeight(bottomRef) + subSlotGap(topRef, bottomRef, gap)
+const columnContentHeight = (topRef, bottomRef, gap) =>
+  buttonHeight(topRef) +
+  buttonHeight(bottomRef) +
+  subSlotGap(topRef, bottomRef, gap)
 
 // How far the actions bar's top is above the bottom of main, when anything in the sub-slot would
 // overlap the bar, or come within margin of it: in line with it and reaching down to it. Otherwise 0.
@@ -114,12 +139,14 @@ const actionsBarOverlap = (mainRect, barRect, slotRef, margin) => {
     return 0
   }
   /** @param {DOMRect} box */
-  const isInLine = (box) => barRect.left - margin < box.right && barRect.right + margin > box.left
+  const isInLine = (box) =>
+    barRect.left - margin < box.right && barRect.right + margin > box.left
   /** @param {DOMRect} box */
   const reachesBar = (box) => box.bottom > barRect.top - margin
   // renderedBoxes treats a null element as it does a missing one
-  const isOverlapping = renderedBoxes(/** @type {HTMLElement | undefined} */ (slotRef?.current))
-    .some(box => isInLine(box) && reachesBar(box))
+  const isOverlapping = renderedBoxes(
+    /** @type {HTMLElement | undefined} */ (slotRef?.current)
+  ).some((box) => isInLine(box) && reachesBar(box))
   return isOverlapping ? mainRect.bottom - barRect.top : 0
 }
 
@@ -132,12 +159,27 @@ const actionsBarOverlap = (mainRect, barRect, slotRef, margin) => {
  *   offsetTop: number, topRef: ElementRef, bottomRef: ElementRef, gap: number }} options
  * @returns {{ offsetBottom: number, topSlotMaxHeight: string }}
  */
-const clearActionsBar = ({ mainRect, barRect, mainHeight, baseOffsetBottom, offsetTop, topRef, bottomRef, gap }) => {
+const clearActionsBar = ({
+  mainRect,
+  barRect,
+  mainHeight,
+  baseOffsetBottom,
+  offsetTop,
+  topRef,
+  bottomRef,
+  gap
+}) => {
   const topOverlap = actionsBarOverlap(mainRect, barRect, topRef, gap)
   const bottomOverlap = actionsBarOverlap(mainRect, barRect, bottomRef, gap)
   return {
-    offsetBottom: bottomOverlap > 0 ? Math.max(baseOffsetBottom, bottomOverlap + gap) : baseOffsetBottom,
-    topSlotMaxHeight: topOverlap > 0 ? `${Math.max(0, mainHeight - topOverlap - gap - offsetTop)}px` : 'none'
+    offsetBottom:
+      bottomOverlap > 0
+        ? Math.max(baseOffsetBottom, bottomOverlap + gap)
+        : baseOffsetBottom,
+    topSlotMaxHeight:
+      topOverlap > 0
+        ? `${Math.max(0, mainHeight - topOverlap - gap - offsetTop)}px`
+        : 'none'
   }
 }
 
@@ -152,9 +194,16 @@ const flowOverflow = (main, actions) => {
     return 0
   }
   const mainRect = main.getBoundingClientRect()
-  const marginBottom = Number.parseFloat(getComputedStyle(actions).marginBottom) || 0
-  const paddingBottom = Number.parseFloat(getComputedStyle(main).paddingBottom) || 0
-  return Math.max(0, actions.getBoundingClientRect().bottom + marginBottom - (mainRect.bottom - paddingBottom))
+  const marginBottom =
+    Number.parseFloat(getComputedStyle(actions).marginBottom) || 0
+  const paddingBottom =
+    Number.parseFloat(getComputedStyle(main).paddingBottom) || 0
+  return Math.max(
+    0,
+    actions.getBoundingClientRect().bottom +
+      marginBottom -
+      (mainRect.bottom - paddingBottom)
+  )
 }
 
 // On mobile the drawer sits below the map, but the side columns float over the map, so a tall
@@ -167,13 +216,20 @@ const flowOverflow = (main, actions) => {
  * @param {number} overflow
  * @returns {string}
  */
-const drawerMaxHeight = (drawerRef, columnSlack, overflow) => slotHasContent(drawerRef)
-  // A drawer with content has a ref and an element
-  ? `${Math.max(0, Math.floor(
-    /** @type {HTMLElement} */ (/** @type {RefObject<HTMLElement | null>} */ (drawerRef).current).offsetHeight +
-      columnSlack - overflow
-  ))}px`
-  : 'none'
+const drawerMaxHeight = (drawerRef, columnSlack, overflow) =>
+  slotHasContent(drawerRef)
+    ? // A drawer with content has a ref and an element
+      `${Math.max(
+        0,
+        Math.floor(
+          /** @type {HTMLElement} */ (
+            /** @type {RefObject<HTMLElement | null>} */ (drawerRef).current
+          ).offsetHeight +
+            columnSlack -
+            overflow
+        )
+      )}px`
+    : 'none'
 
 // The space between the side columns, where a centred banner goes.
 /**
@@ -181,13 +237,15 @@ const drawerMaxHeight = (drawerRef, columnSlack, overflow) => slotHasContent(dra
  * @param {number} sideColWidth
  * @param {number} gap
  */
-const bannerGutterWidth = (mainWidth, sideColWidth, gap) => mainWidth - (sideColWidth * 2) - (gap * 2)
+const bannerGutterWidth = (mainWidth, sideColWidth, gap) =>
+  mainWidth - sideColWidth * 2 - gap * 2
 
 /**
  * @param {number} gutterWidth
  * @param {number} preferredWidth
  */
-const isBannerDocked = (gutterWidth, preferredWidth) => gutterWidth >= preferredWidth
+const isBannerDocked = (gutterWidth, preferredWidth) =>
+  gutterWidth >= preferredWidth
 
 // The widest width set on a banner panel, if any, used instead of the default.
 /**
@@ -199,8 +257,8 @@ const bannerConfiguredWidth = (bannerEl) => {
     bannerEl?.querySelectorAll(BANNER_PANEL_SELECTOR)
   )
   const widths = Array.from(panels ?? [])
-    .map(el => Number.parseInt(el.style.width, 10))
-    .filter(w => !Number.isNaN(w))
+    .map((el) => Number.parseInt(el.style.width, 10))
+    .filter((w) => !Number.isNaN(w))
   return widths.length ? Math.max(...widths) : null
 }
 
@@ -208,8 +266,8 @@ const bannerConfiguredWidth = (bannerEl) => {
 /** @param {HTMLElement | null | undefined} bannerEl */
 const clearBannerPanelWidths = (bannerEl) => {
   // The banner panels are HTML elements
-  bannerEl?.querySelectorAll(BANNER_PANEL_SELECTOR).forEach(el => {
-    /** @type {HTMLElement} */ (el).style.width = ''
+  bannerEl?.querySelectorAll(BANNER_PANEL_SELECTOR).forEach((el) => {
+    ;/** @type {HTMLElement} */ (el).style.width = ''
   })
 }
 
@@ -231,7 +289,9 @@ const bannerInset = (isDocked, primaryGap, sideColWidth, gap) =>
  * @returns {number}
  */
 const attributionsNaturalWidth = (attributionsEl) => {
-  const textEl = /** @type {HTMLElement | null | undefined} */ (attributionsEl?.firstElementChild)
+  const textEl = /** @type {HTMLElement | null | undefined} */ (
+    attributionsEl?.firstElementChild
+  )
   if (!textEl) {
     return 0
   }
@@ -245,9 +305,12 @@ const attributionsNaturalWidth = (attributionsEl) => {
 // Lets the top row's columns wrap once they no longer fit on one line. Measured without the class,
 // so the row's natural width decides, rather than how it's currently wrapped.
 /** @param {HTMLElement} top */
-function applyTopRowLayout (top) {
+function applyTopRowLayout(top) {
   top.classList.remove(TOP_WRAPPED_CLASS)
-  top.classList.toggle(TOP_WRAPPED_CLASS, top.scrollWidth > top.clientWidth + SUBPIXEL_TOLERANCE)
+  top.classList.toggle(
+    TOP_WRAPPED_CLASS,
+    top.scrollWidth > top.clientWidth + SUBPIXEL_TOLERANCE
+  )
 }
 
 // Centres the banner between the side columns when there's room, otherwise puts it on its own
@@ -257,18 +320,41 @@ function applyTopRowLayout (top) {
  *   leftRef: ElementRef, rightRef: ElementRef, isMobile: boolean, dividerGap: number, primaryGap: number }} options
  * @returns {{ isBannerStacked: boolean, bannerTop: number, bannerHeight: number }}
  */
-function applyBannerLayout ({ appContainer, root, top, bannerRef, leftRef, rightRef, isMobile, dividerGap, primaryGap }) {
+function applyBannerLayout({
+  appContainer,
+  root,
+  top,
+  bannerRef,
+  leftRef,
+  rightRef,
+  isMobile,
+  dividerGap,
+  primaryGap
+}) {
   const banner = bannerRef?.current
   if (isMobile) {
     clearBannerPanelWidths(banner)
   }
   const bannerHeight = buttonHeight(bannerRef)
   const hasBanner = bannerHeight > 0
-  const bannerSideColWidth = symmetricWidth(buttonWidth(leftRef), buttonWidth(rightRef))
-  const defaultPreferredWidth = Number.parseInt(getComputedStyle(root).getPropertyValue('--banner-preferred-width'), 10)
+  const bannerSideColWidth = symmetricWidth(
+    buttonWidth(leftRef),
+    buttonWidth(rightRef)
+  )
+  const defaultPreferredWidth = Number.parseInt(
+    getComputedStyle(root).getPropertyValue('--banner-preferred-width'),
+    10
+  )
   const preferredWidth = bannerConfiguredWidth(banner) ?? defaultPreferredWidth
-  appContainer.style.setProperty('--banner-preferred-width', `${preferredWidth}px`)
-  const gutterWidth = bannerGutterWidth(top.offsetWidth, bannerSideColWidth, dividerGap)
+  appContainer.style.setProperty(
+    '--banner-preferred-width',
+    `${preferredWidth}px`
+  )
+  const gutterWidth = bannerGutterWidth(
+    top.offsetWidth,
+    bannerSideColWidth,
+    dividerGap
+  )
   const isDocked = !isMobile && isBannerDocked(gutterWidth, preferredWidth)
   banner?.classList.toggle(BANNER_DOCKED_CLASS, isDocked)
 
@@ -292,13 +378,28 @@ function applyBannerLayout ({ appContainer, root, top, bannerRef, leftRef, right
  * @param {{ appContainer: HTMLElement, bottom: HTMLElement, attributionsCol: HTMLElement | null | undefined,
  *   attributions: HTMLElement, dividerGap: number, primaryGap: number }} options
  */
-function applyAttributionsLayout ({ appContainer, bottom, attributionsCol, attributions, dividerGap, primaryGap }) {
-  const isStacked = attributionsNaturalWidth(attributions) > (attributionsCol?.offsetWidth ?? 0)
+function applyAttributionsLayout({
+  appContainer,
+  bottom,
+  attributionsCol,
+  attributions,
+  dividerGap,
+  primaryGap
+}) {
+  const isStacked =
+    attributionsNaturalWidth(attributions) > (attributionsCol?.offsetWidth ?? 0)
   attributions.classList.toggle(ATTRIBUTIONS_STACKED_CLASS, isStacked)
   // Measured from the page, because the space between the two bottom columns isn't a fixed gap.
-  const left = attributionsCol ? Math.round(attributionsCol.getBoundingClientRect().left - bottom.getBoundingClientRect().left) : 0
+  const left = attributionsCol
+    ? Math.round(
+        attributionsCol.getBoundingClientRect().left -
+          bottom.getBoundingClientRect().left
+      )
+    : 0
   appContainer.style.setProperty('--attributions-left', `${left}px`)
-  const clearance = isStacked ? 0 : Math.max(0, attributions.offsetHeight + dividerGap - primaryGap)
+  const clearance = isStacked
+    ? 0
+    : Math.max(0, attributions.offsetHeight + dividerGap - primaryGap)
   appContainer.style.setProperty('--bottom-right-clearance', `${clearance}px`)
 }
 
@@ -312,28 +413,47 @@ function applyAttributionsLayout ({ appContainer, bottom, attributionsCol, attri
  *   columns: Record<'left' | 'right', ColumnLayout>, gap: number }} options
  * @returns {number[]}
  */
-function applyColumnLayout ({ appContainer, main, actions, columns, gap }) {
+function applyColumnLayout({ appContainer, main, actions, columns, gap }) {
   /**
    * @param {string} side
    * @param {string} name
    * @param {string} value
    */
-  const setColumn = (side, name, value) => appContainer.style.setProperty(`--${side}-${name}`, value)
-  Object.entries(columns).forEach(([side, { offsetTop, baseOffsetBottom, topRef, bottomRef }]) => {
-    setColumn(side, 'offset-top', `${offsetTop}px`)
-    setColumn(side, 'offset-bottom', `${baseOffsetBottom}px`)
-    setColumn(side, 'top-slot-max-height', 'none')
-    setColumn(side, 'slot-gap', `${subSlotGap(topRef, bottomRef, gap)}px`)
-  })
+  const setColumn = (side, name, value) =>
+    appContainer.style.setProperty(`--${side}-${name}`, value)
+  Object.entries(columns).forEach(
+    ([side, { offsetTop, baseOffsetBottom, topRef, bottomRef }]) => {
+      setColumn(side, 'offset-top', `${offsetTop}px`)
+      setColumn(side, 'offset-bottom', `${baseOffsetBottom}px`)
+      setColumn(side, 'top-slot-max-height', 'none')
+      setColumn(side, 'slot-gap', `${subSlotGap(topRef, bottomRef, gap)}px`)
+    }
+  )
 
   const mainRect = main.getBoundingClientRect()
   const barRect = actionsBarRect(actions)
-  return Object.entries(columns).map(([side, { offsetTop, baseOffsetBottom, topRef, bottomRef }]) => {
-    const bar = clearActionsBar({ mainRect, barRect, mainHeight: main.offsetHeight, baseOffsetBottom, offsetTop, topRef, bottomRef, gap })
-    setColumn(side, 'offset-bottom', `${bar.offsetBottom}px`)
-    setColumn(side, 'top-slot-max-height', bar.topSlotMaxHeight)
-    return main.offsetHeight - bar.offsetBottom - offsetTop - columnContentHeight(topRef, bottomRef, gap)
-  })
+  return Object.entries(columns).map(
+    ([side, { offsetTop, baseOffsetBottom, topRef, bottomRef }]) => {
+      const bar = clearActionsBar({
+        mainRect,
+        barRect,
+        mainHeight: main.offsetHeight,
+        baseOffsetBottom,
+        offsetTop,
+        topRef,
+        bottomRef,
+        gap
+      })
+      setColumn(side, 'offset-bottom', `${bar.offsetBottom}px`)
+      setColumn(side, 'top-slot-max-height', bar.topSlotMaxHeight)
+      return (
+        main.offsetHeight -
+        bar.offsetBottom -
+        offsetTop -
+        columnContentHeight(topRef, bottomRef, gap)
+      )
+    }
+  )
 }
 
 /**
@@ -343,11 +463,27 @@ function applyColumnLayout ({ appContainer, main, actions, columns, gap }) {
  * @param {LayoutRefs} layoutRefs
  * @param {Breakpoint} breakpoint
  */
-export function calculateLayout (layoutRefs, breakpoint) {
+export function calculateLayout(layoutRefs, breakpoint) {
   const {
-    appContainerRef, mainRef, topRef, topLeftColRef, topRightColRef,
-    bottomRef, bottomLeftColRef, bottomRightColRef, bottomRightRef, attributionsRef, leftTopRef, leftBottomRef,
-    rightTopRef, rightBottomRef, drawerRef, actionsRef, bannerRef, leftRef, rightRef
+    appContainerRef,
+    mainRef,
+    topRef,
+    topLeftColRef,
+    topRightColRef,
+    bottomRef,
+    bottomLeftColRef,
+    bottomRightColRef,
+    bottomRightRef,
+    attributionsRef,
+    leftTopRef,
+    leftBottomRef,
+    rightTopRef,
+    rightBottomRef,
+    drawerRef,
+    actionsRef,
+    bannerRef,
+    leftRef,
+    rightRef
   } = layoutRefs
 
   // main, top and bottom are checked below. The app container and attributions are rendered with them.
@@ -357,78 +493,156 @@ export function calculateLayout (layoutRefs, breakpoint) {
   const bottom = /** @type {HTMLDivElement} */ (bottomRef.current)
   const attributions = /** @type {HTMLDivElement} */ (attributionsRef.current)
 
-  if ([main, top, bottom].some(r => !r)) {
+  if ([main, top, bottom].some((r) => !r)) {
     return
   }
 
   const root = document.documentElement
   const rootStyle = getComputedStyle(root)
-  const dividerGap = Number.parseInt(rootStyle.getPropertyValue('--divider-gap'), 10)
-  const primaryGap = Number.parseInt(rootStyle.getPropertyValue('--primary-gap'), 10)
+  const dividerGap = Number.parseInt(
+    rootStyle.getPropertyValue('--divider-gap'),
+    10
+  )
+  const primaryGap = Number.parseInt(
+    rootStyle.getPropertyValue('--primary-gap'),
+    10
+  )
 
   applyTopRowLayout(top)
 
   // Banner: centred between the side columns when there's room, otherwise full width
   const isMobile = breakpoint === 'mobile'
   const { isBannerStacked, bannerTop, bannerHeight } = applyBannerLayout({
-    appContainer, root, top, bannerRef, leftRef, rightRef, isMobile, dividerGap, primaryGap
+    appContainer,
+    root,
+    top,
+    bannerRef,
+    leftRef,
+    rightRef,
+    isMobile,
+    dividerGap,
+    primaryGap
   })
 
   // A full-width banner pushes the side columns down below it. Done here rather than in CSS,
   // because closed panels stay in the page, hidden.
   /** @param {number} colHeight */
-  const sideOffsetTop = (colHeight) => isBannerStacked
-    ? bannerTop + bannerHeight + dividerGap
-    : colHeight + top.offsetTop
+  const sideOffsetTop = (colHeight) =>
+    isBannerStacked
+      ? bannerTop + bannerHeight + dividerGap
+      : colHeight + top.offsetTop
 
-  applyAttributionsLayout({ appContainer, bottom, attributionsCol: bottomRightColRef?.current, attributions, dividerGap, primaryGap })
+  applyAttributionsLayout({
+    appContainer,
+    bottom,
+    attributionsCol: bottomRightColRef?.current,
+    attributions,
+    dividerGap,
+    primaryGap
+  })
 
   const actions = actionsRef?.current
   const bottomLeftCol = bottomLeftColRef?.current
   const mainRect = main.getBoundingClientRect()
   // A gap above what's shown on that side of the bottom row, else main's bottom padding. Docked
   // attributions sit on the right; stacked ones run the full width
-  const containerPad = main.offsetHeight - bottom.offsetTop - bottom.offsetHeight
+  const containerPad =
+    main.offsetHeight - bottom.offsetTop - bottom.offsetHeight
   /** @param {Array<HTMLElement | null | undefined | false>} rowElements */
   const baseOffsetBottom = (rowElements) => {
     const rowTop = bottomRowTop(mainRect, rowElements)
-    return rowTop === null ? containerPad : main.offsetHeight - rowTop + dividerGap
+    return rowTop === null
+      ? containerPad
+      : main.offsetHeight - rowTop + dividerGap
   }
   const isStacked = attributions.classList.contains(ATTRIBUTIONS_STACKED_CLASS)
   // The top row's columns are rendered with the top row
   /** @type {Record<'left' | 'right', ColumnLayout>} */
   const columns = {
     left: {
-      offsetTop: sideOffsetTop(topColHeight(/** @type {HTMLDivElement} */ (topLeftColRef.current))),
-      baseOffsetBottom: baseOffsetBottom([bottomLeftCol, isStacked && attributions]),
+      offsetTop: sideOffsetTop(
+        topColHeight(/** @type {HTMLDivElement} */ (topLeftColRef.current))
+      ),
+      baseOffsetBottom: baseOffsetBottom([
+        bottomLeftCol,
+        isStacked && attributions
+      ]),
       topRef: leftTopRef,
       bottomRef: leftBottomRef
     },
     right: {
-      offsetTop: sideOffsetTop(topColHeight(/** @type {HTMLDivElement} */ (topRightColRef.current))),
-      baseOffsetBottom: baseOffsetBottom([bottomRightRef?.current, attributions]),
+      offsetTop: sideOffsetTop(
+        topColHeight(/** @type {HTMLDivElement} */ (topRightColRef.current))
+      ),
+      baseOffsetBottom: baseOffsetBottom([
+        bottomRightRef?.current,
+        attributions
+      ]),
       topRef: rightTopRef,
       bottomRef: rightBottomRef
     }
   }
-  const columnSlack = applyColumnLayout({ appContainer, main, actions, columns, gap: dividerGap })
+  const columnSlack = applyColumnLayout({
+    appContainer,
+    main,
+    actions,
+    columns,
+    gap: dividerGap
+  })
 
   // === Drawer max height ===
-  appContainer.style.setProperty('--drawer-max-height', drawerMaxHeight(drawerRef, Math.min(...columnSlack), flowOverflow(main, actions)))
+  appContainer.style.setProperty(
+    '--drawer-max-height',
+    drawerMaxHeight(
+      drawerRef,
+      Math.min(...columnSlack),
+      flowOverflow(main, actions)
+    )
+  )
 
   // === Keyboard hint bottom offset ===
-  appContainer.style.setProperty('--hint-bottom', `${hintBottom({ main, mainRect, bottom, bottomLeftCol, attributions, actionsEl: actions, gap: dividerGap })}px`)
+  appContainer.style.setProperty(
+    '--hint-bottom',
+    `${hintBottom({ main, mainRect, bottom, bottomLeftCol, attributions, actionsEl: actions, gap: dividerGap })}px`
+  )
 }
 
 /**
  * Sets the layout CSS variables and the safe zone when the layout changes, and the layout again when any
  * part of it changes size.
  */
-export function useLayoutMeasurements () {
-  const { dispatch, breakpoint, layoutRefs, arePluginsEvaluated, appVisible, isFullscreen } = useApp()
+export function useLayoutMeasurements() {
+  const {
+    dispatch,
+    breakpoint,
+    layoutRefs,
+    arePluginsEvaluated,
+    appVisible,
+    isFullscreen
+  } = useApp()
   const { mapSize, isMapReady } = useMap()
 
-  const { bannerRef, mainRef, headerRef, topRef, topLeftColRef, topMiddleColRef, topRightColRef, bottomRef, bottomLeftColRef, bottomRightRef, attributionsRef, leftTopRef, leftBottomRef, rightTopRef, rightBottomRef, drawerRef, actionsRef, leftRef, rightRef } = layoutRefs
+  const {
+    bannerRef,
+    mainRef,
+    headerRef,
+    topRef,
+    topLeftColRef,
+    topMiddleColRef,
+    topRightColRef,
+    bottomRef,
+    bottomLeftColRef,
+    bottomRightRef,
+    attributionsRef,
+    leftTopRef,
+    leftBottomRef,
+    rightTopRef,
+    rightBottomRef,
+    drawerRef,
+    actionsRef,
+    leftRef,
+    rightRef
+  } = layoutRefs
 
   // 1. When the layout changes, wait for plugins to be evaluated again before setting the safe zone.
   useLayoutEffect(() => {
@@ -454,7 +668,27 @@ export function useLayoutMeasurements () {
   const observedRefs = useMemo(
     // Includes the attributions, which change height when their text wraps, and the bottom-left
     // column, which changes size when the logo loads or its buttons change
-    () => [bannerRef, mainRef, headerRef, topRef, topLeftColRef, topMiddleColRef, topRightColRef, actionsRef, bottomRef, bottomLeftColRef, bottomRightRef, attributionsRef, leftTopRef, leftBottomRef, rightTopRef, rightBottomRef, drawerRef, leftRef, rightRef],
+    () => [
+      bannerRef,
+      mainRef,
+      headerRef,
+      topRef,
+      topLeftColRef,
+      topMiddleColRef,
+      topRightColRef,
+      actionsRef,
+      bottomRef,
+      bottomLeftColRef,
+      bottomRightRef,
+      attributionsRef,
+      leftTopRef,
+      leftBottomRef,
+      rightTopRef,
+      rightBottomRef,
+      drawerRef,
+      leftRef,
+      rightRef
+    ],
     []
   )
 

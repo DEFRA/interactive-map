@@ -20,7 +20,11 @@ import { logger } from '../../../../src/services/logger.js'
  * @param {Record<string, unknown>} [properties] - Properties to add or change.
  * @returns {boolean} `false` if the feature doesn't exist.
  */
-export const setProperties = ({ pluginState, mapState, mapProvider, services }, featureId, properties = {}) => {
+export const setProperties = (
+  { pluginState, mapState, mapProvider, services },
+  featureId,
+  properties = {}
+) => {
   const { draw } = mapProvider
   const { eventBus } = services
 
@@ -33,9 +37,10 @@ export const setProperties = ({ pluginState, mapState, mapProvider, services }, 
     return false
   }
 
-  const applied = mergeFeatureProperties(
-    draw, featureId, properties, { caller: 'setProperties', styleIds: mapStyleIds(mapState) }
-  )
+  const applied = mergeFeatureProperties(draw, featureId, properties, {
+    caller: 'setProperties',
+    styleIds: mapStyleIds(mapState)
+  })
 
   // Cancelling an edit puts back the feature as it was when the edit started, so that copy
   // gets the properties too — they aren't part of the edit.
@@ -43,7 +48,12 @@ export const setProperties = ({ pluginState, mapState, mapProvider, services }, 
   if (isEditMode(draw.getMode()) && editStart?.id === featureId) {
     dispatch({
       type: 'SET_FEATURE',
-      payload: { feature: { ...editStart, properties: { ...editStart.properties, ...applied } } }
+      payload: {
+        feature: {
+          ...editStart,
+          properties: { ...editStart.properties, ...applied }
+        }
+      }
     })
   }
 

@@ -44,7 +44,8 @@ export const THEME_COLORS = {
  * @returns {ThemeColors}
  */
 export const resolveMapTheme = (mapStyle) => {
-  const scheme = THEME_COLORS[mapStyle?.mapColorScheme ?? 'light'] ?? THEME_COLORS.light
+  const scheme =
+    THEME_COLORS[mapStyle?.mapColorScheme ?? 'light'] ?? THEME_COLORS.light
   return {
     haloColor: mapStyle?.haloColor ?? scheme.haloColor,
     selectedColor: mapStyle?.selectedColor ?? scheme.selectedColor,
@@ -62,7 +63,8 @@ export const resolveMapTheme = (mapStyle) => {
  * @returns {Record<string, string>} CSS custom property object
  */
 export const getMapThemeVars = (mapStyle) => {
-  const { haloColor, selectedColor, activeColor, foregroundColor } = resolveMapTheme(mapStyle)
+  const { haloColor, selectedColor, activeColor, foregroundColor } =
+    resolveMapTheme(mapStyle)
   return {
     '--map-overlay-halo-color': haloColor,
     '--map-overlay-selected-color': selectedColor,
