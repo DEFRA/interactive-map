@@ -482,15 +482,69 @@ Settings for the map engine. Which settings apply depends on the package.
 
 #### MapLibre (`@defra/interactive-map`)
 
+<!-- jsdoc property MaplibreProviderConfig.workerUrl level=5 -->
 ##### `workerUrl`
 **Type:** `string`
 
 URL of the MapLibre worker file. This is set for you with webpack, Vite and the UMD scripts.
+<!-- /jsdoc -->
 
 With Rollup or esbuild, copy `node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs` to your assets and set its URL here. If it's missing, the console explains this.
 
 ```js
 mapProviderOptions: { workerUrl: '/your-assets-path/maplibre-gl-worker.mjs' }
+```
+
+<!-- jsdoc property MaplibreProviderConfig.crs level=5 -->
+##### `crs`
+**Type:** `'EPSG:4326' | 'EPSG:27700'`
+**Default:** `'EPSG:4326'`
+
+The coordinate system the map uses. Coordinates you give the map, and coordinates it gives back, are in this system.
+<!-- /jsdoc -->
+
+| Possible values | Description |
+| :--- | :--- |
+| `'EPSG:4326'` | Longitude and latitude. |
+| `'EPSG:27700'` | British National Grid eastings and northings. |
+
+On an `'EPSG:27700'` map, data from another coordinate system must be converted to eastings and northings before you add it, and vector tiles must be cut on the OS National Grid tile grid.
+
+> [!CAUTION]
+> `crs` is experimental. Setting it to `'EPSG:27700'` relies on MapLibre's experimental support for other projections. Do **not** use it in production unless fully tested.
+
+```js
+mapProviderOptions: { crs: 'EPSG:27700' }
+```
+
+<!-- jsdoc property MaplibreProviderConfig.crsWorkerUrl level=5 -->
+##### `crsWorkerUrl`
+**Type:** `string`
+
+URL of the projection file an `'EPSG:27700'` map needs. This is set for you with webpack, Vite and the UMD scripts.
+<!-- /jsdoc -->
+
+With Rollup or esbuild, copy `node_modules/@defra/interactive-map/dist/esm/bngTransform.mjs` to your assets and set its URL here. If it's missing, the console explains this.
+
+```js
+mapProviderOptions: { crs: 'EPSG:27700', crsWorkerUrl: '/your-assets-path/bngTransform.mjs' }
+```
+
+<!-- jsdoc property MaplibreProviderConfig.zoomAlignment level=5 -->
+##### `zoomAlignment`
+**Type:** `'uk' | 'world'`
+**Default:** `'uk'`
+
+Which zoom levels an `'EPSG:27700'` map uses. The values match the OpenLayers package's, so a zoom level shows the same scale with either package. Has no effect on an `'EPSG:4326'` map.
+<!-- /jsdoc -->
+
+| Possible values | Description |
+| :--- | :--- |
+| `'uk'` | OS tile grid zoom levels (0–13). Zoom 0 shows all of Great Britain. |
+| `'world'` | The same zoom levels as the ArcGIS SDK. All of the UK shows at about zoom 7. |
+
+```js
+mapProviderOptions: { crs: 'EPSG:27700', zoomAlignment: 'world' }
 ```
 
 #### OpenLayers (`@defra/interactive-map-openlayers`)
@@ -748,7 +802,7 @@ See [Symbol Config](./api/symbol-config.md) for the full property list.
 
 <!-- jsdoc property InteractiveMapConfig.transformRequest -->
 ### `transformRequest`
-**Type:** `(url: string, resourceType: string) => { url?: string, headers?: Record<string, string> } | null | undefined`
+**Type:** `(url: string, resourceType: string) => { url?: string, headers?: Record<string, string>, credentials?: RequestCredentials } | null | undefined`
 
 Function to transform outgoing requests, for example to add authentication headers. This option is specific to MapLibre and is passed directly to the underlying MapLibre instance.
 <!-- /jsdoc -->

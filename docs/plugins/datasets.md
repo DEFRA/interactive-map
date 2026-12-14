@@ -239,7 +239,7 @@ The layer to render within the vector tile source. Required with `tiles`.
 OpenLayers only. The tile grid the `tiles` are cut on, in EPSG:27700 metres. Defaults to the OS National Grid tile grid, `{ origin: [-238375, 1376256], extentAtZoom0: 1835008 }`.
 <!-- /jsdoc -->
 
-It's a square grid where zoom 0 is a single tile and each zoom level splits every tile into four. `origin` is the top-left corner of tile `0/0/0` and `extentAtZoom0` is its width. In the default grid, tile `z/x/y` is OS tile `(z-3)/x/y`. For tiles cut by a PostGIS function with `ST_TileEnvelope`, these are the bounds `ST_MakeEnvelope(-238375, -458752, 1596633, 1376256, 27700)`. MapLibre uses the Web Mercator tile grid.
+It's a square grid where zoom 0 is a single tile and each zoom level splits every tile into four. `origin` is the top-left corner of tile `0/0/0` and `extentAtZoom0` is its width. In the default grid, tile `z/x/y` is OS tile `(z-3)/x/y`. For tiles cut by a PostGIS function with `ST_TileEnvelope`, these are the bounds `ST_MakeEnvelope(-238375, -458752, 1596633, 1376256, 27700)`. MapLibre uses the map's own tile grid: Web Mercator, or the OS National Grid on an `EPSG:27700` map.
 
 ```js
 tileMatrixSet: {

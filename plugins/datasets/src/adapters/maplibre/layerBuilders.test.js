@@ -1,4 +1,5 @@
-import { addFillLayer, addStrokeLayer, addSymbolLayer } from './layerBuilders.js'
+import { addFillLayer, addStrokeLayer, addSymbolLayer, addDatasetLayers, cancelPendingFetch } from './layerBuilders.js'
+import { logger } from '../../../../../src/services/logger.js'
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -95,5 +96,110 @@ describe('addSymbolLayer', () => {
     expect(mapProvider.getSymbolIconLayout).toHaveBeenCalledWith(symbolDef)
     expect(ds.getSymbolSource).toHaveBeenCalledWith('img', ICON_LAYOUT)
     expect(map.addLayer).toHaveBeenCalledWith(expect.objectContaining({ layout: { 'icon-image': 'img', ...ICON_LAYOUT } }))
+  })
+})
+
+// ─── addDatasetLayers zoom ranges ─────────────────────────────────────────────
+
+describe('addDatasetLayers zoom ranges', () => {
+  const zoomRangeDataset = (minzoom, maxzoom) => makeDataset({
+    hasFill: true,
+    fillLayerId: 'test-ds',
+    hasStroke: true,
+    strokeLayerId: 'test-ds-stroke',
+    style: { fill: '#ff0000', stroke: '#000000' },
+    sourceId: 'tiles-test',
+    source: { type: 'vector', tiles: ['https://example.com/{z}/{x}/{y}'], minzoom, maxzoom },
+    getFillSource: jest.fn(paint => ({ id: 'test-ds', type: 'fill', paint, minzoom, maxzoom })),
+    getStrokeSource: jest.fn(paint => ({ id: 'test-ds-stroke', type: 'line', paint, minzoom, maxzoom }))
+  })
+  const patternRegistry = { getPatternImageId: jest.fn(() => null) }
+  const addedLayers = (map) => map.addLayer.mock.calls.map(([spec]) => spec)
+
+  it('leaves off a layer maxzoom at MapLibre\'s highest zoom, so the layer still shows there', () => {
+    const map = makeMap()
+    addDatasetLayers(makeMapProvider(map), zoomRangeDataset(6, 24), { id: 'outdoor' }, null, patternRegistry, 1)
+    addedLayers(map).forEach(layer => {
+      expect(layer.minzoom).toBe(6)
+      expect(layer).not.toHaveProperty('maxzoom')
+    })
+  })
+
+  it('keeps a lower layer maxzoom', () => {
+    const map = makeMap()
+    addDatasetLayers(makeMapProvider(map), zoomRangeDataset(6, 19), { id: 'outdoor' }, null, patternRegistry, 1)
+    addedLayers(map).forEach(layer => expect(layer.maxzoom).toBe(19))
+  })
+
+  it('converts layer and tile source zooms to MapLibre\'s own on a map with a zoom offset', () => {
+    const map = makeMap()
+    const mapProvider = { ...makeMapProvider(map), zoomOffset: 2, toMapLibreZoom: zoom => zoom + 2 }
+    addDatasetLayers(mapProvider, zoomRangeDataset(5, 19), { id: 'outdoor' }, null, patternRegistry, 1)
+    addedLayers(map).forEach(layer => {
+      expect(layer.minzoom).toBe(7)
+      expect(layer.maxzoom).toBe(21)
+    })
+    expect(map.addSource).toHaveBeenCalledWith('tiles-test', expect.objectContaining({ minzoom: 7, maxzoom: 21 }))
+  })
+})
+
+// ─── addDatasetLayers GeoJSON on a projected map ──────────────────────────────
+
+describe('addDatasetLayers GeoJSON on a projected map', () => {
+  const emptyCollection = { type: 'FeatureCollection', features: [] }
+  const addGeoJSONDataset = (data, providerOptions = {}) => {
+    const map = makeMap()
+    const source = { setData: jest.fn() }
+    // The source exists once it's been added
+    map.getSource.mockImplementation(() => map.addSource.mock.calls.length ? source : null)
+    const mapProvider = { ...makeMapProvider(map), crs: 'EPSG:27700', geojsonToLngLat: () => 'converted', ...providerOptions }
+    addDatasetLayers(mapProvider, makeDataset({ sourceId: 'geo', source: { type: 'geojson', data } }), { id: 'outdoor' }, null, null, 1)
+    return { map, source }
+  }
+  const waitForFetch = () => new Promise(resolve => setTimeout(resolve, 0))
+
+  it('converts inline GeoJSON to lng/lat', () => {
+    const { map } = addGeoJSONDataset(emptyCollection)
+    expect(map.addSource).toHaveBeenCalledWith('geo', { type: 'geojson', data: 'converted' })
+  })
+
+  it('fetches a GeoJSON URL itself, then sets the converted data', async () => {
+    global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => emptyCollection }))
+    const { map, source } = addGeoJSONDataset('/data.json')
+    expect(map.addSource).toHaveBeenCalledWith('geo', { type: 'geojson', data: emptyCollection })
+    await waitForFetch()
+    expect(source.setData).toHaveBeenCalledWith('converted')
+  })
+
+  it('transforms the request as MapLibre does, such as to add headers', async () => {
+    global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => emptyCollection }))
+    const transformRequest = jest.fn(() => ({ url: '/proxy/data.json', headers: { Authorization: 'Bearer token' }, credentials: 'include' }))
+    addGeoJSONDataset('/data.json', { transformRequest })
+    expect(transformRequest).toHaveBeenCalledWith('/data.json', 'Source')
+    expect(global.fetch).toHaveBeenCalledWith('/proxy/data.json', { headers: { Authorization: 'Bearer token' }, credentials: 'include' })
+  })
+
+  it('leaves newer data alone when the fetch finishes later', async () => {
+    global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => emptyCollection }))
+    const { source } = addGeoJSONDataset('/data.json')
+    cancelPendingFetch(source)
+    await waitForFetch()
+    expect(source.setData).not.toHaveBeenCalled()
+  })
+
+  it('leaves a source added again with the same id alone', async () => {
+    global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => emptyCollection }))
+    const { map, source } = addGeoJSONDataset('/data.json')
+    map.getSource.mockReturnValue({ setData: jest.fn() })
+    await waitForFetch()
+    expect(source.setData).not.toHaveBeenCalled()
+  })
+
+  it('logs a failed fetch', async () => {
+    const warn = jest.spyOn(logger, 'warn').mockImplementation(() => {})
+    global.fetch = jest.fn(() => Promise.resolve({ ok: false, status: 404, statusText: 'Not Found' }))
+    addGeoJSONDataset('/missing.json')
+    await waitForFetch()
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('404 Not Found'))
   })
 })
