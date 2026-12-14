@@ -40,8 +40,8 @@ map.on(EVENTS.MAP_READY, () => {
   draw.newPolygon('boundary')
 })
 
-// @ts-expect-error The engine package creates its own map provider
 export const withProvider = new InteractiveMap('map', {
+  // @ts-expect-error The engine package creates its own map provider
   mapProvider: createOpenNamesProvider()
 })
 
