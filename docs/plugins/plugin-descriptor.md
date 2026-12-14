@@ -46,7 +46,9 @@ export function ScaleBar({ mapState, pluginConfig }) {
 ---
 
 <!-- jsdoc property PluginDescriptor.id -->
+
 ### `id`
+
 **Type:** `string`
 **Required**
 
@@ -56,7 +58,9 @@ Unique plugin identifier.
 ---
 
 <!-- jsdoc property PluginDescriptor.load -->
+
 ### `load`
+
 **Type:** `() => Promise<PluginManifest>`
 **Required**
 
@@ -70,7 +74,9 @@ Async function that loads and returns a [`PluginManifest`](./plugin-manifest.md)
 ---
 
 <!-- jsdoc property PluginDescriptor.manifest -->
+
 ### `manifest`
+
 **Type:** `Partial<PluginManifest>`
 
 Optional manifest overrides. Allows overriding properties of the loaded [`PluginManifest`](./plugin-manifest.md).
