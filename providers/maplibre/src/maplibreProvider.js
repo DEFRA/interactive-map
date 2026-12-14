@@ -364,7 +364,7 @@ export default class MapLibreProvider extends MapProvider {
    * @returns {number|undefined}
    */
   toMapLibreZoom (zoom) {
-    return zoom === undefined || zoom === null ? zoom : zoom + this.zoomOffset
+    return zoom === undefined ? zoom : zoom + this.zoomOffset
   }
 
   /**

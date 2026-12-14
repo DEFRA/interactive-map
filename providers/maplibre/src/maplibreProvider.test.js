@@ -318,7 +318,6 @@ describe('MapLibreProvider', () => {
       await doInitMap(provider, { minZoom: 6, maxZoom: 20 })
       expect(maplibreModule.Map).toHaveBeenCalledWith(expect.objectContaining({ zoom: 7, minZoom: 8, maxZoom: 22 }))
       expect(provider.toMapLibreZoom(undefined)).toBeUndefined()
-      expect(provider.toMapLibreZoom(null)).toBeNull()
     })
 
     test('initMap fits the bounds once the style, and so the projection, has loaded', async () => {
