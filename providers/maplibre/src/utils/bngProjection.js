@@ -51,6 +51,12 @@ const getWorkerScriptUrl = () => {
 const register = async (maplibre, workerScriptUrl) => {
   const { forward, inverse } = await import(/* webpackChunkName: "im-maplibre-bng" */ './bngTransform.mjs')
   const projection = { forward, inverse }
+  // Loaded before the projection is added, as MapLibre won't add a projection's name twice: a
+  // failed load can then be tried again, such as with a corrected crsWorkerUrl
+  await maplibre.importScriptInWorkers(workerScriptUrl || getWorkerScriptUrl()).catch((/** @type {unknown} */ error) => {
+    logger.error(MISSING_SCRIPT_MESSAGE)
+    throw error
+  })
   maplibre.addProjection({
     name: BNG_CRS,
     projection,
@@ -59,10 +65,6 @@ const register = async (maplibre, workerScriptUrl) => {
       extentAtZoom0: OS_EXTENT_AT_ZOOM_0
     },
     definition: BNG_DEFINITION
-  })
-  await maplibre.importScriptInWorkers(workerScriptUrl || getWorkerScriptUrl()).catch((/** @type {unknown} */ error) => {
-    logger.error(MISSING_SCRIPT_MESSAGE)
-    throw error
   })
   return projection
 }

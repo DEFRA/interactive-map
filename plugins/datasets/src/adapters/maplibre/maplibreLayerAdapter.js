@@ -1,4 +1,4 @@
-import { addDatasetLayers, isLngLatMap } from './layerBuilders.js'
+import { addDatasetLayers, cancelPendingFetch, isLngLatMap } from './layerBuilders.js'
 import { MapLibreDataset } from './registry/mapLibreDataset.js'
 import { MapboxStyleLayerAdapter } from '../mapboxStyleLayerAdapter.js'
 
@@ -264,8 +264,10 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
     if (!source) {
       return
     }
+    // A GeoJSON URL still being fetched for the source (on a map in another CRS) mustn't replace this data
+    cancelPendingFetch(source)
     const idProperty = this._getDynamicIdProperty(datasetId)
-    const lngLatGeoJSON = this._toLngLat(geojson)
+    const lngLatGeoJSON = this._toLngLat(datasetId, geojson)
     source.setData(idProperty && lngLatGeoJSON?.features // NOSONAR: this promise only signals completion and cannot reject; MapLibre reports failures through the map's error event
       ? { ...lngLatGeoJSON, features: lngLatGeoJSON.features.map(feature => withPromotedId(feature, idProperty)) }
       : lngLatGeoJSON)
@@ -289,14 +291,19 @@ export default class MaplibreLayerAdapter extends MapboxStyleLayerAdapter {
   // ─── Private ─────────────────────────────────────────────────────────────────
 
   /**
+   * Only a dynamic dataset's features are converted once each: its source passes the same,
+   * unchanged features again. Other data is converted afresh, as it may be the same objects
+   * edited in place.
+   *
+   * @param {string} datasetId
    * @param {FeatureCollection} geojson - In the map's CRS
    * @returns {FeatureCollection} In lng/lat
    */
-  _toLngLat (geojson) {
+  _toLngLat (datasetId, geojson) {
     if (isLngLatMap(this._mapProvider)) {
       return geojson
     }
-    if (geojson?.type !== 'FeatureCollection') {
+    if (geojson?.type !== 'FeatureCollection' || !this._datasetRegistry.getDataset(datasetId)?.hasDynamicGeoJSON) {
       return this._mapProvider.geojsonToLngLat(geojson)
     }
     return { ...geojson, features: geojson.features.map(feature => this._featureToLngLat(feature)) }

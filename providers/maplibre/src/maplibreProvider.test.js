@@ -114,6 +114,14 @@ describe('MapLibreProvider', () => {
     expect(eventBus.emit).toHaveBeenCalledWith(EVENTS.MAP_READY, { map, mapStyleId: undefined, mapSize: undefined, crs: undefined })
   })
 
+  test('initMap: passes transformRequest to MapLibre, and keeps it for requests made outside MapLibre', async () => {
+    const provider = makeProvider()
+    const transformRequest = jest.fn()
+    await doInitMap(provider, { transformRequest })
+    expect(maplibreModule.Map).toHaveBeenCalledWith(expect.objectContaining({ transformRequest }))
+    expect(provider.transformRequest).toBe(transformRequest)
+  })
+
   test('initMap: fitBounds called when bounds provided; skipped when absent; null mapStyle → style undefined', async () => {
     const provider = makeProvider()
     await doInitMap(provider, { bounds: [[0, 0], [1, 1]] })

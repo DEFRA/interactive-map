@@ -82,23 +82,47 @@ const createLayerZoomRangeConverter = (mapProvider) => {
 /** @param {{ crs?: string }} mapProvider */
 export const isLngLatMap = (mapProvider) => !mapProvider.crs || mapProvider.crs === 'EPSG:4326'
 
+// Each source's pending GeoJSON URL fetch. Replacing the source, or its data, makes a fetch stale.
+/** @type {WeakMap<GeoJSONSource, object>} */
+const pendingFetches = new WeakMap()
+
 /**
- * Fetches a GeoJSON URL and passes its features, converted to lng/lat, to the source.
+ * Stops a pending GeoJSON URL fetch from replacing a source's data, as newer data has been set.
+ *
+ * @param {GeoJSONSource} source
+ */
+export const cancelPendingFetch = (source) => {
+  pendingFetches.delete(source)
+}
+
+/**
+ * Fetches a GeoJSON URL and passes its features, converted to lng/lat, to the source. The request
+ * is transformed with the map's `transformRequest`, as MapLibre's own requests are.
  *
  * @param {MaplibreDatasetsProvider} mapProvider
  * @param {string} sourceId
  * @param {string} url
  */
 const populateFromUrl = (mapProvider, sourceId, url) => {
-  fetch(url)
+  const { map } = mapProvider
+  const source = /** @type {GeoJSONSource} */ (map.getSource(sourceId))
+  const fetchToken = {}
+  pendingFetches.set(source, fetchToken)
+  const request = mapProvider.transformRequest?.(url, 'Source')
+  fetch(request?.url ?? url, { headers: request?.headers })
     .then(response => {
       if (!response.ok) {
         throw new Error(`${response.status} ${response.statusText}`)
       }
       return response.json()
     })
-    .then((/** @type {FeatureCollection} */ geojson) =>
-      /** @type {GeoJSONSource | undefined} */ (mapProvider.map.getSource(sourceId))?.setData(mapProvider.geojsonToLngLat(geojson)))
+    .then((/** @type {FeatureCollection} */ geojson) => {
+      if (pendingFetches.get(source) !== fetchToken || map.getSource(sourceId) !== source) {
+        return
+      }
+      pendingFetches.delete(source)
+      source.setData(mapProvider.geojsonToLngLat(geojson)) // NOSONAR: this promise only signals completion and cannot reject; MapLibre reports failures through the map's error event
+    })
     .catch((/** @type {Error} */ error) => logger.warn(`MapLibre datasets adapter: failed to fetch geojson for source "${sourceId}" — ${error.message}`))
 }
 

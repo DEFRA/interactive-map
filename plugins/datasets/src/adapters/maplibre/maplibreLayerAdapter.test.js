@@ -301,6 +301,15 @@ describe('setData', () => {
       expect(source().setData).toHaveBeenLastCalledWith({ type: 'FeatureCollection', features: [toLngLat(first), toLngLat(second)] })
     })
 
+    it('converts other datasets\' data afresh each time, as features may have been edited in place', () => {
+      const geojson = { type: 'FeatureCollection', features: [first] }
+      const monuments = () => map.getSource(datasetRegistry.getDataset('historic-monuments').sourceId)
+      adapter.setData('historic-monuments', geojson)
+      adapter.setData('historic-monuments', geojson)
+      expect(mapProvider.geojsonToLngLat).toHaveBeenCalledTimes(2)
+      expect(monuments().setData).toHaveBeenLastCalledWith(toLngLat(geojson))
+    })
+
     it('converts GeoJSON that isn\'t a FeatureCollection as a whole', () => {
       adapter.setData('land-covers', { type: 'Point', coordinates: [1, 2] })
       expect(source().setData).toHaveBeenCalledWith(toLngLat({ type: 'Point', coordinates: [1, 2] }))

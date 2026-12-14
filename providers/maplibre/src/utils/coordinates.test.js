@@ -20,6 +20,7 @@ describe('createCoordinateConverter', () => {
       expect(converter.fromLngLat([-2.46, 54.56])).toEqual([-2.46, 54.56])
       expect(converter.geojsonToLngLat(geojson)).toBe(geojson)
       expect(converter.bboxToLngLat([-3, 54, -2, 55])).toEqual([-3, 54, -2, 55])
+      expect(converter.bboxFromLngLat([-3, 54, -2, 55])).toEqual([-3, 54, -2, 55])
     })
   })
 
@@ -50,6 +51,20 @@ describe('createCoordinateConverter', () => {
       expect(polygon.geometry.coordinates[0]).toHaveLength(4)
       expectPositionClose(polygon.geometry.coordinates[0][1], converter.toLngLat([371000, 518000]), 9)
       expect(geojson.features[0].geometry.coordinates).toEqual([370619, 518593, 12])
+      expectPositionClose(converter.geojsonFromLngLat(lngLat).features[0].geometry.coordinates, [370619, 518593], 2)
+    })
+
+    it('leaves out a bbox at every level, as it would still be in eastings and northings', () => {
+      const bbox = [370000, 518000, 371000, 519000]
+      const point = { type: 'Point', bbox, coordinates: [370619, 518593] }
+      const geojson = { type: 'FeatureCollection', bbox, features: [{ type: 'Feature', bbox, properties: {}, geometry: point }] }
+      const collection = { type: 'GeometryCollection', bbox, geometries: [point] }
+
+      const [feature] = converter.geojsonToLngLat(geojson).features
+      expect(converter.geojsonToLngLat(geojson)).not.toHaveProperty('bbox')
+      expect(feature).not.toHaveProperty('bbox')
+      expect(feature.geometry).not.toHaveProperty('bbox')
+      expect(converter.geojsonToLngLat(collection)).not.toHaveProperty('bbox')
     })
 
     it('converts geometry collections, and leaves missing GeoJSON or geometry as it is', () => {

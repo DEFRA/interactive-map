@@ -42,9 +42,11 @@ test('explains a missing projection script, and can be tried again', async () =>
 
   await expect(registerBngProjection(maplibre)).rejects.toThrow('worker failed')
   expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('crsWorkerUrl'))
+  expect(maplibre.addProjection).not.toHaveBeenCalled()
   await registerBngProjection(maplibre)
 
-  expect(maplibre.addProjection).toHaveBeenCalledTimes(2)
+  // MapLibre refuses a projection name it already has, so it must only be added once
+  expect(maplibre.addProjection).toHaveBeenCalledTimes(1)
 })
 
 test('marks a worker script emitted as .js, so MapLibre imports it as a module', async () => {

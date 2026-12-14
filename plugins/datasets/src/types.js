@@ -9,8 +9,8 @@
  * @import { CoordinateConverter } from '../../../providers/maplibre/src/utils/coordinates.js'
  * @import EsriMap from '@arcgis/core/Map.js'
  * @import {
- *   CallbackContext, MapProvider, MapStyleConfig, PatternRegistry, PluginConfig, PluginContext, PluginState,
- *   SymbolRegistry
+ *   CallbackContext, MapProvider, MapStyleConfig, MapTransformRequestFn, PatternRegistry, PluginConfig,
+ *   PluginContext, PluginState, SymbolRegistry
  * } from '../../../src/types.js'
  * @import { FeatureFilter } from '../../../providers/openlayers/src/utils/filterEvaluator.js'
  * @import { Dataset, DatasetStyle, DatasetsPluginOptions, StyleColor, Sublayer } from './index.js'
@@ -362,7 +362,8 @@
  *   crs?: string,
  *   zoomOffset?: number,
  *   toMapLibreZoom: (zoom: number) => number,
- *   geojsonToLngLat: CoordinateConverter['geojsonToLngLat']
+ *   geojsonToLngLat: CoordinateConverter['geojsonToLngLat'],
+ *   transformRequest?: MapTransformRequestFn
  * }} MaplibreDatasetsProvider
  */
 

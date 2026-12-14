@@ -87,6 +87,10 @@ export default class MapLibreProvider extends MapProvider {
     const { container, padding, mapStyle, mapSize, center, zoom, bounds, pixelRatio, minZoom, maxZoom, ...initConfig } = config
     /** @type {string | undefined} */
     this.mapStyleId = mapStyle?.id
+    // Kept for the GeoJSON URLs fetched outside MapLibre on a map in another CRS (see the
+    // datasets plugin's layerBuilders.js), so their requests are transformed as MapLibre's are
+    /** @type {MapInitConfig['transformRequest']} */
+    this.transformRequest = config.transformRequest
     /** @type {MapInitConfig['mapSize']} */
     this.mapSize = mapSize
     const { Map: MaplibreMap } = this.maplibreModule

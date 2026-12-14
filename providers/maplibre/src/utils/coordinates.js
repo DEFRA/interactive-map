@@ -45,6 +45,20 @@ const mapPositions = (coordinates, convert) => {
 }
 
 /**
+ * A copy of a GeoJSON object without its bbox, which would still be in the old coordinate system.
+ * Turf works a bbox out from the positions when it's needed.
+ *
+ * @template {GeoJSON} T
+ * @param {T} geojson
+ * @returns {T}
+ */
+const withoutBbox = (geojson) => {
+  const copy = { ...geojson }
+  delete copy.bbox
+  return copy
+}
+
+/**
  * @template {Geometry | null | undefined} T
  * @param {T} geometry
  * @param {ConvertPosition} convert
@@ -55,9 +69,9 @@ const mapGeometry = (geometry, convert) => {
     return geometry
   }
   if (geometry.type === 'GeometryCollection') {
-    return { ...geometry, geometries: geometry.geometries.map(child => mapGeometry(child, convert)) }
+    return { ...withoutBbox(geometry), geometries: geometry.geometries.map(child => mapGeometry(child, convert)) }
   }
-  return /** @type {T} */ ({ ...geometry, coordinates: mapPositions(geometry.coordinates, convert) })
+  return /** @type {T} */ ({ ...withoutBbox(geometry), coordinates: mapPositions(geometry.coordinates, convert) })
 }
 
 /**
@@ -71,10 +85,10 @@ const mapGeoJSON = (geojson, convert) => {
     return geojson
   }
   if (geojson.type === 'FeatureCollection') {
-    return { ...geojson, features: geojson.features.map(feature => mapGeoJSON(feature, convert)) }
+    return { ...withoutBbox(geojson), features: geojson.features.map(feature => mapGeoJSON(feature, convert)) }
   }
   if (geojson.type === 'Feature') {
-    return { ...geojson, geometry: mapGeometry(geojson.geometry, convert) }
+    return { ...withoutBbox(geojson), geometry: mapGeometry(geojson.geometry, convert) }
   }
   return /** @type {T} */ (mapGeometry(/** @type {Geometry} */ (geojson), convert))
 }

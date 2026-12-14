@@ -1,4 +1,4 @@
-import { addFillLayer, addStrokeLayer, addSymbolLayer, addDatasetLayers } from './layerBuilders.js'
+import { addFillLayer, addStrokeLayer, addSymbolLayer, addDatasetLayers, cancelPendingFetch } from './layerBuilders.js'
 import { logger } from '../../../../../src/services/logger.js'
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
@@ -147,12 +147,13 @@ describe('addDatasetLayers zoom ranges', () => {
 
 describe('addDatasetLayers GeoJSON on a projected map', () => {
   const emptyCollection = { type: 'FeatureCollection', features: [] }
-  const addGeoJSONDataset = (data) => {
+  const addGeoJSONDataset = (data, providerOptions = {}) => {
     const map = makeMap()
     const source = { setData: jest.fn() }
-    const mapProvider = { ...makeMapProvider(map), crs: 'EPSG:27700', geojsonToLngLat: () => 'converted' }
+    // The source exists once it's been added
+    map.getSource.mockImplementation(() => map.addSource.mock.calls.length ? source : null)
+    const mapProvider = { ...makeMapProvider(map), crs: 'EPSG:27700', geojsonToLngLat: () => 'converted', ...providerOptions }
     addDatasetLayers(mapProvider, makeDataset({ sourceId: 'geo', source: { type: 'geojson', data } }), { id: 'outdoor' }, null, null, 1)
-    map.getSource.mockReturnValue(source)
     return { map, source }
   }
   const waitForFetch = () => new Promise(resolve => setTimeout(resolve, 0))
@@ -168,6 +169,30 @@ describe('addDatasetLayers GeoJSON on a projected map', () => {
     expect(map.addSource).toHaveBeenCalledWith('geo', { type: 'geojson', data: emptyCollection })
     await waitForFetch()
     expect(source.setData).toHaveBeenCalledWith('converted')
+  })
+
+  it('transforms the request as MapLibre does, such as to add headers', async () => {
+    global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => emptyCollection }))
+    const transformRequest = jest.fn(() => ({ url: '/proxy/data.json', headers: { Authorization: 'Bearer token' } }))
+    addGeoJSONDataset('/data.json', { transformRequest })
+    expect(transformRequest).toHaveBeenCalledWith('/data.json', 'Source')
+    expect(global.fetch).toHaveBeenCalledWith('/proxy/data.json', { headers: { Authorization: 'Bearer token' } })
+  })
+
+  it('leaves newer data alone when the fetch finishes later', async () => {
+    global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => emptyCollection }))
+    const { source } = addGeoJSONDataset('/data.json')
+    cancelPendingFetch(source)
+    await waitForFetch()
+    expect(source.setData).not.toHaveBeenCalled()
+  })
+
+  it('leaves a source added again with the same id alone', async () => {
+    global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => emptyCollection }))
+    const { map, source } = addGeoJSONDataset('/data.json')
+    map.getSource.mockReturnValue({ setData: jest.fn() })
+    await waitForFetch()
+    expect(source.setData).not.toHaveBeenCalled()
   })
 
   it('logs a failed fetch', async () => {
