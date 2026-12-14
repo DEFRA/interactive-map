@@ -802,7 +802,7 @@ See [Symbol Config](./api/symbol-config.md) for the full property list.
 
 <!-- jsdoc property InteractiveMapConfig.transformRequest -->
 ### `transformRequest`
-**Type:** `(url: string, resourceType: string) => { url?: string, headers?: Record<string, string> } | null | undefined`
+**Type:** `(url: string, resourceType: string) => { url?: string, headers?: Record<string, string>, credentials?: RequestCredentials } | null | undefined`
 
 Function to transform outgoing requests, for example to add authentication headers. This option is specific to MapLibre and is passed directly to the underlying MapLibre instance.
 <!-- /jsdoc -->

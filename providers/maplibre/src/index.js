@@ -11,6 +11,8 @@ import { supportsModuleWorkers } from './utils/detectModuleWorker.js'
 import { getWorkerUrl, isUnbundledWorkerUrl } from './utils/workerUrl.js'
 import { logger } from '../../../src/services/logger.js'
 
+const SUPPORTED_CRS = ['EPSG:4326', 'EPSG:27700']
+
 const MISSING_WORKER_MESSAGE = "MapLibre's worker file wasn't included in the build, so the map can't load. " +
   "Some bundlers, such as Rollup and esbuild, don't copy it: copy node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs " +
   'to your assets and set the MapLibre provider\'s workerUrl option. See https://defra.github.io/interactive-map/api#workerurl'
@@ -83,7 +85,12 @@ export default function createMapLibreProvider (config = {}) {
       }
       mapFramework.setWorkerUrl(workerUrl)
 
-      const crs = config.crs || 'EPSG:4326'
+      const requestedCrs = config.crs || 'EPSG:4326'
+      // A crs MapLibre can't use would otherwise give a lng/lat map that reports another crs
+      const crs = SUPPORTED_CRS.includes(requestedCrs) ? requestedCrs : 'EPSG:4326'
+      if (crs !== requestedCrs) {
+        logger.warn(`The MapLibre provider doesn't support the crs '${requestedCrs}', so the map uses 'EPSG:4326'. Use 'EPSG:4326' or 'EPSG:27700'.`)
+      }
       const crsProjection = crs === 'EPSG:27700'
         ? await import(/* webpackChunkName: "im-maplibre-provider" */ './utils/bngProjection.js').then(({ registerBngProjection }) => registerBngProjection(mapFramework, config.crsWorkerUrl))
         : null

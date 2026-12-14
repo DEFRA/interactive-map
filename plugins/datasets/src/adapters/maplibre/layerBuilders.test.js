@@ -173,10 +173,10 @@ describe('addDatasetLayers GeoJSON on a projected map', () => {
 
   it('transforms the request as MapLibre does, such as to add headers', async () => {
     global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => emptyCollection }))
-    const transformRequest = jest.fn(() => ({ url: '/proxy/data.json', headers: { Authorization: 'Bearer token' } }))
+    const transformRequest = jest.fn(() => ({ url: '/proxy/data.json', headers: { Authorization: 'Bearer token' }, credentials: 'include' }))
     addGeoJSONDataset('/data.json', { transformRequest })
     expect(transformRequest).toHaveBeenCalledWith('/data.json', 'Source')
-    expect(global.fetch).toHaveBeenCalledWith('/proxy/data.json', { headers: { Authorization: 'Bearer token' } })
+    expect(global.fetch).toHaveBeenCalledWith('/proxy/data.json', { headers: { Authorization: 'Bearer token' }, credentials: 'include' })
   })
 
   it('leaves newer data alone when the fetch finishes later', async () => {

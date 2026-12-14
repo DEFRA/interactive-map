@@ -12,7 +12,7 @@ jest.mock('./utils/workerUrl.js', () => ({
   getWorkerUrl: (version) => `http://localhost/maplibre-gl-worker.mjs?v=${version}`,
   isUnbundledWorkerUrl: jest.fn(() => false)
 }))
-jest.mock('../../../src/services/logger.js', () => ({ logger: { error: jest.fn() } }))
+jest.mock('../../../src/services/logger.js', () => ({ logger: { error: jest.fn(), warn: jest.fn() } }))
 jest.mock('maplibre-gl', () => ({ getVersion: () => '6.0.0', setWorkerUrl: jest.fn() }))
 jest.mock('./maplibreProvider.js', () => ({ default: class MockProvider {} }))
 jest.mock('./utils/bngProjection.js', () => ({ registerBngProjection: jest.fn(() => Promise.resolve('bng projection')) }))
@@ -120,6 +120,13 @@ describe('createMapLibreProvider', () => {
     const { mapProviderConfig } = await createMapLibreProvider({ crs: 'EPSG:27700' }).load()
 
     expect(mapProviderConfig).toEqual({ crs: 'EPSG:27700', crsProjection: 'bng projection' })
+  })
+
+  test('load warns about a crs MapLibre doesn\'t support, and uses EPSG:4326', async () => {
+    const { mapProviderConfig } = await createMapLibreProvider({ crs: 'EPSG:3857' }).load()
+
+    expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining("doesn't support the crs 'EPSG:3857'"))
+    expect(mapProviderConfig).toEqual({ crs: 'EPSG:4326', crsProjection: null })
   })
 
   test('load passes crsWorkerUrl to the British National Grid registration', async () => {

@@ -914,8 +914,11 @@
  * authentication). Receives the URL and the kind of resource (for example `'Style'`, `'Source'`,
  * `'SpriteJSON'` or `'Tile'`), the same as MapLibre's option.
  *
- * @typedef {(url: string, resourceType: string) => { url?: string, headers?: Record<string, string> } | null | undefined}
- *   MapTransformRequestFn
+ * @typedef {(url: string, resourceType: string) => {
+ *   url?: string,
+ *   headers?: Record<string, string>,
+ *   credentials?: RequestCredentials
+ * } | null | undefined} MapTransformRequestFn
  */
 
 /**

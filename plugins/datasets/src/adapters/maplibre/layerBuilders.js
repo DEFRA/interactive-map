@@ -109,7 +109,7 @@ const populateFromUrl = (mapProvider, sourceId, url) => {
   const fetchToken = {}
   pendingFetches.set(source, fetchToken)
   const request = mapProvider.transformRequest?.(url, 'Source')
-  fetch(request?.url ?? url, { headers: request?.headers })
+  fetch(request?.url ?? url, { headers: request?.headers, credentials: request?.credentials })
     .then(response => {
       if (!response.ok) {
         throw new Error(`${response.status} ${response.statusText}`)
