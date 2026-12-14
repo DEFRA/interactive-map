@@ -17,17 +17,17 @@ against the source files named in its own header comment, don't assume the speci
 ## Workflow
 
 1. **Duplicate** — copy the relevant markup/CSS from the real component into a new
-   `style-guide/components/<name>/` folder. Keep the same class names (BEM, `im-c-*`/`am-c-*`)
-   so porting back later is a copy-paste, not a rename.
+  `style-guide/components/<name>/` folder. Keep the same class names (BEM, `im-c-*`/`am-c-*`)
+  so porting back later is a copy-paste, not a rename.
 2. **Iterate** — reshape it here freely. Reuse tokens from `scss/_tokens.scss` rather than
-   hardcoding colours, so specimens stay consistent with the app's actual palette.
+  hardcoding colours, so specimens stay consistent with the app's actual palette.
 3. **Check both themes** — every specimen renders twice, side by side (see `index.html`):
-   once plain, once wrapped in `im-o-app--dark-app`, the same class the app's real dark-mode
-   tokens key off (`scss/_tokens.scss`). GOV.UK has no dark theme of its own, so this is
-   always driven by the app's own tokens, not govuk classes.
+  once plain, once wrapped in `im-o-app--dark-app`, the same class the app's real dark-mode
+  tokens key off (`scss/_tokens.scss`). GOV.UK has no dark theme of its own, so this is
+  always driven by the app's own tokens, not govuk classes.
 4. **Approve** — once a design is settled, port its markup/CSS back into the real component
-   (`plugins/map-key/...` or wherever it belongs) by hand. The specimen can stay in the style
-   guide afterwards as a reference, or get deleted — either is fine.
+  (`plugins/map-key/...` or wherever it belongs) by hand. The specimen can stay in the style
+  guide afterwards as a reference, or get deleted — either is fine.
 
 ## Adding a specimen
 
