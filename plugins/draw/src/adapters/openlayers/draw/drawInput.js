@@ -1,10 +1,46 @@
 import { createVertexPlacement } from './vertexPlacement.js'
 import { stopIfGlobalAltKey } from '../../../../../../src/utils/globalAltShortcuts.js'
 
+/** @import Draw from 'ol/interaction/Draw.js' */
+/** @import View from 'ol/View.js' */
+/** @import { Coordinate } from 'ol/coordinate.js' */
+/** @import { SnapController } from '../snap/snapManager.js' */
+/** @import { CrossHair, InterfaceType, OLMapProvider } from '../types.js' */
+
+/**
+ * @typedef {Object} InputEventsOptions
+ * @property {HTMLElement} container - the map viewport element
+ * @property {string} [addVertexButtonId]
+ * @property {View} [olView]
+ * @property {(() => void) | null} [onUndo]
+ * @property {() => InterfaceType} getInterfaceType
+ * @property {(type: InterfaceType) => void} setInterfaceType
+ * @property {() => void} clearLastCoord
+ * @property {() => void} updateRubberbanding - refreshes the candidate at the crosshair
+ * @property {() => void} placeVertex - places at the crosshair
+ */
+
+/**
+ * @typedef {Object} DrawInputOptions
+ * @property {HTMLElement} container - the map viewport element
+ * @property {InterfaceType} [interfaceType]
+ * @property {string} [addVertexButtonId]
+ * @property {OLMapProvider} mapProvider
+ * @property {SnapController | null} [snap]
+ * @property {CrossHair} [crossHair]
+ * @property {() => void} onUndo
+ * @property {() => boolean} canFinish
+ * @property {(coord: Coordinate) => boolean} canPlace
+ */
+
 const ARROW_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'])
 
 // Mirrors DrawInit.jsx's fixAtCenter()/hide() gate, but reasserted on every interface-type transition this module detects — matching MapLibre's own onSetup/onInterfaceTypeChange redundancy.
 // Exported alongside wireInputEvents for the same reason — point/drawPointMode.js reuses it directly.
+/**
+ * @param {CrossHair | undefined} crossHair
+ * @param {InterfaceType} type
+ */
 export const applyCrossHairVisibility = (crossHair, type) => {
   if (!crossHair) { return }
   if (['touch', 'keyboard'].includes(type)) {
@@ -19,6 +55,10 @@ export const applyCrossHairVisibility = (crossHair, type) => {
 // listeners), parametrised entirely by the callbacks passed in, with no ring-shaped
 // assumptions baked in. draw_point supplies point-shaped versions of those callbacks
 // (no rubber band, no undo) rather than this file growing a second copy of the wiring.
+/**
+ * @param {InputEventsOptions} options
+ * @returns {{ destroy: () => void }}
+ */
 export const wireInputEvents = ({
   container, addVertexButtonId, olView, onUndo,
   getInterfaceType, setInterfaceType, clearLastCoord,
@@ -38,6 +78,7 @@ export const wireInputEvents = ({
   }
   olView?.on('change:center', onCenterChange)
 
+  /** @param {KeyboardEvent} event */
   const onKeydown = (event) => {
     if (!container.contains(document.activeElement)) {
       return
@@ -57,12 +98,15 @@ export const wireInputEvents = ({
     }
   }
 
+  /** @param {MouseEvent} event */
   const onButtonClick = (event) => {
-    if (addVertexButtonId && event.target.closest(`#${addVertexButtonId}`)) {
+    // A click event's target is an element
+    if (addVertexButtonId && /** @type {Element} */ (event.target).closest(`#${addVertexButtonId}`)) {
       placeVertex()
     }
   }
 
+  /** @param {PointerEvent} event */
   const onPointerdown = (event) => {
     if (event.pointerType !== 'touch') {
       setInterfaceType('mouse')
@@ -108,10 +152,13 @@ export const wireInputEvents = ({
  * add-vertex button or Enter, keyboard undo, interface-type tracking, and
  * rubber-band updates while the map pans under the crosshair.
  *
- * @returns {{ getInterfaceType: () => string, destroy: () => void }}
+ * @param {{ drawInteraction: Draw, options: DrawInputOptions }} params
+ * @returns {{ getInterfaceType: () => InterfaceType, setInterfaceType: (type: InterfaceType) => void,
+ *   destroy: () => void }}
  */
 export const createDrawInput = ({ drawInteraction, options }) => {
   const { container, addVertexButtonId, mapProvider, snap, onUndo, canFinish, canPlace, crossHair } = options
+  /** @type {InterfaceType} */
   let interfaceType = options.interfaceType ?? 'mouse'
   const getInterfaceType = () => interfaceType
 
@@ -166,6 +213,7 @@ export const createDrawInput = ({ drawInteraction, options }) => {
     // event landing on the map container (e.g. panning via MapControls after
     // switching to touch) — refresh the rubber band immediately rather than
     // waiting for the next incidental change:center/postrender event.
+    /** @param {InterfaceType} type */
     setInterfaceType (type) {
       interfaceType = type
       applyCrossHairVisibility(crossHair, type)

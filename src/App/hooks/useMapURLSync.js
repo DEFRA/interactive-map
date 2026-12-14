@@ -4,6 +4,8 @@ import { useConfig } from '../store/configContext.js'
 import { useService } from '../store/serviceContext.js'
 import { EVENTS as events } from '../../config/events.js'
 
+/** @import { MapStateUpdate } from './useMapStateSync.js' */
+
 /**
  * Persists the current map center and zoom into the page URL whenever the
  * map state changes, allowing the view to be restored on page reload or
@@ -18,6 +20,7 @@ export function useMapURLSync () {
       return undefined
     }
 
+    /** @param {MapStateUpdate} update */
     const handleStateUpdate = ({ current }) => {
       setMapStateInURL(id, {
         center: current.center,
@@ -26,6 +29,6 @@ export function useMapURLSync () {
     }
 
     eventBus.on(events.MAP_STATE_UPDATED, handleStateUpdate)
-    return () => eventBus.off(events.MAP_STATE_UPDATED, handleStateUpdate)
+    return () => { eventBus.off(events.MAP_STATE_UPDATED, handleStateUpdate) }
   }, [id, urlPosition])
 }

@@ -1,12 +1,12 @@
 import { getQueryParam, setQueryParam } from './utils.js'
 
-/* ==========================================================================
-   Menu utilities
-   ========================================================================== */
+/**
+ * @file Menu utilities
+ */
 
-/* -------------------------------
-   Menu button configuration
--------------------------------- */
+/**
+ * Menu button configuration
+ */
 
 const menuItems = [{
   id: 'shape-btn',
@@ -42,9 +42,9 @@ const menuItems = [{
   `
 }]
 
-/* -------------------------------
-   Dataset configuration
--------------------------------- */
+/**
+ * Dataset configuration
+ */
 
 const datasetsConfig = [{
   type: 'radios',
@@ -97,9 +97,9 @@ const datasetsConfig = [{
   ]
 }]
 
-/* -------------------------------
-   Menu button handlers
--------------------------------- */
+/**
+ * Menu button handlers
+ */
 
 function isEnabled(button) {
   return button.getAttribute('aria-disabled') !== 'true'
@@ -142,9 +142,9 @@ function addMenuClickHandlers({ onDrawShape, onDrawFrame, onEdit, onDelete }) {
   })
 }
 
-/* -------------------------------
-   Dataset change handler
--------------------------------- */
+/**
+ * Dataset change handler
+ */
 
 function addDatasetChangeHandler() {
   function toggleFormGroupVisibility(activeFormGroups) {
@@ -182,7 +182,7 @@ function addDatasetChangeHandler() {
       const datasetName = radio.closest('.govuk-form-group').dataset.name
       const dataSet = datasetsConfig.find(ds => ds.name === datasetName)
       const activeFormGroups = dataSet.items.find(item => item.id === radio.id).formGroups
-      
+
       toggleFormGroupVisibility(activeFormGroups)
 
       const checkedIds = Array.from(document.querySelectorAll('.fmp-datasets input[type="radio"]')).filter(r => r.checked).map(r => r.id)
@@ -207,15 +207,15 @@ function addDatasetChangeHandler() {
         detail: { mapFeatures }
       })
       document.dispatchEvent(event)
-    } 
+    }
   }
 
   document.addEventListener('change', update)
 }
 
-/* -------------------------------
-   Query parsing
--------------------------------- */
+/**
+ * Query parsing
+ */
 
 function parseDatasetQuery(value) {
   return value.split('-').filter(Boolean)
@@ -227,9 +227,9 @@ const datasetState = parseDatasetQuery(datasetQuery)
 const featuresQuery = getQueryParam('features', '')
 const featureState = featuresQuery ? featuresQuery.split(',').filter(Boolean) : []
 
-/* -------------------------------
-   Render helpers
--------------------------------- */
+/**
+ * Render helpers
+ */
 
 function hideMenu(interactiveMap) {
   const menu = document.querySelector('#map-panel-menu')
@@ -253,15 +253,15 @@ function renderMenu(feature) {
               aria-disabled="${item.disabled(feature)}"
             >
               <svg xmlns="http://www.w3.org/2000/svg"
-                   width="24" height="24"
-                   viewBox="0 0 24 24"
-                   fill="none"
-                   stroke="currentColor"
-                   stroke-width="2"
-                   stroke-linecap="round"
-                   stroke-linejoin="round"
-                   aria-hidden="true"
-                   focusable="false">
+                  width="24" height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false">
                 ${item.svg}
               </svg>
               <span class="fmp-menu-button__label">${item.label}</span>
@@ -337,9 +337,9 @@ function renderDatasetsHTML() {
   return renderDatasets()
 }
 
-/* -------------------------------
-   Public API
--------------------------------- */
+/**
+ * Public API
+ */
 
 export {
   addMenuClickHandlers,

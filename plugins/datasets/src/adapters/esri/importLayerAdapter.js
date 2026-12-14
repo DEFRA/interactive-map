@@ -2,4 +2,7 @@
 // directly, so it's bundled with the plugin and no other engine is referenced
 import LayerAdapter from './esriLayerAdapter.js'
 
+/** @import { LayerAdapterConstructor } from '../../types.js' */
+
+/** @returns {Promise<LayerAdapterConstructor>} */
 export const importLayerAdapter = async () => LayerAdapter

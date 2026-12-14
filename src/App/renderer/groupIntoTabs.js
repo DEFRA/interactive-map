@@ -2,6 +2,13 @@ import { orderItems } from './orderItems.js'
 import { groupByKey } from './groupByKey.js'
 
 /**
+ * A tab of items in a panel body.
+ *
+ * @template T
+ * @typedef {{ id: string, order?: number | null, name?: string, items: T[] }} Tab
+ */
+
+/**
  * Groups a flat list of `{ id, order, tab, element }` items into tabs, when warranted.
  *
  * Items are partitioned by `tab` via `groupByKey` — two items share a tab by producing the
@@ -19,6 +26,10 @@ import { groupByKey } from './groupByKey.js'
  * against anything outside its own tab at the same time. `mapButtons`'s button groups don't
  * have that property (every group renders simultaneously), so they don't derive a group's
  * order from its members the same way — see `mapButtons.js`.
+ *
+ * @template {{ order?: number | null, tab?: string }} T
+ * @param {{ items: T[], fallbackLabel?: string }} options
+ * @returns {Tab<T>[] | null}
  */
 export function groupIntoTabs ({ items, fallbackLabel }) {
   const buckets = groupByKey({ items, keyFn: item => item.tab })

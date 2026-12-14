@@ -208,4 +208,15 @@ describe('Search component', () => {
     unmount()
     expect(viewportRef.current.style.pointerEvents).toBe('auto')
   })
+
+  it('restores pointerEvents on unmount when the viewport ref has already been cleared', () => {
+    // As when the whole app unmounts: the viewport's ref is cleared before this cleanup runs
+    props.pluginState.isExpanded = true
+    const viewport = viewportRef.current
+    const { unmount } = render(<Search {...props} />)
+
+    viewportRef.current = null
+    expect(() => unmount()).not.toThrow()
+    expect(viewport.style.pointerEvents).toBe('auto')
+  })
 })

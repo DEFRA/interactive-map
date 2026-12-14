@@ -2,11 +2,12 @@ import { renderHook, act } from '@testing-library/react'
 import { useSpatialList } from './useSpatialList.js'
 import { createSpatialListRegistry } from '../../../../src/App/registry/spatialListRegistry.js'
 import { ADAPTER_EVENTS } from '../adapterEvents.js'
+import { EVENTS } from '../../../../src/config/events.js'
 
-const SET_FEATURES = 'map:setspatiallist'
-const SET_ACTIVE = 'map:setactiveitem'
-const CONFIRM = 'map:selectitem'
-const MOVE_END = 'map:moveend'
+const SET_FEATURES = EVENTS.MAP_SET_SPATIAL_LIST
+const SET_ACTIVE = EVENTS.MAP_SET_ACTIVE_ITEM
+const CONFIRM = EVENTS.MAP_SELECT_ITEM
+const MOVE_END = EVENTS.MAP_MOVE_END
 
 const vertexItem = (overrides) => expect.objectContaining({ isMidpoint: false, ...overrides })
 const midpointItem = (overrides) => expect.objectContaining({ isMidpoint: true, ...overrides })

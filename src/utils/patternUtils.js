@@ -3,6 +3,10 @@ export const KEY_BORDER_PATH = '<path d="M19 2.862v14.275c0 1.028-.835 1.862-1.8
 // Minimum oversampling — keeps 16×16 physical pixels as the floor so patterns remain crisp.
 const PATTERN_MIN_PIXEL_RATIO = 2
 
+/**
+ * @param {number} pixelRatio - the device pixel ratio
+ * @returns {number}
+ */
 export const getEffectivePixelRatio = (pixelRatio) => Math.max(PATTERN_MIN_PIXEL_RATIO, pixelRatio * 2)
 
 /**
@@ -21,7 +25,7 @@ export const injectColors = (content, foregroundColor, backgroundColor) =>
 /**
  * Returns true if a dataset/config has a fill pattern configured.
  *
- * @param {Object} dataset
+ * @param {{ fillPattern?: string, fillPatternSvgContent?: string }} dataset
  * @returns {boolean}
  */
 export const hasPattern = (dataset) => !!(dataset.fillPattern || dataset.fillPatternSvgContent)

@@ -7,6 +7,16 @@ import { useContext } from 'react'
 import { PluginContext } from '../store/PluginProvider.jsx'
 import { getIconRegistry } from '../registry/iconRegistry.js'
 
+/**
+ * @import { CallbackContext, ContextCallback, EvaluateProp, PluginAction } from '../../types.js'
+ */
+
+/**
+ * Returns a function that evaluates a config property that can be a value or a callback. The
+ * function also carries the base context (`ctx`) that callbacks receive.
+ *
+ * @returns {EvaluateProp & { ctx: Omit<CallbackContext, 'pluginConfig' | 'pluginState' | 'pluginStates'> }}
+ */
 export function useEvaluateProp () {
   const appConfig = useConfig()
   const appState = useApp()
@@ -23,6 +33,10 @@ export function useEvaluateProp () {
     iconRegistry: getIconRegistry()
   }
 
+  /**
+   * @param {string} [pluginId]
+   * @returns {Pick<CallbackContext, 'pluginConfig' | 'pluginState' | 'pluginStates'>}
+   */
   function buildPluginContext (pluginId) {
     if (!pluginId) { return { pluginStates: pluginContext?.state ?? {} } }
 
@@ -37,7 +51,7 @@ export function useEvaluateProp () {
       // routes by action.pluginId, so an unscoped dispatch would be a no-op.
       const pluginState = {
         ...stateForPlugin,
-        dispatch: (action) => pluginContext?.dispatch?.({ ...action, pluginId })
+        dispatch: (/** @type {PluginAction} */ action) => pluginContext?.dispatch?.({ ...action, pluginId })
       }
       return { pluginConfig, pluginState }
     }
@@ -45,9 +59,16 @@ export function useEvaluateProp () {
     return { pluginConfig, pluginStates: pluginContext?.state ?? {} }
   }
 
+  /**
+   * @template T
+   * @param {T | ContextCallback<T>} prop
+   * @param {string} [pluginId]
+   * @returns {T}
+   */
   function evaluateProp (prop, pluginId) {
+    /** @type {CallbackContext} */
     const fullContext = { ...ctx, ...buildPluginContext(pluginId) }
-    return typeof prop === 'function' ? prop(fullContext) : prop
+    return typeof prop === 'function' ? /** @type {ContextCallback<T>} */ (prop)(fullContext) : prop
   }
 
   evaluateProp.ctx = ctx

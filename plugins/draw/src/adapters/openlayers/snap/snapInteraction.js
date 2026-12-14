@@ -14,9 +14,20 @@
 
 import Interaction from 'ol/interaction/Interaction.js'
 
+/** @import MapBrowserEvent from 'ol/MapBrowserEvent.js' */
+/** @import { SnapEngine } from './snapEngine.js' */
+/** @import { SnapIndicator } from './snapIndicator.js' */
+
 const SNAP_EVENTS = new Set(['pointermove', 'pointerdrag', 'pointerdown', 'pointerup', 'singleclick', 'click'])
 const INDICATOR_EVENTS = new Set(['pointermove', 'pointerdrag'])
 
+/**
+ * @param {MapBrowserEvent} mapBrowserEvent
+ * @param {SnapEngine} engine
+ * @param {SnapIndicator} indicator
+ * @param {number} snapRadius - in pixels
+ * @param {() => boolean} isIndicatorActive
+ */
 const processSnapEvent = (mapBrowserEvent, engine, indicator, snapRadius, isIndicatorActive) => {
   const { type } = mapBrowserEvent
 
@@ -40,6 +51,13 @@ const processSnapEvent = (mapBrowserEvent, engine, indicator, snapRadius, isIndi
   }
 }
 
+/**
+ * @param {SnapEngine} engine
+ * @param {SnapIndicator} indicator
+ * @param {number} snapRadius - in pixels
+ * @param {() => boolean} isIndicatorActive
+ * @returns {Interaction}
+ */
 export const createSnapInteraction = (engine, indicator, snapRadius, isIndicatorActive) => {
   const interaction = new Interaction({
     handleEvent (mapBrowserEvent) {

@@ -74,6 +74,20 @@ Rollup and esbuild don't bundle MapLibre's worker, so copy `node_modules/maplibr
 mapProviderOptions: { workerUrl: '/your-assets-path/maplibre-gl-worker.mjs' }
 ```
 
+### TypeScript
+
+The packages include type declarations, so TypeScript checks your options and editors suggest them. `InteractiveMap` is a type as well as a class, and each plugin exports the types of its options:
+
+```ts
+import InteractiveMap from '@defra/interactive-map'
+import createSearchPlugin, { type SearchPluginOptions } from '@defra/interactive-map/plugins/search'
+
+const searchOptions: SearchPluginOptions = { placeholder: 'Search for a place' }
+const interactiveMap: InteractiveMap = new InteractiveMap('map', { plugins: [createSearchPlugin(searchOptions)] })
+```
+
+With the Esri package, the ArcGIS SDK's own declarations need `"lib": ["ESNext", "DOM"]` in your `tsconfig.json`, unless you set `skipLibCheck`.
+
 ## Setting up a map without a bundler
 
 Without a bundler, the package is provided as Universal Module Definition (UMD) scripts, which you add to your page with `<script>` tags.

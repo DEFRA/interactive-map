@@ -4,6 +4,7 @@ import { useConfig } from '../store/configContext.js'
 import { useApp } from '../store/appContext.js'
 import { useMap } from '../store/mapContext.js'
 import { getPanelElementId } from '../../utils/getPanelElementId.js'
+import { EVENTS } from '../../config/events.js'
 
 jest.mock('../store/configContext.js')
 jest.mock('../store/appContext.js')
@@ -100,27 +101,27 @@ describe('useVisibleGeometry', () => {
   test('subscribes to APP_PANEL_OPENED on eventBus', () => {
     const { eventBus } = setup()
     renderHook(() => useVisibleGeometry())
-    expect(eventBus.on).toHaveBeenCalledWith('app:panelopened', expect.any(Function))
+    expect(eventBus.on).toHaveBeenCalledWith(EVENTS.APP_PANEL_OPENED, expect.any(Function))
   })
 
   test('unsubscribes from APP_PANEL_OPENED on unmount', () => {
     const { eventBus } = setup()
     const { unmount } = renderHook(() => useVisibleGeometry())
     unmount()
-    expect(eventBus.off).toHaveBeenCalledWith('app:panelopened', expect.any(Function))
+    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.APP_PANEL_OPENED, expect.any(Function))
   })
 
   test('does nothing when panel has no visibleGeometry', () => {
     const { mapProvider, capturedHandlers } = setup()
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'emptyPanel' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'emptyPanel' })
     expect(mapProvider.fitToBounds).not.toHaveBeenCalled()
   })
 
   test('does nothing when panel does not exist in config', () => {
     const { mapProvider, capturedHandlers } = setup()
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'unknownPanel' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'unknownPanel' })
     expect(mapProvider.fitToBounds).not.toHaveBeenCalled()
   })
 
@@ -130,7 +131,7 @@ describe('useVisibleGeometry', () => {
       panelConfig: { noElPanel: { visibleGeometry: polygonFeature, desktop: { slot: 'left-top' } } }
     })
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'noElPanel' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'noElPanel' })
     jest.runAllTimers()
     expect(mapProvider.fitToBounds).not.toHaveBeenCalled()
   })
@@ -138,7 +139,7 @@ describe('useVisibleGeometry', () => {
   test('calls fitToBounds with preferPan once the panel has a size', () => {
     const { mapProvider, capturedHandlers } = setup()
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'myPanel' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'myPanel' })
     jest.runAllTimers()
 
     expect(mapProvider.fitToBounds).toHaveBeenCalledWith(polygonFeature, { preferPan: true })
@@ -153,7 +154,7 @@ describe('useVisibleGeometry', () => {
       layoutRefs: { mainRef: { current: document.createElement('div') }, appContainerRef: { current: appContainer } }
     })
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'myPanel' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'myPanel' })
     jest.runOnlyPendingTimers()
     expect(mapProvider.fitToBounds).not.toHaveBeenCalled()
 
@@ -171,7 +172,7 @@ describe('useVisibleGeometry', () => {
       layoutRefs: { mainRef: { current: document.createElement('div') }, appContainerRef: { current: appContainer } }
     })
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'geoPanel' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'geoPanel' })
     jest.runAllTimers()
     expect(mapProvider.fitToBounds).toHaveBeenCalledWith(rawPolygon, { preferPan: true })
   })
@@ -179,7 +180,7 @@ describe('useVisibleGeometry', () => {
   test('leaves the map alone when the geometry isn\'t under the panel', () => {
     const { mapProvider, capturedHandlers } = setup({ mapProvider: { mapToScreen: jest.fn(() => ({ x: 100, y: 100 })) } })
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'myPanel' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'myPanel' })
     jest.runAllTimers()
     expect(mapProvider.fitToBounds).not.toHaveBeenCalled()
   })
@@ -187,7 +188,7 @@ describe('useVisibleGeometry', () => {
   test('leaves the map alone when the geometry is off screen', () => {
     const { mapProvider, capturedHandlers } = setup({ mapProvider: { mapToScreen: jest.fn(() => ({ x: -500, y: 100 })) } })
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'myPanel' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'myPanel' })
     jest.runAllTimers()
     expect(mapProvider.fitToBounds).not.toHaveBeenCalled()
   })
@@ -197,7 +198,7 @@ describe('useVisibleGeometry', () => {
     const mapToScreen = jest.fn(([x]) => ({ x: x === 0 ? 500 : 650, y: 100 }))
     const { mapProvider, capturedHandlers } = setup({ mapProvider: { mapToScreen } })
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'myPanel' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'myPanel' })
     jest.runAllTimers()
     expect(mapProvider.fitToBounds).toHaveBeenCalledWith(polygonFeature, { preferPan: true })
   })
@@ -209,7 +210,7 @@ describe('useVisibleGeometry', () => {
       map: { mapSize: 'large' }
     })
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'myPanel' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'myPanel' })
     jest.runAllTimers()
     expect(mapProvider.fitToBounds).toHaveBeenCalled()
   })
@@ -220,7 +221,7 @@ describe('useVisibleGeometry', () => {
     const { mapProvider, capturedHandlers, layoutRefs } = setup()
     layoutRefs.viewportRef.current.getBoundingClientRect = () => ({ left: 300, top: 0 })
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'myPanel' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'myPanel' })
     jest.runAllTimers()
     expect(mapProvider.fitToBounds).not.toHaveBeenCalled()
   })
@@ -228,7 +229,7 @@ describe('useVisibleGeometry', () => {
   test('leaves the map alone for a panel that isn\'t in a slot over the map, like a modal', () => {
     const { mapProvider, capturedHandlers } = setup({ layoutRefs: { rightTopRef: { current: document.createElement('div') } } })
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'myPanel' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'myPanel' })
     jest.runAllTimers()
     expect(mapProvider.fitToBounds).not.toHaveBeenCalled()
   })
@@ -240,7 +241,7 @@ describe('useVisibleGeometry', () => {
       layoutRefs: { appContainerRef: { current: drawer }, rightTopRef: { current: null }, drawerRef: { current: drawer } }
     })
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'myPanel' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'myPanel' })
     jest.runAllTimers()
     expect(mapProvider.fitToBounds).toHaveBeenCalled()
   })
@@ -248,7 +249,7 @@ describe('useVisibleGeometry', () => {
   test('leaves the map alone when there is no viewport to measure against', () => {
     const { mapProvider, capturedHandlers } = setup({ layoutRefs: { viewportRef: { current: null } } })
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'myPanel' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'myPanel' })
     jest.runAllTimers()
     expect(mapProvider.fitToBounds).not.toHaveBeenCalled()
   })
@@ -262,7 +263,7 @@ describe('useVisibleGeometry', () => {
       layoutRefs: { appContainerRef: { current: appContainer } }
     })
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'drawRulesIssues' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'drawRulesIssues' })
     jest.runAllTimers()
     expect(mapProvider.fitToBounds).toHaveBeenCalledWith(polygonFeature, { preferPan: true })
   })
@@ -273,7 +274,7 @@ describe('useVisibleGeometry', () => {
       panelConfig: { myPanel: { visibleGeometry, pluginId: 'drawRules' } }
     })
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'myPanel' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'myPanel' })
     jest.runAllTimers()
     expect(visibleGeometry).toHaveBeenCalledWith(expect.objectContaining({ pluginId: 'drawRules' }))
     expect(mapProvider.fitToBounds).toHaveBeenCalledWith(pointFeature, { preferPan: true })
@@ -284,7 +285,7 @@ describe('useVisibleGeometry', () => {
       panelConfig: { myPanel: { visibleGeometry: () => null } }
     })
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'myPanel' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'myPanel' })
     jest.runAllTimers()
     expect(mapProvider.fitToBounds).not.toHaveBeenCalled()
   })
@@ -294,7 +295,7 @@ describe('useVisibleGeometry', () => {
       panelConfig: { myPanel: { visibleGeometry: polygonFeature, preferPan: false, paddingPercent: 10 } }
     })
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'myPanel' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'myPanel' })
     jest.runAllTimers()
     expect(mapProvider.fitToBounds).toHaveBeenCalledWith(polygonFeature, { preferPan: false, paddingPercent: 10 })
   })
@@ -304,7 +305,7 @@ describe('useVisibleGeometry', () => {
       panelConfig: { myPanel: { visibleGeometry: polygonFeature, preferPan: false, paddingPercent: 10 } }
     })
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'myPanel', visibleGeometry: pointFeature, preferPan: true, paddingPercent: 20 })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'myPanel', visibleGeometry: pointFeature, preferPan: true, paddingPercent: 20 })
     jest.runAllTimers()
     expect(mapProvider.fitToBounds).toHaveBeenCalledWith(pointFeature, { preferPan: true, paddingPercent: 20 })
   })
@@ -314,7 +315,7 @@ describe('useVisibleGeometry', () => {
       panelConfig: { myPanel: { visibleGeometry: polygonFeature, preferPan: false, paddingPercent: 10 } }
     })
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'myPanel', visibleGeometry: pointFeature })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'myPanel', visibleGeometry: pointFeature })
     jest.runAllTimers()
     expect(mapProvider.fitToBounds).toHaveBeenCalledWith(pointFeature, { preferPan: false, paddingPercent: 10 })
   })
@@ -333,7 +334,7 @@ describe('useVisibleGeometry', () => {
     })
     rerender()
 
-    capturedHandlers['app:panelopened']({ panelId: 'myPanel' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'myPanel' })
     jest.runAllTimers()
     expect(mapProvider.fitToBounds).toHaveBeenCalledWith(updatedGeometry, { preferPan: true })
   })
@@ -347,7 +348,7 @@ describe('useVisibleGeometry', () => {
       layoutRefs: { mainRef: { current: document.createElement('div') }, appContainerRef: { current: appContainer } }
     })
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'freshPanel' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'freshPanel' })
     jest.runAllTimers()
     expect(mapProvider.fitToBounds).toHaveBeenCalledWith(freshGeometry, { preferPan: true })
   })
@@ -362,7 +363,7 @@ describe('useVisibleGeometry', () => {
     })
 
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'missingPanel', visibleGeometry: polygonFeature, slot: 'left-top' })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'missingPanel', visibleGeometry: polygonFeature, slot: 'left-top' })
     jest.runAllTimers()
     // Should still call fitToBounds using visibleGeometry from event payload
     expect(mapProvider.fitToBounds).toHaveBeenCalledWith(polygonFeature, { preferPan: true })
@@ -377,7 +378,7 @@ describe('useVisibleGeometry', () => {
       layoutRefs: { mainRef: { current: document.createElement('div') }, appContainerRef: { current: appContainer } }
     })
     renderHook(() => useVisibleGeometry())
-    capturedHandlers['app:panelopened']({ panelId: 'newPanel', slot: 'left-top', visibleGeometry: polygonFeature })
+    capturedHandlers[EVENTS.APP_PANEL_OPENED]({ panelId: 'newPanel', slot: 'left-top', visibleGeometry: polygonFeature })
     jest.runAllTimers()
     expect(mapProvider.fitToBounds).toHaveBeenCalledWith(polygonFeature, { preferPan: true })
   })

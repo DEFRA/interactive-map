@@ -1,5 +1,4 @@
 // src/App/components/Icon/Icon.test.jsx
-import React from 'react'
 import { render } from '@testing-library/react'
 import { Icon } from './Icon'
 import { getIconRegistry } from '../../registry/iconRegistry.js'

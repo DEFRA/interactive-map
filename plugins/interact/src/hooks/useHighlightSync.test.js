@@ -1,14 +1,15 @@
 import { renderHook, act } from '@testing-library/react'
 import { useHighlightSync } from './useHighlightSync.js'
 import { buildStylesMap } from '../utils/buildStylesMap.js'
+import { EVENTS } from '../../../../src/config/events.js'
 
 jest.mock('../utils/buildStylesMap.js', () => ({
   buildStylesMap: jest.fn(() => ({ layer1: { stroke: 'red', fill: 'blue' } }))
 }))
 
-const STYLE_CHANGE = 'map:stylechange'
-const SET_SIZE = 'map:setsize'
-const DATA_CHANGE = 'map:datachange'
+const STYLE_CHANGE = EVENTS.MAP_STYLE_CHANGE
+const SET_SIZE = EVENTS.MAP_SET_SIZE
+const DATA_CHANGE = EVENTS.MAP_DATA_CHANGE
 
 // A minimal real-ish event bus (mirrors src/services/eventBus.js's on/once/off contract)
 // rather than jest.fn() stubs — the re-arming logic under test depends on once() genuinely

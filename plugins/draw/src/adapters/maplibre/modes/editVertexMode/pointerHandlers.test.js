@@ -1,4 +1,5 @@
 import { createHarness, dragEvt } from './__helpers__/harness.js'
+import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
 
 describe('pointerHandlers', () => {
   test('onMouseDown selects a vertex and records the move start, ignoring empty/no-coord targets', () => {
@@ -17,7 +18,7 @@ describe('pointerHandlers', () => {
     const { ctx, state, map } = createHarness()
     ctx.onMouseDown(state, { lngLat: { lng: 5, lat: 0 }, featureTarget: { properties: { meta: 'midpoint', coord_path: '0.1', lng: 5, lat: 0 } } })
     expect(state._isInsertingVertex).toBe(true)
-    expect(map.fire).toHaveBeenCalledWith('draw.vertexselection', expect.any(Object))
+    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.VERTEX_SELECTION, expect.any(Object))
   })
 
   test('onClick commits an in-progress insertion, otherwise delegates to DirectSelect', () => {
@@ -70,14 +71,14 @@ describe('pointerHandlers', () => {
     state.getSnapEnabled = () => true
     map._snapInstance = { status: true, snapStatus: false, snapCoords: null, snapToClosestPoint: jest.fn() }
     ctx.onDrag(state, dragEvt(3, 3))
-    expect(map.fire).not.toHaveBeenCalledWith('draw.geometrychange', expect.anything())
+    expect(map.fire).not.toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, expect.anything())
   })
 
   test('onDrag fires geometrychange after the vertex moves, carrying the new position', () => {
     const { ctx, state, map } = createHarness()
     Object.assign(state, { canDragMove: true, selectedCoordPaths: ['0.1'], dragMoveLocation: { lng: 10, lat: 0 } })
     const fired = []
-    map.on('draw.geometrychange', (feature) => fired.push(feature.getCoordinate('0.1')))
+    map.on(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, (feature) => fired.push(feature.getCoordinate('0.1')))
     ctx.onDrag(state, dragEvt(12, 2))
     expect(fired).toEqual([[12, 2]])
   })
@@ -89,7 +90,7 @@ describe('pointerHandlers', () => {
     // no snap → DirectSelect.onDrag moves the vertex
     Object.assign(state, { canDragMove: true, selectedCoordPaths: ['0.1'], dragMoveLocation: { lng: 0, lat: 0 } })
     ctx.onDrag(state, { originalEvent: { stopPropagation: jest.fn() }, lngLat: { lng: 2, lat: 2 }, point: { x: 20, y: 20 } })
-    expect(map.fire).toHaveBeenCalledWith('draw.geometrychange', expect.anything())
+    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, expect.anything())
 
     // snap enabled
     state.getSnapEnabled = () => true

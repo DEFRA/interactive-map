@@ -8,6 +8,7 @@ import { SymbolImageVariants, getSymbolIconLayout } from './utils/symbolImages.j
 import { PatternImages } from './utils/patternImages.js'
 import { getAreaDimensions, getCardinalMove, getResolution, getPaddedBounds } from './utils/spatial.js'
 import { createSymbolRegistry } from '../../../src/services/symbolRegistry.js'
+import { EVENTS } from '../../../src/config/events.js'
 
 const symbolRegistry = createSymbolRegistry()
 
@@ -76,7 +77,7 @@ describe('MapLibreProvider', () => {
 
   const makeProvider = (config = {}) => new MapLibreProvider({
     mapFramework: maplibreModule,
-    events: { MAP_READY: 'map:ready' },
+    events: { MAP_READY: EVENTS.MAP_READY },
     eventBus,
     ...config
   })
@@ -110,7 +111,7 @@ describe('MapLibreProvider', () => {
     expect(map.setPadding).toHaveBeenCalled()
     expect(attachMapEvents).toHaveBeenCalled()
     expect(attachAppEvents).toHaveBeenCalled()
-    expect(eventBus.emit).toHaveBeenCalledWith('map:ready', { map, mapStyleId: undefined, mapSize: undefined, crs: undefined })
+    expect(eventBus.emit).toHaveBeenCalledWith(EVENTS.MAP_READY, { map, mapStyleId: undefined, mapSize: undefined, crs: undefined })
   })
 
   test('initMap: fitBounds called when bounds provided; skipped when absent; null mapStyle → style undefined', async () => {

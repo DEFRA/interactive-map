@@ -4,6 +4,7 @@ import { useMarkers } from '../../hooks/useMarkersAPI.js'
 import { useConfig } from '../../store/configContext.js'
 import { useMap } from '../../store/mapContext.js'
 import { useService } from '../../store/serviceContext.js'
+import { EVENTS } from '../../../config/events.js'
 
 jest.mock('../../hooks/useMarkersAPI.js', () => ({ useMarkers: jest.fn() }))
 jest.mock('../../store/configContext.js', () => ({ useConfig: jest.fn() }))
@@ -155,7 +156,7 @@ describe('Markers — selection', () => {
   })
 
   it('resolves the active variant for the active listbox item, even when selected', () => {
-    const SET_ACTIVE = 'map:setactiveitem'
+    const SET_ACTIVE = EVENTS.MAP_SET_ACTIVE_ITEM
     const { eb, sr } = setup({ markers: [makeMarker()] })
     act(() => eb.emit(SEL_CHANGE, { selectedMarkers: [MARKER_ID] }))
     act(() => eb.emit(SET_ACTIVE, { id: MARKER_ID }))

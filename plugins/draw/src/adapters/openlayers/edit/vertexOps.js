@@ -6,15 +6,23 @@ import {
 } from '../utils/geometryHelpers.js'
 import { MIN_VERTICES } from '../../../validation/rules.js'
 
+/** @import { Coordinate } from 'ol/coordinate.js' */
+/** @import { EditableFeature, PlainGeometry } from '../types.js' */
+
+// Each geometry below is read as a plain object: its OL type name matches the GeoJSON one and
+// its coordinates have the matching nesting.
+
 /**
  * Delete the vertex at `selectedIndex` from the OL feature's geometry.
  * Respects minimum vertex counts (MIN_VERTICES — validation/rules.js).
  *
+ * @param {EditableFeature} olFeature
+ * @param {number} selectedIndex - flat vertex index
  * @returns {{ deletedIndex: number, deletedCoord: number[] } | null} undo payload, or null if not deleted
  */
 export const deleteVertex = (olFeature, selectedIndex) => {
   const geom = olFeature.getGeometry()
-  const geojsonGeom = { type: geom.getType(), coordinates: geom.getCoordinates() }
+  const geojsonGeom = /** @type {PlainGeometry} */ ({ type: geom.getType(), coordinates: geom.getCoordinates() })
   const coords = getCoords(geojsonGeom)
   const segments = getRingSegments(geojsonGeom)
   const result = getSegmentForIndex(segments, selectedIndex)
@@ -43,10 +51,10 @@ export const deleteVertex = (olFeature, selectedIndex) => {
  * Insert a vertex after `afterIndex` in the OL feature's geometry.
  * Used when the user activates a midpoint (touch tap or keyboard insert).
  *
- * @param {number[][]} midpoints - current midpoint array (from midpointLayer)
+ * @param {EditableFeature} olFeature
+ * @param {Coordinate[]} midpoints - current midpoint array (from midpointLayer)
  * @param {number} midpointFlatIndex - flat index (vertexCount + midpointOffset)
  * @param {number} vertexCount - number of actual vertices
- * @param {number[][]} vertices - current vertex array
  * @returns {{ insertedIndex: number } | null}
  */
 export const insertAtMidpoint = (olFeature, midpoints, midpointFlatIndex, vertexCount) => {
@@ -57,7 +65,7 @@ export const insertAtMidpoint = (olFeature, midpoints, midpointFlatIndex, vertex
   }
 
   const geom = olFeature.getGeometry()
-  const geojsonGeom = { type: geom.getType(), coordinates: geom.getCoordinates() }
+  const geojsonGeom = /** @type {PlainGeometry} */ ({ type: geom.getType(), coordinates: geom.getCoordinates() })
   const segments = getRingSegments(geojsonGeom)
 
   // Map midpoint local index to insertion position in the coordinate array
@@ -81,10 +89,14 @@ export const insertAtMidpoint = (olFeature, midpoints, midpointFlatIndex, vertex
 
 /**
  * Move vertex at `index` to `newCoord` in the OL feature's geometry.
+ *
+ * @param {EditableFeature} olFeature
+ * @param {number} index - flat vertex index
+ * @param {Coordinate} newCoord
  */
 export const moveVertex = (olFeature, index, newCoord) => {
   const geom = olFeature.getGeometry()
-  const geojsonGeom = { type: geom.getType(), coordinates: geom.getCoordinates() }
+  const geojsonGeom = /** @type {PlainGeometry} */ ({ type: geom.getType(), coordinates: geom.getCoordinates() })
   const segments = getRingSegments(geojsonGeom)
   const result = getSegmentForIndex(segments, index)
   if (!result) {

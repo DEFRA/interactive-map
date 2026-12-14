@@ -1,3 +1,7 @@
+/** @import { DrawEsStateValues } from './types.js' */
+/** @import { Feature, Polygon } from 'geojson' */
+
+/** @type {DrawEsStateValues} */
 const initialState = {
   mode: null,
   feature: null,
@@ -5,9 +9,19 @@ const initialState = {
   tempFeature: null
 }
 
+/**
+ * @param {DrawEsStateValues} state
+ * @param {string | null} featureId
+ * @returns {DrawEsStateValues}
+ */
 const setFeatureId = (state, featureId) => {
   return { ...state, featureId }
 }
+/**
+ * @param {DrawEsStateValues} state
+ * @param {string | null} payload - the new mode
+ * @returns {DrawEsStateValues}
+ */
 const setMode = (state, payload) => {
   const featureId = payload ? state.featureId : null
   return {
@@ -17,6 +31,12 @@ const setMode = (state, payload) => {
   }
 }
 
+/**
+ * @param {DrawEsStateValues} state
+ * @param {{ feature?: Feature<Polygon> | null, tempFeature?: Feature<Polygon> | null }} payload -
+ *   `undefined` keeps the current value
+ * @returns {DrawEsStateValues}
+ */
 const setFeature = (state, payload) => {
   return {
     ...state,

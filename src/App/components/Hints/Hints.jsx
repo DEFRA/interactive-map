@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useConfig } from '../../store/configContext.js'
 import { useService } from '../../store/serviceContext.js'
 import { htmlToPlainText } from '../../../utils/htmlToPlainText.js'
+
+/** @import { Hint } from '../../../services/hints.js' */
 
 /**
  * Renders the active keyboard hint as a toast. Layout puts it just before the bottom row, so it's
@@ -12,14 +14,14 @@ import { htmlToPlainText } from '../../../utils/htmlToPlainText.js'
  * The container element (id="${mapId}-hints") is always in the DOM so aria-describedby references
  * remain valid even when no hint is showing.
  */
-// eslint-disable-next-line camelcase, react/jsx-pascal-case
 // sonarjs/disable-next-line function-name
 export const Hints = () => {
   const { id, keyboardHintText, enableMapControls, mapControlsHintText } = useConfig()
   const { hints } = useService()
-  const [activeHint, setActiveHint] = useState(null)
+  const [activeHint, setActiveHint] = useState(/** @type {Hint | null} */ (null))
 
-  useEffect(() => hints.subscribe(setActiveHint), [hints])
+  // The unsubscribe function's return value is ignored
+  useEffect(() => /** @type {() => void} */ (hints.subscribe(setActiveHint)), [hints])
 
   // Composed at render time so overriding one text doesn't drop the other.
   const keyboardDescriptionHtml = enableMapControls
@@ -36,11 +38,9 @@ export const Hints = () => {
           />
         )}
       </div>
-      <div
-        id={`${id}-keyboard-desc`}
-        className='im-u-visually-hidden'
-        dangerouslySetInnerHTML={{ __html: htmlToPlainText(keyboardDescriptionHtml) }}
-      />
+      <div id={`${id}-keyboard-desc`} className='im-u-visually-hidden'>
+        {htmlToPlainText(keyboardDescriptionHtml)}
+      </div>
     </div>
   )
 }

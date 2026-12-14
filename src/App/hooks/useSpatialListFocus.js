@@ -4,10 +4,64 @@ import { findNearestItemInDirection } from '../../utils/findNearestItemInDirecti
 import { spatialNavigate } from '../../utils/spatialNavigate.js'
 import { stopIfGlobalAltKey } from '../../utils/globalAltShortcuts.js'
 
+/**
+ * @import { Dispatch, RefObject, SetStateAction } from 'react'
+ * @import { EventBus, Hints, ScreenPoint } from '../../types.js'
+ * @import { Hint } from '../../services/hints.js'
+ * @import { SpatialListItem } from '../registry/spatialListRegistry.js'
+ */
+
+/** @typedef {'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight'} ArrowKey */
+
+/**
+ * @typedef {Object} SpatialListFocusOptions
+ * @property {RefObject<HTMLElement | null>} viewportRef
+ * @property {RefObject<HTMLElement | null>} spatialListRef
+ * @property {SpatialListItem[]} [items]
+ * @property {EventBus} [eventBus]
+ * @property {Hints} hints
+ * @property {ScreenPoint | null} [centerScreenPoint]
+ */
+
+/**
+ * @typedef {Object} SpatialListFocus
+ * @property {string | null} activeItemId
+ * @property {string | null} tabbableId
+ * @property {string[]} selectedIds
+ * @property {() => void} onFocus
+ * @property {() => void} onBlur
+ * @property {(id: string) => void} selectItem
+ */
+
+/**
+ * The values the hook shares with its helper hooks.
+ *
+ * @typedef {Object} SpatialListFocusState
+ * @property {RefObject<HTMLElement | null>} viewportRef
+ * @property {RefObject<HTMLElement | null>} spatialListRef
+ * @property {SpatialListItem[]} items
+ * @property {EventBus | undefined} eventBus
+ * @property {Hints} hints
+ * @property {ScreenPoint | null | undefined} centerScreenPoint
+ * @property {RefObject<boolean>} isFocusedRef
+ * @property {RefObject<boolean>} isInternalFocusMoveRef
+ * @property {RefObject<string | null>} lastActiveIdRef
+ * @property {RefObject<string | null>} activeItemIdRef
+ * @property {RefObject<string[]>} selectedIdsRef
+ * @property {RefObject<Hint | null>} currentHintRef
+ * @property {Dispatch<SetStateAction<string | null>>} setActiveItemId
+ * @property {Dispatch<SetStateAction<string[]>>} setSelectedIds
+ */
+
 const ARROW_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
 
 // Whichever item is nearest the map's own center point on screen — the entry-point fallback
 // below prefers this over the structurally-first item.
+/**
+ * @param {SpatialListItem[]} items
+ * @param {ScreenPoint | null | undefined} centerScreenPoint
+ * @returns {string | null}
+ */
 const findNearestToCenter = (items, centerScreenPoint) => {
   if (!centerScreenPoint) {
     return null
@@ -16,11 +70,18 @@ const findNearestToCenter = (items, centerScreenPoint) => {
   if (!positioned.length) {
     return null
   }
-  const pixels = positioned.map(item => [item.x, item.y])
+  // The filter above guarantees x and y
+  const pixels = positioned.map(item => /** @type {[number, number]} */ ([item.x, item.y]))
   const idx = spatialNavigate([centerScreenPoint.x, centerScreenPoint.y], pixels, undefined)
   return positioned[idx].id
 }
 
+/**
+ * @param {string | null} id
+ * @param {string} key - 'Home', 'End', 'ArrowDown' or 'ArrowUp'
+ * @param {SpatialListItem[]} items
+ * @returns {string | null}
+ */
 const getNavigatedId = (id, key, items) => {
   if (!items.length) {
     return id
@@ -40,6 +101,13 @@ const getNavigatedId = (id, key, items) => {
 
 // ARIA listbox entry priority: first selected → last active (if still in list) → nearest the
 // map center → first item (last resort, e.g. no items carry a screen position at all)
+/**
+ * @param {SpatialListItem[]} items - not empty
+ * @param {string | null} lastActiveId
+ * @param {string[]} selectedIds
+ * @param {ScreenPoint | null | undefined} centerScreenPoint
+ * @returns {string}
+ */
 const resolveEntryId = (items, lastActiveId, selectedIds, centerScreenPoint) => {
   const firstSelected = items.find(item => selectedIds.includes(item.id))
   if (firstSelected) {
@@ -54,8 +122,15 @@ const resolveEntryId = (items, lastActiveId, selectedIds, centerScreenPoint) => 
 // Roving tabindex: moves real focus to the option matching id (via data-id, avoiding
 // querySelector's CSS-escaping issues with arbitrary ids). Flags isInternalFocusMoveRef around
 // the .focus() call so onFocus/onBlur can tell this apart from a real widget entry/exit.
+/**
+ * @param {HTMLElement | null} listboxEl
+ * @param {string | null} id
+ * @param {RefObject<boolean>} isInternalFocusMoveRef
+ */
 const focusOption = (listboxEl, id, isInternalFocusMoveRef) => {
-  const el = Array.from(listboxEl?.children ?? []).find(li => li.dataset.id === String(id))
+  // The listbox's children are the option <li> elements
+  const options = /** @type {HTMLElement[]} */ (Array.from(listboxEl?.children ?? []))
+  const el = options.find(li => li.dataset.id === String(id))
   if (!el) {
     return
   }
@@ -67,18 +142,23 @@ const focusOption = (listboxEl, id, isInternalFocusMoveRef) => {
 /**
  * Keeps local selectedIds in sync with interact:selectionchange, and mirrors
  * MAP_SET_ACTIVE_ITEM back into React state so the roving tabindex position stays current.
+ *
+ * @param {Pick<SpatialListFocusState, 'eventBus' | 'lastActiveIdRef' | 'setActiveItemId' | 'setSelectedIds'>}
+ *   options
  */
 function useEventBusListeners ({ eventBus, lastActiveIdRef, setActiveItemId, setSelectedIds }) {
   useEffect(() => {
     if (!eventBus) {
       return undefined
     }
+    /** @param {{ id: string | null }} event */
     const handleSetActive = ({ id }) => {
       if (id !== null) {
         lastActiveIdRef.current = id
       }
       setActiveItemId(id)
     }
+    /** @param {{ selectedFeatures?: Array<{ featureId: string | number }>, selectedMarkers?: string[] }} event */
     const handleSelectionChange = ({ selectedFeatures = [], selectedMarkers = [] }) => {
       setSelectedIds([...selectedFeatures.map(f => String(f.featureId)), ...selectedMarkers])
     }
@@ -94,6 +174,8 @@ function useEventBusListeners ({ eventBus, lastActiveIdRef, setActiveItemId, set
 /**
  * Re-picks the active item (ARIA priority order) when it drops out of the item list while
  * focused — e.g. panned off screen — and moves real focus to it.
+ *
+ * @param {Omit<SpatialListFocusState, 'viewportRef' | 'hints' | 'currentHintRef' | 'setSelectedIds'>} options
  */
 function useItemsRevalidation ({ items, eventBus, isFocusedRef, spatialListRef, isInternalFocusMoveRef, lastActiveIdRef, activeItemIdRef, selectedIdsRef, setActiveItemId, centerScreenPoint }) {
   useEffect(() => {
@@ -124,6 +206,9 @@ function useItemsRevalidation ({ items, eventBus, isFocusedRef, spatialListRef, 
  * - Home/End — jump the active item to the first/last option
  * - Enter/Space — confirm selection, emitting MAP_SELECT_ITEM
  * - Escape — return focus to the map viewport
+ *
+ * @param {Omit<SpatialListFocusState,
+ *   'isFocusedRef' | 'selectedIdsRef' | 'setSelectedIds' | 'centerScreenPoint'>} options
  */
 function useKeyboardNavigation ({ spatialListRef, viewportRef, items, eventBus, activeItemIdRef, lastActiveIdRef, setActiveItemId, isInternalFocusMoveRef, hints, currentHintRef }) {
   useEffect(() => {
@@ -131,6 +216,7 @@ function useKeyboardNavigation ({ spatialListRef, viewportRef, items, eventBus, 
     if (!listboxEl) {
       return undefined
     }
+    /** @param {string | null} newId */
     const moveTo = (newId) => {
       lastActiveIdRef.current = newId
       setActiveItemId(newId)
@@ -146,9 +232,11 @@ function useKeyboardNavigation ({ spatialListRef, viewportRef, items, eventBus, 
     }
     // Same modifier as the map's own label navigation, but moves list items instead of labels
     // while this listbox has focus — the keyup listener below stops it bubbling to that binding.
+    /** @param {KeyboardEvent} event - only called for an arrow key */
     const handleSpatialMove = (event) => {
-      moveTo(findNearestItemInDirection(items, activeItemIdRef.current, event.key))
+      moveTo(findNearestItemInDirection(items, activeItemIdRef.current, /** @type {ArrowKey} */ (event.key)))
     }
+    /** @param {KeyboardEvent} event */
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault()
@@ -174,6 +262,7 @@ function useKeyboardNavigation ({ spatialListRef, viewportRef, items, eventBus, 
     }
     // Shadows global Alt+<key> shortcuts (src/utils/globalAltShortcuts.js) from bubbling to
     // the app-wide handler while this listbox has focus.
+    /** @param {KeyboardEvent} event */
     const handleKeyUp = (event) => {
       stopIfGlobalAltKey(event)
     }
@@ -189,6 +278,8 @@ function useKeyboardNavigation ({ spatialListRef, viewportRef, items, eventBus, 
 /**
  * Returns focus to the viewport when the user interacts with the map via pointer while the
  * listbox is focused — clears its focus ring without dropping focus to nowhere.
+ *
+ * @param {Pick<SpatialListFocusState, 'viewportRef' | 'spatialListRef' | 'isFocusedRef'>} options
  */
 function useMapInteractionBlur ({ viewportRef, spatialListRef, isFocusedRef }) {
   useEffect(() => {
@@ -196,8 +287,9 @@ function useMapInteractionBlur ({ viewportRef, spatialListRef, isFocusedRef }) {
     if (!el) {
       return undefined
     }
+    /** @param {PointerEvent} event */
     const handlePointerDown = (event) => {
-      if (isFocusedRef.current && !spatialListRef.current?.contains(event.target)) {
+      if (isFocusedRef.current && !spatialListRef.current?.contains(/** @type {Node | null} */ (event.target))) {
         viewportRef.current?.focus()
       }
     }
@@ -211,24 +303,26 @@ function useMapInteractionBlur ({ viewportRef, spatialListRef, isFocusedRef }) {
  * activeItemId via ARIA priority order (see resolveEntryId); on blur, clears it. Revalidates
  * when the item list changes (e.g. after a map pan) so it never points to a stale item.
  *
- * @param {{ viewportRef: React.RefObject, spatialListRef: React.RefObject, items: Array, eventBus: object, centerScreenPoint: {x: number, y: number}|null }} params
- * @returns {{ activeItemId: string|null, tabbableId: string|null, selectedIds: string[], onFocus: Function, onBlur: Function, selectItem: Function }}
+ * @param {SpatialListFocusOptions} params
+ * @returns {SpatialListFocus}
  */
 export function useSpatialListFocus ({ viewportRef, spatialListRef, items = [], eventBus, hints, centerScreenPoint }) {
-  const [activeItemId, setActiveItemId] = useState(null)
-  const [selectedIds, setSelectedIds] = useState([])
+  const [activeItemId, setActiveItemId] = useState(/** @type {string | null} */ (null))
+  const [selectedIds, setSelectedIds] = useState(/** @type {string[]} */ ([]))
 
   const isFocusedRef = useRef(false)
-  const lastActiveIdRef = useRef(null) // preserved across blur; restores position on re-focus
-  const activeItemIdRef = useRef(null) // always-current for keydown closure
-  const selectedIdsRef = useRef([]) // always-current for items-change effect
-  const currentHintRef = useRef(null)
+  // preserved across blur; restores position on re-focus
+  const lastActiveIdRef = useRef(/** @type {string | null} */ (null))
+  const activeItemIdRef = useRef(/** @type {string | null} */ (null)) // always-current for keydown closure
+  const selectedIdsRef = useRef(/** @type {string[]} */ ([])) // always-current for items-change effect
+  const currentHintRef = useRef(/** @type {Hint | null} */ (null))
   const isInternalFocusMoveRef = useRef(false) // true only while focusOption()'s own .focus() call is in flight
 
   useEffect(() => {
-    return hints.subscribe((hint) => {
+    // The unsubscribe function's return value is ignored
+    return /** @type {() => void} */ (hints.subscribe((hint) => {
       currentHintRef.current = hint
-    })
+    }))
   }, [hints])
 
   // Always-current mirrors for values read from event-listener closures (not React re-renders) —
@@ -245,6 +339,7 @@ export function useSpatialListFocus ({ viewportRef, spatialListRef, items = [], 
   // Deliberately never selection-driven (unlike onFocus's own resolution below): sticks to the
   // last established keyboard position so an unrelated selection change elsewhere doesn't
   // relocate it.
+  /** @type {string | null} */
   let tabbableId = null
   if (items.length) {
     const hasEstablishedPosition = lastActiveIdRef.current && items.some(item => item.id === lastActiveIdRef.current)
@@ -284,6 +379,7 @@ export function useSpatialListFocus ({ viewportRef, spatialListRef, items = [], 
   }
 
   // Mirrors keyboard Enter/Space: make the clicked item active, focus it, then confirm selection.
+  /** @param {string} id */
   const selectItem = (id) => {
     lastActiveIdRef.current = id
     setActiveItemId(id)

@@ -5,6 +5,17 @@ import { KeyItem } from './KeyItem.jsx'
 import { RAMP } from '../../utils/groupStyles.js'
 import { useRampOrientation } from './useRampOrientation.js'
 
+/**
+ * @import { MapStyleConfig, PatternRegistry, SymbolRegistry } from '../../../../../src/types.js'
+ * @import { MapKeyGroupItem, MapKeyKeyDefinition } from '../../types.js'
+ */
+
+/**
+ * @param {'ramp' | undefined} groupStyle
+ * @param {'horizontal' | 'vertical'} orientation
+ * @param {boolean} hasStroke
+ * @returns {string}
+ */
 const getListClassName = (groupStyle, orientation, hasStroke) => {
   if (!groupStyle) {
     return 'im-c-map-key-list'
@@ -20,13 +31,34 @@ const getListClassName = (groupStyle, orientation, hasStroke) => {
 
 // A ramp's bands stretch to fill their row or column, which point symbols can't, so a ramp
 // group with any symbol entries is shown as a standard group
+/**
+ * @param {'ramp' | undefined} groupStyle
+ * @param {MapKeyKeyDefinition[]} keyDefinitions
+ * @returns {'ramp' | undefined}
+ */
 const getGroupStyle = (groupStyle, keyDefinitions) =>
   groupStyle === RAMP && keyDefinitions.some(keyDefinition => hasSymbol(keyDefinition.style))
     ? undefined
     : groupStyle
 
+/**
+ * @typedef {Object} KeyGroupItemProps
+ * @property {string} headingId
+ * @property {string} [label]
+ * @property {'ramp'} [groupStyle]
+ * @property {MapKeyKeyDefinition[]} keyDefinitions
+ * @property {MapStyleConfig} mapStyle
+ * @property {SymbolRegistry} symbolRegistry
+ * @property {PatternRegistry} patternRegistry
+ */
+
+/**
+ * A group of key entries under a heading.
+ *
+ * @param {KeyGroupItemProps} props
+ */
 export const KeyGroupItem = ({ headingId, label, groupStyle: configuredGroupStyle, keyDefinitions, mapStyle, symbolRegistry, patternRegistry }) => {
-  const listRef = useRef(null)
+  const listRef = useRef(/** @type {HTMLDListElement | null} */ (null))
   const groupStyle = getGroupStyle(configuredGroupStyle, keyDefinitions)
   const isRamp = groupStyle === RAMP
   const hasStroke = isRamp &&

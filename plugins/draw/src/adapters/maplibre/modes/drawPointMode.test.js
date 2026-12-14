@@ -1,6 +1,7 @@
 import { DrawPointMode } from './drawPointMode.js'
 import { createUndoStack } from '../../../utils/undoStack.js'
 import PointFeature from '../../../../../../node_modules/@mapbox/mapbox-gl-draw/src/feature_types/point.js'
+import { MAPBOX_DRAW_EVENTS, CUSTOM_DRAW_EVENTS } from '../drawEvents.js'
 
 const CENTER = { lng: 5, lat: 5 }
 
@@ -143,7 +144,7 @@ describe('DrawPointMode', () => {
       const { ctx, state } = setup()
       ctx.onClick(state, clickEvent(ctx, 1, 2))
       expect(state.point.coordinates).toEqual([1, 2])
-      const created = firedWith(ctx.map, 'draw.create')
+      const created = firedWith(ctx.map, MAPBOX_DRAW_EVENTS.CREATE)
       expect(created).toHaveLength(1)
       expect(created[0].features[0].geometry.coordinates).toEqual([1, 2])
       // Re-id happens via the internal draw.create listener registered in onSetup
@@ -170,7 +171,7 @@ describe('DrawPointMode', () => {
       const { ctx, state } = setup()
       ctx.onClick(state, clickEvent(ctx, 1, 2, { button: 1 }))
       expect(state.point.coordinates).toEqual([])
-      expect(firedWith(ctx.map, 'draw.create')).toHaveLength(0)
+      expect(firedWith(ctx.map, MAPBOX_DRAW_EVENTS.CREATE)).toHaveLength(0)
     })
 
     it('ignores clicks whose target is not the map canvas', () => {
@@ -184,17 +185,17 @@ describe('DrawPointMode', () => {
       ctx.map._drawPreviewValidator = () => ({ valid: false, reason: 'not allowed here' })
       ctx.onClick(state, clickEvent(ctx, 1, 2))
       expect(state.point.coordinates).toEqual([])
-      const blocked = firedWith(ctx.map, 'draw.placementblocked')
+      const blocked = firedWith(ctx.map, CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED)
       expect(blocked).toHaveLength(1)
       expect(blocked[0]).toMatchObject({ reason: 'not allowed here', phase: 'place', mode: 'draw_point' })
-      expect(firedWith(ctx.map, 'draw.create')).toHaveLength(0)
+      expect(firedWith(ctx.map, MAPBOX_DRAW_EVENTS.CREATE)).toHaveLength(0)
     })
 
     it('defaults the blocked reason to null when the veto gives none', () => {
       const { ctx, state } = setup()
       ctx.map._drawPreviewValidator = () => false // no {reason} shape
       ctx.onClick(state, clickEvent(ctx, 1, 2))
-      const blocked = firedWith(ctx.map, 'draw.placementblocked')
+      const blocked = firedWith(ctx.map, CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED)
       expect(blocked[0].reason).toBeNull()
     })
   })
@@ -214,7 +215,7 @@ describe('DrawPointMode', () => {
       ctx.onKeydown(state, { key: 'Enter' })
       ctx.onKeyup(state, { key: 'Enter' })
       expect(state.point.coordinates).toEqual([CENTER.lng, CENTER.lat])
-      expect(firedWith(ctx.map, 'draw.create')).toHaveLength(1)
+      expect(firedWith(ctx.map, MAPBOX_DRAW_EVENTS.CREATE)).toHaveLength(1)
     })
 
     it('does not commit on Enter before onKeydown has marked the session active', () => {
@@ -264,7 +265,7 @@ describe('DrawPointMode', () => {
       const { ctx, state, button } = setup()
       ctx.onVertexButtonClick(state, { target: button })
       expect(state.point.coordinates).toEqual([CENTER.lng, CENTER.lat])
-      expect(firedWith(ctx.map, 'draw.create')).toHaveLength(1)
+      expect(firedWith(ctx.map, MAPBOX_DRAW_EVENTS.CREATE)).toHaveLength(1)
     })
 
     it('a click on an unrelated element does not commit', () => {
@@ -278,7 +279,7 @@ describe('DrawPointMode', () => {
     it('fires draw.cancel regardless of interface type', () => {
       const { ctx, state } = setup({ interfaceType: 'mouse' })
       ctx.onKeyup(state, { key: 'Escape' })
-      expect(firedWith(ctx.map, 'draw.cancel')).toHaveLength(1)
+      expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.CANCEL)).toHaveLength(1)
     })
 
     it('does not throw via the neutralised built-in capital onKeyUp', () => {

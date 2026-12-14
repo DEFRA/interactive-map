@@ -1,4 +1,3 @@
-import React from 'react'
 import { Viewport } from '../components/Viewport/Viewport'
 import { useConfig } from '../store/configContext'
 import { useApp } from '../store/appContext'
@@ -17,7 +16,6 @@ import { hasOpenModalPanel } from '../renderer/slotHelpers.js'
 import { getMapThemeVars } from '../../config/mapTheme.js'
 import { getApplicationModeClass, selectApplicationModes } from '../renderer/applicationModes.js'
 
-// eslint-disable-next-line camelcase, react/jsx-pascal-case
 // sonarjs/disable-next-line function-name
 export const Layout = () => {
   const appConfig = useConfig()

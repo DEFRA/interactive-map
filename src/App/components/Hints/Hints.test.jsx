@@ -1,4 +1,3 @@
-import React from 'react'
 import { render, act } from '@testing-library/react'
 import { Hints } from './Hints.jsx'
 import { useConfig } from '../../store/configContext.js'
@@ -57,6 +56,18 @@ describe('Hints — rendering', () => {
     const { container } = render(<Hints />)
     const desc = container.querySelector('#test-map-keyboard-desc')
     expect(desc.innerHTML).toBe('Shift + ? Arrow keys to move')
+  })
+
+  it('renders entity-encoded markup in the hint text as text', () => {
+    setup()
+    useConfig.mockReturnValue({
+      id: 'test-map',
+      keyboardHintText: 'Press &lt;img src="x" onerror="alert(1)"&gt;'
+    })
+    const { container } = render(<Hints />)
+    const desc = container.querySelector('#test-map-keyboard-desc')
+    expect(desc.querySelector('img')).toBeNull()
+    expect(desc.textContent).toBe('Press <img src="x" onerror="alert(1)">')
   })
 
   it('renders no hint content when there is no active hint', () => {

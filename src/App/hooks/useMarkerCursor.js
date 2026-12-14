@@ -1,6 +1,18 @@
 import { useEffect } from 'react'
 import { isStandaloneLabel } from '../../utils/symbolUtils.js'
 
+/**
+ * @import { RefObject } from 'react'
+ * @import { MarkersState } from '../../types.js'
+ */
+
+/**
+ * Shows a pointer cursor over the viewport while the mouse is over a marker that can be selected.
+ *
+ * @param {MarkersState} markers
+ * @param {boolean} interactActive - whether markers can be selected
+ * @param {RefObject<HTMLElement | null>} viewportRef
+ */
 export const useMarkerCursor = (markers, interactActive, viewportRef) => {
   useEffect(() => {
     if (!interactActive) {
@@ -10,7 +22,7 @@ export const useMarkerCursor = (markers, interactActive, viewportRef) => {
     if (!viewport) {
       return undefined
     }
-    const onMove = (e) => {
+    const onMove = (/** @type {MouseEvent} */ e) => {
       const hit = markers.items.some(marker => {
         if (isStandaloneLabel(marker)) {
           return false

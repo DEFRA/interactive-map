@@ -1,5 +1,9 @@
 import { isShapeDrawMode } from './utils/drawModes.js'
 
+/** @import { Feature } from 'geojson' */
+/** @import { CheckStatus, DrawStateValues } from './types.js' */
+
+/** @type {DrawStateValues} */
 const initialState = {
   mode: null,
   action: null,
@@ -28,6 +32,11 @@ const initialState = {
   undoStackLength: 0
 }
 
+/**
+ * @param {DrawStateValues} state
+ * @param {string | null} payload - the new mode
+ * @returns {DrawStateValues}
+ */
 const setMode = (state, payload) => ({
   ...state,
   mode: payload,
@@ -43,40 +52,100 @@ const setMode = (state, payload) => ({
   canAddPoint: true
 })
 
+/**
+ * @param {DrawStateValues} state
+ * @param {{ name: string | null, isValid?: boolean }} payload - the action, and whether it can be completed
+ * @returns {DrawStateValues}
+ */
 const setAction = (state, payload) => ({
   ...state,
   action: payload.name,
   actionValid: payload.isValid
 })
 
+/**
+ * @param {DrawStateValues} state
+ * @param {{ index: number, numVertices: number | null }} payload - the selected vertex (or -1), and the
+ *   number of vertices
+ * @returns {DrawStateValues}
+ */
 const setSelectedVertexIndex = (state, payload) => ({
   ...state,
   selectedVertexIndex: payload.index,
   numVertices: payload.numVertices
 })
 
+/**
+ * @param {DrawStateValues} state
+ * @param {{ feature?: Feature | null, tempFeature?: Feature | null }} payload - a value left out, or
+ *   undefined, keeps the current one
+ * @returns {DrawStateValues}
+ */
 const setFeature = (state, payload) => ({
   ...state,
   feature: payload.feature === undefined ? state.feature : payload.feature,
   tempFeature: payload.tempFeature === undefined ? state.tempFeature : payload.tempFeature
 })
 
+/**
+ * @param {DrawStateValues} state
+ * @returns {DrawStateValues}
+ */
 const toggleSnap = (state) => ({ ...state, snap: !state.snap })
 
+/**
+ * @param {DrawStateValues} state
+ * @param {unknown} payload - whether there are layers to snap to; read as a boolean
+ * @returns {DrawStateValues}
+ */
 const setHasSnapLayers = (state, payload) => ({ ...state, hasSnapLayers: !!payload })
 
+/**
+ * @param {DrawStateValues} state
+ * @param {number} payload - the undo stack length
+ * @returns {DrawStateValues}
+ */
 const setUndoStackLength = (state, payload) => ({ ...state, undoStackLength: payload })
 
+/**
+ * @param {DrawStateValues} state
+ * @param {CheckStatus} payload - the status of the latest check
+ * @returns {DrawStateValues}
+ */
 const setValidationStatus = (state, payload) => ({ ...state, validationStatus: payload, checkSlow: false })
 
+/**
+ * @param {DrawStateValues} state
+ * @param {unknown} payload - whether the shape can be finished; read as a boolean
+ * @returns {DrawStateValues}
+ */
 const setCanFinish = (state, payload) => ({ ...state, canFinish: !!payload })
 
+/**
+ * @param {DrawStateValues} state
+ * @returns {DrawStateValues}
+ */
 const setCheckSlow = (state) => ({ ...state, checkSlow: true })
 
+/**
+ * @param {DrawStateValues} state
+ * @param {unknown} payload - whether a finished shape is waiting on its check; read as a boolean
+ * @returns {DrawStateValues}
+ */
 const setHolding = (state, payload) => ({ ...state, holding: !!payload })
 
+/**
+ * @param {DrawStateValues} state
+ * @param {unknown} payload - whether the shape being edited is valid; read as a boolean
+ * @returns {DrawStateValues}
+ */
 const setPreviewValid = (state, payload) => ({ ...state, previewValid: !!payload })
 
+/**
+ * @param {DrawStateValues} state
+ * @param {unknown} payload - whether a vertex can be placed; read as a boolean
+ * @returns {DrawStateValues}
+ */
 const setCanAddPoint = (state, payload) => ({ ...state, canAddPoint: !!payload })
 
 const actions = {

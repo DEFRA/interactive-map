@@ -1,4 +1,5 @@
 import { setup, firedWith, DrawLineMode } from './drawMode/__helpers__/harness.js'
+import { MAPBOX_DRAW_EVENTS } from '../drawEvents.js'
 
 const drawVertexMarkers = (ctx, state, geometry) => {
   const display = jest.fn()
@@ -31,7 +32,7 @@ describe('DrawLineMode config', () => {
     const { ctx, state } = setup(DrawLineMode)
     ctx.doClick(state)
     ctx.doClick(state) // same spot → finish (like a double-click)
-    expect(firedWith(ctx.map, 'draw.create')).toHaveLength(1)
+    expect(firedWith(ctx.map, MAPBOX_DRAW_EVENTS.CREATE)).toHaveLength(1)
     expect(ctx.changeMode).toHaveBeenCalledWith('simple_select', { featureIds: [state.line.id] })
   })
 })

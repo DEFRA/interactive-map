@@ -1,5 +1,9 @@
 import { hasSymbol } from '../../../../../../src/utils/symbolUtils.js'
 
+/** @import Feature from 'ol/Feature.js' */
+/** @import { DrawManager } from '../core/OLDrawManager.js' */
+/** @import { OLMapProvider, SymbolDef, SymbolRegistry } from '../types.js' */
+
 /**
  * Resolves a drawn point's symbol-config icon: registers its images with the OL provider (as
  * the MapLibre adapter does with its own provider), then writes the resolved image ids — normal,
@@ -10,6 +14,10 @@ import { hasSymbol } from '../../../../../../src/utils/symbolUtils.js'
 
 // The map's own pixelRatio (device pixel ratio × map-size scale factor) — the same source the
 // datasets plugin rasterises its OL symbols at, so both draw them 1:1.
+/**
+ * @param {OLMapProvider | undefined} mapProvider
+ * @returns {number}
+ */
 export const getPixelRatio = (mapProvider) => mapProvider?.map?.getPixelRatio?.() || 1
 
 /**
@@ -17,10 +25,10 @@ export const getPixelRatio = (mapProvider) => mapProvider?.map?.getPixelRatio?.(
  * A no-op for points with no symbol config (nothing to render as an icon).
  *
  * @param {Object} params
- * @param {Object} params.manager - OLDrawManager (needs store.source, mapStyle, symbolRegistry)
- * @param {Object} params.mapProvider - OpenLayersProvider (needs addSymbolsToMap and the
+ * @param {DrawManager} params.manager - OLDrawManager (needs store.source, mapStyle, symbolRegistry)
+ * @param {OLMapProvider} params.mapProvider - OpenLayersProvider (needs addSymbolsToMap and the
  *   active/selected image id lookups)
- * @param {import('ol/Feature.js').default} params.olFeature
+ * @param {Feature} params.olFeature
  * @param {number} [params.pixelRatioOverride] - use this instead of the map's pixelRatio, for
  *   callers (MAP_SET_PIXEL_RATIO) that already have the freshly set value
  * @param {number} [params.refreshId] - set by refreshAllPointSymbols; the result is dropped if a
@@ -33,7 +41,9 @@ export const resolvePointSymbol = async ({ manager, mapProvider, olFeature, pixe
     return
   }
 
-  const { symbolRegistry, mapStyle } = manager
+  const { mapStyle } = manager
+  // The draw plugin always creates the manager with the app's symbol registry
+  const symbolRegistry = /** @type {SymbolRegistry} */ (manager.symbolRegistry)
   const pixelRatio = pixelRatioOverride ?? getPixelRatio(mapProvider)
 
   await mapProvider.addSymbolsToMap([properties], mapStyle, symbolRegistry, pixelRatio)
@@ -48,7 +58,8 @@ export const resolvePointSymbol = async ({ manager, mapProvider, olFeature, pixe
     symbolImageId,
     symbolActiveImageId: mapProvider.getActiveSymbolImageId(symbolImageId),
     symbolSelectedImageId: mapProvider.getSelectedSymbolImageId(symbolImageId),
-    symbolImageAnchor: symbolRegistry.getSymbolDef(properties).anchor,
+    // The symbol is known, since its image id resolved
+    symbolImageAnchor: /** @type {SymbolDef} */ (symbolRegistry.getSymbolDef(properties)).anchor,
     // ol/style/Icon draws its source canvas at native pixel size — core/styles.js reads this
     // back to apply `scale: 1 / symbolPixelRatio`, correcting for the canvas being rasterised
     // at pixelRatio device pixels for crispness.
@@ -61,10 +72,10 @@ export const resolvePointSymbol = async ({ manager, mapProvider, olFeature, pixe
  * the rasterised image (colours, and pixel-ratio-scaled dimensions) depends on both.
  *
  * @param {Object} params
- * @param {Object} params.manager
- * @param {Object} params.mapProvider
+ * @param {DrawManager} params.manager
+ * @param {OLMapProvider} params.mapProvider
  * @param {number} [params.pixelRatioOverride] - see resolvePointSymbol
- * @returns {Promise<void>}
+ * @returns {Promise<void[]>}
  */
 export const refreshAllPointSymbols = ({ manager, mapProvider, pixelRatioOverride }) => {
   // Refreshes overlap when the map size or style changes again before one finishes; only the

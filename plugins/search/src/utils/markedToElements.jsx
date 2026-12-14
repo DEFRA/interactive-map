@@ -5,6 +5,8 @@ const MARK_TAG = /^<\/?mark>$/i
 /**
  * Converts a suggestion's `marked` string to React children. Bare `<mark>` and `</mark>` tags
  * become `<mark>` elements; everything else, including any other markup, is rendered as text.
+ *
+ * @param {string} [marked]
  */
 export const markedToElements = (marked = '') => {
   let isMarked = false

@@ -1,4 +1,5 @@
 import { createHarness, dragEvt } from './__helpers__/harness.js'
+import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
 
 const activeFeatureTarget = { properties: { active: 'true', meta: 'feature' } }
 
@@ -80,7 +81,7 @@ describe('pointerHandlers', () => {
     map._drawPreviewValidator = () => false // no {reason} shape
     ctx.onClick(state, { featureTarget: undefined, lngLat: { lng: 9, lat: 9 }, point: { x: 90, y: 90 } })
     expect(state.feature.coordinates).toEqual([5, 5])
-    expect(map.fire).toHaveBeenCalledWith('draw.placementblocked', expect.objectContaining({ reason: null }))
+    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED, expect.objectContaining({ reason: null }))
     expect(map._undoStack).toHaveLength(0)
   })
 
@@ -108,7 +109,7 @@ describe('pointerHandlers', () => {
     state.getSnapEnabled = () => true
     map._snapInstance = { status: true, snapStatus: false, snapCoords: null, snapToClosestPoint: jest.fn() }
     ctx.onDrag(state, dragEvt(3, 3))
-    expect(map.fire).not.toHaveBeenCalledWith('draw.geometrychange', expect.anything())
+    expect(map.fire).not.toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, expect.anything())
     expect(state.feature.coordinates).toEqual([5, 5])
   })
 
@@ -116,7 +117,7 @@ describe('pointerHandlers', () => {
     const { ctx, state, map } = createHarness()
     Object.assign(state, { canDragMove: true, dragMoveLocation: { lng: 0, lat: 0 } })
     const fired = []
-    map.on('draw.geometrychange', (feature) => fired.push([...feature.coordinates]))
+    map.on(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, (feature) => fired.push([...feature.coordinates]))
     ctx.onDrag(state, dragEvt(2, 2))
     expect(fired).toEqual([[7, 7]])
   })
@@ -129,7 +130,7 @@ describe('pointerHandlers', () => {
     // no snap → stock DirectSelect.onDrag/dragFeature moves the point via moveFeatures
     Object.assign(state, { canDragMove: true, dragMoveLocation: { lng: 0, lat: 0 } })
     ctx.onDrag(state, dragEvt(2, 2))
-    expect(map.fire).toHaveBeenCalledWith('draw.geometrychange', expect.anything())
+    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, expect.anything())
     expect(state.feature.coordinates).toEqual([7, 7])
 
     // snap enabled but inactive → resolves via dragging still (canDragMove true)

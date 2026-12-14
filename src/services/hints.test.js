@@ -28,6 +28,11 @@ describe('show', () => {
     expect(announce).toHaveBeenCalledWith('Enter to select', 'ambient')
   })
 
+  it('leaves aria-hidden content out of the announcement and decodes entities', () => {
+    hints.show('Pan &amp; zoom <kbd aria-hidden="true">?</kbd>')
+    expect(announce).toHaveBeenCalledWith('Pan & zoom', 'ambient')
+  })
+
   it('calls announce with custom text when announce option is provided', () => {
     hints.show('<kbd>Alt+K</kbd> help', { announce: 'Press Alt+K for keyboard controls' })
     expect(announce).toHaveBeenCalledWith('Press Alt+K for keyboard controls', 'ambient')

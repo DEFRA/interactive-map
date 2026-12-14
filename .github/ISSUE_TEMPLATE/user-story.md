@@ -9,8 +9,8 @@ assignees: ''
 
 ## User story
 
-As a **<type of user>**  
-I want **<a capability or behaviour>**  
+As a **<type of user>**
+I want **<a capability or behaviour>**
 So that **<the benefit or outcome>**
 
 ---

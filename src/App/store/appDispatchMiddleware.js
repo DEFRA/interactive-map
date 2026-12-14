@@ -5,25 +5,51 @@ import { deepMerge } from '../../utils/deepMerge.js'
 import { allowedSlots } from '../renderer/slots.js'
 import { logger } from '../../services/logger.js'
 
+/**
+ * @import { AppAction, AppStateValues, EventBus, HostButtonDefinition, OpenPanel, PanelDefinition,
+ *   PanelOpenProps, RegisteredControl, RegisteredPanel } from '../../types.js'
+ * @import { Breakpoint } from '../../utils/detectBreakpoint.js'
+ */
+
+/** @typedef {Record<string, RegisteredPanel>} PanelConfig */
+
+/** @type {Breakpoint[]} */
 const BREAKPOINTS = ['mobile', 'tablet', 'desktop']
 
+/** @type {Array<'visibleGeometry' | 'preferPan' | 'paddingPercent'>} */
 const VISIBLE_GEOMETRY_KEYS = ['visibleGeometry', 'preferPan', 'paddingPercent']
 
 // The panel's visibleGeometry options that are set. Sent with the opened event for a panel that
 // opens as it's added, as the panel registry may not have its config yet
+/**
+ * @param {Pick<PanelDefinition, 'visibleGeometry' | 'preferPan' | 'paddingPercent'>} source
+ * @returns {Record<string, unknown>}
+ */
 const getVisibleGeometryOptions = (source) => Object.fromEntries(
   VISIBLE_GEOMETRY_KEYS.filter(key => source[key] !== undefined).map(key => [key, source[key]])
 )
 
+/**
+ * @param {string} panelId
+ * @param {AppStateValues} state
+ * @returns {boolean}
+ */
 const isOpen = (panelId, state) => Boolean(state.openPanels?.[panelId])
 
 /**
  * Determines which panels were implicitly closed when opening a new panel
+ *
+ * @param {string} panelId
+ * @param {Record<string, OpenPanel>} previousOpenPanels
+ * @param {Breakpoint} breakpoint
+ * @param {PanelConfig} panelConfig
+ * @returns {string[]}
  */
 function getClosedPanelIds (panelId, previousOpenPanels, breakpoint, panelConfig) {
   const bpConfig = panelConfig[panelId]?.[breakpoint]
   const isExclusiveNonModal = !!bpConfig?.exclusive && !bpConfig?.modal
   const isModal = !!bpConfig?.modal
+  /** @type {string[]} */
   const closedPanelIds = []
 
   if (isModal) {
@@ -56,6 +82,11 @@ function getClosedPanelIds (panelId, previousOpenPanels, breakpoint, panelConfig
 
 /**
  * Emits close events for implicitly closed panels, then the open event
+ *
+ * @param {{ panelId: string, props?: PanelOpenProps }} payload - the OPEN_PANEL payload
+ * @param {AppStateValues} previousState
+ * @param {PanelConfig | undefined} panelConfig
+ * @param {EventBus} eventBus
  */
 function emitOpenPanelEvents ({ panelId, props }, previousState, panelConfig, eventBus) {
   // The reducer leaves this panel unopened. Skip the opened event, and don't
@@ -86,14 +117,20 @@ function emitOpenPanelEvents ({ panelId, props }, previousState, panelConfig, ev
 }
 
 /**
- * Handles side effects for actions
+ * Handles side effects for actions. Each action's type determines the shape of its payload, which
+ * is asserted in each branch below.
+ *
+ * @param {AppAction} action
+ * @param {AppStateValues} previousState
+ * @param {PanelConfig | undefined} panelConfig
+ * @param {EventBus} eventBus
  */
 export function handleActionSideEffects (action, previousState, panelConfig, eventBus) {
   const { type, payload } = action
 
   if (type === 'CLOSE_PANEL') {
     queueMicrotask(() => {
-      eventBus.emit(events.APP_PANEL_CLOSED, { panelId: payload })
+      eventBus.emit(events.APP_PANEL_CLOSED, { panelId: /** @type {string} */ (payload) })
     })
   }
 
@@ -107,11 +144,16 @@ export function handleActionSideEffects (action, previousState, panelConfig, eve
   }
 
   if (type === 'OPEN_PANEL') {
-    emitOpenPanelEvents(payload, previousState, panelConfig, eventBus)
+    emitOpenPanelEvents(
+      /** @type {{ panelId: string, props?: PanelOpenProps }} */ (payload),
+      previousState,
+      panelConfig,
+      eventBus
+    )
   }
 
   if (type === 'ADD_BUTTON') {
-    const { id, config } = payload
+    const { id, config } = /** @type {{ id: string, config: HostButtonDefinition }} */ (payload)
     const mergedConfig = deepMerge(defaultButtonConfig, config)
     BREAKPOINTS.forEach(bp => {
       const slot = mergedConfig[bp]?.slot
@@ -122,7 +164,7 @@ export function handleActionSideEffects (action, previousState, panelConfig, eve
   }
 
   if (type === 'ADD_CONTROL') {
-    const { id, config } = payload
+    const { id, config } = /** @type {{ id: string, config: Omit<RegisteredControl, 'id'> }} */ (payload)
     const mergedConfig = deepMerge(defaultControlConfig, config)
     BREAKPOINTS.forEach(bp => {
       const slot = mergedConfig[bp]?.slot
@@ -133,7 +175,7 @@ export function handleActionSideEffects (action, previousState, panelConfig, eve
   }
 
   if (type === 'ADD_PANEL') {
-    const { id, config } = payload
+    const { id, config } = /** @type {{ id: string, config: PanelDefinition }} */ (payload)
     const mergedConfig = deepMerge(defaultPanelConfig, config)
     BREAKPOINTS.forEach(bp => {
       const slot = mergedConfig[bp]?.slot

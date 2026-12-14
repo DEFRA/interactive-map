@@ -4,8 +4,8 @@
  *
  * @param {Object} config - Component configuration.
  * @param {string} config.behaviour - The behaviour mode.
- * @param {number} config.hybridWidth - Custom threshold for hybrid switch (optional).
- * @param {number} config.maxMobileWidth - Fallback threshold if hybridWidth not set.
+ * @param {number | null} [config.hybridWidth] - Custom threshold for hybrid switch.
+ * @param {number | null} [config.maxMobileWidth] - Fallback threshold if hybridWidth not set.
  * @returns {boolean} True if hybrid should be fullscreen.
  */
 export const isHybridFullscreen = (config) => {
@@ -22,8 +22,8 @@ export const isHybridFullscreen = (config) => {
  *
  * @param {Object} config - Component configuration.
  * @param {string} config.behaviour - The behaviour mode.
- * @param {number} [config.hybridWidth] - Custom threshold for hybrid switch.
- * @param {number} [config.maxMobileWidth] - Fallback threshold if hybridWidth not set.
+ * @param {number | null} [config.hybridWidth] - Custom threshold for hybrid switch.
+ * @param {number | null} [config.maxMobileWidth] - Fallback threshold if hybridWidth not set.
  * @returns {boolean} True if fullscreen mode should be active.
  */
 export const getIsFullscreen = (config) => {

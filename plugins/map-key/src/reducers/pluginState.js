@@ -1,3 +1,9 @@
+/**
+ * @import { MapKeySymbolDefinition } from '../index.js'
+ * @import { MapKeyDatasetRegistry, MapKeyKeyDefinition, MapKeyStateGroup, MapKeyStateValues } from '../types.js'
+ */
+
+/** @type {MapKeyStateValues} */
 const initialState = {
   keyDefinitions: [],
   groups: [],
@@ -5,13 +11,29 @@ const initialState = {
   datasetRegistry: null
 }
 
+/**
+ * @param {string} [label]
+ * @returns {string | null}
+ */
 const labelToId = (label) => label ? label.toLowerCase().replace(/\s+/g, '-') : null
+/**
+ * @param {string} id
+ * @param {string | null} groupId
+ * @param {string} [groupLabel]
+ * @returns {MapKeyStateGroup}
+ */
 const createNewGroup = (id, groupId, groupLabel) => {
   return groupId
     ? { id: groupId, type: 'group', groupLabel }
     : { id, type: 'flat' }
 }
 
+/**
+ * @param {MapKeyStateValues} state
+ * @param {string} id
+ * @param {string | null} groupId
+ * @returns {MapKeyStateGroup | undefined}
+ */
 const findGroup = (state, id, groupId) => {
   return state.groups.find(group => {
     return (group.type === 'group' && group.id === groupId) ||
@@ -19,6 +41,11 @@ const findGroup = (state, id, groupId) => {
   })
 }
 
+/**
+ * @param {MapKeyStateValues} state
+ * @param {MapKeySymbolDefinition} keyDefinition
+ * @returns {MapKeyStateValues}
+ */
 const addSymbol = (state, keyDefinition) => {
   const { id, groupLabel } = keyDefinition
   const groupId = keyDefinition.groupId || labelToId(groupLabel)
@@ -28,12 +55,13 @@ const addSymbol = (state, keyDefinition) => {
   const newGroup = existingGroup ? null : createNewGroup(id, groupId, groupLabel)
   // Add the new group to the state if it was created
   const groups = newGroup ? [...state.groups, newGroup] : state.groups
-  // Add the key definition to the state
-  const keyDefinitions = [...state.keyDefinitions, {
+  // Add the key definition to the state. Cast: the key components need a style with a strokeWidth,
+  // which `addSymbol` does not require or default
+  const keyDefinitions = [...state.keyDefinitions, /** @type {MapKeyKeyDefinition} */ ({
     ...keyDefinition,
     type: 'manual',
     ...(groupId ? { groupId } : {})
-  }]
+  })]
 
   // Return the updated state with the new key definitions and groups
   return {
@@ -43,6 +71,11 @@ const addSymbol = (state, keyDefinition) => {
   }
 }
 
+/**
+ * @param {MapKeyStateValues} state
+ * @param {{ id: string }} keyDefinition
+ * @returns {MapKeyStateValues}
+ */
 const removeSymbol = (state, keyDefinition) => {
   const { id } = keyDefinition
   return {
@@ -51,6 +84,11 @@ const removeSymbol = (state, keyDefinition) => {
   }
 }
 
+/**
+ * @param {MapKeyStateValues} state
+ * @param {MapKeyStateGroup[]} groups
+ * @returns {MapKeyStateValues}
+ */
 const addKeyGroups = (state, groups) => {
   return {
     ...state,
@@ -58,6 +96,11 @@ const addKeyGroups = (state, groups) => {
   }
 }
 
+/**
+ * @param {MapKeyStateValues} state
+ * @param {MapKeyDatasetRegistry | null} datasetRegistry
+ * @returns {MapKeyStateValues}
+ */
 const setDatasetRegistry = (state, datasetRegistry) => ({ ...state, datasetRegistry })
 
 const actions = {

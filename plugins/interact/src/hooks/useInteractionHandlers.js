@@ -4,13 +4,44 @@ import { getFeaturesAtPoint, findMatchingFeature, buildLayerConfigMap } from '..
 import { isStandaloneLabel } from '../../../../src/utils/symbolUtils.js'
 
 /**
+ * @import { RefObject } from 'react'
+ * @import { Geometry } from 'geojson'
+ * @import { AppState, EventBus, MapFeature, MarkerOptions, PluginAction, PluginServices }
+ *   from '../../../../src/types.js'
+ * @import { InteractLayerConfig } from '../index.js'
+ * @import { ToggleSelectedFeaturesPayload } from '../reducer.js'
+ * @import {
+ *   FeatureMatch, HandleInteraction, InteractionMode, InteractMapProvider, InteractMapState, InteractMarkers,
+ *   InteractPluginState, SelectedFeature
+ * } from '../types.js'
+ */
+
+/**
+ * A rendered feature as logged in debug mode. Providers may add the layer type and source layer.
+ *
+ * @typedef {MapFeature & { layer: { type?: string }, sourceLayer?: string }} DebugFeature
+ */
+
+/**
+ * The selection last reported in `interact:selectionchange`.
+ *
+ * @typedef {{ features: SelectedFeature[], markers: string[] }} EmittedSelection
+ */
+
+/**
+ * @callback DispatchAction
+ * @param {PluginAction} action
+ * @returns {void}
+ */
+
+/**
  * Returns the id of the first DOM marker whose visual bounds contain the given point.
  *
  * MAP_CLICK point is container-relative; getBoundingClientRect is viewport-relative.
  * We convert by subtracting the markers container's top-left (.im-c-viewport__markers has
  * inset:0 over the same area as the map canvas, giving the correct offset).
  *
- * @param {Object} markers - markers object from mapState (has .items and .markerRefs)
+ * @param {InteractMarkers} markers - markers object from mapState (has .items and .markerRefs)
  * @param {{ x: number, y: number }} point - container-relative pixel coordinates
  * @param {number} scale - mapState.mapSizeScale (e.g. 1.5 for medium)
  * @returns {string|null}
@@ -36,7 +67,15 @@ const findMarkerAtPoint = (markers, point, scale) => {
   return null
 }
 
+/**
+ * Emits `interact:selectionchange` when the selection changes, except while it stays empty.
+ *
+ * @param {EventBus} eventBus
+ * @param {SelectedFeature[]} selectedFeatures
+ * @param {string[]} selectedMarkers
+ */
 const useSelectionChangeEmitter = (eventBus, selectedFeatures, selectedMarkers) => {
+  /** @type {RefObject<EmittedSelection | null>} */
   const lastEmittedSelectionChange = useRef(null)
 
   useEffect(() => {
@@ -64,9 +103,9 @@ const useSelectionChangeEmitter = (eventBus, selectedFeatures, selectedMarkers) 
  * Uses flood-fill: starts from features[0] and repeatedly adds any feature that
  * touches the growing connected set, until no more can be added.
  *
- * @param {Array} features - Current selection minus the feature being deselected.
+ * @param {SelectedFeature[]} features - Current selection minus the feature being deselected.
  *   Each feature must have an enriched `geometry` (set by the provider at selection time).
- * @returns {Array|null} The connected sub-group anchored at features[0],
+ * @returns {SelectedFeature[]|null} The connected sub-group anchored at features[0],
  *   or null if all features are already contiguous (no trimming needed).
  */
 const trimToContiguousGroup = (features) => {
@@ -91,6 +130,13 @@ const trimToContiguousGroup = (features) => {
   return [...connected].map(idx => features[idx])
 }
 
+/**
+ * @param {string | number} featureId
+ * @param {boolean} multiSelect
+ * @param {InteractLayerConfig} config
+ * @param {{ properties: Record<string, unknown> | null, geometry: Geometry }} feature
+ * @returns {ToggleSelectedFeaturesPayload}
+ */
 const buildTogglePayload = (featureId, multiSelect, config, feature) => ({
   featureId,
   multiSelect,
@@ -116,8 +162,13 @@ const buildTogglePayload = (featureId, multiSelect, config, feature) => ({
  * Returns false (no-op) when the click is a straightforward toggle that does
  * not violate contiguity, leaving the caller to dispatch normally.
  *
- * @param {{ featureId, feature, config, selectedFeatures, dispatch, multiSelect }} params
- *   feature.geometry must already be enriched by the provider before calling.
+ * @param {Object} params - feature.geometry must already be enriched by the provider before calling.
+ * @param {string | number} params.featureId
+ * @param {MapFeature} params.feature
+ * @param {InteractLayerConfig} params.config
+ * @param {SelectedFeature[]} params.selectedFeatures
+ * @param {DispatchAction} params.dispatch
+ * @param {boolean} params.multiSelect
  * @returns {boolean} True if this function dispatched; false if the caller should.
  */
 const resolveContiguousDispatch = ({ featureId, feature, config, selectedFeatures, dispatch, multiSelect }) => {
@@ -159,6 +210,10 @@ const resolveContiguousDispatch = ({ featureId, feature, config, selectedFeature
   return true
 }
 
+/**
+ * @param {[number, number]} coords
+ * @param {DebugFeature[]} features
+ */
 const logDebugFeatures = (coords, features) => {
   const [lng, lat] = coords
   console.groupCollapsed(`[interact] click (${lng.toFixed(4)}, ${lat.toFixed(4)}) — ${features.length} feature${features.length !== 1 ? 's' : ''}`) // NOSONAR
@@ -177,11 +232,19 @@ const logDebugFeatures = (coords, features) => {
  * marker hit-testing is never performed.
  *
  * @param {Object} deps
- * @param {Object} deps.mapState - Map state including markers and mapSizeScale
- * @param {Object} deps.pluginState - Plugin state including interactionModes, layers, etc.
- * @param {Object} deps.services - Services including eventBus
- * @param {Object} deps.mapProvider - Map provider instance for feature queries
- * @returns {{ handleInteraction: Function }}
+ * @param {InteractMapProvider} deps.mapProvider - Map provider instance for feature queries
+ * @param {InteractLayerConfig[]} deps.layers
+ * @param {InteractionMode[]} deps.interactionModes
+ * @param {boolean} deps.multiSelect
+ * @param {DispatchAction} deps.dispatch
+ * @param {InteractMarkers} deps.markers
+ * @param {Record<string, InteractLayerConfig>} deps.layerConfigMap
+ * @param {boolean} [deps.debug]
+ * @param {number} [deps.tolerance]
+ * @param {(match: FeatureMatch) => void} deps.processFeatureMatch
+ * @param {(event: { coords: [number, number] }) => void} deps.processFallback
+ * @param {number} deps.scale - mapState.mapSizeScale
+ * @returns {HandleInteraction}
  */
 const useHandleInteraction = ({ mapProvider, layers, interactionModes, multiSelect, dispatch, markers, layerConfigMap, debug, tolerance, processFeatureMatch, processFallback, scale }) => {
   return useCallback(({ point, coords }) => {
@@ -208,19 +271,38 @@ const useHandleInteraction = ({ mapProvider, layers, interactionModes, multiSele
   }, [mapProvider, layers, interactionModes, multiSelect, dispatch, markers, layerConfigMap, debug, tolerance, processFeatureMatch, processFallback, scale])
 }
 
+/**
+ * Sets up the handler for map clicks and selects at the cross hair, and emits selection changes.
+ *
+ * @param {Object} options
+ * @param {InteractMapState} options.mapState
+ * @param {AppState} [options.appState] - passed by InteractInit, but not used
+ * @param {InteractPluginState} options.pluginState
+ * @param {PluginServices} options.services
+ * @param {InteractMapProvider} options.mapProvider
+ * @returns {{ handleInteraction: HandleInteraction }}
+ */
 export const useInteractionHandlers = ({ mapState, pluginState, services, mapProvider }) => {
   const { markers, mapSizeScale: scale } = mapState
   const {
     dispatch, layers, interactionModes, multiSelect, contiguous,
     marker: markerOptions, tolerance, selectedFeatures, selectedMarkers,
     deselectOnClickOutside
-  } = pluginState
+    // Cast: interactions are only handled while enabled, and enable() always sets the modes and the
+    // marker options (from DEFAULTS when not given)
+  } = /** @type {InteractPluginState & { interactionModes: InteractionMode[], marker: MarkerOptions }} */ (
+    pluginState
+  )
   const { eventBus } = services
   const layerConfigMap = buildLayerConfigMap(layers)
 
-  const processFeatureMatch = useCallback(({ feature, config }) => {
+  const processFeatureMatch = useCallback(/** @param {FeatureMatch} match */ ({ feature, config }) => {
     markers.remove('location')
-    const featureId = feature.properties?.[config.idProperty] ?? feature.id
+    // Casts: without an idProperty the lookup finds nothing and the feature's own id is used, and
+    // identifier property values are strings or numbers
+    const featureId = /** @type {string | number | null | undefined} */ (
+      feature.properties?.[/** @type {string} */ (config.idProperty)]
+    ) ?? feature.id
     if (featureId == null) {
       return
     }
@@ -237,7 +319,7 @@ export const useInteractionHandlers = ({ mapState, pluginState, services, mapPro
     dispatch({ type: 'TOGGLE_SELECTED_FEATURES', payload: buildTogglePayload(featureId, multiSelect, config, enrichedFeature) })
   }, [markers, dispatch, multiSelect, contiguous, selectedFeatures, mapProvider])
 
-  const processFallback = useCallback(({ coords }) => {
+  const processFallback = useCallback(/** @param {{ coords: [number, number] }} event */ ({ coords }) => {
     const canPlace = interactionModes.includes('placeMarker')
     if (!canPlace && !deselectOnClickOutside) {
       return

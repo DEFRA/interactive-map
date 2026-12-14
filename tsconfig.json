@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "esModuleInterop": true,
+    "jsx": "react-jsx",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ES2022",
+    "types": []
+  },
+  "include": [
+    "src",
+    "plugins",
+    "providers",
+    "types"
+  ],
+  "exclude": [
+    "**/dist",
+    "**/node_modules",
+    "**/*.test.js",
+    "**/*.test.jsx",
+    "**/__helpers__",
+    "**/__mocks__",
+    "**/__data__",
+    "src/test-utils.js"
+  ]
+}

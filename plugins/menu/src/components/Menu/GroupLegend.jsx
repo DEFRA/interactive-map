@@ -1,3 +1,11 @@
+/** @import { ReactNode } from 'react' */
+/** @import { MenuGroupConfig } from '../../types.js' */
+
+/**
+ * Wraps a group's options in a fieldset with a legend, when the group has a label.
+ *
+ * @param {{ menuGroup: MenuGroupConfig, children?: ReactNode }} props
+ */
 export const GroupLegend = ({ menuGroup, children }) => {
   const label = menuGroup.groupLabel || menuGroup.label
   if (!label) {

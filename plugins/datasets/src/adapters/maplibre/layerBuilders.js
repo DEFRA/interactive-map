@@ -1,7 +1,22 @@
 import { getValueForStyle } from '../../../../../src/utils/getValueForStyle.js'
 
+/**
+ * @import { Map as MaplibreMap, AddLayerObject } from 'maplibre-gl'
+ * @import { SourceSpecification } from '@maplibre/maplibre-gl-style-spec'
+ * @import { MapStyleConfig, PatternRegistry, SymbolRegistry } from '../../../../../src/types.js'
+ * @import { MaplibreDatasetsProvider } from '../../types.js'
+ * @import { MapLibreDataset } from './registry/mapLibreDataset.js'
+ */
+
 // ─── Fill layer ───────────────────────────────────────────────────────────────
 
+/**
+ * @param {MaplibreMap} map
+ * @param {MapLibreDataset} registryDataset
+ * @param {string} mapStyleId
+ * @param {PatternRegistry} patternRegistry
+ * @param {number} [pixelRatio]
+ */
 export const addFillLayer = (map, registryDataset, mapStyleId, patternRegistry, pixelRatio = 1) => {
   const { hasFill, fillLayerId } = registryDataset
   if (!(hasFill && fillLayerId) || map.getLayer(fillLayerId)) {
@@ -11,15 +26,22 @@ export const addFillLayer = (map, registryDataset, mapStyleId, patternRegistry, 
   const paint = patternImageId
     ? { 'fill-pattern': patternImageId, 'fill-opacity': registryDataset.opacity }
     : { 'fill-color': getValueForStyle(registryDataset.style.fill, mapStyleId), 'fill-opacity': registryDataset.opacity }
-  map.addLayer(registryDataset.getFillSource(paint))
+  // The layer is in the style spec's form (the dataset's filter is a style spec expression)
+  map.addLayer(/** @type {AddLayerObject} */ (registryDataset.getFillSource(paint)))
 }
 
 // ─── Stroke layer ─────────────────────────────────────────────────────────────
 
+/**
+ * @param {MaplibreMap} map
+ * @param {MapLibreDataset} registryDataset
+ * @param {string} mapStyleId
+ */
 export const addStrokeLayer = (map, registryDataset, mapStyleId) => {
   const { hasStroke, strokeLayerId } = registryDataset
 
-  if (!hasStroke || map.getLayer(strokeLayerId)) {
+  // A dataset with a stroke has a stroke layer id
+  if (!hasStroke || map.getLayer(/** @type {string} */ (strokeLayerId))) {
     return
   }
   const paint = {
@@ -29,11 +51,19 @@ export const addStrokeLayer = (map, registryDataset, mapStyleId) => {
     ...(registryDataset.style.strokeDashArray ? { 'line-dasharray': registryDataset.style.strokeDashArray } : {})
   }
   const strokeSource = registryDataset.getStrokeSource(paint)
-  map.addLayer(strokeSource)
+  // The layer is in the style spec's form (the dataset's filter is a style spec expression)
+  map.addLayer(/** @type {AddLayerObject} */ (strokeSource))
 }
 
 // ─── Symbol layer ─────────────────────────────────────────────────────────────
 
+/**
+ * @param {MaplibreDatasetsProvider} mapProvider
+ * @param {MapLibreDataset} registryDataset
+ * @param {MapStyleConfig} mapStyle
+ * @param {SymbolRegistry} symbolRegistry
+ * @param {number} pixelRatio
+ */
 export const addSymbolLayer = (mapProvider, registryDataset, mapStyle, symbolRegistry, pixelRatio) => {
   const { map } = mapProvider
   const { hasSymbol, symbolLayerId } = registryDataset
@@ -42,7 +72,10 @@ export const addSymbolLayer = (mapProvider, registryDataset, mapStyle, symbolReg
   if (!symbolDef) { return }
   const imageId = symbolRegistry.getSymbolImageId(registryDataset.style, mapStyle, 'normal', pixelRatio)
   if (!imageId) { return }
-  map.addLayer(registryDataset.getSymbolSource(imageId, mapProvider.getSymbolIconLayout(symbolDef)))
+  // The layer is in the style spec's form (the dataset's filter is a style spec expression)
+  map.addLayer(/** @type {AddLayerObject} */ (
+    registryDataset.getSymbolSource(imageId, mapProvider.getSymbolIconLayout(symbolDef))
+  ))
 }
 
 // ─── Dataset layers ───────────────────────────────────────────────────────────
@@ -50,19 +83,21 @@ export const addSymbolLayer = (mapProvider, registryDataset, mapStyle, symbolReg
 /**
  * Add all layers (and source if needed) for a dataset.
  * Returns the sourceId so the caller can track the datasetId → sourceId mapping.
- * @param {Object} mapProvider - MapLibreProvider (its map, and symbol icon placement)
- * @param {Object} registryDataset
- * @param {Object} mapStyle - Current map style config (provides id, selectedColor, haloColor)
- * @param {Object} symbolRegistry
- * @param {Object} patternRegistry
+ * @param {MaplibreDatasetsProvider} mapProvider - MapLibreProvider (its map, and symbol icon placement)
+ * @param {MapLibreDataset} registryDataset
+ * @param {MapStyleConfig & { id: string }} mapStyle - Current map style config (provides id, selectedColor,
+ *   haloColor)
+ * @param {SymbolRegistry} symbolRegistry
+ * @param {PatternRegistry} patternRegistry
  * @param {number} pixelRatio - Device pixel ratio × map size scale factor
- * @returns {string} sourceId
+ * @returns {string | undefined} sourceId (undefined for a sublayer, whose dataset owns the source)
  */
 export const addDatasetLayers = (mapProvider, registryDataset, mapStyle, symbolRegistry, patternRegistry, pixelRatio) => {
   const { map } = mapProvider
   const { sourceId, source } = registryDataset
   if (source && !map.getSource(sourceId)) {
-    map.addSource(sourceId, source)
+    // Known issue: a single `tiles` URL string is passed on as is, though MapLibre expects an array
+    map.addSource(sourceId, /** @type {SourceSpecification} */ (source))
   }
   const mapStyleId = mapStyle.id
   addSymbolLayer(mapProvider, registryDataset, mapStyle, symbolRegistry, pixelRatio)

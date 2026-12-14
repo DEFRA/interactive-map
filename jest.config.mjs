@@ -23,6 +23,8 @@ export default {
     coveragePathIgnorePatterns: [
       '/__mocks__/',
       '<rootDir>/test/',
+      '<rootDir>/.storybook/',
+      '<rootDir>/vitest.config.js',
       '/__data__/',
       '/node_modules/',
       '<rootDir>/public',

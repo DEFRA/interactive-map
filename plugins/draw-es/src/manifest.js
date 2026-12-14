@@ -6,6 +6,8 @@ import { editFeature } from './api/editFeature.js'
 import { addFeature } from './api/addFeature.js'
 import { deleteFeature } from './api/deleteFeature.js'
 
+/** @import { DrawEsCallbackContext } from './types.js' */
+
 const buttonSlots = {
   mobile: { slot: 'actions', showLabel: true },
   tablet: { slot: 'actions', showLabel: true },
@@ -24,14 +26,14 @@ export const manifest = {
     id: 'drawDone',
     label: 'Done',
     variant: 'primary',
-    hiddenWhen: ({ pluginState }) => !pluginState.mode,
-    enableWhen: ({ pluginState }) => !!pluginState.tempFeature,
+    hiddenWhen: (/** @type {DrawEsCallbackContext} */ { pluginState }) => !pluginState.mode,
+    enableWhen: (/** @type {DrawEsCallbackContext} */ { pluginState }) => !!pluginState.tempFeature,
     ...buttonSlots
   }, {
     id: 'drawCancel',
     label: 'Cancel',
     variant: 'tertiary',
-    hiddenWhen: ({ pluginState }) => !pluginState.mode,
+    hiddenWhen: (/** @type {DrawEsCallbackContext} */ { pluginState }) => !pluginState.mode,
     ...buttonSlots
   }],
 

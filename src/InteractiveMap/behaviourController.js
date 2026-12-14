@@ -3,6 +3,12 @@ import { isHybridFullscreen } from '../utils/getIsFullscreen.js'
 import { updateDOMState } from './domStateManager.js'
 import { EVENTS } from '../config/events.js'
 
+/**
+ * @import { ResolvedConfig } from '../types.js'
+ * @import { BreakpointDetector } from '../utils/detectBreakpoint.js'
+ * @import InteractiveMap from './InteractiveMap.js'
+ */
+
 // -----------------------------------------------------------------------------
 // Public API
 // -----------------------------------------------------------------------------
@@ -11,14 +17,13 @@ import { EVENTS } from '../config/events.js'
  * Determines whether a component should be loaded based on configuration
  * and the current breakpoint.
  *
- * @param {Object} config - Component configuration.
- * @param {string} config.id - The view/component ID.
- * @param {string} config.behaviour - The behaviour mode ("buttonFirst", "mapOnly", "inline", "hybrid").
+ * @param {ResolvedConfig} config - Component configuration: the view/component `id`, the `behaviour`
+ *   mode ("buttonFirst", "mapOnly", "inline", "hybrid") and the `mapViewQueryParam`.
  * @returns {boolean} True if the component should be loaded.
  */
 function shouldLoadComponent (config) {
   const { id, behaviour } = config
-  const hasViewParam = getQueryParam(config.mapViewQueryParam) === id
+  const hasViewParam = getQueryParam(config.mapViewQueryParam) === id // NOSONAR: not always false; the types are string | null and string | undefined, so both sides can be the same string
 
   return ['mapOnly', 'inline'].includes(behaviour) ||
     (behaviour === 'hybrid' && !isHybridFullscreen(config)) ||
@@ -31,20 +36,19 @@ function shouldLoadComponent (config) {
  * For `"buttonFirst"`, subscribes to container breakpoint changes.
  * For `"hybrid"`, subscribes to media query changes based on hybridWidth.
  *
- * @param {Object} mapInstance - Map instance containing config and methods.
- * @param {Object} mapInstance.config - Configuration object.
- * @param {Object} mapInstance._breakpointDetector - Breakpoint detector instance.
- * @param {Function} mapInstance.loadApp - Function to load the component.
- * @param {Function} mapInstance.removeApp - Function to remove the component.
- * @returns {Function|null} Cleanup function for hybrid media query listener.
+ * @param {InteractiveMap} mapInstance - Map instance containing config, the breakpoint detector, and the
+ *   methods that load, show, hide and remove the component.
+ * @returns {(() => void) | null} Cleanup function for hybrid media query listener.
  */
 function setupBehavior (mapInstance) {
   const { behaviour, hybridWidth, maxMobileWidth } = mapInstance.config
 
   if (behaviour === 'buttonFirst') {
-    mapInstance._breakpointDetector.subscribe(() => {
+    // The constructor creates the breakpoint detector before it sets up the behaviour
+    const breakpointDetector = /** @type {BreakpointDetector} */ (mapInstance._breakpointDetector)
+    breakpointDetector.subscribe(() => {
       if (shouldLoadComponent(mapInstance.config)) {
-        mapInstance.loadApp()
+        mapInstance.loadApp() // NOSONAR: not handled here; loadApp reports the failure and rethrows it
       } else {
         mapInstance.removeApp()
       }
@@ -60,7 +64,7 @@ function setupBehavior (mapInstance) {
         if (mapInstance._isHidden) {
           mapInstance.showApp()
         } else if (mapInstance._root == null) {
-          mapInstance.loadApp()
+          mapInstance.loadApp() // NOSONAR: not handled here; loadApp reports the failure and rethrows it
         } else {
           // Map is showing - update DOM state for fullscreen/inline transition
           const { isFullscreen } = updateDOMState(mapInstance)

@@ -1,26 +1,32 @@
 const MAX_TAP_DURATION_MS = 300
 const MAX_TAP_MOVEMENT_PX = 10
 
+/** @import MapboxDraw from '@mapbox/mapbox-gl-draw' */
+/** @import { DrawMap } from '../types.js' */
+
 /**
  * Workaround: mapbox-gl-draw calls preventDefault() on touchend even in disabled
  * mode, which stops the browser synthesizing a click event. Detect quick taps
  * while in disabled mode and manually dispatch a click on the canvas so app-level
  * click handlers (e.g. feature selection) still fire.
  *
- * @param {Object} map - MapLibre map instance
- * @param {Object} draw - MapboxDraw instance (used to check the current mode)
- * @returns {{ remove: Function }}
+ * @param {DrawMap} map - MapLibre map instance
+ * @param {MapboxDraw} draw - MapboxDraw instance (used to check the current mode)
+ * @returns {{ remove: () => void }}
  */
 export const setupTouchClickWorkaround = (map, draw) => {
   const canvas = map.getCanvas()
+  /** @type {{ x: number, y: number, time: number } | null} */
   let touchStart = null
 
+  /** @param {TouchEvent} e */
   const handleTouchStart = (e) => {
     if (e.touches.length === 1) {
       touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, time: Date.now() }
     }
   }
 
+  /** @param {TouchEvent} e */
   const handleTouchEnd = (e) => {
     if (draw.getMode() !== 'disabled' || !touchStart) {
       touchStart = null

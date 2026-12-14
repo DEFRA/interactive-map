@@ -1,10 +1,18 @@
 import { validateDisplayedGeometry } from './validateGeometry.js'
 
+/** @import { OnGeometryPreview } from '../index.js' */
+/** @import { CheckContext, CheckFeature, LiveStroke, ValidateDisplayed } from '../types.js' */
+
 // Shared with liveDrawChecks.js — the same one-call-per-frame throttle for a
 // user rule of unknown cost, used both for the invalid stroke and (there) the
 // combined draw-mode live checks.
+/**
+ * @param {() => void} cb
+ * @returns {number} the id to pass to cancelFrame
+ */
 export const requestFrame = (cb) =>
   (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(cb) : setTimeout(cb, 16))
+/** @param {number} id - from requestFrame */
 export const cancelFrame = (id) =>
   (typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame(id) : clearTimeout(id))
 
@@ -23,13 +31,15 @@ export const cancelFrame = (id) =>
  *
  * @param {object} params
  * @param {(invalid: boolean, reason: string|null) => void} params.onChange
- * @param {Function} [params.validate] - (feature, context, config) => { valid, reason };
+ * @param {ValidateDisplayed} [params.validate] - (feature, context, config) => { valid, reason };
  *   defaults to validateDisplayedGeometry (the invalid-stroke rules)
- * @returns {{ update: Function, set: Function, reset: Function, destroy: Function }}
+ * @returns {LiveStroke}
  */
 export const createLiveStroke = ({ onChange, validate = validateDisplayedGeometry }) => {
   let invalid = false
+  /** @type {number | null} */
   let frame = null
+  /** @type {{ feature: CheckFeature, context: CheckContext, onGeometryPreview: OnGeometryPreview } | null} */
   let pending = null
 
   const cancelPending = () => {
@@ -37,6 +47,10 @@ export const createLiveStroke = ({ onChange, validate = validateDisplayedGeometr
     pending = null
   }
 
+  /**
+   * @param {boolean} next - whether the shape is now invalid
+   * @param {string | null} [reason]
+   */
   const flip = (next, reason) => {
     if (next !== invalid) {
       invalid = next

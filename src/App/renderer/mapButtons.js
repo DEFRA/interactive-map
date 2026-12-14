@@ -9,20 +9,69 @@ import { hidesNothing } from './applicationModes.js'
 import { groupBySlot } from './slotHelpers.js'
 import { getFocusOptions } from '../../utils/getFocusOptions.js'
 
-// With no slot, matches buttons for every slot
+/**
+ * @import { MouseEvent as ReactMouseEvent } from 'react'
+ * @import { AppConfig, AppState, ApplicationModeFilter, ButtonBreakpointConfig, CallbackContext, EvaluateProp,
+ *   RegisteredButton, RegisteredMenuItem, SlotItem } from '../../types.js'
+ * @import { Breakpoint } from '../../utils/detectBreakpoint.js'
+ */
+
+/**
+ * A button registry entry: the button id and its config. getMatchingButtons only returns buttons that
+ * have a config for the current breakpoint, so the builders below cast `config[breakpoint]` to
+ * ButtonBreakpointConfig.
+ *
+ * @typedef {[string, RegisteredButton]} ButtonEntry
+ */
+
+/**
+ * What the item builders need to render buttons.
+ *
+ * @typedef {Object} ButtonRenderContext
+ * @property {Breakpoint} breakpoint
+ * @property {AppState} appState
+ * @property {AppConfig} appConfig
+ * @property {EvaluateProp} evaluateProp
+ * @property {ApplicationModeFilter} isHiddenByApplicationMode
+ */
+
+/**
+ * The props of a <SlotButton>.
+ *
+ * @typedef {Object} SlotButtonProps
+ * @property {string} buttonId
+ * @property {RegisteredButton} config
+ * @property {boolean} [isHidden=false]
+ * @property {AppState} appState
+ * @property {AppConfig} appConfig
+ * @property {EvaluateProp} evaluateProp
+ * @property {string} [variant]
+ */
+
+/**
+ * With no slot, matches buttons for every slot
+ *
+ * @param {Object} options
+ * @param {AppState} options.appState
+ * @param {Record<string, RegisteredButton | RegisteredMenuItem> | undefined} options.buttonConfig
+ * @param {string} [options.slot]
+ * @param {EvaluateProp} options.evaluateProp
+ * @returns {ButtonEntry[]}
+ */
 function getMatchingButtons ({ appState, buttonConfig, slot, evaluateProp }) {
   const { breakpoint } = appState
   if (!buttonConfig) {
     return []
   }
 
-  return Object.entries(buttonConfig).filter(([_, config]) => { // NOSONAR, extractig to a hleper wouldn't necessarily improve readability
-    const bpConfig = config[breakpoint]
-
+  // The filter drops the menu items, so the entries left are buttons
+  return /** @type {ButtonEntry[]} */ (Object.entries(buttonConfig).filter(([_, config]) => { // NOSONAR, extractig to a hleper wouldn't necessarily improve readability
     // Skip menu items — they render inside a parent button's popup, not in a slot
     if (config.isMenuItem) {
       return false
     }
+
+    const bpConfig = config[breakpoint]
 
     // Dynamic exclusion
     if (typeof config.excludeWhen === 'function' && evaluateProp(config.excludeWhen, config.pluginId)) {
@@ -42,21 +91,29 @@ function getMatchingButtons ({ appState, buttonConfig, slot, evaluateProp }) {
       }
     }
 
-    if ((slot !== undefined && bpConfig?.slot !== slot) || !allowedSlots.button.includes(bpConfig?.slot)) {
+    // includes() returns false for a button with no config at this breakpoint
+    const bpSlot = /** @type {string} */ (bpConfig?.slot)
+    if ((slot !== undefined && bpConfig?.slot !== slot) || !allowedSlots.button.includes(bpSlot)) {
       return false
     }
 
     return true
-  })
+  }))
 }
 
+/**
+ * @param {RegisteredButton} config
+ * @param {AppState} appState
+ * @param {EvaluateProp} evaluateProp
+ * @returns {(e: ReactMouseEvent<HTMLElement>) => void}
+ */
 function createButtonClickHandler (config, appState, evaluateProp) {
   const isPanelOpen = !!(config.panelId && appState.openPanels[config.panelId])
   const isToggle = config.isPressed !== undefined || !!config.pressedWhen
 
   return (e) => {
     if (typeof config.onClick === 'function') {
-      config.onClick(e, evaluateProp(ctx => ctx, config.pluginId))
+      config.onClick(e, evaluateProp(/** @param {CallbackContext} ctx */ ctx => ctx, config.pluginId))
       if (!isToggle && !config.keepFocus) {
         requestAnimationFrame(() => appState.layoutRefs.viewportRef.current?.focus(getFocusOptions(appState.interfaceType)))
       }
@@ -75,7 +132,13 @@ function createButtonClickHandler (config, appState, evaluateProp) {
   }
 }
 
+/**
+ * @param {ButtonEntry[]} matching
+ * @param {AppState} appState
+ * @returns {ButtonEntry[]}
+ */
 function applySlotExclusivity (matching, appState) {
+  /** @type {string | null} */
   let exclusivePluginId = null
 
   for (const [id, config] of matching) {
@@ -93,8 +156,15 @@ function applySlotExclusivity (matching, appState) {
   return matching.filter(([_, config]) => config.pluginId === exclusivePluginId)
 }
 
-// Hidden via toggleButtonState/hiddenWhen, or by an application mode. Either way the button stays
-// mounted (hidden), so its refs, focus-return target and state survive.
+/**
+ * Hidden via toggleButtonState/hiddenWhen, or by an application mode. Either way the button stays
+ * mounted (hidden), so its refs, focus-return target and state survive.
+ *
+ * @param {string} buttonId
+ * @param {RegisteredButton} config
+ * @param {Pick<ButtonRenderContext, 'appState' | 'isHiddenByApplicationMode'>} ctx
+ * @returns {boolean}
+ */
 const isButtonHidden = (buttonId, config, { appState, isHiddenByApplicationMode }) =>
   appState.hiddenButtons.has(buttonId) || isHiddenByApplicationMode({ ids: [buttonId], pluginId: config.pluginId })
 
@@ -102,6 +172,9 @@ const isButtonHidden = (buttonId, config, { appState, isHiddenByApplicationMode 
  * Builds the props for a <SlotButton>. isHidden/variant are top-level props (not derived inside
  * SlotButton) because Actions.jsx also reads them directly off the 'actions' slot's immediate
  * children via React.Children.toArray — they need to be on whatever element ends up there.
+ *
+ * @param {Omit<SlotButtonProps, 'variant'>} options
+ * @returns {SlotButtonProps}
  */
 const slotButtonProps = ({ buttonId, config, isHidden, appState, appConfig, evaluateProp }) => ({
   buttonId,
@@ -116,8 +189,11 @@ const slotButtonProps = ({ buttonId, config, isHidden, appState, appConfig, eval
 /**
  * Renders a single button's MapButton element for its slot, computing its click handler
  * and derived state (panel-open, showLabel fallback, etc.) from its config and appState.
+ *
+ * @param {SlotButtonProps} props
  */
 function SlotButton ({ buttonId, config, isHidden = false, appState, appConfig, evaluateProp }) { // NOSONAR, the inline props read more clearly than a helper would
+  /** @type {Partial<ButtonBreakpointConfig>} */
   const bpConfig = config[appState.breakpoint] ?? {}
   const handleClick = createButtonClickHandler(config, appState, evaluateProp)
   const isPanelOpen = !!(config.panelId && appState.openPanels[config.panelId])
@@ -153,12 +229,16 @@ function SlotButton ({ buttonId, config, isHidden = false, appState, appConfig, 
 /**
  * Ungrouped buttons — one result item per button, ordered by its own breakpoint-level
  * slot position.
+ *
+ * @param {ButtonEntry[]} members
+ * @param {ButtonRenderContext} ctx
+ * @returns {SlotItem[]}
  */
 function buildUngroupedItems (members, ctx) {
   return members.map(([buttonId, config]) => ({
     id: buttonId,
     type: 'button',
-    slot: config[ctx.breakpoint].slot,
+    slot: /** @type {ButtonBreakpointConfig} */ (config[ctx.breakpoint]).slot,
     order: config[ctx.breakpoint]?.order ?? 0,
     element: <SlotButton key={buttonId} {...slotButtonProps({ buttonId, config, isHidden: isButtonHidden(buttonId, config, ctx), ...ctx })} />
   }))
@@ -171,25 +251,33 @@ function buildUngroupedItems (members, ctx) {
  * defaults to 0, same as every other slot item, rather than borrowing a member's position.
  * A single-member group still degrades to a plain button (no wrapping container), but keeps
  * the group's own slot order rather than falling back to its own breakpoint-level order.
+ *
+ * @param {string} key
+ * @param {ButtonEntry[]} members - at least one, all in the same group
+ * @param {ButtonRenderContext} ctx
+ * @returns {SlotItem}
  */
 function buildGroupItem (key, members, ctx) {
-  const [, firstConfig] = members[0]
-  const order = firstConfig.group.slotOrder ?? 0
+  // groupByKey only makes a bucket for a key it has an item for
+  const [, firstConfig] = /** @type {ButtonEntry} */ (members[0])
+  // Only grouped buttons are given a key
+  const group = /** @type {{ label: string, slotOrder?: number }} */ (firstConfig.group)
+  const order = group.slotOrder ?? 0
 
   /* istanbul ignore next */
   if (process.env.NODE_ENV !== 'production') {
     const distinctOrders = new Set(members.map(([, config]) => config.group?.slotOrder ?? 0))
     if (distinctOrders.size > 1) {
-      logger.warn(`Button group "${firstConfig.group.label}" has inconsistent slotOrder values (${[...distinctOrders].join(', ')}) across its members — using ${order} (the first member's).`)
+      logger.warn(`Button group "${group.label}" has inconsistent slotOrder values (${[...distinctOrders].join(', ')}) across its members — using ${order} (the first member's).`)
     }
   }
 
   if (members.length < 2) {
-    const [buttonId, config] = members[0]
+    const [buttonId, config] = /** @type {ButtonEntry} */ (members[0])
     return {
       id: buttonId,
       type: 'button',
-      slot: config[ctx.breakpoint].slot,
+      slot: /** @type {ButtonBreakpointConfig} */ (config[ctx.breakpoint]).slot,
       order,
       element: <SlotButton key={buttonId} {...slotButtonProps({ buttonId, config, isHidden: isButtonHidden(buttonId, config, ctx), ...ctx })} />
     }
@@ -207,13 +295,13 @@ function buildGroupItem (key, members, ctx) {
   return {
     id: `group-${key}`,
     type: 'group',
-    slot: firstConfig[ctx.breakpoint].slot,
+    slot: /** @type {ButtonBreakpointConfig} */ (firstConfig[ctx.breakpoint]).slot,
     order,
     element: (
       <div // NOSONAR - div with role="group" is correct for a button group
         key={`group-${key}`}
         role='group'
-        aria-label={firstConfig.group.label}
+        aria-label={group.label}
         className='im-c-button-group'
         // Hidden too once every member is, so an empty group doesn't hold a gap in its slot
         hidden={sorted.every(member => member.isHidden)}
@@ -224,13 +312,20 @@ function buildGroupItem (key, members, ctx) {
   }
 }
 
-// Builds one slot's items from the buttons matched for it
+/**
+ * Builds one slot's items from the buttons matched for it
+ *
+ * @param {ButtonEntry[]} raw
+ * @param {ButtonRenderContext} ctx
+ * @returns {SlotItem[]}
+ */
 function buildSlotItems (raw, ctx) {
   const matching = applySlotExclusivity(raw, ctx.appState)
 
   // Partition into named groups (keyed by kebab-cased group.label) plus one ungrouped bucket
   const buckets = groupByKey({ items: matching, keyFn: ([, config]) => config.group?.label })
 
+  /** @type {SlotItem[]} */
   const result = []
   for (const [key, members] of buckets) {
     if (key === null) {
@@ -243,15 +338,27 @@ function buildSlotItems (raw, ctx) {
   return result
 }
 
-// Maps buttons for the given slot or, with no slot, for every slot. Exclusivity and groups apply
-// within a slot, so matching buttons are split by slot first.
+/**
+ * Maps buttons for the given slot or, with no slot, for every slot. Exclusivity and groups apply
+ * within a slot, so matching buttons are split by slot first.
+ *
+ * @param {Object} options
+ * @param {string} [options.slot]
+ * @param {AppState} options.appState
+ * @param {AppConfig} options.appConfig
+ * @param {EvaluateProp} options.evaluateProp
+ * @param {ApplicationModeFilter} [options.isHiddenByApplicationMode]
+ * @returns {SlotItem[]}
+ */
 function mapButtons ({ slot, appState, appConfig, evaluateProp, isHiddenByApplicationMode = hidesNothing }) {
   const { buttonConfig, breakpoint } = appState
 
-  const raw = getMatchingButtons({ appState, appConfig, buttonConfig, slot, evaluateProp })
+  // appConfig is not used by getMatchingButtons
+  const raw = getMatchingButtons({ appState, buttonConfig, slot, evaluateProp })
+  /** @type {ButtonRenderContext} */
   const ctx = { breakpoint, appState, appConfig, evaluateProp, isHiddenByApplicationMode }
 
-  const bySlot = groupBySlot(raw, ([, config]) => config[breakpoint].slot)
+  const bySlot = groupBySlot(raw, ([, config]) => /** @type {ButtonBreakpointConfig} */ (config[breakpoint]).slot)
 
   return [...bySlot.values()].flatMap(entries => buildSlotItems(entries, ctx))
 }

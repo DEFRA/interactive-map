@@ -1,7 +1,7 @@
 /**
  * Checks whether a sibling element should be marked as inert.
  * @param {Element} sibling - The sibling element to evaluate
- * @param {Element} el - The current element being walked up from
+ * @param {Node} el - The current element being walked up from
  * @param {Element|null} containerEl - The container to preserve (not make inert)
  * @param {Element} boundaryEl - The outermost boundary for the traversal
  * @returns {boolean}
@@ -26,7 +26,7 @@ const shouldMakeInert = (sibling, el, containerEl, boundaryEl) =>
  */
 export function toggleInertElements ({ containerEl, isFullscreen, boundaryEl = document.body }) {
   // Restore any previously inerted elements
-  let inertElements = Array.from(boundaryEl.querySelectorAll('[data-fm-inert]'))
+  let inertElements = /** @type {HTMLElement[]} */ (Array.from(boundaryEl.querySelectorAll('[data-fm-inert]')))
 
   if (containerEl) {
     inertElements = inertElements.filter(inertEl => !containerEl.contains(inertEl))
@@ -44,13 +44,14 @@ export function toggleInertElements ({ containerEl, isFullscreen, boundaryEl = d
   // Entering fullscreen: blur focus left on the page (focus already in the map
   // stays put) and inert all sibling branches
   if (!containerEl?.contains(document.activeElement)) {
-    document.activeElement?.blur()
+    /** @type {HTMLElement | null} */ (document.activeElement)?.blur()
   }
 
+  /** @type {Node | null} */
   let el = containerEl
   while (el?.parentNode && el !== boundaryEl && el !== document.body) {
     const parent = el.parentNode
-    for (const sibling of parent.children) {
+    for (const sibling of /** @type {HTMLCollectionOf<HTMLElement>} */ (parent.children)) {
       if (shouldMakeInert(sibling, el, containerEl, boundaryEl)) {
         sibling.setAttribute('aria-hidden', 'true')
         sibling.dataset.fmInert = ''

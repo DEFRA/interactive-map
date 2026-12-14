@@ -3,6 +3,12 @@ import { getMediaState } from '../../utils/getMediaState.js'
 import { getIsFullscreen } from '../../utils/getIsFullscreen.js'
 import { getInitialOpenPanels } from '../../config/getInitialOpenPanels.js'
 
+/** @import { AppAction, AppConfig, AppStateValues } from '../../types.js' */
+
+/**
+ * @param {AppConfig} config
+ * @returns {AppStateValues}
+ */
 export const initialState = (config) => {
   const {
     initialBreakpoint,
@@ -58,6 +64,11 @@ export const initialState = (config) => {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @param {AppAction} action
+ * @returns {AppStateValues}
+ */
 export const reducer = (state, action) => {
   const { type, payload } = action
   const fn = actionsMap[type]

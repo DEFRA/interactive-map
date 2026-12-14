@@ -1,11 +1,16 @@
 import Extent from '@arcgis/core/geometry/Extent.js'
 
+/** @import MapView from '@arcgis/core/views/MapView.js' */
+
 // -----------------------------------------------------------------------------
 // Internal (not exported)
 // -----------------------------------------------------------------------------
 
 /**
  * Format dimension, metres if less than 0.5 miles, otherwise miles
+ *
+ * @param {number} metres
+ * @returns {string}
  */
 const formatDimension = (metres) => {
   const WHOLE_MILE_THRESHOLD = 10
@@ -37,7 +42,7 @@ const formatDimension = (metres) => {
 
 /**
  * Returns a string like "height by width" for an Esri Extent in 27700
- * @param {Extent} extent - The Esri extent (projected in metres)
+ * @param {Extent | null} extent - The Esri extent (projected in metres)
  * @returns {string}
  */
 const getAreaDimensions = (extent) => {
@@ -92,14 +97,14 @@ function getCardinalMove (from, to) {
   return moves.join(', ')
 }
 
-/**
- * Returns the current map extent adjusted for padding
- * @param {MapView|SceneView} view - The Esri view
- * @param {Object} padding - Optional: { top, right, bottom, left } in pixels
- * @returns {Extent} - Padded extent
- */
 const DEFAULT_PADDING = { top: 0, right: 0, bottom: 0, left: 0 }
 
+/**
+ * Returns the current map extent adjusted for padding
+ * @param {MapView} view - The Esri view
+ * @param {{ top: number, right: number, bottom: number, left: number }} [padding] - Pixels.
+ * @returns {Extent | null} - Padded extent, or null when the view has no container
+ */
 const getPaddedExtent = (view, padding = DEFAULT_PADDING) => {
   if (!view.container) {
     return null

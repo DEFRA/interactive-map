@@ -6,8 +6,28 @@ import { useService } from '../store/serviceContext.js'
 import { scaleFactor } from '../../config/appConfig.js'
 import { EVENTS as events } from '../../config/events.js'
 
+/** @import { AppAction, CrossHairState, MapProvider } from '../../types.js' */
+
+/**
+ * Whether the map controls are open, and whether a hide is waiting for them to close.
+ *
+ * @typedef {{ isMapControlsOpen: boolean, isHideWaiting: boolean }} CrossHairHideHold
+ */
+
+/** @typedef {(el: HTMLElement, x: number, y: number) => void} UpdateCrossHairPosition */
+
 // crossHairHideHeldByMapControls is shared by every copy of the crossHair object, because each
 // UPDATE_CROSS_HAIR replaces the object and a plugin can still call an older copy
+/**
+ * Attaches the cross hair methods to the cross hair state object.
+ *
+ * @param {CrossHairState} crossHair
+ * @param {HTMLElement} el
+ * @param {MapProvider} mapProvider
+ * @param {(action: AppAction) => void} dispatch
+ * @param {UpdateCrossHairPosition} updatePosition
+ * @param {CrossHairHideHold} crossHairHideHeldByMapControls
+ */
 const assignCrossHairAPI = (crossHair, el, mapProvider, dispatch, updatePosition, crossHairHideHeldByMapControls) => {
   crossHair.pinToMap = (coords, state) => {
     const { x, y } = mapProvider.mapToScreen(coords)
@@ -56,7 +76,10 @@ const assignCrossHairAPI = (crossHair, el, mapProvider, dispatch, updatePosition
   }
 
   crossHair.getDetail = () => {
-    const coords = crossHair.isPinnedToMap ? crossHair.coords : mapProvider.getCenter()
+    // A pinned cross hair always has coords, set by pinToMap()
+    const coords = /** @type {[number, number]} */ (
+      crossHair.isPinnedToMap ? crossHair.coords : mapProvider.getCenter()
+    )
 
     return {
       state: crossHair.state,
@@ -74,6 +97,7 @@ export const useCrossHair = () => {
   const { crossHair, dispatch, mapSize } = useMap()
   const crossHairHideHeldByMapControlsRef = useRef({ isMapControlsOpen: false, isHideWaiting: false })
 
+  /** @type {UpdateCrossHairPosition} */
   const updatePosition = (el, x, y) => {
     if (!safeZoneInset) {
       return
@@ -85,7 +109,7 @@ export const useCrossHair = () => {
     el.style.display = 'block'
   }
 
-  const crossHairRef = useCallback(el => {
+  const crossHairRef = useCallback((/** @type {HTMLElement | null} */ el) => {
     if (!el) {
       return undefined
     }
@@ -108,8 +132,8 @@ export const useCrossHair = () => {
 
   useEffect(() => {
     if (crossHair.coords && crossHair.isPinnedToMap) {
-      // Call again on size change
-      crossHair.pinToMap(crossHair.coords, crossHair.state)
+      // Call again on size change. The methods are attached when the element mounts, before this runs.
+      /** @type {NonNullable<CrossHairState['pinToMap']>} */ (crossHair.pinToMap)(crossHair.coords, crossHair.state)
     }
   }, [mapSize])
 
@@ -121,7 +145,7 @@ export const useCrossHair = () => {
 
   useEffect(() => {
     if (!isMapControlsOpen && crossHairHideHeldByMapControlsRef.current.isHideWaiting) {
-      crossHair.hide()
+      /** @type {NonNullable<CrossHairState['hide']>} */ (crossHair.hide)()
     }
   }, [isMapControlsOpen])
 

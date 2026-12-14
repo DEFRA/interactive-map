@@ -1,6 +1,20 @@
 import { setDatasetRegistry } from '../registry/getDatasetRegistry.js'
 import { buildMenuState } from '../reducers/menuStateReducer.js'
 
+/** @import { EventBus } from '../../../../src/types.js' */
+/** @import { MenuDispatch, MenuGroupConfig, MenuPluginStateRef } from '../types.js' */
+
+/**
+ * Sets the initial menu state and connects the menu to the datasets plugin.
+ *
+ * @param {Object} options
+ * @param {MenuGroupConfig[]} options.menu - the menu's groups
+ * @param {EventBus} options.eventBus
+ * @param {MenuDispatch} options.dispatch
+ * @param {MenuPluginStateRef} options.pluginStateRef - shared with plugins that request `menu:state`
+ * @returns {() => void} removes the `menu:state` listener
+ */
+
 export const createMenu = ({ menu, eventBus, dispatch, pluginStateRef }) => {
   const menuState = buildMenuState(menu)
   dispatch({ type: 'SET_MENU', payload: { menu, menuState } })

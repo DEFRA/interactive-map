@@ -1,5 +1,4 @@
 // Attributions.test.jsx
-import React from 'react'
 import { render, screen } from '@testing-library/react'
 import { Attributions } from './Attributions'
 import { useApp } from '../../store/appContext'

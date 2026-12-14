@@ -7,17 +7,28 @@ import { createTouchTarget } from '../../../../utils/touchTarget.js'
 import { applyTouchVertexColors } from '../editVertexMode/touchHandlers.js'
 import { getTouchPoint, computeTouchDragAnchors, resolveTouchDragCoord } from '../../utils/touchDragMath.js'
 
+/** @import { ScreenPoint, TouchDragAnchors } from '../../types.js' */
+/** @import { EditPointContext, EditPointState } from './types.js' */
+
 // The offset-drag delta math here (utils/touchDragMath.js) is shared with editVertexMode/
 // touchHandlers.js's onTouchstart/onTouchmove — it's already single-coordinate, not
 // ring-specific — just sourced from the point's own coordinate instead of a vertex list
 // index. onTap does NOT relocate the point (a stray tap during a pan-ish gesture shouldn't
 // silently move it — the offset target drag and the D-pad are touch's two ways to move it).
 export const touchHandlers = {
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   */
   addTouchPointTarget (state) {
     state.touchPointTarget = createTouchTarget(state.container)
     applyTouchVertexColors(state.touchPointTarget, this.map._drawCurrentMapStyle, this.map._drawPluginConfig)
   },
 
+  /**
+   * @param {EditPointState} state
+   * @param {ScreenPoint | null} point - where to show the handle, in viewport pixels
+   */
   updateTouchPointTarget (state, point) {
     if (point && state.interfaceType === 'touch') {
       Object.assign(state.touchPointTarget.style, { display: 'block', top: `${point.y}px`, left: `${point.x}px` })
@@ -26,12 +37,19 @@ export const touchHandlers = {
     }
   },
 
+  /**
+   * @param {EditPointState} state
+   */
   hideTouchPointIndicator (state) {
     state.touchPointTarget.style.display = 'none'
   },
 
   // Point is always selected, so — unlike editVertexMode's onPointerevent — there's nothing
   // to deselect on a non-touch pointermove; just track the interface type.
+  /**
+   * @param {EditPointState} state
+   * @param {PointerEvent} e
+   */
   onPointerevent (state, e) {
     state.interfaceType = e.pointerType === 'touch' ? 'touch' : 'mouse'
     state.isPanEnabled = true
@@ -42,6 +60,10 @@ export const touchHandlers = {
   onTouchMove () {},
   onTouchEnd () {},
 
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   */
   onTouchend (state) {
     clearSnapState(getSnapInstance(this.map))
     if (state._touchMoved && state._moveStartPosition) {
@@ -64,10 +86,16 @@ export const touchHandlers = {
   // D-pad's job, not a raw tap.
   onTap () {},
 
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   * @param {TouchEvent} e
+   */
   onTouchstart (state, e) {
     clearSnapState(getSnapInstance(this.map))
     const vertex = this.getPointCoord(state)
-    if (!vertex || !isOnSVG(e.target.parentNode)) {
+    // A touch event's target is an element in the map container
+    if (!vertex || !isOnSVG(/** @type {Element} */ (/** @type {Element} */ (e.target).parentNode))) {
       return
     }
 
@@ -78,15 +106,27 @@ export const touchHandlers = {
     Object.assign(state, computeTouchDragAnchors(this.map, state.touchPointTarget, touch, vertex, state.scale))
   },
 
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   * @param {TouchEvent} e
+   */
   onTouchmove (state, e) {
-    if (!isOnSVG(e.target.parentNode)) {
+    // A touch event's target is an element in the map container
+    if (!isOnSVG(/** @type {Element} */ (/** @type {Element} */ (e.target).parentNode))) {
       return
     }
 
     state._touchMoved = true
 
+    // onTouchstart set the drag anchors for this touch
     const touch = getTouchPoint(e)
-    this.movePoint(state, resolveTouchDragCoord(this.map, state, touch))
-    this.updateTouchPointTarget(state, { x: touch.x - state.deltaTarget.x, y: touch.y - state.deltaTarget.y })
+    this.movePoint(state, resolveTouchDragCoord(
+      this.map, /** @type {EditPointState & TouchDragAnchors} */ (state), touch
+    ))
+    this.updateTouchPointTarget(state, {
+      x: touch.x - /** @type {ScreenPoint} */ (state.deltaTarget).x,
+      y: touch.y - /** @type {ScreenPoint} */ (state.deltaTarget).y
+    })
   }
 }

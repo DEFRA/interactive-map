@@ -6,6 +6,7 @@ import { useMap } from '../store/mapContext.js'
 import { getSafeZoneInset } from '../../utils/getSafeZoneInset.js'
 import { calculateLayout } from './useLayoutMeasurements.js'
 import { scalePoints } from '../../utils/scalePoints.js'
+import { EVENTS } from '../../config/events.js'
 
 jest.mock('../store/configContext.js')
 jest.mock('../store/appContext.js')
@@ -326,7 +327,7 @@ describe('useMapProviderOverrides', () => {
       const { capturedHandlers, originalSetView } = setupWithViewport()
       renderHook(() => useMapProviderOverrides())
 
-      capturedHandlers['map:fittobounds']([100, 300, 200, 500], { preferPan: true })
+      capturedHandlers[EVENTS.MAP_FIT_TO_BOUNDS]([100, 300, 200, 500], { preferPan: true })
 
       expect(originalSetView).toHaveBeenCalledWith({ center: [150, 400] })
     })
@@ -336,8 +337,8 @@ describe('useMapProviderOverrides', () => {
     const { eventBus } = setup()
     renderHook(() => useMapProviderOverrides())
 
-    expect(eventBus.on).toHaveBeenCalledWith('map:fittobounds', expect.any(Function))
-    expect(eventBus.on).toHaveBeenCalledWith('map:setview', expect.any(Function))
+    expect(eventBus.on).toHaveBeenCalledWith(EVENTS.MAP_FIT_TO_BOUNDS, expect.any(Function))
+    expect(eventBus.on).toHaveBeenCalledWith(EVENTS.MAP_SET_VIEW, expect.any(Function))
   })
 
   test('MAP_FIT_TO_BOUNDS event forwards bbox to mapProvider.fitToBounds', () => {
@@ -345,7 +346,7 @@ describe('useMapProviderOverrides', () => {
     const originalFitToBounds = mapProvider.fitToBounds
     renderHook(() => useMapProviderOverrides())
 
-    capturedHandlers['map:fittobounds']([0, 0, 1, 1])
+    capturedHandlers[EVENTS.MAP_FIT_TO_BOUNDS]([0, 0, 1, 1])
 
     expect(originalFitToBounds).toHaveBeenCalledWith([0, 0, 1, 1])
   })
@@ -355,7 +356,7 @@ describe('useMapProviderOverrides', () => {
     const originalSetView = mapProvider.setView
     renderHook(() => useMapProviderOverrides())
 
-    capturedHandlers['map:setview']({ center: [1, 2], zoom: 10 })
+    capturedHandlers[EVENTS.MAP_SET_VIEW]({ center: [1, 2], zoom: 10 })
 
     expect(originalSetView).toHaveBeenCalledWith({ center: [1, 2], zoom: 10 })
   })
@@ -365,7 +366,7 @@ describe('useMapProviderOverrides', () => {
     const originalSetView = mapProvider.setView
     renderHook(() => useMapProviderOverrides())
 
-    capturedHandlers['map:resetview']()
+    capturedHandlers[EVENTS.MAP_RESET_VIEW]()
 
     expect(originalSetView).toHaveBeenCalledWith({ center: [1, 2], zoom: 10 })
   })
@@ -376,9 +377,9 @@ describe('useMapProviderOverrides', () => {
 
     unmount()
 
-    expect(eventBus.off).toHaveBeenCalledWith('map:fittobounds', expect.any(Function))
-    expect(eventBus.off).toHaveBeenCalledWith('map:setview', expect.any(Function))
-    expect(eventBus.off).toHaveBeenCalledWith('map:resetview', expect.any(Function))
+    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_FIT_TO_BOUNDS, expect.any(Function))
+    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_SET_VIEW, expect.any(Function))
+    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_RESET_VIEW, expect.any(Function))
   })
 
   test('skips event subscriptions when eventBus is null', () => {
