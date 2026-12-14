@@ -1,4 +1,4 @@
-// Mounts an InteractiveMap for a story, on the MapLibre engine with an offline style, and keeps
+// Mounts an InteractiveMap for a story, on the MapLibre engine (offline style in tests), and keeps
 // track of it so preview.js can destroy it before the next story.
 import InteractiveMap from '../../../src/index.js'
 import { EVENTS } from '../../../src/config/events.js'
@@ -9,21 +9,33 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 const activeMaps = new Set()
 let nextId = 0
 
-// Served by Storybook from test/engine-packages/fixture (see staticDirs in .storybook/main.js)
+// Vitest (`npm run test:e2e`) runs the stories in test mode, `npm run storybook` in development mode
+const IS_TEST = import.meta.env.MODE === 'test'
 
-export const OPEN_MAP_STYLE = {
-  mapStyle: {
-    url: 'https://tiles.openfreemap.org/styles/liberty',
-    attribution: 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap',
-    backgroundColor: '#f5f5f0'
-  },
-  center: [-2.464, 54.558],
-  zoom: 14
+/** OpenFreeMap's street map, which loads its tiles over the network */
+const OPEN_MAP_STYLE = {
+  url: 'https://tiles.openfreemap.org/styles/liberty',
+  attribution: 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap',
+  backgroundColor: '#f5f5f0'
 }
+
+// A background layer and nothing else, served by Storybook from test/e2e/fixtures (see staticDirs
+// in .storybook/main.js). Drawing a full street map is slow in headless Chromium and needs the
+// network, so the tests use this.
+const OFFLINE_STYLE = {
+  url: new URL('/e2e-fixtures/style.json', globalThis.location.href).href,
+  attribution: 'E2E base map',
+  backgroundColor: '#f5f5f0'
+}
+
+/** The base map every story starts on: the street map in Storybook, the offline style in tests */
+export const BASE_MAP_STYLE = IS_TEST ? OFFLINE_STYLE : OPEN_MAP_STYLE
 
 const DEFAULT_CONFIG = {
   behaviour: 'inline',
-  ...OPEN_MAP_STYLE,
+  mapStyle: BASE_MAP_STYLE,
+  center: [-2.464, 54.558],
+  zoom: 14,
   containerHeight: '600px',
   // Stories run inside Storybook's iframe, whose URL the map mustn't rewrite
   manageHistoryState: false,
@@ -37,6 +49,23 @@ export const once = (map, eventName) => new Promise(resolve => {
     resolve(payload)
   }
   map.on(eventName, handler)
+})
+
+/**
+ * Resolves with the payload of the `map:moveend` for the map's next movement. Call it before
+ * starting the movement.
+ *
+ * `map:moveend` comes 500ms after the map stops, so one for an earlier movement can still be on its
+ * way, such as the jump the map makes when the app first sets its padding. Waiting for that one
+ * would end the wait while the map is still moving. So this listens for `map:moveend` only after
+ * MapLibre says the map has stopped: that stop restarts the 500ms, so the event that follows is
+ * this movement's.
+ *
+ * @param {InteractiveMap} map - The InteractiveMap, once ready, so that it has its `engineMap`.
+ * @returns {Promise<any>}
+ */
+export const nextMoveEnd = (map) => new Promise(resolve => {
+  map.engineMap.once('moveend', () => resolve(once(map, EVENTS.MAP_MOVE_END)))
 })
 
 /** Waits for the map a story rendered, see mountMap. */

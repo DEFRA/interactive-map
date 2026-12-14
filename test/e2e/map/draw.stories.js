@@ -2,8 +2,7 @@
 // the keyboard, where Enter places a vertex at the crosshair in the map's centre and the arrow keys
 // pan the map under it, and with the Add point button that opening the map controls shows.
 import createDrawPlugin from '../../../plugins/draw/src/index.js'
-import { EVENTS } from '../../../src/config/events.js'
-import { getMap, mountMap, once as onceWithoutTimeout } from '../support/mountMap.js'
+import { getMap, mountMap, once as onceWithoutTimeout, nextMoveEnd } from '../support/mountMap.js'
 // Last import: eslint-plugin-storybook's await-interactions rule only checks a file whose last
 // import is from storybook/test
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
@@ -57,7 +56,7 @@ const focusMap = async (canvas) => {
 
 // Pans the map with an arrow key, so the crosshair is over a new spot
 const pan = async (map, key) => {
-  const moved = once(map, EVENTS.MAP_MOVE_END)
+  const moved = nextMoveEnd(map)
   await userEvent.keyboard(`{${key}}`)
   await moved
 }
@@ -159,7 +158,7 @@ export const DrawLineWithAddPointButton = {
 
     await step('Add point places vertices, panning between them', async () => {
       await userEvent.click(button(canvas, 'Add point'))
-      const moved = once(map, EVENTS.MAP_MOVE_END)
+      const moved = nextMoveEnd(map)
       await userEvent.click(canvas.getByRole('button', { name: /right$/ }))
       await moved
       await userEvent.click(button(canvas, 'Add point'))

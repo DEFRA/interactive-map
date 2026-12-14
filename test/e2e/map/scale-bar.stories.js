@@ -1,8 +1,7 @@
 // The scale bar plugin: a bar in the bottom right whose length on screen matches the distance its
 // label gives, updated as the map zooms
-import { EVENTS } from '../../../src/config/events.js'
 import createScaleBarPlugin from '../../../plugins/scale-bar/src/index.js'
-import { getMap, mountMap, once } from '../support/mountMap.js'
+import { getMap, mountMap, nextMoveEnd } from '../support/mountMap.js'
 // Last import: eslint-plugin-storybook's await-interactions rule only checks a file whose last
 // import is from storybook/test
 import { expect, waitFor } from 'storybook/test'
@@ -60,7 +59,7 @@ const readScale = (canvasElement) => {
 // The bar is as long, at the map's scale, as the distance on its label
 // setView needs a centre: given only a zoom, it does nothing
 const zoomBy = async (map, levels) => {
-  const moved = once(map, EVENTS.MAP_MOVE_END)
+  const moved = nextMoveEnd(map)
   map.setView({ center: map.engineMap.getCenter().toArray(), zoom: map.engineMap.getZoom() + levels })
   await moved
 }
