@@ -1,8 +1,7 @@
 // The frame plugin: a regular shaped frame over the map, for the user to position an area by moving
 // the map under it, and the methods a service calls to show one. Done and Cancel end the framing.
 import createFramePlugin from '../../../plugins/frame/src/index.js'
-import { EVENTS } from '../../../src/config/events.js'
-import { getMap, mountMap, once } from '../support/mountMap.js'
+import { getMap, mountMap, once, nextMoveEnd } from '../support/mountMap.js'
 // Last import: eslint-plugin-storybook's await-interactions rule only checks a file whose last
 // import is from storybook/test
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
@@ -203,7 +202,7 @@ export const MovingTheMap = {
     let after
     await step('Panning the map moves the framed area, and emits frame:updated', async () => {
       const updated = once(map, 'frame:updated')
-      const moved = once(map, EVENTS.MAP_MOVE_END)
+      const moved = nextMoveEnd(map)
       map.engineMap.panBy([200, 0], { animate: false })
       await moved
       after = (await updated).geometry.coordinates[0]
