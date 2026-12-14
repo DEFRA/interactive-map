@@ -482,10 +482,12 @@ Settings for the map engine. Which settings apply depends on the package.
 
 #### MapLibre (`@defra/interactive-map`)
 
+<!-- jsdoc property MaplibreProviderConfig.workerUrl level=5 -->
 ##### `workerUrl`
 **Type:** `string`
 
 URL of the MapLibre worker file. This is set for you with webpack, Vite and the UMD scripts.
+<!-- /jsdoc -->
 
 With Rollup or esbuild, copy `node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs` to your assets and set its URL here. If it's missing, the console explains this.
 
@@ -493,11 +495,13 @@ With Rollup or esbuild, copy `node_modules/maplibre-gl/dist/maplibre-gl-worker.m
 mapProviderOptions: { workerUrl: '/your-assets-path/maplibre-gl-worker.mjs' }
 ```
 
+<!-- jsdoc property MaplibreProviderConfig.crs level=5 -->
 ##### `crs`
-**Type:** `string`
+**Type:** `'EPSG:4326' | 'EPSG:27700'`
 **Default:** `'EPSG:4326'`
 
 The coordinate system the map uses. Coordinates you give the map, and coordinates it gives back, are in this system.
+<!-- /jsdoc -->
 
 | Possible values | Description |
 | :--- | :--- |
@@ -513,11 +517,12 @@ On an `'EPSG:27700'` map, data from another coordinate system must be converted 
 mapProviderOptions: { crs: 'EPSG:27700' }
 ```
 
+<!-- jsdoc property MaplibreProviderConfig.crsWorkerUrl level=5 -->
 ##### `crsWorkerUrl`
 **Type:** `string`
-**Default:** `undefined`
 
 URL of the projection file an `'EPSG:27700'` map needs. This is set for you with webpack, Vite and the UMD scripts.
+<!-- /jsdoc -->
 
 With Rollup or esbuild, copy `node_modules/@defra/interactive-map/dist/esm/bngTransform.mjs` to your assets and set its URL here. If it's missing, the console explains this.
 
@@ -525,11 +530,13 @@ With Rollup or esbuild, copy `node_modules/@defra/interactive-map/dist/esm/bngTr
 mapProviderOptions: { crs: 'EPSG:27700', crsWorkerUrl: '/your-assets-path/bngTransform.mjs' }
 ```
 
+<!-- jsdoc property MaplibreProviderConfig.zoomAlignment level=5 -->
 ##### `zoomAlignment`
-**Type:** `string`
+**Type:** `'uk' | 'world'`
 **Default:** `'uk'`
 
 Which zoom levels an `'EPSG:27700'` map uses. The values match the OpenLayers package's, so a zoom level shows the same scale with either package. Has no effect on an `'EPSG:4326'` map.
+<!-- /jsdoc -->
 
 | Possible values | Description |
 | :--- | :--- |

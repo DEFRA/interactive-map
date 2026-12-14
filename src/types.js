@@ -456,21 +456,19 @@
  * @typedef {Object} MaplibreProviderConfig
  *
  * @property {string} [workerUrl]
- * URL of the MapLibre worker file. Set automatically with webpack, Vite and the UMD
- * build; with other bundlers (such as esbuild), serve `maplibre-gl/dist/maplibre-gl-worker.mjs`
- * and set its URL here.
+ * URL of the MapLibre worker file. This is set for you with webpack, Vite and the UMD scripts.
  *
  * @property {'EPSG:4326' | 'EPSG:27700'} [crs='EPSG:4326']
- * The coordinate system the map uses. 'EPSG:27700' is experimental.
+ * The coordinate system the map uses. Coordinates you give the map, and coordinates it gives
+ * back, are in this system.
  *
  * @property {string} [crsWorkerUrl]
- * URL of `bngTransform.mjs`, for an 'EPSG:27700' map. Set automatically with webpack, Vite and
- * the UMD build; with other bundlers, serve the file from the MapLibre provider's `dist/esm`
- * folder and set its URL here.
+ * URL of the projection file an `'EPSG:27700'` map needs. This is set for you with webpack, Vite
+ * and the UMD scripts.
  *
  * @property {'uk' | 'world'} [zoomAlignment='uk']
- * Which zoom levels an 'EPSG:27700' map uses: 'uk' for OS tile grid zoom levels, 'world' for
- * ESRI zoom levels.
+ * Which zoom levels an `'EPSG:27700'` map uses. The values match the OpenLayers package's, so a
+ * zoom level shows the same scale with either package. Has no effect on an `'EPSG:4326'` map.
  */
 
 /**
