@@ -4,17 +4,21 @@
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import process from 'node:process'
 
 const DIRECTORY = 'types'
 
 // Blanks out comments and string literals, keeping line breaks so that line numbers still match.
+/** @param {string} text */
 const blank = (text) => text.replace(/[^\n]/g, ' ')
 
+/** @param {string} source */
 const stripCommentsAndStrings = (source) => source.replace(
   /\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g,
   blank
 )
 
+/** @type {string[]} */
 const problems = []
 
 for (const name of readdirSync(DIRECTORY).filter(file => file.endsWith('.d.ts')).sort()) {

@@ -3,8 +3,7 @@
 // parcels drawn by the datasets plugin around the map's centre.
 import createDatasetsPlugin from '../../../plugins/datasets/src/index.js'
 import createInteractPlugin from '../../../plugins/interact/src/index.js'
-import { EVENTS } from '../../../src/config/events.js'
-import { getMap, mountMap, once as onceWithoutTimeout } from '../support/mountMap.js'
+import { getMap, mountMap, once as onceWithoutTimeout, nextMoveEnd } from '../support/mountMap.js'
 // Last import: eslint-plugin-storybook's await-interactions rule only checks a file whose last
 // import is from storybook/test
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
@@ -88,7 +87,7 @@ const getEnabledMap = async (canvasElement) => {
 
 // Pans the map with an arrow key
 const pan = async (map, key) => {
-  const moved = once(map, EVENTS.MAP_MOVE_END)
+  const moved = nextMoveEnd(map)
   await userEvent.keyboard(`{${key}}`)
   await moved
 }
@@ -111,6 +110,16 @@ const clickMapAt = async (map, lngLat) => {
     target: mapCanvas,
     coords: { clientX: rect.left + point.x, clientY: rect.top + point.y }
   })
+}
+
+// Whether a marker is drawn over a longitude and latitude. A new marker is visible before it's
+// positioned, in the top left corner of the map, so a click straight away would miss it.
+const isMarkerOver = (map, marker, lngLat) => {
+  const canvasRect = map.engineMap.getCanvas().getBoundingClientRect()
+  const point = map.engineMap.project(lngLat)
+  const x = canvasRect.left + point.x
+  const { left, right } = marker.getBoundingClientRect()
+  return left <= x && x <= right
 }
 
 // Clicks the map where a marker is drawn
@@ -378,6 +387,7 @@ export const SelectMarker = {
     map.addMarker('farmhouse', IN_EAST, { label: 'Farmhouse' })
     await waitFor(() => expect(findMarker(canvasElement, 'farmhouse')).toBeVisible())
     const marker = () => findMarker(canvasElement, 'farmhouse')
+    await waitFor(() => expect(isMarkerOver(map, marker(), IN_EAST)).toBe(true))
 
     await step('Clicking a marker selects it', async () => {
       const changed = once(map, 'interact:selectionchange')
