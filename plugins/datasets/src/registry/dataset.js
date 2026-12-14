@@ -136,6 +136,11 @@ export class Dataset {
 
   /** @returns {'visible' | 'none'} */
   get visibility () {
+    return this.ownVisibility
+  }
+
+  // Visibility based only on this dataset's own settings, not overridden by subclasses.
+  get ownVisibility () {
     const { visible, visibleWhen } = this
     if (visible && visibleWhen) {
       return this._datasetRegistry.isVisibleWhen(visibleWhen) ? 'visible' : 'none'
@@ -143,6 +148,10 @@ export class Dataset {
     return visible ? 'visible' : 'none'
   }
 
+  /**
+   * Determines if the dataset should be shown in the map key.
+   * @returns {boolean}
+   */
   get keyVisibility () {
     return this.showInKey && this.visibility === 'visible'
   }

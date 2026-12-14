@@ -2,9 +2,8 @@
 // and a panel explaining why when their location can't be found. The browser's geolocation is
 // replaced for each story by args.getCurrentPosition, so no permission prompt or real location is
 // involved.
-import { EVENTS } from '../../../src/config/events.js'
 import createUseLocationPlugin from '../../../plugins/use-location/src/index.js'
-import { getMap, mountMap, once } from '../support/mountMap.js'
+import { getMap, mountMap, nextMoveEnd } from '../support/mountMap.js'
 // Last import: eslint-plugin-storybook's await-interactions rule only checks a file whose last
 // import is from storybook/test
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
@@ -69,7 +68,7 @@ export const CentresOnYourLocation = {
     })
 
     await step('Clicking it asks the browser for a precise, fresh location', async () => {
-      const moved = once(map, EVENTS.MAP_MOVE_END)
+      const moved = nextMoveEnd(map)
       await useLocation(canvas, args.getCurrentPosition)
       await expect(args.getCurrentPosition)
         .toHaveBeenCalledWith(expect.any(Function), expect.any(Function), POSITION_OPTIONS)

@@ -12,8 +12,10 @@ npm run storybook  # opens Storybook, to watch a story run step by step in the I
 
 The first run needs Chromium: `npx playwright install chromium`.
 
-The maps use the MapLibre engine and the offline map style in `test/engine-packages/fixture`, so the
-tests make no network requests.
+The maps use the MapLibre engine. In the tests they start on the offline map style in
+`test/e2e/fixtures/style.json`, a plain background, so the tests make no network requests and stay
+fast. In `npm run storybook` they start on OpenFreeMap's street map instead (see `BASE_MAP_STYLE` in
+`support/mountMap.js`).
 
 ## Writing a test
 

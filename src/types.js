@@ -456,9 +456,19 @@
  * @typedef {Object} MaplibreProviderConfig
  *
  * @property {string} [workerUrl]
- * URL of the MapLibre worker file. Set automatically with webpack, Vite and the UMD
- * build; with other bundlers (such as esbuild), serve `maplibre-gl/dist/maplibre-gl-worker.mjs`
- * and set its URL here.
+ * URL of the MapLibre worker file. This is set for you with webpack, Vite and the UMD scripts.
+ *
+ * @property {'EPSG:4326' | 'EPSG:27700'} [crs='EPSG:4326']
+ * The coordinate system the map uses. Coordinates you give the map, and coordinates it gives
+ * back, are in this system.
+ *
+ * @property {string} [crsWorkerUrl]
+ * URL of the projection file an `'EPSG:27700'` map needs. This is set for you with webpack, Vite
+ * and the UMD scripts.
+ *
+ * @property {'uk' | 'world'} [zoomAlignment='uk']
+ * Which zoom levels an `'EPSG:27700'` map uses. The values match the OpenLayers package's, so a
+ * zoom level shows the same scale with either package. Has no effect on an `'EPSG:4326'` map.
  */
 
 /**
@@ -904,8 +914,11 @@
  * authentication). Receives the URL and the kind of resource (for example `'Style'`, `'Source'`,
  * `'SpriteJSON'` or `'Tile'`), the same as MapLibre's option.
  *
- * @typedef {(url: string, resourceType: string) => { url?: string, headers?: Record<string, string> } | null | undefined}
- *   MapTransformRequestFn
+ * @typedef {(url: string, resourceType: string) => {
+ *   url?: string,
+ *   headers?: Record<string, string>,
+ *   credentials?: RequestCredentials
+ * } | null | undefined} MapTransformRequestFn
  */
 
 /**
