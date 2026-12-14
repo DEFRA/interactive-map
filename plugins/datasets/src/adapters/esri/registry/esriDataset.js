@@ -12,13 +12,14 @@ export class EsriDataset extends Dataset {
   /**
    * @returns {EsriDataset[]} the sibling sublayers that share the same esriStyleLayerId
    */
-  get _siblingsWithSameEsriStyleLayerId () {
+  get _siblingsWithSameEsriStyleLayerId() {
     if (!this.esriStyleLayerId) {
       return []
     }
     const siblings = this.parent?.sublayers || []
     return siblings.filter(
-      (sibling) => sibling !== this && sibling.esriStyleLayerId === this.esriStyleLayerId
+      (sibling) =>
+        sibling !== this && sibling.esriStyleLayerId === this.esriStyleLayerId
     )
   }
 
@@ -67,15 +68,20 @@ export class EsriDataset extends Dataset {
    *
    * @returns {'visible' | 'none'} the visibility of the style layer, taking into account sibling sublayers with the same esriStyleLayerId
    */
-  get visibility () {
+  get visibility() {
     const thisVisibility = super.visibility
     if (thisVisibility === 'visible' || !this.esriStyleLayerId) {
       return thisVisibility
     }
-    const siblingsWithSameEsriStyleLayerId = this._siblingsWithSameEsriStyleLayerId
+    const siblingsWithSameEsriStyleLayerId =
+      this._siblingsWithSameEsriStyleLayerId
 
     if (siblingsWithSameEsriStyleLayerId.length > 0) {
-      return siblingsWithSameEsriStyleLayerId.some(sibling => sibling.ownVisibility === 'visible') ? 'visible' : 'none'
+      return siblingsWithSameEsriStyleLayerId.some(
+        (sibling) => sibling.isLocallyVisible === true
+      )
+        ? 'visible'
+        : 'none'
     }
     return thisVisibility
   }
@@ -84,8 +90,8 @@ export class EsriDataset extends Dataset {
    * Determines if the dataset should be shown in the map key.
    * @returns {boolean}
    */
-  get keyVisibility () {
-    return this.showInKey && this.ownVisibility === 'visible'
+  get keyVisibility() {
+    return this.showInKey && this.isLocallyVisible === true
   }
 
   /** @returns {EsriRendererDefinition | undefined} */

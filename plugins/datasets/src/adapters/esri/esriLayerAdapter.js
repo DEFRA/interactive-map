@@ -351,8 +351,11 @@ export default class EsriLayerAdapter extends LayerAdapter {
     }
   }
 
-  /** @param {EsriDataset} registryDataset */
-  _applyRegistryDatasetVisibility(registryDataset) {
+  /**
+   * @param {EsriDataset} registryDataset
+   * @param {boolean} [immediate] - skips waiting for `ready`; only use it when the layer is known to be loaded
+   */
+  _applyRegistryDatasetVisibility(registryDataset, immediate) {
     // if this is a sublayer, we need to apply the visibility to the vectorTileLayers style sheet
     // if this is a top level dataset, we need to apply the visibility to the vectorTileLayer/ groupLayer itself
     const { id, isSublayer, parentId } = registryDataset
@@ -367,7 +370,11 @@ export default class EsriLayerAdapter extends LayerAdapter {
     }
 
     if (isSublayer) {
-      this._applyStyleLayerVisibility(registryDataset, vectorTileLayer, immediate)
+      this._applyStyleLayerVisibility(
+        registryDataset,
+        vectorTileLayer,
+        immediate
+      )
       // Don't apply the visibility change to the parent, since the parent may have other sublayers that are visible
       return
     }
@@ -420,7 +427,7 @@ export default class EsriLayerAdapter extends LayerAdapter {
    * @param {VectorTileLayer | FeatureLayer | undefined} vectorTileLayer
    * @param {boolean} [immediate] - skips waiting for `ready`; only use it when the vectorTileLayer is known to be loaded
    */
-  _applyStyleLayerVisibility(registryDataset, vectorTileLayer) {
+  _applyStyleLayerVisibility(registryDataset, vectorTileLayer, immediate) {
     const { esriStyleLayerId } = registryDataset
     if (!esriStyleLayerId || !vectorTileLayer) {
       return

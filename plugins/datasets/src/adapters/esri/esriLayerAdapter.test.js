@@ -310,11 +310,20 @@ describe('esriLayerAdapter', () => {
 
   describe('init style layer visibility', () => {
     it('applies style layer visibility during init without waiting for ready', async () => {
-      const freshAdapter = new EsriLayerAdapter(mapProvider, null, null, datasetRegistry)
+      const freshAdapter = new EsriLayerAdapter(
+        mapProvider,
+        null,
+        null,
+        datasetRegistry
+      )
       freshAdapter.resolveReady = jest.fn() // keep `ready` pending, as it is while init runs
       await freshAdapter.init()
       const layers = Object.values(freshAdapter._mapVisibilityLayers)
-      expect(layers.some(layer => layer.setStyleLayerVisibility?.mock.calls.length > 0)).toBe(true)
+      expect(
+        layers.some(
+          (layer) => layer.setStyleLayerVisibility?.mock.calls.length > 0
+        )
+      ).toBe(true)
     })
   })
 

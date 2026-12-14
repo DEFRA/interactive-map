@@ -51,13 +51,51 @@ describe('EsriDataset', () => {
   describe('sublayers sharing an esriStyleLayerId', () => {
     beforeEach(() => {
       datasetRegistry.mockExtend({
-        'shared-parent': { id: 'shared-parent', visible: true, sublayerIds: ['shared-a', 'shared-b', 'shared-other'] },
-        'shared-a': { id: 'shared-a', parentId: 'shared-parent', visible: false, esriStyleLayerId: 'layer-1', style: { stroke: '#aa0000', fill: '#aa0001' } },
-        'shared-b': { id: 'shared-b', parentId: 'shared-parent', visible: true, esriStyleLayerId: 'layer-1', style: { stroke: '#bb0000', fill: '#bb0001' } },
-        'hidden-parent': { id: 'hidden-parent', visible: true, sublayerIds: ['hidden-a', 'hidden-b'] },
-        'hidden-a': { id: 'hidden-a', parentId: 'hidden-parent', visible: false, esriStyleLayerId: 'layer-3', style: { stroke: '#dd0000' } },
-        'hidden-b': { id: 'hidden-b', parentId: 'hidden-parent', visible: false, esriStyleLayerId: 'layer-3', style: { stroke: '#ee0000' } },
-        'shared-other': { id: 'shared-other', parentId: 'shared-parent', visible: true, esriStyleLayerId: 'layer-2', style: { stroke: '#cc0000', fill: '#cc0001' } }
+        'shared-parent': {
+          id: 'shared-parent',
+          visible: true,
+          sublayerIds: ['shared-a', 'shared-b', 'shared-other']
+        },
+        'shared-a': {
+          id: 'shared-a',
+          parentId: 'shared-parent',
+          visible: false,
+          esriStyleLayerId: 'layer-1',
+          style: { stroke: '#aa0000', fill: '#aa0001' }
+        },
+        'shared-b': {
+          id: 'shared-b',
+          parentId: 'shared-parent',
+          visible: true,
+          esriStyleLayerId: 'layer-1',
+          style: { stroke: '#bb0000', fill: '#bb0001' }
+        },
+        'hidden-parent': {
+          id: 'hidden-parent',
+          visible: true,
+          sublayerIds: ['hidden-a', 'hidden-b']
+        },
+        'hidden-a': {
+          id: 'hidden-a',
+          parentId: 'hidden-parent',
+          visible: false,
+          esriStyleLayerId: 'layer-3',
+          style: { stroke: '#dd0000' }
+        },
+        'hidden-b': {
+          id: 'hidden-b',
+          parentId: 'hidden-parent',
+          visible: false,
+          esriStyleLayerId: 'layer-3',
+          style: { stroke: '#ee0000' }
+        },
+        'shared-other': {
+          id: 'shared-other',
+          parentId: 'shared-parent',
+          visible: true,
+          esriStyleLayerId: 'layer-2',
+          style: { stroke: '#cc0000', fill: '#cc0001' }
+        }
       })
     })
 
@@ -92,7 +130,12 @@ describe('EsriDataset', () => {
   describe('standalone dataset with an esriStyleLayerId', () => {
     beforeEach(() => {
       datasetRegistry.mockExtend({
-        'solo-hidden': { id: 'solo-hidden', visible: false, esriStyleLayerId: 'layer-solo', style: { stroke: '#112233' } }
+        'solo-hidden': {
+          id: 'solo-hidden',
+          visible: false,
+          esriStyleLayerId: 'layer-solo',
+          style: { stroke: '#112233' }
+        }
       })
     })
 
@@ -160,7 +203,9 @@ describe('EsriDataset', () => {
     })
 
     it('returns false when the visible dataset is excluded from the key', () => {
-      expect(datasetRegistry.getDataset('key-excluded').keyVisibility).toBe(false)
+      expect(datasetRegistry.getDataset('key-excluded').keyVisibility).toBe(
+        false
+      )
     })
 
     it('returns false when the key-visible dataset is hidden', () => {
