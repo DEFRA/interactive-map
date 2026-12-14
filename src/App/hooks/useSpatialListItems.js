@@ -1,7 +1,13 @@
 import { useState, useEffect } from 'react'
+import { EVENTS } from '../../config/events.js'
 
-const SET_SPATIAL_LIST = 'map:setspatiallist'
-const SET_SPATIAL_LIST_SUPPRESSED = 'map:setspatiallistsuppressed'
+/**
+ * @import { EventBus } from '../../types.js'
+ * @import { SpatialListItem, SpatialListItems } from '../registry/spatialListRegistry.js'
+ */
+
+const SET_SPATIAL_LIST = EVENTS.MAP_SET_SPATIAL_LIST
+const SET_SPATIAL_LIST_SUPPRESSED = EVENTS.MAP_SET_SPATIAL_LIST_SUPPRESSED
 
 /**
  * Subscribes to map:setspatiallist for the listbox item list, and
@@ -16,13 +22,13 @@ const SET_SPATIAL_LIST_SUPPRESSED = 'map:setspatiallistsuppressed'
  * what the list currently represents (e.g. "Map features", or "Shape points" while draw holds
  * an exclusive claim) — see spatialListRegistry.js.
  *
- * @param {object} eventBus
- * @returns {{ items: Array<{ id: string, label: string, x?: number, y?: number }>, multiselectable: boolean, label: string|undefined, focusable: boolean }}
+ * @param {EventBus} eventBus
+ * @returns {{ items: SpatialListItem[], multiselectable: boolean, label: string | undefined, focusable: boolean }}
  */
 export function useSpatialListItems (eventBus) {
-  const [items, setItems] = useState([])
+  const [items, setItems] = useState(/** @type {SpatialListItem[]} */ ([]))
   const [multiselectable, setMultiselectable] = useState(false)
-  const [label, setLabel] = useState(undefined)
+  const [label, setLabel] = useState(/** @type {string | undefined} */ (undefined))
   const [focusable, setFocusable] = useState(true)
   const [suppressed, setSuppressed] = useState(false)
 
@@ -30,12 +36,14 @@ export function useSpatialListItems (eventBus) {
     if (!eventBus) {
       return undefined
     }
+    /** @param {SpatialListItems} [list] */
     const handleSetSpatialList = ({ items: next = [], multiselectable: nextMultiselectable = false, label: nextLabel, focusable: nextFocusable = true } = {}) => {
       setItems(next)
       setMultiselectable(nextMultiselectable)
       setLabel(nextLabel)
       setFocusable(nextFocusable)
     }
+    /** @param {{ suppressed?: boolean }} [options] */
     const handleSuppressed = ({ suppressed: next = false } = {}) => {
       setSuppressed(next)
     }

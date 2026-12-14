@@ -1,5 +1,7 @@
 import { render } from '@testing-library/react'
 import { defaultAppConfig, defaultButtonConfig, scaleFactor } from './appConfig'
+import { logger } from '../services/logger.js'
+import { EVENTS } from './events.js'
 
 jest.mock('../App/store/appContext.js', () => ({
   useApp: () => ({ listboxIsActive: false, keyboardShortcutRegistry: { getKeyboardShortcuts: () => [] } })
@@ -121,9 +123,9 @@ describe('defaultAppConfig', () => {
   })
 
   it('calls fullscreen onClick correctly', () => {
-    const containerMock = { requestFullscreen: jest.fn() }
+    const containerMock = { requestFullscreen: jest.fn().mockResolvedValue(undefined) }
     const appStateMock = { layoutRefs: { appContainerRef: { current: containerMock } } }
-    document.exitFullscreen = jest.fn()
+    document.exitFullscreen = jest.fn().mockResolvedValue(undefined)
 
     Object.defineProperty(document, 'fullscreenElement', { value: null, writable: true, configurable: true })
     fullscreenBtn.onClick({}, { appState: appStateMock })
@@ -132,6 +134,20 @@ describe('defaultAppConfig', () => {
     Object.defineProperty(document, 'fullscreenElement', { value: containerMock, writable: true, configurable: true })
     fullscreenBtn.onClick({}, { appState: appStateMock })
     expect(document.exitFullscreen).toHaveBeenCalled()
+  })
+
+  it('logs an error when the fullscreen request fails', async () => {
+    const error = new Error('fullscreen refused')
+    const containerMock = { requestFullscreen: jest.fn().mockRejectedValue(error) }
+    const appStateMock = { layoutRefs: { appContainerRef: { current: containerMock } } }
+    const errorSpy = jest.spyOn(logger, 'error').mockImplementation(() => {})
+
+    Object.defineProperty(document, 'fullscreenElement', { value: null, writable: true, configurable: true })
+    fullscreenBtn.onClick({}, { appState: appStateMock })
+    await Promise.resolve()
+
+    expect(errorSpy).toHaveBeenCalledWith('failed to change the fullscreen state', error)
+    errorSpy.mockRestore()
   })
 
   // --- ZOOM BUTTONS (Line 60 & 70 Coverage) ---
@@ -221,7 +237,7 @@ describe('defaultAppConfig', () => {
   it('resetView onClick emits the reset view event', () => {
     const eventBus = { emit: jest.fn() }
     resetViewBtn.onClick({}, { services: { eventBus } })
-    expect(eventBus.emit).toHaveBeenCalledWith('map:resetview')
+    expect(eventBus.emit).toHaveBeenCalledWith(EVENTS.MAP_RESET_VIEW)
   })
 
   it('disables resetView while the map is at the reset view', () => {

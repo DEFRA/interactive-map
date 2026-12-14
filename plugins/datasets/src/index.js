@@ -15,7 +15,7 @@ import './datasets.scss'
 /**
  * A MapLibre-style filter expression, e.g. `['==', ['get', 'status'], 'active']`.
  *
- * @typedef {Array<any>} FilterExpression
+ * @typedef {Array<unknown>} FilterExpression
  */
 
 /**
@@ -253,16 +253,16 @@ import './datasets.scss'
  * @param {DatasetsPluginOptions} [options]
  * @returns {DatasetsPlugin}
  */
-export default function createPlugin (options = { }) {
+export default function createPlugin (options = /** @type {DatasetsPluginOptions} */ ({})) {
   // Cast: the methods are added when the map is ready (see PluginInits.jsx)
-  const plugin = /** @type {DatasetsPlugin} */ ({
+  const plugin = /** @type {DatasetsPlugin} */ (/** @type {PluginDescriptor & Partial<DatasetsPluginMethods>} */ ({
     ...options,
     id: 'datasets',
     load: async () => {
       const { createManifest } = await import(/* webpackChunkName: "im-datasets-plugin" */ './manifest.js')
       return createManifest(options)
     }
-  })
+  }))
 
   return plugin
 }

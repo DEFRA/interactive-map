@@ -7,6 +7,29 @@ import MultiPoint from 'ol/geom/MultiPoint.js'
 import { SIZES } from '../defaults.js'
 import { getPlacedSketchCoords } from '../utils/sketchHelpers.js'
 
+/** @import { FeatureLike } from 'ol/Feature.js' */
+/** @import Geometry from 'ol/geom/Geometry.js' */
+/** @import LineString from 'ol/geom/LineString.js' */
+/** @import Polygon from 'ol/geom/Polygon.js' */
+/** @import { GeometryFunction, RenderFunction } from 'ol/style/Style.js' */
+/** @import { DrawColors, DrawGeometryType } from '../types.js' */
+
+/** @typedef {ReturnType<typeof createStyles>} DrawStyles */
+
+/** @typedef {{ outer: number, mid: number, inner: number }} RingRadii - in CSS pixels */
+
+/**
+ * The symbol properties point/pointSymbolImages.js resolves onto a point feature.
+ *
+ * @typedef {Object} PointSymbolProperties
+ * @property {string} [symbolImageId]
+ * @property {string} [symbolSelectedImageId]
+ * @property {number[]} [symbolImageAnchor] - [x, y] as fractions from the top left
+ * @property {number} [symbolPixelRatio]
+ */
+
+/** @typedef {(imageId: string) => HTMLCanvasElement | undefined} GetSymbolImage */
+
 const HALO_RADIUS_OFFSET = 3
 
 const selectedVertexRadii = { outer: SIZES.vertexHaloRadius + HALO_RADIUS_OFFSET, mid: SIZES.vertexHaloRadius, inner: SIZES.vertexRadius }
@@ -18,6 +41,13 @@ const INVALID_DASH = 2
 const INVALID_GAP = 4
 const INVALID_LINE_DASH = [INVALID_DASH, INVALID_GAP]
 
+/**
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number} cx
+ * @param {number} cy
+ * @param {number} radius - in device pixels
+ * @param {string} fillStyle
+ */
 const fillArc = (ctx, cx, cy, radius, fillStyle) => {
   ctx.beginPath()
   ctx.arc(cx, cy, radius, 0, FULL_CIRCLE)
@@ -27,8 +57,15 @@ const fillArc = (ctx, cx, cy, radius, fillStyle) => {
 
 // Custom renderer draws all arcs at the same (cx,cy) so concentric rings never
 // drift at fractional CSS scales (e.g. 1.5×) the way separate drawImage calls can.
+/**
+ * @param {RingRadii} radii
+ * @param {DrawColors} colors
+ * @param {'editVertex' | 'editMidpoint'} innerKey - the colour of the inner circle
+ * @returns {RenderFunction}
+ */
 const makeRingRenderer = ({ outer, mid, inner }, colors, innerKey) => (pixelCoordinates, state) => {
-  const ctx = state.context
+  // Style renderers draw on a 2D canvas context
+  const ctx = /** @type {CanvasRenderingContext2D} */ (state.context)
   const pr = state.pixelRatio
   const [cx, cy] = /** @type {number[]} */ (pixelCoordinates)
   ctx.save()
@@ -38,9 +75,11 @@ const makeRingRenderer = ({ outer, mid, inner }, colors, innerKey) => (pixelCoor
   ctx.restore()
 }
 
+/** @param {string} s */
 const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 
 // Shared by edit-mode vertices and in-progress sketch vertices so they always look the same
+/** @param {DrawColors} colors */
 const createVertexStyles = (colors) => {
   const vertexImage = new CircleStyle({
     radius: SIZES.vertexRadius,
@@ -53,6 +92,7 @@ const createVertexStyles = (colors) => {
   }
 }
 
+/** @param {DrawColors} colors */
 const createMidpointStyles = (colors) => ({
   midpointStyle: new Style({
     image: new CircleStyle({
@@ -65,6 +105,7 @@ const createMidpointStyles = (colors) => ({
 
 // Split-line preview colours: valid is solid, invalid is dashed — matching
 // ML's stroke-valid-splitter / stroke-invalid-splitter layers.
+/** @param {DrawColors} colors */
 const createSketchLineStyles = (colors) => ({
   valid: new Style({
     stroke: new Stroke({ color: colors.editStroke, width: 2 }),
@@ -87,6 +128,7 @@ const createSketchLineStyles = (colors) => ({
 // permanently renders for a point with no symbol properties at all). Stroke/Fill styles
 // have no effect on a Point geometry, so without this branch a committed point renders
 // invisibly.
+/** @param {DrawColors} colors */
 const createPointPlaceholderStyle = (colors) => new Style({
   image: new CircleStyle({
     radius: SIZES.vertexRadius + HALO_RADIUS_OFFSET,
@@ -102,14 +144,24 @@ const createPointPlaceholderStyle = (colors) => new Style({
 // image+anchor+pixelRatio so a style function running every render frame doesn't rebuild one
 // each time. Keyed weakly by the image's canvas, so a cached style goes once the OL provider
 // drops that image.
+/**
+ * @param {DrawColors} colors
+ * @param {GetSymbolImage} [getSymbolImage]
+ */
 const createPointStyles = (colors, getSymbolImage) => {
   const pointStyle = createPointPlaceholderStyle(colors)
+  /** @type {WeakMap<HTMLCanvasElement, Map<string, Style>>} */
   const iconStyleCache = new WeakMap() // canvas → Map of anchor|pixelRatio → Style
 
   // imageIdProp lets edit_point's own per-feature style override (point/editPointMode.js)
   // ask for the precomputed "selected" (black ring) variant instead of the normal one — the
   // same variant the interact plugin's own highlight already uses, via the same
   // symbolSelectedImageId point/pointSymbolImages.js resolves for every point.
+  /**
+   * @param {PointSymbolProperties} properties
+   * @param {'symbolImageId' | 'symbolSelectedImageId'} [imageIdProp]
+   * @returns {Style | null}
+   */
   const getPointIconStyle = (properties, imageIdProp = 'symbolImageId') => {
     const imageId = properties[imageIdProp]
     const canvas = imageId && getSymbolImage?.(imageId)
@@ -127,7 +179,8 @@ const createPointStyles = (colors, getSymbolImage) => {
     if (!iconStyleCache.has(canvas)) {
       iconStyleCache.set(canvas, new Map())
     }
-    const canvasStyles = iconStyleCache.get(canvas)
+    // Set just above when missing
+    const canvasStyles = /** @type {Map<string, Style>} */ (iconStyleCache.get(canvas))
     const cacheKey = `${anchorX}|${anchorY}|${pixelRatio}`
     let iconStyle = canvasStyles.get(cacheKey)
     if (!iconStyle) {
@@ -138,9 +191,11 @@ const createPointStyles = (colors, getSymbolImage) => {
   }
 
   return {
+    /** @param {FeatureLike} feature */
     pointStyleFor: (feature) => getPointIconStyle(feature.getProperties()) ?? pointStyle,
     // Falls back through selected → normal → placeholder, so edit_point still shows
     // something sensible before the selected variant has resolved.
+    /** @param {FeatureLike} feature */
     selectedPointStyleFor: (feature) => {
       const properties = feature.getProperties()
       return getPointIconStyle(properties, 'symbolSelectedImageId') ?? getPointIconStyle(properties) ?? pointStyle
@@ -149,15 +204,12 @@ const createPointStyles = (colors, getSymbolImage) => {
 }
 
 /**
- * Create all draw-ol style instances for the given resolved color set.
+ * Create all draw-ol style instances for the given resolved color set: vertexStyle,
+ * selectedVertexStyle, midpointStyle, selectedMidpointStyle, editFeatureStyle,
+ * editFeatureStyleInvalid, selectedPointStyleFor, createSketchStyle and createFeatureStyle.
  *
- * @param {object} colors - Output of resolveColors()
- * @returns {{ vertexStyle, selectedVertexStyle, midpointStyle, selectedMidpointStyle,
- *             editFeatureStyle, selectedPointStyleFor, createSketchStyle, createFeatureStyle }}
- */
-/**
- * @param {Object} colors - resolved draw colours
- * @param {Function} [getSymbolImage] - imageId → canvas, for drawn points' symbol icons (the OL
+ * @param {DrawColors} colors - Output of resolveColors()
+ * @param {GetSymbolImage} [getSymbolImage] - imageId → canvas, for drawn points' symbol icons (the OL
  *   provider's getSymbolImage)
  */
 export const createStyles = (colors, getSymbolImage) => {
@@ -181,16 +233,22 @@ export const createStyles = (colors, getSymbolImage) => {
   // so mutate one MultiPoint (setCoordinates bumps its revision, keeping OL's
   // render caches correct) instead of allocating a new one per frame
   const sketchVertices = new MultiPoint([])
+  // Only used for the sketch feature of the drawn type (see createSketchStyle), a LineString
+  // or Polygon
+  /** @param {FeatureLike} feature */
+  const placedSketchVertices = (feature) => {
+    const coords = getPlacedSketchCoords(/** @type {LineString | Polygon} */ (feature.getGeometry()))
+    if (!coords.length) {
+      return null
+    }
+    sketchVertices.setCoordinates(coords)
+    return sketchVertices
+  }
   const sketchVertexStyle = new Style({
     image: vertexImage,
-    geometry: (feature) => {
-      const coords = getPlacedSketchCoords(feature.getGeometry())
-      if (!coords.length) {
-        return null
-      }
-      sketchVertices.setCoordinates(coords)
-      return sketchVertices
-    }
+    // OL skips a style whose geometry function returns null; its GeometryFunction type leaves
+    // null out
+    geometry: /** @type {GeometryFunction} */ (placedSketchVertices)
   })
 
   // No style for the Point sketch (cursor-following ghost marker); placed
@@ -199,8 +257,14 @@ export const createStyles = (colors, getSymbolImage) => {
   // so vertices aren't drawn twice. `invalid` swaps to the dashed line style.
   // A 'splitter' property on the feature (set via setDrawingPreviewProperty)
   // overrides both with the split-specific valid/invalid colours.
+  /**
+   * @param {DrawGeometryType} geometryType
+   * @param {boolean} [invalid]
+   * @returns {(feature: FeatureLike) => Style[]}
+   */
   const createSketchStyle = (geometryType, invalid = false) => (feature) => {
-    const type = feature.getGeometry().getType()
+    // Sketch features always carry a geometry
+    const type = /** @type {Geometry} */ (feature.getGeometry()).getType()
     if (type === 'Point') { return [] }
     const splitter = feature.get('splitter')
     let lineStyle = invalid ? sketchLineStyles.invalid : sketchLineStyles.valid
@@ -211,8 +275,10 @@ export const createStyles = (colors, getSymbolImage) => {
 
   const { pointStyleFor, selectedPointStyleFor } = createPointStyles(colors, getSymbolImage)
 
+  /** @returns {(feature: FeatureLike) => Style[]} */
   const createFeatureStyle = () => (feature) => {
-    if (feature.getGeometry().getType() === 'Point') {
+    // Features in the draw layer always carry a geometry
+    if (/** @type {Geometry} */ (feature.getGeometry()).getType() === 'Point') {
       return [pointStyleFor(feature)]
     }
     const p = feature.getProperties()

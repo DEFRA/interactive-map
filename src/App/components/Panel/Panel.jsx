@@ -10,16 +10,78 @@ import { classifyPanel, getPanelRole } from '../../../utils/getPanelRole.js'
 import { Icon } from '../Icon/Icon'
 import { Tabs } from '../Tabs/Tabs.jsx'
 
+/**
+ * @import { ComponentType, HTMLAttributes, ReactNode, RefObject } from 'react'
+ * @import { PanelBreakpointConfig, PanelOpenProps, RegisteredPanel, SlotItem } from '../../../types.js'
+ * @import { Tab } from '../../renderer/groupIntoTabs.js'
+ */
+
+/** @typedef {HTMLAttributes<HTMLDivElement> & { 'data-slot': string }} PanelElementProps */
+
+/**
+ * @typedef {HTMLAttributes<HTMLDivElement> & { ref: RefObject<HTMLDivElement | null> }} PanelBodyElementProps
+ */
+
+/**
+ * @typedef {Object} BodyContentProps
+ * @property {SlotItem[]} [items]
+ * @property {ComponentType<PanelOpenProps>} [WrappedChild]
+ * @property {PanelOpenProps} [props]
+ * @property {ReactNode} [children]
+ */
+
+/**
+ * @typedef {BodyContentProps & {
+ *   innerHtmlProp: { __html: string } | null,
+ *   tabs?: Tab<SlotItem>[],
+ *   bodyProps: PanelBodyElementProps,
+ *   panelBodySlot: string
+ * }} PanelBodyProps
+ */
+
+/**
+ * @typedef {Object} PanelProps
+ * @property {string} panelId
+ * @property {RegisteredPanel} panelConfig
+ * @property {PanelOpenProps} [props] - the props the panel was opened with
+ * @property {boolean} [focusOnOpen]
+ * @property {ComponentType<PanelOpenProps>} [WrappedChild] - legacy body content, when there are no items
+ * @property {SlotItem[]} [items]
+ * @property {Tab<SlotItem>[]} [tabs]
+ * @property {string} label
+ * @property {string | null} [html] - static HTML for the body
+ * @property {ReactNode} [children]
+ * @property {boolean} [isOpen=true]
+ * @property {boolean} [isHidden=false]
+ * @property {RefObject<HTMLElement | null>} [rootRef] - used in place of the panel's own ref
+ */
+
+/**
+ * @param {PanelBreakpointConfig} bpConfig
+ * @param {EventTarget | null | undefined} triggeringElement
+ * @param {boolean | undefined} focus
+ * @param {boolean | undefined} focusOnOpen
+ */
+
 const computePanelState = (bpConfig, triggeringElement, focus, focusOnOpen) => {
   const { isModal, isAside, isDismissible, isDialog } = classifyPanel(bpConfig)
   const shouldFocus = isModal || focusOnOpen === true || (focusOnOpen !== false && focus !== false && (focus === true || Boolean(triggeringElement)))
-  const buttonContainerEl = bpConfig.slot.endsWith('button') ? triggeringElement?.parentNode : undefined
+  // A panel in a button slot is opened by that button, whose parent is its wrapper element
+  const buttonContainerEl = bpConfig.slot.endsWith('button')
+    ? /** @type {Element | null | undefined} */ (
+        /** @type {Node | null | undefined} */ (triggeringElement)?.parentNode
+      )
+    : undefined
   return { isAside, isDialog, isModal, isDismissible, shouldFocus, buttonContainerEl }
 }
 
 // Keyboard users get the browser's own scroll to the focused panel. Others are only scrolled when
 // the top of the panel is off screen, and only as far as needed, so a click never moves a panel
 // they can already see, but never opens one they can't
+/**
+ * @param {HTMLElement} panel
+ * @param {string} interfaceType
+ */
 const focusOpenedPanel = (panel, interfaceType) => {
   if (interfaceType === 'keyboard') {
     panel.focus()
@@ -32,17 +94,41 @@ const focusOpenedPanel = (panel, interfaceType) => {
   }
 }
 
+/**
+ * @param {string} slot
+ * @param {boolean} showLabel
+ * @returns {string}
+ */
 const buildPanelClassNames = (slot, showLabel) => [
   'im-c-panel',
   `im-c-panel--${slot}`,
   !showLabel && 'im-c-panel--no-heading'
 ].filter(Boolean).join(' ')
 
+/**
+ * @param {boolean} showLabel
+ * @param {boolean} isDismissible
+ * @returns {string}
+ */
 const buildPanelBodyClassNames = (showLabel, isDismissible) => [
   'im-c-panel__body',
   !showLabel && isDismissible && 'im-c-panel__body--offset'
 ].filter(Boolean).join(' ')
 
+/**
+ * @param {Object} options
+ * @param {string} options.elementId
+ * @param {boolean} options.shouldFocus
+ * @param {boolean} options.isDialog
+ * @param {boolean} options.isDismissible
+ * @param {boolean} options.isModal
+ * @param {string} [options.width]
+ * @param {string} options.panelClass
+ * @param {string} options.slot
+ * @param {boolean} options.isOpen
+ * @param {boolean} options.isHidden
+ * @returns {PanelElementProps}
+ */
 const buildPanelProps = ({ elementId, shouldFocus, isDialog, isDismissible, isModal, width, panelClass, slot, isOpen, isHidden }) => ({
   id: elementId,
   'aria-labelledby': `${elementId}-label`,
@@ -57,6 +143,14 @@ const buildPanelProps = ({ elementId, shouldFocus, isDialog, isDismissible, isMo
   hidden: !isOpen || isHidden
 })
 
+/**
+ * @param {Object} options
+ * @param {RefObject<HTMLDivElement | null>} options.bodyRef
+ * @param {string} options.panelBodyClass
+ * @param {boolean} options.isBodyScrollable
+ * @param {string} options.elementId
+ * @returns {PanelBodyElementProps}
+ */
 const buildBodyProps = ({ bodyRef, panelBodyClass, isBodyScrollable, elementId }) => ({
   ref: bodyRef,
   className: panelBodyClass,
@@ -70,6 +164,7 @@ const buildBodyProps = ({ bodyRef, panelBodyClass, isBodyScrollable, elementId }
 // WrappedChild/children shape for callers that don't build an items list (e.g. HtmlElementHost).
 // Tabbed content is handled separately by Panel itself — see the tabs handling below — since
 // the tablist needs to render outside this component's scrollable body, not inside it.
+/** @param {BodyContentProps} props */
 const BodyContent = ({ items, WrappedChild, props, children }) => { // NOSONAR
   if (items) {
     return items.map(item => <React.Fragment key={item.id}>{item.element}</React.Fragment>)
@@ -87,6 +182,7 @@ const BodyContent = ({ items, WrappedChild, props, children }) => { // NOSONAR
 // scroll boundary so it can't scroll away with long tab content. The tabpanel's own focus ring
 // clearance (so it isn't flush against its content) is a CSS-only concern — see
 // Panel.module.scss's .im-c-tabs__panel override.
+/** @param {PanelBodyProps} props */
 const PanelBody = ({ innerHtmlProp, tabs, items, WrappedChild, props, children, bodyProps, panelBodySlot }) => { // NOSONAR
   if (innerHtmlProp) {
     return <div {...bodyProps} dangerouslySetInnerHTML={innerHtmlProp} /> // nosonar
@@ -97,7 +193,8 @@ const PanelBody = ({ innerHtmlProp, tabs, items, WrappedChild, props, children, 
       <div className={className} data-panel-slot={panelBodySlot}>
         <Tabs
           tabs={tabs.map(tab => ({
-            name: tab.name,
+            // groupIntoTabs is given a fallback label, so every tab has a name
+            name: /** @type {string} */ (tab.name),
             content: tab.items.map(item => <React.Fragment key={item.id}>{item.element}</React.Fragment>)
           }))}
           panelProps={scrollableProps}
@@ -113,6 +210,7 @@ const PanelBody = ({ innerHtmlProp, tabs, items, WrappedChild, props, children, 
 }
 
 // sonarjs/disable-next-line function-name
+/** @param {PanelProps} props */
 export const Panel = ({ panelId, panelConfig, props, focusOnOpen, WrappedChild, items, tabs, label, html, children, isOpen = true, isHidden = false, rootRef }) => {
   const { id } = useConfig()
   const { dispatch, breakpoint, layoutRefs, interfaceType } = useApp()
@@ -127,8 +225,8 @@ export const Panel = ({ panelId, panelConfig, props, focusOnOpen, WrappedChild, 
   const isModalActive = isModal && isOpen
 
   const mainRef = layoutRefs.mainRef
-  const internalPanelRef = useRef(null)
-  const bodyRef = useRef(null)
+  const internalPanelRef = useRef(/** @type {HTMLElement | null} */ (null))
+  const bodyRef = useRef(/** @type {HTMLDivElement | null} */ (null))
   const prevIsOpenRef = useRef(isOpen)
   const isBodyScrollable = useIsScrollable(bodyRef)
 
@@ -136,7 +234,12 @@ export const Panel = ({ panelId, panelConfig, props, focusOnOpen, WrappedChild, 
   const panelRef = rootRef || internalPanelRef
 
   const handleClose = () => {
-    focusAfterPanelClose({ triggeringElement: props?.triggeringElement, viewportRef: layoutRefs.viewportRef, interfaceType })
+    // The element that opened the panel is always an HTML element
+    focusAfterPanelClose({
+      triggeringElement: /** @type {HTMLElement | null | undefined} */ (props?.triggeringElement),
+      viewportRef: layoutRefs.viewportRef,
+      interfaceType
+    })
     dispatch({ type: 'CLOSE_PANEL', payload: panelId })
   }
 
@@ -148,7 +251,8 @@ export const Panel = ({ panelId, panelConfig, props, focusOnOpen, WrappedChild, 
     prevIsOpenRef.current = isOpen
 
     if (shouldFocus && (justOpened || isOpen)) {
-      focusOpenedPanel(panelRef.current, interfaceType)
+      // The panel is mounted when the effect runs
+      focusOpenedPanel(/** @type {HTMLElement} */ (panelRef.current), interfaceType)
     }
   }, [isOpen])
 
@@ -165,7 +269,8 @@ export const Panel = ({ panelId, panelConfig, props, focusOnOpen, WrappedChild, 
 
   return (
     <div // nosonar
-      ref={panelRef}
+      // The ref is only ever given this div, which is an HTMLElement
+      ref={/** @type {RefObject<HTMLDivElement | null>} */ (panelRef)}
       {...panelProps}
     >
       <h2

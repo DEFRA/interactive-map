@@ -4,6 +4,14 @@ import {
 import { getPathBounds } from '../utils/pathBounds.js'
 import { logger } from './logger.js'
 
+/**
+ * @import { PathSymbolDef, SizedPathSymbolDef, SizedSvgSymbolDef, SizedSymbolDef, SvgSymbolDef } from '../types.js'
+ */
+
+/**
+ * @typedef {{ scale: number, graphicCentreX: number, graphicCentreY: number }} GraphicFit
+ */
+
 // Pure geometry and SVG building for symbols — no registry state. symbolRegistry resolves which
 // definition and token values apply; this turns them into a sized definition and SVG markup.
 
@@ -17,15 +25,23 @@ const BOTH_SIDES = 2
 // 1.875). A fractional size would be truncated when rasterised, squashing the image slightly
 // and shifting its anchor.
 const SIZE_STEP = 4
+/** @param {number} value */
 const roundUpToStep = (value) => Math.ceil(value / SIZE_STEP) * SIZE_STEP
+/** @param {number} value */
 const round3 = (value) => Math.round(value * PRECISION) / PRECISION
 
 // Each invalid symbolAnchor is reported once, rather than on every render
+/** @type {Set<string>} */
 const reportedAnchors = new Set()
 const ANCHOR_LENGTH = 2
+/**
+ * @param {unknown} anchor
+ * @returns {anchor is number[]}
+ */
 const isValidAnchor = (anchor) => Array.isArray(anchor) && anchor.length === ANCHOR_LENGTH && anchor.every(Number.isFinite)
 
 // Built-in (path-based) shapes, composed per scale: symbolDef → Map(scale → sized def)
+/** @type {WeakMap<PathSymbolDef, Map<number, SizedPathSymbolDef>>} */
 const composedCache = new WeakMap()
 
 /**
@@ -33,9 +49,9 @@ const composedCache = new WeakMap()
  * as strokes at a fixed width (see renderComposed), so the viewBox is the scaled body plus a
  * fixed SYMBOL_PADDING, rounded up to a SIZE_STEP so rasterised images have exact dimensions.
  *
- * @param {Object} symbolDef - { path, bounds, anchorPoint, graphicCentre, ... }
+ * @param {PathSymbolDef} symbolDef - { path, bounds, anchorPoint, graphicCentre, ... }
  * @param {number} scale
- * @returns {Object} the def plus scale, viewBox, anchor (fractional), bodyBox and transform
+ * @returns {SizedPathSymbolDef} the def plus scale, viewBox, anchor (fractional), bodyBox and transform
  */
 export const composeSymbolDef = (symbolDef, scale) => {
   let byScale = composedCache.get(symbolDef)
@@ -43,8 +59,9 @@ export const composeSymbolDef = (symbolDef, scale) => {
     byScale = new Map()
     composedCache.set(symbolDef, byScale)
   }
-  if (byScale.has(scale)) {
-    return byScale.get(scale)
+  const cached = byScale.get(scale)
+  if (cached) {
+    return cached
   }
   const [boundsX, boundsY, boundsWidth, boundsHeight] = symbolDef.bounds
   const width = roundUpToStep(boundsWidth * scale + SYMBOL_PADDING * BOTH_SIDES)
@@ -52,6 +69,7 @@ export const composeSymbolDef = (symbolDef, scale) => {
   const offsetX = (width - boundsWidth * scale) * HALF
   const offsetY = (height - boundsHeight * scale) * HALF
   const [anchorX, anchorY] = symbolDef.anchorPoint
+  /** @type {SizedPathSymbolDef} */
   const sized = {
     ...symbolDef,
     scale,
@@ -71,9 +89,9 @@ export const composeSymbolDef = (symbolDef, scale) => {
  * shape at every size; for an SVG-template symbol it's a fraction of its own viewBox. An invalid
  * override is warned about (once) and ignored, keeping the symbol's own anchor.
  *
- * @param {Object} sizedDef
+ * @param {SizedSymbolDef} sizedDef
  * @param {number[]} [anchor] - [x, y] in 0–1
- * @returns {Object}
+ * @returns {SizedSymbolDef}
  */
 export const applyAnchorOverride = (sizedDef, anchor) => {
   if (!anchor) {
@@ -99,10 +117,10 @@ export const applyAnchorOverride = (sizedDef, anchor) => {
  * Sizes an SVG-template symbol (a custom symbol, or symbolSvgContent) by scaling it as a whole —
  * its own rings, if it draws any, scale with it. A symbol with no anchor of its own is centred.
  *
- * @param {Object} symbolDef - { svg, anchor?, ... }
+ * @param {SvgSymbolDef} symbolDef - { svg, anchor?, ... }
  * @param {string} viewBox
  * @param {number} scale
- * @returns {Object}
+ * @returns {SizedSvgSymbolDef}
  */
 export const scaleSvgSymbolDef = (symbolDef, viewBox, scale) => {
   const anchored = { anchor: DEFAULT_SYMBOL_ANCHOR, ...symbolDef }
@@ -114,6 +132,7 @@ export const scaleSvgSymbolDef = (symbolDef, viewBox, scale) => {
 }
 
 // graphic path → transform that centres it and, if bigger than 16×16, shrinks it to fit
+/** @type {Map<string, GraphicFit>} */
 const graphicFitCache = new Map()
 
 /**
@@ -128,8 +147,9 @@ const graphicFitCache = new Map()
  * @returns {string}
  */
 export const getGraphicTransform = (graphic, centreX, centreY) => {
-  if (!graphicFitCache.has(graphic)) {
-    let fit = { scale: 1, graphicCentreX: GRAPHIC_SIZE * HALF, graphicCentreY: GRAPHIC_SIZE * HALF }
+  let fit = graphicFitCache.get(graphic)
+  if (!fit) {
+    fit = { scale: 1, graphicCentreX: GRAPHIC_SIZE * HALF, graphicCentreY: GRAPHIC_SIZE * HALF }
     if (graphic) {
       try {
         const [graphicX, graphicY, graphicWidth, graphicHeight] = getPathBounds(graphic)
@@ -139,27 +159,34 @@ export const getGraphicTransform = (graphic, centreX, centreY) => {
           graphicCentreY: graphicY + graphicHeight * HALF
         }
       } catch (error) {
-        logger.warn(`Symbol graphic could not be measured, so it isn't centred — ${error.message}`)
+        // getPathBounds throws an Error for path data it can't parse
+        const { message } = /** @type {Error} */ (error)
+        logger.warn(`Symbol graphic could not be measured, so it isn't centred — ${message}`)
       }
     }
     graphicFitCache.set(graphic, fit)
   }
-  const { scale, graphicCentreX, graphicCentreY } = graphicFitCache.get(graphic)
+  const { scale, graphicCentreX, graphicCentreY } = fit
   return `translate(${centreX}, ${centreY}) scale(${round3(GRAPHIC_SCALE * scale)}) translate(${round3(-graphicCentreX)}, ${round3(-graphicCentreY)})`
 }
 
+/** @param {string} color */
 const hasColor = (color) => !!color && color !== 'none'
 
 /**
  * SVG markup for a sized built-in shape. Rings are only emitted when shown, so an unselected
  * symbol is a single path plus its graphic.
  *
- * @param {Object} sizedDef - from composeSymbolDef
- * @param {Object} values - resolved tokens (backgroundColor, foregroundColor, haloColor, selectedColor, activeColor, graphic)
+ * @param {SizedPathSymbolDef} sizedDef - from composeSymbolDef
+ * @param {Record<string, string>} values - resolved tokens (backgroundColor, foregroundColor, haloColor, selectedColor, activeColor, graphic)
  * @returns {string}
  */
 export const renderComposed = (sizedDef, values) => {
   const { path, scale, transform, graphicCentre: [centreX, centreY] } = sizedDef
+  /**
+   * @param {string} color
+   * @param {number} strokeWidth
+   */
   const ring = (color, strokeWidth) =>
     `<path d="${path}" fill="none" stroke="${color}" stroke-width="${round3(strokeWidth / scale)}" stroke-linejoin="round"/>`
   const layers = [
@@ -175,7 +202,7 @@ export const renderComposed = (sizedDef, values) => {
  * Substitutes {{token}} placeholders in an SVG template.
  *
  * @param {string} svgString
- * @param {Object} values
+ * @param {Record<string, string>} values
  * @returns {string}
  */
 export const renderTemplate = (svgString, values) => Object.entries(values).reduce(

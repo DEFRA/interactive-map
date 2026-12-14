@@ -2,9 +2,24 @@ import { EmptyKey } from './EmptyKey.jsx'
 import { KeyItem } from './KeyItem.jsx'
 import { KeyGroupItem } from './KeyGroupItem.jsx'
 
+/**
+ * @import { MapStyleConfig, PatternRegistry, SymbolRegistry } from '../../../../../src/types.js'
+ * @import { MapKeyGroupItem, MapKeyKeyDefinition } from '../../types.js'
+ */
+
 const keyClassName = 'im-c-map-key'
 const keyGroupsClassName = 'im-c-map-key--has-groups'
 
+/**
+ * @typedef {Object} KeyItemWrapperProps
+ * @property {MapKeyGroupItem} item
+ * @property {'ramp'} [groupStyle]
+ * @property {MapStyleConfig} mapStyle
+ * @property {SymbolRegistry} symbolRegistry
+ * @property {PatternRegistry} patternRegistry
+ */
+
+/** @param {KeyItemWrapperProps} props */
 const KeyItemWrapper = ({ item, groupStyle, mapStyle, symbolRegistry, patternRegistry }) => {
   if (item.type === 'group') {
     return (
@@ -23,6 +38,21 @@ const KeyItemWrapper = ({ item, groupStyle, mapStyle, symbolRegistry, patternReg
   }
 }
 
+/**
+ * @typedef {Object} KeyProps
+ * @property {string} noKeyItemText - text shown when there are no entries
+ * @property {MapKeyGroupItem[]} keyGroups
+ * @property {boolean} hasGroups - whether any item is a group with a heading
+ * @property {MapStyleConfig} mapStyle
+ * @property {SymbolRegistry} symbolRegistry
+ * @property {PatternRegistry} patternRegistry
+ */
+
+/**
+ * The key: its items, or a message when it has none.
+ *
+ * @param {KeyProps} props
+ */
 export const Key = ({
   noKeyItemText,
   keyGroups,

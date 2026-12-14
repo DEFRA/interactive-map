@@ -130,7 +130,7 @@ import './draw.scss'
  *
  * @typedef {Object} NewFeatureProperties
  *
- * @property {Record<string, any>} [properties] - Custom GeoJSON properties to set on the finished feature.
+ * @property {Record<string, unknown>} [properties] - Custom GeoJSON properties to set on the finished feature.
  */
 
 /**
@@ -172,7 +172,7 @@ import './draw.scss'
  * @property {DrawColor} [stroke] - Stroke colour (`LineString` and `Polygon`). Replaces any stroke colours in `properties`.
  * @property {DrawColor} [fill] - Fill colour (`Polygon`). Replaces any fill colours in `properties`.
  * @property {number} [strokeWidth] - Stroke width in pixels (`LineString` and `Polygon`). Replaces any stroke widths in `properties`.
- * @property {Record<string, any>} [properties] - GeoJSON properties. A `Point`'s symbol properties go here (see {@link newPoint} above).
+ * @property {Record<string, unknown>} [properties] - GeoJSON properties. A `Point`'s symbol properties go here (see {@link newPoint} above).
  */
 
 /**
@@ -207,7 +207,7 @@ import './draw.scss'
  * Change a feature's style. Only the properties given are changed. Returns `false` if the feature
  * doesn't exist.
  *
- * @property {(featureId: string, properties: Record<string, any>) => boolean} setProperties
+ * @property {(featureId: string, properties: Record<string, unknown>) => boolean} setProperties
  * Add or change a feature's own properties. Returns `false` if the feature doesn't exist.
  *
  * @property {(featureIds: string | string[]) => void} deleteFeature
@@ -225,7 +225,7 @@ import './draw.scss'
  * Replace the shape being edited, e.g. with a corrected boundary. Returns `false`, without doing
  * anything, outside an edit session or when the geometry type differs.
  *
- * @property {(detail?: any) => boolean} recheckGeometry
+ * @property {(detail?: unknown) => boolean} recheckGeometry
  * Call `onGeometryChange` again for the current shape, unchanged, with phase `'recheck'`. Returns
  * `false`, without doing anything, outside a draw or edit session or before the shape's been checked.
  */
@@ -248,6 +248,7 @@ export default function createPlugin (options = {}) {
   return /** @type {DrawPlugin} */ ({
     ...options,
     id: 'draw',
+    /** @returns {Promise<PluginManifest>} */
     load: async () => {
       const module = (await import(/* webpackChunkName: "im-draw-plugin" */ './manifest.js')).manifest
       return module

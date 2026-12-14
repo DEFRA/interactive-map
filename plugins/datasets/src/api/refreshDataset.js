@@ -1,7 +1,7 @@
 import { logger } from '../../../../src/services/logger.js'
 
 /**
- * @import { PluginContext } from '../../../../src/types.js'
+ * @import { DatasetsApiContext } from '../types.js'
  */
 
 /**
@@ -9,7 +9,7 @@ import { logger } from '../../../../src/services/logger.js'
  * again. Use it when the data behind the API has changed, as features already held aren't replaced by
  * later fetches. Has no effect on other datasets.
  *
- * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {DatasetsApiContext} context - Supplied by the map: callers don't pass it.
  * @param {string} datasetId - ID of the dataset to reload.
  */
 export const refreshDataset = ({ mapProvider }, datasetId) => {

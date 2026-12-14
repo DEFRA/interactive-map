@@ -2,6 +2,7 @@ import { renderHook, act } from '@testing-library/react'
 import { useHintsAPI } from './useHintsAPI.js'
 import { useService } from '../store/serviceContext.js'
 import { useApp } from '../store/appContext.js'
+import { EVENTS } from '../../config/events.js'
 
 jest.mock('../store/serviceContext.js')
 jest.mock('../store/appContext.js')
@@ -62,28 +63,28 @@ describe('useHintsAPI', () => {
 
   it('calls hints.show with text and options on app:showhint', () => {
     renderHook(() => useHintsAPI())
-    act(() => mockEventBus.emit('app:showhint', { text: 'Press Enter to select', options: { duration: 2000 } }))
+    act(() => mockEventBus.emit(EVENTS.APP_SHOW_HINT, { text: 'Press Enter to select', options: { duration: 2000 } }))
     expect(mockHints.show).toHaveBeenCalledWith('Press Enter to select', { duration: 2000 })
   })
 
   it('ignores app:showhint with no text', () => {
     renderHook(() => useHintsAPI())
-    act(() => mockEventBus.emit('app:showhint', {}))
-    act(() => mockEventBus.emit('app:showhint'))
+    act(() => mockEventBus.emit(EVENTS.APP_SHOW_HINT, {}))
+    act(() => mockEventBus.emit(EVENTS.APP_SHOW_HINT))
     expect(mockHints.show).not.toHaveBeenCalled()
   })
 
   it('calls hints.dismiss on app:dismisshint', () => {
     renderHook(() => useHintsAPI())
-    act(() => mockEventBus.emit('app:dismisshint'))
+    act(() => mockEventBus.emit(EVENTS.APP_DISMISS_HINT))
     expect(mockHints.dismiss).toHaveBeenCalled()
   })
 
   it('unsubscribes on unmount', () => {
     const { unmount } = renderHook(() => useHintsAPI())
     unmount()
-    expect(mockEventBus.off).toHaveBeenCalledWith('app:showhint', expect.any(Function))
-    expect(mockEventBus.off).toHaveBeenCalledWith('app:dismisshint', expect.any(Function))
+    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.APP_SHOW_HINT, expect.any(Function))
+    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.APP_DISMISS_HINT, expect.any(Function))
   })
 
   describe('Escape key', () => {

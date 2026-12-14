@@ -5,7 +5,24 @@ import { registerButton as registerButtonFn, addButton as addButtonFn } from '..
 import { registerPanel as registerPanelFn, addPanel as addPanelFn, removePanel as removePanelFn } from '../registry/panelRegistry.js'
 import { registerControl as registerControlFn, addControl as addControlFn } from '../registry/controlRegistry.js'
 
+/**
+ * @import { AppActionHandler, AppStateValues, HostButtonDefinition, OpenPanel, PanelDefinition,
+ *   PanelOpenProps, RegisteredButton, RegisteredControl, RegisteredMenuItem, RegisteredPanel,
+ *   Sides } from '../../types.js'
+ * @import { Breakpoint } from '../../utils/detectBreakpoint.js'
+ */
+
 // Interal helper
+/**
+ * Works out the open panels after opening a panel at a breakpoint.
+ *
+ * @param {AppStateValues} state
+ * @param {string} panelId
+ * @param {Breakpoint} breakpoint
+ * @param {PanelOpenProps} props
+ * @param {boolean} [focusOnOpen]
+ * @returns {Record<string, OpenPanel>}
+ */
 function buildOpenPanels (state, panelId, breakpoint, props, focusOnOpen) {
   const panelConfig = state.panelConfig || state.panelRegistry.getPanelConfig()
   const bpConfig = panelConfig[panelId]?.[breakpoint]
@@ -31,6 +48,11 @@ function buildOpenPanels (state, panelId, breakpoint, props, focusOnOpen) {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @param {Partial<AppStateValues>} payload
+ * @returns {AppStateValues}
+ */
 const setMedia = (state, payload) => {
   return {
     ...state,
@@ -38,6 +60,11 @@ const setMedia = (state, payload) => {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @param {boolean} payload - whether the app is fullscreen
+ * @returns {AppStateValues}
+ */
 const setHybridFullscreen = (state, payload) => {
   return {
     ...state,
@@ -45,6 +72,12 @@ const setHybridFullscreen = (state, payload) => {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @param {{ breakpoint: Breakpoint, behaviour: string, hybridWidth?: number | null, maxMobileWidth?: number }}
+ *   payload
+ * @returns {AppStateValues}
+ */
 const setBreakpoint = (state, payload) => {
   const { behaviour, hybridWidth, maxMobileWidth } = payload
   const panelIds = Object.keys(state.openPanels)
@@ -80,6 +113,11 @@ const setBreakpoint = (state, payload) => {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @param {AppStateValues['interfaceType']} payload
+ * @returns {AppStateValues}
+ */
 const setInterfaceType = (state, payload) => {
   if (state.interfaceType === payload) {
     return state
@@ -90,6 +128,11 @@ const setInterfaceType = (state, payload) => {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @param {{ panelId: string, props?: PanelOpenProps, focusOnOpen?: boolean }} payload
+ * @returns {AppStateValues}
+ */
 const openPanel = (state, payload) => {
   const { panelId, props = {}, focusOnOpen } = payload
   const openPanels = buildOpenPanels(state, panelId, state.breakpoint, props, focusOnOpen)
@@ -104,6 +147,11 @@ const openPanel = (state, payload) => {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @param {string} payload - the panel id
+ * @returns {AppStateValues}
+ */
 const closePanel = (state, payload) => {
   const { [payload]: _, ...remainingPanels } = state.openPanels
 
@@ -114,6 +162,10 @@ const closePanel = (state, payload) => {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @returns {AppStateValues}
+ */
 const closeAllPanels = (state) => {
   return {
     ...state,
@@ -122,6 +174,10 @@ const closeAllPanels = (state) => {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @returns {AppStateValues}
+ */
 const restorePreviousPanels = (state) => {
   return {
     ...state,
@@ -130,12 +186,22 @@ const restorePreviousPanels = (state) => {
   }
 }
 
+/**
+ * @param {string[] | null} first
+ * @param {string[] | null} second
+ * @returns {boolean}
+ */
 const isSameList = (first, second) =>
   first === second || (!!first && !!second && first.length === second.length && first.every((id, i) => id === second[i]))
 
 // Application modes are a stack of { id, include, exclude }, most recently set last (see
 // applicationModes.js for what they show). Setting a mode replaces any existing entry for that id
 // and moves it to the end; clearing removes it, whoever set it, so the mode underneath takes over.
+/**
+ * @param {AppStateValues} state
+ * @param {{ id: string, include?: string[] | null, exclude?: string[] | null }} payload
+ * @returns {AppStateValues}
+ */
 const setApplicationMode = (state, { id, include = null, exclude = null }) => {
   const entries = state.applicationModeEntries
   const last = entries[entries.length - 1] // NOSONAR, .length - 1 used instead of .at(-1) for wider browser support
@@ -145,11 +211,20 @@ const setApplicationMode = (state, { id, include = null, exclude = null }) => {
   return { ...state, applicationModeEntries: [...entries.filter(entry => entry.id !== id), { id, include, exclude }] }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @param {string} id - the application mode id
+ * @returns {AppStateValues}
+ */
 const clearApplicationMode = (state, id) => {
   const remaining = state.applicationModeEntries.filter(entry => entry.id !== id)
   return remaining.length === state.applicationModeEntries.length ? state : { ...state, applicationModeEntries: remaining }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @returns {AppStateValues}
+ */
 const toggleNudgeStep = (state) => {
   return {
     ...state,
@@ -157,15 +232,32 @@ const toggleNudgeStep = (state) => {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @returns {AppStateValues}
+ */
 const setPluginsEvaluated = (state) =>
   state.arePluginsEvaluated ? state : { ...state, arePluginsEvaluated: true }
 
+/**
+ * @param {AppStateValues} state
+ * @returns {AppStateValues}
+ */
 const clearPluginsEvaluated = (state) =>
   state.arePluginsEvaluated ? { ...state, arePluginsEvaluated: false } : state
 
+/**
+ * @param {AppStateValues} state
+ * @returns {AppStateValues}
+ */
 const setListboxActive = (state) =>
   state.listboxIsActive ? state : { ...state, listboxIsActive: true }
 
+/**
+ * @param {AppStateValues} state
+ * @param {{ safeZoneInset: Sides, syncMapPadding?: boolean }} payload
+ * @returns {AppStateValues}
+ */
 const setSafeZoneInset = (state, { safeZoneInset, syncMapPadding = true }) => {
   return shallowEqual(state.safeZoneInset, safeZoneInset)
     ? state
@@ -177,6 +269,11 @@ const setSafeZoneInset = (state, { safeZoneInset, syncMapPadding = true }) => {
       }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @param {boolean} payload - whether the app is visible
+ * @returns {AppStateValues}
+ */
 const toggleAppVisible = (state, payload) => {
   return {
     ...state,
@@ -184,6 +281,11 @@ const toggleAppVisible = (state, payload) => {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @param {{ id: string, isDisabled: boolean }} payload
+ * @returns {AppStateValues}
+ */
 const toggleButtonDisabled = (state, payload) => {
   const { id, isDisabled } = payload
   const updated = new Set(state.disabledButtons)
@@ -200,6 +302,11 @@ const toggleButtonDisabled = (state, payload) => {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @param {{ id: string, isHidden: boolean }} payload
+ * @returns {AppStateValues}
+ */
 const toggleButtonHidden = (state, payload) => {
   const { id, isHidden } = payload
   const updated = new Set(state.hiddenButtons)
@@ -216,6 +323,11 @@ const toggleButtonHidden = (state, payload) => {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @param {{ id: string, isPressed: boolean }} payload
+ * @returns {AppStateValues}
+ */
 const toggleButtonPressed = (state, payload) => {
   const { id, isPressed } = payload
   const updated = new Set(state.pressedButtons)
@@ -232,6 +344,11 @@ const toggleButtonPressed = (state, payload) => {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @param {{ id: string, isExpanded: boolean }} payload
+ * @returns {AppStateValues}
+ */
 const toggleButtonExpanded = (state, payload) => {
   const { id, isExpanded } = payload
   const updated = new Set(state.expandedButtons)
@@ -249,6 +366,11 @@ const toggleButtonExpanded = (state, payload) => {
 }
 
 // Registry mutation actions
+/**
+ * @param {AppStateValues} state
+ * @param {Record<string, RegisteredButton | RegisteredMenuItem>} payload - the buttons, keyed by id
+ * @returns {AppStateValues}
+ */
 const registerButton = (state, payload) => {
   return {
     ...state,
@@ -256,6 +378,11 @@ const registerButton = (state, payload) => {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @param {{ id: string, config: HostButtonDefinition }} payload
+ * @returns {AppStateValues}
+ */
 const addButton = (state, payload) => {
   const { id, config } = payload
   const newButtonConfig = addButtonFn(state.buttonConfig, id, config)
@@ -299,6 +426,11 @@ const addButton = (state, payload) => {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @param {Record<string, RegisteredPanel>} payload - the panels, keyed by id
+ * @returns {AppStateValues}
+ */
 const registerPanel = (state, payload) => {
   return {
     ...state,
@@ -306,6 +438,11 @@ const registerPanel = (state, payload) => {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @param {{ id: string, config: PanelDefinition }} payload
+ * @returns {AppStateValues}
+ */
 const addPanel = (state, payload) => {
   const { id, config } = payload
   const newPanelConfig = addPanelFn(state.panelConfig, id, config)
@@ -334,6 +471,11 @@ const addPanel = (state, payload) => {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @param {string} payload - the panel id
+ * @returns {AppStateValues}
+ */
 const removePanel = (state, payload) => {
   const id = payload
 
@@ -351,6 +493,11 @@ const removePanel = (state, payload) => {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @param {Record<string, RegisteredControl>} payload - the controls, keyed by id
+ * @returns {AppStateValues}
+ */
 const registerControl = (state, payload) => {
   return {
     ...state,
@@ -358,6 +505,11 @@ const registerControl = (state, payload) => {
   }
 }
 
+/**
+ * @param {AppStateValues} state
+ * @param {{ id: string, config: Omit<RegisteredControl, 'id'> }} payload
+ * @returns {AppStateValues}
+ */
 const addControl = (state, payload) => {
   const { id, config } = payload
   const newControlConfig = addControlFn(state.controlConfig, id, config)
@@ -373,6 +525,7 @@ const addControl = (state, payload) => {
   }
 }
 
+/** @type {Record<string, AppActionHandler>} */
 export const actionsMap = {
   SET_BREAKPOINT: setBreakpoint,
   SET_MEDIA: setMedia,

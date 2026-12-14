@@ -313,7 +313,7 @@ urlTemplate: 'https://api.example.com/search?q={query}'
 
 <!-- jsdoc property CustomDataset.parseResults level=4 -->
 #### `parseResults`
-**Type:** `(json: any, query: string) => SearchSuggestion[]`
+**Type:** `(json: unknown, query: string) => SearchSuggestion[]`
 **Required**
 
 Turns the parsed JSON response into suggestions. Return an empty array if there are no results. It receives the parsed JSON response and the original query string.

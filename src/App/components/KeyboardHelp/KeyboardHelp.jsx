@@ -4,7 +4,25 @@ import { useApp } from '../../store/appContext.js'
 import { Tabs } from '../Tabs/Tabs.jsx'
 import { groupIntoTabs } from '../../renderer/groupIntoTabs.js'
 
+/**
+ * @import { KeyboardShortcutDefinition } from '../../../types.js'
+ * @import { Tab } from '../../renderer/groupIntoTabs.js'
+ */
+
+/**
+ * A shortcut as grouped into tabs.
+ *
+ * @typedef {{ id: string, order: number, tab?: string, shortcut: KeyboardShortcutDefinition }} ShortcutTabItem
+ */
+
+/**
+ * @typedef {Object} KeyboardHelpProps
+ * @property {string} [context='viewport'] - where the help was opened from, e.g. 'viewport' or 'listbox'
+ */
+
 const DEFAULT_GROUP = 'Navigate'
+
+/** @param {{ items: KeyboardShortcutDefinition[] }} props */
 
 const ShortcutList = ({ items }) => (
   <dl className='im-c-keyboard-help__list'>
@@ -24,6 +42,9 @@ const ShortcutList = ({ items }) => (
  * Picks which tab should be active on open: the first tab containing a shortcut whose own
  * context matches exactly, else the first tab containing a global-context shortcut, else
  * just the first tab. Domain-specific to keyboard shortcuts — not part of groupIntoTabs.
+ * @param {Tab<ShortcutTabItem>[]} tabs
+ * @param {string} context
+ * @returns {string | undefined} the name of the default tab
  */
 const getDefaultTab = (tabs, context) => {
   const exactMatch = tabs.find(tab =>
@@ -39,6 +60,7 @@ const getDefaultTab = (tabs, context) => {
 }
 
 // sonarjs/disable-next-line function-name
+/** @param {KeyboardHelpProps} props */
 export const KeyboardHelp = ({ context = 'viewport' }) => { // NOSONAR: project does not use PropTypes
   const appConfig = useConfig()
   const { listboxIsActive, keyboardShortcutRegistry } = useApp()
@@ -61,7 +83,8 @@ export const KeyboardHelp = ({ context = 'viewport' }) => { // NOSONAR: project 
   }
 
   const tabProps = tabs.map(tab => ({
-    name: tab.name,
+    // groupIntoTabs is given a fallback label, so every tab has a name
+    name: /** @type {string} */ (tab.name),
     content: <ShortcutList items={tab.items.map(({ shortcut }) => shortcut)} />
   }))
 

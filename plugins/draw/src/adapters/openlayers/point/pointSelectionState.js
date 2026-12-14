@@ -1,8 +1,21 @@
 import { ADAPTER_EVENTS, CHANGE_PHASE } from '../../../adapterEvents.js'
 
+/** @import { DrawManager } from '../core/OLDrawManager.js' */
+/** @import { FeatureStore } from '../core/featureStore.js' */
+/** @import { EditState, EditStateUpdate, InterfaceType, PointFeature, SelectionHooks } from '../types.js' */
+
+/** @typedef {ReturnType<typeof createPointSelectionState>} PointSelectionState */
+
 // Deferred commit-level geometrychange emitter (feature + change phase + vertex index)
 // consumed by the validation layer — copied from edit/selectionState.js's own (identical
 // shape, no ring dependency to strip).
+/**
+ * @param {DrawManager} manager
+ * @param {FeatureStore} store
+ * @param {PointFeature} olFeature
+ * @returns {(vertexIndex?: number) => void} called with the vertex that changed, or with
+ *   nothing when the whole shape was replaced
+ */
 const createGeometryValidationEmitter = (manager, store, olFeature) => (vertexIndex) => {
   setTimeout(() => {
     manager.emit(ADAPTER_EVENTS.GEOMETRY_CHANGE, { feature: store.toGeoJSON(olFeature), phase: CHANGE_PHASE, vertexIndex })
@@ -18,10 +31,14 @@ const createGeometryValidationEmitter = (manager, store, olFeature) => (vertexIn
  * implementation rather than a wrapper around the ring-shaped one. No handle layer to keep in
  * step either — the point's own symbol icon is the only visual, styled by the draw layer.
  *
- * @param {{ manager, store, olFeature, interfaceType }} options
- * @returns {{ state, getState, setState, syncGeom, emitGeometryValidation, setHooks, destroy }}
+ * @param {Object} options
+ * @param {DrawManager} options.manager
+ * @param {FeatureStore} options.store
+ * @param {PointFeature} options.olFeature
+ * @param {InterfaceType} [options.interfaceType]
  */
 export const createPointSelectionState = ({ manager, store, olFeature, interfaceType }) => {
+  /** @type {EditState} */
   const state = {
     olFeature,
     selectedVertexIndex: 0,
@@ -31,7 +48,9 @@ export const createPointSelectionState = ({ manager, store, olFeature, interface
     interfaceType: interfaceType ?? 'mouse'
   }
 
+  /** @type {SelectionHooks} */
   const hooks = { onUpdate: null }
+  /** @param {SelectionHooks} newHooks */
   const setHooks = ({ onUpdate }) => { hooks.onUpdate = onUpdate }
 
   const refreshCoord = () => {
@@ -42,6 +61,7 @@ export const createPointSelectionState = ({ manager, store, olFeature, interface
   // Alt+Arrow in the reused edit/keyboardHandler.js, which try to deselect/navigate) is
   // silently dropped rather than stranding the point with no selection. Every other update
   // (interfaceType, vertices) still applies normally.
+  /** @param {EditStateUpdate} updates */
   const setState = (updates) => {
     const { selectedVertexIndex, selectedVertexType, ...rest } = updates
     Object.assign(state, rest)

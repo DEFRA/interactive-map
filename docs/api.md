@@ -65,7 +65,7 @@ Uses a dark colour scheme. |
 
 <!-- jsdoc property InteractiveMapConfig.applicationModes -->
 ### `applicationModes`
-**Type:** `Object<string, ApplicationModeOptions | false>`
+**Type:** `Record<string, ApplicationModeOptions | false>`
 
 Adjusts plugins' [application modes](#setapplicationmodeid-options), or defines your own, keyed by mode id. Plugins document the modes they set — for example the [draw plugin](./plugins/draw.md#application-mode) sets `'draw'` while drawing or editing. Your settings apply whenever that mode is current, whoever sets it.
 <!-- /jsdoc -->
@@ -111,7 +111,7 @@ Whether to automatically determine the colour scheme based on the user's system 
 
 <!-- jsdoc property InteractiveMapConfig.backAndContinue -->
 ### `backAndContinue`
-**Type:** `{ backLabel?: string, continueLabel?: string, continueEnabledWhen?: function }`
+**Type:** `{ backLabel?: string, continueLabel?: string, continueEnabledWhen?: (context: { pluginStates: Record<string, PluginStateValues>, mapState: MapState }) => boolean } | null`
 **Default:** `null`
 
 Shows Back and/or Continue navigation buttons in the actions bar when the map is fullscreen. Intended for multi-step journey flows where the map is one step a user must complete before proceeding.
@@ -482,15 +482,69 @@ Settings for the map engine. Which settings apply depends on the package.
 
 #### MapLibre (`@defra/interactive-map`)
 
+<!-- jsdoc property MaplibreProviderConfig.workerUrl level=5 -->
 ##### `workerUrl`
 **Type:** `string`
 
 URL of the MapLibre worker file. This is set for you with webpack, Vite and the UMD scripts.
+<!-- /jsdoc -->
 
 With Rollup or esbuild, copy `node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs` to your assets and set its URL here. If it's missing, the console explains this.
 
 ```js
 mapProviderOptions: { workerUrl: '/your-assets-path/maplibre-gl-worker.mjs' }
+```
+
+<!-- jsdoc property MaplibreProviderConfig.crs level=5 -->
+##### `crs`
+**Type:** `'EPSG:4326' | 'EPSG:27700'`
+**Default:** `'EPSG:4326'`
+
+The coordinate system the map uses. Coordinates you give the map, and coordinates it gives back, are in this system.
+<!-- /jsdoc -->
+
+| Possible values | Description |
+| :--- | :--- |
+| `'EPSG:4326'` | Longitude and latitude. |
+| `'EPSG:27700'` | British National Grid eastings and northings. |
+
+On an `'EPSG:27700'` map, data from another coordinate system must be converted to eastings and northings before you add it, and vector tiles must be cut on the OS National Grid tile grid.
+
+> [!CAUTION]
+> `crs` is experimental. Setting it to `'EPSG:27700'` relies on MapLibre's experimental support for other projections. Do **not** use it in production unless fully tested.
+
+```js
+mapProviderOptions: { crs: 'EPSG:27700' }
+```
+
+<!-- jsdoc property MaplibreProviderConfig.crsWorkerUrl level=5 -->
+##### `crsWorkerUrl`
+**Type:** `string`
+
+URL of the projection file an `'EPSG:27700'` map needs. This is set for you with webpack, Vite and the UMD scripts.
+<!-- /jsdoc -->
+
+With Rollup or esbuild, copy `node_modules/@defra/interactive-map/dist/esm/bngTransform.mjs` to your assets and set its URL here. If it's missing, the console explains this.
+
+```js
+mapProviderOptions: { crs: 'EPSG:27700', crsWorkerUrl: '/your-assets-path/bngTransform.mjs' }
+```
+
+<!-- jsdoc property MaplibreProviderConfig.zoomAlignment level=5 -->
+##### `zoomAlignment`
+**Type:** `'uk' | 'world'`
+**Default:** `'uk'`
+
+Which zoom levels an `'EPSG:27700'` map uses. The values match the OpenLayers package's, so a zoom level shows the same scale with either package. Has no effect on an `'EPSG:4326'` map.
+<!-- /jsdoc -->
+
+| Possible values | Description |
+| :--- | :--- |
+| `'uk'` | OS tile grid zoom levels (0–13). Zoom 0 shows all of Great Britain. |
+| `'world'` | The same zoom levels as the ArcGIS SDK. All of the UK shows at about zoom 7. |
+
+```js
+mapProviderOptions: { crs: 'EPSG:27700', zoomAlignment: 'world' }
 ```
 
 #### OpenLayers (`@defra/interactive-map-openlayers`)
@@ -748,7 +802,7 @@ See [Symbol Config](./api/symbol-config.md) for the full property list.
 
 <!-- jsdoc property InteractiveMapConfig.transformRequest -->
 ### `transformRequest`
-**Type:** `(request: Request) => Request | Promise<Request>`
+**Type:** `(url: string, resourceType: string) => { url?: string, headers?: Record<string, string>, credentials?: RequestCredentials } | null | undefined`
 
 Function to transform outgoing requests, for example to add authentication headers. This option is specific to MapLibre and is passed directly to the underlying MapLibre instance.
 <!-- /jsdoc -->
@@ -818,7 +872,7 @@ Subscribe to an event.
 | Argument | Type | Description |
 |----------|------|-------------|
 | `eventName` | `string` | Event name. See [`Events`](#events) for the event names |
-| `handler` | `Function` | Event handler |
+| `handler` | `(...args: unknown[]) => void` | Event handler |
 <!-- /jsdoc -->
 
 ```js
@@ -839,7 +893,7 @@ Unsubscribe from an event.
 | Argument | Type | Description |
 |----------|------|-------------|
 | `eventName` | `string` | Event name |
-| `handler` | `Function` | The event handler to remove |
+| `handler` | `(...args: unknown[]) => void` | The event handler to remove |
 <!-- /jsdoc -->
 
 ```js
@@ -1042,8 +1096,8 @@ Enters an application mode — for example for a step in a journey that needs a 
 | Argument | Type | Description |
 |----------|------|-------------|
 | `id` | `string` | Mode id, used as-is in the class, so keep it class-safe |
-| `options.include` | `string[]` | Optional. Buttons, panels and controls to keep visible. If nothing else defines the mode, only these stay visible |
-| `options.exclude` | `string[]` | Optional. Buttons, panels and controls to hide |
+| `options.include` | `string[] \| null` | Optional. Buttons, panels and controls to keep visible. If nothing else defines the mode, only these stay visible |
+| `options.exclude` | `string[] \| null` | Optional. Buttons, panels and controls to hide |
 <!-- /jsdoc -->
 
 Plugins set modes too (e.g. the [draw plugin](./plugins/draw.md#application-mode) sets `'draw'`). Define your own mode's lists in the [`applicationModes`](#applicationmodes) option and call `setApplicationMode(id)`, or pass them here. Options passed here are applied last, after the plugins' manifests and your `applicationModes` option.
@@ -1191,7 +1245,7 @@ Fit the map view to a bounding box or GeoJSON geometry. Safe zone padding is aut
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `bounds` | `[number, number, number, number] \| Object` | Bounds as [west, south, east, north] or [minX, minY, maxX, maxY] depending on CRS, or a GeoJSON Feature, FeatureCollection, or geometry, whose bbox is computed automatically |
+| `bounds` | `[number, number, number, number] \| GeoJSON.Feature \| GeoJSON.FeatureCollection \| GeoJSON.Geometry` | Bounds as [west, south, east, north] or [minX, minY, maxX, maxY] depending on CRS, or a GeoJSON Feature, FeatureCollection, or geometry, whose bbox is computed automatically |
 | `options.preferPan` | `boolean` | Optional. Leave the map where it is if the bounds are already inside the safe zone and not under an open panel. Otherwise pan to centre them in the safe zone, keeping the current zoom, and only zoom out if they don't fit. **Default:** `false` |
 | `options.paddingPercent` | `number \| { top?: number, right?: number, bottom?: number, left?: number }` | Optional. Space kept clear inside the safe zone, as a percentage of its size: left and right use its width, top and bottom its height. One value for every side, or set per side. Limited to 0–25. **Default:** `0` |
 <!-- /jsdoc -->
@@ -1239,7 +1293,7 @@ Set the map center and zoom. Safe zone padding is automatically applied.
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `options.center` | `[number, number]` | Optional. Center [lng, lat] or [easting, northing] depending on CRS |
+| `options.center` | `[number, number]` | Optional. Center [lng, lat] or [easting, northing] depending on CRS. NOTE - if value is null/undefined/0/false/etc this becomes a no-op |
 | `options.zoom` | `number` | Optional. Zoom level |
 <!-- /jsdoc -->
 

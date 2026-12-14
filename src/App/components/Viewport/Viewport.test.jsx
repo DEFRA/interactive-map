@@ -8,6 +8,7 @@ import { useKeyboardHint } from '../../hooks/useKeyboardHint.js'
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts.js'
 import { getInterfaceType } from '../../../utils/detectInterfaceType.js'
 import { useMapEvents } from '../../hooks/useMapEvents.js'
+import { EVENTS } from '../../../config/events.js'
 
 jest.mock('../../store/configContext.js', () => ({ useConfig: jest.fn() }))
 jest.mock('../../store/appContext.js', () => ({ useApp: jest.fn() }))
@@ -261,7 +262,7 @@ describe('Viewport interactions', () => {
   it('calls mapProvider.clearHighlightedLabel on map:click', () => {
     const clearMock = jest.fn()
     useConfig.mockReturnValueOnce({ ...useConfig(), mapProvider: { ...mockMapProvider, clearHighlightedLabel: clearMock } })
-    useMapEvents.mockImplementationOnce((handlers) => handlers['map:click']?.({}))
+    useMapEvents.mockImplementationOnce((handlers) => handlers[EVENTS.MAP_CLICK]?.({}))
     renderViewport()
     expect(clearMock).toHaveBeenCalled()
   })

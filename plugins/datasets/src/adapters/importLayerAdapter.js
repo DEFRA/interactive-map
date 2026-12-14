@@ -1,6 +1,13 @@
 // Picks the adapter for the map provider at runtime. Engine packages replace this module at
 // build time with their engine's version (for example ./openlayers/importLayerAdapter.js),
 // so other engines are never referenced.
+
+/** @import { DatasetsMapProvider, LayerAdapterConstructor } from '../types.js' */
+
+/**
+ * @param {DatasetsMapProvider} mapProvider
+ * @returns {Promise<LayerAdapterConstructor>}
+ */
 export const importLayerAdapter = async (mapProvider) => {
   switch (mapProvider.name) {
     case 'MapLibreProvider': {

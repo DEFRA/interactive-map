@@ -1,7 +1,7 @@
 import { logger } from '../../../../src/services/logger.js'
 
 /**
- * @import { PluginContext } from '../../../../src/types.js'
+ * @import { DatasetsApiContext } from '../types.js'
  */
 
 /**
@@ -11,13 +11,16 @@ import { logger } from '../../../../src/services/logger.js'
  * The dataset needs `idProperty` or `generateIds: true` for features to be matched. A warning is
  * logged if it has neither.
  *
- * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {DatasetsApiContext} context - Supplied by the map: callers don't pass it.
  * @param {boolean} visible - `true` to show, `false` to hide.
  * @param {Array<string | number>} featureIds - IDs of the features to show or hide.
- * @param {{ datasetId: string }} scope - The dataset the features are in.
+ * @param {Object} scope - The dataset the features are in.
  * @param {string} scope.datasetId - ID of the dataset the features are in.
  */
-export const setFeatureVisibility = ({ pluginState: { dispatch, datasetRegistry } }, visible, featureIds, { datasetId = null } = {}) => {
+export const setFeatureVisibility = ({ pluginState: { dispatch, datasetRegistry } }, visible, featureIds,
+  { datasetId } = /** @type {{ datasetId: string }} */ ({})) => {
+  // The scope is required: its default only stops a call without one from throwing (the dataset is
+  // then not found, and a warning or error is logged)
   if (datasetId) {
     const dataset = datasetRegistry.getDataset(datasetId)
     if (dataset && !dataset.idProperty && !dataset.generateIds) {
@@ -25,5 +28,5 @@ export const setFeatureVisibility = ({ pluginState: { dispatch, datasetRegistry 
     }
   }
   const type = visible ? 'SHOW_FEATURES' : 'HIDE_FEATURES'
-  dispatch({ type, payload: { datasetId, featureIds } })
+  dispatch({ type, payload: { datasetId: datasetId ?? null, featureIds } })
 }

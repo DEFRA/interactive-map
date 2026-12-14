@@ -2,6 +2,17 @@
 import { useEffect } from 'react'
 import { Suggestions } from '../Suggestions/Suggestions'
 
+/** @import { ReactNode, RefObject } from 'react' */
+/** @import { AppState, PluginServices } from '../../../../../src/types.js' */
+/** @import { SearchEvents, SearchPluginConfig, SearchPluginState } from '../../types.js' */
+
+/**
+ * @param {number} count - the number of suggestions
+ * @param {boolean} hasSearchError
+ * @param {string} searchErrorMessage
+ * @param {string} noResultsMessage
+ * @returns {string}
+ */
 const getResultMessage = (count, hasSearchError, searchErrorMessage, noResultsMessage) => {
   if (hasSearchError) {
     return searchErrorMessage
@@ -13,11 +24,46 @@ const getResultMessage = (count, hasSearchError, searchErrorMessage, noResultsMe
   return `${count} ${plural} available`
 }
 
+/**
+ * @param {SearchPluginConfig} pluginConfig
+ * @param {SearchPluginState} pluginState
+ * @param {AppState} appState
+ */
 const getFormStyle = (pluginConfig, pluginState, appState) => ({
   display: pluginConfig.expanded || pluginState.isExpanded ? 'flex' : undefined,
   ...(appState.breakpoint !== 'mobile' && pluginConfig?.width && { width: pluginConfig.width })
 })
 
+// The input's combobox state: whether its list of suggestions is shown, and which one is highlighted.
+// Set as attributes on the input itself, not spread, so linters can see the combobox has them
+/**
+ * @param {string} id
+ * @param {SearchPluginState} pluginState
+ * @param {SearchSuggestion[]} suggestions
+ */
+const getComboboxState = (id, pluginState, suggestions) => ({
+  isExpanded: Boolean(pluginState.areSuggestionsVisible && suggestions.length),
+  activeDescendant: pluginState.selectedIndex >= 0 ? `${id}-search-suggestion-${pluginState.selectedIndex}` : undefined,
+  describedBy: pluginState.value ? undefined : `${id}-search-hint`
+})
+
+/**
+ * @typedef {Object} FormProps
+ * @property {string} id - the app id, used to prefix element ids
+ * @property {SearchPluginState} pluginState
+ * @property {SearchPluginConfig} pluginConfig
+ * @property {AppState} appState
+ * @property {RefObject<HTMLInputElement | null>} inputRef
+ * @property {SearchEvents} events
+ * @property {PluginServices} services
+ * @property {ReactNode} [children] - the close button
+ */
+
+/**
+ * The search form: the combobox input, its status message and its suggestions.
+ *
+ * @param {FormProps} props
+ */
 export const Form = ({
   id,
   pluginState,
@@ -47,6 +93,7 @@ export const Form = ({
   ].filter(Boolean).join(' ')
 
   const showStatus = areSuggestionsVisible && hasFetchedSuggestions && (hasSearchError || !suggestions.length)
+  const combobox = getComboboxState(id, pluginState, suggestions)
 
   return (
     <form
@@ -69,10 +116,10 @@ export const Form = ({
           className='im-c-search__input'
           type='search'
           role='combobox'
-          aria-expanded={pluginState.suggestionsVisible}
+          aria-expanded={combobox.isExpanded}
           aria-controls={`${id}-search-suggestions`}
-          aria-activedescendant={pluginState.selectedIndex >= 0 ? `${id}-search-suggestion-${pluginState.selectedIndex}` : undefined}
-          aria-describedby={pluginState.value ? undefined : `${id}-search-hint`}
+          aria-activedescendant={combobox.activeDescendant}
+          aria-describedby={combobox.describedBy}
           aria-autocomplete='list'
           autoComplete='off'
           placeholder={pluginConfig.placeholder}
@@ -107,3 +154,7 @@ export const Form = ({
     </form>
   )
 }
+
+/**
+ * @import { SearchSuggestion } from '../../index.js'
+ */

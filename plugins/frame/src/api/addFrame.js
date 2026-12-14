@@ -1,8 +1,8 @@
 import { DEFAULT } from '../config.js'
 
 /**
- * @import { PluginContext } from '../../../../src/types.js'
  * @import { FrameConfig } from '../index.js'
+ * @import { FrameApiContext } from '../types.js'
  */
 
 /**
@@ -10,7 +10,7 @@ import { DEFAULT } from '../config.js'
  * shown, {@link frame:updated} is emitted as the framed area changes. Done emits {@link frame:done} with
  * the framed area as a polygon feature with this ID, and Cancel emits {@link frame:cancel}.
  *
- * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {FrameApiContext} context - Supplied by the map: callers don't pass it.
  * @param {string} featureId - ID to give the framed area's feature.
  * @param {FrameConfig} [config] - The frame's shape and size, overriding the plugin options.
  */

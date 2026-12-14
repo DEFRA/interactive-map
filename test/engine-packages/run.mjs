@@ -43,18 +43,72 @@ const copyDir = (from, to) => fs.cpSync(from, to, { recursive: true })
 // npm pack --json prints an array before npm 12 and an object keyed by package name from npm 12
 const packResult = (output) => Object.values(JSON.parse(output))[0]
 
-const installPackage = (engine) => {
-  const projectDir = path.join(WORK, engine.name, 'project')
+// Packs the package in packages/<name> and installs it into a fresh project in WORK/<name>/<folder>
+const installPacked = (name, folder) => {
+  const projectDir = path.join(WORK, name, folder)
   fs.rmSync(projectDir, { recursive: true, force: true })
   fs.mkdirSync(projectDir, { recursive: true })
 
-  const packed = packResult(run('npm', ['pack', '--json', '--pack-destination', path.join(WORK, engine.name)], path.join(ROOT, 'packages', engine.name)))
-  const tarball = path.join(WORK, engine.name, packed.filename)
+  const packed = packResult(run('npm', ['pack', '--json', '--pack-destination', path.join(WORK, name)], path.join(ROOT, 'packages', name)))
+  const tarball = path.join(WORK, name, packed.filename)
 
-  fs.writeFileSync(path.join(projectDir, 'package.json'), JSON.stringify({ name: `check-${engine.name}`, private: true, type: 'module' }, null, 2))
+  fs.writeFileSync(path.join(projectDir, 'package.json'), JSON.stringify({ name: `check-${name}`, private: true, type: 'module' }, null, 2))
   run('npm', ['install', '--no-audit', '--no-fund', '--no-package-lock', tarball], projectDir)
+  return projectDir
+}
+
+const installPackage = (engine) => {
+  const projectDir = installPacked(engine.name, 'project')
   copyDir(FIXTURE, path.join(projectDir, 'src'))
   return projectDir
+}
+
+// === Type declarations ===
+
+const TYPES_FIXTURE = path.join(__dirname, 'types/consumer.ts')
+
+// How a TypeScript app might resolve the package: through a bundler, or as Node.js does
+const MODULE_SETTINGS = [
+  { module: 'esnext', moduleResolution: 'bundler' },
+  { module: 'nodenext', moduleResolution: 'nodenext' }
+]
+
+// Type checks a TypeScript app that imports every entry of the packed package, with the package's
+// own declarations checked too (skipLibCheck off). Returns the type errors.
+const checkTypes = (name) => {
+  const { name: packageName, exports } = JSON.parse(fs.readFileSync(path.join(ROOT, 'packages', name, 'package.json'), 'utf8'))
+  const projectDir = installPacked(name, 'types')
+
+  // Each entry, so that one without declarations fails the check
+  const entries = Object.entries(exports)
+    .filter(([, target]) => typeof target === 'object')
+    .map(([subpath], index) => `export * as entry${index} from '${packageName}${subpath.slice(1)}'\n`)
+  fs.writeFileSync(path.join(projectDir, 'entries.ts'), entries.join(''))
+  fs.writeFileSync(path.join(projectDir, 'consumer.ts'), fs.readFileSync(TYPES_FIXTURE, 'utf8').replaceAll('__PACKAGE__', packageName))
+
+  return MODULE_SETTINGS.flatMap(settings => {
+    const config = path.join(projectDir, `tsconfig.${settings.moduleResolution}.json`)
+    fs.writeFileSync(config, JSON.stringify({
+      compilerOptions: {
+        ...settings,
+        target: 'es2022',
+        // @arcgis/core's declarations use esnext types
+        lib: ['esnext', 'dom', 'dom.iterable'],
+        types: [],
+        strict: true,
+        noEmit: true,
+        skipLibCheck: false,
+        noUncheckedSideEffectImports: true
+      },
+      files: ['entries.ts', 'consumer.ts']
+    }, null, 2))
+    try {
+      run(path.join(ROOT, 'node_modules/.bin/tsc'), ['-p', config], projectDir)
+      return []
+    } catch (error) {
+      return [`type errors with moduleResolution ${settings.moduleResolution}:\n      ${error.stdout.trim().split('\n').join('\n      ')}`]
+    }
+  })
 }
 
 // The files npm shows on a package's page. Every package in packages/ is checked for them,
@@ -91,11 +145,13 @@ const copyCss = (packageDir, outDir) => {
   })
 }
 
-const writePage = ({ outDir, packageDir, engine, scripts, mapProviderOptions = {} }) => {
+// A check's view (centre, zoom, test area and provider options) replaces the engine's
+const writePage = ({ outDir, packageDir, engine, check, scripts, mapProviderOptions = {} }) => {
   const stylesheets = copyCss(packageDir, outDir)
   fs.copyFileSync(path.join(FIXTURE, 'style.json'), path.join(outDir, 'style.json'))
   fs.copyFileSync(path.join(FIXTURE, 'page.css'), path.join(outDir, 'page.css'))
-  const config = { mapStyle: engine.mapStyle, center: engine.center, zoom: engine.zoom, mapProviderOptions }
+  const { center, zoom, testArea, mapProviderOptions: viewOptions } = { ...engine, ...check.view }
+  const config = { mapStyle: engine.mapStyle, center, zoom, testArea, mapProviderOptions: { ...viewOptions, ...mapProviderOptions } }
 
   fs.writeFileSync(path.join(outDir, 'index.html'), `<!doctype html>
 <html lang="en">
@@ -116,7 +172,7 @@ ${scripts.map(({ src, module }) => `  <script nonce="__NONCE__" ${module ? 'type
 }
 
 // Copies the UMD scripts as a service would, renaming each entry script with a content hash
-const buildUMD = async ({ engine, packageDir, outDir }) => {
+const buildUMD = async ({ engine, check, packageDir, outDir }) => {
   const entries = [['core', 'dist/umd'], ['datasets', 'plugins/datasets/dist/umd'], ['draw', 'plugins/draw/dist/umd']]
   const scripts = entries.map(([name, dir]) => {
     const to = path.join(outDir, name)
@@ -137,21 +193,25 @@ const buildUMD = async ({ engine, packageDir, outDir }) => {
   scripts.push({ src: `app.${contentHash(path.join(outDir, 'app.js'))}.js` })
   fs.renameSync(path.join(outDir, 'app.js'), path.join(outDir, scripts.at(-1).src))
 
-  writePage({ outDir, packageDir, engine, scripts })
+  writePage({ outDir, packageDir, engine, check, scripts })
+}
+
+// Copies a file into the build with a content hash in its name, as a service would, and returns its URL
+const copyFingerprinted = (file, outDir) => {
+  const name = `${path.basename(file, '.mjs')}.${contentHash(file)}.mjs`
+  fs.copyFileSync(file, path.join(outDir, name))
+  return `/${name}`
 }
 
 const buildWithBundler = async ({ engine, check, projectDir, packageDir, outDir }) => {
   fs.writeFileSync(path.join(projectDir, 'src/main.js'), engine.entry)
   const { scripts } = await bundlers[check.bundler]({ projectDir, entry: path.join(projectDir, 'src/main.js'), outDir })
 
-  let mapProviderOptions
-  if (check.copyWorker) {
-    const worker = path.join(projectDir, 'node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs')
-    const name = `maplibre-gl-worker.${contentHash(worker)}.mjs`
-    fs.copyFileSync(worker, path.join(outDir, name))
-    mapProviderOptions = { workerUrl: `/${name}` }
+  const mapProviderOptions = {
+    ...(check.copyWorker && { workerUrl: copyFingerprinted(path.join(projectDir, 'node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs'), outDir) }),
+    ...(check.copyBngScript && { crsWorkerUrl: copyFingerprinted(path.join(packageDir, 'dist/esm/bngTransform.mjs'), outDir) })
   }
-  writePage({ outDir, packageDir, engine, scripts, mapProviderOptions })
+  writePage({ outDir, packageDir, engine, check, scripts, mapProviderOptions })
 }
 
 // === Serving under a CSP ===
@@ -253,7 +313,7 @@ const evaluate = (check, result) => {
   const ignoredRequests = check.expectFailedRequest ? result.failedRequests.filter(url => url.includes(check.expectFailedRequest)) : []
   const lists = {
     'CSP violations': result.violations,
-    'page errors': result.pageErrors,
+    'page errors': check.expectPageError ? [] : result.pageErrors,
     'console errors': check.expectConsoleError ? [] : unexpectedErrors,
     'failed requests': result.failedRequests.filter(url => !ignoredRequests.includes(url))
   }
@@ -283,6 +343,10 @@ const main = async () => { // NOSONAR - runs the checks in order, splitting it w
     const failures = missing.length ? [`missing from the packed package: ${missing.join(', ')}`] : []
     results.push({ name: `${name} package files`, failures })
     console.log(`  ${failures.length ? 'FAIL' : 'pass'}  ${name} package has ${REQUIRED_PACKAGE_FILES.join(' and ')}${failures.map(f => `\n    - ${f}`).join('')}`) // NOSONAR - builds one log line
+
+    const typeFailures = checkTypes(name)
+    results.push({ name: `${name} type declarations`, failures: typeFailures })
+    console.log(`  ${typeFailures.length ? 'FAIL' : 'pass'}  ${name} package's type declarations work in a TypeScript app${typeFailures.map(f => `\n    - ${f}`).join('')}`) // NOSONAR - builds one log line
   }
 
   const browser = await launchBrowser()
@@ -307,7 +371,7 @@ const main = async () => { // NOSONAR - runs the checks in order, splitting it w
         let failures
         try { // NOSONAR - each check reports its own build or run failure
           if (check.bundler === 'umd') {
-            await buildUMD({ engine, packageDir, outDir })
+            await buildUMD({ engine, check, packageDir, outDir })
           } else {
             await buildWithBundler({ engine, check, projectDir, packageDir, outDir })
           }

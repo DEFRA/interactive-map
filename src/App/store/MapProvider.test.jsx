@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, act } from '@testing-library/react'
 import { MapProvider, MapContext } from './MapProvider.jsx'
+import { EVENTS } from '../../config/events.js'
 
 // Mock mapReducer module correctly (self-contained factory)
 jest.mock('./mapReducer.js', () => {
@@ -80,7 +81,7 @@ describe('MapProvider', () => {
       </MapProvider>
     )
 
-    expect(mockEventBus.on).toHaveBeenCalledWith('map:ready', expect.any(Function))
+    expect(mockEventBus.on).toHaveBeenCalledWith(EVENTS.MAP_READY, expect.any(Function))
     expect(mockEventBus.on).not.toHaveBeenCalledWith('map:providerready', expect.any(Function))
   })
 
@@ -91,17 +92,17 @@ describe('MapProvider', () => {
       </MapProvider>
     )
 
-    expect(mockEventBus.on).toHaveBeenCalledWith('map:ready', expect.any(Function))
-    expect(mockEventBus.on).toHaveBeenCalledWith('map:initmapstyles', expect.any(Function))
-    expect(mockEventBus.on).toHaveBeenCalledWith('map:setstyle', expect.any(Function))
-    expect(mockEventBus.on).toHaveBeenCalledWith('map:setsize', expect.any(Function))
+    expect(mockEventBus.on).toHaveBeenCalledWith(EVENTS.MAP_READY, expect.any(Function))
+    expect(mockEventBus.on).toHaveBeenCalledWith(EVENTS.MAP_INIT_MAP_STYLES, expect.any(Function))
+    expect(mockEventBus.on).toHaveBeenCalledWith(EVENTS.MAP_SET_STYLE, expect.any(Function))
+    expect(mockEventBus.on).toHaveBeenCalledWith(EVENTS.MAP_SET_SIZE, expect.any(Function))
 
     // Trigger handlers → covers reducer calls
     act(() => {
-      capturedHandlers['map:ready']()
-      capturedHandlers['map:setstyle']({ id: 'style1' })
-      capturedHandlers['map:setsize']('300x300')
-      capturedHandlers['map:initmapstyles']([{ id: 'style1' }])
+      capturedHandlers[EVENTS.MAP_READY]()
+      capturedHandlers[EVENTS.MAP_SET_STYLE]({ id: 'style1' })
+      capturedHandlers[EVENTS.MAP_SET_SIZE]('300x300')
+      capturedHandlers[EVENTS.MAP_INIT_MAP_STYLES]([{ id: 'style1' }])
     })
   })
 
@@ -121,7 +122,7 @@ describe('MapProvider', () => {
 
     const mapStyles = [{ id: 'outdoor' }, { id: 'dark' }]
     act(() => {
-      capturedHandlers['map:initmapstyles'](mapStyles)
+      capturedHandlers[EVENTS.MAP_INIT_MAP_STYLES](mapStyles)
     })
 
     expect(contextValue.mapStyles).toBe(mapStyles)
@@ -144,7 +145,7 @@ describe('MapProvider', () => {
     expect(contextValue.isMapReady).toBe(false)
 
     act(() => {
-      capturedHandlers['map:ready']()
+      capturedHandlers[EVENTS.MAP_READY]()
     })
 
     expect(contextValue.isMapReady).toBe(true)
@@ -168,7 +169,7 @@ describe('MapProvider', () => {
     )
 
     act(() => {
-      capturedHandlers['map:setsize'](mapSize)
+      capturedHandlers[EVENTS.MAP_SET_SIZE](mapSize)
     })
 
     expect(contextValue.mapSizeScale).toBe(expected)
@@ -183,18 +184,18 @@ describe('MapProvider', () => {
 
     // Initial mapSize set via initmapstyles — should NOT emit sizechange
     act(() => {
-      capturedHandlers['map:initmapstyles']([{ id: 'style1' }])
+      capturedHandlers[EVENTS.MAP_INIT_MAP_STYLES]([{ id: 'style1' }])
     })
 
-    const afterInitCalls = mockEventBus.emit.mock.calls.filter(([event]) => event === 'map:sizechange')
+    const afterInitCalls = mockEventBus.emit.mock.calls.filter(([event]) => event === EVENTS.MAP_SIZE_CHANGE)
     expect(afterInitCalls).toHaveLength(0)
 
     // Subsequent size change — SHOULD emit sizechange
     act(() => {
-      capturedHandlers['map:setsize']('large')
+      capturedHandlers[EVENTS.MAP_SET_SIZE]('large')
     })
 
-    expect(mockEventBus.emit).toHaveBeenCalledWith('map:sizechange', { mapSize: 'large' })
+    expect(mockEventBus.emit).toHaveBeenCalledWith(EVENTS.MAP_SIZE_CHANGE, { mapSize: 'large' })
   })
 
   test('initMapStyles uses options.mapSize if localStorage has no saved mapSize', () => {
@@ -208,7 +209,7 @@ describe('MapProvider', () => {
     )
 
     act(() => {
-      capturedHandlers['map:initmapstyles'](mapStyles)
+      capturedHandlers[EVENTS.MAP_INIT_MAP_STYLES](mapStyles)
     })
 
     expect(localStorage.getItem('map1:mapSize')).toBe('200x200')
@@ -227,7 +228,7 @@ describe('MapProvider', () => {
     )
 
     act(() => {
-      capturedHandlers['map:initmapstyles'](mapStyles)
+      capturedHandlers[EVENTS.MAP_INIT_MAP_STYLES](mapStyles)
     })
 
     expect(localStorage.getItem('map1:mapSize')).toBe('150x150')
@@ -247,9 +248,9 @@ describe('MapProvider', () => {
     )
 
     act(() => {
-      capturedHandlers['map:ready']()
-      capturedHandlers['map:setstyle']({ id: 'style2' })
-      capturedHandlers['map:setsize']('400x400')
+      capturedHandlers[EVENTS.MAP_READY]()
+      capturedHandlers[EVENTS.MAP_SET_STYLE]({ id: 'style2' })
+      capturedHandlers[EVENTS.MAP_SET_SIZE]('400x400')
     })
 
     expect(contextValue.isMapReady).toBe(true)

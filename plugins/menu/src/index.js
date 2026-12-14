@@ -72,10 +72,11 @@ import './menu.scss'
  * Creates the menu plugin, which shows groups of radios and checkboxes that control which datasets are
  * shown, and keeps the choices in the URL. It's in early development, and has no methods.
  *
- * @param {MenuPluginOptions} [options]
- * @returns {PluginDescriptor}
+ * @param {MenuPluginOptions} [options] - required in practice (`menu` is required); the empty default
+ *   is cast because it only guards against a missing argument
+ * @returns {PluginDescriptor & Partial<MenuPluginOptions> & { noKeyItemText: string }}
  */
-export default function createPlugin (options = {}) {
+export default function createPlugin (options = /** @type {MenuPluginOptions} */ ({})) {
   return {
     noKeyItemText: 'No features displayed',
     ...options,

@@ -2,7 +2,7 @@
 import './mapStyles.scss'
 
 /**
- * @import { MapStyleConfig, PluginDescriptor, PluginManifest } from '../../../src/types.js'
+ * @import { MapStyleConfig, PluginApiMethod, PluginDescriptor, PluginManifest } from '../../../src/types.js'
  */
 
 /**
@@ -19,12 +19,22 @@ import './mapStyles.scss'
  */
 
 /**
+ * The map styles plugin descriptor. `handlesMapStyle` tells the core that this plugin sets the map
+ * style.
+ *
+ * @typedef {PluginDescriptor & Partial<MapStylesPluginOptions> & {
+ *   handlesMapStyle: boolean,
+ *   api: Record<string, PluginApiMethod>
+ * }} MapStylesPlugin
+ */
+
+/**
  * Creates the map styles plugin, which adds a control for switching between basemap styles and,
  * where the map provider supports it, changing the map size. The chosen style and size are saved
  * in `localStorage`. It has no methods.
  *
- * @param {MapStylesPluginOptions} [options]
- * @returns {PluginDescriptor}
+ * @param {Partial<MapStylesPluginOptions>} [options]
+ * @returns {MapStylesPlugin}
  */
 export default function createPlugin ({ manifest, mapStyles } = {}) {
   return {

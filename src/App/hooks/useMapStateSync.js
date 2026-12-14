@@ -4,6 +4,25 @@ import { useMap } from '../store/mapContext.js'
 import { useService } from '../store/serviceContext.js'
 import { EVENTS as events } from '../../config/events.js'
 
+/** @import { MapStateValues } from '../../types.js' */
+
+/**
+ * The map view that the map provider sends with its move, move-end and first-idle events.
+ *
+ * @typedef {Partial<Pick<MapStateValues, 'bounds' | 'resolution'>> & {
+ *   center: [number, number],
+ *   zoom: number,
+ *   isAtMaxZoom?: boolean,
+ *   isAtMinZoom?: boolean
+ * }} MapView
+ */
+
+/**
+ * The payload of the MAP_STATE_UPDATED event: the map view before and after a move.
+ *
+ * @typedef {{ previous: MapView | null, current: MapView }} MapStateUpdate
+ */
+
 /**
  * Keeps React state in sync with the map provider by listening to move,
  * move-end and first-idle events. On each move-end it also emits a
@@ -15,7 +34,7 @@ export function useMapStateSync () {
   const { dispatch } = useMap()
   const { eventBus } = useService()
 
-  const previousState = useRef(null)
+  const previousState = useRef(/** @type {MapView | null} */ (null))
   const hasInitialized = useRef(false)
 
   useEffect(() => {
@@ -24,7 +43,7 @@ export function useMapStateSync () {
     }
 
     // Handle map move
-    const handleMapMove = (payload) => {
+    const handleMapMove = (/** @type {MapView} */ payload) => {
       dispatch({
         type: 'MAP_MOVE',
         payload
@@ -32,7 +51,7 @@ export function useMapStateSync () {
     }
 
     // Handle map moveend
-    const handleMapMoveEnd = (payload) => {
+    const handleMapMoveEnd = (/** @type {MapView} */ payload) => {
       // Update React state
       dispatch({
         type: 'MAP_MOVE_END',
@@ -50,7 +69,7 @@ export function useMapStateSync () {
     }
 
     // Capture initial state when map is idle (first time only)
-    const handleMapFirstIdle = (payload) => {
+    const handleMapFirstIdle = (/** @type {MapView} */ payload) => {
       if (!hasInitialized.current) {
         previousState.current = {
           center: mapProvider.getCenter(),

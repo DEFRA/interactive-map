@@ -2,10 +2,43 @@ import { watch, when, once } from '@arcgis/core/core/reactiveUtils.js'
 import { debounce } from '../../../src/utils/debounce.js'
 import { throttle } from '../../../src/utils/throttle.js'
 
+/**
+ * @import EsriMap from '@arcgis/core/Map.js'
+ * @import MapView from '@arcgis/core/views/MapView.js'
+ * @import VectorTileLayer from '@arcgis/core/layers/VectorTileLayer.js'
+ * @import { ResourceHandle } from '@arcgis/core/core/Handles.js'
+ * @import { EventBus } from '../../../src/types.js'
+ * @import EsriProvider from './esriProvider.js'
+ * @import { EventHandles } from './esriProvider.js'
+ */
+
+/**
+ * The options of `attachMapEvents()`.
+ *
+ * @typedef {Object} AttachMapEventsOptions
+ * @property {EsriProvider & { crs?: string, sketchViewModel?: { state: string } }} mapProvider - The provider.
+ *   A plugin can set `sketchViewModel` while it draws or edits.
+ * @property {EsriMap} [map]
+ * @property {MapView} view
+ * @property {VectorTileLayer} baseTileLayer
+ * @property {Record<string, string>} events
+ * @property {EventBus} eventBus
+ * @property {() => number} getZoom
+ * @property {() => [number, number]} getCenter
+ * @property {() => [number, number, number, number]} getBounds
+ * @property {() => number} getResolution
+ */
+
 const DEBOUNCE_IDLE_TIME = 500
 const MOVE_THROTTLE_TIME = 10
 const ZOOM_TOLERANCE = 0.01
 
+/**
+ * Emits the map events on the event bus.
+ *
+ * @param {AttachMapEventsOptions} options
+ * @returns {EventHandles}
+ */
 export function attachMapEvents ({
   mapProvider,
   view,
@@ -18,7 +51,9 @@ export function attachMapEvents ({
   getResolution
 }) {
   let destroyed = false
+  /** @type {ResourceHandle[]} */
   const handlers = []
+  /** @type {Array<{ cancel: () => void }>} */
   const debouncers = []
 
   const getMapState = () => {
@@ -38,6 +73,7 @@ export function attachMapEvents ({
     }
   }
 
+  /** @param {string} name */
   const emit = (name) => {
     const state = getMapState()
     if (state) {
@@ -86,7 +122,8 @@ export function attachMapEvents ({
 
   // move
   const emitMove = throttle(() => emit(events.MAP_MOVE), MOVE_THROTTLE_TIME)
-  debouncers.push(emitMove)
+  // throttle() returns no cancel(), so remove() throws when it reaches this entry
+  debouncers.push(/** @type {typeof emitMove & { cancel: () => void }} */ (emitMove))
 
   handlers.push(watch(() => view.zoom, emitMove))
 
@@ -118,7 +155,9 @@ export function attachMapEvents ({
   // pointer-up after a drag/pan. Also suppress when SketchViewModel is active so draw/edit
   // vertex clicks don't leak through to the map click handler.
   const DRAG_TOLERANCE = 6
+  /** @type {number | null} */
   let pointerDownX = null
+  /** @type {number | null} */
   let pointerDownY = null
 
   handlers.push(view.on('pointer-down', e => {
@@ -130,7 +169,11 @@ export function attachMapEvents ({
     if (e.button !== 0) {
       return
     }
-    if (Math.hypot(e.x - pointerDownX, e.y - pointerDownY) > DRAG_TOLERANCE) {
+    // Before any pointer-down the positions are null, which subtract as 0
+    if (Math.hypot(
+      e.x - /** @type {number} */ (pointerDownX),
+      e.y - /** @type {number} */ (pointerDownY)
+    ) > DRAG_TOLERANCE) {
       return
     }
     if (mapProvider.sketchViewModel?.state === 'active') {

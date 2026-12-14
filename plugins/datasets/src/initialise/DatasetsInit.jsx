@@ -5,9 +5,14 @@ import { initialiseDatasets } from './initialiseDatasets.js'
 import { loadLayerAdapter } from '../adapters/loadLayerAdapter.js'
 import { hasLayersMenu } from '../utils/hasLayersMenu.js'
 
+/**
+ * @import { AdapterAction, AdapterMethodName, DatasetsContext } from '../types.js'
+ */
+
 const LAYERS_PANEL_ID = 'datasetsLayers'
 
 // Closes the Layers panel if its menu empties while it's open
+/** @param {Pick<DatasetsContext, 'appState' | 'pluginConfig' | 'pluginState' | 'services'>} context */
 function useCloseEmptyLayersPanel ({ appState, pluginConfig, pluginState, services }) {
   const { eventBus } = services
   const hasMenu = hasLayersMenu({ pluginConfig, pluginState })
@@ -20,6 +25,13 @@ function useCloseEmptyLayersPanel ({ appState, pluginConfig, pluginState, servic
   }, [hasMenu, isLayersPanelOpen])
 }
 
+/**
+ * Loads the map provider's layer adapter once the base map is ready, adds the datasets, and passes
+ * state changes on to the adapter.
+ *
+ * @param {DatasetsContext} props
+ * @returns {null}
+ */
 export function DatasetsInit ({ appState, pluginConfig, pluginState, mapState, mapProvider, services }) {
   const { dispatch, datasetRegistry } = pluginState
   const { eventBus, symbolRegistry, patternRegistry } = services
@@ -32,13 +44,16 @@ export function DatasetsInit ({ appState, pluginConfig, pluginState, mapState, m
   pluginStateRef.current = pluginState
 
   // Track initialisation and store cleanup function
-  const datasetsInstanceRef = useRef(null)
+  const datasetsInstanceRef = useRef(/** @type {ReturnType<typeof initialiseDatasets> | null} */ (null))
 
   // Call layerAdapter methods queued from state updates. They wait until the adapter has loaded.
+  /** @param {AdapterAction[]} actionsArray */
   const runQueuedActions = (actionsArray) => {
     const layerAdapter = mapProvider?.datasets
     if (!actionsArray.length || !layerAdapter) { return }
-    actionsArray.forEach(({ method, parameters }) => layerAdapter[method](...parameters))
+    // Each action's parameters were queued for its method (see reducers/pluginState.js)
+    const adapterMethods = /** @type {Record<AdapterMethodName, (...args: unknown[]) => unknown>} */ (layerAdapter)
+    actionsArray.forEach(({ method, parameters }) => adapterMethods[method](...parameters))
     dispatch({ type: 'REMOVE_ADAPTER_ACTIONS', payload: actionsArray })
   }
 

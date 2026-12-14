@@ -1,9 +1,16 @@
 // This reducer builds the initial state of the menu based on the URL
 // and the default configuration that is provided for the plugin
+/** @import { MenuGroupConfig, MenuState } from '../types.js' */
+
+/**
+ * @param {MenuGroupConfig[]} menu - the menu's groups
+ * @returns {MenuState}
+ */
 export const buildMenuState = (menu) => {
   const url = new URL(window.location.href)
   const { searchParams } = url
 
+  /** @type {MenuState} */
   const menuState = {}
   menu.forEach(menuGroup => {
     const searchParamValue = searchParams.get(menuGroup.id)

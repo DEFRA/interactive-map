@@ -6,6 +6,7 @@ import { useConfig } from '../store/configContext.js'
 import { useApp } from '../store/appContext.js'
 import { useMap } from '../store/mapContext.js'
 import { useService } from '../store/serviceContext.js'
+import { logger } from '../../services/logger.js'
 
 jest.mock('../controls/keyboardMappings.js')
 jest.mock('../controls/keyboardActions.js')
@@ -13,6 +14,7 @@ jest.mock('../store/configContext.js')
 jest.mock('../store/appContext.js')
 jest.mock('../store/mapContext.js')
 jest.mock('../store/serviceContext.js')
+jest.mock('../../services/logger.js')
 
 const setup = (overrides = {}) => {
   const appContainerRef = { current: document.createElement('div') }
@@ -184,6 +186,21 @@ describe('useKeyboardShortcuts', () => {
 
     containerRef.current.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyI', key: 'i', ctrlKey: true }))
     expect(actions.getInfo).toHaveBeenCalled()
+  })
+
+  test('logs an error when an asynchronous action fails', async () => {
+    const error = new Error('reverse geocode failed')
+    const { containerRef } = setup({
+      keydown: { 'Alt+I': 'getInfo' },
+      actions: { getInfo: jest.fn().mockRejectedValue(error) }
+    })
+    renderHook(() => useKeyboardShortcuts(containerRef))
+
+    containerRef.current.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyI', key: 'i', altKey: true }))
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(logger.error).toHaveBeenCalledWith('keyboard action "getInfo" failed', error)
   })
 
   test('treats AltGr (altKey + ctrlKey both true) as Alt+, not Ctrl+', () => {

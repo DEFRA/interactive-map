@@ -3,6 +3,9 @@ import { MapKeyInit } from './initialise/MapKeyInit.jsx'
 import { initialState, actions } from './reducers/pluginState.js'
 import { api } from './api/index.js'
 
+/** @import { PluginManifest } from '../../../src/types.js' */
+
+/** @type {PluginManifest} */
 export const manifest = {
   InitComponent: MapKeyInit,
   reducer: { initialState, actions },

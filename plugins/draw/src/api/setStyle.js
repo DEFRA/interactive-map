@@ -2,14 +2,18 @@ import { toStyleChanges, definedOnly, mapStyleIds } from '../utils/flattenStyleP
 import { logger } from '../../../../src/services/logger.js'
 
 /**
- * @import { PluginContext } from '../../../../src/types.js'
  * @import { DrawStyleChanges } from '../index.js'
+ * @import { DrawApiContext } from '../types.js'
  */
 
 const STYLE_KEYS = new Set(['stroke', 'fill', 'strokeWidth'])
 
 // A removed key is reported as null, so a page that merges the payload into its saved copy
 // of the feature clears it too
+/**
+ * @param {Record<string, unknown>} changes
+ * @returns {Record<string, unknown>}
+ */
 const toPayload = (changes) =>
   Object.fromEntries(Object.entries(changes).map(([key, value]) => [key, value === undefined ? null : value]))
 
@@ -18,7 +22,7 @@ const toPayload = (changes) =>
  * properties (see {@link newPoint} above). Only the properties given are changed. Setting `stroke`, `fill` or `strokeWidth` replaces
  * all of its values, including colours set for each map style.
  *
- * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {DrawApiContext} context - Supplied by the map: callers don't pass it.
  * @param {string} featureId - ID of the feature to change.
  * @param {DrawStyleChanges} [styleChanges] - The style properties to change: any mix of `stroke`, `fill`, `strokeWidth`, or the `symbol`-family properties listed under {@link newPoint}.
  * @returns {boolean} `false` if the feature doesn't exist.
@@ -37,7 +41,9 @@ export const setStyle = ({ mapState, mapProvider, services }, featureId, styleCh
     return false
   }
 
+  /** @type {Record<string, unknown>} */
   const styleProps = {}
+  /** @type {Record<string, unknown>} */
   const symbolProps = {}
   for (const [key, value] of Object.entries(styleChanges)) {
     (STYLE_KEYS.has(key) ? styleProps : symbolProps)[key] = value
@@ -45,7 +51,10 @@ export const setStyle = ({ mapState, mapProvider, services }, featureId, styleCh
   // A partial patch: style keys left out stay as they are. Setting one replaces all of its
   // per-style values, which reach the adapter as undefined, meaning remove.
   const changes = {
-    ...toStyleChanges(feature.properties, styleProps, mapStyleIds(mapState)),
+    // Cast: features in draw's store have a properties object (toStyleChanges would throw on null)
+    ...toStyleChanges(
+      /** @type {Record<string, unknown>} */ (feature.properties), styleProps, mapStyleIds(mapState)
+    ),
     ...definedOnly(symbolProps)
   }
 

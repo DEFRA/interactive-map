@@ -1,5 +1,6 @@
 import { createHarness } from './__helpers__/harness.js'
 import { getRingSegments } from './geometryHelpers.js'
+import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
 
 // fireGeometryChange/emitGeometryValidation/pushUndo are the shared mixin from
 // utils/geometryValidation.js — their own behaviour is covered by
@@ -13,7 +14,7 @@ describe('undoHandlers', () => {
     map.fire.mockClear()
     ctx.pushUndo({ type: 'move_vertex', featureId: 'feat-1', vertexIndex: 2 })
     jest.runAllTimers()
-    expect(map.fire).toHaveBeenCalledWith('draw.geometrychange', expect.objectContaining({ phase: 'change', vertexIndex: 2 }))
+    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, expect.objectContaining({ phase: 'change', vertexIndex: 2 }))
     jest.useRealTimers()
   })
 
@@ -41,7 +42,7 @@ describe('undoHandlers', () => {
     map.fire.mockClear()
     ctx.handleUndo(state)
     jest.runAllTimers()
-    expect(map.fire).toHaveBeenCalledWith('draw.geometrychange', expect.objectContaining({
+    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, expect.objectContaining({
       phase: 'change',
       vertexIndex: 1,
       feature: expect.any(Object)
@@ -97,11 +98,11 @@ describe('undoHandlers', () => {
       const { ctx, map } = createHarness()
       const changeMode = jest.spyOn(ctx, 'changeMode')
       map.fire.mockClear()
-      map.fire('draw.setgeometry', { geometry: replacement })
+      map.fire(CUSTOM_DRAW_EVENTS.SET_GEOMETRY, { geometry: replacement })
       expect(ctx.getFeature('feat-1').toGeoJSON().geometry).toEqual(replacement)
       expect(changeMode).toHaveBeenCalledWith(expect.anything(), { selectedVertexIndex: -1, selectedVertexType: null })
       jest.runAllTimers()
-      expect(map.fire).toHaveBeenCalledWith('draw.geometrychange', expect.objectContaining({ phase: 'change' }))
+      expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, expect.objectContaining({ phase: 'change' }))
       jest.useRealTimers()
     })
 
@@ -109,13 +110,13 @@ describe('undoHandlers', () => {
       jest.useFakeTimers()
       const { ctx, state, map } = createHarness()
       const original = ctx.getFeature('feat-1').toGeoJSON().geometry
-      map.fire('draw.setgeometry', { geometry: replacement })
+      map.fire(CUSTOM_DRAW_EVENTS.SET_GEOMETRY, { geometry: replacement })
       jest.runAllTimers()
       map.fire.mockClear()
       ctx.handleUndo(state)
       expect(ctx.getFeature('feat-1').toGeoJSON().geometry).toEqual(original)
       jest.runAllTimers()
-      expect(map.fire).toHaveBeenCalledWith('draw.geometrychange', expect.objectContaining({ phase: 'change' }))
+      expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, expect.objectContaining({ phase: 'change' }))
       jest.useRealTimers()
     })
 

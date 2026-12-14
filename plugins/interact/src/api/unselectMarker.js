@@ -1,5 +1,5 @@
 /**
- * @import { PluginContext } from '../../../../src/types.js'
+ * @import { InteractApiContext } from '../types.js'
  */
 
 /**
@@ -7,7 +7,7 @@
  *
  * It works immediately after `enable()`, without waiting for a re-render.
  *
- * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {InteractApiContext} context - Supplied by the map: callers don't pass it.
  * @param {string} markerId - The ID of the marker to unselect.
  */
 export const unselectMarker = ({ pluginState }, markerId) => {

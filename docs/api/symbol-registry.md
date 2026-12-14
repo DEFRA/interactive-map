@@ -29,13 +29,13 @@ Available on `services.symbolRegistry` inside a plugin.
 ---
 
 <!-- jsdoc method setDefaults -->
-### `setDefaults(defaults)`
+### `setDefaults(defaults?)`
 
 Set constructor-level defaults. Called automatically during app initialisation with the `symbolDefaults` constructor config. Plugin authors do not normally need to call this.
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `defaults` | `Object` | The constructor's `symbolDefaults` config |
+| `defaults` | `Partial<SymbolDefaults> \| null` | Optional. The constructor's `symbolDefaults` config |
 <!-- /jsdoc -->
 
 ---
@@ -45,7 +45,7 @@ Set constructor-level defaults. Called automatically during app initialisation w
 
 Returns the map's merged defaults (hardcoded `symbolDefaults.js` + constructor overrides), including both structural properties (`symbol`, `viewBox`, `anchor`) and token values.
 
-**Returns:** `Object`. The merged defaults.
+**Returns:** `MergedSymbolDefaults`. The merged defaults.
 <!-- /jsdoc -->
 
 ```js
@@ -62,12 +62,16 @@ Register a custom SVG-template symbol, such as one with several colours. Once re
 
 Any other property of `symbolDef` is a default token value for this symbol, e.g. `backgroundColor: '#1d70b8'`. `selectedColor` and `activeColor` are ignored here — they are always derived from the active map style.
 
+The symbol's properties:
+
+- `id` (`string`) - Unique symbol identifier.
+- `svg` (`string`) - Inner SVG path content with `{{token}}` placeholders — see [SVG structure](./symbol-config.md#svg-structure).
+- `viewBox` (`string`) - SVG viewBox, e.g. `'0 0 44 44'`. Anything drawn outside it is cut off.
+- `anchor` (`[number, number]`, optional, default `[0.5, 0.5]`) - Normalised [x, y] anchor point within the viewBox.
+
 | Argument | Type | Description |
 |----------|------|-------------|
-| `symbolDef.id` | `string` | Unique symbol identifier |
-| `symbolDef.svg` | `string` | Inner SVG path content with `{{token}}` placeholders — see [SVG structure](./symbol-config.md#svg-structure) |
-| `symbolDef.viewBox` | `string` | SVG viewBox, e.g. `'0 0 44 44'`. Anything drawn outside it is cut off |
-| `symbolDef.anchor` | `[number, number]` | Optional. Normalised [x, y] anchor point within the viewBox. **Default:** `[0.5, 0.5]` |
+| `symbolDef` | `SymbolDef & { id: string }` | The symbol to register |
 <!-- /jsdoc -->
 
 ```js
@@ -95,11 +99,11 @@ Returns the symbol definition for a dataset or draw style, sized for its `symbol
 
 Reads the style's `symbol` or `symbolSvgContent`, `symbolSize`, `symbolViewBox` and `symbolAnchor`. Marker options drop the `symbol` prefix (`svgContent`, `size`, `viewBox`, `anchor`); for those, use [`getMarkerSymbolDef`](#getmarkersymboldefoptions).
 
-**Returns:** `Object | undefined`. The sized symbol definition, or `undefined` when the style has no known symbol.
+**Returns:** `SizedPathSymbolDef | SizedSvgSymbolDef | undefined`. The sized symbol definition, or `undefined` when the style has no known symbol.
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `style` | `Object` | A dataset or draw style |
+| `style` | `{ symbol?: string, symbolSvgContent?: string, symbolSize?: 'small' \| 'medium' \| 'large', symbolViewBox?: string, symbolAnchor?: [number, number] } & Record<string, unknown>` | A dataset or draw style |
 <!-- /jsdoc -->
 
 ---
@@ -109,7 +113,7 @@ Reads the style's `symbol` or `symbolSvgContent`, `symbolSize`, `symbolViewBox` 
 
 Returns the symbol definition for marker options, sized for their `size` — with the `viewBox` and `anchor` for that size. Reads `svgContent` or `symbol`, `size`, `viewBox` and `anchor`, each falling back to the map's [`defaults`](#getdefaults).
 
-**Returns:** `Object | undefined`. The sized symbol definition, or `undefined` when neither `svgContent` nor `symbol` names a known symbol.
+**Returns:** `SizedPathSymbolDef | SizedSvgSymbolDef | undefined`. The sized symbol definition, or `undefined` when neither `svgContent` nor `symbol` names a known symbol.
 
 | Argument | Type | Description |
 |----------|------|-------------|
@@ -127,7 +131,7 @@ Returns `{ svg, viewBox }` for a dataset style's symbol as drawn in the map key:
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `style` | `Object` | A dataset style |
+| `style` | `{ symbol?: string, symbolSvgContent?: string, symbolSize?: 'small' \| 'medium' \| 'large', symbolViewBox?: string, symbolAnchor?: [number, number] } & Record<string, unknown>` | A dataset style |
 | `mapStyle` | `MapStyleConfig` | The current map style, which provides `selectedColor`, `activeColor` and `haloColor` |
 <!-- /jsdoc -->
 
@@ -138,11 +142,11 @@ Returns `{ svg, viewBox }` for a dataset style's symbol as drawn in the map key:
 
 Sizes a definition from [`get()`](#getid) (or `{ svg }` for inline content) directly. Built-in symbols are drawn at the size's scale with fixed-width rings; SVG-template symbols are scaled as a whole.
 
-**Returns:** `Object`. The sized definition, with the `viewBox` and `anchor` for that size.
+**Returns:** `SizedPathSymbolDef | SizedSvgSymbolDef`. The sized definition, with the `viewBox` and `anchor` for that size.
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `symbolDef` | `Object` | A registered definition, or `{ svg }` for inline content |
+| `symbolDef` | `SymbolDef` | A registered definition, or `{ svg }` for inline content |
 | `options.viewBox` | `string` | Optional. viewBox override. SVG-template symbols only |
 | `options.size` | `'small' \| 'medium' \| 'large'` | Optional. The size. Defaults to the map's default size |
 | `options.anchor` | `[number, number]` | Optional. Anchor override, as described in [Symbol Config: `anchor`](./symbol-config.md#anchor) |
@@ -155,7 +159,7 @@ Sizes a definition from [`get()`](#getid) (or `{ svg }` for inline content) dire
 
 Returns the symbol definition for the given ID, or `undefined` if not registered.
 
-**Returns:** `Object | undefined`. The symbol definition.
+**Returns:** `SymbolDef | undefined`. The symbol definition.
 
 | Argument | Type | Description |
 |----------|------|-------------|
@@ -173,7 +177,7 @@ const symbolDef = services.symbolRegistry.get('pin')
 
 Returns an array of all registered symbol definitions.
 
-**Returns:** `Object[]`. The symbol definitions.
+**Returns:** `SymbolDef[]`. The symbol definitions.
 <!-- /jsdoc -->
 
 ```js
@@ -183,7 +187,7 @@ const symbols = services.symbolRegistry.list()
 ---
 
 <!-- jsdoc method resolve -->
-### `resolve(symbolDef, styleColors, mapStyle)`
+### `resolve(symbolDef, styleColors?, mapStyle?)`
 
 Resolves a symbol's SVG for **normal (unselected, inactive) rendering**. Both `{{selectedColor}}` and `{{activeColor}}` are replaced with `'none'`, so neither ring is visible.
 
@@ -191,9 +195,9 @@ Resolves a symbol's SVG for **normal (unselected, inactive) rendering**. Both `{
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `symbolDef` | `Object` | The symbol definition, e.g. from [`getSymbolDef`](#getsymboldefstyle) |
-| `styleColors` | `Object` | Token values, overriding the symbol's and the map's defaults |
-| `mapStyle` | `MapStyleConfig` | The current map style, which provides `selectedColor`, `activeColor` and `haloColor` |
+| `symbolDef` | `SymbolDef \| undefined` | The symbol definition, e.g. from [`getSymbolDef`](#getsymboldefstyle) |
+| `styleColors` | `Record<string, unknown> \| null` | Optional. Token values, overriding the symbol's and the map's defaults |
+| `mapStyle` | `MapStyleConfig \| null` | Optional. The current map style, which provides `selectedColor`, `activeColor` and `haloColor` |
 <!-- /jsdoc -->
 
 ```js
@@ -207,7 +211,7 @@ const svg = services.symbolRegistry.resolve(
 ---
 
 <!-- jsdoc method resolveActive -->
-### `resolveActive(symbolDef, styleColors, mapStyle)`
+### `resolveActive(symbolDef, styleColors?, mapStyle?)`
 
 Resolves a symbol's SVG for **active (keyboard cursor) rendering**. Both `{{selectedColor}}` and `{{activeColor}}` are live — the committed ring and the focus ring are both visible simultaneously, so an active item always shows both rings regardless of whether it is also selected.
 
@@ -215,9 +219,9 @@ Resolves a symbol's SVG for **active (keyboard cursor) rendering**. Both `{{sele
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `symbolDef` | `Object` | The symbol definition, e.g. from [`getSymbolDef`](#getsymboldefstyle) |
-| `styleColors` | `Object` | Token values, overriding the symbol's and the map's defaults |
-| `mapStyle` | `MapStyleConfig` | The current map style, which provides `selectedColor`, `activeColor` and `haloColor` |
+| `symbolDef` | `SymbolDef \| undefined` | The symbol definition, e.g. from [`getSymbolDef`](#getsymboldefstyle) |
+| `styleColors` | `Record<string, unknown> \| null` | Optional. Token values, overriding the symbol's and the map's defaults |
+| `mapStyle` | `MapStyleConfig \| null` | Optional. The current map style, which provides `selectedColor`, `activeColor` and `haloColor` |
 <!-- /jsdoc -->
 
 ```js
@@ -231,7 +235,7 @@ const svg = services.symbolRegistry.resolveActive(
 ---
 
 <!-- jsdoc method resolveSelected -->
-### `resolveSelected(symbolDef, styleColors, mapStyle)`
+### `resolveSelected(symbolDef, styleColors?, mapStyle?)`
 
 Resolves a symbol's SVG for **committed-selection rendering**. `{{selectedColor}}` is live (the black committed ring is visible) but `{{activeColor}}` is forced to `'none'` — use this when an item is selected but not the current keyboard cursor.
 
@@ -239,9 +243,9 @@ Resolves a symbol's SVG for **committed-selection rendering**. `{{selectedColor}
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `symbolDef` | `Object` | The symbol definition, e.g. from [`getSymbolDef`](#getsymboldefstyle) |
-| `styleColors` | `Object` | Token values, overriding the symbol's and the map's defaults |
-| `mapStyle` | `MapStyleConfig` | The current map style, which provides `selectedColor`, `activeColor` and `haloColor` |
+| `symbolDef` | `SymbolDef \| undefined` | The symbol definition, e.g. from [`getSymbolDef`](#getsymboldefstyle) |
+| `styleColors` | `Record<string, unknown> \| null` | Optional. Token values, overriding the symbol's and the map's defaults |
+| `mapStyle` | `MapStyleConfig \| null` | Optional. The current map style, which provides `selectedColor`, `activeColor` and `haloColor` |
 <!-- /jsdoc -->
 
 ```js
@@ -263,8 +267,8 @@ Resolves a symbol's SVG for the named variant: `'normal'` ([`resolve`](#resolves
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `symbolDef` | `Object` | The symbol definition, e.g. from [`getSymbolDef`](#getsymboldefstyle) |
-| `styleColors` | `Object` | Token values, overriding the symbol's and the map's defaults |
+| `symbolDef` | `SymbolDef` | The symbol definition, e.g. from [`getSymbolDef`](#getsymboldefstyle) |
+| `styleColors` | `Record<string, unknown>` | Token values, overriding the symbol's and the map's defaults |
 | `mapStyle` | `MapStyleConfig` | The current map style, which provides `selectedColor`, `activeColor` and `haloColor` |
 | `variant` | `'normal' \| 'active' \| 'selected'` | Which variant to resolve |
 <!-- /jsdoc -->

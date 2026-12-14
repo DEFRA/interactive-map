@@ -3,6 +3,15 @@ import { EVENTS } from '../../../src/config/events.js'
 import { createSketchViewModel } from './sketchViewModel.js'
 import { attachEvents } from './events.js'
 
+/** @import { DrawEsInitProps } from './types.js' */
+/** @import { AttachEventsOptions } from './events.js' */
+
+/**
+ * Creates the sketch view model and layers once the map is ready, and attaches the plugin's event
+ * handlers. Renders nothing.
+ *
+ * @param {DrawEsInitProps} props
+ */
 export const DrawInit = ({
   appState,
   mapState,
@@ -48,14 +57,16 @@ export const DrawInit = ({
       return
     }
 
-    const cleanup = attachEvents({
+    // Casts: the sketch objects are created together, so the provider has them all here, and
+    // attachEvents only returns null when there is no sketch view model
+    const cleanup = /** @type {() => void} */ (attachEvents(/** @type {AttachEventsOptions} */ ({
       pluginState,
       mapProvider,
       events: EVENTS,
       eventBus,
       buttonConfig,
       mapColorScheme
-    })
+    })))
 
     return () => {
       cleanup()

@@ -239,7 +239,7 @@ The layer to render within the vector tile source. Required with `tiles`.
 OpenLayers only. The tile grid the `tiles` are cut on, in EPSG:27700 metres. Defaults to the OS National Grid tile grid, `{ origin: [-238375, 1376256], extentAtZoom0: 1835008 }`.
 <!-- /jsdoc -->
 
-It's a square grid where zoom 0 is a single tile and each zoom level splits every tile into four. `origin` is the top-left corner of tile `0/0/0` and `extentAtZoom0` is its width. In the default grid, tile `z/x/y` is OS tile `(z-3)/x/y`. For tiles cut by a PostGIS function with `ST_TileEnvelope`, these are the bounds `ST_MakeEnvelope(-238375, -458752, 1596633, 1376256, 27700)`. MapLibre uses the Web Mercator tile grid.
+It's a square grid where zoom 0 is a single tile and each zoom level splits every tile into four. `origin` is the top-left corner of tile `0/0/0` and `extentAtZoom0` is its width. In the default grid, tile `z/x/y` is OS tile `(z-3)/x/y`. For tiles cut by a PostGIS function with `ST_TileEnvelope`, these are the bounds `ST_MakeEnvelope(-238375, -458752, 1596633, 1376256, 27700)`. MapLibre uses the map's own tile grid: Web Mercator, or the OS National Grid on an `EPSG:27700` map.
 
 ```js
 tileMatrixSet: {
@@ -642,7 +642,7 @@ datasetsPlugin.removeDataset('my-parcels')
 
 ---
 
-<!-- jsdoc method setDatasetVisibility -->
+<!-- jsdoc method setDatasetVisibility expand=scope -->
 ### `setDatasetVisibility(visible, scope?)`
 
 Show or hide datasets, a dataset or a sublayer. Without a scope, it applies to all datasets.
@@ -652,7 +652,7 @@ Showing a dataset with sublayers keeps hidden any sublayers that were hidden on 
 | Argument | Type | Description |
 |----------|------|-------------|
 | `visible` | `boolean` | `true` to show, `false` to hide |
-| `scope.datasetId` | `string` | Optional. ID of the dataset. Leaving it out applies the method to all datasets |
+| `scope.datasetId` | `string` | Optional. ID of the dataset. Where it's optional, leaving it out applies the method to all datasets |
 | `scope.sublayerId` | `string` | Optional. ID of a sublayer of the dataset, to target only that sublayer |
 <!-- /jsdoc -->
 
@@ -698,7 +698,7 @@ datasetsPlugin.setFeatureVisibility(true, ['ABC123'], {
 
 ---
 
-<!-- jsdoc method setStyle -->
+<!-- jsdoc method setStyle expand=scope -->
 ### `setStyle(style, scope)`
 
 Change the style of a dataset or sublayer. Only the properties given are changed. A sublayer keeps inheriting every other property from its dataset.
@@ -708,7 +708,7 @@ For symbol datasets, pass `symbol` or any other `symbol*` property to change the
 | Argument | Type | Description |
 |----------|------|-------------|
 | `style` | `DatasetStyle` | Style properties to change. Accepts the same properties as a dataset's `style` |
-| `scope.datasetId` | `string` | ID of the dataset |
+| `scope.datasetId` | `string` | ID of the dataset. Where it's optional, leaving it out applies the method to all datasets |
 | `scope.sublayerId` | `string` | Optional. ID of a sublayer of the dataset, to target only that sublayer |
 <!-- /jsdoc -->
 
@@ -734,7 +734,7 @@ datasetsPlugin.setStyle(
 
 ---
 
-<!-- jsdoc method getStyle -->
+<!-- jsdoc method getStyle expand=scope -->
 ### `getStyle(scope)`
 
 Get the current style of a dataset or sublayer.
@@ -743,7 +743,7 @@ Get the current style of a dataset or sublayer.
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `scope.datasetId` | `string` | ID of the dataset |
+| `scope.datasetId` | `string` | ID of the dataset. Where it's optional, leaving it out applies the method to all datasets |
 | `scope.sublayerId` | `string` | Optional. ID of a sublayer of the dataset, to target only that sublayer |
 <!-- /jsdoc -->
 
@@ -757,7 +757,7 @@ const style = datasetsPlugin.getStyle({ datasetId: 'my-parcels', sublayerId: 'ac
 
 ---
 
-<!-- jsdoc method setOpacity -->
+<!-- jsdoc method setOpacity expand=scope -->
 ### `setOpacity(opacity, scope?)`
 
 Set the opacity of a dataset or sublayer, or the global opacity without a scope. Safe to call on every change of a slider: it doesn't remove and re-add layers.
@@ -765,7 +765,7 @@ Set the opacity of a dataset or sublayer, or the global opacity without a scope.
 | Argument | Type | Description |
 |----------|------|-------------|
 | `opacity` | `number` | From `0` (transparent) to `1` (fully opaque) |
-| `scope.datasetId` | `string` | Optional. ID of the dataset. Leave it out to set the global opacity |
+| `scope.datasetId` | `string` | Optional. ID of the dataset. Where it's optional, leaving it out applies the method to all datasets |
 | `scope.sublayerId` | `string` | Optional. ID of a sublayer of the dataset, to target only that sublayer |
 <!-- /jsdoc -->
 
@@ -782,7 +782,7 @@ datasetsPlugin.setOpacity(0.5, { datasetId: 'my-parcels', sublayerId: 'active' }
 
 ---
 
-<!-- jsdoc method getOpacity -->
+<!-- jsdoc method getOpacity expand=scope -->
 ### `getOpacity(scope?)`
 
 Get the opacity of a dataset or sublayer, or the global opacity without a scope, e.g. to set a slider's starting value. The global opacity is `1` until it's set.
@@ -791,7 +791,7 @@ Get the opacity of a dataset or sublayer, or the global opacity without a scope,
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `scope.datasetId` | `string` | Optional. ID of the dataset. Leave it out to get the global opacity |
+| `scope.datasetId` | `string` | Optional. ID of the dataset. Where it's optional, leaving it out applies the method to all datasets |
 | `scope.sublayerId` | `string` | Optional. ID of a sublayer of the dataset, to target only that sublayer |
 <!-- /jsdoc -->
 

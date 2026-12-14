@@ -1,8 +1,32 @@
 import { createTileSource, createVectorTileLayer, createOGCVectorTileLayer, createMapStyleLayer } from './utils/tileLayers.js'
 
+/**
+ * @import OlMap from 'ol/Map.js'
+ * @import Source from 'ol/source/Source.js'
+ * @import { EventBus, MapInitConfig, MapStyleConfig } from '../../../src/types.js'
+ * @import { MapRequestTransform } from './utils/tileLayers.js'
+ */
+
+/**
+ * @typedef {Object} AppEventsOptions
+ * @property {{ mapSize: MapInitConfig['mapSize'], reapplyHighlights: () => void }} mapProvider
+ * @property {MapRequestTransform} [transformRequest]
+ * @property {Record<string, string>} events
+ * @property {EventBus} eventBus
+ * @property {OlMap} map
+ * @property {(source: Source) => void} onBaseSourceChange - called with the source of a new map style
+ */
+
 export { createTileSource, createVectorTileLayer, createOGCVectorTileLayer, createMapStyleLayer }
 
+/**
+ * Listens for the app events that change the map style, pixel ratio and map size.
+ *
+ * @param {AppEventsOptions} options
+ * @returns {{ remove: () => void }}
+ */
 export function attachAppEvents ({ mapProvider, transformRequest, events, eventBus, map, onBaseSourceChange }) {
+  /** @param {MapStyleConfig} mapStyle */
   const handleSetMapStyle = async (mapStyle) => {
     const { layer, source } = await createMapStyleLayer(mapStyle, transformRequest)
     map.getLayers().setAt(0, layer)
@@ -13,10 +37,12 @@ export function attachAppEvents ({ mapProvider, transformRequest, events, eventB
     mapProvider.reapplyHighlights()
   }
 
+  /** @param {number} pixelRatio */
   const handleSetPixelRatio = (pixelRatio) => {
     map.setPixelRatio(pixelRatio)
   }
 
+  /** @param {{ mapSize: MapInitConfig['mapSize'] }} payload */
   const handleSizeChange = ({ mapSize }) => {
     mapProvider.mapSize = mapSize
   }

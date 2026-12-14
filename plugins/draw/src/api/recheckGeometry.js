@@ -2,7 +2,7 @@ import { getCommitChecks } from '../validation/commitChecks.js'
 import { isCheckedMode } from '../utils/drawModes.js'
 
 /**
- * @import { PluginContext } from '../../../../src/types.js'
+ * @import { CheckContext, DrawApiContext } from '../types.js'
  */
 
 /**
@@ -10,8 +10,9 @@ import { isCheckedMode } from '../utils/drawModes.js'
  * when the answer may have changed without the shape changing, e.g. after the user chooses to ignore a
  * warning, or to retry a check that failed.
  *
- * @param {PluginContext} context - Supplied by the map: callers don't pass it.
- * @param {any} [detail] - Passed to `onGeometryChange` as `event.detail`, e.g. to tell an ignored warning from a retry.
+ * @param {DrawApiContext} context - Supplied by the map: callers don't pass it.
+ * @param {unknown} [detail] - Passed to `onGeometryChange` as `event.detail`, e.g. to tell an ignored
+ *   warning from a retry.
  * @returns {boolean} `false`, without doing anything, outside a draw or edit session, or before the shape has been checked.
  */
 export const recheckGeometry = ({ mapProvider }, detail) => {
@@ -28,7 +29,10 @@ export const recheckGeometry = ({ mapProvider }, detail) => {
     return false
   }
 
-  const context = { phase: 'recheck', mode, ...(detail !== undefined && { detail }) }
+  // Cast: isCheckedMode says the mode is set
+  const context = /** @type {CheckContext} */ ({
+    phase: 'recheck', mode, ...(detail !== undefined && { detail })
+  })
   checks.run({ feature, context, consumerCheck: draw._commitValidator })
   return true
 }

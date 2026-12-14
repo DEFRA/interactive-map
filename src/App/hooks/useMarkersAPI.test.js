@@ -4,6 +4,7 @@ import { useConfig } from '../store/configContext.js'
 import { useMap } from '../store/mapContext.js'
 import { useService } from '../store/serviceContext.js'
 import eventBus from '../../services/eventBus.js'
+import { EVENTS } from '../../config/events.js'
 
 jest.mock('../store/configContext.js')
 jest.mock('../store/mapContext.js')
@@ -106,7 +107,7 @@ describe('useMarkers — markerRef and positioning', () => {
     ]
     const { result } = renderHook(() => useMarkers())
     act(() => result.current.markerRef('m1')(ctx.mockElement))
-    const renderCallback = ctx.mockEventBus.on.mock.calls.find(call => call[0] === 'map:render')[1]
+    const renderCallback = ctx.mockEventBus.on.mock.calls.find(call => call[0] === EVENTS.MAP_RENDER)[1]
     act(() => renderCallback())
     expect(ctx.mockElement.style.transform).toBe('translate(200px, 400px)')
   })
@@ -115,7 +116,7 @@ describe('useMarkers — markerRef and positioning', () => {
     useMap.mockReturnValue({ markers: ctx.mockMarkers, dispatch: ctx.mockDispatch, mapSize: 'medium', isMapReady: false })
     const { result } = renderHook(() => useMarkers())
     act(() => result.current.markerRef('m1')(ctx.mockElement))
-    const renderCallback = ctx.mockEventBus.on.mock.calls.find(call => call[0] === 'map:render')?.[1]
+    const renderCallback = ctx.mockEventBus.on.mock.calls.find(call => call[0] === EVENTS.MAP_RENDER)?.[1]
     if (renderCallback) act(() => renderCallback())
     expect(ctx.mockElement.style.transform).toBeUndefined()
   })
@@ -138,7 +139,7 @@ describe('useMarkers — add/update/remove event handlers', () => {
 
   it('handles app:addmarker — dispatches with projected coords', () => {
     renderHook(() => useMarkers())
-    const handleAddMarker = ctx.mockEventBus.on.mock.calls.find(call => call[0] === 'app:addmarker')[1]
+    const handleAddMarker = ctx.mockEventBus.on.mock.calls.find(call => call[0] === EVENTS.APP_ADD_MARKER)[1]
     act(() => handleAddMarker({ id: 'm1', coords: { lat: 1, lng: 1 }, options: { label: 'Test' } }))
     expect(ctx.mockDispatch).toHaveBeenCalledWith({
       type: 'UPSERT_LOCATION_MARKER',
@@ -148,7 +149,7 @@ describe('useMarkers — add/update/remove event handlers', () => {
 
   it('handles app:addmarker guard — ignores missing id or coords', () => {
     renderHook(() => useMarkers())
-    const handleAddMarker = ctx.mockEventBus.on.mock.calls.find(call => call[0] === 'app:addmarker')[1]
+    const handleAddMarker = ctx.mockEventBus.on.mock.calls.find(call => call[0] === EVENTS.APP_ADD_MARKER)[1]
     act(() => handleAddMarker(undefined))
     act(() => handleAddMarker(null))
     act(() => handleAddMarker({}))
@@ -159,7 +160,7 @@ describe('useMarkers — add/update/remove event handlers', () => {
   it('handles app:updatemarker guard — ignores missing id (lines 71-73)', () => {
     ctx.mockMarkers.items = [{ id: 'm1', coords: { lat: 1, lng: 1 } }]
     renderHook(() => useMarkers())
-    const handleUpdateMarker = ctx.mockEventBus.on.mock.calls.find(call => call[0] === 'app:updatemarker')[1]
+    const handleUpdateMarker = ctx.mockEventBus.on.mock.calls.find(call => call[0] === EVENTS.APP_UPDATE_MARKER)[1]
     act(() => handleUpdateMarker(undefined))
     act(() => handleUpdateMarker(null))
     act(() => handleUpdateMarker({}))
@@ -169,7 +170,7 @@ describe('useMarkers — add/update/remove event handlers', () => {
   it('handles app:updatemarker — dispatches update for valid id (lines 74-75)', () => {
     ctx.mockMarkers.items = [{ id: 'm1', coords: { lat: 1, lng: 1 } }]
     renderHook(() => useMarkers())
-    const handleUpdateMarker = ctx.mockEventBus.on.mock.calls.find(call => call[0] === 'app:updatemarker')[1]
+    const handleUpdateMarker = ctx.mockEventBus.on.mock.calls.find(call => call[0] === EVENTS.APP_UPDATE_MARKER)[1]
     act(() => handleUpdateMarker({ id: 'm1', options: { showLabel: true } }))
     expect(ctx.mockDispatch).toHaveBeenCalledWith({
       type: 'UPSERT_LOCATION_MARKER',
@@ -179,7 +180,7 @@ describe('useMarkers — add/update/remove event handlers', () => {
 
   it('handles app:removemarker — dispatches and guards null/undefined', () => {
     renderHook(() => useMarkers())
-    const handleRemoveMarker = ctx.mockEventBus.on.mock.calls.find(call => call[0] === 'app:removemarker')[1]
+    const handleRemoveMarker = ctx.mockEventBus.on.mock.calls.find(call => call[0] === EVENTS.APP_REMOVE_MARKER)[1]
     act(() => handleRemoveMarker('m1'))
     expect(ctx.mockDispatch).toHaveBeenCalledWith({ type: 'REMOVE_LOCATION_MARKER', payload: 'm1' })
     act(() => handleRemoveMarker(undefined))
@@ -243,19 +244,19 @@ describe('useMarkers — cleanup', () => {
     const { result } = renderHook(() => useMarkers())
     let cleanup
     act(() => { cleanup = result.current.markerRef('m1')(ctx.mockElement) })
-    const updateCallback = ctx.mockEventBus.on.mock.calls.find(call => call[0] === 'map:render')[1]
+    const updateCallback = ctx.mockEventBus.on.mock.calls.find(call => call[0] === EVENTS.MAP_RENDER)[1]
     if (cleanup) cleanup()
-    expect(ctx.mockEventBus.off).toHaveBeenCalledWith('map:render', updateCallback)
+    expect(ctx.mockEventBus.off).toHaveBeenCalledWith(EVENTS.MAP_RENDER, updateCallback)
   })
 
   it('cleans up add/update/remove eventBus listeners on unmount', () => {
     const { unmount } = renderHook(() => useMarkers())
-    const addCallback = ctx.mockEventBus.on.mock.calls.find(call => call[0] === 'app:addmarker')[1]
-    const updateCallback = ctx.mockEventBus.on.mock.calls.find(call => call[0] === 'app:updatemarker')[1]
-    const removeCallback = ctx.mockEventBus.on.mock.calls.find(call => call[0] === 'app:removemarker')[1]
+    const addCallback = ctx.mockEventBus.on.mock.calls.find(call => call[0] === EVENTS.APP_ADD_MARKER)[1]
+    const updateCallback = ctx.mockEventBus.on.mock.calls.find(call => call[0] === EVENTS.APP_UPDATE_MARKER)[1]
+    const removeCallback = ctx.mockEventBus.on.mock.calls.find(call => call[0] === EVENTS.APP_REMOVE_MARKER)[1]
     unmount()
-    expect(ctx.mockEventBus.off).toHaveBeenCalledWith('app:addmarker', addCallback)
-    expect(ctx.mockEventBus.off).toHaveBeenCalledWith('app:updatemarker', updateCallback)
-    expect(ctx.mockEventBus.off).toHaveBeenCalledWith('app:removemarker', removeCallback)
+    expect(ctx.mockEventBus.off).toHaveBeenCalledWith(EVENTS.APP_ADD_MARKER, addCallback)
+    expect(ctx.mockEventBus.off).toHaveBeenCalledWith(EVENTS.APP_UPDATE_MARKER, updateCallback)
+    expect(ctx.mockEventBus.off).toHaveBeenCalledWith(EVENTS.APP_REMOVE_MARKER, removeCallback)
   })
 })

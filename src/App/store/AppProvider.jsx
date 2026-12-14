@@ -7,22 +7,41 @@ import { subscribeToInterfaceChanges } from '../../utils/detectInterfaceType.js'
 import { useMediaQueryDispatch } from '../hooks/useMediaQueryDispatch.js'
 import { addPanel, removePanel } from '../registry/panelRegistry.js'
 
-export const AppContext = createContext(null)
+/**
+ * @import { ReactNode } from 'react'
+ * @import { AppAction, AppConfig, AppState, LayoutRefs, PanelDefinition, RegisteredPanel } from '../../types.js'
+ */
+
+export const AppContext = createContext(/** @type {AppState | null} */ (null))
 
 // Mirrors the reducer's panelConfig changes for added and removed panels
+/**
+ * @param {Record<string, RegisteredPanel>} panelConfig
+ * @param {AppAction} action - the action's type determines the shape of its payload
+ * @returns {Record<string, RegisteredPanel>}
+ */
 const getNextPanelConfig = (panelConfig, { type, payload }) => {
   if (type === 'ADD_PANEL') {
-    return addPanel(panelConfig, payload.id, payload.config)
+    const { id, config } = /** @type {{ id: string, config: PanelDefinition }} */ (payload)
+    return addPanel(panelConfig, id, config)
   }
   if (type === 'REMOVE_PANEL') {
-    return removePanel(panelConfig, payload)
+    return removePanel(panelConfig, /** @type {string} */ (payload))
   }
   return panelConfig
 }
 
+/**
+ * @typedef {Object} AppProviderProps
+ * @property {AppConfig} options
+ * @property {ReactNode} [children]
+ */
+
+/** @param {AppProviderProps} props */
 export const AppProvider = ({ options, children }) => {
   const { pluginRegistry, buttonRegistry, panelRegistry, controlRegistry, keyboardShortcutRegistry, spatialListRegistry, eventBus, breakpointDetector } = options
 
+  /** @type {LayoutRefs} */
   const layoutRefs = {
     appContainerRef: useRef(null),
     sideRef: useRef(null),
@@ -51,7 +70,7 @@ export const AppProvider = ({ options, children }) => {
     viewportRef: useRef(null)
   }
 
-  const buttonRefs = useRef({})
+  const buttonRefs = useRef(/** @type {Record<string, HTMLElement | null>} */ ({}))
 
   const [state, rawDispatch] = useReducer(reducer, initialState(options))
 
@@ -61,7 +80,7 @@ export const AppProvider = ({ options, children }) => {
   panelConfigRef.current = state.panelConfig
 
   // Wrap dispatch to handle side effects
-  const dispatch = useCallback((action) => {
+  const dispatch = useCallback((/** @type {AppAction} */ action) => {
     const panelConfig = panelConfigRef.current || options.panelRegistry.getPanelConfig()
     const previousState = state
     rawDispatch(action)

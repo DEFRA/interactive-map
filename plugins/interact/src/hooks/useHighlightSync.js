@@ -1,6 +1,12 @@
 import { useEffect, useMemo } from 'react'
 import { buildStylesMap } from '../utils/buildStylesMap.js'
 
+/**
+ * @import { EventBus, HighlightFeature, MapStyleConfig } from '../../../../src/types.js'
+ * @import { EVENTS } from '../../../../src/config/events.js'
+ * @import { InteractMapProvider, InteractPluginState, SelectedFeature } from '../types.js'
+ */
+
 // How long after a map style/size change to keep re-applying highlights on every
 // MAP_DATA_CHANGE — see the effect's own comment.
 const SETTLE_WINDOW_MS = 3000
@@ -14,6 +20,14 @@ const SETTLE_WINDOW_MS = 3000
  * differently. Also re-applies highlights after a map style reload or a map-size change,
  * since both remove/rebuild highlight layers and/or leave a selected feature's own drawn
  * symbol (colours, resolution) briefly stale until the draw plugin re-resolves it.
+ *
+ * @param {Object} options
+ * @param {InteractMapProvider} options.mapProvider
+ * @param {MapStyleConfig | null | undefined} options.mapStyle
+ * @param {InteractPluginState} options.pluginState
+ * @param {SelectedFeature[]} options.selectedFeatures
+ * @param {typeof EVENTS} options.events
+ * @param {EventBus} options.eventBus
  */
 export const useHighlightSync = ({
   mapProvider,
@@ -35,10 +49,14 @@ export const useHighlightSync = ({
 
   // Force re-application of all selected features
   const updateHighlightedFeatures = () => {
+    /** @type {HighlightFeature[]} */
     const activeFeatures = listboxActiveItem
       ? [{ featureId: listboxActiveItem.featureId, layerId: listboxActiveItem.layerId, idProperty: listboxActiveItem.idProperty, geometry: listboxActiveItem.geometry }]
       : []
-    mapProvider.updateHighlightedFeatures?.(selectedFeatures, activeFeatures, stylesMap)
+    // Cast: a feature selected through the API may have no layerId. The providers find no layer for
+    // it and skip it, so HighlightFeature's required layerId does not hold here.
+    const highlighted = /** @type {HighlightFeature[]} */ (selectedFeatures)
+    mapProvider.updateHighlightedFeatures?.(highlighted, activeFeatures, stylesMap)
   }
 
   useEffect(() => {

@@ -1,12 +1,38 @@
 // src/plugins/search/events/fetchSuggestions.js
 
+/** @import { SearchPluginOptions, SearchRequestConfig, SearchSuggestion } from '../index.js' */
+/** @import { SearchDataset, SearchDispatch } from '../types.js' */
+
+/**
+ * The result of fetching from one dataset: its suggestions, or an error marker.
+ *
+ * @typedef {(SearchSuggestion[] & { error?: undefined }) | { error: true, length?: undefined }} DatasetResults
+ */
+
+/**
+ * Removes characters other than letters, digits, whitespace, hyphens, full stops and commas.
+ *
+ * @param {string} value
+ * @returns {string}
+ */
 export const sanitiseQuery = (value) => value.replaceAll(/[^a-zA-Z0-9\s\-.,]/g, '').trim()
 
+/** @param {SearchRequestConfig} config */
 const toRequest = ({ url, options }) => new Request(url, options)
 
+/**
+ * Builds the request for a dataset and query.
+ *
+ * @param {SearchDataset} ds
+ * @param {string} query - the sanitised query
+ * @param {SearchPluginOptions['transformRequest']} [transformRequest]
+ * @returns {Promise<Request>}
+ */
 const getRequestConfig = async (ds, query, transformRequest) => {
+  /** @type {SearchRequestConfig} */
   const defaultRequest = {
-    url: ds.urlTemplate?.replace('{query}', encodeURIComponent(query)),
+    // Cast: a dataset without buildRequest has a urlTemplate
+    url: /** @type {string} */ (ds.urlTemplate?.replace('{query}', encodeURIComponent(query))),
     options: { method: 'GET' }
   }
 
@@ -25,6 +51,11 @@ const getRequestConfig = async (ds, query, transformRequest) => {
 /**
  * Helper to fetch and parse results for a single dataset
  * This flattens the nesting in the main loop.
+ *
+ * @param {SearchDataset} ds
+ * @param {Request} request
+ * @param {string} query
+ * @returns {Promise<DatasetResults>}
  */
 const fetchDatasetResults = async (ds, request, query) => {
   try {
@@ -43,6 +74,16 @@ const fetchDatasetResults = async (ds, request, query) => {
   }
 }
 
+/**
+ * Fetches suggestions for a value from each dataset that applies to it, and stores them in the
+ * plugin state.
+ *
+ * @param {string} value - the input value
+ * @param {SearchDataset[]} datasets
+ * @param {SearchDispatch} dispatch
+ * @param {SearchPluginOptions['transformRequest']} [transformRequest]
+ * @returns {Promise<{ results: SearchSuggestion[], sanitisedValue: string }>}
+ */
 export const fetchSuggestions = async (value, datasets, dispatch, transformRequest) => {
   const sanitisedValue = sanitiseQuery(value)
 
@@ -52,6 +93,7 @@ export const fetchSuggestions = async (value, datasets, dispatch, transformReque
     return include && !exclude
   })
 
+  /** @type {SearchSuggestion[]} */
   let finalResults = []
   let hasError = false
 

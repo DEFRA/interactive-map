@@ -1,4 +1,8 @@
 import { RecentImageSets } from '../../../../src/utils/recentImageSets.js'
+/**
+ * @import { Map as MaplibreMap } from 'maplibre-gl'
+ * @import { MapStyleConfig, SizedSymbolDef, SymbolRegistry, SymbolStyle } from '../../../../src/types.js'
+ */
 
 const ANCHOR_LOW = 0.25
 const ANCHOR_HIGH = 0.75
@@ -8,11 +12,8 @@ const HUNDREDTHS = 100
 // ─── MapLibre-specific anchor conversion ──────────────────────────────────────
 
 /**
- * Converts a fractional [ax, ay] anchor to a MapLibre icon-anchor string.
- * Snaps to the nearest of the 9 standard positions.
- *
- * @param {number[]} anchor - [x, y] in 0–1 space
- * @returns {string} MapLibre icon-anchor value
+ * @param {number} ax - x anchor in 0–1 space
+ * @returns {string}
  */
 const xAnchor = (ax) => {
   if (ax <= ANCHOR_LOW) {
@@ -24,6 +25,10 @@ const xAnchor = (ax) => {
   return ''
 }
 
+/**
+ * @param {number} ay - y anchor in 0–1 space
+ * @returns {string}
+ */
 const yAnchor = (ay) => {
   if (ay <= ANCHOR_LOW) {
     return 'top'
@@ -34,6 +39,13 @@ const yAnchor = (ay) => {
   return ''
 }
 
+/**
+ * Converts a fractional [ax, ay] anchor to a MapLibre icon-anchor string.
+ * Snaps to the nearest of the 9 standard positions.
+ *
+ * @param {number[]} anchor - [x, y] in 0–1 space
+ * @returns {string} MapLibre icon-anchor value
+ */
 export const anchorToMaplibre = ([ax, ay]) => {
   const x = xAnchor(ax)
   const y = yAnchor(ay)
@@ -43,11 +55,20 @@ export const anchorToMaplibre = ([ax, ay]) => {
 // The discrete fraction (0, 0.5 or 1) icon-anchor actually renders a given axis at — the
 // same left/right/top/bottom/center snapping xAnchor/yAnchor above already do, expressed as
 // a number instead of a string so it can be compared against the true, unsnapped fraction.
+/**
+ * @param {number} fraction
+ * @returns {number}
+ */
 const discreteFraction = (fraction) => {
   if (fraction <= ANCHOR_LOW) { return 0 }
   if (fraction >= ANCHOR_HIGH) { return 1 }
   return ANCHOR_CENTRE
 }
+
+// Rounded to 2dp: sub-hundredth-of-a-pixel precision is meaningless for rendering, and
+// without it fractions like 0.8 produce float noise (8.799999999999997, not 8.8).
+/** @param {number} value */
+const round2dp = (value) => Math.round(value * HUNDREDTHS) / HUNDREDTHS
 
 /**
  * MapLibre's icon-anchor only has 9 discrete positions — anchorToMaplibre above snaps a
@@ -63,10 +84,6 @@ const discreteFraction = (fraction) => {
  * @param {string} viewBox - SVG viewBox string, e.g. '0 0 44 44'
  * @returns {number[]} [offsetX, offsetY] in pixels, for the icon-offset layout property
  */
-// Rounded to 2dp: sub-hundredth-of-a-pixel precision is meaningless for rendering, and
-// without it fractions like 0.8 produce float noise (8.799999999999997, not 8.8).
-const round2dp = (value) => Math.round(value * HUNDREDTHS) / HUNDREDTHS
-
 export const anchorToMaplibreOffset = ([ax, ay], viewBox) => {
   const [,, width, height] = viewBox.split(' ').map(Number)
   return [
@@ -78,7 +95,7 @@ export const anchorToMaplibreOffset = ([ax, ay], viewBox) => {
 /**
  * The icon-anchor and icon-offset layout properties that place a symbol image on its point.
  *
- * @param {Object} symbolDef - a sized symbol definition (symbolRegistry.getSymbolDef)
+ * @param {SizedSymbolDef} symbolDef - a sized symbol definition (symbolRegistry.getSymbolDef)
  * @returns {{ 'icon-anchor': string, 'icon-offset': number[] }}
  */
 export const getSymbolIconLayout = ({ anchor, viewBox }) => ({
@@ -96,25 +113,38 @@ export const getSymbolIconLayout = ({ anchor, viewBox }) => ({
  * styles used are removed from the map, so they don't build up as the map size or style changes.
  */
 export class SymbolImageVariants {
+  /** @type {Map<string, string>} */
   activeImageIds = new Map() // normal imageId → active imageId
+  /** @type {Map<string, string>} */
   selectedImageIds = new Map() // normal imageId → selected imageId
   recentImageSets = new RecentImageSets()
 
-  /** @param {Object} map - MapLibre map instance */
+  /** @param {MaplibreMap} map - MapLibre map instance */
   constructor (map) {
     this.map = map
   }
 
-  /** A symbol's active (keyboard cursor) variant, from its normal imageId */
+  /**
+   * A symbol's active (keyboard cursor) variant, from its normal imageId
+   *
+   * @param {string} normalId
+   * @returns {string | null}
+   */
   getActiveImageId (normalId) {
     return this.activeImageIds.get(normalId) ?? null
   }
 
-  /** A symbol's selected variant, from its normal imageId */
+  /**
+   * A symbol's selected variant, from its normal imageId
+   *
+   * @param {string} normalId
+   * @returns {string | null}
+   */
   getSelectedImageId (normalId) {
     return this.selectedImageIds.get(normalId) ?? null
   }
 
+  /** @param {string} imageId */
   removeImage (imageId) {
     if (this.map.hasImage(imageId)) {
       this.map.removeImage(imageId)
@@ -128,9 +158,9 @@ export class SymbolImageVariants {
    * its normal imageId to the other two. Images the map already has are reused. Then removes
    * images only map sizes and styles older than the previous one used.
    *
-   * @param {Object[]} styleArray - an array of symbol configs
-   * @param {Object} mapStyle - Current map style config (provides id, selectedColor, haloColor)
-   * @param {Object} symbolRegistry
+   * @param {SymbolStyle[]} styleArray - an array of symbol configs
+   * @param {MapStyleConfig} mapStyle - Current map style config (provides id, selectedColor, haloColor)
+   * @param {SymbolRegistry} symbolRegistry
    * @param {number} pixelRatio - Device pixel ratio × map size scale factor
    * @returns {Promise<void>}
    */
@@ -143,7 +173,8 @@ export class SymbolImageVariants {
       }
       this.activeImageIds.set(variantIds.normal, variantIds.active)
       this.selectedImageIds.set(variantIds.normal, variantIds.selected)
-      await Promise.all(Object.entries(variantIds).map(async ([variant, imageId]) => {
+      const variants = /** @type {['normal' | 'active' | 'selected', string][]} */ (Object.entries(variantIds))
+      await Promise.all(variants.map(async ([variant, imageId]) => {
         if (map.hasImage(imageId)) {
           return
         }

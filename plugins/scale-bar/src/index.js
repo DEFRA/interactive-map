@@ -24,7 +24,7 @@ import './scaleBar.scss'
  * It has no methods.
  *
  * @param {ScaleBarPluginOptions} [options]
- * @returns {PluginDescriptor}
+ * @returns {PluginDescriptor & ScaleBarPluginOptions}
  */
 export default function createPlugin ({ manifest, units = 'metric' } = {}) {
   return {

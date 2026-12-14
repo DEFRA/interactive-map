@@ -1,3 +1,8 @@
+/**
+ * Messages shown when the location can't be found.
+ *
+ * @type {Record<string, string>}
+ */
 export const errorMessages = {
   PERMISSION_DENIED: 'Location permission denied. Please enable it in your browser settings.',
   POSITION_UNAVAILABLE: 'Location information is unavailable.',

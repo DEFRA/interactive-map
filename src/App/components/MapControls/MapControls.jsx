@@ -7,6 +7,16 @@ import { useService } from '../../store/serviceContext.js'
 import { resolveStepAmount } from '../../../utils/resolveNudgeStep.js'
 import { getFocusOptions } from '../../../utils/getFocusOptions.js'
 
+/** @import { KeyboardEvent as ReactKeyboardEvent } from 'react' */
+
+/**
+ * @typedef {Object} ZoomAction
+ * @property {string} id
+ * @property {string} label
+ * @property {string} announceLabel
+ * @property {'zoomIn' | 'zoomOut'} method - the map provider method to call
+ */
+
 const DIRECTIONS = [
   { id: 'panUp', verb: 'up', dx: 0, dy: -1, key: 'ArrowUp' },
   { id: 'panDown', verb: 'down', dx: 0, dy: 1, key: 'ArrowDown' },
@@ -14,6 +24,7 @@ const DIRECTIONS = [
   { id: 'panRight', verb: 'right', dx: 1, dy: 0, key: 'ArrowRight' }
 ]
 
+/** @type {ZoomAction[]} */
 const ZOOM_ACTIONS = [
   { id: 'nudgeZoomIn', label: 'Zoom in', announceLabel: 'Zoomed in', method: 'zoomIn' },
   { id: 'nudgeZoomOut', label: 'Zoom out', announceLabel: 'Zoomed out', method: 'zoomOut' }
@@ -57,6 +68,12 @@ export const MapControls = () => {
     }
   }
 
+  /**
+   * @param {number} dx
+   * @param {number} dy
+   * @param {string} verb
+   * @param {boolean} [shiftKey]
+   */
   const handlePan = (dx, dy, verb, shiftKey = false) => {
     // Shift is a momentary "use the small step" override — matching the map's own
     // native keyboard shortcuts (keyboardActions.js's getPan/getZoom: "Shift held
@@ -90,6 +107,10 @@ export const MapControls = () => {
     returnFocusToViewport()
   }
 
+  /**
+   * @param {ZoomAction['method']} method
+   * @param {string} label
+   */
   const handleZoom = (method, label) => {
     const amount = resolveStepAmount(isLargeStep, nudgeZoomDelta, zoomDelta)
     mapProvider[method](amount)
@@ -111,6 +132,7 @@ export const MapControls = () => {
   // guards to special-case MapControls' buttons. Only arrow keys are handled;
   // other shortcuts (delete/escape/undo) still require focus on the viewport,
   // which mouse/touch users already get back automatically after any click here.
+  /** @param {ReactKeyboardEvent<HTMLDivElement>} e */
   const handleContainerKeyDown = (e) => {
     const direction = DIRECTIONS.find(({ key }) => key === e.key)
     if (!direction) {

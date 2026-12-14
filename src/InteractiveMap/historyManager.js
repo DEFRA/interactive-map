@@ -1,6 +1,8 @@
 import { getQueryParam } from '../utils/queryString.js'
 import { isHybridFullscreen } from '../utils/getIsFullscreen.js'
 
+/** @import InteractiveMap from './InteractiveMap.js' */
+
 // -----------------------------------------------------------------------------
 // Internal helpers
 // -----------------------------------------------------------------------------
@@ -11,14 +13,14 @@ import { isHybridFullscreen } from '../utils/getIsFullscreen.js'
  * If the map instance was previously hidden, it restores the existing app.
  * Otherwise, it loads the app for the first time.
  *
- * @param {MapInstance} mapInstance
+ * @param {InteractiveMap} mapInstance
  *   The map instance whose application should be opened.
  */
 function openMap (mapInstance) {
   if (mapInstance._isHidden) {
     mapInstance.showApp?.()
   } else {
-    mapInstance.loadApp?.()
+    mapInstance.loadApp?.() // NOSONAR: not handled here; loadApp reports the failure and rethrows it
   }
 }
 
@@ -28,7 +30,7 @@ function openMap (mapInstance) {
  * Depending on the configuration, the map state is either preserved
  * by hiding the app or fully removed from the DOM.
  *
- * @param {MapInstance} mapInstance
+ * @param {InteractiveMap} mapInstance
  *   The map instance whose application should be closed.
  */
 function closeMap (mapInstance) {
@@ -42,7 +44,7 @@ function closeMap (mapInstance) {
 /**
  * Syncs a single map instance against the current URL view parameter.
  *
- * @param {MapInstance} mapInstance
+ * @param {InteractiveMap} mapInstance
  * @param {string|null} viewId - The current `mv` query param value.
  * @private
  */
@@ -92,7 +94,11 @@ function handlePopstate () {
 // Internal state
 // -----------------------------------------------------------------------------
 
-/** Map of registered components by ID. */
+/**
+ * Map of registered components by ID.
+ *
+ * @type {Map<string, InteractiveMap>}
+ */
 const components = new Map()
 
 /** Tracks whether the popstate listener has been initialized. */
@@ -108,14 +114,8 @@ let initialized = false
  * If this is the first component registered, sets up a listener for
  * `window.popstate` to handle back/forward navigation.
  *
- * @param {Object} component - Component to register.
- * @param {string} component.id - Unique ID for the component.
- * @param {Function} [component.loadApp] - Optional function to load the component.
- * @param {Function} [component.removeApp] - Optional function to remove the component.
- * @param {HTMLElement} [component.rootEl] - Root element of the component.
- * @param {HTMLElement} [component.openButton] - Button to focus when removing component.
- * @param {Object} component.config - Component configuration.
- * @param {string} component.config.behaviour - Behaviour mode ("hybrid", etc.).
+ * @param {InteractiveMap} component - Component to register: its id, config, root element and the
+ *   methods that load, show, hide and remove the app.
  * @returns {void}
  */
 function register (component) {
@@ -130,8 +130,7 @@ function register (component) {
 /**
  * Unregisters a previously registered component.
  *
- * @param {Object} component - Component to unregister.
- * @param {string} component.id - Unique ID of the component.
+ * @param {Pick<InteractiveMap, 'id'>} component - Component to unregister, by its unique ID.
  * @returns {void}
  */
 function unregister (component) {

@@ -1,13 +1,13 @@
 /**
- * @import { PluginContext } from '../../../../src/types.js'
  * @import { MapKeySymbolDefinition } from '../index.js'
+ * @import { MapKeyApiContext } from '../types.js'
  */
 
 /**
  * Add an entry to the key, shown alongside the entries from the datasets plugin. Entries are only
  * shown while the datasets plugin is in use.
  *
- * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {MapKeyApiContext} context - Supplied by the map: callers don't pass it.
  * @param {MapKeySymbolDefinition} symbolDefinition - The entry to add.
  */
 export const addSymbol = ({ pluginState: { dispatch } }, symbolDefinition) => {

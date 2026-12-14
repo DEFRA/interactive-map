@@ -280,8 +280,8 @@ describe('live invalid stroke (draw mode)', () => {
   // Displayed rings (placed vertices + cursor) as the listener really receives them:
   // MapLibre's fire() wraps the gl-draw feature in an Event whose `type` is the
   // event name — the geometry type is clobbered, only `coordinates` survives.
-  const bowtie = { type: 'draw.geometrychange', coordinates: [[[0, 0], [10, 10], [10, 0], [0, 10]]] }
-  const square = { type: 'draw.geometrychange', coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10]]] }
+  const bowtie = { type: CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, coordinates: [[[0, 0], [10, 10], [10, 0], [0, 10]]] }
+  const square = { type: CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10]]] }
 
   const drawPolygonSetup = () => {
     const fixture = setup()
@@ -322,14 +322,14 @@ describe('live invalid stroke (draw mode)', () => {
   test('lines never go dashed from the live check', () => {
     const { map, draw } = drawPolygonSetup()
     draw.getMode.mockReturnValue('draw_line')
-    onHandler(map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE)({ type: 'draw.geometrychange', coordinates: [[0, 0], [10, 10], [10, 0], [0, 10]] })
+    onHandler(map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE)({ type: CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, coordinates: [[0, 0], [10, 10], [10, 0], [0, 10]] })
     expect(map.setLayoutProperty).not.toHaveBeenCalled()
   })
 
   test('the rubber band sitting on the just-placed vertex never reads as a crossing', () => {
     const { map } = drawPolygonSetup()
     // 3 placed + rubber band duplicating the last placed vertex.
-    const justPlaced = { type: 'draw.geometrychange', coordinates: [[[0, 0], [10, 0], [10, 10], [10, 10]]] }
+    const justPlaced = { type: CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, coordinates: [[[0, 0], [10, 0], [10, 10], [10, 10]]] }
     onHandler(map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE)(justPlaced)
     expect(map.setLayoutProperty).not.toHaveBeenCalledWith('stroke-active-invalid.hot', 'visibility', 'visible')
   })
@@ -338,16 +338,16 @@ describe('live invalid stroke (draw mode)', () => {
     const { map, bus } = drawPolygonSetup()
     const fire = onHandler(map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE)
     // Open drawn path crosses itself → placing at the crosshair would be vetoed.
-    fire({ type: 'draw.geometrychange', coordinates: [[[0, 0], [2, 2], [2, 0], [0, 2]]] })
+    fire({ type: CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, coordinates: [[[0, 0], [2, 2], [2, 0], [0, 2]]] })
     expect(bus.emit).toHaveBeenCalledWith('canplacechange', expect.objectContaining({ canPlace: false, reason: expect.any(String) }))
-    fire({ type: 'draw.geometrychange', coordinates: [[[0, 0], [2, 0], [2, 2], [0, 2]]] })
+    fire({ type: CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, coordinates: [[[0, 0], [2, 0], [2, 2], [0, 2]]] })
     expect(bus.emit).toHaveBeenCalledWith('canplacechange', expect.objectContaining({ canPlace: true }))
   })
 
   test('a red stroke via the closing edge alone keeps Add point enabled', () => {
     const { map, bus } = drawPolygonSetup()
     // Only the implicit closing edge crosses: stroke dashed, but the placement is legal.
-    onHandler(map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE)({ type: 'draw.geometrychange', coordinates: [[[0, 0], [2, 0], [0, 2], [2, 2]]] })
+    onHandler(map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE)({ type: CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, coordinates: [[[0, 0], [2, 0], [0, 2], [2, 2]]] })
     expect(map.setLayoutProperty).toHaveBeenCalledWith('stroke-active-invalid.hot', 'visibility', 'visible')
     expect(bus.emit).not.toHaveBeenCalledWith('canplacechange', expect.objectContaining({ canPlace: false }))
   })
@@ -373,7 +373,7 @@ describe('live invalid stroke (draw mode)', () => {
     map._drawPreviewValidator = jest.fn(() => ({ valid: false, reason: 'outside region' }))
     const fire = onHandler(map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE)
     // Zero committed vertices — coordinates is just the rubber-band cursor point.
-    fire({ type: 'draw.geometrychange', coordinates: [[[5, 5]]] })
+    fire({ type: CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, coordinates: [[[5, 5]]] })
     jest.runAllTimers()
     expect(map._drawPreviewValidator).toHaveBeenCalledWith(expect.objectContaining({ numVertices: 0, phase: 'preview' }))
     expect(bus.emit).toHaveBeenCalledWith('canplacechange', expect.objectContaining({ canPlace: false, reason: 'outside region' }))
@@ -407,19 +407,19 @@ describe('live invalid stroke (edit mode)', () => {
     const { map } = editSetup()
     const fire = onHandler(map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE)
     // Edit payloads have the type clobbered too — polygon detected from ring nesting.
-    fire({ type: 'draw.geometrychange', coordinates: [[[0, 0], [10, 10], [10, 0], [0, 10]]] })
+    fire({ type: CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, coordinates: [[[0, 0], [10, 10], [10, 0], [0, 10]]] })
     expect(map.setLayoutProperty).toHaveBeenCalledWith('stroke-active-invalid.hot', 'visibility', 'visible')
     map.setLayoutProperty.mockClear()
-    fire({ type: 'draw.geometrychange', coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10]]] })
+    fire({ type: CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10]]] })
     expect(map.setLayoutProperty).toHaveBeenCalledWith('stroke-active.hot', 'visibility', 'visible')
   })
 
   test('validity flips while editing also gate the Done button', () => {
     const { map, bus } = editSetup()
     const fire = onHandler(map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE)
-    fire({ type: 'draw.geometrychange', coordinates: [[[0, 0], [10, 10], [10, 0], [0, 10]]] })
+    fire({ type: CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, coordinates: [[[0, 0], [10, 10], [10, 0], [0, 10]]] })
     expect(bus.emit).toHaveBeenCalledWith('validitychange', expect.objectContaining({ valid: false, reason: expect.any(String) }))
-    fire({ type: 'draw.geometrychange', coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10]]] })
+    fire({ type: CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10]]] })
     expect(bus.emit).toHaveBeenCalledWith('validitychange', expect.objectContaining({ valid: true }))
     // Add point is a draw-mode concern — never driven from edit mode.
     expect(bus.emit).not.toHaveBeenCalledWith('canplacechange', expect.anything())
@@ -431,7 +431,7 @@ describe('live invalid stroke (edit mode)', () => {
     draw.getMode.mockReturnValue('edit_point')
     const fire = onHandler(map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE)
     map._drawPreviewValidator = () => ({ valid: false, reason: 'outside region' })
-    fire({ type: 'draw.geometrychange', coordinates: [5, 5] })
+    fire({ type: CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, coordinates: [5, 5] })
     jest.runAllTimers()
     expect(bus.emit).toHaveBeenCalledWith('validitychange', expect.objectContaining({ valid: false, reason: 'outside region' }))
     jest.useRealTimers()
@@ -439,7 +439,7 @@ describe('live invalid stroke (edit mode)', () => {
 
   test('lines never go dashed from the default rules while editing', () => {
     const { map } = editSetup()
-    onHandler(map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE)({ type: 'draw.geometrychange', coordinates: [[0, 0], [10, 10], [10, 0], [0, 10]] })
+    onHandler(map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE)({ type: CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, coordinates: [[0, 0], [10, 10], [10, 0], [0, 10]] })
     expect(map.setLayoutProperty).not.toHaveBeenCalled()
   })
 
@@ -448,8 +448,8 @@ describe('live invalid stroke (edit mode)', () => {
     const { map } = editSetup()
     map._drawPreviewValidator = jest.fn(() => ({ valid: false, reason: 'outside region' }))
     const fire = onHandler(map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE)
-    fire({ type: 'draw.geometrychange', coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10]]] })
-    fire({ type: 'draw.geometrychange', coordinates: [[[0, 0], [10, 0], [10, 10], [0, 11]]] })
+    fire({ type: CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10]]] })
+    fire({ type: CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, coordinates: [[[0, 0], [10, 0], [10, 10], [0, 11]]] })
     expect(map._drawPreviewValidator).not.toHaveBeenCalled() // deferred to the frame
     jest.runAllTimers()
     expect(map._drawPreviewValidator).toHaveBeenCalledTimes(1) // trailing edge only
@@ -461,10 +461,111 @@ describe('live invalid stroke (edit mode)', () => {
 describe('_previewValidator accessor', () => {
   test('stores the preview validator on the map for modes to read, and reads it back', () => {
     const { adapter, map } = setup()
-    const validator = () => true
+    const validator = jest.fn(() => true)
     adapter._previewValidator = validator
-    expect(map._drawPreviewValidator).toBe(validator)
+    const feature = { type: 'Feature', geometry: { type: 'Point', coordinates: [1, 2] } }
+    expect(map._drawPreviewValidator({ feature, phase: 'place' })).toBe(true)
+    expect(validator).toHaveBeenCalledWith({ feature, phase: 'place' })
     expect(adapter._previewValidator).toBe(validator)
+  })
+
+  test('clears the map copy when the validator is cleared', () => {
+    const { adapter, map } = setup()
+    adapter._previewValidator = () => true
+    adapter._previewValidator = null
+    expect(map._drawPreviewValidator).toBeNull()
+    expect(adapter._previewValidator).toBeNull()
+  })
+})
+
+describe('map CRS conversion', () => {
+  // A map whose CRS coordinates are lng/lat × 1000
+  const setupProjected = () => {
+    const context = setup()
+    Object.assign(context.mapProvider, {
+      geojsonToLngLat: (geojson) => convertGeoJSON(geojson, ([x, y]) => [x / 1000, y / 1000]),
+      geojsonFromLngLat: (geojson) => convertGeoJSON(geojson, ([x, y]) => [x * 1000, y * 1000])
+    })
+    return context
+  }
+  const convertPositions = (coordinates, convert) => typeof coordinates[0] === 'number'
+    ? convert(coordinates)
+    : coordinates.map(child => convertPositions(child, convert))
+  const convertGeoJSON = (geojson, convert) => {
+    if (!geojson) { return geojson }
+    if (geojson.type === 'Feature') { return { ...geojson, geometry: convertGeoJSON(geojson.geometry, convert) } }
+    return { ...geojson, coordinates: convertPositions(geojson.coordinates, convert) }
+  }
+  const lngLatPoint = { id: 'a', type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [1, 2] } }
+  const mapPoint = { id: 'a', type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [1000, 2000] } }
+
+  test('add() gives mapbox-gl-draw lng/lat', () => {
+    const { adapter, draw } = setupProjected()
+    adapter.add({ ...mapPoint, properties: { sortKey: 1 } })
+    expect(draw.add).toHaveBeenCalledWith({ ...lngLatPoint, properties: { sortKey: 1 } })
+  })
+
+  test('get() returns the map CRS', () => {
+    const { adapter, draw } = setupProjected()
+    draw.get.mockReturnValue(lngLatPoint)
+    expect(adapter.get('a')).toEqual(mapPoint)
+  })
+
+  test('get() returns undefined for a missing feature', () => {
+    const { adapter, draw } = setupProjected()
+    draw.get.mockReturnValue(undefined)
+    expect(adapter.get('missing')).toBeUndefined()
+  })
+
+  test('setStyle() re-adds the stored lng/lat without converting it again', () => {
+    const { adapter, draw } = setupProjected()
+    draw.get.mockReturnValue({ ...lngLatPoint, properties: { sortKey: 1 } })
+    adapter.setStyle('a', { stroke: 'red' })
+    expect(draw.add).toHaveBeenCalledWith({ ...lngLatPoint, properties: { sortKey: 1, stroke: 'red' } })
+  })
+
+  test('setGeometry() gives the mode lng/lat', () => {
+    const { adapter, map } = setupProjected()
+    adapter.setGeometry(mapPoint.geometry)
+    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.SET_GEOMETRY, { geometry: lngLatPoint.geometry })
+  })
+
+  test('created, updated and finished features are emitted in the map CRS', () => {
+    jest.useFakeTimers()
+    const { map, draw, bus } = setupProjected()
+    draw.get.mockReturnValue(lngLatPoint)
+    onHandler(map, MAPBOX_DRAW_EVENTS.CREATE)({ features: [lngLatPoint] })
+    jest.runAllTimers()
+    onHandler(map, MAPBOX_DRAW_EVENTS.UPDATE)({ features: [lngLatPoint] })
+    onHandler(map, CUSTOM_DRAW_EVENTS.EDIT_FINISH)({ features: [lngLatPoint] })
+    expect(bus.emit).toHaveBeenCalledWith('create', mapPoint)
+    expect(bus.emit).toHaveBeenCalledWith('update', mapPoint)
+    expect(bus.emit).toHaveBeenCalledWith('editfinish', mapPoint)
+    jest.useRealTimers()
+  })
+
+  test('commit-level geometry changes and blocked placements carry the map CRS feature', () => {
+    const { map, bus } = setupProjected()
+    onHandler(map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE)({ feature: lngLatPoint, phase: 'change', vertexIndex: 0 })
+    onHandler(map, CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED)({ type: 'draw.placementblocked', target: map, feature: lngLatPoint, reason: 'No', phase: 'place' })
+    expect(bus.emit).toHaveBeenCalledWith('geometrychange', { feature: mapPoint, phase: 'change', vertexIndex: 0 })
+    expect(bus.emit).toHaveBeenCalledWith('placementblocked', { feature: mapPoint, reason: 'No', phase: 'place' })
+  })
+
+  test('the preview validator the modes call gets the map CRS feature', () => {
+    const { adapter, map } = setupProjected()
+    const validator = jest.fn(() => ({ valid: true }))
+    adapter._previewValidator = validator
+    map._drawPreviewValidator({ feature: lngLatPoint, phase: 'place', mode: 'draw_point' })
+    expect(validator).toHaveBeenCalledWith({ feature: mapPoint, phase: 'place', mode: 'draw_point' })
+  })
+
+  test('getVertexItems() returns map CRS vertices and midpoints', () => {
+    const { adapter, draw } = setupProjected()
+    draw.getMode.mockReturnValue('edit_vertex')
+    adapter.changeMode('edit_vertex', { featureId: 'line' })
+    draw.get.mockReturnValue({ id: 'line', geometry: { type: 'LineString', coordinates: [[0, 0], [2, 2]] } })
+    expect(adapter.getVertexItems()).toEqual({ vertices: [[0, 0], [2000, 2000]], midpoints: [[1000, 1000]] })
   })
 })
 
@@ -473,7 +574,7 @@ describe('setGeometry', () => {
     const { adapter, map } = setup()
     const geometry = { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] }
     adapter.setGeometry(geometry)
-    expect(map.fire).toHaveBeenCalledWith('draw.setgeometry', { geometry })
+    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.SET_GEOMETRY, { geometry })
   })
 })
 
@@ -969,6 +1070,20 @@ describe('cancel', () => {
     expect(draw.trash).not.toHaveBeenCalled()
     expect(draw.changeMode).toHaveBeenCalledWith('disabled')
   })
+
+  test.each(['draw_polygon', 'draw_line', 'draw_point'])('cancelling %s emits cancel, as the OL adapter does', (mode) => {
+    const { adapter, draw, bus } = setup()
+    draw.getMode.mockReturnValue(mode)
+    adapter.cancel()
+    expect(bus.emit).toHaveBeenCalledWith('cancel')
+  })
+
+  test.each(['edit_vertex', 'edit_point', 'disabled'])('cancelling %s does not emit cancel', (mode) => {
+    const { adapter, draw, bus } = setup()
+    draw.getMode.mockReturnValue(mode)
+    adapter.cancel()
+    expect(bus.emit).not.toHaveBeenCalledWith('cancel')
+  })
 })
 
 describe('setSnapEnabled', () => {
@@ -1129,7 +1244,7 @@ describe('_handleStyleData', () => {
     draw.getMode.mockReturnValue('draw_polygon')
     map.getLayer.mockReturnValue({})
     // Live check flags a crossing → dashed.
-    onHandler(map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE)({ type: 'draw.geometrychange', coordinates: [[[0, 0], [10, 10], [10, 0], [0, 10]]] })
+    onHandler(map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE)({ type: CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, coordinates: [[[0, 0], [10, 10], [10, 0], [0, 10]]] })
     expect(adapter).toBeDefined()
     // A style reload re-adds the layers with spec defaults (solid visible)…
     map.setLayoutProperty.mockClear()

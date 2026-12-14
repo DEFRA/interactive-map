@@ -9,7 +9,10 @@ import { SlotItemsProvider } from './renderer/SlotItemsProvider.jsx'
 import { Layout } from './layout/Layout.jsx'
 import { EVENTS as events } from '../config/events.js'
 
+/** @import { AppConfig } from '../types.js' */
+
 // sonarjs/disable-next-line function-name
+/** @param {AppConfig} props - the app options, with the map provider instance and the registries */
 export const App = (props) => {
   useEffect(() => {
     removeLoadingState()

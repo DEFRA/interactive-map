@@ -1,3 +1,16 @@
+/**
+ * @import OlMap from 'ol/Map.js'
+ * @import MapBrowserEvent from 'ol/MapBrowserEvent.js'
+ * @import { FeatureLike } from 'ol/Feature.js'
+ * @import BaseLayer from 'ol/layer/Base.js'
+ */
+
+/**
+ * A map pointermove listener.
+ *
+ * @typedef {(e: MapBrowserEvent) => void} PointerMoveHandler
+ */
+
 const HIGHLIGHT_MARKER = '_highlight'
 const HIT_TOLERANCE = 8
 
@@ -5,6 +18,12 @@ const HIT_TOLERANCE = 8
 // not `instanceof VectorLayer`/`VectorTileLayer` — a UMD consumer loads this provider and
 // other plugins (e.g. draw) as independently-bundled scripts, each with its own copy of
 // ol, so a class reference from this bundle never matches an instance built by another.
+/**
+ * @param {FeatureLike} feature
+ * @param {BaseLayer} layer
+ * @param {Set<string>} layerSet
+ * @returns {boolean}
+ */
 const isInteractiveFeature = (feature, layer, layerSet) => {
   if (layer.get('layerType') === 'vectorTile') {
     // Two different vector-tile producers share this tag: draw-ol's basemap MVT tiles (a
@@ -26,13 +45,14 @@ const isInteractiveFeature = (feature, layer, layerSet) => {
  * hovering over any of the specified layers. Only fires for mouse pointer events
  * so touch interactions are unaffected.
  *
- * @param {import('ol/Map').default} map - OL map instance
+ * @param {OlMap} map - OL map instance
  * @param {string[]} layerIds - Layer IDs to watch
- * @param {Function|null} prevHandler - Previous pointermove handler to remove
- * @returns {Function|null} The new handler, or null if layerIds is empty
+ * @param {PointerMoveHandler | null | undefined} prevHandler - Previous pointermove handler to remove
+ * @returns {PointerMoveHandler | null} The new handler, or null if layerIds is empty
  */
 export const setupHoverCursor = (map, layerIds, prevHandler) => {
-  const viewport = map.getViewport()
+  // The map creates its viewport element when it is constructed
+  const viewport = /** @type {HTMLElement} */ (map.getViewport())
 
   if (prevHandler) {
     map.un('pointermove', prevHandler)
@@ -44,10 +64,13 @@ export const setupHoverCursor = (map, layerIds, prevHandler) => {
   }
 
   const layerSet = new Set(layerIds)
+  /** @type {number | null} */
   let rafId = null
 
+  /** @type {PointerMoveHandler} */
   const handler = (e) => {
-    if (e.originalEvent?.pointerType !== 'mouse') {
+    // A pointermove event's original event is a PointerEvent
+    if (/** @type {PointerEvent} */ (e.originalEvent)?.pointerType !== 'mouse') {
       return
     }
     const pixel = e.pixel

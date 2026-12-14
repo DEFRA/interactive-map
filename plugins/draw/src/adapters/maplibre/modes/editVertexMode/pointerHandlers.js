@@ -6,18 +6,27 @@ import { handleEditModeDrag } from '../../utils/editModeEvents.js'
 import { getCoords, coordPathToFlatIndex } from './geometryHelpers.js'
 import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
 
+/** @import { DrawMouseEvent } from '@mapbox/mapbox-gl-draw' */
+/** @import { Coord, SnapInstance } from '../../types.js' */
+/** @import { EditVertexContext, EditVertexState } from './types.js' */
+
 /**
  * Mouse/pointer interaction for the vertex-edit mode: vertex/midpoint mouse-down,
  * click-to-commit insertions, drag (with snapping) and mouse-up undo bookkeeping.
  * Wraps the parent DirectSelect handlers. Mixed into EditVertexMode.
  */
 export const pointerHandlers = {
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {DrawMouseEvent} e
+   */
   onMouseDown (state, e) {
     clearSnapState(getSnapInstance(this.map))
     const meta = e.featureTarget?.properties.meta
     const coordPath = e.featureTarget?.properties.coord_path
 
-    if (['vertex', 'midpoint'].includes(meta)) {
+    if (/** @type {Array<string | undefined>} */ (['vertex', 'midpoint']).includes(meta)) {
       state.dragMoveLocation = e.lngLat
       state.dragMoving = false
       DirectSelect.onMouseDown.call(this, state, e)
@@ -39,19 +48,25 @@ export const pointerHandlers = {
     if (meta === 'midpoint') {
       // DirectSelect converts midpoint to vertex - track this as an insert
       const feature = this.getFeature(state.featureId)
-      const insertedIndex = coordPathToFlatIndex(feature, coordPath)
+      // mapbox-gl-draw gives every midpoint a coord_path
+      const insertedIndex = coordPathToFlatIndex(feature, /** @type {string} */ (coordPath))
 
       // Track this insertion for undo (will be pushed on mouseUp if drag occurred)
       state._insertedVertexIndex = insertedIndex
       state._isInsertingVertex = true
 
-      state.selectedVertexIndex = this.getVertexIndexFromMidpoint(state, coordPath)
+      state.selectedVertexIndex = this.getVertexIndexFromMidpoint(state, /** @type {string} */ (coordPath))
       state.selectedVertexType = 'vertex'
       state.coordPath = null // Clear coordPath for midpoints
       this.map.fire(CUSTOM_DRAW_EVENTS.VERTEX_SELECTION, { index: state.selectedVertexIndex, numVertices: state.vertices.length })
     }
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {DrawMouseEvent} e
+   */
   onClick (state, e) { // NOSONAR — complexity accumulated from object-level context; single guard clause, see feedback_mgl_click_vs_mouseup.md
     if (state._isInsertingVertex && state._insertedVertexIndex != null) {
       const insertedIndex = state._insertedVertexIndex
@@ -67,6 +82,11 @@ export const pointerHandlers = {
     DirectSelect.onClick.call(this, state, e)
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {DrawMouseEvent} [e]
+   */
   onMouseUp (state, e) {
     clearSnapState(getSnapInstance(this.map))
 
@@ -93,6 +113,11 @@ export const pointerHandlers = {
 
   // Did the selected vertex actually change position during this interaction?
   // Reads the live feature (not the cached state.vertices) for reliability.
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @returns {boolean}
+   */
   _didVertexMove (state) {
     if (!state._moveStartPosition || state._moveStartIndex == null) {
       return false
@@ -107,8 +132,13 @@ export const pointerHandlers = {
   },
 
   // Commit a midpoint-drag insertion: record undo, reselect the new vertex, broadcast the count.
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   */
   _recordInsertionUndo (state) {
-    const insertedIndex = state._insertedVertexIndex
+    // onMouseUp calls this only when a midpoint drag has set the inserted index
+    const insertedIndex = /** @type {number} */ (state._insertedVertexIndex)
     this.pushUndo({ type: 'insert_vertex', featureId: state.featureId, vertexIndex: insertedIndex })
     // selectedVertexIndex pointed at the old midpoint-range index; use the real flat index
     state.selectedVertexIndex = insertedIndex
@@ -119,20 +149,36 @@ export const pointerHandlers = {
     this.map.fire(CUSTOM_DRAW_EVENTS.VERTEX_SELECTION, { index: insertedIndex, numVertices: state.vertices.length })
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   */
   _recordMoveUndo (state) {
+    // onMouseUp calls this only when _didVertexMove found both start values
     this.pushUndo({
       type: 'move_vertex',
       featureId: state.featureId,
-      vertexIndex: state._moveStartIndex,
-      previousPosition: state._moveStartPosition
+      vertexIndex: /** @type {number} */ (state._moveStartIndex),
+      previousPosition: /** @type {Coord} */ (state._moveStartPosition)
     })
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {DrawMouseEvent} e
+   */
   onDrag (state, e) {
     handleEditModeDrag(this, state, e, this._snapDrag)
   },
 
   // Moves the dragged vertex to the snapped position
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {DrawMouseEvent} e
+   * @param {SnapInstance} snap
+   */
   _snapDrag (state, e, snap) {
     if (!state.selectedCoordPaths?.length || !state.canDragMove) {
       return

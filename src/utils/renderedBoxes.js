@@ -2,10 +2,10 @@
  * The boxes of what an element's children show. Plugin controls are wrapped in an element with no
  * box of its own (display: contents), so a wrapper's boxes are those of what's shown inside it.
  *
- * @param {Element} [element]
+ * @param {HTMLElement} [element]
  * @returns {DOMRect[]}
  */
-export const renderedBoxes = (element) => Array.from(element?.children ?? []).flatMap(child => {
+export const renderedBoxes = (element) => /** @type {HTMLElement[]} */ (Array.from(element?.children ?? [])).flatMap(child => {
   if (child.hidden) {
     return []
   }
@@ -19,7 +19,7 @@ export const renderedBoxes = (element) => Array.from(element?.children ?? []).fl
  * A top row column's height. One with only hidden items still has its bottom padding, which would
  * push the side column below it down, so it counts as empty.
  *
- * @param {Element} col
+ * @param {HTMLElement} col
  * @returns {number}
  */
 export const topColHeight = (col) => col.children.length > 0 && renderedBoxes(col).length === 0 ? 0 : col.offsetHeight

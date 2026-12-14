@@ -1,8 +1,6 @@
 /**
- * @typedef {import('../../../src/types.js').MapProviderDescriptor} MapProviderDescriptor
- * @typedef {import('../../../src/types.js').MapProviderLoadResult} MapProviderLoadResult
- * @typedef {import('../../../src/types.js').MapProviderConfig} MapProviderConfig
- * @typedef {import('../../../src/types.js').OpenLayersProviderConfig} OpenLayersProviderConfig
+ * @import { MapProviderDescriptor, MapProviderLoadResult, MapProviderConfig, OpenLayersProviderConfig }
+ *   from '../../../src/types.js'
  */
 
 /**
@@ -13,7 +11,8 @@
  * @returns {string|undefined}
  */
 function getUnsupportedReason () {
-  if (document.documentMode) {
+  // documentMode only exists in Internet Explorer
+  if (/** @type {Document & { documentMode?: number }} */ (document).documentMode) {
     return 'Internet Explorer is not supported'
   }
   if (!document.createElement('canvas').getContext) {
@@ -44,7 +43,7 @@ export default function createOpenLayersProvider ({ zoomAlignment } = {}) {
     load: async () => {
       const MapProvider = (await import(/* webpackChunkName: "im-openlayers-provider" */ './openlayersProvider.js')).default
 
-      /** @type {MapProviderConfig} */
+      /** @type {MapProviderConfig & OpenLayersProviderConfig} */
       const mapProviderConfig = {
         zoomAlignment,
         // Fixed, not user-configurable — the OpenLayers provider is BNG-native only.

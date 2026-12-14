@@ -2,13 +2,16 @@ import { graphicToGeoJSON } from '../graphic.js'
 import { removeSafeZone } from './removeSafeZone.js'
 
 /**
- * @import { PluginContext } from '../../../../src/types.js'
+ * @import Graphic from '@arcgis/core/Graphic.js'
+ * @import Extent from '@arcgis/core/geometry/Extent.js'
+ * @import Polygon from '@arcgis/core/geometry/Polygon.js'
+ * @import { DrawEsApiContext } from '../types.js'
  */
 
 /**
  * Reshape a polygon already added to the map, zooming to it.
  *
- * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {DrawEsApiContext} context - Supplied by the map: callers don't pass it.
  * @param {string} featureId - ID of the polygon to reshape.
  */
 export const editFeature = ({ appState, pluginState, mapProvider }, featureId) => {
@@ -16,10 +19,12 @@ export const editFeature = ({ appState, pluginState, mapProvider }, featureId) =
   const { sketchViewModel, sketchLayer, view } = mapProvider
 
   // Graphic must already exist on sketchLayer
-  const graphic = sketchLayer.graphics.items.find(g => g.attributes.id === featureId)
+  // Cast: the graphic exists, as above
+  const graphic = /** @type {Graphic} */ (sketchLayer.graphics.items.find(g => g.attributes.id === featureId))
 
   // Fit view to extent of feature
-  const extent = graphic.geometry.extent.clone()
+  // Casts: the plugin's graphics are polygons, which have an extent
+  const extent = /** @type {Extent} */ (/** @type {Polygon} */ (graphic.geometry).extent).clone()
 
   // Reset view padding to avoid a dead zone around the feature that can't be edited.
   // Ensure that the safe zone inset is updated too, as they need to remain in sync.

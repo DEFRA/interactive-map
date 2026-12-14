@@ -5,17 +5,75 @@ import { useApp } from '../../store/appContext.js'
 import { getFocusOptions } from '../../../utils/getFocusOptions.js'
 
 /**
+ * @import {
+ *   CSSProperties, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, RefObject
+ * } from 'react'
+ * @import {
+ *   AppAction, ButtonRefs, CallbackContext, EvaluateProp, MenuItemDefinition, RegisteredButton,
+ *   RegisteredMenuItem
+ * } from '../../../types.js'
+ */
+
+/**
+ * The position of the trigger button that the menu is placed against: the plain object from
+ * `DOMRect.toJSON()`.
+ *
+ * @typedef {Pick<DOMRectReadOnly, 'top' | 'right' | 'bottom' | 'left'>} ButtonRect
+ */
+
+/** @typedef {'first' | 'last' | null} MenuStartPos */
+
+/** @typedef {Record<string, RegisteredButton | RegisteredMenuItem>} ButtonConfig */
+
+/** @typedef {ReactKeyboardEvent<HTMLElement> | ReactMouseEvent<HTMLElement>} MenuEvent */
+
+/**
+ * The synthetic click dispatched after a keyboard activation, marked so the item's own click
+ * handler ignores it.
+ *
+ * @typedef {MouseEvent & { _fromKeyboardActivation?: boolean }} KeyboardActivationClick
+ */
+
+/**
+ * A menu item click handler from the button registry, as activateItem calls it: with the React event
+ * that activated the item (a key press or a click) and the callback context.
+ *
+ * @typedef {(event: MenuEvent, context: CallbackContext) => void} RegisteredItemClickHandler
+ */
+
+/**
+ * @typedef {Object} ActivateContext
+ * @property {ButtonConfig} buttonConfig
+ * @property {EvaluateProp} evaluateProp
+ * @property {string} [pluginId]
+ * @property {string} id - app-level ID prefix for DOM element IDs
+ */
+
+/**
+ * @typedef {Object} MenuActionContext
+ * @property {MenuItemDefinition[]} items
+ * @property {number} index
+ * @property {Set<string>} disabledButtons
+ * @property {ActivateContext} activateCtx
+ * @property {HTMLElement | null} instigator
+ * @property {(action: AppAction) => void} dispatch
+ * @property {RefObject<HTMLElement | null>} viewportRef
+ * @property {(isOpen: boolean) => void} setIsOpen
+ */
+
+/**
  * Computes the position and alignment style for the popup menu based on the
  * triggering button's bounding rect. Positions above/below and left/center/right
  * depending on which third of the screen the button centre falls in.
  *
- * @param {DOMRect|null} buttonRect - Bounding rect of the trigger button, or null.
- * @returns {{ style: object, direction: string, halign: string }}
+ * @param {ButtonRect|null|undefined} buttonRect - Bounding rect of the trigger button, or null.
+ * @returns {{ style: CSSProperties, direction: string, halign?: string }}
  */
 const getMenuStyle = (buttonRect) => {
   if (!buttonRect) {
     return { style: {}, direction: 'below' }
   }
+  /** @type {CSSProperties} */
   const style = {}
   let direction
   if (buttonRect.top >= window.innerHeight / 2) {
@@ -47,29 +105,42 @@ const getMenuStyle = (buttonRect) => {
  * The synthetic event is marked _fromKeyboardActivation so handleItemClick can
  * ignore it and avoid double-activation.
  *
- * @param {React.SyntheticEvent} event - The triggering React event.
- * @param {object}               item  - The item being activated.
- * @param {object}               ctx   - Dependencies: { buttonConfig, evaluateProp, pluginId, id }.
+ * @param {MenuEvent}          event - The triggering React event.
+ * @param {MenuItemDefinition} item  - The item being activated.
+ * @param {ActivateContext}    ctx   - Dependencies: { buttonConfig, evaluateProp, pluginId, id }.
  */
 const activateItem = (event, item, { buttonConfig, evaluateProp, pluginId, id }) => {
   const menuItemConfig = buttonConfig[item.id]
   if (typeof menuItemConfig?.onClick === 'function') {
-    menuItemConfig.onClick(event, evaluateProp(ctx => ctx, pluginId))
+    // The registry types onClick for a button or a menu item, but here it is always given the event that
+    // activated the item, which can be a key press, and the context.
+    /** @type {RegisteredItemClickHandler} */ (menuItemConfig.onClick)(
+      event, evaluateProp((/** @type {CallbackContext} */ ctx) => ctx, pluginId)
+    )
   } else if (typeof item.onClick === 'function') {
-    item.onClick(event.nativeEvent)
+    // MenuItemDefinition types this as a MouseEvent, but a key press passes its KeyboardEvent
+    item.onClick(/** @type {MouseEvent} */ (event.nativeEvent))
   } else {
     // No action
   }
   if (event.nativeEvent instanceof KeyboardEvent) {
     const menuItemEl = document.getElementById(`${id}-${stringToKebab(item.id)}`)
     if (menuItemEl) {
-      const click = new MouseEvent('click', { bubbles: true, cancelable: true })
+      const click = /** @type {KeyboardActivationClick} */ (
+        new MouseEvent('click', { bubbles: true, cancelable: true })
+      )
       click._fromKeyboardActivation = true
       menuItemEl.dispatchEvent(click)
     }
   }
 }
 
+/**
+ * @param {number | undefined} startIndex
+ * @param {MenuStartPos | undefined} startPos
+ * @param {number[]} visibleIndices
+ * @returns {number}
+ */
 const resolveInitialIndex = (startIndex, startPos, visibleIndices) => {
   if (typeof startIndex === 'number') {
     return startIndex
@@ -83,6 +154,11 @@ const resolveInitialIndex = (startIndex, startPos, visibleIndices) => {
   return -1
 }
 
+/**
+ * @param {MenuItemDefinition} item
+ * @param {ButtonConfig} buttonConfig
+ * @returns {{ panelId?: string, keepFocus?: boolean }}
+ */
 const resolveItemFocus = (item, buttonConfig) => ({
   panelId: buttonConfig[item.id]?.panelId ?? item.panelId,
   keepFocus: buttonConfig[item.id]?.keepFocus ?? item.keepFocus
@@ -95,8 +171,8 @@ const resolveItemFocus = (item, buttonConfig) => ({
  * so callers must not assume it's still focusable.
  *
  * @param {HTMLElement|null} instigator - DOM node of the trigger button, may no longer exist.
- * @param {object}           viewportRef - Ref to the map viewport element, used as fallback.
- * @param {object}           [focusOptions] - Options passed to focus(), e.g. preventScroll.
+ * @param {RefObject<HTMLElement | null>} viewportRef - Ref to the map viewport element, used as fallback.
+ * @param {FocusOptions}     [focusOptions] - Options passed to focus(), e.g. preventScroll.
  */
 const focusInstigatorOrViewport = (instigator, viewportRef, focusOptions) => {
   if (instigator) {
@@ -137,6 +213,10 @@ const focusAdjacentTabStop = (instigator, isShiftTab, fallbackEl) => {
   nextStop?.focus()
 }
 
+/**
+ * @param {ReactKeyboardEvent<HTMLElement>} event
+ * @param {MenuActionContext} ctx
+ */
 const handleMenuEnter = (event, { items, index, disabledButtons, activateCtx, instigator, dispatch, viewportRef, setIsOpen }) => {
   event.preventDefault()
   const item = items[index]
@@ -158,6 +238,10 @@ const handleMenuEnter = (event, { items, index, disabledButtons, activateCtx, in
   setIsOpen(false)
 }
 
+/**
+ * @param {ReactKeyboardEvent<HTMLElement>} event
+ * @param {MenuActionContext} ctx
+ */
 const handleMenuSpace = (event, { items, index, disabledButtons, activateCtx, instigator, dispatch, viewportRef, setIsOpen }) => {
   event.preventDefault()
   const item = items[index]
@@ -187,25 +271,27 @@ const handleMenuSpace = (event, { items, index, disabledButtons, activateCtx, in
  * Enter (activate and close), Space (activate; close only for non-checkbox items).
  *
  * @param {object}   params
- * @param {Array}    params.items           - All menu item descriptors.
+ * @param {MenuItemDefinition[]} params.items - All menu item descriptors.
  * @param {number[]} params.visibleIndices  - Indices of non-hidden items.
  * @param {number}   params.index           - Currently highlighted index.
- * @param {Function} params.setIndex        - State setter for highlighted index.
- * @param {Set}      params.disabledButtons - IDs of disabled items.
- * @param {object}   params.instigator      - DOM node of the trigger button.
- * @param {Function} params.setIsOpen       - Callback to close the menu.
- * @param {object}   params.activateCtx     - Context passed through to activateItem.
- * @param {Function} params.dispatch        - App dispatch for OPEN_PANEL actions.
- * @param {object}   params.viewportRef     - Ref to the map viewport element.
- * @returns {Function} onKeyDown handler for the menu element.
+ * @param {(index: number) => void} params.setIndex - State setter for highlighted index.
+ * @param {Set<string>} params.disabledButtons - IDs of disabled items.
+ * @param {HTMLElement | null} params.instigator - DOM node of the trigger button.
+ * @param {(isOpen: boolean) => void} params.setIsOpen - Callback to close the menu.
+ * @param {ActivateContext} params.activateCtx - Context passed through to activateItem.
+ * @param {(action: AppAction) => void} params.dispatch - App dispatch for OPEN_PANEL actions.
+ * @param {RefObject<HTMLElement | null>} params.viewportRef - Ref to the map viewport element.
+ * @returns {(event: ReactKeyboardEvent<HTMLElement>) => void} onKeyDown handler for the menu element.
  */
 const createMenuKeyDownHandler = ({ items, visibleIndices, index, setIndex, disabledButtons, instigator, setIsOpen, activateCtx, dispatch, viewportRef }) => {
+  /** @param {ReactKeyboardEvent<HTMLElement>} event */
   const closeAndFocus = (event) => {
     event.preventDefault()
     focusInstigatorOrViewport(instigator, viewportRef)
     setIsOpen(false)
   }
 
+  /** @param {ReactKeyboardEvent<HTMLElement>} event */
   const navigateVisible = (event) => {
     event.preventDefault()
     const visibleCount = visibleIndices.length
@@ -226,7 +312,7 @@ const createMenuKeyDownHandler = ({ items, visibleIndices, index, setIndex, disa
 
   const actionCtx = { items, index, disabledButtons, activateCtx, instigator, dispatch, viewportRef, setIsOpen }
 
-  return (event) => {
+  return (/** @type {ReactKeyboardEvent<HTMLElement>} */ event) => {
     if (['Escape', 'Esc'].includes(event.key)) {
       closeAndFocus(event)
       return
@@ -262,25 +348,27 @@ const createMenuKeyDownHandler = ({ items, visibleIndices, index, setIndex, disa
  * Custom hook encapsulating all state and event-handler logic for PopupMenu.
  *
  * @param {object}   params
- * @param {Array}    params.items            - Menu item descriptors.
- * @param {Set}      params.hiddenButtons    - IDs of items that should not be visible.
+ * @param {MenuItemDefinition[]} params.items - Menu item descriptors.
+ * @param {Set<string>} params.hiddenButtons - IDs of items that should not be visible.
  * @param {number}   [params.startIndex]     - Exact index to select on mount; takes precedence over startPos.
- * @param {string}   [params.startPos]       - 'first' | 'last' — initial selection strategy.
- * @param {object}   params.instigator       - DOM node of the button that opened the menu.
+ * @param {MenuStartPos} [params.startPos]   - 'first' | 'last' — initial selection strategy.
+ * @param {HTMLElement | null} params.instigator - DOM node of the button that opened the menu.
  * @param {string}   params.instigatorKey    - Key used to look up instigator in buttonRefs.
- * @param {object}   params.buttonRefs       - Ref map of all registered button DOM nodes.
- * @param {object}   params.buttonConfig     - Config map that may override item onClick, panelId, and keepFocus.
- * @param {Set}      params.disabledButtons  - IDs of currently disabled items.
- * @param {string}   params.pluginId         - Plugin context passed to evaluateProp.
- * @param {Function} params.evaluateProp     - Context evaluator from useEvaluateProp.
+ * @param {ButtonRefs} params.buttonRefs     - Ref map of all registered button DOM nodes.
+ * @param {ButtonConfig} params.buttonConfig - Config map that may override item onClick, panelId, and
+ *   keepFocus.
+ * @param {Set<string>} params.disabledButtons - IDs of currently disabled items.
+ * @param {string}   [params.pluginId]       - Plugin context passed to evaluateProp.
+ * @param {EvaluateProp} params.evaluateProp - Context evaluator from useEvaluateProp.
  * @param {string}   params.id               - App-level ID prefix for DOM element IDs.
- * @param {object}   params.menuRef          - Ref to the menu UL element.
- * @param {Function} params.setIsOpen        - Callback to open/close the menu.
- * @param {DOMRect}  params.buttonRect       - Bounding rect of the trigger button for positioning.
+ * @param {RefObject<HTMLUListElement | null>} params.menuRef - Ref to the menu UL element.
+ * @param {(isOpen: boolean) => void} params.setIsOpen - Callback to open/close the menu.
+ * @param {ButtonRect | null} [params.buttonRect] - Bounding rect of the trigger button for positioning.
  * @param {boolean}  [params.isOpen]         - Whether the menu is currently open (PopupMenu stays
  *   mounted; this just toggles visibility, so setup/teardown here is keyed on isOpen, not mount).
- * @returns {{ index: number, handleMenuKeyDown: Function, handleItemClick: Function,
- *             menuStyle: object, menuDirection: string, menuHAlign: string }}
+ * @returns {{ index: number, handleMenuKeyDown: (event: ReactKeyboardEvent<HTMLElement>) => void,
+ *             handleItemClick: (event: ReactMouseEvent<HTMLElement>, item: MenuItemDefinition) => void,
+ *             menuStyle: CSSProperties, menuDirection: string, menuHAlign?: string }}
  */
 export const usePopupMenu = ({
   items, hiddenButtons, startIndex, startPos, instigator, instigatorKey,
@@ -290,6 +378,7 @@ export const usePopupMenu = ({
   const viewportRef = layoutRefs.viewportRef
 
   const visibleIndices = useMemo(() => {
+    /** @type {number[]} */
     const visible = []
     items.forEach((item, idx) => {
       if (!hiddenButtons.has(item.id)) {
@@ -307,15 +396,23 @@ export const usePopupMenu = ({
     items, visibleIndices, index, setIndex, disabledButtons, instigator, setIsOpen, activateCtx, dispatch, viewportRef
   })
 
+  /** @param {Event} event */
   const handleOutside = (event) => {
-    if (menuRef.current?.contains(event.target) || buttonRefs.current[instigatorKey]?.contains(event.target)) {
+    // focusin and pointerdown targets are always nodes
+    if (menuRef.current?.contains(/** @type {Node | null} */ (event.target)) ||
+      buttonRefs.current[instigatorKey]?.contains(/** @type {Node | null} */ (event.target))) {
       return
     }
     setIsOpen(false)
   }
 
+  /**
+   * @param {ReactMouseEvent<HTMLElement>} event
+   * @param {MenuItemDefinition} item
+   */
   const handleItemClick = (event, item) => {
-    if (event.nativeEvent._fromKeyboardActivation || disabledButtons.has(item.id)) {
+    if (/** @type {KeyboardActivationClick} */ (event.nativeEvent)._fromKeyboardActivation ||
+      disabledButtons.has(item.id)) {
       return
     }
     const { panelId, keepFocus } = resolveItemFocus(item, buttonConfig)

@@ -5,15 +5,25 @@ import {
 } from '../utils/geometryHelpers.js'
 
 /**
+ * @import { EditableFeature, PlainGeometry, MoveVertexOp, InsertVertexOp, DeleteVertexOp, ReplaceGeometryOp,
+ *   VertexUndoOp } from '../types.js'
+ */
+
+/**
  * Undo handlers for edit mode.
  * Each operation receives the OL feature and the saved op payload,
  * mutates the geometry, and returns the vertex index to re-select (or -1).
  */
 
+/**
+ * @param {EditableFeature} olFeature
+ * @param {MoveVertexOp} op
+ * @returns {number}
+ */
 export const undoMoveVertex = (olFeature, op) => {
   const { vertexIndex, previousCoord } = op
   const geom = olFeature.getGeometry()
-  const geojsonGeom = { type: geom.getType(), coordinates: geom.getCoordinates() }
+  const geojsonGeom = /** @type {PlainGeometry} */ ({ type: geom.getType(), coordinates: geom.getCoordinates() })
   const segments = getRingSegments(geojsonGeom)
   const result = getSegmentForIndex(segments, vertexIndex)
   if (!result) {
@@ -29,10 +39,15 @@ export const undoMoveVertex = (olFeature, op) => {
   return vertexIndex
 }
 
+/**
+ * @param {EditableFeature} olFeature
+ * @param {InsertVertexOp} op
+ * @returns {number}
+ */
 export const undoInsertVertex = (olFeature, op) => {
   const { vertexIndex } = op
   const geom = olFeature.getGeometry()
-  const geojsonGeom = { type: geom.getType(), coordinates: geom.getCoordinates() }
+  const geojsonGeom = /** @type {PlainGeometry} */ ({ type: geom.getType(), coordinates: geom.getCoordinates() })
   const segments = getRingSegments(geojsonGeom)
   const result = getSegmentForIndex(segments, vertexIndex)
   if (result) {
@@ -47,10 +62,15 @@ export const undoInsertVertex = (olFeature, op) => {
   return -1
 }
 
+/**
+ * @param {EditableFeature} olFeature
+ * @param {DeleteVertexOp} op
+ * @returns {number}
+ */
 export const undoDeleteVertex = (olFeature, op) => {
   const { vertexIndex, deletedCoord } = op
   const geom = olFeature.getGeometry()
-  const geojsonGeom = { type: geom.getType(), coordinates: geom.getCoordinates() }
+  const geojsonGeom = /** @type {PlainGeometry} */ ({ type: geom.getType(), coordinates: geom.getCoordinates() })
   const segments = getRingSegments(geojsonGeom)
 
   let result = getSegmentForIndex(segments, vertexIndex)
@@ -78,6 +98,11 @@ export const undoDeleteVertex = (olFeature, op) => {
 
 // Restores the whole geometry a setGeometry replaced. Vertex indices no longer refer to the
 // same points, so there is nothing to re-select.
+/**
+ * @param {EditableFeature} olFeature
+ * @param {ReplaceGeometryOp} op
+ * @returns {number}
+ */
 export const undoReplaceGeometry = (olFeature, op) => {
   olFeature.getGeometry().setCoordinates(op.previousCoordinates)
   return -1
@@ -85,6 +110,9 @@ export const undoReplaceGeometry = (olFeature, op) => {
 
 /**
  * Dispatch the correct undo handler based on operation type.
+ *
+ * @param {EditableFeature} olFeature
+ * @param {VertexUndoOp} op
  * @returns {number} vertex index to re-select after undo, or -1 for none
  */
 export const applyUndo = (olFeature, op) => {

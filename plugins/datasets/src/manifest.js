@@ -16,6 +16,12 @@ import { setGlobals } from './api/setGlobals.js'
 import { hasLayersMenu } from './utils/hasLayersMenu.js'
 import { createDatasetRegistry } from './registry/datasetRegistry.js'
 
+/**
+ * @import { ButtonDefinition, PanelDefinition, PluginManifest } from '../../../src/types.js'
+ * @import { DatasetsCallbackContext } from './types.js'
+ */
+
+/** @type {PanelDefinition} */
 const layersPanel = {
   id: 'datasetsLayers',
   label: 'Layers',
@@ -40,11 +46,12 @@ const layersPanel = {
   render: LayersMenu
 }
 
+/** @type {ButtonDefinition} */
 const layersButton = {
   id: 'datasetsLayers',
   label: 'Layers',
   panelId: 'datasetsLayers',
-  excludeWhen: (context) => !hasLayersMenu(context),
+  excludeWhen: (/** @type {DatasetsCallbackContext} */ context) => !hasLayersMenu(context),
   iconId: 'layers',
   mobile: {
     slot: 'top-left',
@@ -61,6 +68,10 @@ const layersButton = {
 }
 
 // With hasMenu: false the Layers button and panel are never registered
+/**
+ * @param {{ hasMenu?: boolean }} [options]
+ * @returns {PluginManifest}
+ */
 export const createManifest = ({ hasMenu } = {}) => ({
   InitComponent: DatasetsInit,
 

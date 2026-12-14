@@ -1,15 +1,49 @@
 import { useState, useCallback } from 'react'
 import { useConfig } from '../../store/configContext'
 
+/** @import { KeyboardEvent as ReactKeyboardEvent, ReactNode, Ref } from 'react' */
+
+/**
+ * @typedef {Object} TabsTab
+ * @property {string} name - the tab's label, also used for its ids
+ * @property {ReactNode} content
+ */
+
+/**
+ * The props of the tabpanel div that Tabs reads from panelProps.
+ *
+ * @typedef {Object} TabsPanelProps
+ * @property {Ref<HTMLDivElement>} [ref]
+ * @property {number} [tabIndex]
+ * @property {string} [className]
+ */
+
+/**
+ * @typedef {Object} TabsProps
+ * @property {TabsTab[]} tabs - at least one tab
+ * @property {string} [defaultTab] - the name of the tab that is active at first
+ * @property {TabsPanelProps} [panelProps]
+ */
+
 // Prefixed with the app's own id (not the im-c- BEM prefix, which is for CSS classes, not DOM
 // ids — see Panel.jsx's/MapButton.jsx's own ${id}-... ids for the same convention) so these
 // stay unique when more than one map instance is on the same page.
+/**
+ * @param {string} idPrefix
+ * @param {string} name
+ * @returns {string}
+ */
 const toTabId = (idPrefix, name) => `${idPrefix}-tabs-tab-${name.toLowerCase().replaceAll(/\s+/g, '-')}`
+/**
+ * @param {string} idPrefix
+ * @param {string} name
+ * @returns {string}
+ */
 const toPanelId = (idPrefix, name) => `${idPrefix}-tabs-panel-${name.toLowerCase().replaceAll(/\s+/g, '-')}`
 
 /**
- * @param {object} [panelProps] Extra props merged onto the tabpanel div (not the tablist) —
- * e.g. a scrollable container's ref/className/tabIndex, for a caller (Panel.jsx) that needs
+ * @param {TabsProps} props - `panelProps` holds extra props merged onto the tabpanel div (not the
+ * tablist) — e.g. a scrollable container's ref/className/tabIndex, for a caller (Panel.jsx) that needs
  * that behaviour scoped to just the active tab's content, not the tablist above it. `id`,
  * `role` and `aria-labelledby` are structural to the tabs pattern and always win over any
  * same-named key in `panelProps`; `tabIndex` defers to `panelProps.tabIndex` when provided,
@@ -21,12 +55,12 @@ export const Tabs = ({ tabs, defaultTab, panelProps }) => { // NOSONAR: project 
   const names = tabs.map(t => t.name)
   const [activeTab, setActiveTab] = useState(defaultTab ?? names[0])
 
-  const activateTab = useCallback((name) => {
+  const activateTab = useCallback((/** @type {string} */ name) => {
     setActiveTab(name)
     document.getElementById(toTabId(idPrefix, name))?.focus()
   }, [idPrefix])
 
-  const handleKeyDown = useCallback((e) => {
+  const handleKeyDown = useCallback((/** @type {ReactKeyboardEvent<HTMLButtonElement>} */ e) => {
     const idx = names.indexOf(activeTab)
     if (e.key === 'ArrowRight') {
       e.preventDefault()
@@ -39,7 +73,8 @@ export const Tabs = ({ tabs, defaultTab, panelProps }) => { // NOSONAR: project 
       activateTab(names[0])
     } else if (e.key === 'End') {
       e.preventDefault()
-      activateTab(names.at(-1))
+      // There is always at least one tab
+      activateTab(/** @type {string} */ (names.at(-1)))
     } else {
       // no action
     }

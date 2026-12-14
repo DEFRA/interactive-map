@@ -1,3 +1,5 @@
+/** @import { Feature } from 'geojson' */
+
 /**
  * What stage of the draw/edit lifecycle a geometry check is running at. Passed as
  * `context.phase` through validateGeometry (validation/validateGeometry.js) to the
@@ -52,7 +54,7 @@ export const CHANGE_PHASE = 'change'
  * only for a real placement attempt, evaluated synchronously, never continuously.
  *
  * @typedef {object} GeometryChangeEvent
- * @property {object} feature - GeoJSON feature representing the shape at this
+ * @property {Feature} feature - GeoJSON feature representing the shape at this
  *   point. Always present. During 'preview' this is the in-progress feature
  *   (placed vertices + rubber-band cursor); at every other phase it's the
  *   committed/candidate feature for that specific change.
@@ -71,7 +73,7 @@ export const CHANGE_PHASE = 'change'
  *   than the built-in preview rules, which stay skipped until the geometry type's
  *   minimum vertex count is reached (self-intersection/area are meaningless
  *   below that).
- * @property {*} [detail] - the value passed to recheckGeometry(detail). Present on
+ * @property {unknown} [detail] - the value passed to recheckGeometry(detail). Present on
  *   'recheck' only, when one was given.
  */
 
@@ -88,7 +90,7 @@ export const CHANGE_PHASE = 'change'
  * @property {boolean} [recheckOnFinish] - deprecated, use onGeometryFinish.
  *   `onGeometryChange` only: don't reuse this result when the shape is finished, check
  *   it again with phase 'create' or 'edit-finish'
- * @property {object} [properties] - `onGeometryFinish` only, on a passing result: merged
+ * @property {Record<string, unknown>} [properties] - `onGeometryFinish` only, on a passing result: merged
  *   into the finished shape's properties (utils/mergeFeatureProperties.js)
  * @property {boolean} [reopen] - `onGeometryFinish` only, on a passing result for phase
  *   'create': reopen the new shape in edit mode, valid, instead of creating it
@@ -153,7 +155,7 @@ export const CHANGE_PHASE = 'change'
  *                          check that drives the dashed stroke (liveDrawChecks.js),
  *                          not a separate attempt — fires on flips only.
  */
-export const ADAPTER_EVENTS = {
+export const ADAPTER_EVENTS = /** @type {const} */ ({
   CREATE: 'create',
   EDIT_FINISH: 'editfinish',
   CANCEL: 'cancel',
@@ -166,4 +168,4 @@ export const ADAPTER_EVENTS = {
   PLACEMENT_BLOCKED: 'placementblocked',
   VALIDITY_CHANGE: 'validitychange',
   CAN_PLACE_CHANGE: 'canplacechange'
-}
+})

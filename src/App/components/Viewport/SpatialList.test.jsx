@@ -3,6 +3,7 @@ import { render, fireEvent, act } from '@testing-library/react'
 import { SpatialList } from './SpatialList.jsx'
 import { useSpatialListFocus } from '../../hooks/useSpatialListFocus.js'
 import { useConfig } from '../../store/configContext.js'
+import { EVENTS } from '../../../config/events.js'
 
 jest.mock('../../store/configContext.js', () => ({ useConfig: jest.fn() }))
 
@@ -202,7 +203,7 @@ describe('SpatialList + useSpatialListFocus — roving tabindex real focus event
     eb.emit.mockClear()
     fireEvent.keyDown(container.querySelector(LISTBOX), { key: 'ArrowDown' }) // NOSONAR
     expect(eb.emit).toHaveBeenCalledTimes(1)
-    expect(eb.emit).toHaveBeenCalledWith('map:setactiveitem', { id: 'f2' })
+    expect(eb.emit).toHaveBeenCalledWith(EVENTS.MAP_SET_ACTIVE_ITEM, { id: 'f2' })
   })
 
   it('moves real DOM focus to the next option on ArrowDown', () => {
@@ -226,8 +227,8 @@ describe('SpatialList + useSpatialListFocus — roving tabindex real focus event
       off: (event, fn) => { listeners[event] = (listeners[event] ?? []).filter(f => f !== fn) },
       emit: (event, payload) => { (listeners[event] ?? []).forEach(fn => fn(payload)) }
     }
-    bus.on('map:setactiveitem', ({ id }) => { lastActiveId = id })
-    bus.on('map:selectitem', () => {
+    bus.on(EVENTS.MAP_SET_ACTIVE_ITEM, ({ id }) => { lastActiveId = id })
+    bus.on(EVENTS.MAP_SELECT_ITEM, () => {
       bus.emit('interact:selectionchange', { selectedMarkers: lastActiveId ? [lastActiveId] : [] })
     })
     return bus

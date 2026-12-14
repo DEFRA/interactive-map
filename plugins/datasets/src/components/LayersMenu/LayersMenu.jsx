@@ -2,12 +2,24 @@ import { setDatasetVisibility } from '../../api/setDatasetVisibility.js'
 import { LayersMenuCheckbox } from './LayersMenuCheckbox.jsx'
 import { LayersMenuGroupWrapper } from './LayersMenuGroupWrapper.jsx'
 
+/**
+ * @import { ChangeEvent } from 'react'
+ * @import { DatasetsApiContext, DatasetsContext } from '../../types.js'
+ */
+
+/**
+ * The Layers panel: a checkbox for each dataset and sublayer in the menu.
+ *
+ * @param {DatasetsContext} props
+ */
 export const LayersMenu = ({ pluginState }) => {
   const { menu = [] } = pluginState
 
+  /** @param {ChangeEvent<HTMLInputElement>} e */
   const handleDatasetChange = (e) => {
     const { value, checked } = e.target
-    setDatasetVisibility({ pluginState }, checked, { datasetId: value })
+    // setDatasetVisibility reads only the plugin state from its context
+    setDatasetVisibility(/** @type {DatasetsApiContext} */ ({ pluginState }), checked, { datasetId: value })
   }
 
   const hasGroups = menu.some(item => item.groupLabel)

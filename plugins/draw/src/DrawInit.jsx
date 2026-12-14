@@ -9,6 +9,11 @@ import { needsDrawTarget } from './utils/needsDrawTarget.js'
 import { isDrawingMode, isSessionMode } from './utils/drawModes.js'
 import { logger } from '../../../src/services/logger.js'
 
+/**
+ * @import { CrossHairState, EventBus, MapState, SymbolRegistry } from '../../../src/types.js'
+ * @import { DrawInitProps, DrawMapProvider, DrawPluginConfig, DrawPluginState } from './types.js'
+ */
+
 // Resolves in a later task, after any effects Preact is still running
 const nextTask = () => new Promise(resolve => setTimeout(resolve, 0))
 
@@ -19,6 +24,15 @@ const nextTask = () => new Promise(resolve => setTimeout(resolve, 0))
 // cached, or bundled with the plugin), creating it and changing plugin state in the same task
 // as this effect makes Preact 10.29.6+ run the effect again without end (#622). Loading at most
 // once per mount stops a repeat run creating a second adapter.
+/**
+ * @param {object} params
+ * @param {MapState} params.mapState
+ * @param {DrawPluginConfig} params.pluginConfig
+ * @param {DrawPluginState} params.pluginState
+ * @param {DrawMapProvider} params.mapProvider
+ * @param {EventBus} params.eventBus
+ * @param {SymbolRegistry} params.symbolRegistry
+ */
 function useLoadDrawAdapter ({ mapState, pluginConfig, pluginState, mapProvider, eventBus, symbolRegistry }) {
   const isMountedRef = useRef(true)
   const isLoadStartedRef = useRef(false)
@@ -48,7 +62,10 @@ function useLoadDrawAdapter ({ mapState, pluginConfig, pluginState, mapProvider,
         return
       }
       mapProvider.draw = adapter
-      pluginState.dispatch({ type: 'SET_HAS_SNAP_LAYERS', payload: pluginConfig.snapLayers?.length > 0 })
+      // Cast: with no snap layers, the comparison is with undefined, which gives false
+      pluginState.dispatch({
+        type: 'SET_HAS_SNAP_LAYERS', payload: /** @type {number} */ (pluginConfig.snapLayers?.length) > 0
+      })
       eventBus.emit('draw:ready')
     }
 
@@ -64,9 +81,16 @@ function useLoadDrawAdapter ({ mapState, pluginConfig, pluginState, mapProvider,
   }, [])
 }
 
+/**
+ * Loads the draw adapter and keeps it in step with the plugin state. Renders nothing.
+ *
+ * @param {DrawInitProps} props
+ * @returns {undefined}
+ */
 export const DrawInit = ({ appState, appConfig, mapState, pluginConfig, pluginState, services, mapProvider, buttonConfig, setApplicationMode, clearApplicationMode }) => {
   const { eventBus, hints, symbolRegistry } = services
-  const { crossHair } = mapState
+  // Cast: the cross hair methods are attached once the map is ready, before a draw or edit mode can start
+  const { crossHair } = /** @type {MapState & { crossHair: Required<CrossHairState> }} */ (mapState)
 
   useSpatialList({ mapState, pluginState, services, mapProvider, spatialListRegistry: appState.spatialListRegistry, viewportRef: appState.layoutRefs.viewportRef })
 

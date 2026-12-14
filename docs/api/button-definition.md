@@ -20,7 +20,7 @@ Unique button identifier. It's also the id to list in an application mode's `inc
 
 <!-- jsdoc property ButtonDefinition.label -->
 ### `label`
-**Type:** `string | (() => string)`
+**Type:** `string | ((context: CallbackContext) => string)`
 **Required**
 
 Accessible label. Used for the button label or tooltip if `showLabel` is false. Can be a string or a function that returns a string. If a function is used, it receives the [Context](./context.md) as an argument.
@@ -111,7 +111,7 @@ Associated panel identifier. When set, clicking the button toggles the panel ope
 
 <!-- jsdoc property ButtonDefinition.ariaControls -->
 ### `ariaControls`
-**Type:** `string | ((context: PluginContext) => string)`
+**Type:** `string | ((context: CallbackContext) => string)`
 
 Id of a custom control this button toggles, applied as `aria-controls`. Use when the button opens or expands a custom control rendered elsewhere by the plugin. Can be a string or a function that receives the [Context](./context.md) and returns the id.
 <!-- /jsdoc -->
@@ -126,7 +126,7 @@ ariaControls: (context) => `${context.appConfig.id}-search-form`
 
 <!-- jsdoc property ButtonDefinition.description -->
 ### `description`
-**Type:** `string | ((context: PluginContext) => string | undefined)`
+**Type:** `string | ((context: CallbackContext) => string | undefined)`
 
 Extra information shown in the button's tooltip, after the label when the label isn't shown, and read by screen readers after the label. Can be a string or a function that receives the [Context](./context.md) and returns the text. When the function returns nothing, the button has no description.
 <!-- /jsdoc -->
@@ -223,7 +223,7 @@ Initial hidden state of the button. Sets `display: none` when `true`. Use [`togg
 
 <!-- jsdoc property ButtonDefinition.onClick -->
 ### `onClick`
-**Type:** `(event: MouseEvent, context: PluginContext) => void`
+**Type:** `((event: ReactMouseEvent<HTMLElement>, context: CallbackContext) => void) | null`
 
 Click handler for the button. Receives the event and [Context](./context.md).
 <!-- /jsdoc -->
@@ -244,7 +244,7 @@ The following callbacks are evaluated automatically for plugin-defined buttons o
 
 <!-- jsdoc property ButtonDefinition.enableWhen -->
 ### `enableWhen`
-**Type:** `(context: PluginContext) => boolean`
+**Type:** `(context: CallbackContext) => boolean`
 
 Callback to determine if the button should be enabled. Returns `true` or `false`. Sets `aria-disabled` accordingly. Only evaluated for plugin-defined buttons; use [`toggleButtonState`](../api.md#togglebuttonstateid-prop-value) for host buttons.
 <!-- /jsdoc -->
@@ -257,7 +257,7 @@ enableWhen: (context) => context.pluginState.isReady
 
 <!-- jsdoc property ButtonDefinition.excludeWhen -->
 ### `excludeWhen`
-**Type:** `(context: PluginContext) => boolean`
+**Type:** `(context: CallbackContext) => boolean`
 
 Callback to determine if the button should be excluded from rendering entirely.
 <!-- /jsdoc -->
@@ -270,7 +270,7 @@ excludeWhen: (context) => !context.appState.hasPermission
 
 <!-- jsdoc property ButtonDefinition.hiddenWhen -->
 ### `hiddenWhen`
-**Type:** `(context: PluginContext) => boolean`
+**Type:** `(context: CallbackContext) => boolean`
 
 Callback to determine if the button should be hidden. Sets `display: none` if true. Only evaluated for plugin-defined buttons; use [`toggleButtonState`](../api.md#togglebuttonstateid-prop-value) for host buttons.
 <!-- /jsdoc -->
@@ -283,7 +283,7 @@ hiddenWhen: (context) => context.pluginState.isHidden
 
 <!-- jsdoc property ButtonDefinition.pressedWhen -->
 ### `pressedWhen`
-**Type:** `(context: PluginContext) => boolean`
+**Type:** `(context: CallbackContext) => boolean`
 
 Callback to determine if the button should appear pressed. Sets `aria-pressed` accordingly. Only evaluated for plugin-defined buttons; use [`toggleButtonState`](../api.md#togglebuttonstateid-prop-value) for host buttons.
 <!-- /jsdoc -->
@@ -307,7 +307,7 @@ expandedWhen: (context) => context.pluginState.isExpanded
 
 <!-- jsdoc property ButtonDefinition.busyWhen -->
 ### `busyWhen`
-**Type:** `(context: PluginContext) => boolean`
+**Type:** `(context: CallbackContext) => boolean`
 
 Callback to determine if the action behind the button is in progress, for example while a check it depends on is running. Sets `aria-busy` accordingly. Evaluated on every render, like a function label.
 <!-- /jsdoc -->
@@ -425,7 +425,7 @@ Intended for host buttons added via `addButton()`. For plugin buttons, use `pres
 
 <!-- jsdoc property MenuItemDefinition.pressedWhen -->
 ### `pressedWhen`
-**Type:** `(context: PluginContext) => boolean`
+**Type:** `(context: CallbackContext) => boolean`
 
 Reactive callback to determine if the item should appear checked. When set, the item renders as `menuitemcheckbox`. Plugin buttons only.
 <!-- /jsdoc -->

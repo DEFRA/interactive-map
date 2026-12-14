@@ -1,5 +1,5 @@
 import { createHarness, POLYGON } from './editVertexMode/__helpers__/harness.js'
-import { CUSTOM_DRAW_EVENTS } from '../drawEvents.js'
+import { CUSTOM_DRAW_EVENTS, MAPBOX_DRAW_EVENTS } from '../drawEvents.js'
 
 /**
  * Tests for EditVertexMode's own methods: setup/teardown lifecycle, selection/scale/update
@@ -19,7 +19,7 @@ describe('onSetup / onStop lifecycle', () => {
     expect(map._drawEditContainer).toBe(state.container)
     // draw.update is edit_vertex's own extra listener on top of the shared set (covered by
     // editModeEvents.test.js).
-    expect(ctx.map.on).toHaveBeenCalledWith('draw.update', expect.any(Function))
+    expect(ctx.map.on).toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.UPDATE, expect.any(Function))
   })
 
   test('does not clear the undo stack when re-entering the same feature', () => {
@@ -37,7 +37,7 @@ describe('onSetup / onStop lifecycle', () => {
     expect(() => { ctx.onTouchStart(); ctx.onTouchMove(); ctx.onTouchEnd() }).not.toThrow()
     ctx.onStop(state)
     expect(map._drawEditContainer).toBeNull()
-    expect(map.off).toHaveBeenCalledWith('draw.update', expect.any(Function))
+    expect(map.off).toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.UPDATE, expect.any(Function))
   })
 
   test('onSetup edge cases: clears an active snap indicator, positions or skips the touch target, clears an explicit -1 selection', () => {
@@ -74,7 +74,7 @@ describe('selection, scale and update events', () => {
     const geom = ctx.getFeature('feat-1').toGeoJSON().geometry
     ctx.onSelectionChange(state, { points: [{ geometry: { coordinates: [10, 0] } }], features: [{ geometry: geom }] })
     expect(state.selectedVertexIndex).toBe(1)
-    expect(map.fire).toHaveBeenCalledWith('draw.vertexselection', expect.objectContaining({ numVertices: 4 }))
+    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.VERTEX_SELECTION, expect.objectContaining({ numVertices: 4 }))
 
     state.coordPath = '0.2'
     state.selectedVertexIndex = 2
@@ -108,14 +108,14 @@ describe('selection, scale and update events', () => {
     jest.runAllTimers() // flush onSetup's deferred initial touch-target positioning
     const before = [...state.vertices[0]]
     const targetBefore = { top: state.touchVertexTarget.style.top, left: state.touchVertexTarget.style.left }
-    map.fire('draw.nudgevertex', { dx: 1, dy: 0, isLargeStep: true })
+    map.fire(CUSTOM_DRAW_EVENTS.NUDGE_VERTEX, { dx: 1, dy: 0, isLargeStep: true })
     expect(state.vertices[0]).not.toEqual(before)
     expect({ top: state.touchVertexTarget.style.top, left: state.touchVertexTarget.style.left }).not.toEqual(targetBefore)
   })
 
   test('draw.nudgevertex with no vertex selected moves nothing and skips repositioning the touch target', () => {
     const { map } = createHarness(POLYGON(), { interfaceType: 'touch', selectedVertexIndex: -1 })
-    expect(() => map.fire('draw.nudgevertex', { dx: 1, dy: 0, isLargeStep: false })).not.toThrow()
+    expect(() => map.fire(CUSTOM_DRAW_EVENTS.NUDGE_VERTEX, { dx: 1, dy: 0, isLargeStep: false })).not.toThrow()
   })
 
   test('onUpdate re-selects a changed vertex only when the vertex count is ambiguous', () => {

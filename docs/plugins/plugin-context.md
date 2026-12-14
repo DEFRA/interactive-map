@@ -11,6 +11,14 @@ PluginContext is received by:
 - [Control render components](../api/control-definition.md#render) - as props
 - [Button callbacks](../api/button-definition.md) (`onClick`, `enableWhen`, `hiddenWhen`, `excludeWhen`, `pressedWhen`) - as an argument (`onClick` receives event first, context second)
 
+## CallbackContext
+
+Callbacks in button, menu item and panel definitions are typed as receiving a `CallbackContext`.
+
+<!-- jsdoc description CallbackContext -->
+The context passed to button, menu item and panel callbacks such as `enableWhen` and `label`: the [`PluginContext`](../api/context.md#properties), except that callbacks of a plugin that has a reducer get `pluginState`, and other callbacks get `pluginStates`, the state of every plugin keyed by plugin id.
+<!-- /jsdoc -->
+
 ## Base Context Properties
 
 See [Context](../api/context.md) for the following properties available to all contexts:
@@ -28,7 +36,7 @@ See [Context](../api/context.md) for the following properties available to all c
 
 <!-- jsdoc property PluginContext.pluginConfig -->
 ### `pluginConfig`
-**Type:** `Object`
+**Type:** `PluginConfig`
 
 Plugin-specific configuration. Contains all properties from the [`PluginDescriptor`](./plugin-descriptor.md) except `id` and `load`.
 <!-- /jsdoc -->
@@ -49,7 +57,7 @@ See [Creating a Plugin Descriptor](./plugin-descriptor.md#creating-a-plugin-desc
 
 <!-- jsdoc property PluginContext.pluginState -->
 ### `pluginState`
-**Type:** `Object`
+**Type:** `PluginState`
 
 Plugin-specific state managed by the plugin's reducer, plus utilities for updating state.
 <!-- /jsdoc -->

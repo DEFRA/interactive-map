@@ -10,6 +10,13 @@ import { stringToKebab } from '../../utils/stringToKebab.js'
 import { logger } from '../../services/logger.js'
 
 /**
+ * @import { AppState, ApplicationModeFilter, EvaluateProp, OpenPanel, PanelOpenProps, RegisteredPanel,
+ *   RegisteredPanelBreakpointConfig, RegisteredPlugin, SlotItem } from '../../types.js'
+ * @import { Breakpoint } from '../../utils/detectBreakpoint.js'
+ * @import { Tab } from './groupIntoTabs.js'
+ */
+
+/**
  * Maps every configured panel eligible for the given layout slot (or, with no slot, for every
  * slot) to a renderable entry — open or closed alike, so a button's aria-controls id always resolves to a stable, permanently-mounted
  * <Panel> (hidden when closed). buildPanelBody only runs while open, so nothing expensive mounts
@@ -17,6 +24,13 @@ import { logger } from '../../services/logger.js'
  */
 // Consumer HTML panels are managed by HtmlElementHost; the rest need a breakpoint config and to
 // be eligible for this slot. Returns null (skip) or the pieces the caller needs.
+/**
+ * @param {string} panelId
+ * @param {Record<string, RegisteredPanel>} panelConfig
+ * @param {Breakpoint} breakpoint
+ * @param {{ slot?: string, isFullscreen: boolean }} options
+ * @returns {{ config: RegisteredPanel, bpConfig: RegisteredPanelBreakpointConfig, targetSlot: string } | null}
+ */
 const getEligiblePanelConfig = (panelId, panelConfig, breakpoint, { slot, isFullscreen }) => {
   const config = panelConfig[panelId]
   if (!config || isConsumerHtml(config)) {
@@ -33,19 +47,38 @@ const getEligiblePanelConfig = (panelId, panelConfig, breakpoint, { slot, isFull
   return { config, bpConfig, targetSlot }
 }
 
-// A losing modal panel (see getAllowedModalPanelId) still gets a shell — it's just not open.
+/**
+ * A losing modal panel (see getAllowedModalPanelId) still gets a shell — it's just not open.
+ *
+ * @param {OpenPanel | undefined} openEntry
+ * @param {RegisteredPanelBreakpointConfig} bpConfig
+ * @param {string} panelId
+ * @param {string | null} allowedModalPanelId
+ * @returns {boolean}
+ */
 const resolveIsOpen = (openEntry, bpConfig, panelId, allowedModalPanelId) =>
   Boolean(openEntry) && (!bpConfig.modal || panelId === allowedModalPanelId)
 
-// controlsBySlot (optional): controls already mapped for every slot, so a panel body can look up
-// its `<panelId>-panel` controls instead of mapping them again.
+/**
+ * controlsBySlot (optional): controls already mapped for every slot, so a panel body can look up
+ * its `<panelId>-panel` controls instead of mapping them again.
+ *
+ * @param {Object} options
+ * @param {string} [options.slot]
+ * @param {AppState} options.appState
+ * @param {EvaluateProp} options.evaluateProp
+ * @param {ApplicationModeFilter} [options.isHiddenByApplicationMode]
+ * @param {Map<string | undefined, SlotItem[]>} [options.controlsBySlot]
+ * @returns {SlotItem[]}
+ */
 export function mapPanels ({ slot, appState, evaluateProp, isHiddenByApplicationMode = hidesNothing, controlsBySlot }) {
   const { breakpoint, pluginRegistry, panelConfig, openPanels } = appState
 
   // Only the most-recently-opened modal panel is ever actually shown — see isOpen below.
   const allowedModalPanelId = getAllowedModalPanelId(openPanels, panelConfig, breakpoint)
 
-  return Object.keys(panelConfig).map((panelId) => {
+  // filter(Boolean) drops the panels skipped with null
+  return /** @type {SlotItem[]} */ (Object.keys(panelConfig).map((panelId) => {
     const eligible = getEligiblePanelConfig(panelId, panelConfig, breakpoint, { slot, isFullscreen: appState.isFullscreen })
     if (!eligible) {
       return null
@@ -85,7 +118,7 @@ export function mapPanels ({ slot, appState, evaluateProp, isHiddenByApplication
       )
     }
   })
-    .filter(Boolean)
+    .filter(Boolean))
 }
 
 /**
@@ -95,7 +128,20 @@ export function mapPanels ({ slot, appState, evaluateProp, isHiddenByApplication
  * Static-html panels don't build a body — dangerouslySetInnerHTML can't host injected content,
  * so any controls targeting one are silently skipped (with a dev warning).
  *
- * @returns {{ items?: object[], tabs?: object[] }} spread directly onto `<Panel>` — exactly one
+ * @param {Object} options
+ * @param {string} options.panelId
+ * @param {RegisteredPanel} options.config
+ * @param {RegisteredPanelBreakpointConfig} options.bpConfig
+ * @param {PanelOpenProps} options.props
+ * @param {RegisteredPlugin} [options.plugin]
+ * @param {string} [options.pluginId]
+ * @param {string | null} [options.html]
+ * @param {string} options.label
+ * @param {AppState} options.appState
+ * @param {EvaluateProp} options.evaluateProp
+ * @param {ApplicationModeFilter} options.isHiddenByApplicationMode
+ * @param {Map<string | undefined, SlotItem[]>} [options.controlsBySlot]
+ * @returns {{ items?: SlotItem[], tabs?: Tab<SlotItem>[] }} spread directly onto `<Panel>` — exactly one
  *   of `items`/`tabs` is set (or neither, for a static-html panel).
  */
 function buildPanelBody ({ panelId, config, bpConfig, props, plugin, pluginId, html, label, appState, evaluateProp, isHiddenByApplicationMode, controlsBySlot }) {
@@ -112,6 +158,7 @@ function buildPanelBody ({ panelId, config, bpConfig, props, plugin, pluginId, h
     return {}
   }
 
+  /** @type {SlotItem | null} */
   let ownItem = null
   if (config.render) {
     const WrappedChild = withPluginContexts(config.render)

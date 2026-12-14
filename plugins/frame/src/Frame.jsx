@@ -1,14 +1,26 @@
 import { useRef, useEffect, useState } from 'react'
 import { computeInset, convertFrameToFeature } from './utils.js'
 
+/**
+ * @import { ActiveFrame, FrameContext } from './types.js'
+ */
+
+/**
+ * The frame over the map, centred in the space left by the map's controls, and sized by its aspect ratio
+ * and the maximum width for the breakpoint.
+ *
+ * @param {FrameContext} props
+ */
 export function Frame ({ appState, mapState, pluginState, mapProvider, services }) {
   const { actionsRef, mainRef, bottomRef, viewportRef } = appState.layoutRefs
   const { dispatch } = pluginState
-  const elRef = useRef(null)
-  const displayRef = useRef(null)
+  const elRef = useRef(/** @type {HTMLDivElement | null} */ (null))
+  const displayRef = useRef(/** @type {HTMLDivElement | null} */ (null))
   const fittedBoundsRef = useRef(null)
   const [parentInset, setParentInset] = useState('65px')
-  const [childStyle, setChildStyle] = useState(null)
+  const [childStyle, setChildStyle] = useState(
+    /** @type {{ top: string, left: string, width: string, height: string } | null} */ (null)
+  )
   const { eventBus } = services
 
   // Store refs in pluginState for use in FrameInit (only once on mount)
@@ -47,11 +59,11 @@ export function Frame ({ appState, mapState, pluginState, mapProvider, services 
         return
       }
 
-      // Compute display inset
+      // Compute display inset. Cast: the effect returns early when there is no frame
       const { top, left, width, height } = computeInset(
         parentWidth,
         parentHeight,
-        pluginState.frame,
+        /** @type {ActiveFrame} */ (pluginState.frame),
         appState.breakpoint
       )
 
@@ -104,15 +116,16 @@ export function Frame ({ appState, mapState, pluginState, mapProvider, services 
 
   // Emits 'frame:updated' whenever the frame geometry changes (map zoom/pan/resize),
   // tracking the last emitted coordinates so re-renders with unchanged geometry don't re-emit
-  const lastCoordinatesRef = useRef(null)
+  const lastCoordinatesRef = useRef(/** @type {string | null} */ (null))
   useEffect(() => {
     if (!pluginState.frame || !(displayRef.current)) {
       return
     }
 
+    // Cast: the viewport contains the frame, so it is rendered
     const feature = convertFrameToFeature({
       frameEl: displayRef.current,
-      viewportEl: viewportRef.current,
+      viewportEl: /** @type {HTMLDivElement} */ (viewportRef.current),
       featureId: pluginState?.frame?.featureId,
       scale: { small: 1, medium: 1.5, large: 2 }[mapState.mapSize],
       mapProvider

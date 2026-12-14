@@ -2,16 +2,30 @@ import { EVENTS } from '../../../src/config/events.js'
 import { textSizeSvgPath } from './config.js'
 import { scaleFactor } from '../../../src/config/mapSizeScales.js'
 
+/** @import { MapStyleConfig } from '../../../src/types.js' */
+/** @import { MapSize, MapStylesContext } from './types.js' */
+
+/** @type {MapSize[]} */
+const mapSizes = ['small', 'medium', 'large']
+
+/**
+ * The map styles panel: a button for each basemap style and, where the map provider supports it,
+ * for each map size.
+ *
+ * @param {MapStylesContext} props
+ */
 export const MapStyles = ({ mapState, pluginConfig, services, mapProvider }) => {
   const { mapStyle: currentMapStyle, mapSize: currentMapSize } = mapState
   const { mapStyles } = pluginConfig
   const { eventBus } = services
   const { supportsMapSizes } = mapProvider.capabilities
 
+  /** @param {MapStyleConfig} newMapStyle */
   const handleMapStyleClick = (newMapStyle) => {
     eventBus.emit(EVENTS.MAP_SET_STYLE, newMapStyle)
   }
 
+  /** @param {MapSize} newMapSize */
   const handleMapSizeClick = (newMapSize) => {
     eventBus.emit(EVENTS.MAP_SET_SIZE, newMapSize)
     eventBus.emit(EVENTS.MAP_SET_PIXEL_RATIO, window.devicePixelRatio * scaleFactor[newMapSize])
@@ -23,7 +37,7 @@ export const MapStyles = ({ mapState, pluginConfig, services, mapProvider }) => 
         <div className='im-c-map-styles__inner'>
           {mapStyles.filter(mapStyle => mapStyle.url).map(mapStyle => (
             <div className='im-c-map-styles__item' key={mapStyle.id}>
-              <button className='im-c-map-styles__button' aria-pressed={mapStyle.id === currentMapStyle.id} onClick={() => handleMapStyleClick(mapStyle)}>
+              <button className='im-c-map-styles__button' aria-pressed={mapStyle.id === currentMapStyle?.id} onClick={() => handleMapStyleClick(mapStyle)}>
                 <div className='im-c-map-styles__image'>
                   <img src={mapStyle.thumbnail || undefined} alt='' height='60' width='60' />
                 </div>
@@ -37,7 +51,7 @@ export const MapStyles = ({ mapState, pluginConfig, services, mapProvider }) => 
         <div className='im-c-map-styles__group'>
           <h3 className='im-c-map-styles__heading' id='map-text-sizes'>Map size</h3>
           <div className='im-c-map-styles__inner'>
-            {['small', 'medium', 'large'].map(size => (
+            {mapSizes.map(size => (
               <div className='im-c-map-styles__item' key={size}>
                 <button className='im-c-map-styles__button' onClick={() => handleMapSizeClick(size)} aria-pressed={size === currentMapSize}>
                   <div className='im-c-map-styles__image'>

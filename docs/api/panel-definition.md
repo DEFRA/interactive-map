@@ -113,7 +113,7 @@ HTML content to render in the panel.
 
 <!-- jsdoc property PanelDefinition.visibleGeometry -->
 ### `visibleGeometry`
-**Type:** `object | ((context: object) => object)`
+**Type:** `GeoJSON.Feature | GeoJSON.FeatureCollection | GeoJSON.Geometry | ((context: CallbackContext) => GeoJSON.Feature | GeoJSON.FeatureCollection | GeoJSON.Geometry | null | undefined)`
 
 GeoJSON Feature, FeatureCollection or geometry to keep in view when the panel opens. Can be the GeoJSON, or a function that receives the [Context](./context.md) and returns it. The function is called each time the panel opens, however it opens, so it can return a shape that changes. If it returns nothing, the map doesn't move. If the panel opens over any part of it, the map pans to centre it in the safe zone, or zooms out to fit it if it doesn't fit at the current zoom. If it isn't under the panel, including when it's off screen, the map doesn't move.
 <!-- /jsdoc -->

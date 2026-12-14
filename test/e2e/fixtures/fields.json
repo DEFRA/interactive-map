@@ -1,0 +1,29 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "fieldId": "F1", "use": "arable" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-2.47, 54.556], [-2.466, 54.556], [-2.466, 54.558], [-2.47, 54.558], [-2.47, 54.556]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "fieldId": "F2", "use": "grassland" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-2.462, 54.558], [-2.458, 54.558], [-2.458, 54.56], [-2.462, 54.56], [-2.462, 54.558]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "fieldId": "F3", "use": "grassland" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-2.466, 54.56], [-2.462, 54.56], [-2.462, 54.562], [-2.466, 54.562], [-2.466, 54.56]]]
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "version": 8,
+  "name": "E2E base map",
+  "sources": {},
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": { "background-color": "#f5f5f0" }
+    }
+  ]
+}

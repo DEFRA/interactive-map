@@ -6,9 +6,19 @@ import {
 } from './geometryHelpers.js'
 import { spatialNavigate } from '../../../../../../../src/utils/spatialNavigate.js'
 
+/** @import { ArrowKey, Coord } from '../../types.js' */
+/** @import { EditVertexContext, EditVertexState, VertexType } from './types.js' */
+
 export const vertexQueries = {
+  /**
+   * @param {Coord[]} coords
+   * @param {Coord} targetCoord
+   * @param {number} currentIdx
+   * @returns {number}
+   */
   findVertexIndex (coords, targetCoord, currentIdx) {
     // Search for vertex, preferring matches near currentIdx to handle duplicate coords (e.g., closing vertices)
+    /** @type {number[]} */
     const matches = []
     coords.forEach((c, i) => {
       if (c[0] === targetCoord[0] && c[1] === targetCoord[1]) {
@@ -28,6 +38,12 @@ export const vertexQueries = {
     return matches[0]
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {number} idx
+   * @returns {string}
+   */
   getCoordPath (state, idx) {
     const feature = this.getFeature(state.featureId)
     if (!feature) { return '0' }
@@ -40,19 +56,39 @@ export const vertexQueries = {
     return [...segment.path, localIdx].join('.')
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   */
   syncVertices (state) {
     state.vertices = this.getVertices(state.featureId)
     state.midpoints = this.getMidpoints(state.featureId)
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {string} featureId
+   * @returns {Coord[]}
+   */
   getVertices (featureId) {
     return getCoords(this.getFeature(featureId))
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {string} featureId
+   * @returns {Coord[]}
+   */
   getMidpoints (featureId) {
     return getMidpointCoords(this.getFeature(featureId))
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {ArrowKey} [direction] - without one, the nearest vertex or midpoint in any direction
+   * @returns {[number, VertexType | null]}
+   */
   getVertexOrMidpoint (state, direction) {
     // Ensure vertices and midpoints are populated
     if (!state.vertices?.length) {
@@ -62,16 +98,31 @@ export const vertexQueries = {
     if (!state.vertices?.length) {
       return [-1, null]
     }
-    const project = (p) => p ? Object.values(this.map.project(p)) : null
-    const pixels = [...state.vertices.map(project), ...state.midpoints.map(project)].filter(Boolean)
+    // The values of a MapLibre Point are its x and y, and filter(Boolean) drops the nulls
+    /**
+     * @param {Coord} p
+     * @returns {[number, number] | null}
+     */
+    const project = (p) => p ? /** @type {[number, number]} */ (Object.values(this.map.project(p))) : null
+    const pixels = /** @type {Array<[number, number]>} */ (
+      [...state.vertices.map(project), ...state.midpoints.map(project)].filter(Boolean)
+    )
     if (!pixels.length) {
       return [-1, null]
     }
-    const start = pixels[state.selectedVertexIndex] || Object.values(this.map.project(this.map.getCenter()))
+    const start = pixels[state.selectedVertexIndex] || /** @type {[number, number]} */ (
+      Object.values(this.map.project(this.map.getCenter()))
+    )
     const idx = spatialNavigate(start, pixels, direction)
     return [idx, idx < state.vertices.length ? 'vertex' : 'midpoint']
   },
 
+  /**
+   * @this {EditVertexContext}
+   * @param {EditVertexState} state
+   * @param {string} coordPath
+   * @returns {number}
+   */
   getVertexIndexFromMidpoint (state, coordPath) {
     const feature = this.getFeature(state.featureId)
     const segments = getRingSegments(feature)

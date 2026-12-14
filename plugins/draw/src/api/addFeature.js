@@ -3,14 +3,20 @@ import { stripInternalProperties } from '../utils/stripInternalProperties.js'
 import { logger } from '../../../../src/services/logger.js'
 
 /**
- * @import { PluginContext } from '../../../../src/types.js'
+ * @import { Feature } from 'geojson'
  * @import { DrawFeatureInput } from '../index.js'
+ * @import { DrawApiContext } from '../types.js'
  */
 
+/** @type {Set<string | undefined>} */
 const SUPPORTED_GEOMETRY_TYPES = new Set(['Point', 'LineString', 'Polygon'])
 
 // type: 'Feature' is defaulted below (both adapters mishandle it missing), but a missing or
 // unsupported geometry is a genuine caller mistake, so that's rejected instead.
+/**
+ * @param {{ geometry?: { type?: string, coordinates?: unknown } | null }} feature
+ * @returns {boolean}
+ */
 const isValidFeature = (feature) =>
   SUPPORTED_GEOMETRY_TYPES.has(feature.geometry?.type) && feature.geometry?.coordinates !== undefined
 
@@ -20,7 +26,7 @@ const isValidFeature = (feature) =>
  * in `properties`, so it can be added back as it is. A feature with a missing or unsupported geometry is
  * ignored, with a warning.
  *
- * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {DrawApiContext} context - Supplied by the map: callers don't pass it.
  * @param {DrawFeatureInput} feature - The feature to add.
  */
 export const addFeature = ({ mapState, mapProvider, services }, feature) => {
@@ -49,6 +55,7 @@ export const addFeature = ({ mapState, mapProvider, services }, feature) => {
     return
   }
 
-  draw.add(flatFeature)
+  // Cast: isValidFeature checked the geometry, and type defaults to 'Feature'
+  draw.add(/** @type {Feature} */ (flatFeature))
   eventBus.emit('draw:add', stripInternalProperties(flatFeature))
 }

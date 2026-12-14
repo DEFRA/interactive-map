@@ -2,15 +2,15 @@ import { SYMBOL_KEYS } from '../utils/symbolKeys.js'
 import { startCheckSession } from '../validation/commitChecks.js'
 
 /**
- * @import { PluginContext } from '../../../../src/types.js'
  * @import { NewPointOptions } from '../index.js'
+ * @import { DrawApiContext } from '../types.js'
  */
 
 /**
  * Start drawing a new point. Unlike `newPolygon` and `newLine`, the point is created as soon as
  * it's placed: there's no Done step. Points with no symbol options use the plugin's default marker.
  *
- * @param {PluginContext} context - Supplied by the map: callers don't pass it.
+ * @param {DrawApiContext} context - Supplied by the map: callers don't pass it.
  * @param {string} featureId - ID to give the finished feature.
  * @param {NewPointOptions} [options] - Snap layers and geometry callbacks for this session, the point's symbol, and `properties` to set on it.
  */
@@ -29,13 +29,16 @@ export const newPoint = ({ appState, appConfig, pluginConfig, pluginState, mapSt
 
   const snapLayers = options.snapLayers === undefined ? (pluginConfig.snapLayers ?? null) : options.snapLayers
   draw.setSnapLayers(snapLayers)
-  dispatch({ type: 'SET_HAS_SNAP_LAYERS', payload: snapLayers?.length > 0 })
+  // Cast: with no snap layers, the comparison is with undefined, which gives false
+  dispatch({ type: 'SET_HAS_SNAP_LAYERS', payload: /** @type {number} */ (snapLayers?.length) > 0 })
 
+  /** @type {Record<string, unknown>} */
   const symbolStyle = {}
+  // Casts: SYMBOL_KEYS are the names of the symbol options
   SYMBOL_KEYS.forEach((key) => {
-    if (modeOptions[key] !== undefined) {
-      symbolStyle[key] = modeOptions[key]
-      delete modeOptions[key]
+    if (/** @type {Record<string, unknown>} */ (modeOptions)[key] !== undefined) {
+      symbolStyle[key] = /** @type {Record<string, unknown>} */ (modeOptions)[key]
+      delete /** @type {Record<string, unknown>} */ (modeOptions)[key]
     }
   })
 

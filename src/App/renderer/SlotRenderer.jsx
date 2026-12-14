@@ -2,6 +2,11 @@
 import { useSlotItems } from './SlotItemsProvider.jsx'
 import { Actions } from '../components/Actions/Actions.jsx'
 
+/**
+ * Renders the items built for a layout slot.
+ *
+ * @param {{ slot: string }} props
+ */
 export const SlotRenderer = ({ slot }) => {
   // Built for every slot at once by SlotItemsProvider
   const slotItems = useSlotItems(slot)
