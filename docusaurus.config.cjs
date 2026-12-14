@@ -3,7 +3,7 @@ const path = require('node:path')
 const { getBabelOptions } = require('@docusaurus/babel')
 require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true })
 
-const baseUrl = '/interactive-map/';
+const baseUrl = '/interactive-map/'
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
