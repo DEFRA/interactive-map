@@ -9,9 +9,7 @@ Configuration for a map style (basemap appearance).
 ---
 
 <!-- jsdoc property MapStyleConfig.id -->
-
 ### `id`
-
 **Type:** `string`
 
 Unique identifier for the style. Used to reference the style programmatically.
@@ -20,9 +18,7 @@ Unique identifier for the style. Used to reference the style programmatically.
 ---
 
 <!-- jsdoc property MapStyleConfig.type -->
-
 ### `type`
-
 **Type:** `'vector' | 'raster' | 'wms' | 'ogc-vt'`
 
 Tile layer type: how the map provider builds the basemap source. When omitted, the standard Mapbox GL vector tile path is used.
@@ -31,7 +27,6 @@ Tile layer type: how the map provider builds the basemap source. When omitted, t
 - `'raster'` — XYZ raster tile source. `url` should be a tile URL template with `{x}`, `{y}`, `{z}` placeholders.
 - `'wms'` — WMS raster tile source. `url` should be the WMS service endpoint and `params` should provide the WMS request parameters.
 - `'ogc-vt'` — OGC API - Tiles vector tile source. `url` should point to an OGC style endpoint that returns a Mapbox GL style document.
-
 <!-- /jsdoc -->
 
 > [!NOTE]
@@ -40,16 +35,13 @@ Tile layer type: how the map provider builds the basemap source. When omitted, t
 ---
 
 <!-- jsdoc property MapStyleConfig.renderMode -->
-
 ### `renderMode`
-
 **Type:** `'hybrid' | 'vector'`
 
 Sets the render mode on the OpenLayers `VectorTileLayer`. When omitted, OpenLayers defaults to `'hybrid'`.
 
 - `'hybrid'` (default) — polygon and line elements are rendered as images, so pixels are scaled during zoom animations. Point symbols and texts are accurately rendered as vectors and can stay upright on rotated views, but get lifted above all polygon and line elements.
 - `'vector'` — everything is rendered as vectors and the original render order is maintained. Use this mode for improved performance and visual experience on vector tile layers with not too many rendered features (e.g. for highlighting a subset of features of another layer with the same source).
-
 <!-- /jsdoc -->
 
 > [!NOTE]
@@ -75,9 +67,7 @@ Sets the render mode on the OpenLayers `VectorTileLayer`. When omitted, OpenLaye
 ---
 
 <!-- jsdoc property MapStyleConfig.url -->
-
 ### `url`
-
 **Type:** `string`
 **Required**
 
@@ -118,9 +108,7 @@ URL for the style. For the default vector tile path and `'ogc-vt'`, a URL that r
 ---
 
 <!-- jsdoc property MapStyleConfig.params -->
-
 ### `params`
-
 **Type:** `Record<string, string>`
 
 WMS request parameters. Passed directly to the OpenLayers `TileWMS` source. Most WMS GetMap requests should include `LAYERS`.
@@ -140,12 +128,10 @@ WMS request parameters. Passed directly to the OpenLayers `TileWMS` source. Most
 ---
 
 <!-- jsdoc property MapStyleConfig.extent -->
-
 ### `extent`
-
 **Type:** `[number, number, number, number]`
 
-Bounding box `[minX, minY, maxX, maxY]` in EPSG:27700 — the units the OpenLayers provider's tile grid is built in. When set, no tiles outside this area are requested, avoiding failed tile requests where the basemap has no coverage. Omit to request tiles across the whole tile grid regardless of real coverage (the default). Only limits which tiles are _requested_ — panning and zooming outside the extent is unaffected.
+Bounding box `[minX, minY, maxX, maxY]` in EPSG:27700 — the units the OpenLayers provider's tile grid is built in. When set, no tiles outside this area are requested, avoiding failed tile requests where the basemap has no coverage. Omit to request tiles across the whole tile grid regardless of real coverage (the default). Only limits which tiles are *requested* — panning and zooming outside the extent is unaffected.
 <!-- /jsdoc -->
 
 > [!NOTE]
@@ -162,9 +148,7 @@ Bounding box `[minX, minY, maxX, maxY]` in EPSG:27700 — the units the OpenLaye
 ---
 
 <!-- jsdoc property MapStyleConfig.label -->
-
 ### `label`
-
 **Type:** `string`
 
 Display label for the style.
@@ -173,9 +157,7 @@ Display label for the style.
 ---
 
 <!-- jsdoc property MapStyleConfig.appColorScheme -->
-
 ### `appColorScheme`
-
 **Type:** `'light' | 'dark'`
 
 Colour scheme for the app UI chrome — panels, buttons, and controls. Set to `'dark'` when the surrounding UI should use the dark theme to complement the basemap. Independent of `mapColorScheme`; for example an aerial basemap might use `mapColorScheme: 'dark'` while keeping `appColorScheme` unset (light panels).
@@ -184,9 +166,7 @@ Colour scheme for the app UI chrome — panels, buttons, and controls. Set to `'
 ---
 
 <!-- jsdoc property MapStyleConfig.mapColorScheme -->
-
 ### `mapColorScheme`
-
 **Type:** `'light' | 'dark'`
 
 Colour scheme for elements rendered on top of the map. Sets the default values of `haloColor`, `selectedColor`, `activeColor`, and `foregroundColor` when those are not explicitly provided. Set to `'dark'` when the basemap is dark (e.g. night or aerial) so that overlays remain legible against it.
@@ -198,9 +178,7 @@ Colour scheme for elements rendered on top of the map. Sets the default values o
 ---
 
 <!-- jsdoc property MapStyleConfig.backgroundColor -->
-
 ### `backgroundColor`
-
 **Type:** `string`
 
 CSS background colour. Allows the viewport background to match the background layer of the style, preventing flash of incorrect colour during load.
@@ -209,9 +187,7 @@ CSS background colour. Allows the viewport background to match the background la
 ---
 
 <!-- jsdoc property MapStyleConfig.attribution -->
-
 ### `attribution`
-
 **Type:** `string`
 
 Attribution text for the map style.
@@ -220,9 +196,7 @@ Attribution text for the map style.
 ---
 
 <!-- jsdoc property MapStyleConfig.showAttributionOnMobile -->
-
 ### `showAttributionOnMobile`
-
 **Type:** `boolean`
 
 Attribution is hidden on mobile by default, to save space. Some basemap providers' terms require it to remain visible on all devices — set this to `true` to keep it visible on mobile for this style.
@@ -231,9 +205,7 @@ Attribution is hidden on mobile by default, to save space. Some basemap provider
 ---
 
 <!-- jsdoc property MapStyleConfig.logo -->
-
 ### `logo`
-
 **Type:** `string`
 
 URL to logo image.
@@ -242,9 +214,7 @@ URL to logo image.
 ---
 
 <!-- jsdoc property MapStyleConfig.logoAltText -->
-
 ### `logoAltText`
-
 **Type:** `string`
 
 Alt text for the logo image.
@@ -253,9 +223,7 @@ Alt text for the logo image.
 ---
 
 <!-- jsdoc property MapStyleConfig.thumbnail -->
-
 ### `thumbnail`
-
 **Type:** `string`
 
 URL to thumbnail image. Used in style switcher UI.
@@ -264,9 +232,7 @@ URL to thumbnail image. Used in style switcher UI.
 ---
 
 <!-- jsdoc property MapStyleConfig.haloColor -->
-
 ### `haloColor`
-
 **Type:** `string`
 
 Halo colour for elements rendered on top of the map (e.g. symbol outlines). Provides contrast between overlay elements and the map background.
@@ -277,9 +243,7 @@ Falls back to the `mapColorScheme` default when not set (`#ffffff` for light, `#
 ---
 
 <!-- jsdoc property MapStyleConfig.selectedColor -->
-
 ### `selectedColor`
-
 **Type:** `string`
 
 Theme colour for committed selection — used by map overlay components to indicate a selected feature.
@@ -290,9 +254,7 @@ Falls back to the `mapColorScheme` default when not set (`#0b0c0c` for light, `#
 ---
 
 <!-- jsdoc property MapStyleConfig.activeColor -->
-
 ### `activeColor`
-
 **Type:** `string`
 
 Theme colour for the active (keyboard cursor) focus ring — shown on the item currently under the keyboard cursor, whether or not it is committed to the selection.
@@ -303,9 +265,7 @@ Falls back to `#ffdd00` (GOV.UK yellow) for both light and dark schemes when not
 ---
 
 <!-- jsdoc property MapStyleConfig.foregroundColor -->
-
 ### `foregroundColor`
-
 **Type:** `string`
 
 Foreground colour for elements rendered on top of the map (e.g. text or iconography in overlay controls).

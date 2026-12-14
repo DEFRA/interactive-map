@@ -9,9 +9,7 @@ Manifest defining a plugin's buttons, panels, controls, icons, API methods, and 
 ---
 
 <!-- jsdoc property PluginManifest.api -->
-
 ### `api`
-
 **Type:** `Record<string, (context: PluginApiContext, ...args: unknown[]) => unknown>`
 
 Public methods exposed by the plugin for external use. These methods can be called via the plugin instance:
@@ -37,9 +35,7 @@ Each function receives a [PluginContext](./plugin-context.md) as its first argum
 ---
 
 <!-- jsdoc property PluginManifest.applicationModes -->
-
 ### `applicationModes`
-
 **Type:** `Record<string, ApplicationModeOptions>`
 
 The [application modes](./plugin-context.md#setapplicationmode) your plugin enters, keyed by mode id, and what each one shows. Your plugin enters and leaves them with `setApplicationMode(id)` and `clearApplicationMode(id)`.
@@ -62,9 +58,7 @@ Several plugins can declare the same mode, e.g. to keep their own control visibl
 ---
 
 <!-- jsdoc property PluginManifest.buttons -->
-
 ### `buttons`
-
 **Type:** `ButtonDefinition[]`
 
 Button definitions to register in the UI.
@@ -77,9 +71,7 @@ See [ButtonDefinition](../api/button-definition.md) for full details.
 ---
 
 <!-- jsdoc property PluginManifest.controls -->
-
 ### `controls`
-
 **Type:** `ControlDefinition[]`
 
 Custom control definitions to register in the UI.
@@ -92,9 +84,7 @@ See [ControlDefinition](../api/control-definition.md) for full details.
 ---
 
 <!-- jsdoc property PluginManifest.icons -->
-
 ### `icons`
-
 **Type:** `IconDefinition[]`
 
 Icon definitions to register in the icon registry.
@@ -107,9 +97,7 @@ See [IconDefinition](../api/icon-definition.md) for full details.
 ---
 
 <!-- jsdoc property PluginManifest.InitComponent -->
-
 ### `InitComponent`
-
 **Type:** `ComponentType`
 
 A React/Preact component rendered when the plugin loads. Use this for initialisation logic, side effects, or rendering hidden UI elements.
@@ -135,9 +123,7 @@ const InitComponent = ({ appState, mapProvider, pluginState }) => {
 ---
 
 <!-- jsdoc property PluginManifest.keyboardShortcuts -->
-
 ### `keyboardShortcuts`
-
 **Type:** `KeyboardShortcutDefinition[]`
 
 Keyboard shortcut definitions shown in the keyboard shortcuts help panel (opened via <kbd>Shift</kbd> + <kbd>?</kbd>). Registering one only adds a row to the help panel — bind the actual key handling separately, e.g. in your plugin's `InitComponent`.
@@ -148,9 +134,7 @@ See [KeyboardShortcutDefinition](../api/keyboard-shortcut-definition.md) for ful
 ---
 
 <!-- jsdoc property PluginManifest.panels -->
-
 ### `panels`
-
 **Type:** `PanelDefinition[]`
 
 Panel definitions to register in the UI.
@@ -163,9 +147,7 @@ See [PanelDefinition](../api/panel-definition.md) for full details.
 ---
 
 <!-- jsdoc property PluginManifest.reducer -->
-
 ### `reducer`
-
 **Type:** `{ initialState: Record<string, unknown>, actions: Record<string, (state: PluginStateValues, payload: unknown) => PluginStateValues> }`
 
 Reducer configuration for plugin state management.

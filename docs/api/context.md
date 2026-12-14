@@ -9,9 +9,7 @@ Context object providing access to configuration, state, and services. This obje
 ---
 
 <!-- jsdoc property PluginContext.appConfig -->
-
 ### `appConfig`
-
 **Type:** `AppConfig`
 **Required**
 
@@ -21,9 +19,7 @@ Application configuration passed to the InteractiveMap constructor.
 ---
 
 <!-- jsdoc property PluginContext.appState -->
-
 ### `appState`
-
 **Type:** `AppState`
 **Required**
 
@@ -41,9 +37,7 @@ Current application state, such as the `breakpoint` and `interfaceType`.
 ---
 
 <!-- jsdoc property PluginContext.iconRegistry -->
-
 ### `iconRegistry`
-
 **Type:** `Record<string, string>`
 
 Registry of icons available for use in buttons and controls.
@@ -52,9 +46,7 @@ Registry of icons available for use in buttons and controls.
 ---
 
 <!-- jsdoc property PluginContext.mapProvider -->
-
 ### `mapProvider`
-
 **Type:** `MapProvider`
 **Required**
 
@@ -112,9 +104,7 @@ await mapProvider.addSymbolsToMap(
 ---
 
 <!-- jsdoc property PluginContext.mapState -->
-
 ### `mapState`
-
 **Type:** `MapState`
 **Required**
 
@@ -139,9 +129,7 @@ Current map state, such as the `zoom`, `center` and `bounds`.
 ---
 
 <!-- jsdoc property PluginContext.services -->
-
 ### `services`
-
 **Type:** `PluginServices`
 **Required**
 

@@ -38,9 +38,7 @@ Options are passed to the factory function when creating the plugin.
 ---
 
 <!-- jsdoc property MapStylesPluginOptions.mapStyles -->
-
 ### `mapStyles`
-
 **Type:** `MapStyleConfig[]`
 **Required**
 
@@ -77,9 +75,7 @@ createMapStylesPlugin({
 ---
 
 <!-- jsdoc property MapStylesPluginOptions.manifest -->
-
 ### `manifest`
-
 **Type:** `Partial<PluginManifest>`
 
 Overrides for the plugin's buttons, panels and controls, matched by `id`. See [`PluginDescriptor.manifest`](./plugin-descriptor.md#manifest).

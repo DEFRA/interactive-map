@@ -25,9 +25,7 @@ Options are passed to the factory function when creating the plugin.
 ---
 
 <!-- jsdoc property ScaleBarPluginOptions.units -->
-
 ### `units`
-
 **Type:** `'metric' | 'imperial'`
 **Default:** `'metric'`
 
@@ -41,9 +39,7 @@ createScaleBarPlugin({ units: 'imperial' })
 ---
 
 <!-- jsdoc property ScaleBarPluginOptions.manifest -->
-
 ### `manifest`
-
 **Type:** `Partial<PluginManifest>`
 
 Overrides for the plugin's buttons, panels and controls, matched by `id`. See [`PluginDescriptor.manifest`](./plugin-descriptor.md#manifest).

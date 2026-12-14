@@ -9,9 +9,7 @@ Defines a custom control component that can be rendered in the UI at various bre
 ---
 
 <!-- jsdoc property ControlDefinition.id -->
-
 ### `id`
-
 **Type:** `string`
 **Required**
 
@@ -21,9 +19,7 @@ Unique control identifier.
 ---
 
 <!-- jsdoc property ControlDefinition.label -->
-
 ### `label`
-
 **Type:** `string`
 **Required**
 
@@ -33,9 +29,7 @@ Accessible label for the control.
 ---
 
 <!-- jsdoc property ControlDefinition.render -->
-
 ### `render`
-
 **Type:** `ComponentType`
 **Required**
 
@@ -54,9 +48,7 @@ Core renders the component inside a wrapper element, `<div class="im-c-control-w
 ---
 
 <!-- jsdoc property ControlDefinition.mobile -->
-
 ### `mobile`
-
 **Type:** `ControlBreakpointConfig`
 **Required**
 
@@ -66,9 +58,7 @@ Mobile breakpoint configuration. See [Breakpoint Configuration](#breakpoint-conf
 ---
 
 <!-- jsdoc property ControlDefinition.tablet -->
-
 ### `tablet`
-
 **Type:** `ControlBreakpointConfig`
 **Required**
 
@@ -78,9 +68,7 @@ Tablet breakpoint configuration. See [Breakpoint Configuration](#breakpoint-conf
 ---
 
 <!-- jsdoc property ControlDefinition.desktop -->
-
 ### `desktop`
-
 **Type:** `ControlBreakpointConfig`
 **Required**
 
@@ -94,9 +82,7 @@ Desktop breakpoint configuration. See [Breakpoint Configuration](#breakpoint-con
 Each breakpoint (`mobile`, `tablet`, `desktop`) accepts the following properties:
 
 <!-- jsdoc property ControlBreakpointConfig.slot -->
-
 ### `slot`
-
 **Type:** `string`
 **Required**
 
@@ -106,9 +92,7 @@ The [slot](./slots.md) where the control should appear at this breakpoint. Slots
 ---
 
 <!-- jsdoc property ControlBreakpointConfig.order -->
-
 ### `order`
-
 **Type:** `number`
 
 Position within the slot (or, when targeting a panel, within that panel's body). See [Ordering](./slots.md#ordering).
@@ -117,9 +101,7 @@ Position within the slot (or, when targeting a panel, within that panel's body).
 ---
 
 <!-- jsdoc property ControlBreakpointConfig.tab -->
-
 ### `tab`
-
 **Type:** `string`
 
 Groups this control into a tab within its target panel, alongside the panel's own content and any other controls targeting it. See [Panel Tabs](./slots.md#panel-tabs).

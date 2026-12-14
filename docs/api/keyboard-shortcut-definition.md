@@ -11,9 +11,7 @@ Registering a `KeyboardShortcutDefinition` only adds a row to the help panel —
 ---
 
 <!-- jsdoc property KeyboardShortcutDefinition.id -->
-
 ### `id`
-
 **Type:** `string`
 **Required**
 
@@ -23,9 +21,7 @@ Unique shortcut identifier. Re-registering with an id already used by your plugi
 ---
 
 <!-- jsdoc property KeyboardShortcutDefinition.title -->
-
 ### `title`
-
 **Type:** `string`
 **Required**
 
@@ -35,9 +31,7 @@ Accessible title shown in the help panel.
 ---
 
 <!-- jsdoc property KeyboardShortcutDefinition.command -->
-
 ### `command`
-
 **Type:** `string`
 **Required**
 
@@ -68,9 +62,7 @@ HTML string describing the key combination, wrapped in `<kbd>` tags:
 ---
 
 <!-- jsdoc property KeyboardShortcutDefinition.context -->
-
 ### `context`
-
 **Type:** `'viewport' | 'listbox' | 'global'`
 **Default:** `'viewport'`
 
@@ -82,9 +74,7 @@ Which help-panel context this shortcut applies to. This only affects which tab t
 ---
 
 <!-- jsdoc property KeyboardShortcutDefinition.group -->
-
 ### `group`
-
 **Type:** `string`
 **Default:** `'Navigate'`
 
@@ -96,9 +86,7 @@ Tab label the shortcut is grouped under in the help panel. Shortcuts sharing a g
 ---
 
 <!-- jsdoc property KeyboardShortcutDefinition.requiredConfig -->
-
 ### `requiredConfig`
-
 **Type:** `string[]`
 
 **Optional**
@@ -118,9 +106,7 @@ App config keys that must all be truthy for the shortcut to appear in the help p
 ---
 
 <!-- jsdoc property KeyboardShortcutDefinition.visuallyHidden -->
-
 ### `visuallyHidden`
-
 **Type:** `boolean`
 **Default:** `false`
 

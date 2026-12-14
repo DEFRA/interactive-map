@@ -35,9 +35,7 @@ Options are passed to the factory function when creating the plugin. The `FrameC
 ---
 
 <!-- jsdoc property FrameConfig.aspectRatio -->
-
 ### `aspectRatio`
-
 **Type:** `number`
 **Default:** `1`
 
@@ -47,9 +45,7 @@ The frame's width divided by its height. `2` is twice as wide as it is tall.
 ---
 
 <!-- jsdoc property FrameConfig.mobileWidth -->
-
 ### `mobileWidth`
-
 **Type:** `string`
 **Default:** `'300px'`
 
@@ -59,9 +55,7 @@ Maximum width of the frame on mobile.
 ---
 
 <!-- jsdoc property FrameConfig.tabletWidth -->
-
 ### `tabletWidth`
-
 **Type:** `string`
 **Default:** `'360px'`
 
@@ -71,9 +65,7 @@ Maximum width of the frame on tablet.
 ---
 
 <!-- jsdoc property FrameConfig.desktopWidth -->
-
 ### `desktopWidth`
-
 **Type:** `string`
 **Default:** `'400px'`
 
@@ -97,16 +89,14 @@ Methods are called on the plugin instance after the map is ready.
 ---
 
 <!-- jsdoc method addFrame -->
-
 ### `addFrame(featureId, config?)`
 
 Show a frame over the centre of the map, for the user to position by moving the map. While it's shown, [`frame:updated`](#frameupdated) is emitted as the framed area changes. Done emits [`frame:done`](#framedone) with the framed area as a polygon feature with this ID, and Cancel emits [`frame:cancel`](#framecancel).
 
-| Argument    | Type          | Description                                                         |
-| ----------- | ------------- | ------------------------------------------------------------------- |
-| `featureId` | `string`      | ID to give the framed area's feature                                |
-| `config`    | `FrameConfig` | Optional. The frame's shape and size, overriding the plugin options |
-
+| Argument | Type | Description |
+|----------|------|-------------|
+| `featureId` | `string` | ID to give the framed area's feature |
+| `config` | `FrameConfig` | Optional. The frame's shape and size, overriding the plugin options |
 <!-- /jsdoc -->
 
 ```js
@@ -116,16 +106,14 @@ framePlugin.addFrame('report-area', { aspectRatio: 210 / 297 })
 ---
 
 <!-- jsdoc method editFeature -->
-
 ### `editFeature(feature, config?)`
 
 Show a frame fitted to an existing feature, with the feature's aspect ratio, and fit the map to it. Done emits [`frame:done`](#framedone) with the framed area as a polygon feature with the same ID.
 
-| Argument  | Type              | Description                                                                             |
-| --------- | ----------------- | --------------------------------------------------------------------------------------- |
-| `feature` | `GeoJSON.Feature` | The polygon feature to frame. Its ID is `feature.id`, or else `feature.properties.id`   |
-| `config`  | `FrameConfig`     | Optional. The frame's size, overriding the plugin options. Its `aspectRatio` is ignored |
-
+| Argument | Type | Description |
+|----------|------|-------------|
+| `feature` | `GeoJSON.Feature` | The polygon feature to frame. Its ID is `feature.id`, or else `feature.properties.id` |
+| `config` | `FrameConfig` | Optional. The frame's size, overriding the plugin options. Its `aspectRatio` is ignored |
 <!-- /jsdoc -->
 
 ```js

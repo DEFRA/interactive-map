@@ -24,9 +24,7 @@ backgroundColor: { outdoor: '#d4351c', dark: '#ff6b6b' }
 ---
 
 <!-- jsdoc property SymbolDefaults.symbol -->
-
 ### `symbol`
-
 **Type:** `string`
 **Default:** `'pin'`
 
@@ -36,9 +34,7 @@ Registered symbol ID to use. Built-in values: `'pin'`, `'circle'`, `'square'`, `
 ---
 
 <!-- jsdoc property SymbolDefaults.size -->
-
 ### `size`
-
 **Type:** `'small' | 'medium' | 'large'`
 **Default:** `'medium'`
 
@@ -50,9 +46,7 @@ SVG-template symbols (`svgContent`, or a symbol registered with `svg`) are scale
 ---
 
 <!-- jsdoc property SymbolDefaults.svgContent -->
-
 ### `svgContent`
-
 **Type:** `string`
 
 Inner SVG path content (no `<svg>` wrapper) to render as the symbol. Use `{{token}}` placeholders for colours. When set, `symbol` is ignored.
@@ -75,9 +69,7 @@ See [SVG structure](#svg-structure) for the standard three-layer pattern. Anythi
 ---
 
 <!-- jsdoc property SymbolDefaults.viewBox -->
-
 ### `viewBox`
-
 **Type:** `string`
 **Default:** `'0 0 44 44'`
 
@@ -87,9 +79,7 @@ SVG `viewBox` attribute. Use alongside `svgContent` when your paths use a differ
 ---
 
 <!-- jsdoc property SymbolDefaults.anchor -->
-
 ### `anchor`
-
 **Type:** `[number, number]`
 **Default:** `[0.5, 0.5]`
 
@@ -107,9 +97,7 @@ anchor: [0.5, 0.5] // centre
 ---
 
 <!-- jsdoc property SymbolDefaults.backgroundColor -->
-
 ### `backgroundColor`
-
 **Type:** `string | Record<string, string>`
 **Default:** `'#ca3535'`
 
@@ -119,9 +107,7 @@ Background fill colour of the symbol shape.
 ---
 
 <!-- jsdoc property SymbolDefaults.foregroundColor -->
-
 ### `foregroundColor`
-
 **Type:** `string | Record<string, string>`
 **Default:** `'#ffffff'`
 
@@ -131,9 +117,7 @@ Foreground fill colour — the inner graphic element (e.g. the dot inside a pin)
 ---
 
 <!-- jsdoc property SymbolDefaults.graphic -->
-
 ### `graphic`
-
 **Type:** `string`
 
 SVG `d` attribute value for the foreground graphic path. Replaces the inner shape (e.g. the dot inside a pin) while keeping the background, halo and selection ring intact.
