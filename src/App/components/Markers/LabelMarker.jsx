@@ -1,3 +1,6 @@
+/** @import { MarkerComponentProps } from './Markers.jsx' */
+
+/** @param {MarkerComponentProps} props */
 const LabelMarker = ({ marker, mapId, markerRef }) => ( // NOSONAR: project does not use PropTypes
   <div
     ref={markerRef(marker.id)}

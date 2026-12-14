@@ -5,18 +5,19 @@ import { createKeyboardHandlers } from './drawMode/keyboardHandlers.js'
 import { createPointerHandlers } from './drawMode/pointerHandlers.js'
 import { createRenderHelpers } from './drawMode/renderHelpers.js'
 
+/** @import { DrawFeature } from '@mapbox/mapbox-gl-draw' */
+/** @import { DrawModeConfig, DrawModeDeps, DrawModeState, ParentDrawMode } from './drawMode/types.js' */
+
 /**
  * Factory function to create a draw mode for either polygons or lines.
  * Shared behaviour (event handling, snap detection, undo, rubber band, keyboard
  * drawing) is split across ./drawMode/* handler modules and composed here.
  *
- * @param {Object} ParentMode - DrawPolygon or DrawLineString from mapbox-gl-draw
- * @param {Object} config - Configuration for the mode
- * @param {string} config.featureProp - Property name on state ('polygon' or 'line')
- * @param {string} config.geometryType - 'Polygon' or 'LineString'
- * @param {Function} config.getCoords - Function to get coordinates from feature
- * @param {Function} config.validateClick - Validation function for clicks
- * @param {Function} config.getPlacedCoords - Function to get placed vertex coordinates from a display geojson
+ * @param {ParentDrawMode} ParentMode - DrawPolygon or DrawLineString from mapbox-gl-draw
+ * @param {DrawModeConfig} config - Configuration for the mode: the property name on state
+ *   ('polygon' or 'line'), the geometry type ('Polygon' or 'LineString'), a function to get
+ *   coordinates from the feature, a validation function for clicks, and a function to get the
+ *   placed vertex coordinates from a display geojson
  */
 export const createDrawMode = (ParentMode, config) => {
   const {
@@ -29,6 +30,7 @@ export const createDrawMode = (ParentMode, config) => {
     finishOnInvalidClick = false // For lines: finish when clicking same spot (like double-click)
   } = config
 
+  /** @type {DrawModeDeps} */
   const deps = {
     ParentMode,
     featureProp,
@@ -38,7 +40,8 @@ export const createDrawMode = (ParentMode, config) => {
     getPlacedCoords,
     excludeFeatureIdFromSetup,
     finishOnInvalidClick,
-    getFeature: (state) => state[featureProp],
+    // The parent's onSetup creates the feature, so it exists whenever a handler runs
+    getFeature: (/** @type {DrawModeState} */ state) => /** @type {DrawFeature} */ (state[featureProp]),
     // ring is [...placed, last_placed, rubber_band]; splice(-2,1) removes last_placed
     RUBBER_BAND_OFFSET: 2,
     // Only these keys signal a switch to keyboard drawing (matches the OL adapter's

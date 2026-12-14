@@ -8,6 +8,7 @@ const KEPT_SETS = 2
  * those images, so its symbol images can't build up as the map size or style changes.
  */
 export class RecentImageSets {
+  /** @type {Map<string, Set<string>>} */
   sets = new Map() // key → Set of imageIds, least recently registered first
 
   /**
@@ -23,9 +24,11 @@ export class RecentImageSets {
     this.sets.set(key, ids)
     imageIds.forEach((imageId) => ids.add(imageId))
 
+    /** @type {Set<string>} */
     const staleIds = new Set()
     while (this.sets.size > KEPT_SETS) {
-      const [oldestKey, oldestIds] = this.sets.entries().next().value
+      // The map is not empty here, so there is a first entry
+      const [oldestKey, oldestIds] = /** @type {[string, Set<string>]} */ (this.sets.entries().next().value)
       this.sets.delete(oldestKey)
       oldestIds.forEach((imageId) => staleIds.add(imageId))
     }

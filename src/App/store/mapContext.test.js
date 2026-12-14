@@ -1,4 +1,3 @@
-import React from 'react'
 import { renderHook } from '@testing-library/react'
 import { MapContext } from './MapProvider.jsx' // import from provider
 import { useMap } from './mapContext.js'

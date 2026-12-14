@@ -6,10 +6,50 @@
  * northings converted to lng/lat land back exactly where they started.
  */
 
-const mapPositions = (coordinates, convert) => typeof coordinates[0] === 'number'
-  ? [...convert(coordinates.slice(0, 2)), ...coordinates.slice(2)]
-  : coordinates.map(child => mapPositions(child, convert))
+/**
+ * @import { GeoJSON, Geometry } from 'geojson'
+ */
 
+/**
+ * @typedef {(position: number[]) => number[]} ConvertPosition
+ * @typedef {number[] | NestedPositions[]} NestedPositions - A geometry's coordinates, at any depth
+ * @typedef {[number, number, number, number]} Bbox - [minX, minY, maxX, maxY]
+ * @typedef {{ forward: ConvertPosition, inverse: ConvertPosition }} CrsProjection - Converts
+ *   lng/lat to the map's CRS (forward) and back (inverse)
+ */
+
+/**
+ * Converts between the map's CRS and lng/lat. The GeoJSON functions return the same kind of
+ * GeoJSON they're given.
+ *
+ * @typedef {object} CoordinateConverter
+ * @property {(position: number[]) => [number, number]} toLngLat
+ * @property {(position: number[]) => [number, number]} fromLngLat
+ * @property {<T extends GeoJSON | null | undefined>(geojson: T) => T} geojsonToLngLat
+ * @property {<T extends GeoJSON | null | undefined>(geojson: T) => T} geojsonFromLngLat
+ * @property {(bbox: number[]) => Bbox} bboxToLngLat
+ * @property {(bbox: number[]) => Bbox} bboxFromLngLat
+ */
+
+/**
+ * @param {NestedPositions} coordinates
+ * @param {ConvertPosition} convert
+ * @returns {NestedPositions}
+ */
+const mapPositions = (coordinates, convert) => {
+  if (typeof coordinates[0] === 'number') {
+    const position = /** @type {number[]} */ (coordinates)
+    return [...convert(position.slice(0, 2)), ...position.slice(2)]
+  }
+  return /** @type {NestedPositions[]} */ (coordinates).map(child => mapPositions(child, convert))
+}
+
+/**
+ * @template {Geometry | null | undefined} T
+ * @param {T} geometry
+ * @param {ConvertPosition} convert
+ * @returns {T}
+ */
 const mapGeometry = (geometry, convert) => {
   if (!geometry) {
     return geometry
@@ -17,9 +57,15 @@ const mapGeometry = (geometry, convert) => {
   if (geometry.type === 'GeometryCollection') {
     return { ...geometry, geometries: geometry.geometries.map(child => mapGeometry(child, convert)) }
   }
-  return { ...geometry, coordinates: mapPositions(geometry.coordinates, convert) }
+  return /** @type {T} */ ({ ...geometry, coordinates: mapPositions(geometry.coordinates, convert) })
 }
 
+/**
+ * @template {GeoJSON | null | undefined} T
+ * @param {T} geojson
+ * @param {ConvertPosition} convert
+ * @returns {T}
+ */
 const mapGeoJSON = (geojson, convert) => {
   if (!geojson) {
     return geojson
@@ -30,10 +76,16 @@ const mapGeoJSON = (geojson, convert) => {
   if (geojson.type === 'Feature') {
     return { ...geojson, geometry: mapGeometry(geojson.geometry, convert) }
   }
-  return mapGeometry(geojson, convert)
+  return /** @type {T} */ (mapGeometry(/** @type {Geometry} */ (geojson), convert))
 }
 
-// [minX, minY, maxX, maxY] enclosing all four converted corners
+/**
+ * The bbox enclosing all four converted corners.
+ *
+ * @param {number[]} bbox - [minX, minY, maxX, maxY]
+ * @param {ConvertPosition} convert
+ * @returns {Bbox}
+ */
 const mapBbox = ([minX, minY, maxX, maxY], convert) => {
   const corners = [[minX, minY], [minX, maxY], [maxX, minY], [maxX, maxY]].map(corner => convert(corner))
   const xs = corners.map(([cornerX]) => cornerX)
@@ -41,27 +93,35 @@ const mapBbox = ([minX, minY, maxX, maxY], convert) => {
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
 }
 
+/**
+ * @template T
+ * @param {T} value
+ * @returns {T}
+ */
 const identity = value => value
 
+/** @type {CoordinateConverter} */
 const LNG_LAT = {
-  toLngLat: identity,
-  fromLngLat: identity,
+  toLngLat: position => /** @type {[number, number]} */ (position),
+  fromLngLat: position => /** @type {[number, number]} */ (position),
   geojsonToLngLat: identity,
   geojsonFromLngLat: identity,
-  bboxToLngLat: identity,
-  bboxFromLngLat: identity
+  bboxToLngLat: bbox => /** @type {Bbox} */ (bbox),
+  bboxFromLngLat: bbox => /** @type {Bbox} */ (bbox)
 }
 
 /**
- * @param {{ forward: Function, inverse: Function }} [projection] - Converts lng/lat to the map's CRS
- *   (forward) and back (inverse). Omitted for EPSG:4326.
+ * @param {CrsProjection | null} [projection] - Omitted for EPSG:4326.
+ * @returns {CoordinateConverter}
  */
 export const createCoordinateConverter = (projection) => {
   if (!projection) {
     return LNG_LAT
   }
-  const toLngLat = coords => projection.inverse(coords)
-  const fromLngLat = coords => projection.forward(coords)
+  /** @type {CoordinateConverter['toLngLat']} */
+  const toLngLat = coords => /** @type {[number, number]} */ (projection.inverse(coords))
+  /** @type {CoordinateConverter['fromLngLat']} */
+  const fromLngLat = coords => /** @type {[number, number]} */ (projection.forward(coords))
   return {
     toLngLat,
     fromLngLat,

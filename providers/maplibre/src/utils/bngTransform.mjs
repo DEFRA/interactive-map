@@ -8,6 +8,17 @@
 const SECONDS_TO_RADIANS = Math.PI / (180 * 3600) // NOSONAR - 180 degrees of 3600 seconds of arc
 const DEGREES_TO_RADIANS = Math.PI / 180 // NOSONAR - 180 degrees in π radians
 
+/**
+ * @typedef {[number, number]} Position - [lng, lat] or [easting, northing]
+ * @typedef {[number, number, number]} Point - Geocentric x, y and z in metres
+ * @typedef {{ semiMajorAxis: number, eccentricitySquared: number }} Ellipsoid
+ */
+
+/**
+ * @param {number} semiMajorAxis
+ * @param {number} semiMinorAxis
+ * @returns {Ellipsoid}
+ */
 const createEllipsoid = (semiMajorAxis, semiMinorAxis) => ({
   semiMajorAxis,
   eccentricitySquared: 1 - (semiMinorAxis * semiMinorAxis) / (semiMajorAxis * semiMajorAxis)
@@ -27,8 +38,17 @@ const [ROTATION_X, ROTATION_Y, ROTATION_Z] = [0.15, 0.247, 0.842].map(seconds =>
 const HELMERT_SCALE = 1 - 20.489 / 1e6 // NOSONAR - Helmert scale, parts per million
 
 // Math.hypot is several times slower, and these values can't overflow
+/**
+ * @param {number} first
+ * @param {number} second
+ */
 const hypot = (first, second) => Math.sqrt(first * first + second * second) // NOSONAR
 
+/**
+ * @param {Position} position - [lng, lat] in radians
+ * @param {Ellipsoid} ellipsoid
+ * @returns {Point}
+ */
 const toGeocentric = ([lng, lat], { semiMajorAxis, eccentricitySquared }) => {
   const sinLat = Math.sin(lat)
   const primeVertical = semiMajorAxis / Math.sqrt(1 - eccentricitySquared * sinLat * sinLat)
@@ -42,6 +62,11 @@ const toGeocentric = ([lng, lat], { semiMajorAxis, eccentricitySquared }) => {
 
 // Vermeille's exact closed form (2011), rather than iterating. The terms are named after p, q, r,
 // s, t, u, v, w, k and D in the paper.
+/**
+ * @param {Point} point
+ * @param {Ellipsoid} ellipsoid
+ * @returns {Position} [lng, lat] in radians
+ */
 const fromGeocentric = ([geocentricX, geocentricY, geocentricZ], { semiMajorAxis, eccentricitySquared }) => {
   const eccentricityFourth = eccentricitySquared * eccentricitySquared
   const distanceFromAxis = hypot(geocentricX, geocentricY)
@@ -62,17 +87,34 @@ const fromGeocentric = ([geocentricX, geocentricY, geocentricZ], { semiMajorAxis
 }
 
 // The Helmert rotation, for these small angles; the negated angles rotate back
+/**
+ * @param {number} pointX
+ * @param {number} pointY
+ * @param {number} pointZ
+ * @param {number} rotationX
+ * @param {number} rotationY
+ * @param {number} rotationZ
+ * @returns {Point}
+ */
 const rotate = (pointX, pointY, pointZ, rotationX, rotationY, rotationZ) => [
   pointX - rotationZ * pointY + rotationY * pointZ,
   rotationZ * pointX + pointY - rotationX * pointZ,
   -rotationY * pointX + rotationX * pointY + pointZ
 ]
 
+/**
+ * @param {Point} point
+ * @returns {Point}
+ */
 const airyToWgs84 = ([pointX, pointY, pointZ]) => {
   const [rotatedX, rotatedY, rotatedZ] = rotate(pointX, pointY, pointZ, ROTATION_X, ROTATION_Y, ROTATION_Z)
   return [HELMERT_SCALE * rotatedX + SHIFT_X, HELMERT_SCALE * rotatedY + SHIFT_Y, HELMERT_SCALE * rotatedZ + SHIFT_Z]
 }
 
+/**
+ * @param {Point} point
+ * @returns {Point}
+ */
 const wgs84ToAiry = ([pointX, pointY, pointZ]) =>
   rotate((pointX - SHIFT_X) / HELMERT_SCALE, (pointY - SHIFT_Y) / HELMERT_SCALE, (pointZ - SHIFT_Z) / HELMERT_SCALE, -ROTATION_X, -ROTATION_Y, -ROTATION_Z)
 
@@ -113,6 +155,7 @@ const BETA = [
 ]
 
 // The tangent of the conformal latitude, from the tangent of the latitude
+/** @param {number} tangent */
 const conformalTangent = (tangent) => {
   const sigma = Math.sinh(eccentricity * Math.atanh(eccentricity * tangent / hypot(1, tangent)))
   return tangent * hypot(1, sigma) - sigma * hypot(1, tangent)
@@ -120,6 +163,13 @@ const conformalTangent = (tangent) => {
 
 // Adds (sign 1) or removes (sign -1) the sum of coefficient × sin(2jζ) for the complex
 // ζ = xi + i·eta, by Clenshaw summation. With eta 0 it's the same sum for a real angle.
+/**
+ * @param {number} xi
+ * @param {number} eta
+ * @param {number[]} coefficients
+ * @param {1 | -1} sign
+ * @returns {Position}
+ */
 const applySeries = (xi, eta, coefficients, sign) => {
   const sin2Xi = Math.sin(2 * xi) // NOSONAR - double angle
   const cos2Xi = Math.cos(2 * xi) // NOSONAR - double angle
@@ -151,6 +201,10 @@ const applySeries = (xi, eta, coefficients, sign) => {
 
 const originXi = applySeries(Math.atan(conformalTangent(Math.tan(ORIGIN_LATITUDE))), 0, ALPHA, 1)[0]
 
+/**
+ * @param {Position} position - [lng, lat] in radians on the Airy ellipsoid
+ * @returns {Position} [easting, northing]
+ */
 const project = ([lng, lat]) => {
   const longitude = lng - CENTRAL_MERIDIAN
   const tangent = conformalTangent(Math.tan(lat))
@@ -163,6 +217,10 @@ const project = ([lng, lat]) => {
   ]
 }
 
+/**
+ * @param {Position} position - [easting, northing]
+ * @returns {Position} [lng, lat] in radians on the Airy ellipsoid
+ */
 const unproject = ([easting, northing]) => {
   const xi = (northing - FALSE_NORTHING) / SCALED_RADIUS + originXi
   const eta = (easting - FALSE_EASTING) / SCALED_RADIUS
@@ -190,10 +248,12 @@ export const forward = ([lng, lat]) => {
  * @returns {number[]} [lng, lat] in degrees (WGS84).
  */
 export const inverse = (position) => {
-  const airy = toGeocentric(unproject(position), AIRY)
+  // MapLibre's projection type takes any number[], but positions are always [easting, northing]
+  const airy = toGeocentric(unproject(/** @type {Position} */ (position)), AIRY)
   const [lng, lat] = fromGeocentric(airyToWgs84(airy), WGS84)
   return [lng / DEGREES_TO_RADIANS, lat / DEGREES_TO_RADIANS]
 }
 
 // In a MapLibre worker, so GeoJSON sources on a 27700 map are projected too
-globalThis.setProjectionHandler?.(() => ({ forward, inverse }))
+const workerScope = /** @type {{ setProjectionHandler?: (handler: () => { forward: typeof forward, inverse: typeof inverse }) => void }} */ (globalThis)
+workerScope.setProjectionHandler?.(() => ({ forward, inverse }))

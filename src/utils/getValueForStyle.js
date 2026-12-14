@@ -5,9 +5,10 @@
  *  - Numbers
  *  - Object maps of mapStyleId → color or number
  *
- * @param {string|number|object} colors - Color string, number or style-mapped object of either
- * @param {string} mapStyleId - Current style/theme identifier
- * @returns {string|number|null}
+ * @template {string | number} V
+ * @param {V | Record<string, V> | null | undefined} colors - Color string, number or style-mapped object of either
+ * @param {string | null} [mapStyleId] - Current style/theme identifier
+ * @returns {V | null}
  */
 export const getValueForStyle = (colors, mapStyleId) => {
   if (typeof colors === 'number') {
@@ -20,7 +21,7 @@ export const getValueForStyle = (colors, mapStyleId) => {
 
   // --- Case 1: simple string color
   if (typeof colors === 'string') {
-    return colors.trim()
+    return /** @type {V} */ (colors.trim())
   }
 
   // --- Case 2: mapped color object

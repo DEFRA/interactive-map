@@ -3,7 +3,16 @@ import { createMenu } from './createMenu.js'
 import { attachPluginStateRef } from '../registry/isVisibleWhen.js'
 import { updateUrl } from './updateUrl.js'
 
+/** @import { MenuContext } from '../types.js' */
+
 // additional possible params here are: appState, mapProvider,
+/**
+ * Builds the menu state from the URL once the map is ready, and keeps the URL and other plugins up to
+ * date as it changes.
+ *
+ * @param {MenuContext} props
+ * @returns {undefined}
+ */
 export function MenuInit ({ pluginConfig, pluginState, mapState, services }) {
   const { dispatch } = pluginState
   const { eventBus } = services

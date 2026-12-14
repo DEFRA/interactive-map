@@ -6,13 +6,37 @@ import * as JSXRuntime from 'react/jsx-runtime'
 
 import InteractiveMap from './index.js'
 
-const g = typeof window === 'undefined' ? globalThis : window
+/** @import { ReactNode } from 'react' */
+
+/**
+ * Preact's compat module, which the bundle uses in place of React.
+ *
+ * @typedef {typeof React & {
+ *   default?: unknown,
+ *   render: (vnode: ReactNode, container: Element) => void,
+ *   createRoot?: (container: Element) => { render: (vnode: ReactNode) => void, unmount: () => void }
+ * }} PreactCompat
+ */
+
+/**
+ * The globals the bundle sets.
+ *
+ * @typedef {Object} UmdGlobals
+ * @property {{ InteractiveMap?: typeof InteractiveMap }} defra
+ * @property {PreactCompat} preactCompat
+ * @property {typeof JSXRuntime} preactJsxRuntime
+ * @property {{ useState: typeof useState }} preactHooks
+ */
+
+// The globals are set below, before they are read
+const g = /** @type {typeof globalThis & UmdGlobals} */ (typeof window === 'undefined' ? globalThis : window)
 
 // Create `defra` namespace if missing
 g.defra = g.defra || {}
 
 // Expose globals exactly like CDN version
-g.preactCompat = React // maps to preact/compat
+// The bundle resolves react to preact/compat, which also has render
+g.preactCompat = /** @type {PreactCompat} */ (React) // maps to preact/compat
 g.preactJsxRuntime = JSXRuntime
 g.preactHooks = { useState } // the act of importing keeps the module alive
 

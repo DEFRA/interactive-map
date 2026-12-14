@@ -19,6 +19,12 @@ const MISSING_SCRIPT_MESSAGE = "The British National Grid projection script wasn
   "Some bundlers, such as Rollup and esbuild, don't copy it: copy node_modules/@defra/interactive-map/dist/esm/bngTransform.mjs " +
   "to your assets and set the MapLibre provider's crsWorkerUrl option. See https://defra.github.io/interactive-map/api#crsworkerurl"
 
+/**
+ * @import { CrsProjection } from './coordinates.js'
+ * @typedef {typeof import('maplibre-gl')} MaplibreModule
+ */
+
+/** @type {Promise<CrsProjection> | null} */
 let registration = null
 
 /**
@@ -37,6 +43,11 @@ const getWorkerScriptUrl = () => {
   return url.href
 }
 
+/**
+ * @param {MaplibreModule} maplibre
+ * @param {string} [workerScriptUrl]
+ * @returns {Promise<CrsProjection>}
+ */
 const register = async (maplibre, workerScriptUrl) => {
   const { forward, inverse } = await import(/* webpackChunkName: "im-maplibre-bng" */ './bngTransform.mjs')
   const projection = { forward, inverse }
@@ -49,7 +60,7 @@ const register = async (maplibre, workerScriptUrl) => {
     },
     definition: BNG_DEFINITION
   })
-  await maplibre.importScriptInWorkers(workerScriptUrl || getWorkerScriptUrl()).catch(error => {
+  await maplibre.importScriptInWorkers(workerScriptUrl || getWorkerScriptUrl()).catch((/** @type {unknown} */ error) => {
     logger.error(MISSING_SCRIPT_MESSAGE)
     throw error
   })
@@ -60,13 +71,13 @@ const register = async (maplibre, workerScriptUrl) => {
  * Registers British National Grid with MapLibre, on the main thread and in its workers. Runs once
  * per page, however many maps use it.
  *
- * @param {any} maplibre - The MapLibre GL JS module.
+ * @param {MaplibreModule} maplibre - The MapLibre GL JS module.
  * @param {string} [workerScriptUrl] - URL of bngTransform.mjs, when the bundler doesn't emit it.
- * @returns {Promise<{ forward: Function, inverse: Function }>} The transform MapLibre renders with:
- *   lng/lat to eastings and northings (forward) and back (inverse).
+ * @returns {Promise<CrsProjection>} The transform MapLibre renders with: lng/lat to eastings and
+ *   northings (forward) and back (inverse).
  */
 export const registerBngProjection = (maplibre, workerScriptUrl) => {
-  registration ??= register(maplibre, workerScriptUrl).catch(error => {
+  registration ??= register(maplibre, workerScriptUrl).catch((/** @type {unknown} */ error) => {
     registration = null
     throw error
   })

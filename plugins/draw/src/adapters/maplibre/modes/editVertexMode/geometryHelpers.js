@@ -2,14 +2,20 @@
  * Pure geometry helper functions for multi-ring/multi-part geometry support.
  * These functions handle coordinate transformations between flat arrays and
  * hierarchical GeoJSON structures for Polygon, MultiPolygon, LineString, and MultiLineString.
+ *
+ * In each `switch` below, the geometry type names the shape of the coordinates, which the
+ * casts record.
  */
+
+/** @import { DrawGeometry } from '@mapbox/mapbox-gl-draw' */
+/** @import { Coord, CoordinateHolder, RingSegment } from '../../types.js' */
 
 /**
  * Get flat coordinates array from feature for all geometry types.
  * Flattens all rings/parts into a single array for unified vertex navigation.
  *
- * @param {Object} feature - GeoJSON geometry object
- * @returns {Array<[number, number]>} Flat array of all coordinates
+ * @param {CoordinateHolder | null | undefined} feature - GeoJSON geometry object
+ * @returns {Coord[]} Flat array of all coordinates
  */
 export const getCoords = (feature) => {
   if (!feature?.coordinates) {
@@ -17,13 +23,13 @@ export const getCoords = (feature) => {
   }
   switch (feature.type) {
     case 'LineString':
-      return feature.coordinates
+      return /** @type {Coord[]} */ (feature.coordinates)
     case 'Polygon':
-      return feature.coordinates.flat(1)
+      return /** @type {Coord[][]} */ (feature.coordinates).flat(1)
     case 'MultiLineString':
-      return feature.coordinates.flat(1)
+      return /** @type {Coord[][]} */ (feature.coordinates).flat(1)
     case 'MultiPolygon':
-      return feature.coordinates.flat(2)
+      return /** @type {Coord[][][]} */ (feature.coordinates).flat(2)
     default:
       return []
   }
@@ -36,8 +42,8 @@ export const getCoords = (feature) => {
  * so both the live mode (vertexQueries.js's getMidpoints) and read-only consumers (e.g. the
  * adapter's getVertexItems) share one implementation.
  *
- * @param {Object} feature - GeoJSON geometry object
- * @returns {Array<[number, number]>} Flat array of midpoint coordinates, same ordering/segment
+ * @param {CoordinateHolder | null | undefined} feature - GeoJSON geometry object
+ * @returns {Coord[]} Flat array of midpoint coordinates, same ordering/segment
  *   boundaries as getCoords/getRingSegments
  */
 export const getMidpointCoords = (feature) => {
@@ -46,6 +52,7 @@ export const getMidpointCoords = (feature) => {
   if (!coords.length || !segments.length) {
     return []
   }
+  /** @type {Coord[]} */
   const midpoints = []
   for (const seg of segments) {
     const count = seg.closed ? seg.length : seg.length - 1
@@ -64,8 +71,8 @@ export const getMidpointCoords = (feature) => {
  * Get segment metadata for multi-ring/multi-part geometries.
  * Each segment represents a ring (for Polygon) or part (for Multi*).
  *
- * @param {Object} feature - GeoJSON geometry object
- * @returns {Array<{start: number, length: number, path: number[], closed: boolean}>}
+ * @param {CoordinateHolder | null | undefined} feature - GeoJSON geometry object
+ * @returns {RingSegment[]}
  *   Array of segment metadata objects where:
  *   - start: Starting index in flat coordinates array
  *   - length: Number of coordinates in this segment
@@ -76,6 +83,7 @@ export const getRingSegments = (feature) => {
   if (!feature?.coordinates) {
     return []
   }
+  /** @type {RingSegment[]} */
   const segments = []
   let start = 0
 
@@ -84,19 +92,19 @@ export const getRingSegments = (feature) => {
       segments.push({ start: 0, length: feature.coordinates.length, path: [], closed: false })
       break
     case 'Polygon':
-      feature.coordinates.forEach((ring, ringIdx) => {
+      /** @type {Coord[][]} */ (feature.coordinates).forEach((ring, ringIdx) => {
         segments.push({ start, length: ring.length, path: [ringIdx], closed: true })
         start += ring.length
       })
       break
     case 'MultiLineString':
-      feature.coordinates.forEach((line, lineIdx) => {
+      /** @type {Coord[][]} */ (feature.coordinates).forEach((line, lineIdx) => {
         segments.push({ start, length: line.length, path: [lineIdx], closed: false })
         start += line.length
       })
       break
     case 'MultiPolygon':
-      feature.coordinates.forEach((polygon, polyIdx) => {
+      /** @type {Coord[][][]} */ (feature.coordinates).forEach((polygon, polyIdx) => {
         polygon.forEach((ring, ringIdx) => {
           segments.push({ start, length: ring.length, path: [polyIdx, ringIdx], closed: true })
           start += ring.length
@@ -113,9 +121,9 @@ export const getRingSegments = (feature) => {
 /**
  * Find which segment a flat vertex index belongs to.
  *
- * @param {Array} segments - Array of segment metadata from getRingSegments
+ * @param {RingSegment[]} segments - Array of segment metadata from getRingSegments
  * @param {number} flatIdx - Flat vertex index
- * @returns {{segment: Object, localIdx: number}|null}
+ * @returns {{segment: RingSegment, localIdx: number}|null}
  *   Object with segment metadata and local index within that segment, or null if not found
  */
 export const getSegmentForIndex = (segments, flatIdx) => {
@@ -131,23 +139,25 @@ export const getSegmentForIndex = (segments, flatIdx) => {
  * Get modifiable coordinate array at a specific hierarchical path.
  * Returns a reference to the actual coordinate array in the GeoJSON structure.
  *
- * @param {Object} geojson - Full GeoJSON feature object
+ * @param {{ geometry: DrawGeometry }} geojson - Full GeoJSON feature object
  * @param {number[]} path - Hierarchical path indices (e.g., [0] for first ring, [1, 0] for second polygon's first ring)
- * @returns {Array<[number, number]>} Reference to coordinate array at path
+ * @returns {Coord[]} Reference to coordinate array at path
  */
 export const getModifiableCoords = (geojson, path) => {
+  /** @type {unknown[]} */
   let coords = geojson.geometry.coordinates
   for (const idx of path) {
-    coords = coords[idx]
+    coords = /** @type {unknown[]} */ (coords[idx])
   }
-  return coords
+  // A segment's path always leads to a ring or line
+  return /** @type {Coord[]} */ (coords)
 }
 
 /**
  * Convert mapbox-gl-draw coord_path string to flat vertex index.
  * coord_path format: "ringIdx.vertexIdx" for Polygon, "polyIdx.ringIdx.vertexIdx" for MultiPolygon, etc.
  *
- * @param {Object} feature - GeoJSON geometry object
+ * @param {CoordinateHolder | null | undefined} feature - GeoJSON geometry object
  * @param {string} coordPath - coord_path string from mapbox-gl-draw
  * @returns {number} Flat vertex index in the unified coordinate array
  */

@@ -2,8 +2,11 @@
 import createOpenLayersProvider from '../../providers/openlayers/src/index.js'
 import { createEngineMap } from './createEngineMap.js'
 
-const InteractiveMap = createEngineMap(createOpenLayersProvider)
+/**
+ * The interactive map, using OpenLayers. A class of its own, rather than the class createEngineMap
+ * returns, so that its type declarations export `InteractiveMap` as a type as well as a class.
+ */
+export default class InteractiveMap extends createEngineMap(createOpenLayersProvider) {}
 
-export default InteractiveMap
 export { InteractiveMap }
 export { EVENTS } from '../config/events.js'

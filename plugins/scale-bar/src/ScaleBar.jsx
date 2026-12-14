@@ -1,10 +1,29 @@
 // src/plugins/scaleBar/ScaleBarInit.jsx
-import React, { useMemo, useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { getBestScale } from './utils.js'
+
+/** @import { PluginConfig, PluginContext } from '../../../src/types.js' */
+
+/**
+ * The scale bar plugin's configuration.
+ *
+ * @typedef {PluginConfig & { units: 'metric' | 'imperial' }} ScaleBarPluginConfig
+ */
+
+/**
+ * The context the scale bar plugin's components receive.
+ *
+ * @typedef {PluginContext & { pluginConfig: ScaleBarPluginConfig }} ScaleBarContext
+ */
 
 const MAX_WIDTH = 120
 const CSS_SCALE = 1
 
+/**
+ * Displays a scale bar for the current map resolution.
+ *
+ * @param {ScaleBarContext} props
+ */
 export function ScaleBar ({
   mapState,
   pluginConfig
@@ -28,7 +47,8 @@ export function ScaleBar ({
         <span className='im-u-visually-hidden'>Scale bar: </span>
         {scale.label}
         <span aria-hidden='true'>{scale.abbr}</span>
-        <span className='im-u-visually-hidden'>{scale.unit}</span>
+        {/* The space separates the number from the unit for screen readers, e.g. "300 metres" */}
+        <span className='im-u-visually-hidden'>{' '}{scale.unit}</span>
       </span>
     </div>
   )

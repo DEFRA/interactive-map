@@ -15,9 +15,9 @@ The repo root is private and isn't published. Packages are published by the **Pu
 1. Check `main` is green and has everything you want to release.
 2. On GitHub, go to **Releases → Draft a new release**.
 3. Choose a new tag, targeting `main`:
-   - `vX.Y.Z` for a standard release, for example `v1.2.0`
-   - `vX.Y.Z-alpha.N` or `vX.Y.Z-beta.N` for a pre-release, for example `v1.2.0-alpha.1`
-   - `vX.Y.Z-<name>.N` for an experimental release, for example `v1.2.0-fmp.1`
+  - `vX.Y.Z` for a standard release, for example `v1.2.0`
+  - `vX.Y.Z-alpha.N` or `vX.Y.Z-beta.N` for a pre-release, for example `v1.2.0-alpha.1`
+  - `vX.Y.Z-<name>.N` for an experimental release, for example `v1.2.0-fmp.1`
 4. Tick **Set as a pre-release** for anything other than a standard release.
 5. Add release notes, then **Publish release**.
 
@@ -86,9 +86,9 @@ Seeding publishes the package's `package.json` without any build output, under t
 4. Run it again with **Dry run** unticked.
 5. Check each new package only has the `seed` dist-tag:
 
-   ```sh
-   npm view @defra/interactive-map-openlayers dist-tags
-   ```
+  ```sh
+  npm view @defra/interactive-map-openlayers dist-tags
+  ```
 
 6. Delete the `NPM_TOKEN` secret, and revoke the token on npmjs.com.
 
@@ -98,10 +98,10 @@ For each seeded package:
 
 1. Go to the package on npmjs.com, then **Settings**.
 2. Under **Trusted Publisher**, choose **GitHub Actions**, and enter:
-   - Organization or user: `DEFRA`
-   - Repository: `interactive-map`
-   - Workflow filename: `publish.yml`
-   - Environment: leave blank
+  - Organization or user: `DEFRA`
+  - Repository: `interactive-map`
+  - Workflow filename: `publish.yml`
+  - Environment: leave blank
 3. Save. npm doesn't check these details, so a mistake only shows as an error when publishing.
 
 To check it's set up, make the next release a pre-release.

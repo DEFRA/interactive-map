@@ -1,7 +1,20 @@
 import { Dataset } from '../../../registry/dataset.js'
 import { getValueForStyle } from '../../../../../../src/utils/getValueForStyle.js'
 
+/** @import { EsriRendererDefinition } from '../../../types.js' */
+
+/**
+ * Esri implementation of the shared Dataset registry model: vector tile datasets are styled
+ * through their style layers' paint properties, and `FeatureService` datasets through a renderer.
+ */
 export class EsriDataset extends Dataset {
+  /**
+   * Sets the dataset's stroke and fill colours, for the current map style, on a style layer's
+   * paint properties.
+   *
+   * @param {Record<string, unknown>} layerPaintProperties - the style layer's paint properties
+   * @returns {Record<string, unknown>} the same object
+   */
   applyLayerPaintProperties (layerPaintProperties) {
     const { mapStyle } = this._datasetRegistry
     if (this.hasStroke) {
@@ -13,6 +26,7 @@ export class EsriDataset extends Dataset {
     return layerPaintProperties
   }
 
+  /** @returns {string | undefined} */
   get esriGroupId () {
     if (this._datasetDefinition.esriGroupId === undefined) {
       return this.parent?.esriGroupId
@@ -20,10 +34,12 @@ export class EsriDataset extends Dataset {
     return this._datasetDefinition.esriGroupId
   }
 
+  /** @returns {boolean} */
   get useServerStyle () {
     return Boolean(this._datasetDefinition.esriUseServerStyle)
   }
 
+  /** @returns {EsriRendererDefinition | undefined} */
   get renderer () {
     if (this.type !== 'FeatureService') {
       return undefined

@@ -1,10 +1,10 @@
-import React from 'react'
 import { render, act } from '@testing-library/react'
 import { AppProvider, AppContext } from './AppProvider.jsx'
 import { createMockRegistries } from '../../test-utils.js'
 import * as mediaHook from '../hooks/useMediaQueryDispatch.js'
 import * as detectInterface from '../../utils/detectInterfaceType.js'
 import * as appReducerModule from './appReducer.js'
+import { EVENTS } from '../../config/events.js'
 
 jest.mock('../hooks/useMediaQueryDispatch.js')
 jest.mock('../../utils/detectInterfaceType.js')
@@ -115,7 +115,7 @@ describe('AppProvider', () => {
       dispatch({ type: 'OPEN_PANEL', payload: { panelId: 'newPanel', props: {} } })
     })
 
-    expect(mockOptions.eventBus.emit).toHaveBeenCalledWith('app:panelopened', { panelId: 'newPanel', props: {} })
+    expect(mockOptions.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_PANEL_OPENED, { panelId: 'newPanel', props: {} })
   })
 
   test('does not emit panel opened when a panel is removed and opened before the next render', async () => {

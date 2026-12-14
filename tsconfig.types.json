@@ -1,0 +1,11 @@
+{
+  "//": "Emits declarations for the engine packages. Run by scripts/build-types.mjs, which copies the ones each package needs into it.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": ".",
+    "outDir": "dist/types"
+  }
+}

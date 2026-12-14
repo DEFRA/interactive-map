@@ -4,6 +4,18 @@ import { createDatasetSource, createDatasetLayer, resolveLayerStyle, readGeoJSON
 import { logger } from '../../../../../src/services/logger.js'
 
 /**
+ * @import { FeatureCollection } from 'geojson'
+ * @import { PatternRegistry, SymbolRegistry } from '../../../../../src/types.js'
+ * @import {
+ *   DatasetDefinition, DatasetRegistry, DatasetsMapProvider, DynamicSourceChanges, OpenLayersDatasetsProvider,
+ *   OpenLayersStyleContext, ResolvedDatasetStyle
+ * } from '../../types.js'
+ * @import { DatasetLayer, DatasetSource } from './layerBuilders.js'
+ * @import OlFeature from 'ol/Feature.js'
+ * @import VectorSource from 'ol/source/Vector.js'
+ */
+
+/**
  * OpenLayers implementation of the LayerAdapter interface for the datasets plugin.
  *
  * GeoJSON and vector tile datasets are both supported (see layerBuilders.createDatasetSource).
@@ -14,19 +26,26 @@ import { logger } from '../../../../../src/services/logger.js'
  * MapLibre — an ol/style/flat spec can combine fill+stroke (or an icon) for one feature in a
  * single layer. Sublayers of the same parent share one OL source (tracked by sourceId), each
  * with its own layer + filter-scoped style, mirroring how MapLibre sublayers share one source.
+ *
+ * @extends {MapboxStyleLayerAdapter<OpenLayersDatasetsProvider, OpenLayersDataset>}
  */
 export default class OpenLayersLayerAdapter extends MapboxStyleLayerAdapter {
   /**
-   * @param {Object} mapProvider - Map provider instance (e.g. OpenLayersProvider)
-   * @param {Object} symbolRegistry
-   * @param {Object} patternRegistry
-   * @param {Object} datasetRegistry - This plugin instance's dataset registry
+   * @param {DatasetsMapProvider} mapProvider - Map provider instance (e.g. OpenLayersProvider)
+   * @param {SymbolRegistry} symbolRegistry
+   * @param {PatternRegistry} patternRegistry
+   * @param {DatasetRegistry} datasetRegistry - This plugin instance's dataset registry
    */
   constructor (mapProvider, symbolRegistry, patternRegistry, datasetRegistry) {
-    super(mapProvider, symbolRegistry, patternRegistry, datasetRegistry)
+    // importLayerAdapter picks this adapter only for the OpenLayers provider, and initialiseDatasets
+    // gives the registry this adapter's createDataset, so the registry holds OpenLayersDatasets
+    super(/** @type {OpenLayersDatasetsProvider} */ (mapProvider), symbolRegistry, patternRegistry,
+      /** @type {DatasetRegistry<OpenLayersDataset>} */ (datasetRegistry))
     // sourceId → OL source, shared across sublayers of the same dataset
+    /** @type {Map<string, DatasetSource>} */
     this._sourcesById = new Map()
     // leaf layer id (== dataset/sublayer id) → OL layer
+    /** @type {Map<string, DatasetLayer>} */
     this._layersById = new Map()
     // initialiseDatasets.js passes this to datasetRegistry.attachCreateDataset unbound, then
     // calls it as datasetRegistry._createDataset(...) — bind so `this` still resolves here, not to
@@ -34,6 +53,11 @@ export default class OpenLayersLayerAdapter extends MapboxStyleLayerAdapter {
     this.createDataset = this.createDataset.bind(this)
   }
 
+  /**
+   * @param {DatasetDefinition} datasetDefinition
+   * @param {DatasetRegistry<OpenLayersDataset>} datasetRegistry
+   * @returns {OpenLayersDataset}
+   */
   createDataset (datasetDefinition, datasetRegistry) {
     return new OpenLayersDataset(datasetDefinition, datasetRegistry)
   }
@@ -41,6 +65,7 @@ export default class OpenLayersLayerAdapter extends MapboxStyleLayerAdapter {
   // What layer styles are resolved against — see layerBuilders.js's resolveLayerStyle. Symbol
   // images live in the OL provider (registered by _registerSymbols), so a style reads them back
   // from there rather than from a module of its own.
+  /** @returns {OpenLayersStyleContext} */
   get _styleContext () {
     return {
       mapStyleId: this._datasetRegistry.mapStyle?.id,
@@ -111,10 +136,15 @@ export default class OpenLayersLayerAdapter extends MapboxStyleLayerAdapter {
   // ─── Dataset operations ─────────────────────────────────────────────────────
   // addDataset is inherited from MapboxStyleLayerAdapter.
 
+  /**
+   * @param {OpenLayersDataset} registryDataset
+   * @returns {Promise<[void, void]>}
+   */
   _registerPatternsAndSymbols (registryDataset) {
     return Promise.all([this._registerPatterns([registryDataset]), this._registerSymbols([registryDataset])])
   }
 
+  /** @param {string} datasetId */
   removeDataset (datasetId) {
     const registryDataset = this._datasetRegistry.getDataset(datasetId)
     if (!registryDataset) {
@@ -136,6 +166,7 @@ export default class OpenLayersLayerAdapter extends MapboxStyleLayerAdapter {
     }
   }
 
+  /** @param {string} datasetId */
   async applyStyle (datasetId) {
     const registryDataset = this._datasetRegistry.getDataset(datasetId)
     if (!registryDataset) {
@@ -155,10 +186,18 @@ export default class OpenLayersLayerAdapter extends MapboxStyleLayerAdapter {
   // ─── Feature operations ─────────────────────────────────────────────────────
   // Opacity/visibility methods are inherited from MapboxStyleLayerAdapter.
 
+  /**
+   * @param {string} layerId
+   * @param {number} opacity
+   */
   _setLayerOpacity (layerId, opacity) {
     this._layersById.get(layerId)?.setOpacity(opacity)
   }
 
+  /**
+   * @param {string} layerId
+   * @param {'visible' | 'none'} visibility
+   */
   _setLayerVisibility (layerId, visibility) {
     this._layersById.get(layerId)?.setVisible(visibility === 'visible')
   }
@@ -166,6 +205,7 @@ export default class OpenLayersLayerAdapter extends MapboxStyleLayerAdapter {
   // Hidden features are baked into flatStyle's filter (see OpenLayersDataset), so applying the
   // filter means recomputing and re-setting style rather than a separate declarative call like
   // MapLibre's map.setFilter.
+  /** @param {string} datasetId */
   applyFeatureFilter (datasetId) {
     const registryDataset = this._datasetRegistry.getDataset(datasetId)
     if (!registryDataset) {
@@ -176,6 +216,10 @@ export default class OpenLayersLayerAdapter extends MapboxStyleLayerAdapter {
     })
   }
 
+  /**
+   * @param {string} datasetId
+   * @param {FeatureCollection} geojson
+   */
   setData (datasetId, geojson) {
     const { olSource, idStrategy } = this._getGeoJSONSource(datasetId) ?? {}
     if (!olSource) {
@@ -190,7 +234,7 @@ export default class OpenLayersLayerAdapter extends MapboxStyleLayerAdapter {
   /**
    * Add and remove features by id, leaving the rest of the dataset's features in place.
    * @param {string} datasetId
-   * @param {{ add: Object[], remove: Array }} changes - Features to add, and IDs of features to remove
+   * @param {DynamicSourceChanges} changes - Features to add, and IDs of features to remove
    */
   updateData (datasetId, { add, remove }) {
     const { olSource, idStrategy } = this._getGeoJSONSource(datasetId) ?? {}
@@ -211,17 +255,26 @@ export default class OpenLayersLayerAdapter extends MapboxStyleLayerAdapter {
   // ─── Private ─────────────────────────────────────────────────────────────────
 
   // The dataset's OL source, and how its GeoJSON features get their ids
+  /**
+   * @param {string} datasetId
+   * @returns {{ olSource: VectorSource<OlFeature>, idStrategy: string | null } | null}
+   */
   _getGeoJSONSource (datasetId) {
     const registryDataset = this._datasetRegistry.getDataset(datasetId)
-    const olSource = registryDataset && this._sourcesById.get(registryDataset.sourceId)
-    return olSource ? { olSource, idStrategy: registryDataset.idStrategy } : null
+    // Only called for GeoJSON datasets (setData and dynamic sources), whose source is a VectorSource
+    const olSource = /** @type {VectorSource<OlFeature> | undefined} */ (
+      registryDataset && this._sourcesById.get(registryDataset.sourceId)
+    )
+    return olSource && registryDataset ? { olSource, idStrategy: registryDataset.idStrategy } : null
   }
 
   // Registers each pattern's fill with the OL provider ahead of time, at the map's current
   // pixelRatio, so resolveLayerStyle (synchronous) can find it already resolved — mirrors
   // MapLibreLayerAdapter's addPatternsAndSymbolsToMap, which likewise runs before _addLayers
   // reads the dataset's style. See canvasPatternStyle.js for how the fill is used.
+  /** @param {OpenLayersDataset[]} [registryDatasets] */
   async _registerPatterns (registryDatasets = this._datasetRegistry.topLevelDatasets()) {
+    /** @type {ResolvedDatasetStyle[]} */
     const styles = []
     registryDatasets.forEach(registryDataset => this._forEachLeafDataset(registryDataset, leaf => {
       if (leaf.hasPattern) {
@@ -236,7 +289,9 @@ export default class OpenLayersLayerAdapter extends MapboxStyleLayerAdapter {
   // Rasterises and caches each symbol's icon image ahead of time, at the map's current
   // pixelRatio, so OpenLayersDataset.getFlatStyle (synchronous) can find it already resolved —
   // same convention as _registerPatterns.
+  /** @param {OpenLayersDataset[]} [registryDatasets] */
   async _registerSymbols (registryDatasets = this._datasetRegistry.topLevelDatasets()) {
+    /** @type {ResolvedDatasetStyle[]} */
     const styles = []
     registryDatasets.forEach(registryDataset => this._forEachLeafDataset(registryDataset, leaf => {
       if (leaf.hasSymbol) {
@@ -252,6 +307,7 @@ export default class OpenLayersLayerAdapter extends MapboxStyleLayerAdapter {
   // — e.g. its "in" operator requires a real array second argument, where MapLibre also accepts
   // a bare scalar. A hand-authored dataset filter written for MapLibre can hit this; catch per
   // dataset so one bad config can't take down every other dataset's layers.
+  /** @param {OpenLayersDataset} registryDataset */
   _setLayerStyle (registryDataset) {
     const layer = this._layersById.get(registryDataset.id)
     if (!layer) {
@@ -269,10 +325,15 @@ export default class OpenLayersLayerAdapter extends MapboxStyleLayerAdapter {
         layer.set('symbolMeta', registryDataset.getSymbolMeta(this._styleContext))
       }
     } catch (error) {
-      logger.warn(`OpenLayers datasets adapter: failed to build a style for dataset "${registryDataset.id}" — ${error.message}`)
+      // OL's expression parser throws an Error
+      logger.warn(`OpenLayers datasets adapter: failed to build a style for dataset "${registryDataset.id}" — ${/** @type {Error} */ (error).message}`)
     }
   }
 
+  /**
+   * @param {OpenLayersDataset} registryDataset
+   * @param {(leaf: OpenLayersDataset) => void} callback
+   */
   _forEachLeafDataset (registryDataset, callback) {
     if (registryDataset.hasSublayers) {
       registryDataset.sublayers.forEach(sublayer => this._forEachLeafDataset(sublayer, callback))
@@ -284,6 +345,10 @@ export default class OpenLayersLayerAdapter extends MapboxStyleLayerAdapter {
   // Wrapped the same way _setLayerStyle/_addLayers wrap style/layer construction: a malformed
   // dataset config (e.g. a bad tile URL) should log and skip that one dataset, not crash the
   // whole init()/forEachDataset loop for every other dataset sharing it.
+  /**
+   * @param {OpenLayersDataset} registryDataset
+   * @returns {DatasetSource | null | undefined}
+   */
   _getOrCreateSource (registryDataset) {
     const { sourceId } = registryDataset
     if (this._sourcesById.has(sourceId)) {
@@ -293,7 +358,8 @@ export default class OpenLayersLayerAdapter extends MapboxStyleLayerAdapter {
     try {
       olSource = createDatasetSource(registryDataset)
     } catch (error) {
-      logger.warn(`OpenLayers datasets adapter: failed to build a source for dataset "${registryDataset.id}" — ${error.message}`)
+      // The OL source and tile grid constructors throw an Error
+      logger.warn(`OpenLayers datasets adapter: failed to build a source for dataset "${registryDataset.id}" — ${/** @type {Error} */ (error).message}`)
       return null
     }
     if (olSource) {
@@ -302,6 +368,7 @@ export default class OpenLayersLayerAdapter extends MapboxStyleLayerAdapter {
     return olSource
   }
 
+  /** @param {OpenLayersDataset} registryDataset */
   _addLayers (registryDataset) {
     if (registryDataset.hasSublayers) {
       // A sublayer's own geojson/tiles is always undefined (Dataset.tiles/geojson don't
@@ -323,7 +390,8 @@ export default class OpenLayersLayerAdapter extends MapboxStyleLayerAdapter {
       // See _setLayerStyle's comment: a flatStyle built from a hand-authored filter can throw.
       layer = createDatasetLayer(registryDataset, olSource, this._styleContext)
     } catch (error) {
-      logger.warn(`OpenLayers datasets adapter: failed to build a style for dataset "${registryDataset.id}" — ${error.message}`)
+      // OL's expression parser throws an Error
+      logger.warn(`OpenLayers datasets adapter: failed to build a style for dataset "${registryDataset.id}" — ${/** @type {Error} */ (error).message}`)
       return
     }
     this._map.addLayer(layer)

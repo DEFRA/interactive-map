@@ -1,3 +1,5 @@
+/** @typedef {[number, number, number, number]} Bounds [west, south, east, north] */
+
 /**
  * Reads center and zoom for a given map ID from a URL search string.
  * The `search` parameter is accepted explicitly to keep this function pure and testable.
@@ -33,7 +35,9 @@ const getMapStateFromURL = (id, search) => {
 const setMapStateInURL = (id, state, currentHref = window.location.href) => {
   const url = new URL(currentHref || 'http://localhost')
 
+  /** @type {Set<string>} */
   const newKeys = new Set()
+  /** @type {string[]} */
   const newParams = []
 
   if (state.center) {
@@ -47,6 +51,7 @@ const setMapStateInURL = (id, state, currentHref = window.location.href) => {
     newParams.push(`${key}=${state.zoom}`)
   }
 
+  /** @type {string[]} */
   const existingParams = []
   url.searchParams.forEach((value, key) => {
     if (!newKeys.has(key)) {
@@ -68,9 +73,14 @@ const setMapStateInURL = (id, state, currentHref = window.location.href) => {
  * 2. A `bounds` value if provided (used to fit the view on load).
  * 3. The configured `center` and `zoom` defaults.
  *
- * @param {{ id: string, center: [number, number], zoom: number, bounds?: any }} config - Map config.
+ * @param {Object} config - Map config.
+ * @param {string} config.id
+ * @param {[number, number]} config.center
+ * @param {number} config.zoom
+ * @param {Bounds | null} [config.bounds]
+ * @param {string} [config.urlPosition] - `'none'` ignores any state in the URL
  * @param {string} [search] - URL search string. Defaults to `window.location.search`.
- * @returns {{ center: [number, number], zoom: number } | { bounds: any }}
+ * @returns {{ center: [number, number], zoom: number } | { bounds: Bounds }}
  */
 const getInitialMapState = ({ id, center, zoom, bounds, urlPosition = 'sync' }, search = window.location.search) => {
   const savedState = urlPosition === 'none' ? null : getMapStateFromURL(id, search)

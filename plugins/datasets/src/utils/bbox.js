@@ -1,7 +1,18 @@
 /**
+ * @import { Geometry, Position } from 'geojson'
+ * @import { MapProvider } from '../../../../src/types.js'
+ */
+
+/**
+ * Coordinates nested to any depth, as in a GeoJSON geometry.
+ *
+ * @typedef {Position | NestedCoordinates[]} NestedCoordinates
+ */
+
+/**
  * Get the current viewport bbox from a map provider — both providers' getBounds() already
  * return this exact [minX, minY, maxX, maxY] shape in their own projection.
- * @param {Object} mapProvider - Map provider instance (not the raw map)
+ * @param {Pick<MapProvider, 'getBounds'>} mapProvider - Map provider instance (not the raw map)
  * @returns {number[]} bbox as [west, south, east, north] (or [minX, minY, maxX, maxY])
  */
 export const getBboxArray = (mapProvider) => mapProvider.getBounds()
@@ -62,12 +73,13 @@ export const bboxIntersects = (a, b) => {
 
 /**
  * Get bbox from a GeoJSON geometry
- * @param {Object} geometry - GeoJSON geometry
+ * @param {Geometry} geometry - GeoJSON geometry
  * @returns {number[]} bbox as [west, south, east, north]
  */
 export const getGeometryBbox = (geometry) => {
   let minX = Infinity; let minY = Infinity; let maxX = -Infinity; let maxY = -Infinity
 
+  /** @param {Position} coord */
   const processCoord = (coord) => {
     minX = Math.min(minX, coord[0])
     minY = Math.min(minY, coord[1])
@@ -75,11 +87,15 @@ export const getGeometryBbox = (geometry) => {
     maxY = Math.max(maxY, coord[1])
   }
 
+  /**
+   * @param {NestedCoordinates} coords
+   * @param {number} depth - how deeply `coords` is nested; a position is at depth 0
+   */
   const processCoords = (coords, depth) => {
     if (depth === 0) {
-      processCoord(coords)
+      processCoord(/** @type {Position} */ (coords))
     } else {
-      coords.forEach(c => processCoords(c, depth - 1))
+      /** @type {NestedCoordinates[]} */ (coords).forEach(c => processCoords(c, depth - 1))
     }
   }
 
@@ -108,7 +124,8 @@ export const getGeometryBbox = (geometry) => {
       })
       break
     default:
-      throw new Error(`Unsupported geometry type: ${geometry.type}`)
+      // Reached only with input that is not valid GeoJSON
+      throw new Error(`Unsupported geometry type: ${/** @type {{ type: string }} */ (geometry).type}`)
   }
 
   return [minX, minY, maxX, maxY]

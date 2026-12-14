@@ -1,7 +1,7 @@
 // @ts-check
-const path = require('node:path');
-const { getBabelOptions } = require('@docusaurus/babel');
-require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
+const path = require('node:path')
+const { getBabelOptions } = require('@docusaurus/babel')
+require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true })
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -72,13 +72,13 @@ const config = {
   ],
 
   plugins: [
-    function customCssPlugin() {
+    function customCssPlugin () {
       return {
         name: 'custom-css',
-        getClientModules() {
-          return [require.resolve('./docs/assets/css/docusaurus.scss')];
+        getClientModules () {
+          return [require.resolve('./docs/assets/css/docusaurus.scss')]
         },
-      };
+      }
     },
     // Maps only render in the browser, and maplibre-gl only exports an `import`
     // condition, which the server build doesn't resolve.
@@ -86,22 +86,22 @@ const config = {
     // The client build must emit MapLibre's worker as a file. The GOV.UK theme types
     // every .mjs file as `javascript/auto`, which would bundle the worker as a module
     // instead, so this rule is added last, after all plugins' rules, to take precedence.
-    function maplibrePlugin() {
+    function maplibrePlugin () {
       return {
         name: 'maplibre',
-        configureWebpack(_webpackConfig, isServer) {
+        configureWebpack (_webpackConfig, isServer) {
           if (isServer) {
-            return { resolve: { alias: { 'maplibre-gl$': false } } };
+            return { resolve: { alias: { 'maplibre-gl$': false } } }
           }
           return {
             plugins: [{
-              apply(compiler) {
-                compiler.options.module.rules.push({ test: /maplibre-gl-worker\.mjs$/, type: 'asset/resource' });
+              apply (compiler) {
+                compiler.options.module.rules.push({ test: /maplibre-gl-worker\.mjs$/, type: 'asset/resource' })
               },
             }],
-          };
+          }
         },
-      };
+      }
     },
     [
       '@docusaurus/plugin-content-docs',
@@ -204,6 +204,6 @@ const config = {
       },
     },
   },
-};
+}
 
-module.exports = config;
+module.exports = config

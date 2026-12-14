@@ -2,10 +2,60 @@ import { debounce } from '../../../src/utils/debounce.js'
 import { throttle } from '../../../src/utils/throttle.js'
 import { ZOOM_TOLERANCE } from './defaults.js'
 
+/**
+ * @import OlMap from 'ol/Map.js'
+ * @import View from 'ol/View.js'
+ * @import MapBrowserEvent from 'ol/MapBrowserEvent.js'
+ * @import BaseEvent from 'ol/events/Event.js'
+ * @import Source from 'ol/source/Source.js'
+ * @import { Pixel } from 'ol/pixel.js'
+ * @import { EventBus } from '../../../src/types.js'
+ */
+
+/**
+ * An OpenLayers event listener. Written as a method type so that a listener can declare the
+ * event class its event type is dispatched with, such as MapBrowserEvent.
+ *
+ * @typedef {{ bivarianceHack(event: BaseEvent): void }['bivarianceHack']} Listener
+ */
+
+/**
+ * An OpenLayers object that dispatches events: the map, the view or a source.
+ *
+ * @typedef {{ on(type: string, listener: Listener): unknown, un(type: string, listener: Listener): unknown }}
+ *   ListenerTarget
+ */
+
+/** @typedef {(target: ListenerTarget, type: string, handler: Listener) => void} AddListener */
+
+/**
+ * @typedef {Object} MoveEventsOptions
+ * @property {OlMap} map
+ * @property {View} view
+ * @property {(name: string) => void} emit - emits an event with the current map state
+ * @property {EventBus} eventBus
+ * @property {Record<string, string>} events
+ * @property {AddListener} on
+ * @property {Array<{ cancel: () => void }>} debouncers
+ */
+
+/**
+ * @typedef {Object} MapEventsOptions
+ * @property {OlMap} map
+ * @property {Source} source - the base map style's source
+ * @property {Record<string, string>} events
+ * @property {EventBus} eventBus
+ * @property {() => number} getZoom
+ * @property {() => [number, number]} getCenter
+ * @property {() => [number, number, number, number]} getBounds
+ * @property {() => number} getResolution
+ */
+
 const DEBOUNCE_IDLE_TIME = 500
 const MOVE_THROTTLE_TIME = 10
 const DRAG_TOLERANCE = 6
 
+/** @param {MoveEventsOptions} options */
 function attachMoveEvents ({ map, view, emit, eventBus, events, on, debouncers }) {
   let moving = false
 
@@ -34,14 +84,16 @@ function attachMoveEvents ({ map, view, emit, eventBus, events, on, debouncers }
   })
 }
 
+/** @param {Pick<MoveEventsOptions, 'map' | 'eventBus' | 'events' | 'on'>} options */
 function attachClickEvents ({ map, eventBus, events, on }) {
+  /** @type {Pixel | null} */
   let pointerDownPixel = null
 
-  on(map, 'pointerdown', (e) => {
+  on(map, 'pointerdown', /** @param {MapBrowserEvent} e */ (e) => {
     pointerDownPixel = e.pixel
   })
 
-  on(map, 'click', (e) => {
+  on(map, 'click', /** @param {MapBrowserEvent} e */ (e) => {
     if (pointerDownPixel) {
       const dx = e.pixel[0] - pointerDownPixel[0]
       const dy = e.pixel[1] - pointerDownPixel[1]
@@ -56,6 +108,12 @@ function attachClickEvents ({ map, eventBus, events, on }) {
   })
 }
 
+/**
+ * Listens for map, view and source events and emits the matching app events.
+ *
+ * @param {MapEventsOptions} options
+ * @returns {{ setSource: (newSource: Source) => void, remove: () => void }}
+ */
 export function attachMapEvents ({
   map,
   source,
@@ -67,8 +125,11 @@ export function attachMapEvents ({
   getResolution
 }) {
   let destroyed = false
+  /** @type {Array<[ListenerTarget, string, Listener]>} */
   const listeners = []
+  /** @type {Array<[ListenerTarget, string, Listener]>} */
   let sourceListeners = []
+  /** @type {Array<{ cancel: () => void }>} */
   const debouncers = []
 
   const view = map.getView()
@@ -88,6 +149,7 @@ export function attachMapEvents ({
     }
   }
 
+  /** @param {string} name */
   const emit = (name) => {
     const state = getMapState()
     if (state) {
@@ -95,11 +157,13 @@ export function attachMapEvents ({
     }
   }
 
+  /** @type {AddListener} */
   const on = (target, type, handler) => {
     target.on(type, handler)
     listeners.push([target, type, handler])
   }
 
+  /** @type {AddListener} */
   const onSource = (target, type, handler) => {
     target.on(type, handler)
     sourceListeners.push([target, type, handler])
@@ -116,6 +180,7 @@ export function attachMapEvents ({
   const emitDataChange = debounce(() => emit(events.MAP_DATA_CHANGE), DEBOUNCE_IDLE_TIME)
   debouncers.push(emitDataChange)
 
+  /** @param {Source} newSource */
   const setSource = (newSource) => {
     if (destroyed) {
       return

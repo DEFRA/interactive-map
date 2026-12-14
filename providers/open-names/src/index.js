@@ -1,3 +1,11 @@
+/** @import { ReverseGeocodeProviderDescriptor, TransformRequestFn } from '../../../src/types.js' */
+
+/**
+ * Create the OS Names reverse geocode provider descriptor.
+ *
+ * @param {{ url?: string, transformRequest?: TransformRequestFn }} [config]
+ * @returns {ReverseGeocodeProviderDescriptor}
+ */
 export default function (config = {}) {
   return {
     ...config,

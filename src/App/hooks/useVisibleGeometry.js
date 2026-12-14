@@ -9,10 +9,44 @@ import { MAP_PANEL_SLOT_REFS } from '../../config/mapPanelSlots.js'
 import { getPanelElementId } from '../../utils/getPanelElementId.js'
 import { getScreenBox, getRelativeBox, isOverlapping } from '../../utils/screenBox.js'
 
+/**
+ * @import { GeoJsonShape, LayoutRefs, MapProvider, MapStateValues, PanelDefinition } from '../../types.js'
+ * @import { OverriddenFitToBounds } from './useMapProviderOverrides.js'
+ */
+
+/**
+ * The payload of the APP_PANEL_OPENED event. A panel that opens as it's added also sends its
+ * visibleGeometry options.
+ *
+ * @typedef {{ panelId: string, slot?: string, props?: unknown, pluginId?: string }
+ *   & Partial<Pick<PanelDefinition, 'visibleGeometry' | 'preferPan' | 'paddingPercent'>>} PanelOpenedEvent
+ */
+
 // Only panels over the map can hide the geometry
-const isOverMap = (panel, layoutRefs) => MAP_PANEL_SLOT_REFS.some(refName => layoutRefs[refName]?.current?.contains(panel))
+/**
+ * @param {Element} panel
+ * @param {LayoutRefs} layoutRefs
+ * @returns {boolean}
+ */
+const isOverMap = (panel, layoutRefs) =>
+  MAP_PANEL_SLOT_REFS.some(refName =>
+    layoutRefs[/** @type {keyof LayoutRefs} */ (refName)]?.current?.contains(panel)
+  )
+
+/**
+ * @typedef {Object} IsUnderPanelOptions
+ * @property {GeoJsonShape} visibleGeometry
+ * @property {DOMRect} panelRect
+ * @property {MapProvider} mapProvider
+ * @property {HTMLElement | null | undefined} viewport
+ * @property {MapStateValues['mapSize']} mapSize
+ */
 
 // Whether any of the geometry's bounding box is under the panel, both measured relative to the viewport
+/**
+ * @param {IsUnderPanelOptions} options
+ * @returns {boolean}
+ */
 const isUnderPanel = ({ visibleGeometry, panelRect, mapProvider, viewport, mapSize }) => {
   if (!viewport) {
     return false
@@ -36,6 +70,7 @@ export const useVisibleGeometry = () => {
       return undefined
     }
 
+    /** @param {PanelOpenedEvent} event */
     const handlePanelOpened = ({ panelId, ...openedOptions }) => {
       const { panelConfig: config, panelRegistry: registry, evaluateProp: evaluate } = latestRef.current
       const resolvedConfig = config?.[panelId] ? config : (registry?.getPanelConfig() ?? config)
@@ -68,7 +103,10 @@ export const useVisibleGeometry = () => {
 
         // The panel has a size, so the safe zone now allows for it. With preferPan, the map pans
         // to centre the geometry in the safe zone, only zooming out if it doesn't fit.
-        mapProvider.fitToBounds(visibleGeometry, { preferPan, paddingPercent })
+        // useMapProviderOverrides replaces fitToBounds with one that takes these options
+        /** @type {OverriddenFitToBounds} */ (mapProvider.fitToBounds)(
+          visibleGeometry, { preferPan, paddingPercent }
+        )
       }
 
       // Start waiting for panel to exist with a measurable size

@@ -2,7 +2,16 @@ import { pollUntil, patchSourceData } from './sourceData.js'
 import { createSnapInstance, ensureSnapLayer } from './snapInstance.js'
 import { SNAP_HELPER_LAYER, DRAW_HOT_SOURCE } from './constants.js'
 
-/** Re-patch the source and restore the snap layer whenever the style reloads */
+/** @import MapboxDraw from '@mapbox/mapbox-gl-draw' */
+/** @import { DrawMap, SnapConfig } from '../types.js' */
+
+/**
+ * Re-patch the source and restore the snap layer whenever the style reloads
+ *
+ * @param {DrawMap} map
+ * @param {MapboxDraw} draw
+ * @param {SnapConfig} config
+ */
 export function registerStyleLoadHandler (map, draw, config) {
   map.on('style.load', () => {
     pollUntil(
@@ -18,7 +27,11 @@ export function registerStyleLoadHandler (map, draw, config) {
   })
 }
 
-/** Suppress snap processing during zoom and reset the indicator afterwards */
+/**
+ * Suppress snap processing during zoom and reset the indicator afterwards
+ *
+ * @param {DrawMap} map
+ */
 export function registerZoomHandlers (map) {
   // Suppress snap processing during zoom (indicator freezes in place)
   map.on('zoomstart', () => {

@@ -1,6 +1,15 @@
 import Extent from '@arcgis/core/geometry/Extent.js'
 import Point from '@arcgis/core/geometry/Point.js'
 
+/** @import { GeoJSON, Position } from 'geojson' */
+/** @import { Sides } from '../../../../src/types.js' */
+
+/**
+ * Create an ESRI Extent in EPSG:27700 from [minX, minY, maxX, maxY].
+ *
+ * @param {[number, number, number, number] | number[] | null | undefined} coords
+ * @returns {Extent | undefined}
+ */
 const getExtentFromFlatCoords = (coords) => {
   return coords
     ? new Extent({
@@ -13,6 +22,12 @@ const getExtentFromFlatCoords = (coords) => {
     : undefined
 }
 
+/**
+ * Create an ESRI Point in EPSG:27700 from [easting, northing].
+ *
+ * @param {[number, number] | number[] | null | undefined} coords
+ * @returns {Point | undefined}
+ */
 const getPointFromFlatCoords = (coords) => {
   return coords
     ? new Point({
@@ -23,6 +38,12 @@ const getPointFromFlatCoords = (coords) => {
     : undefined
 }
 
+/**
+ * Add every position in a GeoJSON object to `acc`.
+ *
+ * @param {GeoJSON | null | undefined} obj
+ * @param {Position[]} acc
+ */
 const collectCoords = (obj, acc) => {
   if (!obj) { return }
   if (obj.type === 'FeatureCollection') {
@@ -32,10 +53,11 @@ const collectCoords = (obj, acc) => {
   } else if (obj.type === 'GeometryCollection') {
     obj.geometries.forEach(geometry => collectCoords(geometry, acc))
   } else {
+    /** @param {unknown} coords */
     const flatten = (coords) => {
       if (!Array.isArray(coords)) { return }
       if (typeof coords[0] === 'number') {
-        acc.push(coords)
+        acc.push(/** @type {Position} */ (coords))
       } else {
         coords.forEach(flatten)
       }
@@ -47,25 +69,26 @@ const collectCoords = (obj, acc) => {
 /**
  * Get an ESRI Extent from any GeoJSON object (Feature, FeatureCollection, or geometry).
  *
- * @param {object} geojson - GeoJSON Feature, FeatureCollection, or geometry
- * @returns {import('@arcgis/core/geometry/Extent.js').default}
+ * @param {GeoJSON} geojson - GeoJSON Feature, FeatureCollection, or geometry
+ * @returns {Extent}
  */
 const getBboxFromGeoJSON = (geojson) => {
+  /** @type {Position[]} */
   const points = []
   collectCoords(geojson, points)
   const xs = points.map(p => p[0])
   const ys = points.map(p => p[1])
-  return getExtentFromFlatCoords([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)])
+  return /** @type {Extent} */ (getExtentFromFlatCoords([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]))
 }
 
 /**
  * Grow an extent so that fitting it to the view keeps `padding` pixels clear around the
  * original extent, inside the view's own padding. MapView.goTo has no padding option.
  *
- * @param {import('@arcgis/core/geometry/Extent.js').default} extent
+ * @param {Extent} extent
  * @param {{ top: number, right: number, bottom: number, left: number }} padding - Pixels.
- * @param {{ width: number, height: number, padding?: object }} view - The MapView.
- * @returns {import('@arcgis/core/geometry/Extent.js').default}
+ * @param {{ width: number, height: number, padding?: Partial<Sides> | null }} view - The MapView.
+ * @returns {Extent}
  */
 const padExtent = (extent, padding, { width, height, padding: viewPadding }) => {
   const availableWidth = width - (viewPadding?.left ?? 0) - (viewPadding?.right ?? 0) - padding.left - padding.right

@@ -1,4 +1,20 @@
+/** @import { PluginManifest } from '../../types.js' */
+
+/**
+ * Merges a plugin's manifest overrides into its manifest. Buttons, panels, controls and icons are
+ * merged by id; other properties in `override` replace those in `base`.
+ *
+ * @param {PluginManifest} [base]
+ * @param {PluginManifest} [override]
+ * @returns {PluginManifest}
+ */
 export function mergeManifests (base = {}, override = {}) {
+  /**
+   * @template {{ id: string }} T
+   * @param {T[]} [baseArr]
+   * @param {T[]} [overrideArr]
+   * @returns {T[]}
+   */
   const mergeById = (baseArr = [], overrideArr = []) => {
     if (!Array.isArray(baseArr)) {
       baseArr = []

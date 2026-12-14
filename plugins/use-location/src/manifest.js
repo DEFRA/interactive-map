@@ -3,11 +3,15 @@ import { initialState, actions } from './reducer.js'
 import { UseLocationInit } from './UseLocationInit.jsx'
 import { UseLocation } from './UseLocation.jsx'
 
+/** @import { ButtonBreakpointConfig, PluginManifest } from '../../../src/types.js' */
+
+/** @type {ButtonBreakpointConfig} */
 const buttonSlot = {
   slot: 'right-top',
   showLabel: false
 }
 
+/** @type {PluginManifest} */
 export const manifest = {
   InitComponent: UseLocationInit,
 

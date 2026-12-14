@@ -1,5 +1,19 @@
 import { logger } from '../../../../src/services/logger.js'
 
+/**
+ * @import { FeatureCollection } from 'geojson'
+ * @import { DatasetsApiContext } from '../types.js'
+ */
+
+/**
+ * Replace the GeoJSON data of a dataset. Has no effect on vector tile or `dynamicGeoJSON`
+ * datasets: use {@link refreshDataset} to reload a `dynamicGeoJSON` one.
+ *
+ * @param {DatasetsApiContext} context - Supplied by the map: callers don't pass it.
+ * @param {FeatureCollection} geojson - The new data.
+ * @param {Object} scope - The dataset to replace the data of.
+ * @param {string} scope.datasetId - ID of the dataset to replace the data of.
+ */
 export const setData = ({ pluginState: { datasetRegistry }, mapProvider }, geojson, { datasetId }) => {
   const registryDataset = datasetRegistry.getDataset(datasetId)
   if (!registryDataset) {

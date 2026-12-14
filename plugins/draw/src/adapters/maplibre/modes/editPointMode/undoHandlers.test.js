@@ -1,4 +1,5 @@
 import { createHarness } from './__helpers__/harness.js'
+import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
 
 // fireGeometryChange/emitGeometryValidation/pushUndo are the shared mixin from
 // utils/geometryValidation.js — their own behaviour is covered by
@@ -12,7 +13,7 @@ describe('undoHandlers', () => {
     map.fire.mockClear()
     ctx.pushUndo({ type: 'move_point', featureId: 'feat-1', vertexIndex: 0 })
     jest.runAllTimers()
-    expect(map.fire).toHaveBeenCalledWith('draw.geometrychange', expect.objectContaining({ phase: 'change' }))
+    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, expect.objectContaining({ phase: 'change' }))
     jest.useRealTimers()
   })
 
@@ -42,10 +43,10 @@ describe('undoHandlers', () => {
       jest.useFakeTimers()
       const { ctx, map } = createHarness()
       map.fire.mockClear()
-      map.fire('draw.setgeometry', { geometry: { type: 'Point', coordinates: [7, 8] } })
+      map.fire(CUSTOM_DRAW_EVENTS.SET_GEOMETRY, { geometry: { type: 'Point', coordinates: [7, 8] } })
       expect(ctx.getFeature('feat-1').coordinates).toEqual([7, 8])
       jest.runAllTimers()
-      expect(map.fire).toHaveBeenCalledWith('draw.geometrychange', expect.objectContaining({ phase: 'change' }))
+      expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, expect.objectContaining({ phase: 'change' }))
       jest.useRealTimers()
     })
 
@@ -53,13 +54,13 @@ describe('undoHandlers', () => {
       jest.useFakeTimers()
       const { ctx, state, map } = createHarness()
       const original = [...ctx.getFeature('feat-1').coordinates]
-      map.fire('draw.setgeometry', { geometry: { type: 'Point', coordinates: [7, 8] } })
+      map.fire(CUSTOM_DRAW_EVENTS.SET_GEOMETRY, { geometry: { type: 'Point', coordinates: [7, 8] } })
       jest.runAllTimers()
       map.fire.mockClear()
       ctx.handleUndo(state)
       expect(ctx.getFeature('feat-1').coordinates).toEqual(original)
       jest.runAllTimers()
-      expect(map.fire).toHaveBeenCalledWith('draw.geometrychange', expect.objectContaining({ phase: 'change' }))
+      expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, expect.objectContaining({ phase: 'change' }))
       jest.useRealTimers()
     })
 

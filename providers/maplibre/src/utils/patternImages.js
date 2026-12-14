@@ -1,5 +1,9 @@
 import { getEffectivePixelRatio } from '../../../../src/utils/patternUtils.js'
 import { RecentImageSets } from '../../../../src/utils/recentImageSets.js'
+/**
+ * @import { Map as MaplibreMap } from 'maplibre-gl'
+ * @import { PatternRegistry, PatternStyle } from '../../../../src/types.js'
+ */
 
 /**
  * The MapLibre provider's pattern images, in the map's own image store (map.addImage). One per
@@ -10,7 +14,7 @@ import { RecentImageSets } from '../../../../src/utils/recentImageSets.js'
 export class PatternImages {
   recentImageSets = new RecentImageSets()
 
-  /** @param {Object} map - MapLibre map instance */
+  /** @param {MaplibreMap} map - MapLibre map instance */
   constructor (map) {
     this.map = map
   }
@@ -19,14 +23,15 @@ export class PatternImages {
    * Rasterises and adds each pattern's image to the map. Images the map already has are reused,
    * and styles that resolve to the same image are only rasterised once.
    *
-   * @param {Object[]} styleArray - pattern style configs (fillPattern/fillPatternSvgContent plus colours)
+   * @param {PatternStyle[]} styleArray - pattern style configs (fillPattern/fillPatternSvgContent plus colours)
    * @param {string} mapStyleId
-   * @param {Object} patternRegistry
+   * @param {PatternRegistry} patternRegistry
    * @param {number} pixelRatio - Device pixel ratio × map size scale factor
    * @returns {Promise<void>}
    */
   async registerPatterns (styleArray, mapStyleId, patternRegistry, pixelRatio) {
     const { map } = this
+    /** @type {Map<string, PatternStyle>} */
     const stylesByImageId = new Map()
     styleArray.forEach((style) => {
       const imageId = patternRegistry.getPatternImageId(style, mapStyleId, pixelRatio)

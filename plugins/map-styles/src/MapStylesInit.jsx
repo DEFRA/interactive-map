@@ -2,6 +2,13 @@
 import { useEffect } from 'react'
 import { EVENTS } from '../../../src/config/events.js'
 
+/** @import { MapStylesContext } from './types.js' */
+
+/**
+ * Sends the plugin's map styles to the map once the app is ready.
+ *
+ * @param {MapStylesContext} props
+ */
 export function MapStylesInit ({ pluginConfig, services }) {
   const { eventBus } = services
 
@@ -12,7 +19,9 @@ export function MapStylesInit ({ pluginConfig, services }) {
   useEffect(() => {
     eventBus.on(EVENTS.APP_READY, handler)
 
-    return () => eventBus.off(EVENTS.APP_READY, handler)
+    return () => {
+      eventBus.off(EVENTS.APP_READY, handler)
+    }
   }, [])
 
   return <></> // no UI output, just side effects

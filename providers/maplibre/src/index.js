@@ -3,6 +3,7 @@
  * @typedef {import('../../../src/types.js').MapProviderLoadResult} MapProviderLoadResult
  * @typedef {import('../../../src/types.js').MapProviderConfig} MapProviderConfig
  * @typedef {import('../../../src/types.js').MaplibreProviderConfig} MaplibreProviderConfig
+ * @typedef {import('./utils/coordinates.js').CrsProjection} CrsProjection
  */
 
 import { getWebGL } from './utils/detectWebgl.js'
@@ -40,7 +41,8 @@ function supportsModernMaplibre () {
  * @returns {string|undefined}
  */
 function getUnsupportedReason () {
-  if (document.documentMode) {
+  // documentMode exists only in Internet Explorer
+  if (/** @type {Document & { documentMode?: number }} */ (document).documentMode) {
     return 'Internet Explorer is not supported'
   }
   const webGL = getWebGL(['webgl2'])
@@ -88,7 +90,7 @@ export default function createMapLibreProvider (config = {}) {
 
       const MapProvider = (await import(/* webpackChunkName: "im-maplibre-provider" */ './maplibreProvider.js')).default
 
-      /** @type {MapProviderConfig} */
+      /** @type {MapProviderConfig & MaplibreProviderConfig & { crsProjection: CrsProjection | null }} */
       const mapProviderConfig = {
         ...config,
         crs,

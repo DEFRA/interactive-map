@@ -1,3 +1,13 @@
+/** @import { MapStyleConfig } from '../types.js' */
+
+/**
+ * @typedef {Object} ThemeColors
+ * @property {string} haloColor
+ * @property {string} selectedColor
+ * @property {string} activeColor
+ * @property {string} foregroundColor
+ */
+
 /**
  * Canonical colour values for light and dark map colour schemes.
  * These are the single source of truth for map overlay colours —
@@ -6,6 +16,8 @@
  *
  * Per-style overrides take precedence: set `haloColor`, `selectedColor`, `activeColor`, or
  * `foregroundColor` directly on a `MapStyleConfig` to override these defaults.
+ *
+ * @type {Record<'light' | 'dark', ThemeColors>}
  */
 export const THEME_COLORS = {
   light: {
@@ -28,11 +40,11 @@ export const THEME_COLORS = {
  * Stored in `mapState.mapTheme` so plugins can read resolved values without
  * importing from core.
  *
- * @param {import('../types.js').MapStyleConfig|null} mapStyle
- * @returns {{ haloColor: string, selectedColor: string, foregroundColor: string }}
+ * @param {MapStyleConfig | null} [mapStyle]
+ * @returns {ThemeColors}
  */
 export const resolveMapTheme = (mapStyle) => {
-  const scheme = THEME_COLORS[mapStyle?.mapColorScheme] ?? THEME_COLORS.light
+  const scheme = THEME_COLORS[mapStyle?.mapColorScheme ?? 'light'] ?? THEME_COLORS.light
   return {
     haloColor: mapStyle?.haloColor ?? scheme.haloColor,
     selectedColor: mapStyle?.selectedColor ?? scheme.selectedColor,
@@ -46,8 +58,8 @@ export const resolveMapTheme = (mapStyle) => {
  * falling back to the appropriate scheme defaults when not explicitly set.
  * Suitable for spreading directly into a React `style` prop.
  *
- * @param {import('../types.js').MapStyleConfig|null} mapStyle
- * @returns {Object} CSS custom property object
+ * @param {MapStyleConfig | null} [mapStyle]
+ * @returns {Record<string, string>} CSS custom property object
  */
 export const getMapThemeVars = (mapStyle) => {
   const { haloColor, selectedColor, activeColor, foregroundColor } = resolveMapTheme(mapStyle)

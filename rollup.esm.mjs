@@ -160,7 +160,7 @@ const babelPlugin = () => babel({
   // This avoids transpiling classes, arrow functions, async/await etc.
   // into verbose ES5 — the single biggest driver of ESM bundle size.
   presets: [
-    ['@babel/preset-env', { targets: { chrome: '92', edge: '92', firefox: '90', safari: '15.4', ios: '15.4' }, bugfixes: true }],
+    ['@babel/preset-env', { targets: { chrome: '92', edge: '92', firefox: '90', safari: '15.4', ios: '15.4' } }],
     ['@babel/preset-react', { runtime: 'automatic' }]
   ]
 })
@@ -250,11 +250,12 @@ export const createESMConfig = (entryPath, outDir, isCore = false, manualChunks 
       ...(isCore ? [removeFullCssPlugin(cssDir), recordEntryModulesPlugin()] : []),
 
       // Only runs when ANALYZE=1 is set; writes stats to dist/stats/<name>.html
-      ...(process.env.ANALYZE ? [visualizer({
-        filename: path.resolve(__dirname, 'dist/stats', `${outDir.replace(/\//g, '-')}.html`), // NOSONAR replaceAll() requires Chrome 84 or later
-        open: false,
-        gzipSize: true
-      })]
+      ...(process.env.ANALYZE
+        ? [visualizer({
+            filename: path.resolve(__dirname, 'dist/stats', `${outDir.replace(/\//g, '-')}.html`), // NOSONAR replaceAll() requires Chrome 84 or later
+            open: false,
+            gzipSize: true
+          })]
         : [])
     ],
 
