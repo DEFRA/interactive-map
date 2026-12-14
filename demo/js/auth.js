@@ -23,15 +23,21 @@ const transformVtsRequest3857 = (url, resourceType) => {
   let headers = {}
 
   // OS Vector Tile API
-  if (resourceType !== 'Style' && url.startsWith('https://api.os.uk')) {
-    url = new URL(url)
-    if (!url.searchParams.has('key')) {
-      url.searchParams.append('key', process.env.OS_CLIENT_ID)
+  if (resourceType !== 'Style') {
+    try {
+      const requestUrl = new URL(url)
+      if (requestUrl.protocol === 'https:' && requestUrl.hostname === 'api.os.uk') {
+        if (!requestUrl.searchParams.has('key')) {
+          requestUrl.searchParams.append('key', process.env.OS_CLIENT_ID)
+        }
+        if (!requestUrl.searchParams.has('srs')) {
+          requestUrl.searchParams.append('srs', 3857)
+        }
+        url = new Request(requestUrl).url
+      }
+    } catch (e) {
+      // Ignore invalid URLs and return the original value unchanged.
     }
-    if (!url.searchParams.has('srs')) {
-      url.searchParams.append('srs', 3857)
-    }
-    url = new Request(url).url
   }
 
   return {
