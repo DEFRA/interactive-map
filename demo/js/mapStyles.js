@@ -29,7 +29,7 @@ const openMapStyles = [{
 }, {
   id: 'night',
   label: 'Night',
-  url: process.env.NIGHT_URL,
+  url: process.env.OZS_NIGHT_URL,
   mapColorScheme: 'dark',
   appColorScheme: 'dark',
   thumbnail: '',
@@ -39,7 +39,7 @@ const openMapStyles = [{
 }, {
   id: 'deuteranopia',
   label: 'Deuteranopia',
-  url: process.env.DEUTERANOPIA_URL,
+  url: process.env.OZS_DEUTERANOPIA_URL,
   thumbnail: '',
   logo: OS_LOGO,
   logoAltText: OS_LOGO_ALT,
@@ -47,7 +47,7 @@ const openMapStyles = [{
 }, {
   id: 'tritanopia',
   label: 'Tritanopia',
-  url: process.env.TRITANOPIA_URL,
+  url: process.env.OZS_TRITANOPIA_URL,
   thumbnail: '',
   logo: OS_LOGO,
   logoAltText: OS_LOGO_ALT,

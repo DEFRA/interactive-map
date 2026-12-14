@@ -1,5 +1,6 @@
 // Non-passthrough debounce: captures fn without calling it so tests can control when it fires
 import { attachMapEvents } from './mapEvents.js'
+import { EVENTS } from '../../../src/config/events.js'
 
 const mockDebounceFns = []
 
@@ -20,14 +21,14 @@ jest.mock('../../../src/utils/throttle.js', () => ({
 }))
 
 const events = {
-  MAP_LOADED: 'map:loaded',
-  MAP_FIRST_IDLE: 'map:firstidle',
-  MAP_MOVE_START: 'map:movestart',
-  MAP_MOVE: 'map:move',
-  MAP_MOVE_END: 'map:moveend',
-  MAP_CLICK: 'map:click',
-  MAP_RENDER: 'map:render',
-  MAP_DATA_CHANGE: 'map:datachange'
+  MAP_LOADED: EVENTS.MAP_LOADED,
+  MAP_FIRST_IDLE: EVENTS.MAP_FIRST_IDLE,
+  MAP_MOVE_START: EVENTS.MAP_MOVE_START,
+  MAP_MOVE: EVENTS.MAP_MOVE,
+  MAP_MOVE_END: EVENTS.MAP_MOVE_END,
+  MAP_CLICK: EVENTS.MAP_CLICK,
+  MAP_RENDER: EVENTS.MAP_RENDER,
+  MAP_DATA_CHANGE: EVENTS.MAP_DATA_CHANGE
 }
 
 function makeTarget () {

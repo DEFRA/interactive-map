@@ -12,23 +12,68 @@ import { getFitMove } from '../../utils/getFitMove.js'
 import { getScreenBox, getBoxCenter } from '../../utils/screenBox.js'
 import { resetView } from '../../utils/resetView.js'
 
+/**
+ * @import { AppConfig, EventBus, FitToBoundsOptions, LayoutRefs, MapProvider, MapStateValues,
+ *   Sides } from '../../types.js'
+ * @import { FitMove } from '../../utils/getFitMove.js'
+ * @import { ScreenBox } from '../../utils/screenBox.js'
+ */
+
+/** @typedef {Parameters<MapProvider['fitToBounds']>[0]} FitBounds */
+
+/**
+ * The options the overridden fitToBounds accepts: the public options, the padding the map provider's own
+ * fitToBounds takes, or the boolean skipPaddingCalc.
+ *
+ * @typedef {(FitToBoundsOptions & { skipPaddingCalc?: boolean, padding?: Sides }) | boolean} OverrideFitOptions
+ */
+
+/**
+ * The map provider's fitToBounds once overridden here.
+ *
+ * @typedef {(bounds: FitBounds, options?: OverrideFitOptions) => void} OverriddenFitToBounds
+ */
+
+/**
+ * A move the map can make: none, a pan to centre a coordinate, or a fit with an optional margin in map
+ * pixels.
+ *
+ * @typedef {{ type: 'none' } | { type: 'pan', center: [number, number] } | { type: 'fit', margin?: Sides }} MapMove
+ */
+
+/** @type {MapMove} */
 const FIT_WITHOUT_MARGIN = { type: 'fit' }
 
 // fitToBounds' second argument was the boolean skipPaddingCalc, still accepted
+/**
+ * @param {OverrideFitOptions} [options]
+ * @returns {Exclude<OverrideFitOptions, boolean>}
+ */
 const toFitOptions = (options) => typeof options === 'boolean' ? { skipPaddingCalc: options } : (options ?? {})
 
-const hasMargin = (margin) => Object.values(margin).some(value => value > 0)
+const hasMargin = (/** @type {Sides} */ margin) => Object.values(margin).some(value => value > 0)
 
 // The open side panels, relative to the viewport. The safe zone leaves out small ones, so they
 // are checked separately. Drawer panels are always within the safe zone.
+/**
+ * @param {LayoutRefs} layoutRefs
+ * @param {HTMLElement} viewport
+ * @returns {ScreenBox[]}
+ */
 const getPanelBoxes = (layoutRefs, viewport) => {
   const origin = viewport.getBoundingClientRect()
-  return SIDE_PANEL_SLOT_REFS.flatMap(refName => getOpenPanelBoxes(layoutRefs[refName], origin))
+  return SIDE_PANEL_SLOT_REFS.flatMap(refName =>
+    getOpenPanelBoxes(layoutRefs[/** @type {keyof LayoutRefs} */ (refName)], origin))
 }
 
 // Turns a move worked out in CSS pixels into one the map can make. A pan becomes the coordinate to
 // centre in the safe zone: whatever is that far from its centre now. A fit's margin goes into map
 // pixels, which differ from CSS pixels at the larger map sizes.
+/**
+ * @param {FitMove} move
+ * @param {{ safeZone: ScreenBox, mapProvider: MapProvider, scale: number }} options
+ * @returns {MapMove}
+ */
 const toMapMove = (move, { safeZone, mapProvider, scale }) => {
   if (move.type === 'pan') {
     const [offsetX, offsetY] = move.offset
@@ -42,7 +87,22 @@ const toMapMove = (move, { safeZone, mapProvider, scale }) => {
   return move
 }
 
+/**
+ * @typedef {Object} GetMoveOptions
+ * @property {FitBounds} bounds
+ * @property {Sides | undefined} safeZoneInset
+ * @property {MapProvider} mapProvider
+ * @property {LayoutRefs} layoutRefs
+ * @property {MapStateValues['mapSize']} mapSize
+ * @property {boolean} preferPan
+ * @property {FitToBoundsOptions['paddingPercent']} paddingPercent
+ */
+
 // Works in CSS pixels relative to the viewport, where the safe zone is measured
+/**
+ * @param {GetMoveOptions} options
+ * @returns {MapMove}
+ */
 const getMove = ({ bounds, safeZoneInset, mapProvider, layoutRefs, mapSize, preferPan, paddingPercent }) => {
   const viewport = layoutRefs.viewportRef?.current
   if (!safeZoneInset || !viewport || (!preferPan && !paddingPercent)) {
@@ -64,13 +124,24 @@ const getMove = ({ bounds, safeZoneInset, mapProvider, layoutRefs, mapSize, pref
 // Forward public API events to the (overridden) mapProvider methods so that
 // interactiveMap.fitToBounds(), setView() and resetView() respect safe zone padding.
 // fitToBounds' options are passed through.
+/**
+ * @param {MapProvider} mapProvider
+ * @param {EventBus} eventBus
+ * @param {AppConfig} appConfig
+ */
 const useForwardMapEvents = (mapProvider, eventBus, appConfig) => {
   useEffect(() => {
     if (!mapProvider || !eventBus) {
       return undefined
     }
 
-    const handleFitToBounds = (bounds, options) => mapProvider.fitToBounds(bounds, options)
+    /**
+     * @param {FitBounds} bounds
+     * @param {OverrideFitOptions} [options]
+     */
+    const handleFitToBounds = (bounds, options) =>
+      /** @type {OverriddenFitToBounds} */ (mapProvider.fitToBounds)(bounds, options)
+    /** @param {Parameters<MapProvider['setView']>[0]} opts */
     const handleSetView = (opts) => mapProvider.setView(opts)
     const handleResetView = () => resetView(mapProvider, appConfig)
 
@@ -108,6 +179,7 @@ export const useMapProviderOverrides = () => {
 
   // Stores the safe zone, which positions the crosshair, and sets it as the map's padding, which
   // sets the map's centre, together so they always match. Only called just before the map moves.
+  /** @param {Sides | undefined} safeZoneInset */
   const applySafeZone = (safeZoneInset) => {
     if (!safeZoneInset) {
       return
@@ -131,6 +203,10 @@ export const useMapProviderOverrides = () => {
     const originalFitToBounds = mapProvider.fitToBounds
     const originalSetView = mapProvider.setView
 
+    /**
+     * @param {FitBounds} bounds
+     * @param {OverrideFitOptions} [options]
+     */
     mapProvider.fitToBounds = (bounds, options) => {
       if (!bounds) {
         return undefined

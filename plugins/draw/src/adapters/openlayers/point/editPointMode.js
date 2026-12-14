@@ -9,11 +9,29 @@ import { ADAPTER_EVENTS } from '../../../adapterEvents.js'
 import { STYLES_CHANGED_EVENT } from '../core/internalEvents.js'
 import { createLiveStroke } from '../../../validation/liveStroke.js'
 
+/** @import OLMap from 'ol/Map.js' */
+/** @import MapBrowserEvent from 'ol/MapBrowserEvent.js' */
+/** @import { Coordinate } from 'ol/coordinate.js' */
+/** @import { DrawManager } from '../core/OLDrawManager.js' */
+/** @import { SnapController } from '../snap/snapManager.js' */
+/** @import { TouchHandler } from '../edit/touchHandler.js' */
+/** @import { PointSelectionState } from './pointSelectionState.js' */
+/**
+ * @import { DrawModeInstance, InterfaceType, LiveStroke, ModeOptions, PointFeature, PointUndoOp,
+ *   UndoOp, UndoStack } from '../types.js'
+ */
+
+/** @typedef {ReturnType<typeof wirePointLiveValidity>} PointLiveWiring */
+
 const TOUCH_INTERFACE = 'touch'
 
 // A symbol icon renders far bigger than buildModifyCondition's fixed-radius hit-test (tuned
 // for a plain vertex dot), so this hit-tests the icon's own rendered pixels instead. No touch
 // check — pointDragInteraction.js's handleDownEvent already gates on that before calling this.
+/**
+ * @param {{ map: OLMap, olFeature: PointFeature }} deps
+ * @returns {(mapBrowserEvent: MapBrowserEvent) => boolean}
+ */
 const buildPointModifyCondition = ({ map, olFeature }) => (mapBrowserEvent) => {
   const pixel = map.getEventPixel(mapBrowserEvent.originalEvent)
   return !!map.forEachFeatureAtPixel(pixel, (feature) => feature === olFeature, { hitTolerance: PIXEL_TOLERANCE })
@@ -26,13 +44,16 @@ const buildPointModifyCondition = ({ map, olFeature }) => (mapBrowserEvent) => {
  * also no dashed-stroke visual for a point to begin with (validation/rules.js has no
  * Point-specific rule — see the module doc above), so onChange only relays the verdict to
  * gate the Done button, never touching the feature's style.
+ *
+ * @param {{ manager: DrawManager, olFeature: PointFeature }} deps
  */
 const wirePointLiveValidity = ({ manager, olFeature }) => {
-  const liveStroke = createLiveStroke({
+  // createLiveStroke also returns refresh(), which its JSDoc leaves out
+  const liveStroke = /** @type {LiveStroke} */ (/** @type {unknown} */ (createLiveStroke({
     onChange: (invalid, reason) => {
       manager.emit(ADAPTER_EVENTS.VALIDITY_CHANGE, { valid: !invalid, reason })
     }
-  })
+  })))
   const updateLiveValidity = () => {
     const coordinates = olFeature.getGeometry().getCoordinates()
     liveStroke.update({
@@ -52,6 +73,16 @@ const wirePointLiveValidity = ({ manager, olFeature }) => {
   }
 }
 
+/**
+ * @param {Object} deps
+ * @param {OLMap} deps.map
+ * @param {HTMLElement} deps.container
+ * @param {DrawManager} deps.manager
+ * @param {SnapController | null} deps.snap
+ * @param {UndoStack<UndoOp>} deps.undoStack
+ * @param {PointSelectionState} deps.selection
+ * @returns {TouchHandler}
+ */
 const wireTouchHandler = ({ map, container, manager, snap, undoStack, selection }) => {
   const { getState, setState, syncGeom, emitGeometryValidation } = selection
 
@@ -86,12 +117,20 @@ const wireTouchHandler = ({ map, container, manager, snap, undoStack, selection 
 
 // Undo the last move — shared by the keyboard's Cmd/Ctrl+Z shortcut and the mode API's own
 // undo() (Undo button/menu action), so both apply the exact same op-popping logic.
+/**
+ * @param {Object} deps
+ * @param {PointFeature} deps.olFeature
+ * @param {UndoStack<UndoOp>} deps.undoStack
+ * @param {PointSelectionState} deps.selection
+ * @returns {() => void}
+ */
 const createUndoAction = ({ olFeature, undoStack, selection }) => () => {
   const op = undoStack.pop()
   if (!op) {
     return
   }
-  applyPointUndo(olFeature, op)
+  // The stack is cleared when a mode ends, so it holds only edit_point's own operations
+  applyPointUndo(olFeature, /** @type {PointUndoOp} */ (op))
   selection.syncGeom()
   // An undo commits the inverse change, so it must re-validate like any other commit —
   // otherwise the Done gate could go stale. Always vertexIndex 0 — a point has only one.
@@ -99,9 +138,18 @@ const createUndoAction = ({ olFeature, undoStack, selection }) => () => {
 }
 
 // Moves the point to the given geometry's coordinate as one undoable commit (setGeometry).
+/**
+ * @param {Object} deps
+ * @param {PointFeature} deps.olFeature
+ * @param {UndoStack<UndoOp>} deps.undoStack
+ * @param {PointSelectionState} deps.selection
+ * @param {TouchHandler} deps.touchHandler
+ * @returns {NonNullable<DrawModeInstance['setGeometry']>}
+ */
 const createSetGeometryAction = ({ olFeature, undoStack, selection, touchHandler }) => (geometry) => {
   undoStack.push({ type: 'replace_geometry', vertexIndex: 0, previousCoord: olFeature.getGeometry().getCoordinates() })
-  movePoint(olFeature, 0, geometry.coordinates)
+  // edit_point is given a Point geometry, whose coordinates are a single coordinate
+  movePoint(olFeature, 0, /** @type {Coordinate} */ (geometry.coordinates))
   selection.syncGeom()
   selection.emitGeometryValidation(0)
   if (selection.getState().interfaceType === TOUCH_INTERFACE) {
@@ -109,6 +157,16 @@ const createSetGeometryAction = ({ olFeature, undoStack, selection, touchHandler
   }
 }
 
+/**
+ * @param {Object} deps
+ * @param {OLMap} deps.map
+ * @param {HTMLElement} deps.container
+ * @param {SnapController | null} deps.snap
+ * @param {UndoStack<UndoOp>} deps.undoStack
+ * @param {PointSelectionState} deps.selection
+ * @param {TouchHandler} deps.touchHandler
+ * @param {() => void} deps.doUndo
+ */
 const wireKeyboardHandler = ({ map, container, snap, undoStack, selection, touchHandler, doUndo }) => {
   const { getState, setState, syncGeom, emitGeometryValidation } = selection
 
@@ -144,6 +202,15 @@ const wireKeyboardHandler = ({ map, container, snap, undoStack, selection, touch
 
 // Style hot-swap on map style change + touch-target reposition on map resize — mirrors
 // edit/EditMode.js's wireMapSync, minus the vertex/midpoint handle layers a point has none of.
+/**
+ * @param {Object} deps
+ * @param {OLMap} deps.map
+ * @param {DrawManager} deps.manager
+ * @param {PointSelectionState} deps.selection
+ * @param {TouchHandler} deps.touchHandler
+ * @param {PointLiveWiring} deps.live
+ * @returns {{ destroy: () => void }}
+ */
 const wireMapSync = ({ map, manager, selection, touchHandler, live }) => {
   const { state } = selection
 
@@ -170,13 +237,17 @@ const wireMapSync = ({ map, manager, selection, touchHandler, live }) => {
 }
 
 /**
- * @returns {{ setInterfaceType, done, setInvalid, cancel, undo, deleteVertex, nudgeSelectedVertex, destroy } | null}
+ * @param {{ map: OLMap, manager: DrawManager, options: ModeOptions }} params
+ * @returns {DrawModeInstance | null} the mode API (setInterfaceType, done, setInvalid, cancel, undo,
+ *   deleteVertex, nudgeSelectedVertex, setGeometry, destroy), or null when the feature is not in
+ *   the store
  */
 export const createEditPointMode = ({ map, manager, options }) => {
   const { featureId, container, interfaceType, snap } = options
   const { store, undoStack } = manager
 
-  const olFeature = store.getOL(featureId)
+  // edit_point is entered only for a point feature
+  const olFeature = /** @type {PointFeature | null} */ (store.getOL(featureId))
   if (!olFeature) {
     return null
   }
@@ -222,6 +293,7 @@ export const createEditPointMode = ({ map, manager, options }) => {
   const mapSync = wireMapSync({ map, manager, selection, touchHandler, live })
 
   return {
+    /** @param {InterfaceType} type */
     setInterfaceType (type) {
       const state = getState()
       if (type === state.interfaceType) {
@@ -242,6 +314,7 @@ export const createEditPointMode = ({ map, manager, options }) => {
     // Committed-verdict write (events.js): routed through the live-stroke controller so its
     // cached state stays in sync — see wirePointLiveValidity's own comment on why this never
     // touches the feature's style.
+    /** @param {boolean} invalid */
     setInvalid (invalid) {
       live.liveStroke.set(invalid)
     },

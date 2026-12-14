@@ -1,9 +1,22 @@
 import { useIdPrefix } from './useIdPrefix.jsx'
 
+/** @import { ChangeEvent } from 'react' */
+/** @import { MenuDispatch, MenuItemConfig } from '../../types.js' */
+
+/**
+ * @typedef {Object} MenuCheckboxProps
+ * @property {MenuDispatch} dispatch
+ * @property {MenuItemConfig} menuGroupItem
+ * @property {(checked: boolean) => void} [onChange] - called with the new checked state
+ * @property {boolean} [checked]
+ */
+
+/** @param {MenuCheckboxProps} props */
 export const MenuCheckbox = ({ dispatch, menuGroupItem, onChange, checked }) => {
   const itemClass = `im-c-menu__item govuk-checkboxes govuk-checkboxes--small${checked ? '' : ' im-c-menu__item--checked'}`
   const itemId = useIdPrefix(`checkbox-${menuGroupItem.id}`)
 
+  /** @param {ChangeEvent<HTMLInputElement>} event */
   const handleOnChange = event => {
     const _checked = Boolean(event.target?.checked)
     if (onChange) {

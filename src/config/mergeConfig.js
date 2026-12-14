@@ -1,5 +1,14 @@
 import defaults from './defaults.js'
 
+/** @import { InteractiveMapConfig, ResolvedConfig } from '../types.js' */
+
+/**
+ * Merges the consumer's options over the defaults. `mapViewParamKey` is the deprecated name of
+ * `mapViewQueryParam`.
+ *
+ * @param {Partial<InteractiveMapConfig> & { id?: string, title?: string, mapViewParamKey?: string }} [userConfig]
+ * @returns {ResolvedConfig}
+ */
 export const mergeConfig = (userConfig = {}) => {
   const { mapViewParamKey, ...restUser } = userConfig
 

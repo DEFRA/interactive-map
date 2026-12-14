@@ -1,6 +1,9 @@
 // /plugins/scale-bar/manifest.js
 import { ScaleBar } from './ScaleBar.jsx'
 
+/** @import { PluginManifest } from '../../../src/types.js' */
+
+/** @type {PluginManifest} */
 export const manifest = {
   controls: [{
     id: 'scaleBar',

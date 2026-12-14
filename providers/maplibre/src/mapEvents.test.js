@@ -49,10 +49,15 @@ describe('attachMapEvents', () => {
   })
 
   test('registers listeners for all map events', () => {
-    ;['load', 'movestart', 'moveend', 'zoom', 'render', 'styledata', 'sourcedata', 'style.load', 'click'].forEach(e =>
+    ;['load', 'movestart', 'moveend', 'zoom', 'render', 'styledata', 'sourcedata', 'click'].forEach(e =>
       expect(map.on).toHaveBeenCalledWith(e, expect.any(Function))
     )
     expect(map.once).toHaveBeenCalledWith('idle', expect.any(Function))
+  })
+
+  // appEvents.js emits MAP_STYLE_CHANGE, with the style's id: a second listener here sent it twice
+  test('does not emit MAP_STYLE_CHANGE itself', () => {
+    expect(map.on).not.toHaveBeenCalledWith('style.load', expect.any(Function))
   })
 
   test('stateless events emit correct event names', () => {
@@ -62,8 +67,6 @@ describe('attachMapEvents', () => {
     expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_MOVE_START, undefined)
     handler('render')()
     expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_RENDER, undefined)
-    handler('style.load')()
-    expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_STYLE_CHANGE, undefined)
   })
 
   test('stateful events emit map state', () => {
@@ -128,8 +131,8 @@ describe('attachMapEvents', () => {
     expect(moveEndFn.cancel).toHaveBeenCalled()
     expect(moveFn.cancel).toHaveBeenCalled()
     expect(dataChangeFn.cancel).toHaveBeenCalled()
-    expect(map.off).toHaveBeenCalledTimes(9)
-    ;['load', 'movestart', 'moveend', 'zoom', 'render', 'styledata', 'sourcedata', 'style.load', 'click'].forEach(e =>
+    expect(map.off).toHaveBeenCalledTimes(8)
+    ;['load', 'movestart', 'moveend', 'zoom', 'render', 'styledata', 'sourcedata', 'click'].forEach(e =>
       expect(map.off).toHaveBeenCalledWith(e, expect.any(Function))
     )
   })

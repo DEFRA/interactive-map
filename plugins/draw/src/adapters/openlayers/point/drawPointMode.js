@@ -5,14 +5,37 @@ import { ADAPTER_EVENTS } from '../../../adapterEvents.js'
 import { validatePlacement, toPlacementBlocked } from '../../../validation/validateGeometry.js'
 import { TOLERANCES } from '../defaults.js'
 
+/** @import OLMap from 'ol/Map.js' */
+/** @import Feature from 'ol/Feature.js' */
+/** @import { Coordinate } from 'ol/coordinate.js' */
+/** @import { Feature as GeoJSONFeature, Point } from 'geojson' */
+/** @import { DrawManager } from '../core/OLDrawManager.js' */
+/** @import { DrawModeInstance, InterfaceType, ModeOptions, PreviewValidator } from '../types.js' */
+
+/**
+ * validatePlacement from validation/validateGeometry.js, with the config it reads.
+ *
+ * @typedef {(feature: GeoJSONFeature, context: { mode: string, vertexIndex: number },
+ *   config: { onGeometryPreview?: PreviewValidator }) => { valid: boolean, reason?: string }}
+ *   ValidatePlacement
+ */
+
 const MODE = 'draw_point'
 
 // A point has no ring/rubber-band to build a candidate from, so it's built and validated
 // directly rather than via validateGeometry.js's Polygon/LineString-only attemptPlacement.
+/**
+ * @param {DrawManager} manager
+ * @returns {(coordinate: Coordinate) => boolean}
+ */
 const canPlaceVertex = (manager) => (coordinate) => {
+  /** @type {GeoJSONFeature<Point>} */
   const candidate = { type: 'Feature', geometry: { type: 'Point', coordinates: coordinate }, properties: {} }
   const context = { mode: MODE, vertexIndex: 0 }
-  const result = validatePlacement(candidate, context, { onGeometryPreview: manager._previewValidator })
+  // validatePlacement reads config.onGeometryPreview, which its JSDoc type leaves out
+  const result = /** @type {ValidatePlacement} */ (validatePlacement)(candidate, context, {
+    onGeometryPreview: manager._previewValidator
+  })
   if (!result.valid) {
     manager.emit(ADAPTER_EVENTS.PLACEMENT_BLOCKED, toPlacementBlocked(candidate, result, context))
   }
@@ -22,6 +45,13 @@ const canPlaceVertex = (manager) => (coordinate) => {
 // Commit a finished point to the store under the requested id and emit CREATE. Symbol
 // resolution runs after the feature is in the store, and the resolver itself is injected by
 // OLDrawManager (mirrors the MapLibre adapter's own ordering and resolvePointSymbol convention).
+/**
+ * @param {DrawManager} manager
+ * @param {((olFeature: Feature) => void) | undefined} resolvePointSymbol
+ * @param {Feature} olFeature
+ * @param {string} featureId
+ * @param {Record<string, unknown>} properties
+ */
 const finalizeDrawnFeature = (manager, resolvePointSymbol, olFeature, featureId, properties) => {
   olFeature.setId(String(featureId))
   olFeature.setProperties(properties)
@@ -33,9 +63,15 @@ const finalizeDrawnFeature = (manager, resolvePointSymbol, olFeature, featureId,
 /**
  * Touch/keyboard/"Add point" input for draw_point — reuses draw/drawInput.js's crosshair and
  * interface-type wiring, but with no rubber band or undo since a point commits on one click.
+ *
+ * @param {Object} params
+ * @param {Draw} params.drawInteraction
+ * @param {ModeOptions} params.options
+ * @param {(coordinate: Coordinate) => boolean} params.canPlace
  */
 const buildPointInput = ({ drawInteraction, options, canPlace }) => {
   const { container, addVertexButtonId, mapProvider, snap, crossHair } = options
+  /** @type {InterfaceType} */
   let interfaceType = options.interfaceType ?? 'mouse'
   const getInterfaceType = () => interfaceType
 
@@ -62,6 +98,7 @@ const buildPointInput = ({ drawInteraction, options, canPlace }) => {
   // Mirrors draw/drawInput.js's createDrawInput: a switch to touch/keyboard refreshes the
   // snap indicator immediately rather than waiting for the next pan. Switching back to mouse
   // has no crosshair target to refresh.
+  /** @param {InterfaceType} type */
   const applyInterfaceType = (type) => {
     interfaceType = type
     applyCrossHairVisibility(crossHair, type)
@@ -105,6 +142,9 @@ const buildPointInput = ({ drawInteraction, options, canPlace }) => {
  * mouse path needs no extra wiring. Deliberately not built via draw/DrawMode.js's
  * createDrawMode()/createVertexPlacement() — those assume a ring of vertices plus a trailing
  * rubber-band coordinate, which a single-click commit doesn't have.
+ *
+ * @param {{ map: OLMap, manager: DrawManager, options: ModeOptions }} params
+ * @returns {DrawModeInstance}
  */
 export const createDrawPointMode = ({ map, manager, options }) => {
   const { featureId, properties = {} } = options
@@ -129,6 +169,7 @@ export const createDrawPointMode = ({ map, manager, options }) => {
     done () {}, // no-op: commit is immediate, there's no pending sketch to finish
     cancel () { drawInteraction.abortDrawing() },
     undo () {}, // no-op: nothing placed yet to undo before commit
+    /** @param {InterfaceType} type */
     setInterfaceType (type) { input.setInterfaceType(type) },
     destroy () {
       manager.emit(ADAPTER_EVENTS.INTERFACE_TYPE_CHANGE, { interfaceType: input.getInterfaceType() })

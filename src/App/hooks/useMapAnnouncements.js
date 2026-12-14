@@ -5,6 +5,19 @@ import { useService } from '../store/serviceContext.js'
 import { getMapStatusMessage } from '../../utils/getMapStatusMessage.js'
 import { EVENTS as events } from '../../config/events.js'
 
+/**
+ * @import { MapProvider } from '../../types.js'
+ * @import { MapView, MapStateUpdate } from './useMapStateSync.js'
+ */
+
+/**
+ * Returns the message that describes how the map view changed.
+ *
+ * @param {MapView} previous
+ * @param {MapView} current
+ * @param {MapProvider} mapProvider
+ * @returns {string}
+ */
 const resolveMessage = (previous, current, mapProvider) => {
   const zoomChanged = previous.zoom !== current.zoom
   const centerChanged =
@@ -43,6 +56,7 @@ export function useMapAnnouncements () {
   const { eventBus, announce, mapFocus } = useService()
 
   useEffect(() => {
+    /** @param {MapStateUpdate} update */
     const handleAnnounceStateUpdate = ({ previous, current }) => {
       if (!previous?.center || !current?.center) {
         return

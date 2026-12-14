@@ -1,6 +1,12 @@
 import { logger } from '../../../../../src/services/logger.js'
 import { hasSymbol } from '../../../../../src/utils/symbolUtils.js'
 
+/** @import { ExpressionSpecification } from '@maplibre/maplibre-gl-style-spec' */
+/** @import MapboxDraw from '@mapbox/mapbox-gl-draw' */
+/** @import { DrawGeoJSONFeature } from '@mapbox/mapbox-gl-draw' */
+/** @import { SizedSymbolDef } from '../../../../../src/types.js' */
+/** @import { DrawMap, PointSymbolContext } from './types.js' */
+
 /**
  * Resolves and registers a drawn point's symbol-config icon (same schema as addMarker/dataset
  * points — see src/config/symbolConfig.js), writing the resolved image id/anchor back onto
@@ -14,21 +20,32 @@ const POINT_SYMBOL_LAYER_IDS = new Set([`${POINT_SYMBOL_LAYER_ID}.hot`, `${POINT
 // icon-offset can't be a raw per-feature `get` on an array property — MapLibre's GeoJSON
 // sources silently JSON.stringify arrays, so it reads back a string at render time. Instead
 // each symbolImageId's offset is folded into a `match` expression keyed on that (safe, string) property.
+/**
+ * @param {Record<string, number[]>} offsetsByImageId
+ * @returns {ExpressionSpecification}
+ */
 const buildIconOffsetExpression = (offsetsByImageId) => {
+  /** @type {unknown[]} */
   const expression = ['match', ['get', 'user_symbolImageId']]
   for (const [imageId, offset] of Object.entries(offsetsByImageId)) {
     expression.push(imageId, ['literal', offset])
   }
   expression.push(['literal', [0, 0]]) // fallback for any id not yet registered
-  return expression
+  // A `match` expression: the input, then pairs of image id and offset, then the fallback
+  return /** @type {ExpressionSpecification} */ (expression)
 }
 
 // Written to both the live layers and draw.options.styles — the definitions mapbox-gl-draw
 // builds its layers from, and that mapboxDraw.js's ensureDrawSourcesAndLayers re-adds them
 // from after a style change. Without the latter, any rebuild (or a point resolved before the
 // layers first exist) would leave the layers on pointSymbol()'s [0, 0] default.
+/**
+ * @param {DrawMap} map
+ * @param {MapboxDraw} draw
+ */
 const applyIconOffsetExpression = (map, draw) => {
-  const expression = buildIconOffsetExpression(map._symbolIconOffsetMap)
+  // Called only once registerSymbolIconOffset has created the map
+  const expression = buildIconOffsetExpression(/** @type {Record<string, number[]>} */ (map._symbolIconOffsetMap))
   draw.options?.styles?.forEach((style) => {
     if (POINT_SYMBOL_LAYER_IDS.has(style.id)) {
       style.layout = { ...style.layout, 'icon-offset': expression }
@@ -41,6 +58,12 @@ const applyIconOffsetExpression = (map, draw) => {
   })
 }
 
+/**
+ * @param {DrawMap} map
+ * @param {MapboxDraw} draw
+ * @param {string} symbolImageId
+ * @param {number[]} offset - the icon's `[x, y]` offset in pixels
+ */
 const registerSymbolIconOffset = (map, draw, symbolImageId, offset) => {
   map._symbolIconOffsetMap ??= {}
   if (map._symbolIconOffsetMap[symbolImageId]) {
@@ -52,6 +75,10 @@ const registerSymbolIconOffset = (map, draw, symbolImageId, offset) => {
 
 // A style or pixel-ratio change gives every point a new image id, so the old ids' offsets are
 // dead weight in the match expression — drop any id no drawn point uses any more.
+/**
+ * @param {DrawMap} map
+ * @param {MapboxDraw} draw
+ */
 const pruneSymbolIconOffsets = (map, draw) => {
   const offsets = map._symbolIconOffsetMap
   if (!offsets) {
@@ -69,11 +96,19 @@ const pruneSymbolIconOffsets = (map, draw) => {
 // The map's current pixel ratio (device pixel ratio × map-size scale factor). Callers reacting to
 // MAP_SET_PIXEL_RATIO pass the event's value through as pixelRatioOverride instead, so they don't
 // depend on the provider's listener having applied it to the map first.
+/**
+ * @param {DrawMap} map
+ * @returns {number}
+ */
 export const getPixelRatio = (map) => map.getPixelRatio?.() || 1
 
 // Does the async work for one point without touching the store — draw.add() is left to the
 // caller so refreshAllPointSymbols can batch every point into one call (see its comment why).
 // Returns null if there's nothing to write back (no symbol config, feature gone, or unresolvable id).
+/**
+ * @param {PointSymbolContext & { featureId: string, properties: Record<string, unknown> }} params
+ * @returns {Promise<DrawGeoJSONFeature | null>}
+ */
 const resolvePointSymbolFeature = async ({ draw, mapProvider, map, symbolRegistry, featureId, properties, pixelRatioOverride }) => {
   if (!hasSymbol(properties)) {
     return null
@@ -98,7 +133,10 @@ const resolvePointSymbolFeature = async ({ draw, mapProvider, map, symbolRegistr
   // precomputed variant directly.
   const symbolActiveImageId = mapProvider.getActiveSymbolImageId(symbolImageId)
   const symbolSelectedImageId = mapProvider.getSelectedSymbolImageId(symbolImageId)
-  const iconLayout = mapProvider.getSymbolIconLayout(symbolRegistry.getSymbolDef(properties))
+  // getSymbolImageId returned an id, so the symbol has a definition
+  const iconLayout = mapProvider.getSymbolIconLayout(
+    /** @type {SizedSymbolDef} */ (symbolRegistry.getSymbolDef(properties))
+  )
   registerSymbolIconOffset(map, draw, symbolImageId, iconLayout['icon-offset'])
 
   return {
@@ -118,12 +156,14 @@ const resolvePointSymbolFeature = async ({ draw, mapProvider, map, symbolRegistr
  * A no-op for points with no symbol config (nothing to render as an icon).
  *
  * @param {Object} params
- * @param {Object} params.draw - the raw MapboxDraw instance (needs get/add)
- * @param {Object} params.mapProvider - MapLibreProvider (needs addSymbolsToMap, getActiveSymbolImageId, getSelectedSymbolImageId, getSymbolIconLayout)
- * @param {Object} params.map - MapLibre map instance (needs _drawCurrentMapStyle, getPixelRatio)
- * @param {Object} params.symbolRegistry - the app's symbol registry (services.symbolRegistry)
+ * @param {MapboxDraw} params.draw - the raw MapboxDraw instance (needs get/add)
+ * @param {PointSymbolContext['mapProvider']} params.mapProvider - MapLibreProvider (needs addSymbolsToMap,
+ *   getActiveSymbolImageId, getSelectedSymbolImageId, getSymbolIconLayout)
+ * @param {DrawMap} params.map - MapLibre map instance (needs _drawCurrentMapStyle, getPixelRatio)
+ * @param {PointSymbolContext['symbolRegistry']} params.symbolRegistry - the app's symbol registry
+ *   (services.symbolRegistry)
  * @param {string} params.featureId
- * @param {Object} params.properties - the point feature's current properties
+ * @param {Record<string, unknown>} params.properties - the point feature's current properties
  * @param {number} [params.pixelRatioOverride] - use this instead of map.getPixelRatio(), for
  *   callers (map-size refresh) that already know the freshly computed value
  * @returns {Promise<void>} rejects if the symbol's images couldn't be registered
@@ -143,12 +183,9 @@ export const resolvePointSymbol = async (params) => {
  * Re-resolve every existing drawn point's symbol — called on map style/pixel-ratio change,
  * since the rasterised image (colours, and pixel-ratio-scaled dimensions) depends on both.
  *
- * @param {Object} params
- * @param {Object} params.draw - the raw MapboxDraw instance (needs getAll)
- * @param {Object} params.mapProvider
- * @param {Object} params.map
- * @param {Object} params.symbolRegistry
- * @param {number} [params.pixelRatioOverride] - see resolvePointSymbol
+ * @param {PointSymbolContext} params - the MapboxDraw instance (needs getAll and add), the map
+ *   provider, the map, the symbol registry and, optionally, pixelRatioOverride (see
+ *   resolvePointSymbol)
  * @returns {Promise<void>}
  */
 export const refreshAllPointSymbols = async ({ draw, mapProvider, map, symbolRegistry, pixelRatioOverride }) => {
@@ -175,7 +212,8 @@ export const refreshAllPointSymbols = async ({ draw, mapProvider, map, symbolReg
   // point with its stale, now-unregistered image id ("Image X could not be loaded").
   const features = results
     .filter((result) => result.status === 'fulfilled' && result.value)
-    .map((result) => result.value)
+    // The filter above keeps only the fulfilled results that hold a feature
+    .map((result) => /** @type {PromiseFulfilledResult<DrawGeoJSONFeature>} */ (result).value)
   if (features.length) {
     draw.add({ type: 'FeatureCollection', features })
   }

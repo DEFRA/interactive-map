@@ -7,15 +7,32 @@ import { EVENTS as events } from '../../config/events.js'
 import { getMapStateFromURL } from '../../utils/mapStateSync.js'
 import { isAtResetViewTarget } from '../../utils/resetView.js'
 
+/**
+ * @import { MapStateValues } from '../../types.js'
+ * @import { MapView } from './useMapStateSync.js'
+ */
+
+/** @typedef {NonNullable<MapStateValues['resetViewTarget']>} ResetViewTarget */
+
+/**
+ * A reset that has started: the timer that ends the wait for the map to move, and whether it has moved.
+ *
+ * @typedef {{ timer: ReturnType<typeof setTimeout>, hasMoved: boolean }} PendingReset
+ */
+
 // How long after a reset the map has to start moving. If it doesn't, it was already at the reset view.
 export const RESET_MOVE_WINDOW_MS = 1000
 
 // Input on the map that can move it, so a reset move the user takes over isn't recorded
 const MAP_INPUT_EVENTS = ['pointerdown', 'wheel', 'keydown']
 
-const getStorageKey = (id) => `${id}:resetViewTarget`
+const getStorageKey = (/** @type {string} */ id) => `${id}:resetViewTarget`
 
 // Session storage can be blocked, so a target that can't be saved or read is just not remembered
+/**
+ * @param {string} id
+ * @param {ResetViewTarget} target
+ */
 const saveTarget = (id, target) => {
   try {
     globalThis.sessionStorage.setItem(getStorageKey(id), JSON.stringify(target))
@@ -24,9 +41,14 @@ const saveTarget = (id, target) => {
   }
 }
 
+/**
+ * @param {string} id
+ * @returns {ResetViewTarget | null}
+ */
 const readTarget = (id) => {
   try {
-    const target = JSON.parse(globalThis.sessionStorage.getItem(getStorageKey(id)))
+    // JSON.parse(null) returns null when nothing is saved
+    const target = JSON.parse(/** @type {string} */ (globalThis.sessionStorage.getItem(getStorageKey(id))))
     return Array.isArray(target?.center) && typeof target.zoom === 'number' ? target : null
   } catch {
     return null
@@ -56,10 +78,13 @@ export function useResetViewTarget () {
     }
 
     const isInitialViewConfigured = urlPosition === 'none' || !getMapStateFromURL(id, globalThis.location.search)
+    /** @type {PendingReset | null} */
     let pendingReset = null
 
+    /** @param {ResetViewTarget | null} payload */
     const dispatchTarget = (payload) => dispatch({ type: 'SET_RESET_VIEW_TARGET', payload })
 
+    /** @param {ResetViewTarget} target */
     const setTarget = ({ center, zoom }) => {
       saveTarget(id, { center, zoom })
       dispatchTarget({ center, zoom })
@@ -71,6 +96,7 @@ export function useResetViewTarget () {
     }
 
     // A view from the URL is only the reset view if it's where the last reset in this session went
+    /** @param {MapView} [state] */
     const handleFirstIdle = (state) => {
       if (!state) {
         return
@@ -86,7 +112,8 @@ export function useResetViewTarget () {
     const handleResetView = () => {
       cancelPendingReset()
       const timer = setTimeout(() => {
-        if (!pendingReset.hasMoved) {
+        // The timer is cleared whenever pendingReset is set back to null
+        if (!(/** @type {PendingReset} */ (pendingReset).hasMoved)) {
           cancelPendingReset()
           setTarget({ center: mapProvider.getCenter(), zoom: mapProvider.getZoom() })
         }
@@ -102,6 +129,7 @@ export function useResetViewTarget () {
     }
 
     // Move end is debounced by the providers, so it fires once after the safe zone padding and the reset move
+    /** @param {MapView} [state] */
     const handleMoveEnd = (state) => {
       if (pendingReset?.hasMoved && state) {
         cancelPendingReset()

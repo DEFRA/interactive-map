@@ -21,7 +21,8 @@ export function findNearestItemInDirection (items, currentId, direction) {
   if (!positioned.length) {
     return currentId
   }
-  const pixels = positioned.map(item => [item.x, item.y])
+  // The filter above guarantees x and y
+  const pixels = positioned.map(item => /** @type {[number, number]} */ ([item.x, item.y]))
   const currentIndex = positioned.findIndex(item => item.id === currentId)
   const start = currentIndex === -1 ? pixels[0] : pixels[currentIndex]
   const nextIndex = spatialNavigate(start, pixels, direction)

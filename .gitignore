@@ -25,6 +25,7 @@ nbproject/*
 .env
 .claude
 .claude.zip
+*.tsbuildinfo
 # Windows
 Thumbs.db
 
@@ -51,6 +52,10 @@ stats.json
 .docusaurus
 build
 .playwright-mcp
+
+# Storybook
+storybook-static
+*storybook.log
 
 # Copied into the engine packages when they are built
 packages/*/assets

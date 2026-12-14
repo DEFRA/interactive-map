@@ -4,6 +4,7 @@ import { useConfig } from '../store/configContext.js'
 import { useApp } from '../store/appContext.js'
 import { useMap } from '../store/mapContext.js'
 import { useService } from '../store/serviceContext.js'
+import { EVENTS } from '../../config/events.js'
 
 jest.mock('../store/configContext.js')
 jest.mock('../store/appContext.js')
@@ -20,10 +21,10 @@ describe('useResetViewTarget', () => {
   const clearTargetAction = { type: 'CLEAR_RESET_VIEW_TARGET' }
   const lastAction = () => dispatch.mock.calls.at(-1)?.[0]
   const lastTarget = () => lastAction()?.payload
-  const reset = () => handlers['map:resetview']()
-  const moveStart = () => handlers['map:movestart']()
-  const moveEnd = (state = settledState) => handlers['map:moveend'](state)
-  const firstIdle = (state = settledState) => handlers['map:firstidle'](state)
+  const reset = () => handlers[EVENTS.MAP_RESET_VIEW]()
+  const moveStart = () => handlers[EVENTS.MAP_MOVE_START]()
+  const moveEnd = (state = settledState) => handlers[EVENTS.MAP_MOVE_END](state)
+  const firstIdle = (state = settledState) => handlers[EVENTS.MAP_FIRST_IDLE](state)
   const loadFromURL = () => globalThis.history.replaceState(null, '', '/?map:center=1,2&map:zoom=10')
 
   beforeEach(() => {
@@ -205,7 +206,7 @@ describe('useResetViewTarget', () => {
     jest.advanceTimersByTime(RESET_MOVE_WINDOW_MS)
     viewport.dispatchEvent(new Event('pointerdown'))
     expect(dispatch).not.toHaveBeenCalled()
-    expect(eventBus.off).toHaveBeenCalledWith('map:resetview', expect.any(Function))
-    expect(eventBus.off).toHaveBeenCalledWith('map:firstidle', expect.any(Function))
+    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_RESET_VIEW, expect.any(Function))
+    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_FIRST_IDLE, expect.any(Function))
   })
 })

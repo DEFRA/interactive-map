@@ -1,7 +1,15 @@
 import { createContext, useContext } from 'react'
 
-export const ConfigContext = createContext(null)
+/** @import { AppConfig } from '../../types.js' */
 
+export const ConfigContext = createContext(/** @type {AppConfig | null} */ (null))
+
+/**
+ * Returns the app configuration.
+ *
+ * @returns {AppConfig}
+ */
 export function useConfig () {
-  return useContext(ConfigContext)
+  // AppProvider always provides the configuration to the components that call this hook
+  return /** @type {AppConfig} */ (useContext(ConfigContext))
 }

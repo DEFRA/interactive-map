@@ -14,7 +14,8 @@ export const hashString = (str) => {
   let multiplied = 0
   let fnv = FNV_OFFSET
   for (const character of str) {
-    const code = character.codePointAt(0)
+    // A character from iterating a string is never empty, so it always has a code point
+    const code = /** @type {number} */ (character.codePointAt(0))
     // Math.imul takes its inputs as 32-bit integers, so multiplied wraps to 32 bits each pass
     multiplied = Math.imul(multiplied, HASH_MULTIPLIER) + code
     fnv = Math.imul(fnv ^ code, FNV_PRIME)

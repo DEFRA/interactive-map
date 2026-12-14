@@ -1,8 +1,31 @@
 import * as simplifyOperator from '@arcgis/core/geometry/operators/simplifyOperator.js'
 import { createGraphic, createSymbol, graphicToGeoJSON } from './graphic.js'
 
+/** @import { Feature, Polygon as GeoJsonPolygon } from 'geojson' */
+/** @import Graphic from '@arcgis/core/Graphic.js' */
+/** @import Polygon from '@arcgis/core/geometry/Polygon.js' */
+/** @import { CreateEvent, UndoEvent, UpdateEvent } from '@arcgis/core/widgets/Sketch/types.js' */
+/** @import { EventBus, RegisteredButton } from '../../../src/types.js' */
+/** @import { DrawEsGraphicsLayer, DrawEsPluginState, DrawEsReadyMapProvider } from './types.js' */
+
 const MODE_CHANGE_DELAY = 50
 
+/**
+ * @typedef {Object} AttachEventsOptions
+ * @property {DrawEsPluginState} pluginState
+ * @property {DrawEsReadyMapProvider} mapProvider
+ * @property {{ MAP_STYLE_CHANGE: string }} events - the app's event names
+ * @property {EventBus} eventBus
+ * @property {Record<string, RegisteredButton>} buttonConfig - the plugin's buttons, by ID
+ * @property {'light' | 'dark'} [mapColorScheme] - the current map style's colour scheme
+ */
+
+/**
+ * Attaches the sketch, view, event bus and button handlers.
+ *
+ * @param {AttachEventsOptions} options
+ * @returns {(() => void) | null} a function that detaches them, or `null` if there is no sketch view model
+ */
 export function attachEvents ({ pluginState, mapProvider, events, eventBus, buttonConfig, mapColorScheme }) {
   const { view, sketchViewModel, sketchLayer, emptySketchLayer } = mapProvider
 
@@ -29,10 +52,11 @@ export function attachEvents ({ pluginState, mapProvider, events, eventBus, butt
     sketchViewModel.polygonSymbol = createSymbol(mapColorScheme)
 
     // Update existing graphics
+    // Cast: the plugin's graphics are polygons
     sketchLayer?.graphics.items.forEach(graphic => {
       const newGraphic = createGraphic(
         graphic.attributes.id,
-        graphic.geometry.rings,
+        /** @type {Polygon} */ (graphic.geometry).rings,
         mapColorScheme
       )
       if (newGraphic) {
@@ -52,7 +76,8 @@ export function attachEvents ({ pluginState, mapProvider, events, eventBus, butt
           toggleToolOnClick: false
         })
       } catch (error) {
-        if (error.name !== 'AbortError') {
+        // Cast: ArcGIS rejects with an Error
+        if (/** @type {Error} */ (error).name !== 'AbortError') {
           console.error('Error updating sketch:', error)
         }
       }
@@ -70,6 +95,7 @@ export function attachEvents ({ pluginState, mapProvider, events, eventBus, butt
   // Event handlers
   const handleMapStyleChange = () => reColour()
 
+  /** @param {Graphic | null | undefined} graphic */
   const onGraphicChanged = (graphic) => {
     if (!graphic) {
       return
@@ -79,6 +105,7 @@ export function attachEvents ({ pluginState, mapProvider, events, eventBus, butt
     dispatch({ type: 'SET_FEATURE', payload: { tempFeature } })
   }
 
+  /** @param {UpdateEvent} e */
   const handleSketchUpdate = (e) => {
     const toolInfoType = e.toolEventInfo?.type
     const graphic = e.graphics[0]
@@ -92,7 +119,9 @@ export function attachEvents ({ pluginState, mapProvider, events, eventBus, butt
     // Prevent self-intersect
     // TODO - refactor this when rings and/or multipolygons are supported
     if (toolInfoType === 'reshape-stop') {
-      const isSimple = simplifyOperator.isSimple(graphic.geometry) && graphic.geometry.rings.length === 1
+      // Casts: the plugin's graphics are polygons
+      const isSimple = simplifyOperator.isSimple(/** @type {Polygon} */ (graphic.geometry)) &&
+      /** @type {Polygon} */ (graphic.geometry).rings.length === 1
       if (!isSimple) {
         sketchViewModel.undo()
       }
@@ -118,11 +147,13 @@ export function attachEvents ({ pluginState, mapProvider, events, eventBus, butt
     updateGraphic()
   }
 
+  /** @param {CreateEvent} event */
   const handleCreate = async (event) => {
     const { toolEventInfo } = event
     const graphic = event?.graphic
     if (graphic && toolEventInfo?.type === 'vertex-add') {
-      const rings = graphic.geometry?.rings
+      // Cast: the plugin only creates polygons
+      const rings = /** @type {Polygon} */ (graphic.geometry)?.rings
       // rings.length is > 1 occurs when the shape becomes complex (ie self intersects)
       // setTimeout is required to cause the undo to be called after handleCreate completes
       // otherwise the previous change, rather than this one, is undone
@@ -134,16 +165,21 @@ export function attachEvents ({ pluginState, mapProvider, events, eventBus, butt
     }
   }
 
+  /** @param {UndoEvent} event */
   const handleUndo = async (event) => {
     const graphic = event?.graphics?.[0]
     onGraphicChanged(graphic)
   }
 
   const handleDone = () => {
-    if (!sketchViewModel?.layer?.graphics?.items?.length) {
+    // Cast: the sketch layer is always one of the plugin's graphics layers
+    if (!(
+      /** @type {DrawEsGraphicsLayer | null | undefined} */ (sketchViewModel?.layer)?.graphics?.items?.length
+    )) {
       // Done has been pressed but the graphic hasn't been finalised,
       // so we need to add pluginState.tempFeature
-      addFeature(pluginState.tempFeature)
+      // Cast: Done is only enabled when there is a temporary feature
+      addFeature(/** @type {Feature<GeoJsonPolygon>} */ (pluginState.tempFeature))
     }
     sketchViewModel.cancel()
     sketchViewModel.layer = emptySketchLayer
@@ -152,9 +188,11 @@ export function attachEvents ({ pluginState, mapProvider, events, eventBus, butt
     eventBus.emit('draw:done', { newFeature: pluginState.tempFeature })
   }
 
+  /** @param {Feature<GeoJsonPolygon>} feature */
   const addFeature = (feature) => {
     const graphic = createGraphic(
-      feature.id || feature.properties.id || pluginState.featureId,
+      // Cast: a feature without an id has an id property (graphicToGeoJSON always sets one)
+      feature.id || /** @type {{ id?: string }} */ (feature.properties).id || pluginState.featureId,
       feature.geometry.coordinates,
       mapColorScheme
     )

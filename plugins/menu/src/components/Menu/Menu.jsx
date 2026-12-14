@@ -1,6 +1,13 @@
-import React from 'react'
 import { MenuGroup } from './MenuGroup.jsx'
 import { IdPrefixContext } from './useIdPrefix.jsx'
+
+/** @import { MenuContext } from '../../types.js' */
+
+/**
+ * The menu panel: the menu's groups of radios and checkboxes.
+ *
+ * @param {MenuContext} props
+ */
 
 export const Menu = ({ pluginState, appConfig }) => {
   const { menu = [], dispatch, menuState } = pluginState
@@ -10,8 +17,8 @@ export const Menu = ({ pluginState, appConfig }) => {
   return (
     <IdPrefixContext value={`${appId}-menu`}>
       <div className={containerClass}> {
-          menu.map(menuGroup =>
-            <MenuGroup key={menuGroup.id} menuGroup={menuGroup} dispatch={dispatch} menuState={menuState} />)
+        menu.map(menuGroup =>
+          <MenuGroup key={menuGroup.id} menuGroup={menuGroup} dispatch={dispatch} menuState={menuState} />)
       }
       </div>
     </IdPrefixContext>

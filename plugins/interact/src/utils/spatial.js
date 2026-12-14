@@ -3,15 +3,28 @@ import booleanDisjoint from '@turf/boolean-disjoint'
 import bbox from '@turf/bbox'
 
 /**
+ * @import { Feature, Geometry } from 'geojson'
+ */
+
+/**
+ * A GeoJSON geometry, or an object (such as a Feature or a selected feature) holding one in `geometry`.
+ *
+ * @typedef {Geometry | { geometry?: Geometry | null }} GeometrySource
+ */
+
+/**
  * Convert a GeoJSON Feature or geometry-like object into a Turf geometry.
  *
- * @param {Object} featureOrGeom - Either a Feature with a `.geometry` property or a raw GeoJSON geometry object.
- * @returns {Object} Turf geometry (Polygon, LineString, Point, etc.)
+ * @param {GeometrySource} featureOrGeom - Either a Feature with a `.geometry` property or a raw GeoJSON geometry object.
+ * @returns {Feature<Geometry>} Turf geometry (Polygon, LineString, Point, etc.)
  *
  * @throws Will throw if the geometry type is not supported.
  */
 function toTurfGeometry (featureOrGeom) {
-  const geom = featureOrGeom.geometry || featureOrGeom
+  // Casts: a raw geometry has no `geometry` property, so it is used as it is
+  const geom = /** @type {Geometry} */ (
+    /** @type {{ geometry?: Geometry | null }} */ (featureOrGeom).geometry || featureOrGeom
+  )
 
   switch (geom.type) {
     case 'Polygon':
@@ -34,8 +47,8 @@ function toTurfGeometry (featureOrGeom) {
 /**
  * Check if a feature is contiguous (touches or overlaps) with any feature in an array.
  *
- * @param {Object} feature - The feature to test
- * @param {Array} features - Array of features to test against
+ * @param {GeometrySource} feature - The feature to test
+ * @param {GeometrySource[]} features - Array of features to test against
  * @returns {boolean} True if the feature is contiguous with at least one feature in the array
  */
 function isContiguousWithAny (feature, features) {
@@ -51,7 +64,7 @@ function isContiguousWithAny (feature, features) {
  * no extra dependency beyond what this file already uses, at the cost of being able to land
  * outside a very concave shape (same trade-off a true centroid has anyway).
  *
- * @param {Object} featureOrGeom - Either a Feature with a `.geometry` property or a raw GeoJSON geometry object.
+ * @param {GeometrySource} featureOrGeom - Either a Feature with a `.geometry` property or a raw GeoJSON geometry object.
  * @returns {[number, number]|null} [lng, lat], or null if the geometry is missing/unsupported.
  */
 function getGeometryCenter (featureOrGeom) {
@@ -63,6 +76,10 @@ function getGeometryCenter (featureOrGeom) {
   }
 }
 
+/**
+ * @param {string | undefined} type - a geometry type
+ * @returns {boolean}
+ */
 const isPolygonal = (type) => type === 'Polygon' || type === 'MultiPolygon'
 
 /**
@@ -73,7 +90,7 @@ const isPolygonal = (type) => type === 'Polygon' || type === 'MultiPolygon'
  *
  * Uses flood-fill to find connected components.
  *
- * @param {Array} features - Array of features to test
+ * @param {Array<{ geometry?: Geometry | null }>} features - Array of features to test
  * @returns {boolean} True if 2+ features, all polygonal, and all contiguous
  */
 function areAllContiguous (features) {

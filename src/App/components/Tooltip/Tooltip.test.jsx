@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react'
+import { forwardRef } from 'react'
 import { render, fireEvent, act, cleanup } from '@testing-library/react'
 import { Tooltip } from './Tooltip'
 import { useApp } from '../../store/appContext'

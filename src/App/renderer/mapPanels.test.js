@@ -1,4 +1,3 @@
-import React from 'react'
 import { mapPanels } from './mapPanels.js'
 import { registeredPlugins } from '../registry/pluginRegistry.js'
 import { withPluginContexts } from './pluginWrapper.js'

@@ -11,10 +11,17 @@ import {
 } from '@turf/helpers'
 
 /**
- * @typedef {import('geojson').Feature<import('geojson').Polygon>} Polygon
- * @typedef {import('geojson').Feature<import('geojson').LineString>} Line
- * @typedef {import('geojson').Feature<import('geojson').Feature>} Feature
- * @typedef {import('geojson').FeatureCollection<import('geojson').FeatureCollection>} FeatureCollection
+ * @import {
+ *   Feature, FeatureCollection, Geometry, LineString, MultiLineString, MultiPoint, MultiPolygon, Point,
+ *   Polygon, Position
+ * } from 'geojson'
+ */
+
+/**
+ * The coordinates of a feature being drawn. The MapLibre draw modes give a feature's coordinates as
+ * this union, whatever its geometry type.
+ *
+ * @typedef {Position | Position[] | Position[][]} DrawnCoordinates
  */
 
 /**
@@ -27,12 +34,18 @@ import {
  * out-of-range degrees and wrapped), which is why this doesn't use them.
  *
  * @param {Feature<LineString>} line
- * @param {number} fraction - portion of the adjacent segment's length to extend by
+ * @param {number} [fraction] - portion of the adjacent segment's length to extend by
+ * @returns {Feature<LineString>}
  */
 function extendLine (line, fraction = 0.01) {
   const coords = line.geometry.coordinates.map(c => [...c])
   const last = coords.length - 1
 
+  /**
+   * @param {Position} from
+   * @param {Position} towards
+   * @returns {Position}
+   */
   const extend = (from, towards) => [
     from[0] + (from[0] - towards[0]) * fraction,
     from[1] + (from[1] - towards[1]) * fraction
@@ -72,6 +85,7 @@ const splitPolygon = (polygon, line) => {
   }
 
   // Must result in exactly 2 polygons
+  /** @type {Feature<Polygon>[]} */
   let polygons = []
   if (result.geometry.type === 'MultiPolygon') {
     if (result.geometry.coordinates.length !== 2) {
@@ -104,8 +118,8 @@ const splitPolygon = (polygon, line) => {
  * Only accepts a merge that results in exactly one polygon — a gap between two
  * of the inputs would make Turf return a MultiPolygon instead, which is rejected.
  *
- * @param {Polygon[]} polygons
- * @returns {Polygon|null}
+ * @param {Feature<Polygon>[]} polygons
+ * @returns {Feature<Polygon>|null}
  */
 const mergePolygons = (polygons) => {
   let result
@@ -127,13 +141,16 @@ const mergePolygons = (polygons) => {
 /**
  * Convert a GeoJSON Feature or geometry-like object into a Turf geometry.
  *
- * @param {Object} featureOrGeom - Either a Feature with a `.geometry` property or a raw GeoJSON geometry object.
- * @returns {Object} Turf geometry (Polygon, LineString, Point, etc.)
+ * @param {Feature | Geometry} featureOrGeom - Either a Feature with a `.geometry` property or a raw GeoJSON
+ *   geometry object.
+ * @returns {Feature<Polygon | MultiPolygon | LineString | MultiLineString | Point | MultiPoint>} Turf geometry
+ *   (Polygon, LineString, Point, etc.)
  *
  * @throws Will throw if the geometry type is not supported.
  */
 const toTurfGeometry = (featureOrGeom) => {
-  const geom = featureOrGeom.geometry || featureOrGeom
+  // Cast: a geometry has no `geometry` member, so it is used itself
+  const geom = /** @type {Feature} */ (featureOrGeom).geometry || /** @type {Geometry} */ (featureOrGeom)
 
   switch (geom.type) {
     case 'Polygon':
@@ -155,7 +172,15 @@ const toTurfGeometry = (featureOrGeom) => {
 
 const DEGREES_PER_HALF_TURN = 180
 
+/**
+ * The distance in metres between two `[lon, lat]` positions.
+ *
+ * @param {Position} from
+ * @param {Position} to
+ * @returns {number}
+ */
 const haversine = ([lon1, lat1], [lon2, lat2]) => {
+  /** @param {number} deg */
   const toRad = deg => deg * Math.PI / DEGREES_PER_HALF_TURN
   const R = 6371000 // meters
   const dLat = toRad(lat2 - lat1)
@@ -166,7 +191,13 @@ const haversine = ([lon1, lat1], [lon2, lat2]) => {
 
 const SMALL_RING_LENGTH = 3
 
-// True if any two points in the ring are within `tolerance` of each other
+/**
+ * True if any two points in the ring are within `tolerance` of each other
+ *
+ * @param {Position[]} ring
+ * @param {number} tolerance - in metres
+ * @returns {boolean}
+ */
 const hasDuplicatePair = (ring, tolerance) => {
   for (let i = 0; i < ring.length; i++) {
     for (let j = i + 1; j < ring.length; j++) {
@@ -178,6 +209,13 @@ const hasDuplicatePair = (ring, tolerance) => {
   return false
 }
 
+/**
+ * Whether the last position placed in a polygon's outer ring is new: it doesn't coincide with another.
+ *
+ * @param {Position[][]} coords - the polygon's rings
+ * @param {number} [tolerance] - in metres
+ * @returns {boolean}
+ */
 const isNewCoordinate = (coords, tolerance = 0.01) => {
   const ring = coords[0]
   // First coord is always new
@@ -191,6 +229,13 @@ const isNewCoordinate = (coords, tolerance = 0.01) => {
   return true
 }
 
+/**
+ * Whether the last position placed in a line differs from the one before it.
+ *
+ * @param {DrawnCoordinates} coords - the line's positions
+ * @param {number} [tolerance] - in metres
+ * @returns {boolean}
+ */
 const isValidLineClick = (coords, tolerance = 0.01) => {
   // First coord is always valid
   if (coords.length <= 1) {
@@ -199,14 +244,23 @@ const isValidLineClick = (coords, tolerance = 0.01) => {
   // The new coordinate must differ from the previous one
   const last = coords[coords.length - 1]
   const secondLast = coords[coords.length - 2]
-  return haversine(last, secondLast) >= tolerance
+  // Casts: a line's coordinates are positions
+  return haversine(/** @type {Position} */ (last), /** @type {Position} */ (secondLast)) >= tolerance
 }
 
+/**
+ * Whether a click while drawing a polygon placed a new position.
+ *
+ * @param {DrawnCoordinates} coords - the polygon's rings
+ * @returns {boolean}
+ */
 const isValidClick = (coords) => {
   // Valid when it's the very first point, or a genuinely new (non-duplicate) coordinate.
   // Callers only pass single-ring polygon coordinates while drawing, so no ring-closure /
   // self-intersection checks are needed here.
-  return coords[0].length <= 1 || isNewCoordinate(coords)
+  // Casts: a polygon's coordinates are rings of positions
+  return /** @type {Position[][]} */ (coords)[0].length <= 1 ||
+    isNewCoordinate(/** @type {Position[][]} */ (coords))
 }
 
 export {

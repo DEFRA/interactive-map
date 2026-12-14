@@ -116,6 +116,15 @@ describe('createDrawStyles', () => {
     expect(findLayer(layers, 'fill-inactive').paint['fill-color'][1]).toEqual(['get', 'user_fillSatellite'])
   })
 
+  test('a map style without an id has no per-style user property', () => {
+    const layers = createDrawStyles({ mapColorScheme: 'light' })
+    expect(findLayer(layers, 'fill-inactive').paint['fill-color']).toEqual([
+      'coalesce',
+      ['get', 'user_fill'],
+      COLORS.shapeFill
+    ])
+  })
+
   test('colours the splitter and touch-indicator layers', () => {
     const layers = createDrawStyles(mapStyle)
     expect(findLayer(layers, 'stroke-invalid-splitter').paint['line-color']).toBe(getValueForStyle(COLORS.splitInvalid, 'light'))

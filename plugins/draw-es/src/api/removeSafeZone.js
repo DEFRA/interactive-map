@@ -1,3 +1,15 @@
+/**
+ * @import MapView from '@arcgis/core/views/MapView.js'
+ * @import { AppAction } from '../../../../src/types.js'
+ */
+
+/**
+ * Sets the view padding to zero, keeping the visible area the same, and updates the app's safe zone
+ * inset to match.
+ *
+ * @param {MapView} view
+ * @param {(action: AppAction) => void} dispatch - the app's dispatch
+ */
 export const removeSafeZone = (view, dispatch) => {
   const { top, right, bottom, left } = view.padding
 

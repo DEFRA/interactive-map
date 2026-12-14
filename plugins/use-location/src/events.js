@@ -1,10 +1,32 @@
 import { errorMessages } from './defaults.js'
 
+/**
+ * @import { AppState, MapProvider } from '../../../src/types.js'
+ * @import { UseLocationButton } from './types.js'
+ */
+/** @import { UseLocationPluginState } from './types.js' */
+
+/**
+ * Sets the location button's click handler, which centres the map on the user's location or opens
+ * the error panel when the location can't be found.
+ *
+ * @param {Object} options
+ * @param {AppState} options.appState
+ * @param {UseLocationPluginState} options.pluginState
+ * @param {MapProvider} options.mapProvider
+ * @param {UseLocationButton} options.useLocationButton - the button's registered config, which is changed
+ * @returns {{ startTracking: () => void, stopTracking: () => void }} helpers for live tracking (unused)
+ */
+
 export function attachEvents ({ appState, pluginState, mapProvider, useLocationButton }) {
   const { dispatch: appDispatch, buttonRefs } = appState
   const { dispatch: pluginDispatch } = pluginState
 
   // ---- Friendly error translation --------------------------------
+  /**
+   * @param {GeolocationPositionError | null} err
+   * @returns {string}
+   */
   const getFriendlyError = (err) => {
     if (!err || typeof err.code !== 'number') {
       return errorMessages.FALLBACK
@@ -40,6 +62,7 @@ export function attachEvents ({ appState, pluginState, mapProvider, useLocationB
 
   // ---- OPTIONAL: Live tracking (ready but disabled) ----------------
   // Call this manually if you want tracking mode later.
+  /** @type {number | null} */
   let watchId = null
 
   const startTracking = () => {
@@ -53,7 +76,9 @@ export function attachEvents ({ appState, pluginState, mapProvider, useLocationB
       console.log('Tracking update:', latitude, longitude)
 
       try {
-        mapProvider.panTo({
+        // Cast: no map provider has a panTo method, so this throws and is caught below
+        /** @type {MapProvider & { panTo: (options: { lat: number, lng: number, animate: boolean }) => void }} */
+        (mapProvider).panTo({
           lat: latitude,
           lng: longitude,
           animate: false // smoother for continuous updates

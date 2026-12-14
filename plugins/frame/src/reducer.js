@@ -1,8 +1,18 @@
+/**
+ * @import { ActiveFrame, FrameRefs, FrameStateValues } from './types.js'
+ */
+
+/** @type {FrameStateValues} */
 const initialState = {
   frame: null,
   frameRefs: null
 }
 
+/**
+ * @param {FrameStateValues} state
+ * @param {ActiveFrame | null} payload - the frame to show, or `null` to remove it
+ * @returns {FrameStateValues}
+ */
 const setFrame = (state, payload) => {
   return {
     ...state,
@@ -10,6 +20,11 @@ const setFrame = (state, payload) => {
   }
 }
 
+/**
+ * @param {FrameStateValues} state
+ * @param {FrameRefs} payload
+ * @returns {FrameStateValues}
+ */
 const setFrameRefs = (state, payload) => {
   return {
     ...state,

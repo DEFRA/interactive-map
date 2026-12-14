@@ -2,8 +2,11 @@
 import createEsriProvider from '../../providers/esri/src/index.js'
 import { createEngineMap } from './createEngineMap.js'
 
-const InteractiveMap = createEngineMap(createEsriProvider)
+/**
+ * The interactive map, using Esri (ArcGIS). A class of its own, rather than the class createEngineMap
+ * returns, so that its type declarations export `InteractiveMap` as a type as well as a class.
+ */
+export default class InteractiveMap extends createEngineMap(createEsriProvider) {}
 
-export default InteractiveMap
 export { InteractiveMap }
 export { EVENTS } from '../config/events.js'

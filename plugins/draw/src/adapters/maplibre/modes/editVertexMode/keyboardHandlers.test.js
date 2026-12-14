@@ -1,4 +1,5 @@
 import { createHarness } from './__helpers__/harness.js'
+import { MAPBOX_DRAW_EVENTS } from '../../drawEvents.js'
 
 describe('keyboardHandlers', () => {
   const keydown = (ctx, state, key, extra = {}) => ctx.onKeydown(state, { key, preventDefault: jest.fn(), stopPropagation: jest.fn(), ...extra })
@@ -108,9 +109,13 @@ describe('keyboardHandlers', () => {
     state._keyboardMoveStartIndex = 1
     keyup(ctx, state, 'ArrowRight')
     expect(map._undoStack.pop()).toMatchObject({ type: 'move_vertex', vertexIndex: 1 })
+    // The committed move is announced, as a mouse drag's is (draw:updated)
+    expect(map.fire).toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.UPDATE, expect.objectContaining({ action: 'change_coordinates' }))
 
+    map.fire.mockClear()
     keyup(ctx, { ...state, selectedVertexIndex: 1 }, 'ArrowRight') // no active sequence → no undo
     expect(map._undoStack.length).toBe(0)
+    expect(map.fire).not.toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.UPDATE, expect.anything())
 
     const deleteSpy = jest.spyOn(ctx, 'deleteVertex').mockImplementation(() => {})
     keyup(ctx, state, 'Delete')

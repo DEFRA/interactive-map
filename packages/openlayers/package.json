@@ -11,61 +11,74 @@
   "type": "module",
   "main": "dist/umd/index.js",
   "module": "dist/esm/index.js",
+  "types": "dist/esm/index.d.ts",
   "exports": {
     ".": {
+      "types": "./dist/esm/index.d.ts",
       "import": "./dist/esm/index.js",
       "require": "./dist/umd/index.js"
     },
     "./css": "./dist/css/index.css",
     "./providers/open-names": {
+      "types": "./providers/open-names/dist/esm/index.d.ts",
       "import": "./providers/open-names/dist/esm/index.js",
       "require": "./providers/open-names/dist/umd/index.js"
     },
     "./plugins/datasets": {
+      "types": "./plugins/datasets/dist/esm/index.d.ts",
       "import": "./plugins/datasets/dist/esm/index.js",
       "require": "./plugins/datasets/dist/umd/index.js"
     },
     "./plugins/datasets/css": "./plugins/datasets/dist/css/index.css",
     "./plugins/draw": {
+      "types": "./plugins/draw/dist/esm/index.d.ts",
       "import": "./plugins/draw/dist/esm/index.js",
       "require": "./plugins/draw/dist/umd/index.js"
     },
     "./plugins/draw/css": "./plugins/draw/dist/css/index.css",
     "./plugins/frame": {
+      "types": "./plugins/frame/dist/esm/index.d.ts",
       "import": "./plugins/frame/dist/esm/index.js",
       "require": "./plugins/frame/dist/umd/index.js"
     },
     "./plugins/frame/css": "./plugins/frame/dist/css/index.css",
     "./plugins/interact": {
+      "types": "./plugins/interact/dist/esm/index.d.ts",
       "import": "./plugins/interact/dist/esm/index.js",
       "require": "./plugins/interact/dist/umd/index.js"
     },
     "./plugins/map-key": {
+      "types": "./plugins/map-key/dist/esm/index.d.ts",
       "import": "./plugins/map-key/dist/esm/index.js",
       "require": "./plugins/map-key/dist/umd/index.js"
     },
     "./plugins/map-key/css": "./plugins/map-key/dist/css/index.css",
     "./plugins/map-styles": {
+      "types": "./plugins/map-styles/dist/esm/index.d.ts",
       "import": "./plugins/map-styles/dist/esm/index.js",
       "require": "./plugins/map-styles/dist/umd/index.js"
     },
     "./plugins/map-styles/css": "./plugins/map-styles/dist/css/index.css",
     "./plugins/menu": {
+      "types": "./plugins/menu/dist/esm/index.d.ts",
       "import": "./plugins/menu/dist/esm/index.js",
       "require": "./plugins/menu/dist/umd/index.js"
     },
     "./plugins/menu/css": "./plugins/menu/dist/css/index.css",
     "./plugins/scale-bar": {
+      "types": "./plugins/scale-bar/dist/esm/index.d.ts",
       "import": "./plugins/scale-bar/dist/esm/index.js",
       "require": "./plugins/scale-bar/dist/umd/index.js"
     },
     "./plugins/scale-bar/css": "./plugins/scale-bar/dist/css/index.css",
     "./plugins/search": {
+      "types": "./plugins/search/dist/esm/index.d.ts",
       "import": "./plugins/search/dist/esm/index.js",
       "require": "./plugins/search/dist/umd/index.js"
     },
     "./plugins/search/css": "./plugins/search/dist/css/index.css",
     "./plugins/use-location": {
+      "types": "./plugins/use-location/dist/esm/index.d.ts",
       "import": "./plugins/use-location/dist/esm/index.js",
       "require": "./plugins/use-location/dist/umd/index.js"
     },
@@ -82,6 +95,7 @@
   ],
   "dependencies": {
     "@babel/runtime": "^7.28.6",
+    "@types/geojson": "^7946.0.16",
     "ol": "^10.10.0",
     "preact": "^10.27.2",
     "proj4": "^2.20.8"

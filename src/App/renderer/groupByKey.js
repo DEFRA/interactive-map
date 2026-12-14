@@ -10,18 +10,23 @@ import { stringToKebab } from '../../utils/stringToKebab.js'
  * callers differ only in what happens *after* bucketing (how a bucket's own order/label is
  * derived), not in how items get partitioned.
  *
- * @returns {Map<string|null, object[]>}
+ * @template T
+ * @param {{ items: T[], keyFn: (item: T) => string | null | undefined }} options
+ * @returns {Map<string|null, T[]>}
  */
 export function groupByKey ({ items, keyFn }) {
+  /** @type {Map<string|null, T[]>} */
   const buckets = new Map()
 
   for (const item of items) {
     const raw = keyFn(item)
     const key = raw ? stringToKebab(raw) : null
-    if (!buckets.has(key)) {
-      buckets.set(key, [])
+    let bucket = buckets.get(key)
+    if (!bucket) {
+      bucket = []
+      buckets.set(key, bucket)
     }
-    buckets.get(key).push(item)
+    bucket.push(item)
   }
 
   return buckets

@@ -1,5 +1,12 @@
 import { stringToKebab } from '../../../utils/stringToKebab.js'
 
+/** @import { MarkerComponentProps, SymbolProps } from './Markers.jsx' */
+
+/**
+ * @typedef {MarkerComponentProps & { isSelected: boolean, symbolProps: SymbolProps }} SymbolMarkerProps
+ */
+
+/** @param {SymbolMarkerProps} props */
 const SymbolMarker = ({ marker, mapId, markerRef, isSelected, symbolProps }) => { // NOSONAR: project does not use PropTypes
   const { resolvedSvg, viewBox, anchor, shapeId, scaledWidth, scaledHeight } = symbolProps
   return (

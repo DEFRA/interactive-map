@@ -1,10 +1,10 @@
 .im-c-search-close-button {
   position: relative;
-  
+
   &:before {
     box-shadow: none;
   }
-  
+
   &[data-focus-visible="true"] {
     z-index: 1;
   }

@@ -19,6 +19,10 @@
  * @returns {number} Index into `pixels` of the chosen candidate.
  */
 export const spatialNavigate = (start, pixels, direction) => {
+  /**
+   * @param {[number, number]} a
+   * @param {[number, number]} b
+   */
   const isSamePixel = (a, b) => a[0] === b[0] && a[1] === b[1]
 
   const quadrant = pixels.filter((p) => {
@@ -43,6 +47,7 @@ export const spatialNavigate = (start, pixels, direction) => {
     quadrant.push(start)
   }
 
+  /** @param {[number, number]} p */
   const distance = (p) => Math.hypot(start[0] - p[0], start[1] - p[1])
   const closest = quadrant.reduce((best, p) => (distance(p) < distance(best) ? p : best), quadrant[0])
   return pixels.findIndex((p) => isSamePixel(p, closest))

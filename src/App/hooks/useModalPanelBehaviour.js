@@ -4,6 +4,31 @@ import { constrainKeyboardFocus } from '../../utils/constrainKeyboardFocus.js'
 import { toggleInertElements } from '../../utils/toggleInertElements.js'
 import { useApp } from '../store/appContext.js'
 
+/**
+ * @import { RefObject } from 'react'
+ * @import { LayoutRefs } from '../../types.js'
+ */
+
+/**
+ * @typedef {Object} ModalPositionOptions
+ * @property {boolean} isModal
+ * @property {RefObject<HTMLElement | null>} mainRef
+ * @property {RefObject<HTMLElement | null>} panelRef
+ * @property {Element | null} [buttonContainerEl] - the element that holds the button that opened the panel
+ * @property {LayoutRefs} layoutRefs
+ */
+
+/**
+ * @typedef {Object} ModalPanelBehaviourOptions
+ * @property {RefObject<HTMLElement | null>} mainRef
+ * @property {RefObject<HTMLElement | null>} panelRef
+ * @property {boolean} isModal
+ * @property {boolean} [isAside] - not used
+ * @property {HTMLElement | null} [rootEl] - the app's root element
+ * @property {Element | null} [buttonContainerEl] - the element that holds the button that opened the panel
+ * @property {() => void} handleClose
+ */
+
 // --modal-inset and --modal-max-height position modal panels next to a button or in a measured slot
 // (see layout.module.scss). Left and right slot modals are placed by their own CSS rules instead,
 // using the full height of the map, as only one modal shows at a time. The vars are set on the app
@@ -14,8 +39,15 @@ const MODAL_MAX_HEIGHT = '--modal-max-height'
 
 // A divider gap separates the panel from its button, and it stops a primary gap short of the far
 // edge of the map, as other modals do
+/**
+ * @param {HTMLElement} appContainer
+ * @param {Element} effectiveContainer - the element that holds the panel's button
+ * @param {RefObject<HTMLElement | null>} mainRef - checked by recalcModalPosition to have an element
+ * @param {number} dividerGap
+ * @param {number} primaryMargin
+ */
 const setButtonCSSVar = (appContainer, effectiveContainer, mainRef, dividerGap, primaryMargin) => {
-  const mainRect = mainRef.current.getBoundingClientRect()
+  const mainRect = /** @type {HTMLElement} */ (mainRef.current).getBoundingClientRect()
   const buttonRect = effectiveContainer.getBoundingClientRect()
   const isBottomSlot = !!effectiveContainer.closest('.im-o-app__left-bottom, .im-o-app__right-bottom')
   const isLeftSlot = !!effectiveContainer.closest('.im-o-app__left-top, .im-o-app__left-bottom')
@@ -30,10 +62,16 @@ const setButtonCSSVar = (appContainer, effectiveContainer, mainRef, dividerGap, 
   appContainer.style.setProperty(MODAL_MAX_HEIGHT, `${mainRect.height - anchor - primaryMargin}px`)
 }
 
+/**
+ * @param {HTMLElement} appContainer
+ * @param {string} slot
+ * @param {LayoutRefs} layoutRefs
+ * @param {number} primaryMargin
+ */
 const setSlotCSSVar = (appContainer, slot, layoutRefs, primaryMargin) => {
   // Single-part slots (e.g. inset): measure position from DOM. Left and right slots have no ref here
   const refKey = `${slot[0].toLowerCase() + slot.slice(1)}Ref` // single-part slots only
-  const slotRef = layoutRefs[refKey]?.current
+  const slotRef = layoutRefs[/** @type {keyof LayoutRefs} */ (refKey)]?.current
   const mainContainer = layoutRefs.mainRef?.current
   if (!slotRef || !mainContainer) {
     return
@@ -52,6 +90,7 @@ const setSlotCSSVar = (appContainer, slot, layoutRefs, primaryMargin) => {
 // the resize observer (keeps position correct across later layout changes while open) and the
 // open-triggered layout effect below (panels stay permanently mounted — see mapPanels.js — so
 // opening one doesn't itself resize mainRef and wouldn't otherwise trigger a recalc).
+/** @param {ModalPositionOptions} options */
 const recalcModalPosition = ({ isModal, mainRef, panelRef, buttonContainerEl, layoutRefs }) => {
   const appContainer = layoutRefs.appContainerRef?.current
   if (!isModal || !mainRef.current || !appContainer) {
@@ -61,7 +100,8 @@ const recalcModalPosition = ({ isModal, mainRef, panelRef, buttonContainerEl, la
   const styles = getComputedStyle(document.documentElement)
   const dividerGap = Number.parseInt(styles.getPropertyValue('--divider-gap'), 10)
   const primaryMargin = Number.parseInt(styles.getPropertyValue('--primary-gap'), 10)
-  const slot = panelRef.current.dataset.slot
+  // The panel is mounted while it's a modal, and Panel always sets data-slot
+  const slot = /** @type {string} */ (/** @type {HTMLElement} */ (panelRef.current).dataset.slot)
 
   // Button-adjacent panels: position next to the controlling button.
   // Use slot name (not buttonContainerEl) as the gate — buttonContainerEl may be undefined
@@ -86,13 +126,18 @@ const recalcModalPosition = ({ isModal, mainRef, panelRef, buttonContainerEl, la
   setSlotCSSVar(appContainer, slot, layoutRefs, primaryMargin)
 }
 
+/**
+ * @param {RefObject<HTMLElement | null>} panelRef
+ * @param {boolean} isModal
+ * @param {() => void} handleClose
+ */
 const useModalKeyHandler = (panelRef, isModal, handleClose) => {
   useEffect(() => {
     if (!isModal) {
       return undefined
     }
 
-    const handleKeyDown = (e) => {
+    const handleKeyDown = (/** @type {KeyboardEvent} */ e) => {
       if (e.key === 'Escape') {
         e.stopPropagation()
         e.preventDefault()
@@ -113,14 +158,19 @@ const useModalKeyHandler = (panelRef, isModal, handleClose) => {
   }, [isModal, panelRef, handleClose])
 }
 
+/**
+ * @param {boolean} isModal
+ * @param {RefObject<HTMLElement | null>} panelRef
+ * @param {HTMLElement | null | undefined} rootEl
+ */
 const useFocusRedirect = (isModal, panelRef, rootEl) => {
   useEffect(() => {
     if (!isModal) {
       return undefined
     }
 
-    const handleFocusIn = (e) => {
-      const focusedEl = e.target
+    const handleFocusIn = (/** @type {FocusEvent} */ e) => {
+      const focusedEl = /** @type {Node | null} */ (e.target)
       const panelEl = panelRef.current
 
       if (!focusedEl || !panelEl || !rootEl) {
@@ -143,6 +193,12 @@ const useFocusRedirect = (isModal, panelRef, rootEl) => {
   }, [isModal, panelRef, rootEl])
 }
 
+/**
+ * Makes a modal panel behave as a modal: Escape closes it, focus stays inside it, a click on the backdrop
+ * closes it, and the rest of the app is inert. Also positions it next to its button or in its slot.
+ *
+ * @param {ModalPanelBehaviourOptions} options
+ */
 export function useModalPanelBehaviour ({
   mainRef,
   panelRef,
@@ -172,8 +228,8 @@ export function useModalPanelBehaviour ({
       return undefined
     }
 
-    const handleClick = (e) => {
-      const backdropEl = e.target.closest('.im-o-app__modal-backdrop')
+    const handleClick = (/** @type {MouseEvent} */ e) => {
+      const backdropEl = /** @type {Element} */ (e.target).closest('.im-o-app__modal-backdrop')
       if (rootEl && backdropEl && rootEl.contains(backdropEl)) {
         handleClose()
       }

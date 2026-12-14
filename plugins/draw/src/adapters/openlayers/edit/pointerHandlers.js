@@ -1,5 +1,20 @@
 import { findNearest } from './vertexHitTest.js'
 
+/** @import OLMap from 'ol/Map.js' */
+/** @import { EditState, EditStateUpdate } from '../types.js' */
+/** @import { TouchHandler } from './touchHandler.js' */
+
+/**
+ * @typedef {Object} PointerHandlersOptions
+ * @property {OLMap} map
+ * @property {HTMLElement} container - the map viewport element
+ * @property {() => EditState} getState
+ * @property {(updates: EditStateUpdate) => void} setState
+ * @property {TouchHandler} touchHandler
+ * @property {string} [deleteVertexButtonId]
+ * @property {() => void} onDeleteVertex
+ */
+
 /**
  * Pointer/mouse selection handlers for edit mode, plus the global
  * delete-vertex button listener.
@@ -7,15 +22,18 @@ import { findNearest } from './vertexHitTest.js'
  * Interface-type flips here mutate state directly (not via setState) because
  * switching device must not touch the current selection.
  *
+ * @param {PointerHandlersOptions} options
  * @returns {{ destroy: () => void }}
  */
 export const createPointerHandlers = ({ map, container, getState, setState, touchHandler, deleteVertexButtonId, onDeleteVertex }) => {
+  /** @param {MouseEvent} e */
   const hitAt = (e) => {
     const { vertices, midpoints } = getState()
     const olPixel = map.getEventPixel(e)
     return findNearest(map, vertices, midpoints, { x: olPixel[0], y: olPixel[1] })
   }
 
+  /** @param {PointerEvent} e */
   const onPointerdown = (e) => {
     const state = getState()
     if (e.pointerType === 'touch') {
@@ -31,6 +49,7 @@ export const createPointerHandlers = ({ map, container, getState, setState, touc
   }
 
   // click fires after OL Modify finishes, so state.vertices reflects any insertions/moves
+  /** @param {MouseEvent} e */
   const onContainerClick = (e) => {
     if (getState().interfaceType === 'touch') {
       return
@@ -46,6 +65,7 @@ export const createPointerHandlers = ({ map, container, getState, setState, touc
   }
 
   // Switch to pointer mode and hide the touch target as soon as the mouse moves
+  /** @param {PointerEvent} e */
   const onPointerMove = (e) => {
     const state = getState()
     if (e.pointerType !== 'mouse' || state.interfaceType === 'mouse') {
@@ -55,8 +75,10 @@ export const createPointerHandlers = ({ map, container, getState, setState, touc
     touchHandler.hide()
   }
 
+  /** @param {MouseEvent} e */
   const onButtonClick = (e) => {
-    if (deleteVertexButtonId && e.target.closest(`#${deleteVertexButtonId}`)) {
+    // A click's target is an element
+    if (deleteVertexButtonId && /** @type {Element} */ (e.target).closest(`#${deleteVertexButtonId}`)) {
       onDeleteVertex()
     }
   }

@@ -5,6 +5,16 @@ const altKeyHtml = isMac() ? '<kbd>Option</kbd>' : '<kbd>Alt</kbd>'
 // getInfo uses Ctrl on Windows/Linux instead of Alt, which is reserved there for menu mnemonics.
 const infoKeyHtml = isMac() ? '<kbd>Option</kbd>' : '<kbd>Ctrl</kbd>'
 
+/** @import { KeyboardShortcutDefinition } from '../../types.js' */
+
+/**
+ * A core keyboard shortcut. `enabled` is not currently read. `mapProviderAgnostic` shortcuts are shown
+ * whether or not the map provider declares support for them.
+ *
+ * @typedef {KeyboardShortcutDefinition & { enabled?: boolean, mapProviderAgnostic?: boolean }} CoreShortcut
+ */
+
+/** @type {CoreShortcut[]} */
 export const coreShortcuts = [
   {
     id: 'showKeyboardHelp',

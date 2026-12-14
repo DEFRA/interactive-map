@@ -19,7 +19,7 @@ function getGeometryShape(geometry, tol = 1e-6) {
   // square detection requires exactly 4 corners
   if (pts.length === 4) {
     const side = dist(pts[0], pts[1])
-    const equalSides = pts.every((p, i) => 
+    const equalSides = pts.every((p, i) =>
       Math.abs(dist(p, pts[(i + 1) % 4]) - side) <= tol
     )
 

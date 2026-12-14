@@ -9,6 +9,13 @@ import { pointOperations } from './editPointMode/pointOperations.js'
 import { keyboardHandlers } from './editPointMode/keyboardHandlers.js'
 import { pointerHandlers } from './editPointMode/pointerHandlers.js'
 
+/** @import { DrawDisplayFeature } from '@mapbox/mapbox-gl-draw' */
+/** @import { Point as GeoJSONPoint } from 'geojson' */
+/**
+ * @import { Coord, InterfaceTypeChangeEvent, NudgeEvent, ScaleChangeEvent, SetGeometryEvent } from '../types.js'
+ */
+/** @import { EditPointContext, EditPointOptions, EditPointState } from './editPointMode/types.js' */
+
 /**
  * Relocating an already-placed single-coordinate feature. Composed the same way
  * editVertexMode.js is, but cannot inherit DirectSelect.onSetup (throws a TypeError on a
@@ -23,6 +30,11 @@ export const EditPointMode = {
   ...keyboardHandlers,
   ...pointerHandlers,
 
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointOptions} options
+   * @returns {EditPointState}
+   */
   onSetup (options) {
     const featureId = options.featureId
     const feature = this.getFeature(featureId)
@@ -31,7 +43,9 @@ export const EditPointMode = {
       throw new Error('You must provide a featureId to enter edit_point mode')
     }
 
-    const state = {
+    // The feature is a Point (the adapter enters edit_point only for one), and the remaining
+    // edit_point fields are assigned below
+    const state = /** @type {EditPointState} */ ({
       featureId,
       feature,
       dragMoveLocation: null,
@@ -39,8 +53,9 @@ export const EditPointMode = {
       canDragMove: false,
       // Empty, not [''] — this is what lets DirectSelect's own onFeature/onDrag/dragFeature
       // machinery move a Point via its stock whole-feature-delta path unmodified.
-      selectedCoordPaths: []
-    }
+      // (typed, as an empty array literal has no element type)
+      selectedCoordPaths: /** @type {string[]} */ ([])
+    })
 
     this.setSelectedCoordinates([])
     this.setSelected(featureId)
@@ -89,14 +104,17 @@ export const EditPointMode = {
     // every vertex selection change), a point never emits draw.vertexchange — that event
     // unconditionally releases mapProvider.activeMoveTarget, so it must never fire here.
     // attachEvents' resetState() (events.js) is the release point, on Done/Cancel/edit-finish.
-    // numVertices (misspelled) — MaplibreDrawAdapter.js's vertexselection handler only reads
-    // that exact key when normalising to the adapter contract's numVertices; firing the
-    // correctly-spelled key here would get silently clobbered to undefined instead.
+    // MaplibreDrawAdapter.js's vertexselection handler forwards this event unchanged as the
+    // adapter's VERTEX_SELECTION event, so it carries the adapter contract's numVertices key.
     this.map.fire(CUSTOM_DRAW_EVENTS.VERTEX_SELECTION, { index: 0, numVertices: 1 })
 
     return state
   },
 
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   */
   setupEventListeners (state) {
     const handlers = this.handlers = buildEditModeHandlers(this, state, { nudge: this.onNudgePoint, setgeometry: this.onSetGeometry })
     bindEditModeListeners(state, this.map, handlers)
@@ -109,20 +127,38 @@ export const EditPointMode = {
   // Without setting it here, mousedown never starts a drag and every click — including on
   // the point itself — falls through to onClick's relocate branch. Deliberately does not
   // call createSupplementaryPoints, which would draw a plain vertex disc over the icon.
+  /**
+   * @param {EditPointState} state
+   * @param {DrawDisplayFeature} geojson
+   * @param {(geojson: DrawDisplayFeature) => void} push
+   */
   toDisplayFeatures (state, geojson, push) {
     geojson.properties.active = state.featureId === geojson.properties.id ? 'true' : 'false'
     push(geojson)
   },
 
+  /**
+   * @param {EditPointState} state
+   * @param {ScaleChangeEvent} event
+   */
   onScaleChange (state, event) {
     state.scale = event.scale
   },
 
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   * @param {InterfaceTypeChangeEvent} event
+   */
   onInterfaceTypeChange (state, event) {
     state.interfaceType = event.interfaceType
     this.updateTouchPointTarget(state, scalePoint(this.map.project(state.feature.coordinates), state.scale))
   },
 
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   */
   onMove (state) {
     this.updateTouchPointTarget(state, scalePoint(this.map.project(state.feature.coordinates), state.scale))
   },
@@ -131,6 +167,11 @@ export const EditPointMode = {
   // all three interface types (see mapProvider.activeMoveTarget in events.js). Repositions
   // the touch target the same way onMove/onInterfaceTypeChange do, since nudgePointByDelta
   // has no equivalent hook of its own.
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   * @param {NudgeEvent} event
+   */
   onNudgePoint (state, event) {
     this.nudgePointByDelta(state, event.dx, event.dy, event.isLargeStep)
     this.updateTouchPointTarget(state, scalePoint(this.map.project(state.feature.coordinates), state.scale))
@@ -138,20 +179,38 @@ export const EditPointMode = {
 
   // Inbound signal from MaplibreDrawAdapter.setGeometry — moves the point to the given
   // geometry's coordinate as one undoable commit.
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   * @param {SetGeometryEvent} event
+   */
   onSetGeometry (state, event) {
     const feature = this.getFeature(state.featureId)
     if (!feature) { return }
-    const previousPosition = feature.getCoordinates()
-    this.setPointPosition(state, state.featureId, event.geometry.coordinates)
+    // edit_point edits a Point and is given one to replace it with: each holds one [lng, lat] pair
+    const previousPosition = /** @type {Coord} */ (feature.getCoordinates())
+    this.setPointPosition(
+      state, state.featureId, /** @type {Coord} */ (/** @type {GeoJSONPoint} */ (event.geometry).coordinates)
+    )
     this.pushUndo({ type: 'replace_geometry', featureId: state.featureId, previousPosition })
   },
 
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   * @param {MouseEvent} event
+   */
   onButtonClick (state, event) {
-    if (event.target.closest(`#${state.undoButtonId}`)) {
+    // The listener is on the map container, so the target is an element
+    if (/** @type {Element} */ (event.target).closest(`#${state.undoButtonId}`)) {
       this.handleUndo(state)
     }
   },
 
+  /**
+   * @this {EditPointContext}
+   * @param {EditPointState} state
+   */
   onStop (state) {
     this.map._drawEditContainer = null
     this.map._editingFeatureId = null

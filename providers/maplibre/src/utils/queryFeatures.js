@@ -1,5 +1,15 @@
 /**
+ * @import { Map as MaplibreMap, MapGeoJSONFeature, Point, PointLike } from 'maplibre-gl'
+ * @import { Geometry, Position } from 'geojson'
+ */
+
+/**
  * Calculates the squared distance from a point (p) to a line segment (v to w).
+ *
+ * @param {{ x: number, y: number }} p
+ * @param {{ x: number, y: number }} v
+ * @param {{ x: number, y: number }} w
+ * @returns {number}
  */
 const distToSegmentSquared = (p, v, w) => {
   const l2 = (v.x - w.x) ** 2 + (v.y - w.y) ** 2
@@ -13,6 +23,10 @@ const distToSegmentSquared = (p, v, w) => {
 
 /**
  * Ray-casting algorithm to determine if a point is inside a polygon.
+ *
+ * @param {Position} point
+ * @param {Position[]} ring
+ * @returns {boolean}
  */
 const isPointInPolygon = (point, ring) => {
   const [px, py] = point
@@ -38,12 +52,18 @@ const isPointInPolygon = (point, ring) => {
 
 /**
  * Calculates minimum squared pixel distance to the geometry.
+ *
+ * @param {MaplibreMap} map
+ * @param {{ x: number, y: number }} point
+ * @param {Geometry} geometry
+ * @returns {number}
  */
 const getMinDistToGeometry = (map, point, geometry) => {
-  const { coordinates: coords, type } = geometry
   let minSqDist = Infinity
-  const getScreenPt = (lngLat) => map.project(lngLat)
+  /** @param {Position} lngLat */
+  const getScreenPt = (lngLat) => map.project(/** @type {[number, number]} */ (lngLat))
 
+  /** @param {Position[]} lineCoords */
   const processLine = (lineCoords) => {
     for (let i = 0; i < lineCoords.length - 1; i++) {
       const d2 = distToSegmentSquared(point, getScreenPt(lineCoords[i]), getScreenPt(lineCoords[i + 1]))
@@ -53,14 +73,14 @@ const getMinDistToGeometry = (map, point, geometry) => {
     }
   }
 
-  if (type === 'Point') {
-    const p = getScreenPt(coords)
+  if (geometry.type === 'Point') {
+    const p = getScreenPt(geometry.coordinates)
     minSqDist = (point.x - p.x) ** 2 + (point.y - p.y) ** 2
-  } else if (type === 'LineString' || type === 'MultiPoint') {
-    if (type === 'LineString') {
-      processLine(coords)
+  } else if (geometry.type === 'LineString' || geometry.type === 'MultiPoint') {
+    if (geometry.type === 'LineString') {
+      processLine(geometry.coordinates)
     } else {
-      coords.forEach((pt) => {
+      geometry.coordinates.forEach((pt) => {
         const p = getScreenPt(pt)
         const d2 = (point.x - p.x) ** 2 + (point.y - p.y) ** 2
         if (d2 < minSqDist) {
@@ -68,10 +88,10 @@ const getMinDistToGeometry = (map, point, geometry) => {
         }
       })
     }
-  } else if (type === 'Polygon' || type === 'MultiLineString') {
-    coords.forEach(processLine)
-  } else if (type === 'MultiPolygon') {
-    coords.forEach((poly) => poly.forEach(processLine))
+  } else if (geometry.type === 'Polygon' || geometry.type === 'MultiLineString') {
+    geometry.coordinates.forEach(processLine)
+  } else if (geometry.type === 'MultiPolygon') {
+    geometry.coordinates.forEach((poly) => poly.forEach(processLine))
   } else {
     // No action
   }
@@ -80,10 +100,16 @@ const getMinDistToGeometry = (map, point, geometry) => {
 
 /**
  * Query features prioritizing Layer Order, then Containment for Polygons.
+ *
+ * @param {MaplibreMap} map
+ * @param {{ x: number, y: number }} point
+ * @param {{ radius?: number }} [options]
+ * @returns {MapGeoJSONFeature[]}
  */
 export const queryFeatures = (map, point, options = {}) => {
   const { radius = 10 } = options
 
+  /** @type {[PointLike, PointLike]} */
   const bbox = [[point.x - radius, point.y - radius], [point.x + radius, point.y + radius]]
   const rawFeatures = map.queryRenderedFeatures(bbox)
   if (rawFeatures.length === 0) {
@@ -101,6 +127,7 @@ export const queryFeatures = (map, point, options = {}) => {
   )
 
   // Identify layer visual hierarchy
+  /** @type {string[]} */
   const layerStack = []
   rawFeatures.forEach(f => {
     if (layerStack.includes(f.layer.id) === false) {
@@ -112,6 +139,7 @@ export const queryFeatures = (map, point, options = {}) => {
   // Key includes source ID to prevent collisions between features from different
   // sources that share the same numeric ID (e.g. generateId: true resets per source).
   const seenIds = new Set()
+  /** @type {MapGeoJSONFeature[]} */
   const uniqueFeatures = []
   for (let i = rawFeatures.length - 1; i >= 0; i--) {
     const f = rawFeatures[i]
@@ -123,7 +151,8 @@ export const queryFeatures = (map, point, options = {}) => {
     }
   }
 
-  const clickLngLat = map.unproject(point)
+  // MapLibre converts any { x, y } object to a Point
+  const clickLngLat = map.unproject(/** @type {Point} */ (point))
   const clickPt = [clickLngLat.lng, clickLngLat.lat]
 
   // Discard features where tolerance should not apply:
@@ -132,8 +161,8 @@ export const queryFeatures = (map, point, options = {}) => {
   // - Lines: allowed through — tolerance bbox is intentional for them
   const candidates = uniqueFeatures.filter((f) => {
     const type = f.geometry.type
-    if (type.includes('Polygon')) {
-      const polys = type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates
+    if (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon') {
+      const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates
       return polys.some((ring) => isPointInPolygon(clickPt, ring[0]))
     }
     if (type === 'Point' || type === 'MultiPoint') {

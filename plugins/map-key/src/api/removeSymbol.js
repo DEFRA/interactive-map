@@ -1,3 +1,14 @@
-export const removeSymbol = ({ pluginState: { dispatch } }, keyDefinition) => {
-  dispatch({ type: 'REMOVE_KEY_SYMBOL', payload: keyDefinition })
+/**
+ * @import { MapKeyApiContext } from '../types.js'
+ */
+
+/**
+ * Remove an entry added with `addSymbol`, matched by its `id`.
+ *
+ * @param {MapKeyApiContext} context - Supplied by the map: callers don't pass it.
+ * @param {Object} symbolDefinition - The entry to remove.
+ * @param {string} symbolDefinition.id - ID of the entry to remove. Its other properties are ignored.
+ */
+export const removeSymbol = ({ pluginState: { dispatch } }, symbolDefinition) => {
+  dispatch({ type: 'REMOVE_KEY_SYMBOL', payload: symbolDefinition })
 }

@@ -3,6 +3,9 @@ import './registry/getDatasetRegistry.js'
 import { MenuInit } from './initialise/MenuInit.jsx'
 import { initialState, actions } from './reducers/pluginState.js'
 
+/** @import { PluginManifest } from '../../../src/types.js' */
+
+/** @type {PluginManifest} */
 export const manifest = {
   InitComponent: MenuInit,
   reducer: {

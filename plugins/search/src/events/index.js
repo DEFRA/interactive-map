@@ -4,14 +4,21 @@ import { createFormHandlers } from './formHandlers.js'
 import { createInputHandlers } from './inputHandlers.js'
 import { createSuggestionHandlers } from './suggestionHandlers.js'
 
+/** @import { SearchEventOptions } from '../types.js' */
+
 const DEBOUNCE_FETCH_TIME = 350
 
+/**
+ * Creates the search control's event handlers.
+ *
+ * @param {SearchEventOptions} args
+ */
 export function attachEvents (args) {
   const { dispatch, searchContainerRef } = args
 
   // Debounce data fetching
   const debouncedFetchSuggestions = debounce(
-    (value) => fetchSuggestions(value, args.datasets, dispatch, args.transformRequest),
+    (/** @type {string} */ value) => fetchSuggestions(value, args.datasets, dispatch, args.transformRequest),
     DEBOUNCE_FETCH_TIME
   )
 
@@ -26,8 +33,14 @@ export function attachEvents (args) {
     ...inputHandlers,
     ...suggestionHandlers,
 
+    /**
+     * Closes search when focus or a pointer press lands outside the search control. Listened for only
+     * while the control is mounted, so the container ref is set.
+     *
+     * @param {Event} e
+     */
     handleOutside (e) {
-      if (searchContainerRef.current.contains(e.target)) {
+      if (/** @type {HTMLDivElement} */ (searchContainerRef.current).contains(/** @type {Node | null} */ (e.target))) {
         return
       }
       dispatch({ type: 'TOGGLE_EXPANDED', payload: false })

@@ -40,7 +40,8 @@ function supportsModernMaplibre () {
  * @returns {string|undefined}
  */
 function getUnsupportedReason () {
-  if (document.documentMode) {
+  // documentMode exists only in Internet Explorer
+  if (/** @type {Document & { documentMode?: number }} */ (document).documentMode) {
     return 'Internet Explorer is not supported'
   }
   const webGL = getWebGL(['webgl2'])

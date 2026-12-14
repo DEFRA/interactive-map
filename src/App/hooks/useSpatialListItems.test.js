@@ -1,8 +1,9 @@
 import { renderHook, act } from '@testing-library/react'
 import { useSpatialListItems } from './useSpatialListItems.js'
+import { EVENTS } from '../../config/events.js'
 
-const SET_FEATURES = 'map:setspatiallist' // NOSONAR
-const SET_FEATURES_SUPPRESSED = 'map:setspatiallistsuppressed' // NOSONAR
+const SET_FEATURES = EVENTS.MAP_SET_SPATIAL_LIST // NOSONAR
+const SET_FEATURES_SUPPRESSED = EVENTS.MAP_SET_SPATIAL_LIST_SUPPRESSED // NOSONAR
 
 const makeEventBus = () => {
   const listeners = {}

@@ -109,7 +109,7 @@ const landCoversDataset = {
   label: 'Land covers',
   groupLabel: 'Land covers and hedge control',
   dynamicGeoJSON: {
-    idProperty: 'id',  // required - the ID that identifies individual features 
+    idProperty: 'id',  // required - the ID that identifies individual features
     url: `${process.env.FARMING_API_URL}/api/collections/parcels/items?sbi=106325052`, // required
     transformRequest: transformDataRequest,  // Required
     maxFeatures: 50000, // Optional: evict distant features when exceeded
