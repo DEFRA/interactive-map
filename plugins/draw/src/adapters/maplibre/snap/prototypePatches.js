@@ -14,7 +14,7 @@ const MAX_SNAP_FEATURE_CACHE = 100
  * @param {SnapPrototype} proto
  * @param {SnapMethods} orig - the unpatched methods
  */
-function patchDataMethods (proto, orig) {
+function patchDataMethods(proto, orig) {
   proto.setMapData = function (data) {
     if (!this.status) {
       return undefined
@@ -41,7 +41,7 @@ function patchDataMethods (proto, orig) {
  * @param {SnapPrototype} proto
  * @param {SnapMethods} orig - the unpatched methods
  */
-function patchGeometryMethods (proto, orig) {
+function patchGeometryMethods(proto, orig) {
   proto.getLines = function (feature, mouse, radiusArg) {
     const geom = feature.geometry
     if (!geom?.coordinates) {
@@ -56,11 +56,13 @@ function patchGeometryMethods (proto, orig) {
       if (geom.type === 'MultiPolygon') {
         // The geometry type fixes the nesting of the coordinates
         return /** @type {Position[][][]} */ (coords)
-          .filter(c => Array.isArray(c) && c.length > 0).map(c => polygon(c))
+          .filter((c) => Array.isArray(c) && c.length > 0)
+          .map((c) => polygon(c))
       }
       if (geom.type === 'MultiLineString') {
         return /** @type {Position[][]} */ (coords)
-          .filter(c => Array.isArray(c) && c.length > 0).map(c => lineString(c))
+          .filter((c) => Array.isArray(c) && c.length > 0)
+          .map((c) => lineString(c))
       }
       return orig.getLines.call(this, feature, mouse, radiusArg)
     } catch {
@@ -76,11 +78,14 @@ function patchGeometryMethods (proto, orig) {
     }
     // Use active layers (per-call override) or fall back to default layers
     const activeLayers = this._activeLayers || this._defaultLayers || []
-    this.options.layers = activeLayers.filter(l => this.map.getLayer(l))
+    this.options.layers = activeLayers.filter((l) => this.map.getLayer(l))
     const r = this.options.radius || TOLERANCES.snapRadius
     // Callers always pass a screen point; the box below is only in place during this call
     const origPt = /** @type {ScreenPoint} */ (e.point)
-    e.point = [[origPt.x - r, origPt.y - r], [origPt.x + r, origPt.y + r]]
+    e.point = [
+      [origPt.x - r, origPt.y - r],
+      [origPt.x + r, origPt.y + r]
+    ]
     const result = orig.getCloseFeatures.call(this, e, radiusInMeters)
     e.point = origPt
     return result
@@ -94,7 +99,7 @@ function patchGeometryMethods (proto, orig) {
  * @param {SnapMethods} orig - the unpatched methods
  * @param {SnapColors} colors
  */
-function patchColorMethods (proto, orig, colors) {
+function patchColorMethods(proto, orig, colors) {
   proto.searchInVertex = function (...args) {
     const r = orig.searchInVertex.apply(this, args)
     if (r) {
@@ -125,7 +130,7 @@ function patchColorMethods (proto, orig, colors) {
  * @param {SnapPrototype} proto
  * @param {SnapMethods} orig - the unpatched methods
  */
-function patchSnapMethod (proto, orig) {
+function patchSnapMethod(proto, orig) {
   proto.snapToClosestPoint = function (e) {
     if (!this.status || this.map?._isZooming) {
       return undefined
@@ -135,7 +140,10 @@ function patchSnapMethod (proto, orig) {
     }
     try {
       const result = orig.snapToClosestPoint.call(this, e)
-      if (this.closeFeatures && this.closeFeatures.length > MAX_SNAP_FEATURE_CACHE) {
+      if (
+        this.closeFeatures &&
+        this.closeFeatures.length > MAX_SNAP_FEATURE_CACHE
+      ) {
         this.closeFeatures.length = 0
       }
       if (this.lines && this.lines.length > MAX_SNAP_FEATURE_CACHE) {
@@ -156,9 +164,11 @@ function patchSnapMethod (proto, orig) {
  *
  * @param {SnapColors} colors
  */
-export function applyMapboxSnapPatches (colors) {
+export function applyMapboxSnapPatches(colors) {
   // mapbox-gl-snap's declarations do not cover the internal methods patched here
-  const proto = /** @type {SnapPrototype} */ (/** @type {unknown} */ (MapboxSnap.prototype))
+  const proto = /** @type {SnapPrototype} */ (
+    /** @type {unknown} */ (MapboxSnap.prototype)
+  )
   if (proto.__snapPatched) {
     return
   }

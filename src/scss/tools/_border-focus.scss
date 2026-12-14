@@ -34,7 +34,7 @@
     height: 100%;
     width: 100%;
 
-    border-radius: calc($border-radius);  // default radius on focus ring
+    border-radius: calc($border-radius); // default radius on focus ring
 
     @if $type == panel {
       box-shadow: var(--panel-box-shadow);
@@ -48,7 +48,7 @@
     // (the panel is an auto-height flex column, not a definite height),
     // producing a solid painted block instead of the intended soft shadow.
     // The shadow is purely decorative, so drop the box entirely here.
-    @media (-ms-high-contrast:active), screen and (forced-colors: active) {
+    @media (-ms-high-contrast: active), screen and (forced-colors: active) {
       content: none;
     }
   }
@@ -79,31 +79,31 @@
     outline: var(--focus-outline-width) solid transparent;
     outline-offset: 1px;
     box-shadow: 0 0 0 var(--focus-box-shadow-width) var(--focus-outline-color);
-    border-radius: calc($border-radius - 2px);  // default radius on focus ring
+    border-radius: calc($border-radius - 2px); // default radius on focus ring
     opacity: 0;
 
     @media (prefers-reduced-motion: no-preference) {
       transition: opacity var(--duration) ease;
     }
 
-    @media (-ms-high-contrast:active), screen and (forced-colors: active) {
+    @media (-ms-high-contrast: active), screen and (forced-colors: active) {
       outline-color: Highlight;
     }
   }
 
-  &[data-focus-visible="true"]::after {
+  &[data-focus-visible='true']::after {
     opacity: 1;
     outline-style: solid;
 
     // Forced-colors uses a plain outline directly on the element instead
     // (see below) so the ::after ring is hidden to avoid a double ring.
-    @media (-ms-high-contrast:active), screen and (forced-colors: active) {
+    @media (-ms-high-contrast: active), screen and (forced-colors: active) {
       opacity: 0;
     }
   }
 
-  &[data-focus-visible="true"] {
-    @media (-ms-high-contrast:active), screen and (forced-colors: active) {
+  &[data-focus-visible='true'] {
+    @media (-ms-high-contrast: active), screen and (forced-colors: active) {
       outline: var(--focus-highlight-width) solid Highlight;
       outline-offset: $outline-offset;
     }
@@ -139,22 +139,22 @@
   &::before,
   &::after {
     // Top-left corner
-    @if not ($has-top or $has-left) or $has-top-bottom or $has-left-right {
+    @if not($has-top or $has-left) or $has-top-bottom or $has-left-right {
       border-top-left-radius: 0;
     }
 
     // Top-right corner
-    @if not ($has-top or $has-right) or $has-top-bottom or $has-left-right {
+    @if not($has-top or $has-right) or $has-top-bottom or $has-left-right {
       border-top-right-radius: 0;
     }
 
     // Bottom-left corner
-    @if not ($has-bottom or $has-left) or $has-top-bottom or $has-left-right {
+    @if not($has-bottom or $has-left) or $has-top-bottom or $has-left-right {
       border-bottom-left-radius: 0;
     }
 
     // Bottom-right corner
-    @if not ($has-bottom or $has-right) or $has-top-bottom or $has-left-right {
+    @if not($has-bottom or $has-right) or $has-top-bottom or $has-left-right {
       border-bottom-right-radius: 0;
     }
   }
@@ -224,4 +224,3 @@
   outline: var(--focus-box-shadow-width) solid var(--focus-outline-color);
   border-radius: calc(#{$border-radius} - 2px);
 }
-

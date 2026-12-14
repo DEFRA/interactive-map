@@ -1,11 +1,16 @@
 import { applyMapboxSnapPatches } from './snap/prototypePatches.js'
-import { registerStyleLoadHandler, registerZoomHandlers } from './snap/mapHandlers.js'
+import {
+  registerStyleLoadHandler,
+  registerZoomHandlers
+} from './snap/mapHandlers.js'
 import { createSnapInstance } from './snap/snapInstance.js'
 import { initMapLibreSnap } from './mapboxSnap.js'
 
 const DRAW_SOURCE = 'mapbox-gl-draw-hot'
 
-jest.mock('./snap/prototypePatches.js', () => ({ applyMapboxSnapPatches: jest.fn() }))
+jest.mock('./snap/prototypePatches.js', () => ({
+  applyMapboxSnapPatches: jest.fn()
+}))
 jest.mock('./snap/mapHandlers.js', () => ({
   registerStyleLoadHandler: jest.fn(),
   registerZoomHandlers: jest.fn()
@@ -53,17 +58,34 @@ describe('initMapLibreSnap', () => {
 
     const result = initMapLibreSnap(map, draw, { layers: ['a'] })
 
-    expect(applyMapboxSnapPatches).toHaveBeenCalledWith({ vertex: 'v', midpoint: 'm', edge: 'e' })
-    expect(registerStyleLoadHandler).toHaveBeenCalledWith(map, draw, expect.objectContaining({ layers: ['a'], radius: 12 }))
+    expect(applyMapboxSnapPatches).toHaveBeenCalledWith({
+      vertex: 'v',
+      midpoint: 'm',
+      edge: 'e'
+    })
+    expect(registerStyleLoadHandler).toHaveBeenCalledWith(
+      map,
+      draw,
+      expect.objectContaining({ layers: ['a'], radius: 12 })
+    )
     expect(registerZoomHandlers).toHaveBeenCalledWith(map)
-    expect(createSnapInstance).toHaveBeenCalledWith(map, draw, { id: 'hot' }, expect.any(Object))
+    expect(createSnapInstance).toHaveBeenCalledWith(
+      map,
+      draw,
+      { id: 'hot' },
+      expect.any(Object)
+    )
     expect(map.getSource).toHaveBeenCalledWith(DRAW_SOURCE)
     expect(result).toEqual({ id: 'snap' })
   })
 
   test('merges custom snap colours over the defaults', () => {
     initMapLibreSnap(makeMap(), {}, { colors: { vertex: 'custom' } })
-    expect(applyMapboxSnapPatches).toHaveBeenCalledWith({ vertex: 'custom', midpoint: 'm', edge: 'e' })
+    expect(applyMapboxSnapPatches).toHaveBeenCalledWith({
+      vertex: 'custom',
+      midpoint: 'm',
+      edge: 'e'
+    })
   })
 
   test('uses the configured default radius when none is supplied', () => {

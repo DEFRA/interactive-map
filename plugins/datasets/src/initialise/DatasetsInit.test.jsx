@@ -84,33 +84,62 @@ describe('DatasetsInit', () => {
       const props = makeProps({ pluginConfig: { datasets: [] } })
       render(<DatasetsInit {...props} />)
       expect(props.services.eventBus.emitWhenReady).not.toHaveBeenCalled()
-      expect(props.services.eventBus.emit).not.toHaveBeenCalledWith(EVENTS.APP_REMOVE_PANEL, expect.anything())
-      expect(props.services.eventBus.emit).not.toHaveBeenCalledWith(EVENTS.APP_TOGGLE_BUTTON_STATE, expect.anything())
+      expect(props.services.eventBus.emit).not.toHaveBeenCalledWith(
+        EVENTS.APP_REMOVE_PANEL,
+        expect.anything()
+      )
+      expect(props.services.eventBus.emit).not.toHaveBeenCalledWith(
+        EVENTS.APP_TOGGLE_BUTTON_STATE,
+        expect.anything()
+      )
     })
 
     it('closes the open panel when the menu empties', () => {
       const props = makeProps({ appState: openPanelState })
       const { rerender } = render(<DatasetsInit {...props} />)
-      expect(props.services.eventBus.emit).not.toHaveBeenCalledWith(EVENTS.APP_HIDE_PANEL, 'datasetsLayers')
+      expect(props.services.eventBus.emit).not.toHaveBeenCalledWith(
+        EVENTS.APP_HIDE_PANEL,
+        'datasetsLayers'
+      )
 
       rerender(<DatasetsInit {...props} pluginState={makePluginState()} />)
-      expect(props.services.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_HIDE_PANEL, 'datasetsLayers')
+      expect(props.services.eventBus.emit).toHaveBeenCalledWith(
+        EVENTS.APP_HIDE_PANEL,
+        'datasetsLayers'
+      )
     })
 
     it('closes a panel that is open on load when there is no menu', () => {
-      const props = makeProps({ pluginConfig: { datasets: [] }, appState: openPanelState })
+      const props = makeProps({
+        pluginConfig: { datasets: [] },
+        appState: openPanelState
+      })
       render(<DatasetsInit {...props} />)
-      expect(props.services.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_HIDE_PANEL, 'datasetsLayers')
+      expect(props.services.eventBus.emit).toHaveBeenCalledWith(
+        EVENTS.APP_HIDE_PANEL,
+        'datasetsLayers'
+      )
     })
 
     it.each([
       ['the panel is closed', {}, makePluginState()],
-      ['menu datasets remain', openPanelState.openPanels, makePluginState({ menu: [{ id: 'roads' }] })],
-      ['the live menu is still loading', openPanelState.openPanels, makePluginState({ menuInitialised: false })]
+      [
+        'menu datasets remain',
+        openPanelState.openPanels,
+        makePluginState({ menu: [{ id: 'roads' }] })
+      ],
+      [
+        'the live menu is still loading',
+        openPanelState.openPanels,
+        makePluginState({ menuInitialised: false })
+      ]
     ])('leaves the panel alone when %s', (_, openPanels, pluginState) => {
       const props = makeProps({ appState: { openPanels } })
       render(<DatasetsInit {...props} pluginState={pluginState} />)
-      expect(props.services.eventBus.emit).not.toHaveBeenCalledWith(EVENTS.APP_HIDE_PANEL, 'datasetsLayers')
+      expect(props.services.eventBus.emit).not.toHaveBeenCalledWith(
+        EVENTS.APP_HIDE_PANEL,
+        'datasetsLayers'
+      )
     })
   })
 
@@ -121,7 +150,10 @@ describe('DatasetsInit', () => {
       const props = makeProps()
       await render(<DatasetsInit {...props} />)
       expect(loadLayerAdapter).toHaveBeenCalledWith(
-        props.mapProvider, props.services.symbolRegistry, props.services.patternRegistry, datasetRegistry
+        props.mapProvider,
+        props.services.symbolRegistry,
+        props.services.patternRegistry,
+        datasetRegistry
       )
       expect(initialiseDatasets).toHaveBeenCalled()
     })
@@ -130,7 +162,9 @@ describe('DatasetsInit', () => {
       const props = makeProps()
       render(<DatasetsInit {...props} />)
       await act(async () => {})
-      expect(initialiseDatasets).toHaveBeenCalledWith(expect.objectContaining({ adapter, datasetRegistry }))
+      expect(initialiseDatasets).toHaveBeenCalledWith(
+        expect.objectContaining({ adapter, datasetRegistry })
+      )
     })
 
     it('puts the adapter on its map provider once loaded', async () => {
@@ -143,7 +177,9 @@ describe('DatasetsInit', () => {
 
     it('gives each map provider its own adapter', async () => {
       const otherAdapter = makeAdapter()
-      loadLayerAdapter.mockResolvedValueOnce(adapter).mockResolvedValueOnce(otherAdapter)
+      loadLayerAdapter
+        .mockResolvedValueOnce(adapter)
+        .mockResolvedValueOnce(otherAdapter)
       const propsA = makeProps()
       const propsB = makeProps()
       render(<DatasetsInit {...propsA} />)
@@ -165,7 +201,9 @@ describe('DatasetsInit', () => {
       const props = makeProps()
       const { rerender } = render(<DatasetsInit {...props} />)
       await act(async () => {})
-      rerender(<DatasetsInit {...props} mapState={{ mapStyle: { id: 'dark' } }} />)
+      rerender(
+        <DatasetsInit {...props} mapState={{ mapStyle: { id: 'dark' } }} />
+      )
       await act(async () => {})
       expect(loadLayerAdapter).toHaveBeenCalledTimes(1)
     })
@@ -176,10 +214,20 @@ describe('DatasetsInit', () => {
       await act(async () => {})
       // Toggle base map readiness — that's the effect's dependency, so the effect re-runs
       await act(async () => {
-        rerender(<DatasetsInit {...props} mapProvider={{ isBaseMapReady: () => false }} />)
+        rerender(
+          <DatasetsInit
+            {...props}
+            mapProvider={{ isBaseMapReady: () => false }}
+          />
+        )
       })
       await act(async () => {
-        rerender(<DatasetsInit {...props} mapProvider={{ isBaseMapReady: () => true }} />)
+        rerender(
+          <DatasetsInit
+            {...props}
+            mapProvider={{ isBaseMapReady: () => true }}
+          />
+        )
       })
       // loadLayerAdapter should only be called once despite the re-run
       expect(loadLayerAdapter).toHaveBeenCalledTimes(1)
@@ -207,13 +255,18 @@ describe('DatasetsInit', () => {
         pluginState: makePluginState({ mappedDatasets, orderedDatasets })
       })
       await render(<DatasetsInit {...props} />)
-      expect(datasetRegistry.attach).toHaveBeenCalledWith(mappedDatasets, orderedDatasets)
+      expect(datasetRegistry.attach).toHaveBeenCalledWith(
+        mappedDatasets,
+        orderedDatasets
+      )
     })
 
     it('attaches the map style to the registry', async () => {
       const props = makeProps()
       await render(<DatasetsInit {...props} />)
-      expect(datasetRegistry.attachMapStyle).toHaveBeenCalledWith(props.mapState.mapStyle)
+      expect(datasetRegistry.attachMapStyle).toHaveBeenCalledWith(
+        props.mapState.mapStyle
+      )
     })
 
     it('calls layerAdapter.onMapStyleChange when the map style changes after the adapter loads', async () => {
@@ -222,7 +275,9 @@ describe('DatasetsInit', () => {
       const { rerender } = render(<DatasetsInit {...props} />)
       await act(async () => {})
       expect(adapter.onMapStyleChange).not.toHaveBeenCalled()
-      rerender(<DatasetsInit {...props} mapState={{ mapStyle: { id: 'dark' } }} />)
+      rerender(
+        <DatasetsInit {...props} mapState={{ mapStyle: { id: 'dark' } }} />
+      )
       expect(adapter.onMapStyleChange).toHaveBeenCalled()
     })
 
@@ -233,17 +288,28 @@ describe('DatasetsInit', () => {
     // re-resolved symbols/patterns after a style change, instead of a stale highlight sticking.
     it('emits MAP_DATA_CHANGE once onMapStyleChange resolves, so highlights re-resolve for the new theme', async () => {
       let resolveOnMapStyleChange
-      adapter.onMapStyleChange = jest.fn(() => new Promise(resolve => { resolveOnMapStyleChange = resolve }))
+      adapter.onMapStyleChange = jest.fn(
+        () =>
+          new Promise((resolve) => {
+            resolveOnMapStyleChange = resolve
+          })
+      )
       const props = makeProps()
       const { rerender } = render(<DatasetsInit {...props} />)
       await act(async () => {})
-      rerender(<DatasetsInit {...props} mapState={{ mapStyle: { id: 'dark' } }} />)
-      expect(props.services.eventBus.emit).not.toHaveBeenCalledWith(EVENTS.MAP_DATA_CHANGE)
+      rerender(
+        <DatasetsInit {...props} mapState={{ mapStyle: { id: 'dark' } }} />
+      )
+      expect(props.services.eventBus.emit).not.toHaveBeenCalledWith(
+        EVENTS.MAP_DATA_CHANGE
+      )
       await act(async () => {
         resolveOnMapStyleChange()
         await Promise.resolve()
       })
-      expect(props.services.eventBus.emit).toHaveBeenCalledWith(EVENTS.MAP_DATA_CHANGE)
+      expect(props.services.eventBus.emit).toHaveBeenCalledWith(
+        EVENTS.MAP_DATA_CHANGE
+      )
     })
   })
 
@@ -272,7 +338,10 @@ describe('DatasetsInit', () => {
       expect(adapter.applyStyle).not.toHaveBeenCalled()
       await act(async () => {})
       expect(adapter.applyStyle).toHaveBeenCalledWith('roads', {})
-      expect(dispatch).toHaveBeenCalledWith({ type: 'REMOVE_ADAPTER_ACTIONS', payload: actions })
+      expect(dispatch).toHaveBeenCalledWith({
+        type: 'REMOVE_ADAPTER_ACTIONS',
+        payload: actions
+      })
     })
 
     it('runs actions queued after the adapter has loaded straight away', async () => {
@@ -282,14 +351,24 @@ describe('DatasetsInit', () => {
       const props = makeProps({ pluginState: makePluginState({ dispatch }) })
       const { rerender } = render(<DatasetsInit {...props} />)
       await act(async () => {})
-      rerender(<DatasetsInit {...props} pluginState={makePluginState({ actionsArray: actions, dispatch })} />)
+      rerender(
+        <DatasetsInit
+          {...props}
+          pluginState={makePluginState({ actionsArray: actions, dispatch })}
+        />
+      )
       expect(adapter.applyStyle).toHaveBeenCalledWith('roads', {})
-      expect(dispatch).toHaveBeenCalledWith({ type: 'REMOVE_ADAPTER_ACTIONS', payload: actions })
+      expect(dispatch).toHaveBeenCalledWith({
+        type: 'REMOVE_ADAPTER_ACTIONS',
+        payload: actions
+      })
     })
 
     it('skips dispatching when actionsArray is empty', async () => {
       const dispatch = jest.fn()
-      const props = makeProps({ pluginState: makePluginState({ actionsArray: [], dispatch }) })
+      const props = makeProps({
+        pluginState: makePluginState({ actionsArray: [], dispatch })
+      })
       await render(<DatasetsInit {...props} />)
       expect(dispatch).not.toHaveBeenCalledWith(
         expect.objectContaining({ type: 'REMOVE_ADAPTER_ACTIONS' })

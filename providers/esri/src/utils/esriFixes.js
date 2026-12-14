@@ -8,9 +8,10 @@ export const cleanDOM = (container) => {
     return
   }
   // The style is indexed by a hyphenated CSS property name below
-  const canvasContainer = /** @type {HTMLElement & { style: Record<string, string> }} */ (
-    container.querySelector('.esri-view-surface')
-  )
+  const canvasContainer =
+    /** @type {HTMLElement & { style: Record<string, string> }} */ (
+      container.querySelector('.esri-view-surface')
+    )
   canvasContainer.removeAttribute('role')
   canvasContainer.tabIndex = -1
   canvasContainer.style['outline-color'] = 'transparent'

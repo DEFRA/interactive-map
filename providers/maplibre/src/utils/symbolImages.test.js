@@ -1,4 +1,9 @@
-import { anchorToMaplibre, anchorToMaplibreOffset, getSymbolIconLayout, SymbolImageVariants } from './symbolImages.js'
+import {
+  anchorToMaplibre,
+  anchorToMaplibreOffset,
+  getSymbolIconLayout,
+  SymbolImageVariants
+} from './symbolImages.js'
 import { createSymbolRegistry } from '../../../../src/services/symbolRegistry.js'
 
 const symbolRegistry = createSymbolRegistry()
@@ -13,14 +18,20 @@ beforeAll(() => {
   }))
 
   globalThis.Image = class {
-    constructor (w, h) {
+    constructor(w, h) {
       this.width = w
       this.height = h
       this._src = ''
     }
 
-    get src () { return this._src }
-    set src (val) { this._src = val; this.onload?.() }
+    get src() {
+      return this._src
+    }
+
+    set src(val) {
+      this._src = val
+      this.onload?.()
+    }
   }
 })
 
@@ -120,13 +131,17 @@ describe('anchorToMaplibreOffset', () => {
 
 describe('getSymbolIconLayout', () => {
   it('snaps to the nearest icon-anchor and offsets the rest of the way', () => {
-    expect(getSymbolIconLayout({ anchor: [0.5, 0.9], viewBox: '0 0 44 44' })).toEqual({ 'icon-anchor': 'bottom', 'icon-offset': [0, 4.4] })
+    expect(
+      getSymbolIconLayout({ anchor: [0.5, 0.9], viewBox: '0 0 44 44' })
+    ).toEqual({ 'icon-anchor': 'bottom', 'icon-offset': [0, 4.4] })
   })
 
   it('places a sized built-in symbol on its own anchor point', () => {
     const symbolDef = symbolRegistry.getSymbolDef({ symbol: 'pin' })
     const [, , width, height] = symbolDef.viewBox.split(' ').map(Number)
-    const { 'icon-offset': [offsetX, offsetY] } = getSymbolIconLayout(symbolDef)
+    const {
+      'icon-offset': [offsetX, offsetY]
+    } = getSymbolIconLayout(symbolDef)
     // icon-offset moves the image, so the point lands that far back from the snapped edge
     expect(width / 2 - offsetX).toBeCloseTo(symbolDef.anchor[0] * width)
     expect(height - offsetY).toBeCloseTo(symbolDef.anchor[1] * height)
@@ -144,8 +159,18 @@ const mapStyle = { id: STYLE_ID }
 const PIXEL_RATIO = 2
 
 // Registers the configs with a fresh SymbolImageVariants for the map, and returns it
-const register = async (map, configs, pixelRatio = PIXEL_RATIO, symbolImages = new SymbolImageVariants(map)) => {
-  await symbolImages.registerSymbols(configs, mapStyle, symbolRegistry, pixelRatio)
+const register = async (
+  map,
+  configs,
+  pixelRatio = PIXEL_RATIO,
+  symbolImages = new SymbolImageVariants(map)
+) => {
+  await symbolImages.registerSymbols(
+    configs,
+    mapStyle,
+    symbolRegistry,
+    pixelRatio
+  )
   return symbolImages
 }
 
@@ -162,8 +187,18 @@ describe('SymbolImageVariants — registration', () => {
     const map = makeMap()
     const symbolImages = await register(map, [{ symbol: 'circle' }])
     await register(map, [{ symbol: 'pin' }], PIXEL_RATIO, symbolImages)
-    const circleId = symbolRegistry.getSymbolImageId({ symbol: 'circle' }, mapStyle, 'normal', PIXEL_RATIO)
-    const pinId = symbolRegistry.getSymbolImageId({ symbol: 'pin' }, mapStyle, 'normal', PIXEL_RATIO)
+    const circleId = symbolRegistry.getSymbolImageId(
+      { symbol: 'circle' },
+      mapStyle,
+      'normal',
+      PIXEL_RATIO
+    )
+    const pinId = symbolRegistry.getSymbolImageId(
+      { symbol: 'pin' },
+      mapStyle,
+      'normal',
+      PIXEL_RATIO
+    )
     expect(symbolImages.getActiveImageId(circleId)).not.toBeNull()
     expect(symbolImages.getSelectedImageId(circleId)).not.toBeNull()
     expect(symbolImages.getActiveImageId(pinId)).not.toBeNull()
@@ -173,15 +208,37 @@ describe('SymbolImageVariants — registration', () => {
     const map = makeMap()
     await register(map, [{ symbol: 'pin' }])
     expect(map.addImage).toHaveBeenCalledTimes(3) // NOSONAR S109 — normal, active, selected
-    expect(map.addImage).toHaveBeenCalledWith(expect.stringMatching(/^symbol-[a-z0-9]+-\d+(\.\d+)?x$/), expect.any(Object), { pixelRatio: 2 })
-    expect(map.addImage).toHaveBeenCalledWith(expect.stringMatching(/^symbol-act-[a-z0-9]+-\d+(\.\d+)?x$/), expect.any(Object), { pixelRatio: 2 })
-    expect(map.addImage).toHaveBeenCalledWith(expect.stringMatching(/^symbol-sel-[a-z0-9]+-\d+(\.\d+)?x$/), expect.any(Object), { pixelRatio: 2 })
+    expect(map.addImage).toHaveBeenCalledWith(
+      expect.stringMatching(/^symbol-[a-z0-9]+-\d+(\.\d+)?x$/),
+      expect.any(Object),
+      { pixelRatio: 2 }
+    )
+    expect(map.addImage).toHaveBeenCalledWith(
+      expect.stringMatching(/^symbol-act-[a-z0-9]+-\d+(\.\d+)?x$/),
+      expect.any(Object),
+      { pixelRatio: 2 }
+    )
+    expect(map.addImage).toHaveBeenCalledWith(
+      expect.stringMatching(/^symbol-sel-[a-z0-9]+-\d+(\.\d+)?x$/),
+      expect.any(Object),
+      { pixelRatio: 2 }
+    )
   })
 
   it('maps each normal image id to its active and selected variants', async () => {
     const symbolImages = await register(makeMap(), [{ symbol: 'pin' }])
-    const normalId = symbolRegistry.getSymbolImageId({ symbol: 'pin' }, mapStyle, 'normal', PIXEL_RATIO)
-    const activeId = symbolRegistry.getSymbolImageId({ symbol: 'pin' }, mapStyle, 'active', PIXEL_RATIO)
+    const normalId = symbolRegistry.getSymbolImageId(
+      { symbol: 'pin' },
+      mapStyle,
+      'normal',
+      PIXEL_RATIO
+    )
+    const activeId = symbolRegistry.getSymbolImageId(
+      { symbol: 'pin' },
+      mapStyle,
+      'active',
+      PIXEL_RATIO
+    )
     const selectedId = symbolImages.getSelectedImageId(normalId)
     expect(symbolImages.getActiveImageId(normalId)).toBe(activeId)
     expect(selectedId).toMatch(/^symbol-sel-[a-z0-9]+-\d+(\.\d+)?x$/)
@@ -190,8 +247,18 @@ describe('SymbolImageVariants — registration', () => {
   it('skips addImage when all three variant images are already registered', async () => {
     // Run once to discover the selected image ID (not derivable without rasterising)
     const setup = await register(makeMap(), [{ symbol: 'circle' }])
-    const normalId = symbolRegistry.getSymbolImageId({ symbol: 'circle' }, mapStyle, 'normal', PIXEL_RATIO)
-    const activeId = symbolRegistry.getSymbolImageId({ symbol: 'circle' }, mapStyle, 'active', PIXEL_RATIO)
+    const normalId = symbolRegistry.getSymbolImageId(
+      { symbol: 'circle' },
+      mapStyle,
+      'normal',
+      PIXEL_RATIO
+    )
+    const activeId = symbolRegistry.getSymbolImageId(
+      { symbol: 'circle' },
+      mapStyle,
+      'active',
+      PIXEL_RATIO
+    )
     const selectedId = setup.getSelectedImageId(normalId)
 
     const map = makeMap([normalId, activeId, selectedId])
@@ -201,7 +268,10 @@ describe('SymbolImageVariants — registration', () => {
 
   it('processes multiple configs independently', async () => {
     const map = makeMap()
-    const symbolImages = await register(map, [{ symbol: 'pin' }, { symbol: 'circle' }])
+    const symbolImages = await register(map, [
+      { symbol: 'pin' },
+      { symbol: 'circle' }
+    ])
     expect(map.addImage).toHaveBeenCalledTimes(6) // NOSONAR S109 — 2 configs × 3 variants each
     expect(symbolImages.activeImageIds.size).toBe(2)
     expect(symbolImages.selectedImageIds.size).toBe(2)
@@ -210,7 +280,9 @@ describe('SymbolImageVariants — registration', () => {
 
 describe('SymbolImageVariants — null results and caching', () => {
   it('does not call addImage when rasteriseSymbolImage returns null', async () => {
-    const rasterise = jest.spyOn(symbolRegistry, 'rasteriseSymbolImage').mockResolvedValue(null)
+    const rasterise = jest
+      .spyOn(symbolRegistry, 'rasteriseSymbolImage')
+      .mockResolvedValue(null)
     const map = makeMap()
     await register(map, [{ symbol: 'pin' }])
     expect(map.addImage).not.toHaveBeenCalled()
@@ -240,16 +312,19 @@ describe('SymbolImageVariants — null results and caching', () => {
     const uniqueRatio = 7
 
     const map1 = makeMap()
-    const getContextCallsBefore = HTMLCanvasElement.prototype.getContext.mock.calls.length
+    const getContextCallsBefore =
+      HTMLCanvasElement.prototype.getContext.mock.calls.length
     await register(map1, [{ symbol: 'pin' }], uniqueRatio)
-    const getContextCallsAfterFirst = HTMLCanvasElement.prototype.getContext.mock.calls.length
+    const getContextCallsAfterFirst =
+      HTMLCanvasElement.prototype.getContext.mock.calls.length
     // Rasterisation ran — canvas was used
     expect(getContextCallsAfterFirst).toBeGreaterThan(getContextCallsBefore)
 
     // Second call with a fresh map (hasImage → false) but same ratio → cache hit
     const map2 = makeMap()
     await register(map2, [{ symbol: 'pin' }], uniqueRatio)
-    const getContextCallsAfterSecond = HTMLCanvasElement.prototype.getContext.mock.calls.length
+    const getContextCallsAfterSecond =
+      HTMLCanvasElement.prototype.getContext.mock.calls.length
     // No new canvas — rasterisation was skipped via cache
     expect(getContextCallsAfterSecond).toBe(getContextCallsAfterFirst)
     // addImage still called because map2 has no pre-registered images
@@ -269,11 +344,25 @@ describe('SymbolImageVariants — removing images from older map sizes and style
     }
   }
   const pinIds = (symbolImages, pixelRatio) => {
-    const normalId = symbolRegistry.getSymbolImageId({ symbol: 'pin' }, mapStyle, 'normal', pixelRatio)
-    return [normalId, symbolRegistry.getSymbolImageId({ symbol: 'pin' }, mapStyle, 'active', pixelRatio), symbolImages.getSelectedImageId(normalId)]
+    const normalId = symbolRegistry.getSymbolImageId(
+      { symbol: 'pin' },
+      mapStyle,
+      'normal',
+      pixelRatio
+    )
+    return [
+      normalId,
+      symbolRegistry.getSymbolImageId(
+        { symbol: 'pin' },
+        mapStyle,
+        'active',
+        pixelRatio
+      ),
+      symbolImages.getSelectedImageId(normalId)
+    ]
   }
 
-  it('keeps the current and previous size, and removes an older one\'s images when a third arrives', async () => {
+  it("keeps the current and previous size, and removes an older one's images when a third arrives", async () => {
     const map = makeImageStore()
     const symbolImages = new SymbolImageVariants(map)
     await register(map, [{ symbol: 'pin' }], 1, symbolImages)
@@ -285,7 +374,9 @@ describe('SymbolImageVariants — removing images from older map sizes and style
     oldIds.forEach((imageId) => expect(map.images.has(imageId)).toBe(false))
     expect(symbolImages.getActiveImageId(oldIds[0])).toBeNull()
     expect(symbolImages.getSelectedImageId(oldIds[0])).toBeNull()
-    pinIds(symbolImages, 2).concat(pinIds(symbolImages, 3)).forEach((imageId) => expect(map.images.has(imageId)).toBe(true))
+    pinIds(symbolImages, 2)
+      .concat(pinIds(symbolImages, 3))
+      .forEach((imageId) => expect(map.images.has(imageId)).toBe(true))
     expect(map.images.size).toBe(6) // NOSONAR S109 — two sizes × normal, active, selected
   })
 
@@ -305,29 +396,45 @@ describe('SymbolImageVariants — removing images from older map sizes and style
 // coordinate — the same pixel HTML markers and OpenLayers place directly from the fraction.
 describe('anchor placement across symbols, sizes and overrides', () => {
   const ANCHOR_POSITIONS = {
-    left: 0, right: 1, top: 0, bottom: 1, center: 0.5
+    left: 0,
+    right: 1,
+    top: 0,
+    bottom: 1,
+    center: 0.5
   }
   // icon-anchor names the point of the image placed on the coordinate, as fractions
   const discretePoint = (name) => {
-    if (name === 'center') { return [0.5, 0.5] }
+    if (name === 'center') {
+      return [0.5, 0.5]
+    }
     const parts = name.split('-')
     const x = parts.find((p) => p === 'left' || p === 'right')
     const y = parts.find((p) => p === 'top' || p === 'bottom')
     return [x ? ANCHOR_POSITIONS[x] : 0.5, y ? ANCHOR_POSITIONS[y] : 0.5]
   }
   const styles = [
-    ...['pin', 'circle', 'square', 'hexagon', 'triangle', 'diamond'].map((symbol) => ({ symbol })),
-    { symbolSvgContent: '<rect width="30" height="20"/>', symbolViewBox: '0 0 30 20', symbolAnchor: [0.3, 0.9] }
+    ...['pin', 'circle', 'square', 'hexagon', 'triangle', 'diamond'].map(
+      (symbol) => ({ symbol })
+    ),
+    {
+      symbolSvgContent: '<rect width="30" height="20"/>',
+      symbolViewBox: '0 0 30 20',
+      symbolAnchor: [0.3, 0.9]
+    }
   ]
   const overrides = [undefined, [0, 0], [0.5, 1], [1, 0.25]]
 
   styles.forEach((baseStyle) => {
-    ['small', 'medium', 'large'].forEach((symbolSize) => {
+    ;['small', 'medium', 'large'].forEach((symbolSize) => {
       overrides.forEach((symbolAnchor) => {
-        const style = { ...baseStyle, symbolSize, ...(symbolAnchor && { symbolAnchor }) }
+        const style = {
+          ...baseStyle,
+          symbolSize,
+          ...(symbolAnchor && { symbolAnchor })
+        }
         it(`${baseStyle.symbol ?? 'custom svg'} ${symbolSize} anchor ${JSON.stringify(symbolAnchor ?? 'default')}`, () => {
           const { viewBox, anchor } = symbolRegistry.getSymbolDef(style)
-          const [,, width, height] = viewBox.split(' ').map(Number)
+          const [, , width, height] = viewBox.split(' ').map(Number)
           const [dx, dy] = discretePoint(anchorToMaplibre(anchor))
           const [ox, oy] = anchorToMaplibreOffset(anchor, viewBox)
           // the discrete anchor point, shifted by the offset, is the true anchor pixel (offset is 2dp)

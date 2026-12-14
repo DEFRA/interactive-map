@@ -15,14 +15,21 @@
 export const loadDrawAdapter = async (mapProvider, options) => {
   switch (mapProvider.name) {
     case 'MapLibreProvider': {
-      const { MaplibreDrawAdapter } = await import(/* webpackChunkName: "im-draw-ml-adapter" */ './maplibre/MaplibreDrawAdapter.js')
+      const { MaplibreDrawAdapter } = await import(
+        /* webpackChunkName: "im-draw-ml-adapter" */ './maplibre/MaplibreDrawAdapter.js'
+      )
       // Cast: the provider's name says it is the MapLibre provider
       return new MaplibreDrawAdapter(
-        /** @type {MaplibreMapProvider} */ (/** @type {unknown} */ (mapProvider)), options
+        /** @type {MaplibreMapProvider} */ (
+          /** @type {unknown} */ (mapProvider)
+        ),
+        options
       )
     }
     case 'OpenLayersProvider': {
-      const { OLDrawAdapter } = await import(/* webpackChunkName: "im-draw-ol-adapter" */ './openlayers/OLDrawAdapter.js')
+      const { OLDrawAdapter } = await import(
+        /* webpackChunkName: "im-draw-ol-adapter" */ './openlayers/OLDrawAdapter.js'
+      )
       // Casts: the provider's name says it is the OpenLayers provider. The adapter's own type for the
       // symbol registry accepts a null map style, which the app's symbol registry does not declare.
       return new OLDrawAdapter(
@@ -31,6 +38,8 @@ export const loadDrawAdapter = async (mapProvider, options) => {
       )
     }
     default:
-      throw new Error(`No draw adapter available for map provider "${mapProvider.name}"`)
+      throw new Error(
+        `No draw adapter available for map provider "${mapProvider.name}"`
+      )
   }
 }

@@ -17,14 +17,20 @@ beforeAll(() => {
   }))
 
   globalThis.Image = class {
-    constructor (w, h) {
+    constructor(w, h) {
       this.width = w
       this.height = h
       this._src = ''
     }
 
-    get src () { return this._src }
-    set src (val) { this._src = val; this.onload?.() }
+    get src() {
+      return this._src
+    }
+
+    set src(val) {
+      this._src = val
+      this.onload?.()
+    }
   }
 })
 
@@ -35,7 +41,12 @@ const makeMap = (existingIds = []) => ({
 
 // Registers the configs with a fresh PatternImages for the map
 const addPatternsToMap = (map, configs, mapStyleId, registry, pixelRatio = 1) =>
-  new PatternImages(map).registerPatterns(configs, mapStyleId, registry, pixelRatio)
+  new PatternImages(map).registerPatterns(
+    configs,
+    mapStyleId,
+    registry,
+    pixelRatio
+  )
 
 // ─── addPatternsToMap ─────────────────────────────────────────────────────────
 describe('addPatternsToMap', () => {
@@ -62,7 +73,9 @@ describe('addPatternsToMap', () => {
     it('skips addImage when image is already registered', async () => {
       const style = { fillPattern: 'stripes' }
       const pixelRatio = 1
-      const map = makeMap([patternRegistry.getPatternImageId(style, OUTDOOR, pixelRatio)])
+      const map = makeMap([
+        patternRegistry.getPatternImageId(style, OUTDOOR, pixelRatio)
+      ])
       await addPatternsToMap(map, [style], OUTDOOR, patternRegistry, pixelRatio)
       expect(map.addImage).not.toHaveBeenCalled()
     })
@@ -70,20 +83,38 @@ describe('addPatternsToMap', () => {
     it('skips config when pattern has no inner content', async () => {
       const map = makeMap()
       patternRegistry.clear()
-      await addPatternsToMap(map, [{ fillPattern: 'unknown' }], OUTDOOR, patternRegistry)
+      await addPatternsToMap(
+        map,
+        [{ fillPattern: 'unknown' }],
+        OUTDOOR,
+        patternRegistry
+      )
       expect(map.addImage).not.toHaveBeenCalled()
     })
 
     it('skips config when neither fillPattern nor fillPatternSvgContent is set', async () => {
       const map = makeMap()
-      await addPatternsToMap(map, [{ fillColor: '#ff0000' }], OUTDOOR, patternRegistry)
+      await addPatternsToMap(
+        map,
+        [{ fillColor: '#ff0000' }],
+        OUTDOOR,
+        patternRegistry
+      )
       expect(map.addImage).not.toHaveBeenCalled()
     })
 
     it('processes multiple configs in parallel', async () => {
       const map = makeMap()
-      patternRegistry.register('dots', "fillPatternForegroundColor: '#aabbcc', fillPatternBackgroundColor: '#112233'")
-      await addPatternsToMap(map, [{ fillPattern: 'stripes' }, { fillPattern: 'dots' }], OUTDOOR, patternRegistry)
+      patternRegistry.register(
+        'dots',
+        "fillPatternForegroundColor: '#aabbcc', fillPatternBackgroundColor: '#112233'"
+      )
+      await addPatternsToMap(
+        map,
+        [{ fillPattern: 'stripes' }, { fillPattern: 'dots' }],
+        OUTDOOR,
+        patternRegistry
+      )
       expect(map.addImage).toHaveBeenCalledTimes(2)
     })
   })
@@ -133,7 +164,13 @@ describe('addPatternsToMap', () => {
       const getContextSpy = HTMLCanvasElement.prototype.getContext
       await addPatternsToMap(
         map,
-        [{ fillPattern: 'stripes', fillPatternForegroundColor: '#aabbcc', fillPatternBackgroundColor: '#112233' }],
+        [
+          {
+            fillPattern: 'stripes',
+            fillPatternForegroundColor: '#aabbcc',
+            fillPatternBackgroundColor: '#112233'
+          }
+        ],
         OUTDOOR,
         patternRegistry
       )
@@ -157,23 +194,51 @@ describe('addPatternsToMap', () => {
 
     it('uses cached ImageData on second call with identical config', async () => {
       const map = makeMap()
-      const config = { fillPattern: 'stripes', fillPatternForegroundColor: '#unique2' }
+      const config = {
+        fillPattern: 'stripes',
+        fillPatternForegroundColor: '#unique2'
+      }
       const pixelRatio = 2
-      await addPatternsToMap(map, [config], OUTDOOR, patternRegistry, pixelRatio)
-      const imageId = patternRegistry.getPatternImageId(config, OUTDOOR, pixelRatio)
+      await addPatternsToMap(
+        map,
+        [config],
+        OUTDOOR,
+        patternRegistry,
+        pixelRatio
+      )
+      const imageId = patternRegistry.getPatternImageId(
+        config,
+        OUTDOOR,
+        pixelRatio
+      )
       const map2 = makeMap([imageId])
-      await addPatternsToMap(map2, [config], OUTDOOR, patternRegistry, pixelRatio)
+      await addPatternsToMap(
+        map2,
+        [config],
+        OUTDOOR,
+        patternRegistry,
+        pixelRatio
+      )
       expect(map2.addImage).not.toHaveBeenCalled()
     })
   })
 
   describe('addPatternsToMap — null results', () => {
     it('does not call addImage when innerContent becomes unavailable inside rasterisePattern', async () => {
-      const getPatternInnerContent = jest.spyOn(patternRegistry, 'getPatternInnerContent').mockReturnValue(undefined)
-      const getPatternImageId = jest.spyOn(patternRegistry, 'getPatternImageId').mockReturnValue('test-id')
+      const getPatternInnerContent = jest
+        .spyOn(patternRegistry, 'getPatternInnerContent')
+        .mockReturnValue(undefined)
+      const getPatternImageId = jest
+        .spyOn(patternRegistry, 'getPatternImageId')
+        .mockReturnValue('test-id')
 
       const map = makeMap()
-      await addPatternsToMap(map, [{ fillPattern: 'stripes' }], OUTDOOR, patternRegistry)
+      await addPatternsToMap(
+        map,
+        [{ fillPattern: 'stripes' }],
+        OUTDOOR,
+        patternRegistry
+      )
       expect(map.addImage).not.toHaveBeenCalled()
 
       getPatternImageId.mockRestore()
@@ -181,12 +246,20 @@ describe('addPatternsToMap', () => {
     })
 
     it('does not call addImage when imageId becomes unavailable inside rasterisePattern', async () => {
-      const getPatternInnerContent = jest.spyOn(patternRegistry, 'getPatternInnerContent').mockReturnValue('CONTENT')
-      const getPatternImageId = jest.spyOn(patternRegistry, 'getPatternImageId')
+      const getPatternInnerContent = jest
+        .spyOn(patternRegistry, 'getPatternInnerContent')
+        .mockReturnValue('CONTENT')
+      const getPatternImageId = jest
+        .spyOn(patternRegistry, 'getPatternImageId')
         .mockReturnValueOnce('test-id')
         .mockReturnValueOnce(undefined)
       const map = makeMap()
-      await addPatternsToMap(map, [{ fillPattern: 'stripes' }], OUTDOOR, patternRegistry)
+      await addPatternsToMap(
+        map,
+        [{ fillPattern: 'stripes' }],
+        OUTDOOR,
+        patternRegistry
+      )
       expect(map.addImage).not.toHaveBeenCalled()
       getPatternImageId.mockRestore()
       getPatternInnerContent.mockRestore()
@@ -207,7 +280,7 @@ describe('PatternImages — removing images from older map sizes and styles', ()
   }
   const style = { fillPatternSvgContent: SVG_CONTENT }
 
-  it('keeps the current and previous size, and removes an older one\'s image when a third arrives', async () => {
+  it("keeps the current and previous size, and removes an older one's image when a third arrives", async () => {
     const map = makeImageStore()
     const patternImages = new PatternImages(map)
     await patternImages.registerPatterns([style], OUTDOOR, patternRegistry, 1)
@@ -232,7 +305,12 @@ describe('PatternImages — removing images from older map sizes and styles', ()
 
   it('rasterises a pattern shared by several styles once', async () => {
     const map = makeImageStore()
-    await new PatternImages(map).registerPatterns([style, { ...style }], OUTDOOR, patternRegistry, 1)
+    await new PatternImages(map).registerPatterns(
+      [style, { ...style }],
+      OUTDOOR,
+      patternRegistry,
+      1
+    )
     expect(map.addImage).toHaveBeenCalledTimes(1)
   })
 })

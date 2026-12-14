@@ -1,7 +1,11 @@
 import InteractiveMap from '../../src/index.js'
 import { vtsMapStyles3857 } from './mapStyles.js'
 import { parcelSearch, gridRefSearchETRS89 } from './searchCustomDatasets.js'
-import { transformGeocodeRequest, transformVtsRequest3857, transformDataRequest } from './auth.js'
+import {
+  transformGeocodeRequest,
+  transformVtsRequest3857,
+  transformDataRequest
+} from './auth.js'
 // Providers
 import maplibreProvider from '/providers/maplibre/src/index.js'
 import openNamesProvider from '/providers/open-names/src/index.js'
@@ -16,85 +20,98 @@ import createFramePlugin from '/plugins/frame/src/index.js'
 
 const pointData = {
   type: 'FeatureCollection',
-  features: [{
-    type: 'Feature',
-    properties: { category: 'prehistoric', name: 'Prehistoric feature' },
-    geometry: { coordinates: [-2.4558622, 54.5617135], type: 'Point' }
-  },
-  {
-    type: 'Feature',
-    properties: { category: 'roman', name: 'Roman feature' },
-    geometry: { coordinates: [-2.439823, 54.5525437], type: 'Point' }
-  },
-  {
-    type: 'Feature',
-    properties: { category: 'medieval', name: 'Medieval feature' },
-    geometry: { coordinates: [-2.4481939, 54.5575261], type: 'Point' }
-  }]
+  features: [
+    {
+      type: 'Feature',
+      properties: { category: 'prehistoric', name: 'Prehistoric feature' },
+      geometry: { coordinates: [-2.4558622, 54.5617135], type: 'Point' }
+    },
+    {
+      type: 'Feature',
+      properties: { category: 'roman', name: 'Roman feature' },
+      geometry: { coordinates: [-2.439823, 54.5525437], type: 'Point' }
+    },
+    {
+      type: 'Feature',
+      properties: { category: 'medieval', name: 'Medieval feature' },
+      geometry: { coordinates: [-2.4481939, 54.5575261], type: 'Point' }
+    }
+  ]
 }
 
 const adjustedPointData = {
   type: 'FeatureCollection',
-  features: [{
-    type: 'Feature',
-    properties: { category: 'prehistoric', name: 'Prehistoric feature' },
-    geometry: { coordinates: [-2.4758622, 54.5617135], type: 'Point' }
-  },
-  {
-    type: 'Feature',
-    properties: { category: 'roman', name: 'Roman feature' },
-    geometry: { coordinates: [-2.449823, 54.5525437], type: 'Point' }
-  },
-  {
-    type: 'Feature',
-    properties: { category: 'medieval', name: 'Medieval feature' },
-    geometry: { coordinates: [-2.4981939, 54.5575261], type: 'Point' }
-  }]
+  features: [
+    {
+      type: 'Feature',
+      properties: { category: 'prehistoric', name: 'Prehistoric feature' },
+      geometry: { coordinates: [-2.4758622, 54.5617135], type: 'Point' }
+    },
+    {
+      type: 'Feature',
+      properties: { category: 'roman', name: 'Roman feature' },
+      geometry: { coordinates: [-2.449823, 54.5525437], type: 'Point' }
+    },
+    {
+      type: 'Feature',
+      properties: { category: 'medieval', name: 'Medieval feature' },
+      geometry: { coordinates: [-2.4981939, 54.5575261], type: 'Point' }
+    }
+  ]
 }
 
 const interactPlugin = createInteractPlugin({
-  layers: [{
-    layerId: 'historic-monuments-prehistoric',
-  }, {
-    layerId: 'historic-monuments-roman',
-  }, {
-    layerId: 'historic-monuments-medieval',
-  }, {
-    layerId: 'land-covers-110',
-    // labelProperty: 'gid'
-    // idProperty: 'gid'
-  }, {
-    layerId: 'land-covers-130-131',
-    // labelProperty: 'gid'
-    // idProperty: 'gid'
-  }, {
-    layerId: 'land-covers-332',
-    // labelProperty: 'gid'
-    // idProperty: 'gid'
-  }, {
-    layerId: 'land-covers-379',
-    // labelProperty: 'gid'
-    // idProperty: 'gid'
-  }, {
-    layerId: 'land-covers-other',
-    // labelProperty: 'gid'
-    // idProperty: 'gid'
-  },
-  // {
-  //   layerId: 'hedge-control',
-  //   idProperty: 'id'
-  // },
-  // {
-  //   layerId: 'OS/TopographicArea_1/Agricultural Land',
-  //   idProperty: 'TOID'
-  // },
-  {
-    layerId: 'fill-inactive.cold',
-    // idProperty: 'id'
-  }, {
-    layerId: 'stroke-inactive.cold',
-    // idProperty: 'id'
-  }
+  layers: [
+    {
+      layerId: 'historic-monuments-prehistoric'
+    },
+    {
+      layerId: 'historic-monuments-roman'
+    },
+    {
+      layerId: 'historic-monuments-medieval'
+    },
+    {
+      layerId: 'land-covers-110'
+      // labelProperty: 'gid'
+      // idProperty: 'gid'
+    },
+    {
+      layerId: 'land-covers-130-131'
+      // labelProperty: 'gid'
+      // idProperty: 'gid'
+    },
+    {
+      layerId: 'land-covers-332'
+      // labelProperty: 'gid'
+      // idProperty: 'gid'
+    },
+    {
+      layerId: 'land-covers-379'
+      // labelProperty: 'gid'
+      // idProperty: 'gid'
+    },
+    {
+      layerId: 'land-covers-other'
+      // labelProperty: 'gid'
+      // idProperty: 'gid'
+    },
+    // {
+    //   layerId: 'hedge-control',
+    //   idProperty: 'id'
+    // },
+    // {
+    //   layerId: 'OS/TopographicArea_1/Agricultural Land',
+    //   idProperty: 'TOID'
+    // },
+    {
+      layerId: 'fill-inactive.cold'
+      // idProperty: 'id'
+    },
+    {
+      layerId: 'stroke-inactive.cold'
+      // idProperty: 'id'
+    }
   ],
   debug: true,
   interactionModes: ['selectMarker', 'selectFeature', 'placeMarker'], // e.g. ['selectMarker'], ['selectFeature'], ['placeMarker'], or combinations
@@ -109,10 +126,10 @@ const landCoversDataset = {
   label: 'Land covers',
   groupLabel: 'Land covers and hedge control',
   dynamicGeoJSON: {
-    idProperty: 'id',  // required - the ID that identifies individual features
+    idProperty: 'id', // required - the ID that identifies individual features
     url: `${process.env.FARMING_API_URL}/api/collections/parcels/items?sbi=106325052`, // required
-    transformRequest: transformDataRequest,  // Required
-    maxFeatures: 50000, // Optional: evict distant features when exceeded
+    transformRequest: transformDataRequest, // Required
+    maxFeatures: 50000 // Optional: evict distant features when exceeded
   },
   // filter: ["!",["in",["to-string",["id"]],["literal",["12"]]]],
   // filter: [
@@ -136,87 +153,115 @@ const landCoversDataset = {
     fillPatternForegroundColor: { outdoor: '#00897B', dark: '#ffffff' },
     fillPatternBackgroundColor: 'transparent'
   },
-  sublayers: [{
-    id: '130-131',
-    label: 'Permanent grassland',
-    showInKey: true,
-    groupLabel: 'Grassland covers',
-    filter: ['in', ['get', 'dominant_land_cover'], ['literal', ['130', '131']]], // 'dominant_land_cover = "130"'
-    showInMenu: true,
-    style: {
-      stroke: { outdoor: '#00897B', dark: '#ffffff' },
-      fillPattern: 'diagonal-cross-hatch',
-      fillPatternForegroundColor: { outdoor: '#00897B', dark: '#ffffff' },
-      fillPatternBackgroundColor: 'transparent'
+  sublayers: [
+    {
+      id: '130-131',
+      label: 'Permanent grassland',
+      showInKey: true,
+      groupLabel: 'Grassland covers',
+      filter: [
+        'in',
+        ['get', 'dominant_land_cover'],
+        ['literal', ['130', '131']]
+      ], // 'dominant_land_cover = "130"'
+      showInMenu: true,
+      style: {
+        stroke: { outdoor: '#00897B', dark: '#ffffff' },
+        fillPattern: 'diagonal-cross-hatch',
+        fillPatternForegroundColor: { outdoor: '#00897B', dark: '#ffffff' },
+        fillPatternBackgroundColor: 'transparent'
+      }
+    },
+    {
+      id: 'permanent-grassland-2',
+      label: 'Permanent grassland 2',
+      showInKey: true,
+      groupLabel: 'Grassland covers',
+      filter: [
+        'in',
+        ['get', 'dominant_land_cover'],
+        ['literal', ['130', '131']]
+      ], // 'dominant_land_cover = "130"'
+      showInMenu: true,
+      visible: false,
+      style: {
+        stroke: { outdoor: '#00897B', dark: '#ffffff' },
+        fillPattern: 'diagonal-cross-hatch',
+        fillPatternForegroundColor: { outdoor: '#00897B', dark: '#ffffff' },
+        fillPatternBackgroundColor: 'transparent'
+      }
+    },
+    {
+      id: '332',
+      label: 'Woodland',
+      filter: ['==', ['get', 'dominant_land_cover'], '332'],
+      showInMenu: true,
+      style: {
+        stroke: { outdoor: '#2E7D32', dark: '#ffffff' },
+        fillPattern: 'dot',
+        fillPatternForegroundColor: { outdoor: '#2E7D32', dark: '#ffffff' },
+        fillPatternBackgroundColor: 'transparent'
+      }
+    },
+    {
+      id: '110',
+      label: 'Arable',
+      filter: ['==', ['get', 'dominant_land_cover'], '110'],
+      showInMenu: true,
+      style: {
+        stroke: { outdoor: '#6D4C41', dark: '#ffffff' },
+        fillPattern: 'horizontal-hatch',
+        fillPatternForegroundColor: { outdoor: '#6D4C41', dark: '#ffffff' },
+        fillPatternBackgroundColor: 'transparent'
+      }
+    },
+    {
+      id: '379',
+      label: 'Farmyards',
+      filter: ['==', ['get', 'dominant_land_cover'], '379'],
+      showInMenu: true,
+      style: {
+        stroke: { outdoor: '#6A1B9A', dark: '#ffffff' },
+        fillPattern: 'forward-diagonal-hatch',
+        fillPatternForegroundColor: { outdoor: '#6A1B9A', dark: '#ffffff' },
+        fillPatternBackgroundColor: 'transparent'
+      }
+    },
+    {
+      id: 'other',
+      label: 'Others',
+      filter: [
+        '!',
+        [
+          'in',
+          ['get', 'dominant_land_cover'],
+          ['literal', ['110', '130', '131', '332', '379']]
+        ]
+      ],
+      showInMenu: true,
+      style: {
+        stroke: { outdoor: '#1565C0', dark: '#ffffff' },
+        fill: 'rgba(0,0,255,0.1)',
+        fillPattern: 'vertical-hatch',
+        fillPatternForegroundColor: { outdoor: '#1565C0', dark: '#ffffff' },
+        fillPatternBackgroundColor: 'transparent'
+      }
     }
-  }, {
-    id: 'permanent-grassland-2',
-    label: 'Permanent grassland 2',
-    showInKey: true,
-    groupLabel: 'Grassland covers',
-    filter: ['in', ['get', 'dominant_land_cover'], ['literal', ['130', '131']]], // 'dominant_land_cover = "130"'
-    showInMenu: true,
-    visible: false,
-    style: {
-      stroke: { outdoor: '#00897B', dark: '#ffffff' },
-      fillPattern: 'diagonal-cross-hatch',
-      fillPatternForegroundColor: { outdoor: '#00897B', dark: '#ffffff' },
-      fillPatternBackgroundColor: 'transparent'
-    }
-  }, {
-    id: '332',
-    label: 'Woodland',
-    filter: ['==', ['get', 'dominant_land_cover'], '332'],
-    showInMenu: true,
-    style: {
-      stroke: { outdoor: '#2E7D32', dark: '#ffffff' },
-      fillPattern: 'dot',
-      fillPatternForegroundColor: { outdoor: '#2E7D32', dark: '#ffffff' },
-      fillPatternBackgroundColor: 'transparent'
-    }
-  }, {
-    id: '110',
-    label: 'Arable',
-    filter: ['==', ['get', 'dominant_land_cover'], '110'],
-    showInMenu: true,
-    style: {
-      stroke: { outdoor: '#6D4C41', dark: '#ffffff' },
-      fillPattern: 'horizontal-hatch',
-      fillPatternForegroundColor: { outdoor: '#6D4C41', dark: '#ffffff' },
-      fillPatternBackgroundColor: 'transparent'
-    }
-  }, {
-    id: '379',
-    label: 'Farmyards',
-    filter: ['==', ['get', 'dominant_land_cover'], '379'],
-    showInMenu: true,
-    style: {
-      stroke: { outdoor: '#6A1B9A', dark: '#ffffff' },
-      fillPattern: 'forward-diagonal-hatch',
-      fillPatternForegroundColor: { outdoor: '#6A1B9A', dark: '#ffffff' },
-      fillPatternBackgroundColor: 'transparent'
-    }
-  }, {
-    id: 'other',
-    label: 'Others',
-    filter: ['!', ['in', ['get', 'dominant_land_cover'], ['literal', ['110', '130', '131', '332', '379']]]],
-    showInMenu: true,
-    style: {
-      stroke: { outdoor: '#1565C0', dark: '#ffffff' },
-      fill: 'rgba(0,0,255,0.1)',
-      fillPattern: 'vertical-hatch',
-      fillPatternForegroundColor: { outdoor: '#1565C0', dark: '#ffffff' },
-      fillPatternBackgroundColor: 'transparent'
-    }
-  }]
+  ]
 }
 
 const existingFieldsDataset = {
   id: 'existing-fields',
   label: 'Existing fields',
   // groupLabel: 'Land covers and hedge control',
-  filter: ['all', ['==', ['get', 'sbi'], '106223377'], ['==', ['get', 'is_dominant_land_cover'], true]],
-  tiles: ['https://farming-tiles-702a60f45633.herokuapp.com/field_parcels_with_hedges_wgs84/{z}/{x}/{y}'],
+  filter: [
+    'all',
+    ['==', ['get', 'sbi'], '106223377'],
+    ['==', ['get', 'is_dominant_land_cover'], true]
+  ],
+  tiles: [
+    'https://farming-tiles-702a60f45633.herokuapp.com/field_parcels_with_hedges_wgs84/{z}/{x}/{y}'
+  ],
   sourceLayer: 'field_parcels_wgs84',
   minZoom: 10,
   maxZoom: 24,
@@ -245,46 +290,52 @@ const historicMonumentsDataset = {
   //   // symbolBackgroundColor: { outdoor: '#ca3535', dark: '#ffffff' },
   //   // symbolForegroundColor: { outdoor: '#ffffff', dark: '#0b0c0c' }
   // },
-  sublayers: [{
-    id: 'prehistoric',
-    label: 'Prehistoric',
-    filter: ['in', ['get', 'category'], 'prehistoric'],
-    showInMenu: true,
-    style: {
-      // symbolAnchor: [0.5, 0.5],
-      symbol: 'circle',
-      symbolGraphic: 'M3 15H1V1h2v2h2V1h2v5h2V4h2v2h2V4h2v11H6V9H3v6z', // Historic monument
-      symbolBackgroundColor: '#00897B',
+  sublayers: [
+    {
+      id: 'prehistoric',
+      label: 'Prehistoric',
+      filter: ['in', ['get', 'category'], 'prehistoric'],
+      showInMenu: true,
+      style: {
+        // symbolAnchor: [0.5, 0.5],
+        symbol: 'circle',
+        symbolGraphic: 'M3 15H1V1h2v2h2V1h2v5h2V4h2v2h2V4h2v11H6V9H3v6z', // Historic monument
+        symbolBackgroundColor: '#00897B'
+      }
+    },
+    {
+      id: 'roman',
+      label: 'Roman',
+      filter: ['in', ['get', 'category'], 'roman'],
+      showInMenu: true,
+      style: {
+        // symbolAnchor: [0.1, 0.1],
+        symbol: 'square',
+        symbolGraphic: 'M3 15H1V1h2v2h2V1h2v5h2V4h2v2h2V4h2v11H6V9H3v6z', // Historic monument
+        symbolBackgroundColor: '#ca3535'
+      }
+    },
+    {
+      id: 'medieval',
+      label: 'Medieval',
+      filter: ['in', ['get', 'category'], 'medieval'],
+      showInMenu: true,
+      style: {
+        // symbolAnchor: [0.9, 0.9],
+        symbol: 'square',
+        symbolGraphic: 'M3 15H1V1h2v2h2V1h2v5h2V4h2v2h2V4h2v11H6V9H3v6z', // Historic monument
+        symbolBackgroundColor: '#1565C0'
+      }
     }
-  }, {
-    id: 'roman',
-    label: 'Roman',
-    filter: ['in', ['get', 'category'], 'roman'],
-    showInMenu: true,
-    style: {
-      // symbolAnchor: [0.1, 0.1],
-      symbol: 'square',
-      symbolGraphic: 'M3 15H1V1h2v2h2V1h2v5h2V4h2v2h2V4h2v11H6V9H3v6z', // Historic monument
-      symbolBackgroundColor: '#ca3535',
-    }
-  }, {
-    id: 'medieval',
-    label: 'Medieval',
-    filter: ['in', ['get', 'category'], 'medieval'],
-    showInMenu: true,
-    style: {
-      // symbolAnchor: [0.9, 0.9],
-      symbol: 'square',
-      symbolGraphic: 'M3 15H1V1h2v2h2V1h2v5h2V4h2v2h2V4h2v11H6V9H3v6z', // Historic monument
-      symbolBackgroundColor: '#1565C0',
-    }
-  }]
+  ]
 }
 const hedgeControlDataset = {
   id: 'hedge-control',
   label: 'Hedge control',
   groupLabel: 'Land covers and hedge control',
-  tiles: ['https://farming-tiles-702a60f45633.herokuapp.com/field_parcels_with_hedges_wgs84/{z}/{x}/{y}'],
+  tiles: [
+    'https://farming-tiles-702a60f45633.herokuapp.com/field_parcels_with_hedges_wgs84/{z}/{x}/{y}'
+  ],
   sourceLayer: 'hedge_control',
   minZoom: 10,
   maxZoom: 24,
@@ -294,7 +345,7 @@ const hedgeControlDataset = {
   style: {
     stroke: '#b58840',
     strokeWidth: 4,
-    symbolDescription: { outdoor: 'blue outline' },
+    symbolDescription: { outdoor: 'blue outline' }
   }
 }
 
@@ -330,7 +381,7 @@ const interactiveMap = new InteractiveMap('map', {
     url: process.env.OZS_OUTDOOR_URL,
     logo: '/assets/images/os-logo.svg',
     logoAltText: 'Ordnance survey logo',
-    attribution: `Contains OS data ${String.fromCharCode(169)} Crown copyright and database rights ${(new Date()).getFullYear()}`,
+    attribution: `Contains OS data ${String.fromCharCode(169)} Crown copyright and database rights ${new Date().getFullYear()}`,
     backgroundColor: '#f5f5f0'
   },
   plugins: [
@@ -366,13 +417,35 @@ interactiveMap.on('map:ready', function (e) {
 // Datasets apiTests
 const testVisibility = () => {
   // Hide all landcovers
-  setTimeout(() => datasetsPlugin.setDatasetVisibility(false, { datasetId: 'land-covers' }), 2000)
+  setTimeout(
+    () =>
+      datasetsPlugin.setDatasetVisibility(false, { datasetId: 'land-covers' }),
+    2000
+  )
   // Specifically hide landcovers-130-131
-  setTimeout(() => datasetsPlugin.setDatasetVisibility(false, { datasetId: 'land-covers', sublayerId: '130-131' }), 3000)
+  setTimeout(
+    () =>
+      datasetsPlugin.setDatasetVisibility(false, {
+        datasetId: 'land-covers',
+        sublayerId: '130-131'
+      }),
+    3000
+  )
   // Show landcovers - expect landcovers-130-131 to remain hidden
-  setTimeout(() => datasetsPlugin.setDatasetVisibility(true, { datasetId: 'land-covers' }), 4000)
+  setTimeout(
+    () =>
+      datasetsPlugin.setDatasetVisibility(true, { datasetId: 'land-covers' }),
+    4000
+  )
   // now reshow show landcovers-130-131
-  setTimeout(() => datasetsPlugin.setDatasetVisibility(true, { datasetId: 'land-covers', sublayerId: '130-131' }), 5000)
+  setTimeout(
+    () =>
+      datasetsPlugin.setDatasetVisibility(true, {
+        datasetId: 'land-covers',
+        sublayerId: '130-131'
+      }),
+    5000
+  )
 
   // TODO
   // setTimeout(() => datasetsPlugin.setDatasetVisibility(false, { rememberOriginalValues: false  }), 5000)
@@ -389,14 +462,41 @@ const testFeatureVisibility = () => {
   // 29 and 16
   // setTimeout(() => datasetsPlugin.setFeatureVisibility(false, [12, 28, 19, 6], { datasetId: 'land-covers', idProperty: null }), 2000)
   // setTimeout(() => datasetsPlugin.setFeatureVisibility(true, [12, 28], { datasetId: 'land-covers', idProperty: null }), 4000)
-  setTimeout(() => datasetsPlugin.setFeatureVisibility(false, [29], { datasetId: 'land-covers-130-131', idProperty: null }), 2000)
-  setTimeout(() => datasetsPlugin.setFeatureVisibility(false, [16], { datasetId: 'land-covers-permanent-grassland-2', idProperty: null }), 2000)
+  setTimeout(
+    () =>
+      datasetsPlugin.setFeatureVisibility(false, [29], {
+        datasetId: 'land-covers-130-131',
+        idProperty: null
+      }),
+    2000
+  )
+  setTimeout(
+    () =>
+      datasetsPlugin.setFeatureVisibility(false, [16], {
+        datasetId: 'land-covers-permanent-grassland-2',
+        idProperty: null
+      }),
+    2000
+  )
 }
 
 const testSetOpacity = () => {
-  setTimeout(() => datasetsPlugin.setOpacity(0.8, { datasetId: 'land-covers' }), 500)
-  setTimeout(() => datasetsPlugin.setOpacity(0.2, { datasetId: 'land-covers', sublayerId: '130-131' }), 2000)
-  setTimeout(() => datasetsPlugin.setOpacity(0.97, { datasetId: 'land-covers' }), 4000)
+  setTimeout(
+    () => datasetsPlugin.setOpacity(0.8, { datasetId: 'land-covers' }),
+    500
+  )
+  setTimeout(
+    () =>
+      datasetsPlugin.setOpacity(0.2, {
+        datasetId: 'land-covers',
+        sublayerId: '130-131'
+      }),
+    2000
+  )
+  setTimeout(
+    () => datasetsPlugin.setOpacity(0.97, { datasetId: 'land-covers' }),
+    4000
+  )
   setTimeout(() => datasetsPlugin.setOpacity(0), 6000)
   setTimeout(() => datasetsPlugin.setGlobals({ opacityMode: 'global' }), 7000)
   setTimeout(() => datasetsPlugin.setOpacity(0.8), 7500)
@@ -405,40 +505,81 @@ const testSetOpacity = () => {
 }
 
 const testSetStyle = () => {
-  setTimeout(() => datasetsPlugin.setStyle({
-    stroke: { outdoor: '#ff0000', dark: '#ffffff' },
-    fillPattern: 'horizontal-hatch',
-    fillPatternForegroundColor: { outdoor: '#ff0000', dark: '#ffffff' },
-    fillPatternBackgroundColor: 'transparent'
-  }, { datasetId: 'land-covers', sublayerId: '130-131' }), 1000)
+  setTimeout(
+    () =>
+      datasetsPlugin.setStyle(
+        {
+          stroke: { outdoor: '#ff0000', dark: '#ffffff' },
+          fillPattern: 'horizontal-hatch',
+          fillPatternForegroundColor: { outdoor: '#ff0000', dark: '#ffffff' },
+          fillPatternBackgroundColor: 'transparent'
+        },
+        { datasetId: 'land-covers', sublayerId: '130-131' }
+      ),
+    1000
+  )
 }
 
 const testRemoveAndAddDataset = () => {
   setTimeout(() => datasetsPlugin.removeDataset('historic-monuments'), 2000)
   // setTimeout(() => datasetsPlugin.addDataset(landCoversDataset), 3000)
-  setTimeout(() => datasetsPlugin.addDataset({ ...historicMonumentsDataset, label: 'New historic monuments' }), 4000)
+  setTimeout(
+    () =>
+      datasetsPlugin.addDataset({
+        ...historicMonumentsDataset,
+        label: 'New historic monuments'
+      }),
+    4000
+  )
 }
 
 const testGetters = () => {
   setTimeout(() => {
     console.log('Global Opacity', datasetsPlugin.getOpacity())
-    console.log('Land Covers Opacity', datasetsPlugin.getOpacity({ datasetId: 'land-covers' }))
-    console.log('Land Covers-130-131 Opacity', datasetsPlugin.getOpacity({ datasetId: 'land-covers', sublayerId: '130-131' }))
+    console.log(
+      'Land Covers Opacity',
+      datasetsPlugin.getOpacity({ datasetId: 'land-covers' })
+    )
+    console.log(
+      'Land Covers-130-131 Opacity',
+      datasetsPlugin.getOpacity({
+        datasetId: 'land-covers',
+        sublayerId: '130-131'
+      })
+    )
     console.log('Style without datasetId', datasetsPlugin.getStyle())
-    console.log('Land Covers Opacity', datasetsPlugin.getStyle({ datasetId: 'land-covers' }))
-    console.log('Land Covers-130-131 Opacity', datasetsPlugin.getStyle({ datasetId: 'land-covers', sublayerId: '130-131' }))
+    console.log(
+      'Land Covers Opacity',
+      datasetsPlugin.getStyle({ datasetId: 'land-covers' })
+    )
+    console.log(
+      'Land Covers-130-131 Opacity',
+      datasetsPlugin.getStyle({
+        datasetId: 'land-covers',
+        sublayerId: '130-131'
+      })
+    )
   }, 5000)
 }
 
 const testInvalidApiCalls = () => {
   setTimeout(() => {
-    datasetsPlugin.setDatasetVisibility(false, { datasetId: 'non-existent-dataset' }) // Should log an error about dataset not found
+    datasetsPlugin.setDatasetVisibility(false, {
+      datasetId: 'non-existent-dataset'
+    }) // Should log an error about dataset not found
     datasetsPlugin.setOpacity(0.5, { datasetId: 'non-existent-dataset' }) // Should log an error about dataset not found
     datasetsPlugin.addDataset(landCoversDataset) // Adding a dataset with an existing id - should log an error and ignore
     datasetsPlugin.removeDataset('historic-monuments-non-existent') // Should log an error about dataset not found
-    datasetsPlugin.setFeatureVisibility(false, [29], { datasetId: 'invalid-id' })
-    datasetsPlugin.setFeatureVisibility(true, [29], { datasetId: 'also-invalid-id' })
-    datasetsPlugin.setStyle({ fillPattern: 'horizontal-hatch' }, { datasetId: 'land-covers', sublayerId: 'invalid-sublayer' }) // Should log an error about dataset not found
+    datasetsPlugin.setFeatureVisibility(false, [29], {
+      datasetId: 'invalid-id'
+    })
+    datasetsPlugin.setFeatureVisibility(true, [29], {
+      datasetId: 'also-invalid-id'
+    })
+    datasetsPlugin.setStyle(
+      { fillPattern: 'horizontal-hatch' },
+      { datasetId: 'land-covers', sublayerId: 'invalid-sublayer' }
+    ) // Should log an error about dataset not found
   }, 300)
 }
 
@@ -496,13 +637,24 @@ interactiveMap.on('interact:selectionchange', function (e) {
   const drawLayers = ['stroke-inactive.cold', 'fill-inactive.cold']
   const singleFeature = e.selectedFeatures.length === 1
   const anyFeature = e.selectedFeatures.length > 0
-  const isDrawFeature = singleFeature && drawLayers.includes(e.selectedFeatures[0].layerId)
-  const allDrawFeatures = anyFeature && e.selectedFeatures.every(function (f) { return drawLayers.includes(f.layerId) })
-  selectedFeatureIds = e.selectedFeatures.map(function (f) { return f.featureId })
+  const isDrawFeature =
+    singleFeature && drawLayers.includes(e.selectedFeatures[0].layerId)
+  const allDrawFeatures =
+    anyFeature &&
+    e.selectedFeatures.every(function (f) {
+      return drawLayers.includes(f.layerId)
+    })
+  selectedFeatureIds = e.selectedFeatures.map(function (f) {
+    return f.featureId
+  })
   interactiveMap.toggleButtonState('drawPolygon', 'disabled', !!singleFeature)
   interactiveMap.toggleButtonState('drawLine', 'disabled', !!singleFeature)
   interactiveMap.toggleButtonState('editFeature', 'disabled', !isDrawFeature)
-  interactiveMap.toggleButtonState('deleteFeature', 'disabled', !allDrawFeatures)
+  interactiveMap.toggleButtonState(
+    'deleteFeature',
+    'disabled',
+    !allDrawFeatures
+  )
 })
 
 interactiveMap.on('interact:markerchange', function (e) {

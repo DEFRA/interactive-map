@@ -28,5 +28,7 @@ export const isHybridFullscreen = (config) => {
  */
 export const getIsFullscreen = (config) => {
   const { behaviour } = config
-  return ['mapOnly', 'buttonFirst'].includes(behaviour) || isHybridFullscreen(config)
+  return (
+    ['mapOnly', 'buttonFirst'].includes(behaviour) || isHybridFullscreen(config)
+  )
 }

@@ -11,7 +11,7 @@ const MARK_TAG = /^<\/?mark>$/i
 export const markedToElements = (marked = '') => {
   let isMarked = false
   let offset = 0
-  return marked.split(/(<\/?mark>)/i).flatMap(part => {
+  return marked.split(/(<\/?mark>)/i).flatMap((part) => {
     const start = offset
     offset += part.length
     if (MARK_TAG.test(part)) {

@@ -29,7 +29,7 @@ export const KeySvgRect = ({ mapStyle, keyDefinition }) => {
         fill={fill ?? undefined}
         stroke={stroke ?? undefined}
         strokeWidth={strokeWidth}
-        strokeLinejoin='round'
+        strokeLinejoin="round"
       />
     </svg>
   )

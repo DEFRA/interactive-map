@@ -15,7 +15,10 @@ import { hasSymbol } from '../../../../../src/utils/symbolUtils.js'
  */
 
 const POINT_SYMBOL_LAYER_ID = 'point-symbol'
-const POINT_SYMBOL_LAYER_IDS = new Set([`${POINT_SYMBOL_LAYER_ID}.hot`, `${POINT_SYMBOL_LAYER_ID}.cold`])
+const POINT_SYMBOL_LAYER_IDS = new Set([
+  `${POINT_SYMBOL_LAYER_ID}.hot`,
+  `${POINT_SYMBOL_LAYER_ID}.cold`
+])
 
 // icon-offset can't be a raw per-feature `get` on an array property — MapLibre's GeoJSON
 // sources silently JSON.stringify arrays, so it reads back a string at render time. Instead
@@ -45,7 +48,9 @@ const buildIconOffsetExpression = (offsetsByImageId) => {
  */
 const applyIconOffsetExpression = (map, draw) => {
   // Called only once registerSymbolIconOffset has created the map
-  const expression = buildIconOffsetExpression(/** @type {Record<string, number[]>} */ (map._symbolIconOffsetMap))
+  const expression = buildIconOffsetExpression(
+    /** @type {Record<string, number[]>} */ (map._symbolIconOffsetMap)
+  )
   draw.options?.styles?.forEach((style) => {
     if (POINT_SYMBOL_LAYER_IDS.has(style.id)) {
       style.layout = { ...style.layout, 'icon-offset': expression }
@@ -84,7 +89,9 @@ const pruneSymbolIconOffsets = (map, draw) => {
   if (!offsets) {
     return
   }
-  const inUse = new Set(draw.getAll().features.map((feature) => feature.properties?.symbolImageId))
+  const inUse = new Set(
+    draw.getAll().features.map((feature) => feature.properties?.symbolImageId)
+  )
   const unused = Object.keys(offsets).filter((imageId) => !inUse.has(imageId))
   if (!unused.length) {
     return
@@ -109,7 +116,15 @@ export const getPixelRatio = (map) => map.getPixelRatio?.() || 1
  * @param {PointSymbolContext & { featureId: string, properties: Record<string, unknown> }} params
  * @returns {Promise<DrawGeoJSONFeature | null>}
  */
-const resolvePointSymbolFeature = async ({ draw, mapProvider, map, symbolRegistry, featureId, properties, pixelRatioOverride }) => {
+const resolvePointSymbolFeature = async ({
+  draw,
+  mapProvider,
+  map,
+  symbolRegistry,
+  featureId,
+  properties,
+  pixelRatioOverride
+}) => {
   if (!hasSymbol(properties)) {
     return null
   }
@@ -117,14 +132,24 @@ const resolvePointSymbolFeature = async ({ draw, mapProvider, map, symbolRegistr
   const mapStyle = map._drawCurrentMapStyle
   const pixelRatio = pixelRatioOverride ?? getPixelRatio(map)
 
-  await mapProvider.addSymbolsToMap([properties], mapStyle, symbolRegistry, pixelRatio)
+  await mapProvider.addSymbolsToMap(
+    [properties],
+    mapStyle,
+    symbolRegistry,
+    pixelRatio
+  )
 
   const feature = draw.get(featureId)
   if (!feature) {
     return null
   }
 
-  const symbolImageId = symbolRegistry.getSymbolImageId(properties, mapStyle, 'normal', pixelRatio)
+  const symbolImageId = symbolRegistry.getSymbolImageId(
+    properties,
+    mapStyle,
+    'normal',
+    pixelRatio
+  )
   if (!symbolImageId) {
     return null
   }
@@ -132,7 +157,8 @@ const resolvePointSymbolFeature = async ({ draw, mapProvider, map, symbolRegistr
   // read them back so the highlight ring (highlightFeatures.js) can reference each point's own
   // precomputed variant directly.
   const symbolActiveImageId = mapProvider.getActiveSymbolImageId(symbolImageId)
-  const symbolSelectedImageId = mapProvider.getSelectedSymbolImageId(symbolImageId)
+  const symbolSelectedImageId =
+    mapProvider.getSelectedSymbolImageId(symbolImageId)
   // getSymbolImageId returned an id, so the symbol has a definition
   const iconLayout = mapProvider.getSymbolIconLayout(
     /** @type {SizedSymbolDef} */ (symbolRegistry.getSymbolDef(properties))
@@ -188,21 +214,42 @@ export const resolvePointSymbol = async (params) => {
  *   resolvePointSymbol)
  * @returns {Promise<void>}
  */
-export const refreshAllPointSymbols = async ({ draw, mapProvider, map, symbolRegistry, pixelRatioOverride }) => {
+export const refreshAllPointSymbols = async ({
+  draw,
+  mapProvider,
+  map,
+  symbolRegistry,
+  pixelRatioOverride
+}) => {
   // Refreshes overlap when the map size or style changes again before one finishes; only the
   // latest may write back, so an older one finishing last can't restore its stale image ids
   map._pointSymbolRefreshId = (map._pointSymbolRefreshId ?? 0) + 1
   const refreshId = map._pointSymbolRefreshId
-  const points = draw.getAll().features.filter(
-    (feature) => feature.geometry.type === 'Point' && hasSymbol(feature.properties)
+  const points = draw
+    .getAll()
+    .features.filter(
+      (feature) =>
+        feature.geometry.type === 'Point' && hasSymbol(feature.properties)
+    )
+  const results = await Promise.allSettled(
+    points.map((feature) =>
+      resolvePointSymbolFeature({
+        draw,
+        mapProvider,
+        map,
+        symbolRegistry,
+        featureId: feature.id,
+        properties: feature.properties,
+        pixelRatioOverride
+      })
+    )
   )
-  const results = await Promise.allSettled(points.map((feature) =>
-    resolvePointSymbolFeature({ draw, mapProvider, map, symbolRegistry, featureId: feature.id, properties: feature.properties, pixelRatioOverride })
-  ))
 
-  results.filter((result) => result.status === 'rejected').forEach((result) => {
-    logger.error('[draw] failed to resolve point symbol', result.reason)
-  })
+  results
+    .filter((result) => result.status === 'rejected')
+    .forEach((result) => {
+      logger.error('[draw] failed to resolve point symbol', result.reason)
+    })
   if (map._pointSymbolRefreshId !== refreshId) {
     return
   }
@@ -213,7 +260,10 @@ export const refreshAllPointSymbols = async ({ draw, mapProvider, map, symbolReg
   const features = results
     .filter((result) => result.status === 'fulfilled' && result.value)
     // The filter above keeps only the fulfilled results that hold a feature
-    .map((result) => /** @type {PromiseFulfilledResult<DrawGeoJSONFeature>} */ (result).value)
+    .map(
+      (result) =>
+        /** @type {PromiseFulfilledResult<DrawGeoJSONFeature>} */ (result).value
+    )
   if (features.length) {
     draw.add({ type: 'FeatureCollection', features })
   }

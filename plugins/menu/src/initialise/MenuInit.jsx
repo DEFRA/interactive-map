@@ -13,7 +13,7 @@ import { updateUrl } from './updateUrl.js'
  * @param {MenuContext} props
  * @returns {undefined}
  */
-export function MenuInit ({ pluginConfig, pluginState, mapState, services }) {
+export function MenuInit({ pluginConfig, pluginState, mapState, services }) {
   const { dispatch } = pluginState
   const { eventBus } = services
   const [urlParsed, setUrlParsed] = useState(false)
@@ -38,7 +38,8 @@ export function MenuInit ({ pluginConfig, pluginState, mapState, services }) {
   // and update the url to reflect the new menu state
   useEffect(() => {
     eventBus.emit('menu:changed', pluginState.menuState)
-    if (urlParsed) { // Don't update the url until we have 1st parsed the url and initialised the menu
+    if (urlParsed) {
+      // Don't update the url until we have 1st parsed the url and initialised the menu
       updateUrl(pluginState)
     }
   }, [pluginState.menuState])

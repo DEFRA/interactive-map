@@ -3,7 +3,13 @@ import { useRef, useLayoutEffect, useMemo } from 'react'
 import { useApp } from '../store/appContext.js'
 import { stringToKebab } from '../../utils/stringToKebab.js'
 import { Panel } from '../components/Panel/Panel.jsx'
-import { resolveTargetSlot, isControlVisible, isConsumerHtml, isPanelSlotEligible, getAllowedModalPanelId } from './slotHelpers.js'
+import {
+  resolveTargetSlot,
+  isControlVisible,
+  isConsumerHtml,
+  isPanelSlotEligible,
+  getAllowedModalPanelId
+} from './slotHelpers.js'
 import { useApplicationModeFilter } from '../hooks/useApplicationModeFilter.js'
 
 /**
@@ -87,7 +93,14 @@ export const getSlotRef = (slot, layoutRefs) => {
  * @param {Breakpoint} breakpoint
  * @param {string | null} [anchorKey]
  */
-export const useDomProjection = (wrapperRef, targetSlot, isVisible, layoutRefs, breakpoint, anchorKey) => {
+export const useDomProjection = (
+  wrapperRef,
+  targetSlot,
+  isVisible,
+  layoutRefs,
+  breakpoint,
+  anchorKey
+) => {
   const layoutRefsRef = useRef(layoutRefs)
   layoutRefsRef.current = layoutRefs
 
@@ -98,7 +111,9 @@ export const useDomProjection = (wrapperRef, targetSlot, isVisible, layoutRefs, 
     if (isVisible) {
       const slotRef = getSlotRef(targetSlot, layoutRefsRef.current)
       if (slotRef?.current) {
-        const backdrop = slotRef.current.querySelector(':scope > .im-o-app__modal-backdrop')
+        const backdrop = slotRef.current.querySelector(
+          ':scope > .im-o-app__modal-backdrop'
+        )
         if (backdrop) {
           slotRef.current.insertBefore(wrapper, backdrop)
         } else {
@@ -126,7 +141,16 @@ export const useDomProjection = (wrapperRef, targetSlot, isVisible, layoutRefs, 
  *
  * @param {PersistentPanelProps} props
  */
-const PersistentPanel = ({ panelId, config, isOpen, openPanelProps, focusOnOpen, allowedModalPanelId, appState, isHiddenByApplicationMode }) => {
+const PersistentPanel = ({
+  panelId,
+  config,
+  isOpen,
+  openPanelProps,
+  focusOnOpen,
+  allowedModalPanelId,
+  appState,
+  isHiddenByApplicationMode
+}) => {
   const panelRootRef = useRef(/** @type {HTMLElement | null} */ (null))
   const { breakpoint, isFullscreen, layoutRefs } = appState
 
@@ -135,9 +159,17 @@ const PersistentPanel = ({ panelId, config, isOpen, openPanelProps, focusOnOpen,
 
   // Same eligibility/modal-exclusivity rules as mapPanels.js (see slotHelpers.js), combined into
   // one boolean since isVisible alone decides whether useDomProjection shows it.
-  const isEligible = Boolean(bpConfig && targetSlot && isPanelSlotEligible(config, { targetSlot, isFullscreen }))
+  const isEligible = Boolean(
+    bpConfig &&
+    targetSlot &&
+    isPanelSlotEligible(config, { targetSlot, isFullscreen })
+  )
   const isAllowedModal = !bpConfig?.modal || panelId === allowedModalPanelId
-  const isModeHidden = isHiddenByApplicationMode({ ids: [panelId], pluginId: config.pluginId, isModal: !!bpConfig?.modal })
+  const isModeHidden = isHiddenByApplicationMode({
+    ids: [panelId],
+    pluginId: config.pluginId,
+    isModal: !!bpConfig?.modal
+  })
   const isVisible = isOpen && isEligible && isAllowedModal && !isModeHidden
 
   useDomProjection(panelRootRef, targetSlot, isVisible, layoutRefs, breakpoint)
@@ -162,21 +194,40 @@ const PersistentPanel = ({ panelId, config, isOpen, openPanelProps, focusOnOpen,
  *
  * @param {PersistentControlProps} props
  */
-const PersistentControl = ({ control, appState, isHiddenByApplicationMode }) => {
+const PersistentControl = ({
+  control,
+  appState,
+  isHiddenByApplicationMode
+}) => {
   const wrapperRef = useRef(/** @type {HTMLDivElement | null} */ (null))
   const { breakpoint, isFullscreen, layoutRefs, openPanels } = appState
 
   const bpConfig = control[breakpoint]
   // An application mode hides it by the same display toggle, so it stays mounted either way
-  const isModeHidden = isHiddenByApplicationMode({ ids: [control.id], pluginId: control.pluginId })
-  const isVisible = isControlVisible(control, { breakpoint, isFullscreen }) && !isModeHidden
+  const isModeHidden = isHiddenByApplicationMode({
+    ids: [control.id],
+    pluginId: control.pluginId
+  })
+  const isVisible =
+    isControlVisible(control, { breakpoint, isFullscreen }) && !isModeHidden
   const targetSlot = bpConfig?.slot || null
 
   // A control targeting a panel's body (`<panelId>-panel`) needs its DOM anchor re-resolved
   // whenever panels open/close, since that anchor only exists while the target panel is open.
-  const anchorKey = targetSlot?.endsWith('-panel') ? Object.keys(openPanels || {}).sort((a, b) => a.localeCompare(b)).join(',') : null
+  const anchorKey = targetSlot?.endsWith('-panel')
+    ? Object.keys(openPanels || {})
+        .sort((a, b) => a.localeCompare(b))
+        .join(',')
+    : null
 
-  useDomProjection(wrapperRef, targetSlot, isVisible, layoutRefs, breakpoint, anchorKey)
+  useDomProjection(
+    wrapperRef,
+    targetSlot,
+    isVisible,
+    layoutRefs,
+    breakpoint,
+    anchorKey
+  )
 
   const innerHtml = useMemo(() => ({ __html: control.html }), [control.html])
 
@@ -198,18 +249,27 @@ const PersistentControl = ({ control, appState, isHiddenByApplicationMode }) => 
 export const HtmlElementHost = () => {
   const appState = useApp()
   const isHiddenByApplicationMode = useApplicationModeFilter()
-  const { panelConfig = {}, controlConfig = {}, openPanels = {}, breakpoint } = appState
+  const {
+    panelConfig = {},
+    controlConfig = {},
+    openPanels = {},
+    breakpoint
+  } = appState
 
   // Find consumer HTML panels
-  const htmlPanels = useMemo(() =>
-    Object.entries(panelConfig).filter(([_, config]) => isConsumerHtml(config)),
-  [panelConfig]
+  const htmlPanels = useMemo(
+    () =>
+      Object.entries(panelConfig).filter(([_, config]) =>
+        isConsumerHtml(config)
+      ),
+    [panelConfig]
   )
 
   // Find consumer HTML controls
-  const htmlControls = useMemo(() =>
-    Object.values(controlConfig).filter(control => isConsumerHtml(control)),
-  [controlConfig]
+  const htmlControls = useMemo(
+    () =>
+      Object.values(controlConfig).filter((control) => isConsumerHtml(control)),
+    [controlConfig]
   )
 
   // Determine which modal panel is allowed (topmost open modal)
@@ -237,7 +297,7 @@ export const HtmlElementHost = () => {
           isHiddenByApplicationMode={isHiddenByApplicationMode}
         />
       ))}
-      {htmlControls.map(control => (
+      {htmlControls.map((control) => (
         <PersistentControl
           key={control.id}
           control={control}

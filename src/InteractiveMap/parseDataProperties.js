@@ -6,7 +6,7 @@
  * @param {string} attr
  * @returns {unknown} The parsed JSON value, or the attribute itself if it isn't valid JSON.
  */
-function parseAttribute (attr) {
+function parseAttribute(attr) {
   try {
     return JSON.parse(attr)
   } catch {
@@ -26,7 +26,7 @@ function parseAttribute (attr) {
  * @param {HTMLElement} el - The element whose dataset will be parsed.
  * @returns {Record<string, unknown>} An object containing the parsed data attributes.
  */
-export function parseDataProperties (el) {
+export function parseDataProperties(el) {
   const dataset = { ...el?.dataset }
   /** @type {Record<string, unknown>} */
   const parsed = {}

@@ -14,12 +14,22 @@ jest.mock('../../store/configContext.js', () => ({ useConfig: jest.fn() }))
 jest.mock('../../store/appContext.js', () => ({ useApp: jest.fn() }))
 jest.mock('../../store/mapContext.js', () => ({ useMap: jest.fn() }))
 jest.mock('../../store/serviceContext.js', () => ({ useService: jest.fn() }))
-jest.mock('../../hooks/useKeyboardShortcuts.js', () => ({ useKeyboardShortcuts: jest.fn() }))
-jest.mock('../../hooks/useKeyboardHint.js', () => ({ useKeyboardHint: jest.fn() }))
+jest.mock('../../hooks/useKeyboardShortcuts.js', () => ({
+  useKeyboardShortcuts: jest.fn()
+}))
+jest.mock('../../hooks/useKeyboardHint.js', () => ({
+  useKeyboardHint: jest.fn()
+}))
 jest.mock('../../hooks/useMapEvents.js', () => ({ useMapEvents: jest.fn() }))
-jest.mock('../../../utils/detectInterfaceType.js', () => ({ getInterfaceType: jest.fn(() => 'keyboard') }))
-jest.mock('../CrossHair/CrossHair', () => ({ CrossHair: jest.fn(() => <div data-testid='cross-hair' />) }))
-jest.mock('../Markers/Markers', () => ({ Markers: jest.fn(() => <div data-testid='markers' />) }))
+jest.mock('../../../utils/detectInterfaceType.js', () => ({
+  getInterfaceType: jest.fn(() => 'keyboard')
+}))
+jest.mock('../CrossHair/CrossHair', () => ({
+  CrossHair: jest.fn(() => <div data-testid="cross-hair" />)
+}))
+jest.mock('../Markers/Markers', () => ({
+  Markers: jest.fn(() => <div data-testid="markers" />)
+}))
 
 const KEYBOARD_HINT_TEXT = 'Test keyboad hint text'
 
@@ -31,7 +41,7 @@ const mockMapProvider = {
   mapToScreen: jest.fn(() => ({ x: 100, y: 100 }))
 }
 
-function setupHookMocks (mainEl, viewportEl) {
+function setupHookMocks(mainEl, viewportEl) {
   useConfig.mockReturnValue({
     id: 'test-map',
     mapLabel: 'Test Map',
@@ -40,16 +50,32 @@ function setupHookMocks (mainEl, viewportEl) {
   })
   useApp.mockReturnValue({
     interfaceType: 'desktop',
-    layoutRefs: { mainRef: { current: mainEl }, viewportRef: { current: viewportEl }, safeZoneRef: { current: null } },
+    layoutRefs: {
+      mainRef: { current: mainEl },
+      viewportRef: { current: viewportEl },
+      safeZoneRef: { current: null }
+    },
     safeZoneInset: {},
     dispatch: jest.fn()
   })
-  useMap.mockReturnValue({ mapSize: 'medium', isMapReady: true, dispatch: jest.fn() })
+  useMap.mockReturnValue({
+    mapSize: 'medium',
+    isMapReady: true,
+    dispatch: jest.fn()
+  })
   useService.mockReturnValue({
     announce: jest.fn(),
-    hints: { show: jest.fn(), dismiss: jest.fn(), subscribe: jest.fn(() => jest.fn()) },
+    hints: {
+      show: jest.fn(),
+      dismiss: jest.fn(),
+      subscribe: jest.fn(() => jest.fn())
+    },
     eventBus: { on: jest.fn(), off: jest.fn(), emit: jest.fn() },
-    mapFocus: { clear: jest.fn(), releaseAnnouncements: jest.fn(), setLabel: jest.fn() }
+    mapFocus: {
+      clear: jest.fn(),
+      releaseAnnouncements: jest.fn(),
+      setLabel: jest.fn()
+    }
   })
   useKeyboardHint.mockImplementation(({ onViewportFocusChange }) => ({
     handleFocus: () => onViewportFocusChange(true),
@@ -59,14 +85,22 @@ function setupHookMocks (mainEl, viewportEl) {
   useMapEvents.mockImplementation(() => {})
 }
 
-function renderViewport (props = {}) {
+function renderViewport(props = {}) {
   const { container, rerender } = render(<Viewport {...props} />)
   const viewport = container.querySelector('.im-c-viewport')
   const mapContainer = container.querySelector('.im-c-viewport__map-container')
   const safeZone = container.querySelector('.im-c-viewport__safezone')
   const crossHair = container.querySelector('[data-testid="cross-hair"]')
   const markers = container.querySelector('[data-testid="markers"]')
-  return { container, viewport, mapContainer, safeZone, crossHair, markers, rerender }
+  return {
+    container,
+    viewport,
+    mapContainer,
+    safeZone,
+    crossHair,
+    markers,
+    rerender
+  }
 }
 
 describe('Viewport rendering', () => {
@@ -88,7 +122,8 @@ describe('Viewport rendering', () => {
   })
 
   it('renders viewport, map container, safe zone, CrossHair, and Markers', () => {
-    const { viewport, mapContainer, safeZone, crossHair, markers } = renderViewport()
+    const { viewport, mapContainer, safeZone, crossHair, markers } =
+      renderViewport()
     expect(viewport).toBeInTheDocument()
     expect(mapContainer).toBeInTheDocument()
     expect(safeZone).toBeInTheDocument()
@@ -100,7 +135,11 @@ describe('Viewport rendering', () => {
   // underlying map engine actually exists — mapProvider.getCenter()/mapToScreen() throw until
   // then, so the spatial listbox's "nearest to center" entry point must not call them yet.
   it('does not throw, and skips mapProvider.getCenter/mapToScreen, before the map is ready', () => {
-    useMap.mockReturnValue({ mapSize: 'medium', isMapReady: false, dispatch: jest.fn() })
+    useMap.mockReturnValue({
+      mapSize: 'medium',
+      isMapReady: false,
+      dispatch: jest.fn()
+    })
     expect(() => renderViewport()).not.toThrow()
     expect(mockMapProvider.getCenter).not.toHaveBeenCalled()
     expect(mockMapProvider.mapToScreen).not.toHaveBeenCalled()
@@ -114,7 +153,10 @@ describe('Viewport rendering', () => {
 
   it('sets aria-describedby to the shared hints container id', () => {
     const { viewport } = renderViewport()
-    expect(viewport).toHaveAttribute('aria-describedby', 'test-map-keyboard-desc')
+    expect(viewport).toHaveAttribute(
+      'aria-describedby',
+      'test-map-keyboard-desc'
+    )
   })
 
   it('sets its name through mapFocus, with the loading message while the map is loading', () => {
@@ -157,29 +199,41 @@ describe('Viewport rendering', () => {
     const { onViewportFocusChange } = useKeyboardHint.mock.calls[0][0]
     onViewportFocusChange(true)
     expect(hints.show).not.toHaveBeenCalled()
-    expect(useKeyboardShortcuts).toHaveBeenLastCalledWith(expect.anything(), { isEnabled: false })
+    expect(useKeyboardShortcuts).toHaveBeenLastCalledWith(expect.anything(), {
+      isEnabled: false
+    })
   })
 
   it.each([
     ['keyboard', 'shows the hint with the loaded message', true],
     ['mouse', 'announces the loaded message', false]
-  ])('when the map loads with %s focus on the viewport, %s', (interfaceType, _, showsHint) => {
-    getInterfaceType.mockReturnValue(interfaceType)
-    useConfig.mockReturnValue({ ...useConfig(), mapLoadedText: 'Map loaded', keyboardHintText: '<kbd>?</kbd> for shortcuts' })
-    const { hints, announce } = useService()
-    const { viewport, rerender } = renderViewport({ isMapLoading: true })
-    viewport.focus()
+  ])(
+    'when the map loads with %s focus on the viewport, %s',
+    (interfaceType, _, showsHint) => {
+      getInterfaceType.mockReturnValue(interfaceType)
+      useConfig.mockReturnValue({
+        ...useConfig(),
+        mapLoadedText: 'Map loaded',
+        keyboardHintText: '<kbd>?</kbd> for shortcuts'
+      })
+      const { hints, announce } = useService()
+      const { viewport, rerender } = renderViewport({ isMapLoading: true })
+      viewport.focus()
 
-    rerender(<Viewport isMapLoading={false} />)
+      rerender(<Viewport isMapLoading={false} />)
 
-    if (showsHint) {
-      expect(hints.show).toHaveBeenCalledWith('<kbd>?</kbd> for shortcuts', { duration: 0, announce: 'Map loaded. ? for shortcuts' })
-      expect(announce).not.toHaveBeenCalled()
-    } else {
-      expect(announce).toHaveBeenCalledWith('Map loaded')
-      expect(hints.show).not.toHaveBeenCalled()
+      if (showsHint) {
+        expect(hints.show).toHaveBeenCalledWith('<kbd>?</kbd> for shortcuts', {
+          duration: 0,
+          announce: 'Map loaded. ? for shortcuts'
+        })
+        expect(announce).not.toHaveBeenCalled()
+      } else {
+        expect(announce).toHaveBeenCalledWith('Map loaded')
+        expect(hints.show).not.toHaveBeenCalled()
+      }
     }
-  })
+  )
 
   it('says the map may not have loaded fully when loading timed out', () => {
     getInterfaceType.mockReturnValue('mouse')
@@ -253,7 +307,9 @@ describe('Viewport interactions', () => {
   it('dispatches SET_LISTBOX_ACTIVE when interact:listboxcapable fires', () => {
     renderViewport()
     const { eventBus } = useService()
-    const [, handler] = eventBus.on.mock.calls.find(([event]) => event === 'interact:listboxcapable')
+    const [, handler] = eventBus.on.mock.calls.find(
+      ([event]) => event === 'interact:listboxcapable'
+    )
     handler()
     const { dispatch } = useApp()
     expect(dispatch).toHaveBeenCalledWith({ type: 'SET_LISTBOX_ACTIVE' })
@@ -261,8 +317,13 @@ describe('Viewport interactions', () => {
 
   it('calls mapProvider.clearHighlightedLabel on map:click', () => {
     const clearMock = jest.fn()
-    useConfig.mockReturnValueOnce({ ...useConfig(), mapProvider: { ...mockMapProvider, clearHighlightedLabel: clearMock } })
-    useMapEvents.mockImplementationOnce((handlers) => handlers[EVENTS.MAP_CLICK]?.({}))
+    useConfig.mockReturnValueOnce({
+      ...useConfig(),
+      mapProvider: { ...mockMapProvider, clearHighlightedLabel: clearMock }
+    })
+    useMapEvents.mockImplementationOnce((handlers) =>
+      handlers[EVENTS.MAP_CLICK]?.({})
+    )
     renderViewport()
     expect(clearMock).toHaveBeenCalled()
   })

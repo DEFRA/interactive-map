@@ -20,7 +20,13 @@ const keyGroupsClassName = 'im-c-map-key--has-groups'
  */
 
 /** @param {KeyItemWrapperProps} props */
-const KeyItemWrapper = ({ item, groupStyle, mapStyle, symbolRegistry, patternRegistry }) => {
+const KeyItemWrapper = ({
+  item,
+  groupStyle,
+  mapStyle,
+  symbolRegistry,
+  patternRegistry
+}) => {
   if (item.type === 'group') {
     return (
       <KeyGroupItem
@@ -34,7 +40,14 @@ const KeyItemWrapper = ({ item, groupStyle, mapStyle, symbolRegistry, patternReg
       />
     )
   } else {
-    return (<KeyItem keyDefinition={item.keyDefinition} mapStyle={mapStyle} symbolRegistry={symbolRegistry} patternRegistry={patternRegistry} />)
+    return (
+      <KeyItem
+        keyDefinition={item.keyDefinition}
+        mapStyle={mapStyle}
+        symbolRegistry={symbolRegistry}
+        patternRegistry={patternRegistry}
+      />
+    )
   }
 }
 
@@ -62,15 +75,26 @@ export const Key = ({
   patternRegistry
 }) => {
   if (!keyGroups?.length) {
-    return (<EmptyKey text={noKeyItemText} />)
+    return <EmptyKey text={noKeyItemText} />
   }
   // Pure derivation of hasGroups — computed directly during render (see KeyItem.jsx for why:
   // staging this through useState/useEffect meant a mount with groups briefly rendered without
   // the --has-groups modifier, using flat spacing before the effect corrected it).
-  const className = hasGroups ? `${keyClassName} ${keyGroupsClassName}` : keyClassName
+  const className = hasGroups
+    ? `${keyClassName} ${keyGroupsClassName}`
+    : keyClassName
   return (
     <div className={className}>
-      {keyGroups.map(item => <KeyItemWrapper key={item.id} item={item} mapStyle={mapStyle} symbolRegistry={symbolRegistry} patternRegistry={patternRegistry} groupStyle={item.groupStyle} />)}
+      {keyGroups.map((item) => (
+        <KeyItemWrapper
+          key={item.id}
+          item={item}
+          mapStyle={mapStyle}
+          symbolRegistry={symbolRegistry}
+          patternRegistry={patternRegistry}
+          groupStyle={item.groupStyle}
+        />
+      ))}
     </div>
   )
 }

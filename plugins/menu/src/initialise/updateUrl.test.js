@@ -28,7 +28,12 @@ describe('updateUrl', () => {
 
   it('sets a comma separated search param for the checked checkboxes', () => {
     const pluginState = {
-      menu: [{ id: 'layers', items: [{ id: 'flood' }, { id: 'erosion' }, { id: 'coastal' }] }],
+      menu: [
+        {
+          id: 'layers',
+          items: [{ id: 'flood' }, { id: 'erosion' }, { id: 'coastal' }]
+        }
+      ],
       menuState: { flood: true, erosion: false, coastal: true }
     }
     updateUrl(pluginState)
@@ -61,7 +66,11 @@ describe('updateUrl', () => {
     const pluginState = {
       menu: [
         { id: 'datasets', type: 'radio' },
-        { id: 'timeframe', type: 'radio', visibleWhen: { menu: { datasets: ['floodZones'] } } }
+        {
+          id: 'timeframe',
+          type: 'radio',
+          visibleWhen: { menu: { datasets: ['floodZones'] } }
+        }
       ],
       menuState
     }
@@ -82,7 +91,10 @@ describe('updateUrl', () => {
   it('replaces the history entry rather than pushing a new one', () => {
     const replaceState = jest.spyOn(window.history, 'replaceState')
     const pushState = jest.spyOn(window.history, 'pushState')
-    updateUrl({ menu: [{ id: 'datasets', type: 'radio' }], menuState: { datasets: 'floodZones' } })
+    updateUrl({
+      menu: [{ id: 'datasets', type: 'radio' }],
+      menuState: { datasets: 'floodZones' }
+    })
     expect(replaceState).toHaveBeenCalled()
     expect(pushState).not.toHaveBeenCalled()
     replaceState.mockRestore()

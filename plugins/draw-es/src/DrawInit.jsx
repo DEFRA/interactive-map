@@ -33,11 +33,12 @@ export const DrawInit = ({
       return
     }
 
-    const { sketchViewModel, sketchLayer, emptySketchLayer } = createSketchViewModel({
-      pluginState,
-      mapProvider,
-      eventBus
-    })
+    const { sketchViewModel, sketchLayer, emptySketchLayer } =
+      createSketchViewModel({
+        pluginState,
+        mapProvider,
+        eventBus
+      })
 
     mapProvider.sketchViewModel = sketchViewModel
     mapProvider.sketchLayer = sketchLayer
@@ -59,14 +60,18 @@ export const DrawInit = ({
 
     // Casts: the sketch objects are created together, so the provider has them all here, and
     // attachEvents only returns null when there is no sketch view model
-    const cleanup = /** @type {() => void} */ (attachEvents(/** @type {AttachEventsOptions} */ ({
-      pluginState,
-      mapProvider,
-      events: EVENTS,
-      eventBus,
-      buttonConfig,
-      mapColorScheme
-    })))
+    const cleanup = /** @type {() => void} */ (
+      attachEvents(
+        /** @type {AttachEventsOptions} */ ({
+          pluginState,
+          mapProvider,
+          events: EVENTS,
+          eventBus,
+          buttonConfig,
+          mapColorScheme
+        })
+      )
+    )
 
     return () => {
       cleanup()

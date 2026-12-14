@@ -25,11 +25,23 @@ import { needsTarget } from './utils/needsTarget.js'
  * @param {InteractLayerConfig[]} options.layers
  * @param {EventBus} options.eventBus
  */
-function useListboxCapable ({ enabled, interactionModes, markers, layers, eventBus }) {
+function useListboxCapable({
+  enabled,
+  interactionModes,
+  markers,
+  layers,
+  eventBus
+}) {
   useEffect(() => {
-    if (!enabled) { return }
-    const hasLabeledMarkers = interactionModes?.includes('selectMarker') && markers.items.some(m => m.label)
-    const hasFeatureLayers = interactionModes?.includes('selectFeature') && layers.some(l => l.labelProperty)
+    if (!enabled) {
+      return
+    }
+    const hasLabeledMarkers =
+      interactionModes?.includes('selectMarker') &&
+      markers.items.some((m) => m.label)
+    const hasFeatureLayers =
+      interactionModes?.includes('selectFeature') &&
+      layers.some((l) => l.labelProperty)
     if (hasLabeledMarkers || hasFeatureLayers) {
       eventBus.emit('interact:listboxcapable')
     }
@@ -55,7 +67,13 @@ export const InteractInit = ({
 
   const targetNeeded = needsTarget({ appState, pluginState })
 
-  useSpatialList({ mapState, pluginState, services, mapProvider, spatialListRegistry: appState.spatialListRegistry })
+  useSpatialList({
+    mapState,
+    pluginState,
+    services,
+    mapProvider,
+    spatialListRegistry: appState.spatialListRegistry
+  })
 
   // Core interaction logic (click > select/marker)
   const { handleInteraction } = useInteractionHandlers({
@@ -84,9 +102,22 @@ export const InteractInit = ({
 
   useHoverCursor(mapProvider, enabled, interactionModes, layers)
 
-  useCrossHairVisibility({ crossHair, enabled, targetNeeded, appState, dispatch: pluginState.dispatch })
+  useCrossHairVisibility({
+    crossHair,
+    enabled,
+    targetNeeded,
+    appState,
+    dispatch: pluginState.dispatch
+  })
 
-  useAttachEvents({ pluginState, appState, mapState, buttonConfig, eventBus, handleInteraction })
+  useAttachEvents({
+    pluginState,
+    appState,
+    mapState,
+    buttonConfig,
+    eventBus,
+    handleInteraction
+  })
 
   return null
 }

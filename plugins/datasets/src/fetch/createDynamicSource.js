@@ -1,5 +1,11 @@
 import { fetchGeoJSON } from './fetchGeoJSON.js'
-import { getBboxArray, bboxContains, expandBbox, bboxIntersects, getGeometryBbox } from '../utils/bbox.js'
+import {
+  getBboxArray,
+  bboxContains,
+  expandBbox,
+  bboxIntersects,
+  getGeometryBbox
+} from '../utils/bbox.js'
 import { debounce } from '../utils/debounce.js'
 
 /**
@@ -62,7 +68,7 @@ const EVICTION_THRESHOLD = 1.2 // Trigger eviction at 120% of maxFeatures
  */
 const toFeatureCollection = (features) => ({
   type: 'FeatureCollection',
-  features: Array.from(features.values()).map(entry => entry.feature)
+  features: Array.from(features.values()).map((entry) => entry.feature)
 })
 
 /**
@@ -74,7 +80,10 @@ const toFeatureCollection = (features) => ({
 const getFeatureId = (feature, idProperty) => {
   if (idProperty) {
     // The idProperty is configured to hold an id
-    return /** @type {FeatureId | undefined} */ (feature.properties?.[idProperty]) ?? feature.id
+    return (
+      /** @type {FeatureId | undefined} */ (feature.properties?.[idProperty]) ??
+      feature.id
+    )
   }
   return feature.id
 }
@@ -125,7 +134,10 @@ const evictIfNeeded = (features, currentBbox, maxFeatures) => {
     const remaining = features.size - targetSize
     // No in-view feature has been evicted yet, so each is still in the cache
     const inViewSorted = inView
-      .map(id => ({ id, lastSeenAt: /** @type {CachedFeature} */ (features.get(id)).lastSeenAt }))
+      .map((id) => ({
+        id,
+        lastSeenAt: /** @type {CachedFeature} */ (features.get(id)).lastSeenAt
+      }))
       .sort((a, b) => a.lastSeenAt - b.lastSeenAt)
 
     for (let i = 0; i < remaining && i < inViewSorted.length; i++) {
@@ -148,7 +160,7 @@ const mergeFetchedFeatures = (features, data, idProperty) => {
   const now = Date.now()
   /** @type {Feature[]} */
   const added = []
-  data.features.forEach(feature => {
+  data.features.forEach((feature) => {
     const id = getFeatureId(feature, idProperty)
     if (id == null) {
       console.warn('Feature missing ID, skipping:', feature)
@@ -178,7 +190,12 @@ const mergeFetchedFeatures = (features, data, idProperty) => {
  * @param {Feature[]} added - the features the fetch added to the cache
  * @param {FeatureId[]} evicted - the ids of the features evicted from the cache
  */
-const pushChanges = (state, { dynamicGeoJSON, onUpdate, onChange }, added, evicted) => {
+const pushChanges = (
+  state,
+  { dynamicGeoJSON, onUpdate, onChange },
+  added,
+  evicted
+) => {
   const { id, idProperty } = dynamicGeoJSON
   if (!idProperty || state.replaceOnNextFetch) {
     state.replaceOnNextFetch = false
@@ -186,11 +203,16 @@ const pushChanges = (state, { dynamicGeoJSON, onUpdate, onChange }, added, evict
     return
   }
   // A feature added and evicted by the same fetch never reaches the map
-  const addedIds = new Set(added.map(feature => getFeatureId(feature, idProperty)))
+  const addedIds = new Set(
+    added.map((feature) => getFeatureId(feature, idProperty))
+  )
   // Every added feature has an id (mergeFetchedFeatures skips any without one)
-  const add = added.filter(feature =>
-    state.features.has(/** @type {FeatureId} */ (getFeatureId(feature, idProperty))))
-  const remove = evicted.filter(featureId => !addedIds.has(featureId))
+  const add = added.filter((feature) =>
+    state.features.has(
+      /** @type {FeatureId} */ (getFeatureId(feature, idProperty))
+    )
+  )
+  const remove = evicted.filter((featureId) => !addedIds.has(featureId))
   if (add.length || remove.length) {
     onChange(id, { add, remove })
   }
@@ -203,8 +225,17 @@ const pushChanges = (state, { dynamicGeoJSON, onUpdate, onChange }, added, evict
  * @param {DynamicSourceOptions} options
  * @returns {Promise<void>}
  */
-const fetchViewportData = async (state, { mapProvider, dynamicGeoJSON, onUpdate, onChange }) => {
-  const { url: baseUrl, idProperty, transformRequest, maxFeatures, minZoom = 0 } = dynamicGeoJSON
+const fetchViewportData = async (
+  state,
+  { mapProvider, dynamicGeoJSON, onUpdate, onChange }
+) => {
+  const {
+    url: baseUrl,
+    idProperty,
+    transformRequest,
+    maxFeatures,
+    minZoom = 0
+  } = dynamicGeoJSON
 
   const zoom = mapProvider.getZoom()
   if (zoom < minZoom) {
@@ -228,8 +259,12 @@ const fetchViewportData = async (state, { mapProvider, dynamicGeoJSON, onUpdate,
     const context = { bbox: currentBbox, zoom }
     // Known bugs: transformRequest is optional but always called, and the context has no `dataset`,
     // though the documentation says it has
-    const data = await fetchGeoJSON(baseUrl, /** @type {Parameters<TransformRequest>[1]} */ (context),
-      /** @type {TransformRequest} */ (transformRequest), state.currentController.signal)
+    const data = await fetchGeoJSON(
+      baseUrl,
+      /** @type {Parameters<TransformRequest>[1]} */ (context),
+      /** @type {TransformRequest} */ (transformRequest),
+      state.currentController.signal
+    )
 
     const added = mergeFetchedFeatures(state.features, data, idProperty)
 
@@ -249,7 +284,10 @@ const fetchViewportData = async (state, { mapProvider, dynamicGeoJSON, onUpdate,
     if (/** @type {Error} */ (error).name === 'AbortError') {
       return
     }
-    console.error(`Failed to fetch dynamic GeoJSON for ${dynamicGeoJSON.id}:`, error)
+    console.error(
+      `Failed to fetch dynamic GeoJSON for ${dynamicGeoJSON.id}:`,
+      error
+    )
   }
 }
 
@@ -260,14 +298,23 @@ const fetchViewportData = async (state, { mapProvider, dynamicGeoJSON, onUpdate,
  * @param {() => void} handler
  */
 const offMoveEnd = (map, handler) =>
-  /** @type {NonNullable<MoveEndMap['off']>} */ (map.off || map.un).call(map, 'moveend', handler)
+  /** @type {NonNullable<MoveEndMap['off']>} */ (map.off || map.un).call(
+    map,
+    'moveend',
+    handler
+  )
 
 /**
  * Create a dynamic GeoJSON source that fetches data based on viewport
  * @param {DynamicSourceOptions} options
  * @returns {DynamicSource} { destroy, refresh, reapply }
  */
-export const createDynamicSource = ({ dynamicGeoJSON, mapProvider, onUpdate, onChange }) => {
+export const createDynamicSource = ({
+  dynamicGeoJSON,
+  mapProvider,
+  onUpdate,
+  onChange
+}) => {
   // state.features: id → { feature, bbox, lastSeenAt }
   /** @type {DynamicSourceState} */
   const state = {
@@ -277,7 +324,13 @@ export const createDynamicSource = ({ dynamicGeoJSON, mapProvider, onUpdate, onC
     replaceOnNextFetch: false
   }
 
-  const fetchData = () => fetchViewportData(state, { mapProvider, dynamicGeoJSON, onUpdate, onChange })
+  const fetchData = () =>
+    fetchViewportData(state, {
+      mapProvider,
+      dynamicGeoJSON,
+      onUpdate,
+      onChange
+    })
 
   // Debounced fetch handler
   const debouncedFetch = debounce(fetchData, DEBOUNCE_DELAY)
@@ -298,7 +351,7 @@ export const createDynamicSource = ({ dynamicGeoJSON, mapProvider, onUpdate, onC
     /**
      * Clean up event listeners and cancel any in-flight request
      */
-    destroy () {
+    destroy() {
       offMoveEnd(/** @type {MoveEndMap} */ (mapProvider.map), handleMoveEnd)
       debouncedFetch.cancel()
       if (state.currentController) {
@@ -309,7 +362,7 @@ export const createDynamicSource = ({ dynamicGeoJSON, mapProvider, onUpdate, onC
     /**
      * Force refresh - clear cache and fetch current viewport
      */
-    refresh () {
+    refresh() {
       state.features.clear()
       state.fetchedBbox = null
       state.replaceOnNextFetch = true
@@ -319,7 +372,7 @@ export const createDynamicSource = ({ dynamicGeoJSON, mapProvider, onUpdate, onC
     /**
      * Re-push cached features to the source (e.g., after style change)
      */
-    reapply () {
+    reapply() {
       if (state.features.size > 0) {
         onUpdate(dynamicGeoJSON.id, toFeatureCollection(state.features))
       }

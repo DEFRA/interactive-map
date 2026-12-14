@@ -46,7 +46,7 @@ const MAX_TILE_ZOOM = 22
  */
 export class MapLibreDataset extends MapboxStyleDataset {
   /** @returns {string | null} */
-  get fillLayerId () {
+  get fillLayerId() {
     if (this.hasSublayers) {
       return null
     }
@@ -60,7 +60,7 @@ export class MapLibreDataset extends MapboxStyleDataset {
   }
 
   /** @returns {string | null} */
-  get strokeLayerId () {
+  get strokeLayerId() {
     if (this.hasSublayers) {
       return null
     }
@@ -74,7 +74,7 @@ export class MapLibreDataset extends MapboxStyleDataset {
   }
 
   /** @returns {string | null} */
-  get symbolLayerId () {
+  get symbolLayerId() {
     if (this.hasSublayers) {
       return null
     }
@@ -85,25 +85,39 @@ export class MapLibreDataset extends MapboxStyleDataset {
   }
 
   /** @returns {string[]} */
-  get leafLayerIds () {
+  get leafLayerIds() {
     // filter(Boolean) drops the layers the dataset doesn't have (null ids)
-    return /** @type {string[]} */ ([this.symbolLayerId, this.fillLayerId, this.strokeLayerId].filter(Boolean))
+    return /** @type {string[]} */ (
+      [this.symbolLayerId, this.fillLayerId, this.strokeLayerId].filter(Boolean)
+    )
   }
 
   /** @returns {{ promoteId?: string, generateId?: boolean }} */
-  _geojsonIdStrategy () {
-    if (this.idProperty) { return { promoteId: this.idProperty } }
-    if (this.generateIds) { return { generateId: true } }
+  _geojsonIdStrategy() {
+    if (this.idProperty) {
+      return { promoteId: this.idProperty }
+    }
+    if (this.generateIds) {
+      return { generateId: true }
+    }
     // A URL string has no `features`, so `?.` gives undefined for it as well
-    if (/** @type {FeatureCollection | undefined} */ (this.geojson)?.features?.some(f => typeof f.id === 'string')) {
-      logger.warn(`Dataset "${this.id}" has GeoJSON features with string native IDs. MapLibre only surfaces integer native feature IDs through queryRenderedFeatures. Use idProperty to promote a string property instead.`)
+    if (
+      /** @type {FeatureCollection | undefined} */ (
+        this.geojson
+      )?.features?.some((f) => typeof f.id === 'string')
+    ) {
+      logger.warn(
+        `Dataset "${this.id}" has GeoJSON features with string native IDs. MapLibre only surfaces integer native feature IDs through queryRenderedFeatures. Use idProperty to promote a string property instead.`
+      )
     }
     return {}
   }
 
   /** @returns {MaplibreDatasetSource | null} */
-  get source () {
-    if (this.hasDynamicGeoJSON) { return this.dynamicGeoJSON.source }
+  get source() {
+    if (this.hasDynamicGeoJSON) {
+      return this.dynamicGeoJSON.source
+    }
     if (this.tiles) {
       /** @type {MaplibreDatasetSource & { type: 'vector' }} */
       const source = {
@@ -118,7 +132,11 @@ export class MapLibreDataset extends MapboxStyleDataset {
       return source
     }
     if (this.geojson) {
-      return { type: 'geojson', data: this.geojson, ...this._geojsonIdStrategy() }
+      return {
+        type: 'geojson',
+        data: this.geojson,
+        ...this._geojsonIdStrategy()
+      }
     }
     return null
   }
@@ -129,7 +147,7 @@ export class MapLibreDataset extends MapboxStyleDataset {
    * @param {{ 'icon-anchor': string, 'icon-offset': number[] }} iconLayout
    * @returns {MaplibreDatasetLayer}
    */
-  getSymbolSource (imageId, iconLayout) {
+  getSymbolSource(imageId, iconLayout) {
     return {
       id: this.symbolLayerId,
       type: 'symbol',
@@ -151,7 +169,7 @@ export class MapLibreDataset extends MapboxStyleDataset {
    * @param {Record<string, unknown>} paint
    * @returns {MaplibreDatasetLayer}
    */
-  getFillSource (paint) {
+  getFillSource(paint) {
     return {
       id: this.fillLayerId,
       type: 'fill',
@@ -169,7 +187,7 @@ export class MapLibreDataset extends MapboxStyleDataset {
    * @param {Record<string, unknown>} paint
    * @returns {MaplibreDatasetLayer}
    */
-  getStrokeSource (paint) {
+  getStrokeSource(paint) {
     return {
       id: this.strokeLayerId,
       type: 'line',

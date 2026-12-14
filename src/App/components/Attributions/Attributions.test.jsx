@@ -44,7 +44,12 @@ describe('Attributions', () => {
 
   it('renders on mobile when the style opts in via showAttributionOnMobile', () => {
     useApp.mockReturnValue({ breakpoint: 'mobile' })
-    useMap.mockReturnValue({ mapStyle: { attribution: '<span>© Test</span>', showAttributionOnMobile: true } })
+    useMap.mockReturnValue({
+      mapStyle: {
+        attribution: '<span>© Test</span>',
+        showAttributionOnMobile: true
+      }
+    })
 
     render(<Attributions />)
     expect(screen.getByText('© Test')).toBeInTheDocument()

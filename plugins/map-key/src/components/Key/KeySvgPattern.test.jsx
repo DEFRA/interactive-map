@@ -27,7 +27,10 @@ describe('KeySvgPattern', () => {
 
   it('calls getKeyPatternPaths with props, the mapStyle id, and the patternRegistry', () => {
     render(<KeySvgPattern {...defaultProps} />)
-    expect(getKeyPatternPaths).toHaveBeenCalledWith(defaultProps.keyDefinition.style, 'default')
+    expect(getKeyPatternPaths).toHaveBeenCalledWith(
+      defaultProps.keyDefinition.style,
+      'default'
+    )
   })
 
   it('renders two g elements for border and content', () => {
@@ -44,13 +47,19 @@ describe('KeySvgPattern', () => {
   })
 
   it('injects the border html into the first g element', () => {
-    getKeyPatternPaths.mockReturnValue({ border: '<circle id="border-el"/>', content: '' })
+    getKeyPatternPaths.mockReturnValue({
+      border: '<circle id="border-el"/>',
+      content: ''
+    })
     const { container } = render(<KeySvgPattern {...defaultProps} />)
     expect(container.querySelector('#border-el')).toBeTruthy()
   })
 
   it('injects the content html into the second g element', () => {
-    getKeyPatternPaths.mockReturnValue({ border: '', content: '<circle id="content-el"/>' })
+    getKeyPatternPaths.mockReturnValue({
+      border: '',
+      content: '<circle id="content-el"/>'
+    })
     const { container } = render(<KeySvgPattern {...defaultProps} />)
     expect(container.querySelector('#content-el')).toBeTruthy()
   })

@@ -21,19 +21,30 @@ const createMockEventHandler = (type) => {
 
   // returns an async function that runs asserts
   const assertOnCalls = (methodArray) => async () => {
-    expect(onSpy.mock.calls, `${type}.on should be called ${methodArray.length} times`)
-      .toHaveLength(methodArray.length)
+    expect(
+      onSpy.mock.calls,
+      `${type}.on should be called ${methodArray.length} times`
+    ).toHaveLength(methodArray.length)
     methodArray.forEach((method) =>
-      expect(onSpy, `${type}.on should be called with ${method} and a callback`)
-        .toHaveBeenCalledWith(method, callbackSpies[method]))
+      expect(
+        onSpy,
+        `${type}.on should be called with ${method} and a callback`
+      ).toHaveBeenCalledWith(method, callbackSpies[method])
+    )
   }
 
   const assertRemoveCalls = (methodArray) => async () => {
-    expect(removeSpy.mock.calls, `${type}.remove/off should be called ${methodArray.length} times`)
-      .toHaveLength(methodArray.length)
+    expect(
+      removeSpy.mock.calls,
+      `${type}.remove/off should be called ${methodArray.length} times`
+    ).toHaveLength(methodArray.length)
     methodArray.forEach((method) => {
-      const removeParams = type === 'eventBus' ? [method, callbackSpies[[method]]] : [method]
-      expect(removeSpy, `${type}.remove/off should be called with ${removeParams} `).toHaveBeenCalledWith(...removeParams)
+      const removeParams =
+        type === 'eventBus' ? [method, callbackSpies[[method]]] : [method]
+      expect(
+        removeSpy,
+        `${type}.remove/off should be called with ${removeParams} `
+      ).toHaveBeenCalledWith(...removeParams)
     })
   }
 
@@ -48,7 +59,15 @@ const createMockEventHandler = (type) => {
     triggerEvent: (eventType, event) => callbackSpies[eventType](event)
   }
 }
-const coordinates = [[[337560, 504846], [337580, 504855], [337587, 504838], [337565, 504833], [337560, 504846]]]
+const coordinates = [
+  [
+    [337560, 504846],
+    [337580, 504855],
+    [337587, 504838],
+    [337565, 504833],
+    [337560, 504846]
+  ]
+]
 const feature = {
   type: 'Feature',
   geometry: {
@@ -74,36 +93,44 @@ const sketchLayer = {
 }
 
 class ButtonConfigMock {
-  constructor (name) {
+  constructor(name) {
     this.name = name
     this._onClick = 'Initial Value'
     this._initialOnClick = this._onClick
     this.assignOnClickSpy = jest.spyOn(this, 'onClick', 'set')
   }
 
-  set onClick (onClick) {
+  set onClick(onClick) {
     this._onClick = onClick
   }
 
-  get onClick () {
+  get onClick() {
     return this._onClick
   }
 
-  assertOnClickAssignment () {
+  assertOnClickAssignment() {
     return async () => {
-      expect(this.assignOnClickSpy.mock.calls, `${this.name}.onClick should have been reassigned once`)
-        .toHaveLength(1)
-      expect(this._onClick, `${this.name}.onClick should have changed`)
-        .not.toEqual(this._initialOnClick)
+      expect(
+        this.assignOnClickSpy.mock.calls,
+        `${this.name}.onClick should have been reassigned once`
+      ).toHaveLength(1)
+      expect(
+        this._onClick,
+        `${this.name}.onClick should have changed`
+      ).not.toEqual(this._initialOnClick)
     }
   }
 
-  assertOnClickReset () {
+  assertOnClickReset() {
     return async () => {
-      expect(this.assignOnClickSpy.mock.calls, `${this.name}.onClick should have been assigned twice`)
-        .toHaveLength(2)
-      expect(this._onClick, `${this.name}.onClick should been set back to its initial value`)
-        .toEqual(this._initialOnClick)
+      expect(
+        this.assignOnClickSpy.mock.calls,
+        `${this.name}.onClick should have been assigned twice`
+      ).toHaveLength(2)
+      expect(
+        this._onClick,
+        `${this.name}.onClick should been set back to its initial value`
+      ).toEqual(this._initialOnClick)
     }
   }
 }
@@ -159,19 +186,43 @@ describe('attachEvents - draw-es', () => {
     const teardown = attachEvents(params)
     describe('attach', () => {
       it('should add view listeners', view.assertOnCalls(['click']))
-      it('should add sketchViewModel listeners', sketchViewModel.assertOnCalls(['update', 'create', 'undo']))
-      it('should add eventBus listeners', eventBus.assertOnCalls([events.MAP_STYLE_CHANGE]))
-      it('should assign a Done click handler', drawDone.assertOnClickAssignment())
-      it('should assign a Cancel click handler', drawCancel.assertOnClickAssignment())
+      it(
+        'should add sketchViewModel listeners',
+        sketchViewModel.assertOnCalls(['update', 'create', 'undo'])
+      )
+      it(
+        'should add eventBus listeners',
+        eventBus.assertOnCalls([events.MAP_STYLE_CHANGE])
+      )
+      it(
+        'should assign a Done click handler',
+        drawDone.assertOnClickAssignment()
+      )
+      it(
+        'should assign a Cancel click handler',
+        drawCancel.assertOnClickAssignment()
+      )
     })
 
     describe('teardown', () => {
       beforeAll(teardown)
-      it('should teardown the view listeners', view.assertRemoveCalls(['click']))
-      it('should teardown the sketchViewModel listeners', sketchViewModel.assertRemoveCalls(['update', 'create', 'undo']))
-      it('should teardown the eventBus listeners', eventBus.assertRemoveCalls([events.MAP_STYLE_CHANGE]))
+      it(
+        'should teardown the view listeners',
+        view.assertRemoveCalls(['click'])
+      )
+      it(
+        'should teardown the sketchViewModel listeners',
+        sketchViewModel.assertRemoveCalls(['update', 'create', 'undo'])
+      )
+      it(
+        'should teardown the eventBus listeners',
+        eventBus.assertRemoveCalls([events.MAP_STYLE_CHANGE])
+      )
       it('should reset the Done click handler', drawDone.assertOnClickReset())
-      it('should reset the Cancel click handler', drawCancel.assertOnClickReset())
+      it(
+        'should reset the Cancel click handler',
+        drawCancel.assertOnClickReset()
+      )
     })
   })
 
@@ -179,9 +230,11 @@ describe('attachEvents - draw-es', () => {
     beforeEach(jest.clearAllMocks)
 
     it('should return null if sketchViewModel is not set', async () => {
-      const response = attachEvents(buildParams({
-        mapProvider: { sketchViewModel: null }
-      }))
+      const response = attachEvents(
+        buildParams({
+          mapProvider: { sketchViewModel: null }
+        })
+      )
       expect(response).toBeNull()
     })
 
@@ -193,8 +246,13 @@ describe('attachEvents - draw-es', () => {
       expect(params.mapProvider.sketchViewModel.cancel).toHaveBeenCalled()
       expect(params.mapProvider.sketchViewModel.layer).toEqual(emptySketchLayer)
       expect(dispatch).toHaveBeenCalledWith({ type: 'SET_MODE', payload: null })
-      expect(dispatch).toHaveBeenCalledWith({ type: 'SET_FEATURE', payload: { feature: null, tempFeature: null } })
-      expect(params.eventBus.emit).toHaveBeenCalledWith('draw:done', { newFeature: 'Test Feature' })
+      expect(dispatch).toHaveBeenCalledWith({
+        type: 'SET_FEATURE',
+        payload: { feature: null, tempFeature: null }
+      })
+      expect(params.eventBus.emit).toHaveBeenCalledWith('draw:done', {
+        newFeature: 'Test Feature'
+      })
     })
 
     it('should call handleCancel when Cancel is clicked', async () => {
@@ -227,8 +285,14 @@ describe('attachEvents - draw-es', () => {
         attachEvents(params)
         params.eventBus.triggerEvent(events.MAP_STYLE_CHANGE)
         await Promise.resolve()
-        expect(params.mapProvider.sketchViewModel.polygonSymbol).toEqual(mockSymbol)
-        expect(createGraphic).toHaveBeenCalledWith('boundary', mockGraphic.geometry.rings, params.mapColorScheme)
+        expect(params.mapProvider.sketchViewModel.polygonSymbol).toEqual(
+          mockSymbol
+        )
+        expect(createGraphic).toHaveBeenCalledWith(
+          'boundary',
+          mockGraphic.geometry.rings,
+          params.mapColorScheme
+        )
         expect(mockGraphic.symbol).toEqual(newGraphicMock.symbol)
         expect(params.mapProvider.sketchViewModel.cancel).not.toHaveBeenCalled()
       })
@@ -242,10 +306,13 @@ describe('attachEvents - draw-es', () => {
         jest.advanceTimersByTime(50)
         await Promise.resolve()
         await Promise.resolve()
-        expect(params.mapProvider.sketchViewModel.update).toHaveBeenCalledWith(mockGraphic, {
-          tool: 'reshape',
-          toggleToolOnClick: false
-        })
+        expect(params.mapProvider.sketchViewModel.update).toHaveBeenCalledWith(
+          mockGraphic,
+          {
+            tool: 'reshape',
+            toggleToolOnClick: false
+          }
+        )
       })
 
       it('should not cancel or re-enter update mode when isCreating (active state, no activeGraphicId)', async () => {
@@ -269,10 +336,14 @@ describe('attachEvents - draw-es', () => {
       })
 
       it('should swallow AbortError thrown by sketchViewModel.update', async () => {
-        const abortError = Object.assign(new Error('Aborted'), { name: 'AbortError' })
+        const abortError = Object.assign(new Error('Aborted'), {
+          name: 'AbortError'
+        })
         const params = buildParams()
         params.mapProvider.sketchViewModel.update.mockRejectedValue(abortError)
-        const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
+        const consoleSpy = jest
+          .spyOn(console, 'error')
+          .mockImplementation(() => {})
         attachEvents(params)
         params.eventBus.triggerEvent(events.MAP_STYLE_CHANGE)
         jest.advanceTimersByTime(50)
@@ -287,15 +358,22 @@ describe('attachEvents - draw-es', () => {
         const genericError = new Error('Something went wrong')
         const params = buildParams()
         params.mapProvider.sketchViewModel.state = 'active'
-        params.mapProvider.sketchViewModel.update.mockRejectedValue(genericError)
-        const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
+        params.mapProvider.sketchViewModel.update.mockRejectedValue(
+          genericError
+        )
+        const consoleSpy = jest
+          .spyOn(console, 'error')
+          .mockImplementation(() => {})
         attachEvents(params)
         params.eventBus.triggerEvent(events.MAP_STYLE_CHANGE)
         jest.advanceTimersByTime(50)
         await Promise.resolve()
         await Promise.resolve()
         await Promise.resolve()
-        expect(consoleSpy).toHaveBeenCalledWith('Error updating sketch:', genericError)
+        expect(consoleSpy).toHaveBeenCalledWith(
+          'Error updating sketch:',
+          genericError
+        )
         consoleSpy.mockRestore()
       })
     })

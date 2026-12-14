@@ -37,28 +37,42 @@ export const MapController = ({ mapContainerRef }) => {
   // Determine initial map state based on URL, bounds, or center/zoom
   /** @type {{ center?: [number, number], zoom?: number, bounds?: [number, number, number, number] }} */
   // getInitialMapState types center and zoom as set, but they come from the config, where they are optional
-  const initialState = getInitialMapState(/** @type {Parameters<typeof getInitialMapState>[0]} */ (
-    { id, center, zoom, bounds, urlPosition: config.urlPosition }
-  ))
+  const initialState = getInitialMapState(
+    /** @type {Parameters<typeof getInitialMapState>[0]} */ ({
+      id,
+      center,
+      zoom,
+      bounds,
+      urlPosition: config.urlPosition
+    })
+  )
 
   // Initialize map provider when props are available
   useEffect(() => {
-    if (!safeZoneInset || !isLayoutReady || !mapStyle || !mapSize || isMapInitialized.current) {
+    if (
+      !safeZoneInset ||
+      !isLayoutReady ||
+      !mapStyle ||
+      !mapSize ||
+      isMapInitialized.current
+    ) {
       return undefined
     }
 
     requestAnimationFrame(() => {
-      mapProvider.initMap({
-        ...config,
-        pixelRatio: window.devicePixelRatio * scaleFactor[mapSize],
-        container: mapContainerRef.current,
-        padding: safeZoneInset,
-        center: initialState.center,
-        zoom: initialState.zoom,
-        bounds: initialState.bounds,
-        mapStyle,
-        mapSize
-      }).catch((error) => logger.error('failed to initialise the map', error))
+      mapProvider
+        .initMap({
+          ...config,
+          pixelRatio: window.devicePixelRatio * scaleFactor[mapSize],
+          container: mapContainerRef.current,
+          padding: safeZoneInset,
+          center: initialState.center,
+          zoom: initialState.zoom,
+          bounds: initialState.bounds,
+          mapStyle,
+          mapSize
+        })
+        .catch((error) => logger.error('failed to initialise the map', error))
     })
 
     isMapInitialized.current = true
@@ -87,7 +101,9 @@ export const MapController = ({ mapContainerRef }) => {
       return
     }
     // The map is only ready once initMap has run, which needs safeZoneInset
-    mapProvider.setPadding(scalePoints(/** @type {Sides} */ (safeZoneInset), scaleFactor[mapSize]))
+    mapProvider.setPadding(
+      scalePoints(/** @type {Sides} */ (safeZoneInset), scaleFactor[mapSize])
+    )
   }, [isMapReady, mapSize, breakpoint, safeZoneInset])
 
   return null

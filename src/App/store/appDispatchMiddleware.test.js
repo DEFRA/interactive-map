@@ -19,17 +19,13 @@ beforeEach(() => {
 
 describe('CLOSE_PANEL', () => {
   it('emits panel closed event', async () => {
-    run(
-      { type: 'CLOSE_PANEL', payload: 'testPanel' },
-      { openPanels: {} }
-    )
+    run({ type: 'CLOSE_PANEL', payload: 'testPanel' }, { openPanels: {} })
 
     await flushMicrotasks()
 
-    expect(eventBus.emit).toHaveBeenCalledWith(
-      events.APP_PANEL_CLOSED,
-      { panelId: 'testPanel' }
-    )
+    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_CLOSED, {
+      panelId: 'testPanel'
+    })
   })
 })
 
@@ -43,14 +39,12 @@ describe('CLOSE_ALL_PANELS', () => {
     await flushMicrotasks()
 
     expect(eventBus.emit).toHaveBeenCalledTimes(2)
-    expect(eventBus.emit).toHaveBeenCalledWith(
-      events.APP_PANEL_CLOSED,
-      { panelId: 'panel1' }
-    )
-    expect(eventBus.emit).toHaveBeenCalledWith(
-      events.APP_PANEL_CLOSED,
-      { panelId: 'panel2' }
-    )
+    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_CLOSED, {
+      panelId: 'panel1'
+    })
+    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_CLOSED, {
+      panelId: 'panel2'
+    })
   })
 })
 
@@ -67,15 +61,15 @@ describe('OPEN_PANEL — regular panel', () => {
 
     await flushMicrotasks()
 
-    expect(eventBus.emit).toHaveBeenCalledWith(
-      events.APP_PANEL_OPENED,
-      { panelId: 'newPanel', props: { foo: 'bar' } }
-    )
+    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_OPENED, {
+      panelId: 'newPanel',
+      props: { foo: 'bar' }
+    })
   })
 })
 
 describe('OPEN_PANEL — panel already open', () => {
-  it('doesn\'t emit panel opened again', async () => {
+  it("doesn't emit panel opened again", async () => {
     run(
       { type: 'OPEN_PANEL', payload: { panelId: 'openPanel', props: {} } },
       { openPanels: { openPanel: {} }, breakpoint: 'md' },
@@ -84,7 +78,10 @@ describe('OPEN_PANEL — panel already open', () => {
 
     await flushMicrotasks()
 
-    expect(eventBus.emit).not.toHaveBeenCalledWith(events.APP_PANEL_OPENED, expect.anything())
+    expect(eventBus.emit).not.toHaveBeenCalledWith(
+      events.APP_PANEL_OPENED,
+      expect.anything()
+    )
   })
 
   it('still emits panel closed for the panels it closes', async () => {
@@ -96,8 +93,13 @@ describe('OPEN_PANEL — panel already open', () => {
 
     await flushMicrotasks()
 
-    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_CLOSED, { panelId: 'exclusivePanel' })
-    expect(eventBus.emit).not.toHaveBeenCalledWith(events.APP_PANEL_OPENED, expect.anything())
+    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_CLOSED, {
+      panelId: 'exclusivePanel'
+    })
+    expect(eventBus.emit).not.toHaveBeenCalledWith(
+      events.APP_PANEL_OPENED,
+      expect.anything()
+    )
   })
 })
 
@@ -107,7 +109,14 @@ describe('OPEN_PANEL — opening exclusive closes non-exclusive', () => {
   it('closes all non-exclusive panels', async () => {
     run(
       { type: 'OPEN_PANEL', payload: { panelId: 'exclusivePanel', props: {} } },
-      { openPanels: { regularPanel1: {}, regularPanel2: {}, exclusivePanel2: {} }, breakpoint: 'md' },
+      {
+        openPanels: {
+          regularPanel1: {},
+          regularPanel2: {},
+          exclusivePanel2: {}
+        },
+        breakpoint: 'md'
+      },
       {
         exclusivePanel: { md: { exclusive: true, modal: false } },
         regularPanel1: { md: { exclusive: false, modal: false } },
@@ -117,9 +126,16 @@ describe('OPEN_PANEL — opening exclusive closes non-exclusive', () => {
     )
     await flushMicrotasks()
     expect(eventBus.emit).toHaveBeenCalledTimes(CLOSED_PLUS_OPENED)
-    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_CLOSED, { panelId: 'regularPanel1' })
-    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_CLOSED, { panelId: 'regularPanel2' })
-    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_OPENED, { panelId: 'exclusivePanel', props: {} })
+    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_CLOSED, {
+      panelId: 'regularPanel1'
+    })
+    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_CLOSED, {
+      panelId: 'regularPanel2'
+    })
+    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_OPENED, {
+      panelId: 'exclusivePanel',
+      props: {}
+    })
   })
 })
 
@@ -127,7 +143,15 @@ describe('OPEN_PANEL — opening regular closes exclusive non-modal', () => {
   it('closes all exclusive non-modal panels', async () => {
     run(
       { type: 'OPEN_PANEL', payload: { panelId: 'regularPanel', props: {} } },
-      { openPanels: { exclusivePanel1: {}, exclusivePanel2: {}, exclusiveModalPanel: {}, regularPanel2: {} }, breakpoint: 'md' },
+      {
+        openPanels: {
+          exclusivePanel1: {},
+          exclusivePanel2: {},
+          exclusiveModalPanel: {},
+          regularPanel2: {}
+        },
+        breakpoint: 'md'
+      },
       {
         regularPanel: { md: { exclusive: false, modal: false } },
         exclusivePanel1: { md: { exclusive: true, modal: false } },
@@ -138,9 +162,16 @@ describe('OPEN_PANEL — opening regular closes exclusive non-modal', () => {
     )
     await flushMicrotasks()
     expect(eventBus.emit).toHaveBeenCalledTimes(CLOSED_PLUS_OPENED)
-    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_CLOSED, { panelId: 'exclusivePanel1' })
-    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_CLOSED, { panelId: 'exclusivePanel2' })
-    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_OPENED, { panelId: 'regularPanel', props: {} })
+    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_CLOSED, {
+      panelId: 'exclusivePanel1'
+    })
+    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_CLOSED, {
+      panelId: 'exclusivePanel2'
+    })
+    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_OPENED, {
+      panelId: 'regularPanel',
+      props: {}
+    })
   })
 })
 
@@ -196,10 +227,10 @@ describe('OPEN_PANEL — modal panel', () => {
     await flushMicrotasks()
 
     expect(eventBus.emit).toHaveBeenCalledTimes(1)
-    expect(eventBus.emit).toHaveBeenCalledWith(
-      events.APP_PANEL_OPENED,
-      { panelId: 'modalPanel', props: {} }
-    )
+    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_OPENED, {
+      panelId: 'modalPanel',
+      props: {}
+    })
   })
 })
 
@@ -209,15 +240,31 @@ describe('ADD_BUTTON', () => {
 
   it('warns when button has an invalid slot', () => {
     run(
-      { type: 'ADD_BUTTON', payload: { id: 'myBtn', config: { desktop: { slot: INVALID_SLOT } } } },
+      {
+        type: 'ADD_BUTTON',
+        payload: { id: 'myBtn', config: { desktop: { slot: INVALID_SLOT } } }
+      },
       { breakpoint: 'desktop' }
     )
-    expect(console.warn).toHaveBeenCalledWith(LOG_PREFIX, expect.stringContaining(INVALID_SLOT))
+    expect(console.warn).toHaveBeenCalledWith(
+      LOG_PREFIX,
+      expect.stringContaining(INVALID_SLOT)
+    )
   })
 
   it('does not warn when button has a valid slot', () => {
     run(
-      { type: 'ADD_BUTTON', payload: { id: 'myBtn', config: { mobile: { slot: 'top-left' }, tablet: { slot: 'top-left' }, desktop: { slot: 'top-left' } } } },
+      {
+        type: 'ADD_BUTTON',
+        payload: {
+          id: 'myBtn',
+          config: {
+            mobile: { slot: 'top-left' },
+            tablet: { slot: 'top-left' },
+            desktop: { slot: 'top-left' }
+          }
+        }
+      },
       { breakpoint: 'desktop' }
     )
     expect(console.warn).not.toHaveBeenCalled()
@@ -230,15 +277,31 @@ describe('ADD_CONTROL', () => {
 
   it('warns when control has an invalid slot', () => {
     run(
-      { type: 'ADD_CONTROL', payload: { id: 'myCtrl', config: { desktop: { slot: INVALID_SLOT } } } },
+      {
+        type: 'ADD_CONTROL',
+        payload: { id: 'myCtrl', config: { desktop: { slot: INVALID_SLOT } } }
+      },
       { breakpoint: 'desktop' }
     )
-    expect(console.warn).toHaveBeenCalledWith(LOG_PREFIX, expect.stringContaining(INVALID_SLOT))
+    expect(console.warn).toHaveBeenCalledWith(
+      LOG_PREFIX,
+      expect.stringContaining(INVALID_SLOT)
+    )
   })
 
   it('does not warn when control has a valid slot', () => {
     run(
-      { type: 'ADD_CONTROL', payload: { id: 'myCtrl', config: { mobile: { slot: 'drawer' }, tablet: { slot: 'top-left' }, desktop: { slot: 'top-left' } } } },
+      {
+        type: 'ADD_CONTROL',
+        payload: {
+          id: 'myCtrl',
+          config: {
+            mobile: { slot: 'drawer' },
+            tablet: { slot: 'top-left' },
+            desktop: { slot: 'top-left' }
+          }
+        }
+      },
       { breakpoint: 'desktop' }
     )
     expect(console.warn).not.toHaveBeenCalled()
@@ -246,7 +309,13 @@ describe('ADD_CONTROL', () => {
 
   it('does not warn for a control targeting a panel-body slot', () => {
     run(
-      { type: 'ADD_CONTROL', payload: { id: 'myCtrl', config: { desktop: { slot: 'map-styles-panel' } } } },
+      {
+        type: 'ADD_CONTROL',
+        payload: {
+          id: 'myCtrl',
+          config: { desktop: { slot: 'map-styles-panel' } }
+        }
+      },
       { breakpoint: 'desktop' }
     )
     expect(console.warn).not.toHaveBeenCalled()
@@ -262,28 +331,37 @@ describe('ADD_PANEL', () => {
 
     await flushMicrotasks()
 
-    expect(eventBus.emit).toHaveBeenCalledWith(
-      events.APP_PANEL_OPENED,
-      { panelId: 'newPanel', slot: 'left-top' }
-    )
+    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_OPENED, {
+      panelId: 'newPanel',
+      slot: 'left-top'
+    })
   })
 
   it('emits APP_PANEL_OPENED with preferPan and paddingPercent when provided in config', async () => {
     const visibleGeometry = { type: 'Point', coordinates: [1, 2] }
     run(
-      { type: 'ADD_PANEL', payload: { id: 'geoPanel', config: { visibleGeometry, preferPan: false, paddingPercent: 10 } } },
+      {
+        type: 'ADD_PANEL',
+        payload: {
+          id: 'geoPanel',
+          config: { visibleGeometry, preferPan: false, paddingPercent: 10 }
+        }
+      },
       { breakpoint: 'desktop' }
     )
 
     await flushMicrotasks()
 
-    expect(eventBus.emit).toHaveBeenCalledWith(
-      events.APP_PANEL_OPENED,
-      { panelId: 'geoPanel', slot: 'left-top', visibleGeometry, preferPan: false, paddingPercent: 10 }
-    )
+    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_OPENED, {
+      panelId: 'geoPanel',
+      slot: 'left-top',
+      visibleGeometry,
+      preferPan: false,
+      paddingPercent: 10
+    })
   })
 
-  it('does not emit APP_PANEL_OPENED when the panel is added again while it\'s open', async () => {
+  it("does not emit APP_PANEL_OPENED when the panel is added again while it's open", async () => {
     run(
       { type: 'ADD_PANEL', payload: { id: 'openPanel', config: {} } },
       { breakpoint: 'desktop', openPanels: { openPanel: {} } }
@@ -291,12 +369,18 @@ describe('ADD_PANEL', () => {
 
     await flushMicrotasks()
 
-    expect(eventBus.emit).not.toHaveBeenCalledWith(events.APP_PANEL_OPENED, expect.anything())
+    expect(eventBus.emit).not.toHaveBeenCalledWith(
+      events.APP_PANEL_OPENED,
+      expect.anything()
+    )
   })
 
   it('does not emit APP_PANEL_OPENED when breakpoint config sets open: false', async () => {
     run(
-      { type: 'ADD_PANEL', payload: { id: 'hiddenPanel', config: { desktop: { open: false } } } },
+      {
+        type: 'ADD_PANEL',
+        payload: { id: 'hiddenPanel', config: { desktop: { open: false } } }
+      },
       { breakpoint: 'desktop' }
     )
 
@@ -313,26 +397,41 @@ describe('ADD_PANEL', () => {
 
     await flushMicrotasks()
 
-    expect(eventBus.emit).toHaveBeenCalledWith(
-      events.APP_PANEL_OPENED,
-      { panelId: 'mobilePanel', slot: 'drawer' }
-    )
+    expect(eventBus.emit).toHaveBeenCalledWith(events.APP_PANEL_OPENED, {
+      panelId: 'mobilePanel',
+      slot: 'drawer'
+    })
   })
 
   it('warns when panel has an invalid slot', () => {
     jest.spyOn(console, 'warn').mockImplementation(() => {})
     run(
-      { type: 'ADD_PANEL', payload: { id: 'badPanel', config: { desktop: { slot: INVALID_SLOT, open: false } } } },
+      {
+        type: 'ADD_PANEL',
+        payload: {
+          id: 'badPanel',
+          config: { desktop: { slot: INVALID_SLOT, open: false } }
+        }
+      },
       { breakpoint: 'desktop' }
     )
-    expect(console.warn).toHaveBeenCalledWith(LOG_PREFIX, expect.stringContaining(INVALID_SLOT))
+    expect(console.warn).toHaveBeenCalledWith(
+      LOG_PREFIX,
+      expect.stringContaining(INVALID_SLOT)
+    )
     jest.restoreAllMocks()
   })
 
   it('does not warn for a panel with a button-adjacent slot', () => {
     jest.spyOn(console, 'warn').mockImplementation(() => {})
     run(
-      { type: 'ADD_PANEL', payload: { id: 'btnPanel', config: { desktop: { slot: 'left-top-button', open: false } } } },
+      {
+        type: 'ADD_PANEL',
+        payload: {
+          id: 'btnPanel',
+          config: { desktop: { slot: 'left-top-button', open: false } }
+        }
+      },
       { breakpoint: 'desktop' }
     )
     expect(console.warn).not.toHaveBeenCalled()

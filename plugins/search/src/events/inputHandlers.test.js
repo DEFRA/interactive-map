@@ -116,9 +116,18 @@ describe('createInputHandlers', () => {
   })
 
   test('handleInputChange with no suggestion selected leaves the focus ring alone', () => {
-    handlers.handleInputChange({ target: { value: 'abc' } }, { selectedIndex: -1 })
+    handlers.handleInputChange(
+      { target: { value: 'abc' } },
+      { selectedIndex: -1 }
+    )
 
-    expect(dispatch).not.toHaveBeenCalledWith({ type: 'SET_KEYBOARD_FOCUS_WITHIN', payload: true })
-    expect(dispatch).not.toHaveBeenCalledWith({ type: 'SET_SELECTED', payload: -1 })
+    expect(dispatch).not.toHaveBeenCalledWith({
+      type: 'SET_KEYBOARD_FOCUS_WITHIN',
+      payload: true
+    })
+    expect(dispatch).not.toHaveBeenCalledWith({
+      type: 'SET_SELECTED',
+      payload: -1
+    })
   })
 })

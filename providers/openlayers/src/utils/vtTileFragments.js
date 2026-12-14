@@ -12,7 +12,10 @@ import GeoJSON from 'ol/format/GeoJSON.js'
  */
 
 const CRS = 'EPSG:27700'
-const geoJsonFormat = new GeoJSON({ dataProjection: CRS, featureProjection: CRS })
+const geoJsonFormat = new GeoJSON({
+  dataProjection: CRS,
+  featureProjection: CRS
+})
 
 /**
  * @param {number[]} flat - flat coordinates [x0, y0, x1, y1, ...]
@@ -50,7 +53,7 @@ export const renderFeatureToGeoJSON = (feature) => {
     // A polygon always has ring ends
     const ends = /** @type {number[]} */ (feature.getEnds())
     let prev = 0
-    const rings = ends.map(end => {
+    const rings = ends.map((end) => {
       const ring = toPairs(flat, prev, end)
       prev = end
       return ring
@@ -60,11 +63,14 @@ export const renderFeatureToGeoJSON = (feature) => {
   if (type === 'MultiPolygon') {
     // OpenLayers' RenderFeature has neither a MultiPolygon type nor getEndss(); this branch is for
     // a feature that does
-    const endss = /** @type {RenderFeature & { getEndss: () => number[][] }} */ (feature).getEndss()
+    const endss =
+      /** @type {RenderFeature & { getEndss: () => number[][] }} */ (
+        feature
+      ).getEndss()
     let offset = 0
-    const polys = endss.map(ends => {
+    const polys = endss.map((ends) => {
       let prev = offset
-      const rings = ends.map(end => {
+      const rings = ends.map((end) => {
         const ring = toPairs(flat, prev, end)
         prev = end
         return ring
@@ -76,7 +82,10 @@ export const renderFeatureToGeoJSON = (feature) => {
   }
   // MultiLineString / MultiPoint fallback. A MultiLineString's lines are joined into one list of
   // positions.
-  return /** @type {Geometry} */ ({ type, coordinates: toPairs(flat, 0, flat.length) })
+  return /** @type {Geometry} */ ({
+    type,
+    coordinates: toPairs(flat, 0, flat.length)
+  })
 }
 
 // draw-ol's basemap MVT tiles are RenderFeatures (no getGeometry()); tiles-backed datasets use
@@ -88,7 +97,10 @@ export const renderFeatureToGeoJSON = (feature) => {
 const fragmentToGeoJSON = (feature) =>
   /** @type {{ getGeometry?: unknown }} */ (feature).getGeometry
     ? geoJsonFormat.writeGeometryObject(
-      /** @type {OlGeometry} */ (/** @type {Feature} */ (feature).getGeometry()))
+        /** @type {OlGeometry} */ (
+          /** @type {Feature} */ (feature).getGeometry()
+        )
+      )
     : renderFeatureToGeoJSON(/** @type {RenderFeature} */ (feature))
 
 /**
@@ -107,7 +119,7 @@ export const collectTileFragments = (map, layerId, featureId, idProperty) => {
   /** @type {Geometry[]} */
   const fragments = []
 
-  map.getLayers().forEach(mapLayer => {
+  map.getLayers().forEach((mapLayer) => {
     // Tagged with a 'layerType' property rather than checked via `instanceof VectorTileLayer`,
     // since a UMD consumer's independently-bundled ol copy would never match this one's class.
     if (mapLayer.get('layerType') !== 'vectorTile') {
@@ -118,14 +130,15 @@ export const collectTileFragments = (map, layerId, featureId, idProperty) => {
     if (!sourceTiles) {
       return
     }
-    Object.values(sourceTiles).forEach(tile => {
+    Object.values(sourceTiles).forEach((tile) => {
       if (tile.getState() !== TileState.LOADED) {
         return
       }
       // A loaded tile has its features
       const features = /** @type {FeatureLike[]} */ (tile.getFeatures())
-      features.forEach(feature => {
-        const styleLayerId = feature.get('mapbox-layer')?.id ?? mapLayer.get('layerId')
+      features.forEach((feature) => {
+        const styleLayerId =
+          feature.get('mapbox-layer')?.id ?? mapLayer.get('layerId')
         if (styleLayerId !== layerId) {
           return
         }

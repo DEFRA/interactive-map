@@ -14,9 +14,14 @@ describe('findNearestItemInDirection', () => {
     ['ArrowDown', 'down'],
     ['ArrowLeft', 'left'],
     ['ArrowRight', 'right']
-  ])('finds the nearest item to the %s of the current one', (direction, expectedId) => {
-    expect(findNearestItemInDirection(items, 'center', direction)).toBe(expectedId)
-  })
+  ])(
+    'finds the nearest item to the %s of the current one',
+    (direction, expectedId) => {
+      expect(findNearestItemInDirection(items, 'center', direction)).toBe(
+        expectedId
+      )
+    }
+  )
 
   test('returns the current id unchanged when nothing qualifies in that direction', () => {
     const single = [{ id: 'only', x: 0, y: 0 }]
@@ -24,7 +29,9 @@ describe('findNearestItemInDirection', () => {
   })
 
   test('returns currentId unchanged when the item list is empty', () => {
-    expect(findNearestItemInDirection([], 'anything', 'ArrowUp')).toBe('anything')
+    expect(findNearestItemInDirection([], 'anything', 'ArrowUp')).toBe(
+      'anything'
+    )
   })
 
   test('skips items with no screen coordinates', () => {
@@ -33,7 +40,9 @@ describe('findNearestItemInDirection', () => {
       { id: 'no-coords' },
       { id: 'up', x: 0, y: -10 }
     ]
-    expect(findNearestItemInDirection(withUnpositioned, 'center', 'ArrowUp')).toBe('up')
+    expect(
+      findNearestItemInDirection(withUnpositioned, 'center', 'ArrowUp')
+    ).toBe('up')
   })
 
   test('returns currentId unchanged when no item has coordinates at all', () => {
@@ -42,7 +51,9 @@ describe('findNearestItemInDirection', () => {
   })
 
   test('treats an unresolvable currentId as starting from the first positioned item', () => {
-    expect(findNearestItemInDirection(items, 'not-in-list', 'ArrowRight')).toBe('right')
+    expect(findNearestItemInDirection(items, 'not-in-list', 'ArrowRight')).toBe(
+      'right'
+    )
   })
 })
 
@@ -60,8 +71,13 @@ describe('findNearestItemInDirection — defensive fallback', () => {
   test('falls back to currentId if spatialNavigate ever returns an out-of-range index', () => {
     jest.resetModules()
     jest.doMock('./spatialNavigate.js', () => ({ spatialNavigate: () => -1 }))
-    const { findNearestItemInDirection: fn } = require('./findNearestItemInDirection.js')
-    const items = [{ id: 'center', x: 0, y: 0 }, { id: 'up', x: 0, y: -10 }]
+    const {
+      findNearestItemInDirection: fn
+    } = require('./findNearestItemInDirection.js')
+    const items = [
+      { id: 'center', x: 0, y: 0 },
+      { id: 'up', x: 0, y: -10 }
+    ]
     expect(fn(items, 'center', 'ArrowUp')).toBe('center')
   })
 })

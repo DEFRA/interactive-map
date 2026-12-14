@@ -50,7 +50,9 @@ describe('AppProvider', () => {
     }
 
     mediaHook.useMediaQueryDispatch.mockImplementation(() => {})
-    detectInterface.subscribeToInterfaceChanges.mockImplementation(() => jest.fn())
+    detectInterface.subscribeToInterfaceChanges.mockImplementation(() =>
+      jest.fn()
+    )
   })
 
   test('renders children and calls config hooks', () => {
@@ -67,18 +69,32 @@ describe('AppProvider', () => {
 
   test('handles breakpoint and interface callbacks', () => {
     let breakpointCb, interfaceCb
-    mockBreakpointDetector.subscribe.mockImplementation(cb => { breakpointCb = cb; return jest.fn() })
-    detectInterface.subscribeToInterfaceChanges.mockImplementation(cb => { interfaceCb = cb; return jest.fn() })
+    mockBreakpointDetector.subscribe.mockImplementation((cb) => {
+      breakpointCb = cb
+      return jest.fn()
+    })
+    detectInterface.subscribeToInterfaceChanges.mockImplementation((cb) => {
+      interfaceCb = cb
+      return jest.fn()
+    })
 
-    render(<AppProvider options={mockOptions}><div>Child</div></AppProvider>)
+    render(
+      <AppProvider options={mockOptions}>
+        <div>Child</div>
+      </AppProvider>
+    )
 
     act(() => {
       breakpointCb('sm')
       interfaceCb('mobile')
     })
 
-    expect(mockBreakpointDetector.subscribe).toHaveBeenCalledWith(expect.any(Function))
-    expect(detectInterface.subscribeToInterfaceChanges).toHaveBeenCalledWith(expect.any(Function))
+    expect(mockBreakpointDetector.subscribe).toHaveBeenCalledWith(
+      expect.any(Function)
+    )
+    expect(detectInterface.subscribeToInterfaceChanges).toHaveBeenCalledWith(
+      expect.any(Function)
+    )
   })
 
   test('provides state, dispatch, and layoutRefs via context', () => {
@@ -86,7 +102,10 @@ describe('AppProvider', () => {
     render(
       <AppProvider options={mockOptions}>
         <AppContext.Consumer>
-          {value => { contextValue = value; return null }}
+          {(value) => {
+            contextValue = value
+            return null
+          }}
         </AppContext.Consumer>
       </AppProvider>
     )
@@ -105,17 +124,32 @@ describe('AppProvider', () => {
     render(
       <AppProvider options={mockOptions}>
         <AppContext.Consumer>
-          {value => { dispatch = value.dispatch; return null }}
+          {(value) => {
+            dispatch = value.dispatch
+            return null
+          }}
         </AppContext.Consumer>
       </AppProvider>
     )
 
     await act(async () => {
-      dispatch({ type: 'ADD_PANEL', payload: { id: 'newPanel', config: { desktop: { slot: 'left-top', open: false } } } })
-      dispatch({ type: 'OPEN_PANEL', payload: { panelId: 'newPanel', props: {} } })
+      dispatch({
+        type: 'ADD_PANEL',
+        payload: {
+          id: 'newPanel',
+          config: { desktop: { slot: 'left-top', open: false } }
+        }
+      })
+      dispatch({
+        type: 'OPEN_PANEL',
+        payload: { panelId: 'newPanel', props: {} }
+      })
     })
 
-    expect(mockOptions.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_PANEL_OPENED, { panelId: 'newPanel', props: {} })
+    expect(mockOptions.eventBus.emit).toHaveBeenCalledWith(
+      EVENTS.APP_PANEL_OPENED,
+      { panelId: 'newPanel', props: {} }
+    )
   })
 
   test('does not emit panel opened when a panel is removed and opened before the next render', async () => {
@@ -125,15 +159,27 @@ describe('AppProvider', () => {
     render(
       <AppProvider options={mockOptions}>
         <AppContext.Consumer>
-          {value => { dispatch = value.dispatch; return null }}
+          {(value) => {
+            dispatch = value.dispatch
+            return null
+          }}
         </AppContext.Consumer>
       </AppProvider>
     )
 
     await act(async () => {
-      dispatch({ type: 'ADD_PANEL', payload: { id: 'oldPanel', config: { desktop: { slot: 'left-top', open: false } } } })
+      dispatch({
+        type: 'ADD_PANEL',
+        payload: {
+          id: 'oldPanel',
+          config: { desktop: { slot: 'left-top', open: false } }
+        }
+      })
       dispatch({ type: 'REMOVE_PANEL', payload: 'oldPanel' })
-      dispatch({ type: 'OPEN_PANEL', payload: { panelId: 'oldPanel', props: {} } })
+      dispatch({
+        type: 'OPEN_PANEL',
+        payload: { panelId: 'oldPanel', props: {} }
+      })
     })
 
     expect(mockOptions.eventBus.emit).not.toHaveBeenCalled()
@@ -155,7 +201,12 @@ describe('AppProvider', () => {
     const mockEventBus = { on: jest.fn(), off: jest.fn() }
     const mockBreakpointDetector = { subscribe: jest.fn(() => jest.fn()) }
     let interfaceChangeCallback
-    detectInterface.subscribeToInterfaceChanges.mockImplementation((callback) => { interfaceChangeCallback = callback; return jest.fn() })
+    detectInterface.subscribeToInterfaceChanges.mockImplementation(
+      (callback) => {
+        interfaceChangeCallback = callback
+        return jest.fn()
+      }
+    )
     const mockOptions = {
       ...createMockRegistries({ panelConfig: undefined }),
       eventBus: mockEventBus,
@@ -169,7 +220,10 @@ describe('AppProvider', () => {
     )
 
     // Trigger a dispatch (an interface type change) to hit the dispatch wrapper
-    const optionsGetPanelConfig = jest.spyOn(mockOptions.panelRegistry, 'getPanelConfig')
+    const optionsGetPanelConfig = jest.spyOn(
+      mockOptions.panelRegistry,
+      'getPanelConfig'
+    )
     act(() => interfaceChangeCallback('touch'))
 
     expect(optionsGetPanelConfig).toHaveBeenCalled()

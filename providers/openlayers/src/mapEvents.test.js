@@ -31,19 +31,24 @@ const events = {
   MAP_DATA_CHANGE: EVENTS.MAP_DATA_CHANGE
 }
 
-function makeTarget () {
+function makeTarget() {
   const handlers = {}
   return {
-    on: jest.fn((type, handler) => { (handlers[type] = handlers[type] || []).push(handler) }),
-    once: jest.fn((type, handler) => { (handlers[type] = handlers[type] || []).push(handler) }),
-    un: jest.fn((type, handler) => {
-      handlers[type] = (handlers[type] || []).filter(h => h !== handler)
+    on: jest.fn((type, handler) => {
+      ;(handlers[type] = handlers[type] || []).push(handler)
     }),
-    trigger: (type, event = {}) => (handlers[type] || []).forEach(h => h(event))
+    once: jest.fn((type, handler) => {
+      ;(handlers[type] = handlers[type] || []).push(handler)
+    }),
+    un: jest.fn((type, handler) => {
+      handlers[type] = (handlers[type] || []).filter((h) => h !== handler)
+    }),
+    trigger: (type, event = {}) =>
+      (handlers[type] || []).forEach((h) => h(event))
   }
 }
 
-function setup () {
+function setup() {
   mockDebounceFns.length = 0
 
   const view = makeTarget()
@@ -62,7 +67,16 @@ function setup () {
   const getBounds = jest.fn(() => [0, 0, 800, 600])
   const getResolution = jest.fn(() => 56)
 
-  const handles = attachMapEvents({ map, source, events, eventBus, getZoom, getCenter, getBounds, getResolution })
+  const handles = attachMapEvents({
+    map,
+    source,
+    events,
+    eventBus,
+    getZoom,
+    getCenter,
+    getBounds,
+    getResolution
+  })
 
   return { map, view, source, eventBus, handles }
 }
@@ -85,7 +99,10 @@ describe('attachMapEvents — load events', () => {
   it('emits MAP_FIRST_IDLE on rendercomplete', () => {
     const { map, eventBus } = setup()
     map.trigger('rendercomplete')
-    expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_FIRST_IDLE, expect.any(Object))
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      events.MAP_FIRST_IDLE,
+      expect.any(Object)
+    )
   })
 })
 
@@ -108,7 +125,10 @@ describe('attachMapEvents — move events', () => {
     const { view, eventBus } = setup()
     view.trigger('change')
     mockDebounceFns[1].fn() // emitMoveEnd's inner callback
-    expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_MOVE_END, expect.any(Object))
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      events.MAP_MOVE_END,
+      expect.any(Object)
+    )
   })
 
   it('resets moving flag after MAP_MOVE_END so MAP_MOVE_START can fire again', () => {
@@ -124,13 +144,19 @@ describe('attachMapEvents — move events', () => {
     const { view, map, eventBus } = setup()
     view.trigger('change') // sets moving = true (debounce wrapper does not reset it)
     map.trigger('postrender')
-    expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_MOVE, expect.any(Object))
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      events.MAP_MOVE,
+      expect.any(Object)
+    )
   })
 
   it('does not emit MAP_MOVE on postrender when not moving', () => {
     const { map, eventBus } = setup()
     map.trigger('postrender')
-    expect(eventBus.emit).not.toHaveBeenCalledWith(events.MAP_MOVE, expect.anything())
+    expect(eventBus.emit).not.toHaveBeenCalledWith(
+      events.MAP_MOVE,
+      expect.anything()
+    )
   })
 })
 
@@ -149,7 +175,10 @@ describe('attachMapEvents — click events', () => {
     // Math.hypot(4, 3) = 5 < DRAG_TOLERANCE(6)
     map.trigger('pointerdown', { pixel: [100, 200] })
     map.trigger('click', { pixel: [104, 203], coordinate: [400000, 300000] })
-    expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_CLICK, expect.any(Object))
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      events.MAP_CLICK,
+      expect.any(Object)
+    )
   })
 
   it('suppresses MAP_CLICK when drag distance exceeds tolerance', () => {
@@ -157,7 +186,10 @@ describe('attachMapEvents — click events', () => {
     // Math.hypot(7, 0) = 7 > DRAG_TOLERANCE(6)
     map.trigger('pointerdown', { pixel: [100, 200] })
     map.trigger('click', { pixel: [107, 200], coordinate: [400000, 300000] })
-    expect(eventBus.emit).not.toHaveBeenCalledWith(events.MAP_CLICK, expect.anything())
+    expect(eventBus.emit).not.toHaveBeenCalledWith(
+      events.MAP_CLICK,
+      expect.anything()
+    )
   })
 })
 
@@ -172,7 +204,10 @@ describe('attachMapEvents — render and data events', () => {
     const { source, eventBus } = setup()
     source.trigger('tileloadend')
     mockDebounceFns[0].fn() // emitDataChange's inner callback
-    expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_DATA_CHANGE, expect.any(Object))
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      events.MAP_DATA_CHANGE,
+      expect.any(Object)
+    )
   })
 
   it('moves source listeners when source changes', () => {
@@ -194,24 +229,36 @@ describe('attachMapEvents — dynamic zoom bounds', () => {
     const { view, eventBus } = setup()
     view.trigger('change')
     mockDebounceFns[1].fn()
-    expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_MOVE_END, expect.objectContaining({ isAtMaxZoom: false }))
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      events.MAP_MOVE_END,
+      expect.objectContaining({ isAtMaxZoom: false })
+    )
 
     eventBus.emit.mockClear()
     view.getMaxZoom.mockReturnValue(7)
     mockDebounceFns[1].fn()
-    expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_MOVE_END, expect.objectContaining({ isAtMaxZoom: true }))
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      events.MAP_MOVE_END,
+      expect.objectContaining({ isAtMaxZoom: true })
+    )
   })
 
   it('isAtMinZoom is updated in emitted event when view min zoom changes', () => {
     const { view, eventBus } = setup()
     view.trigger('change')
     mockDebounceFns[1].fn()
-    expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_MOVE_END, expect.objectContaining({ isAtMinZoom: false }))
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      events.MAP_MOVE_END,
+      expect.objectContaining({ isAtMinZoom: false })
+    )
 
     eventBus.emit.mockClear()
     view.getMinZoom.mockReturnValue(7)
     mockDebounceFns[1].fn()
-    expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_MOVE_END, expect.objectContaining({ isAtMinZoom: true }))
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      events.MAP_MOVE_END,
+      expect.objectContaining({ isAtMinZoom: true })
+    )
   })
 })
 
@@ -253,6 +300,9 @@ describe('attachMapEvents — remove', () => {
     const { eventBus, handles } = setup()
     handles.remove()
     mockDebounceFns[1].fn() // emitMoveEnd fires after destroy → getMapState returns null
-    expect(eventBus.emit).not.toHaveBeenCalledWith(events.MAP_MOVE_END, expect.anything())
+    expect(eventBus.emit).not.toHaveBeenCalledWith(
+      events.MAP_MOVE_END,
+      expect.anything()
+    )
   })
 })

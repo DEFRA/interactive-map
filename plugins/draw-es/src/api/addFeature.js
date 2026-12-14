@@ -16,15 +16,23 @@ import { createGraphic } from '../graphic.js'
  * @param {boolean} [simplifyOptions.allowHoles=false] - Draws a geometry with more than one ring, such as a polygon with holes.
  * @returns {{ success: boolean }} `success` is `false` if the geometry couldn't be drawn.
  */
-export const addFeature = ({ pluginState, mapState, mapProvider, services }, feature, simplifyOptions = {}) => {
+export const addFeature = (
+  { pluginState, mapState, mapProvider, services },
+  feature,
+  simplifyOptions = {}
+) => {
   const { dispatch } = pluginState
   const { mapStyle } = mapState
   const { sketchViewModel, sketchLayer, emptySketchLayer } = mapProvider
   const { eventBus } = services
 
   // Cast: the map style is set before the map is ready, and the API is used after that
-  const graphic = createGraphic(feature.id, feature.geometry.coordinates,
-    /** @type {MapStyleConfig} */ (mapStyle).mapColorScheme, simplifyOptions)
+  const graphic = createGraphic(
+    feature.id,
+    feature.geometry.coordinates,
+    /** @type {MapStyleConfig} */ (mapStyle).mapColorScheme,
+    simplifyOptions
+  )
   const result = {
     success: true
   }

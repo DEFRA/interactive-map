@@ -1,7 +1,7 @@
 .im-c-open-map-button {
-  font-family: -apple-system, blinkmacsystemfont, 'Segoe UI', Roboto, Oxygen,
-    Ubuntu, Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family:
+    -apple-system, blinkmacsystemfont, 'Segoe UI', Roboto, Oxygen, Ubuntu,
+    Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   display: inline-flex;
   text-decoration: none;
   border: 1px solid #505a5f;
@@ -9,7 +9,7 @@
   padding: 10px;
 
   svg + span {
-      padding-left: 8px;
+    padding-left: 8px;
   }
 
   span {
@@ -29,7 +29,9 @@
     outline: 3px solid rgba(0, 0, 0, 0);
     color: #0b0c0c;
     background-color: #ffdd00;
-    box-shadow: 0 -2px #ffdd00, 0 4px #0b0c0c;
+    box-shadow:
+      0 -2px #ffdd00,
+      0 4px #0b0c0c;
     text-decoration: none;
 
     span {

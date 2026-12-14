@@ -14,7 +14,14 @@
  * @param {boolean} [options.showMarker] - Whether to display a marker
  * @param {MarkerOptions} [options.markerOptions] - Symbol and color options passed to markers.add()
  */
-export function updateMap ({ mapProvider, bounds, point, markers, showMarker, markerOptions }) {
+export function updateMap({
+  mapProvider,
+  bounds,
+  point,
+  markers,
+  showMarker,
+  markerOptions
+}) {
   mapProvider.fitToBounds(bounds)
   if (showMarker) {
     markers.add('search', point, markerOptions)

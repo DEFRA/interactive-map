@@ -33,13 +33,15 @@ import { useConfig } from '../../store/configContext'
  * @param {string} name
  * @returns {string}
  */
-const toTabId = (idPrefix, name) => `${idPrefix}-tabs-tab-${name.toLowerCase().replaceAll(/\s+/g, '-')}`
+const toTabId = (idPrefix, name) =>
+  `${idPrefix}-tabs-tab-${name.toLowerCase().replaceAll(/\s+/g, '-')}`
 /**
  * @param {string} idPrefix
  * @param {string} name
  * @returns {string}
  */
-const toPanelId = (idPrefix, name) => `${idPrefix}-tabs-panel-${name.toLowerCase().replaceAll(/\s+/g, '-')}`
+const toPanelId = (idPrefix, name) =>
+  `${idPrefix}-tabs-panel-${name.toLowerCase().replaceAll(/\s+/g, '-')}`
 
 /**
  * @param {TabsProps} props - `panelProps` holds extra props merged onto the tabpanel div (not the
@@ -50,55 +52,64 @@ const toPanelId = (idPrefix, name) => `${idPrefix}-tabs-panel-${name.toLowerCase
  * since a scrollable tabpanel legitimately wants tabIndex 0 rather than the -1 default.
  */
 // sonarjs/disable-next-line function-name
-export const Tabs = ({ tabs, defaultTab, panelProps }) => { // NOSONAR: project does not use PropTypes
+export const Tabs = ({ tabs, defaultTab, panelProps }) => {
+  // NOSONAR: project does not use PropTypes
   const { id: idPrefix } = useConfig()
-  const names = tabs.map(t => t.name)
+  const names = tabs.map((t) => t.name)
   const [activeTab, setActiveTab] = useState(defaultTab ?? names[0])
 
-  const activateTab = useCallback((/** @type {string} */ name) => {
-    setActiveTab(name)
-    document.getElementById(toTabId(idPrefix, name))?.focus()
-  }, [idPrefix])
+  const activateTab = useCallback(
+    (/** @type {string} */ name) => {
+      setActiveTab(name)
+      document.getElementById(toTabId(idPrefix, name))?.focus()
+    },
+    [idPrefix]
+  )
 
-  const handleKeyDown = useCallback((/** @type {ReactKeyboardEvent<HTMLButtonElement>} */ e) => {
-    const idx = names.indexOf(activeTab)
-    if (e.key === 'ArrowRight') {
-      e.preventDefault()
-      activateTab(names[(idx + 1) % names.length])
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault()
-      activateTab(names[(idx - 1 + names.length) % names.length])
-    } else if (e.key === 'Home') {
-      e.preventDefault()
-      activateTab(names[0])
-    } else if (e.key === 'End') {
-      e.preventDefault()
-      // There is always at least one tab
-      activateTab(/** @type {string} */ (names.at(-1)))
-    } else {
-      // no action
-    }
-  }, [names, activeTab, activateTab])
+  const handleKeyDown = useCallback(
+    (/** @type {ReactKeyboardEvent<HTMLButtonElement>} */ e) => {
+      const idx = names.indexOf(activeTab)
+      if (e.key === 'ArrowRight') {
+        e.preventDefault()
+        activateTab(names[(idx + 1) % names.length])
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault()
+        activateTab(names[(idx - 1 + names.length) % names.length])
+      } else if (e.key === 'Home') {
+        e.preventDefault()
+        activateTab(names[0])
+      } else if (e.key === 'End') {
+        e.preventDefault()
+        // There is always at least one tab
+        activateTab(/** @type {string} */ (names.at(-1)))
+      } else {
+        // no action
+      }
+    },
+    [names, activeTab, activateTab]
+  )
 
-  const panelClassName = ['im-c-tabs__panel', panelProps?.className].filter(Boolean).join(' ')
+  const panelClassName = ['im-c-tabs__panel', panelProps?.className]
+    .filter(Boolean)
+    .join(' ')
 
   return (
-    <div className='im-c-tabs'>
-      <div role='tablist' className='im-c-tabs__list'>
+    <div className="im-c-tabs">
+      <div role="tablist" className="im-c-tabs__list">
         {tabs.map(({ name }) => (
           <button
-            type='button'
+            type="button"
             key={name}
             id={toTabId(idPrefix, name)}
-            role='tab'
+            role="tab"
             aria-selected={activeTab === name}
             aria-controls={toPanelId(idPrefix, name)}
             tabIndex={activeTab === name ? 0 : -1}
-            className='im-c-tabs__tab'
+            className="im-c-tabs__tab"
             onClick={() => activateTab(name)}
             onKeyDown={handleKeyDown}
           >
-            <span className='im-c-tabs__label'>{name}</span>
+            <span className="im-c-tabs__label">{name}</span>
           </button>
         ))}
       </div>
@@ -114,7 +125,7 @@ export const Tabs = ({ tabs, defaultTab, panelProps }) => { // NOSONAR: project 
             key={name}
             ref={isActive ? panelProps?.ref : undefined}
             id={toPanelId(idPrefix, name)}
-            role='tabpanel'
+            role="tabpanel"
             aria-labelledby={toTabId(idPrefix, name)}
             tabIndex={isActive ? (panelProps?.tabIndex ?? -1) : -1} // nosonar — panel has no focusable children by default (-1); a scrollable active one wants 0, via panelProps
             hidden={!isActive}

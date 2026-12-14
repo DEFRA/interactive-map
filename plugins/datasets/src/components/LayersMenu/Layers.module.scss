@@ -56,7 +56,8 @@
 .im-c-datasets-layers__item .govuk-radios__item {
   flex-wrap: nowrap;
 
-  .govuk-checkboxes__input, .govuk-radios__input {
+  .govuk-checkboxes__input,
+  .govuk-radios__input {
     margin-left: -3px;
   }
 }
@@ -85,6 +86,8 @@
   padding-top: 0;
 }
 
-.im-c-datasets-layers .govuk-checkboxes__input[aria-disabled="true"] + .govuk-checkboxes__label {
+.im-c-datasets-layers
+  .govuk-checkboxes__input[aria-disabled='true']
+  + .govuk-checkboxes__label {
   opacity: 0.5;
 }

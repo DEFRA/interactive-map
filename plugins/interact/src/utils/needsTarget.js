@@ -25,4 +25,6 @@ import { isSelectMarkerOnly } from './interactionModes.js'
  */
 export const needsTarget = ({ appState, pluginState }) =>
   !!appState.expandedButtons?.has('mapControls') ||
-  (appState.interfaceType === 'touch' && pluginState.touchTarget !== false && !isSelectMarkerOnly(pluginState.interactionModes))
+  (appState.interfaceType === 'touch' &&
+    pluginState.touchTarget !== false &&
+    !isSelectMarkerOnly(pluginState.interactionModes))

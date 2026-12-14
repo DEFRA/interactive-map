@@ -7,7 +7,12 @@ import historyManager from './historyManager.js'
 import { parseDataProperties } from './parseDataProperties.js'
 import { checkDeviceSupport } from './deviceChecker.js'
 import { setupBehavior, shouldLoadComponent } from './behaviourController.js'
-import { getIsFullscreen, updateDOMState, removeLoadingState, showPageIfMapInline } from './domStateManager.js'
+import {
+  getIsFullscreen,
+  updateDOMState,
+  removeLoadingState,
+  showPageIfMapInline
+} from './domStateManager.js'
 import { renderError } from './renderError.js'
 import { createBreakpointDetector } from '../utils/detectBreakpoint.js'
 import { createInterfaceDetector } from '../utils/detectInterfaceType.js'
@@ -16,36 +21,72 @@ import { EVENTS } from '../config/events.js'
 
 // --- Mocking Setup ---
 jest.mock('../scss/main.scss', () => ({}))
-jest.mock('./historyManager.js', () => ({ register: jest.fn(), unregister: jest.fn() }))
-jest.mock('./parseDataProperties.js', () => ({ parseDataProperties: jest.fn(() => ({})) }))
-jest.mock('./deviceChecker.js', () => ({ checkDeviceSupport: jest.fn(() => true) }))
+jest.mock('./historyManager.js', () => ({
+  register: jest.fn(),
+  unregister: jest.fn()
+}))
+jest.mock('./parseDataProperties.js', () => ({
+  parseDataProperties: jest.fn(() => ({}))
+}))
+jest.mock('./deviceChecker.js', () => ({
+  checkDeviceSupport: jest.fn(() => true)
+}))
 jest.mock('./buttonManager.js')
 jest.mock('./behaviourController.js', () => ({
   setupBehavior: jest.fn(),
   shouldLoadComponent: jest.fn(() => true)
 }))
-jest.mock('./domStateManager.js', () => ({ getIsFullscreen: jest.fn(() => false), updateDOMState: jest.fn().mockReturnValue({ isFullscreen: false }), removeLoadingState: jest.fn(), showPageIfMapInline: jest.fn() }))
+jest.mock('./domStateManager.js', () => ({
+  getIsFullscreen: jest.fn(() => false),
+  updateDOMState: jest.fn().mockReturnValue({ isFullscreen: false }),
+  removeLoadingState: jest.fn(),
+  showPageIfMapInline: jest.fn()
+}))
 jest.mock('./renderError.js', () => ({ renderError: jest.fn() }))
-jest.mock('../config/mergeConfig.js', () => ({ mergeConfig: jest.fn(cfg => cfg) }))
+jest.mock('../config/mergeConfig.js', () => ({
+  mergeConfig: jest.fn((cfg) => cfg)
+}))
 const mockBreakpointDetector = {
   subscribe: jest.fn(() => jest.fn()),
   getBreakpoint: jest.fn(() => 'desktop'),
   destroy: jest.fn()
 }
 const mockInterfaceDetectorCleanup = jest.fn()
-jest.mock('../utils/detectBreakpoint.js', () => ({ createBreakpointDetector: jest.fn(() => mockBreakpointDetector) }))
+jest.mock('../utils/detectBreakpoint.js', () => ({
+  createBreakpointDetector: jest.fn(() => mockBreakpointDetector)
+}))
 jest.mock('../utils/detectInterfaceType.js', () => ({
   createInterfaceDetector: jest.fn(() => mockInterfaceDetectorCleanup),
   getInterfaceType: jest.fn(() => 'keyboard')
 }))
-jest.mock('../services/reverseGeocode.js', () => ({ createReverseGeocode: jest.fn() }))
+jest.mock('../services/reverseGeocode.js', () => ({
+  createReverseGeocode: jest.fn()
+}))
 jest.mock('../services/eventBus.js', () => ({
-  createEventBus: jest.fn(() => ({ on: jest.fn(), off: jest.fn(), emit: jest.fn(), emitWhenReady: jest.fn(), destroy: jest.fn() })),
-  default: { on: jest.fn(), off: jest.fn(), emit: jest.fn(), emitWhenReady: jest.fn(), destroy: jest.fn() }
+  createEventBus: jest.fn(() => ({
+    on: jest.fn(),
+    off: jest.fn(),
+    emit: jest.fn(),
+    emitWhenReady: jest.fn(),
+    destroy: jest.fn()
+  })),
+  default: {
+    on: jest.fn(),
+    off: jest.fn(),
+    emit: jest.fn(),
+    emitWhenReady: jest.fn(),
+    destroy: jest.fn()
+  }
 }))
 jest.mock('../App/initialiseApp.js', () => ({ initialiseApp: jest.fn() }))
 jest.mock('./mapLoadingOverlay.js', () => ({
-  createLoadingOverlay: jest.fn(() => ({ show: jest.fn(), attachTo: jest.fn(), dismiss: jest.fn(), isLoading: jest.fn(), onDismiss: jest.fn() }))
+  createLoadingOverlay: jest.fn(() => ({
+    show: jest.fn(),
+    attachTo: jest.fn(),
+    dismiss: jest.fn(),
+    isLoading: jest.fn(),
+    onDismiss: jest.fn()
+  }))
 }))
 
 const { initialiseApp } = require('../App/initialiseApp.js')
@@ -58,19 +99,27 @@ const mapProviderMock = {
     mapProviderConfig: { crs: 'EPSG:3857' }
   })
 }
-const mockButtonInstance = { style: {}, removeAttribute: jest.fn(), focus: jest.fn() }
+const mockButtonInstance = {
+  style: {},
+  removeAttribute: jest.fn(),
+  focus: jest.fn()
+}
 const MAP_ROOT_HTML = '<div id="map"></div>'
 
 // --- Shared setup ---
 
 let rootEl, openButtonCallback
 
-function setupBeforeEach () {
+function setupBeforeEach() {
   jest.clearAllMocks()
   checkDeviceSupport.mockReturnValue(true)
   document.body.innerHTML = MAP_ROOT_HTML
   rootEl = document.getElementById('map')
-  initialiseApp.mockResolvedValue({ _root: {}, someApi: jest.fn(), unmount: jest.fn() })
+  initialiseApp.mockResolvedValue({
+    _root: {},
+    someApi: jest.fn(),
+    unmount: jest.fn()
+  })
   createButtonMock.mockImplementation((_config, _root, cb) => {
     openButtonCallback = cb
     return mockButtonInstance
@@ -89,32 +138,45 @@ describe('InteractiveMap — Construction', () => {
 
   it('returns early if device not supported', () => {
     checkDeviceSupport.mockReturnValue(false)
-    expect(() => new InteractiveMap('map', { mapProvider: mapProviderMock })).not.toThrow()
+    expect(
+      () => new InteractiveMap('map', { mapProvider: mapProviderMock })
+    ).not.toThrow()
     expect(historyManager.register).not.toHaveBeenCalled()
     expect(createBreakpointDetector).not.toHaveBeenCalled()
     expect(createInterfaceDetector).not.toHaveBeenCalled()
   })
 
   it('registers with historyManager for buttonFirst behaviour', () => {
-    const map = new InteractiveMap('map', { behaviour: 'buttonFirst', mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'buttonFirst',
+      mapProvider: mapProviderMock
+    })
     expect(historyManager.register).toHaveBeenCalledWith(map)
   })
 
   it('creates breakpoint and interface detectors', () => {
     const map = new InteractiveMap('map', { mapProvider: mapProviderMock })
-    expect(createBreakpointDetector).toHaveBeenCalledWith(expect.objectContaining({ containerEl: map.rootEl }))
+    expect(createBreakpointDetector).toHaveBeenCalledWith(
+      expect.objectContaining({ containerEl: map.rootEl })
+    )
     expect(createInterfaceDetector).toHaveBeenCalled()
   })
 
   it('merges dataset props and constructor props into config', () => {
     parseDataProperties.mockReturnValue({ test: 123 })
-    const map = new InteractiveMap('map', { custom: 'value', mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      custom: 'value',
+      mapProvider: mapProviderMock
+    })
     expect(map.config.test).toBe(123)
     expect(map.config.custom).toBe('value')
   })
 
   it('creates open button, sets up behavior, and exposes eventBus methods', () => {
-    const map = new InteractiveMap('map', { behaviour: 'buttonFirst', mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'buttonFirst',
+      mapProvider: mapProviderMock
+    })
     expect(createButtonMock).toHaveBeenCalled()
     expect(setupBehavior).toHaveBeenCalledWith(map)
     expect(typeof map.on).toBe('function')
@@ -145,22 +207,31 @@ describe('InteractiveMap — loadApp', () => {
 
   it('calls loadApp if shouldLoadComponent returns true', async () => {
     shouldLoadComponent.mockReturnValue(true)
-    const map = new InteractiveMap('map', { behaviour: 'buttonFirst', mapProvider: mapProviderMock })
-    await new Promise(resolve => setTimeout(resolve, 0))
+    const map = new InteractiveMap('map', {
+      behaviour: 'buttonFirst',
+      mapProvider: mapProviderMock
+    })
+    await new Promise((resolve) => setTimeout(resolve, 0))
     expect(initialiseApp).toHaveBeenCalled()
     expect(map).toBeDefined()
   })
 
   it('shows the page before loading the app when shouldLoadComponent returns true', () => {
     shouldLoadComponent.mockReturnValue(true)
-    const map = new InteractiveMap('map', { behaviour: 'inline', mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'inline',
+      mapProvider: mapProviderMock
+    })
     expect(showPageIfMapInline).toHaveBeenCalledWith(map)
     expect(removeLoadingState).not.toHaveBeenCalled()
   })
 
   it('calls removeLoadingState if shouldLoadComponent returns false', () => {
     shouldLoadComponent.mockReturnValue(false)
-    const map = new InteractiveMap('map', { behaviour: 'buttonFirst', mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'buttonFirst',
+      mapProvider: mapProviderMock
+    })
     expect(removeLoadingState).toHaveBeenCalled()
     expect(map).toBeDefined()
   })
@@ -168,7 +239,11 @@ describe('InteractiveMap — loadApp', () => {
   it('initializes reverseGeocode if reverseGeocodeProvider is provided', async () => {
     shouldLoadComponent.mockReturnValue(false)
     const mapProviderWithCRS = {
-      load: jest.fn().mockResolvedValue({ MapProvider: {}, mapFramework: {}, mapProviderConfig: { crs: 'EPSG:27700' } })
+      load: jest.fn().mockResolvedValue({
+        MapProvider: {},
+        mapFramework: {},
+        mapProviderConfig: { crs: 'EPSG:27700' }
+      })
     }
     const configWithReverse = {
       behaviour: 'buttonFirst',
@@ -177,37 +252,70 @@ describe('InteractiveMap — loadApp', () => {
     }
     const map = new InteractiveMap('map', configWithReverse)
     await map.loadApp()
-    expect(createReverseGeocode).toHaveBeenCalledWith(configWithReverse.reverseGeocodeProvider, 'EPSG:27700')
+    expect(createReverseGeocode).toHaveBeenCalledWith(
+      configWithReverse.reverseGeocodeProvider,
+      'EPSG:27700'
+    )
   })
 
   it('renders error and re-throws on provider failure', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => {})
-    const failingProvider = { load: jest.fn().mockRejectedValue(new Error('fail')) }
-    const map = new InteractiveMap('map', { behaviour: 'buttonFirst', mapProvider: failingProvider, genericErrorText: 'error' })
+    const failingProvider = {
+      load: jest.fn().mockRejectedValue(new Error('fail'))
+    }
+    const map = new InteractiveMap('map', {
+      behaviour: 'buttonFirst',
+      mapProvider: failingProvider,
+      genericErrorText: 'error'
+    })
     await expect(map.loadApp()).rejects.toThrow('fail')
     expect(renderError).toHaveBeenCalledWith(rootEl, 'error')
   })
 
   it('does not overwrite eventBus methods; emits APP_OPENED', async () => {
-    const map = new InteractiveMap('map', { behaviour: 'buttonFirst', mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'buttonFirst',
+      mapProvider: mapProviderMock
+    })
     const originalOn = map.on
-    initialiseApp.mockResolvedValue({ _root: {}, on: jest.fn(), off: jest.fn(), emit: jest.fn(), someMethod: jest.fn() })
+    initialiseApp.mockResolvedValue({
+      _root: {},
+      on: jest.fn(),
+      off: jest.fn(),
+      emit: jest.fn(),
+      someMethod: jest.fn()
+    })
     await map.loadApp()
     expect(map.on).toBe(originalOn)
     expect(typeof map.someMethod).toBe('function')
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_OPENED, { statePreserved: false, isFullscreen: false })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_OPENED, {
+      statePreserved: false,
+      isFullscreen: false
+    })
   })
 
   it('defaults focusOnMount to false when not passed', async () => {
-    const map = new InteractiveMap('map', { behaviour: 'buttonFirst', mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'buttonFirst',
+      mapProvider: mapProviderMock
+    })
     await map.loadApp()
-    expect(initialiseApp).toHaveBeenCalledWith(rootEl, expect.objectContaining({ focusOnMount: false }))
+    expect(initialiseApp).toHaveBeenCalledWith(
+      rootEl,
+      expect.objectContaining({ focusOnMount: false })
+    )
   })
 
   it('passes focusOnMount through to initialiseApp when set', async () => {
-    const map = new InteractiveMap('map', { behaviour: 'buttonFirst', mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'buttonFirst',
+      mapProvider: mapProviderMock
+    })
     await map.loadApp({ focusOnMount: true })
-    expect(initialiseApp).toHaveBeenCalledWith(rootEl, expect.objectContaining({ focusOnMount: true }))
+    expect(initialiseApp).toHaveBeenCalledWith(
+      rootEl,
+      expect.objectContaining({ focusOnMount: true })
+    )
   })
 })
 
@@ -218,16 +326,30 @@ describe('InteractiveMap — _handleButtonClick', () => {
   afterEach(() => jest.restoreAllMocks())
 
   it('pushState and loadApp (with focusOnMount) on first open', async () => {
-    const map = new InteractiveMap('map', { behaviour: 'buttonFirst', manageHistoryState: true, mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'buttonFirst',
+      manageHistoryState: true,
+      mapProvider: mapProviderMock
+    })
     jest.spyOn(map, 'loadApp').mockResolvedValue()
     jest.spyOn(history, 'pushState').mockImplementation(() => {})
-    await openButtonCallback({ currentTarget: { getAttribute: jest.fn().mockReturnValue('/?mv=map') } })
+    await openButtonCallback({
+      currentTarget: { getAttribute: jest.fn().mockReturnValue('/?mv=map') }
+    })
     expect(map.loadApp).toHaveBeenCalledWith({ focusOnMount: true })
-    expect(history.pushState).toHaveBeenCalledWith({ isBack: true }, '', '/?mv=map')
+    expect(history.pushState).toHaveBeenCalledWith(
+      { isBack: true },
+      '',
+      '/?mv=map'
+    )
   })
 
   it('calls showApp (not loadApp) and focuses the viewport when map is hidden', async () => {
-    const map = new InteractiveMap('map', { behaviour: 'buttonFirst', manageHistoryState: true, mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'buttonFirst',
+      manageHistoryState: true,
+      mapProvider: mapProviderMock
+    })
     map._isHidden = true
     jest.spyOn(map, 'showApp').mockImplementation(() => {})
     jest.spyOn(map, 'loadApp').mockResolvedValue()
@@ -236,7 +358,9 @@ describe('InteractiveMap — _handleButtonClick', () => {
     viewport.setAttribute('role', 'application')
     viewport.setAttribute('tabindex', '0')
     rootEl.appendChild(viewport)
-    await openButtonCallback({ currentTarget: { getAttribute: jest.fn().mockReturnValue('/?mv=map') } })
+    await openButtonCallback({
+      currentTarget: { getAttribute: jest.fn().mockReturnValue('/?mv=map') }
+    })
     expect(map.showApp).toHaveBeenCalled()
     expect(map.loadApp).not.toHaveBeenCalled()
     expect(history.pushState).toHaveBeenCalled()
@@ -244,32 +368,50 @@ describe('InteractiveMap — _handleButtonClick', () => {
   })
 
   it('skips pushState when manageHistoryState is false', async () => {
-    const map = new InteractiveMap('map', { behaviour: 'buttonFirst', manageHistoryState: false, mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'buttonFirst',
+      manageHistoryState: false,
+      mapProvider: mapProviderMock
+    })
     expect(map.config.manageHistoryState).toBe(false)
     jest.spyOn(history, 'pushState').mockImplementation(() => {})
-    await openButtonCallback({ currentTarget: { getAttribute: jest.fn().mockReturnValue('/?mv=map') } })
+    await openButtonCallback({
+      currentTarget: { getAttribute: jest.fn().mockReturnValue('/?mv=map') }
+    })
     expect(history.pushState).not.toHaveBeenCalled()
   })
 
   it('shows hidden app without pushState when manageHistoryState is false', async () => {
-    const map = new InteractiveMap('map', { behaviour: 'buttonFirst', manageHistoryState: false, mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'buttonFirst',
+      manageHistoryState: false,
+      mapProvider: mapProviderMock
+    })
     map._isHidden = true
     jest.spyOn(map, 'showApp').mockImplementation(() => {})
     jest.spyOn(map, 'loadApp').mockResolvedValue()
     jest.spyOn(history, 'pushState').mockImplementation(() => {})
-    await openButtonCallback({ currentTarget: { getAttribute: jest.fn().mockReturnValue('/?mv=map') } })
+    await openButtonCallback({
+      currentTarget: { getAttribute: jest.fn().mockReturnValue('/?mv=map') }
+    })
     expect(map.showApp).toHaveBeenCalled()
     expect(map.loadApp).not.toHaveBeenCalled()
     expect(history.pushState).not.toHaveBeenCalled()
   })
 
   it('is a no-op when app is already open (_root is set)', async () => {
-    const map = new InteractiveMap('map', { behaviour: 'buttonFirst', manageHistoryState: true, mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'buttonFirst',
+      manageHistoryState: true,
+      mapProvider: mapProviderMock
+    })
     map._root = {}
     jest.spyOn(map, 'showApp').mockImplementation(() => {})
     jest.spyOn(map, 'loadApp').mockResolvedValue()
     jest.spyOn(history, 'pushState').mockImplementation(() => {})
-    await openButtonCallback({ currentTarget: { getAttribute: jest.fn().mockReturnValue('/?mv=map') } })
+    await openButtonCallback({
+      currentTarget: { getAttribute: jest.fn().mockReturnValue('/?mv=map') }
+    })
     expect(map.showApp).not.toHaveBeenCalled()
     expect(map.loadApp).not.toHaveBeenCalled()
     expect(history.pushState).not.toHaveBeenCalled()
@@ -283,7 +425,10 @@ describe('InteractiveMap — removeApp and destroy', () => {
   afterEach(() => jest.restoreAllMocks())
 
   it('removeApp: unmounts, resets button, updates DOM, emits APP_CLOSED', () => {
-    const map = new InteractiveMap('map', { behaviour: 'buttonFirst', mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'buttonFirst',
+      mapProvider: mapProviderMock
+    })
     map._root = {}
     map.unmount = jest.fn()
     map._openButton = mockButtonInstance
@@ -293,7 +438,9 @@ describe('InteractiveMap — removeApp and destroy', () => {
     expect(mockButtonInstance.removeAttribute).toHaveBeenCalledWith('style')
     expect(mockButtonInstance.focus).toHaveBeenCalled()
     expect(updateDOMState).toHaveBeenCalledWith(map, { isFullscreen: false })
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_CLOSED, { statePreserved: false })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_CLOSED, {
+      statePreserved: false
+    })
   })
 
   it('removeApp: skips unmount when _root is null; skips button when _openButton is null', () => {
@@ -306,7 +453,10 @@ describe('InteractiveMap — removeApp and destroy', () => {
   })
 
   it('removeApp: does not destroy detectors (they persist for history navigation)', () => {
-    const map = new InteractiveMap('map', { behaviour: 'buttonFirst', mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'buttonFirst',
+      mapProvider: mapProviderMock
+    })
     map._root = {}
     map.unmount = jest.fn()
     map.removeApp()
@@ -317,7 +467,10 @@ describe('InteractiveMap — removeApp and destroy', () => {
   it('destroy: cleans up detectors, unregisters, calls hybrid cleanup', () => {
     const mockCleanup = jest.fn()
     setupBehavior.mockReturnValue(mockCleanup)
-    const map = new InteractiveMap('map', { behaviour: 'buttonFirst', mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'buttonFirst',
+      mapProvider: mapProviderMock
+    })
     map._root = {}
     map.unmount = jest.fn()
     map.destroy()
@@ -329,7 +482,9 @@ describe('InteractiveMap — removeApp and destroy', () => {
 
   it('destroy: handles null _hybridBehaviourCleanup gracefully', () => {
     setupBehavior.mockReturnValue(null)
-    expect(() => new InteractiveMap('map', { mapProvider: mapProviderMock }).destroy()).not.toThrow()
+    expect(() =>
+      new InteractiveMap('map', { mapProvider: mapProviderMock }).destroy()
+    ).not.toThrow()
   })
 })
 
@@ -342,26 +497,33 @@ describe('InteractiveMap — _handleExitClick', () => {
   it.each([
     [false, 'removeApp', 'hideApp'],
     [true, 'hideApp', 'removeApp']
-  ])('preserveStateOnClose=%s: calls %s and replaces URL', (preserve, called, notCalled) => {
-    jest.spyOn(history, 'replaceState').mockImplementation(() => {})
-    const map = new InteractiveMap('map', {
-      behaviour: 'buttonFirst',
-      mapProvider: mapProviderMock,
-      mapViewQueryParam: 'mv',
-      manageHistoryState: true,
-      preserveStateOnClose: preserve
-    })
-    jest.spyOn(map, 'removeApp').mockImplementation(() => {})
-    jest.spyOn(map, 'hideApp').mockImplementation(() => {})
-    map._handleExitClick()
-    expect(map[called]).toHaveBeenCalled()
-    expect(map[notCalled]).not.toHaveBeenCalled()
-    expect(history.replaceState).toHaveBeenCalled()
-  })
+  ])(
+    'preserveStateOnClose=%s: calls %s and replaces URL',
+    (preserve, called, notCalled) => {
+      jest.spyOn(history, 'replaceState').mockImplementation(() => {})
+      const map = new InteractiveMap('map', {
+        behaviour: 'buttonFirst',
+        mapProvider: mapProviderMock,
+        mapViewQueryParam: 'mv',
+        manageHistoryState: true,
+        preserveStateOnClose: preserve
+      })
+      jest.spyOn(map, 'removeApp').mockImplementation(() => {})
+      jest.spyOn(map, 'hideApp').mockImplementation(() => {})
+      map._handleExitClick()
+      expect(map[called]).toHaveBeenCalled()
+      expect(map[notCalled]).not.toHaveBeenCalled()
+      expect(history.replaceState).toHaveBeenCalled()
+    }
+  )
 
   it('calls history.back() when history.state.isBack is true', () => {
     jest.spyOn(history, 'back').mockImplementation(() => {})
-    Object.defineProperty(history, 'state', { value: { isBack: true }, writable: true, configurable: true })
+    Object.defineProperty(history, 'state', {
+      value: { isBack: true },
+      writable: true,
+      configurable: true
+    })
     const map = new InteractiveMap('map', {
       behaviour: 'buttonFirst',
       mapProvider: mapProviderMock,
@@ -370,14 +532,20 @@ describe('InteractiveMap — _handleExitClick', () => {
     })
     map._handleExitClick()
     expect(history.back).toHaveBeenCalled()
-    Object.defineProperty(history, 'state', { value: null, writable: true, configurable: true })
+    Object.defineProperty(history, 'state', {
+      value: null,
+      writable: true,
+      configurable: true
+    })
   })
 
   it('skips all history when manageHistoryState is false', () => {
     jest.spyOn(history, 'back').mockImplementation(() => {})
     jest.spyOn(history, 'replaceState').mockImplementation(() => {})
     const map = new InteractiveMap('map', {
-      behaviour: 'buttonFirst', mapProvider: mapProviderMock, manageHistoryState: false
+      behaviour: 'buttonFirst',
+      mapProvider: mapProviderMock,
+      manageHistoryState: false
     })
     map._handleExitClick()
     expect(history.back).not.toHaveBeenCalled()
@@ -400,7 +568,11 @@ describe('InteractiveMap — _handleExitClick', () => {
 
   it('returns early without calling history.back() when _isClosingViaBack is already true', () => {
     jest.spyOn(history, 'back').mockImplementation(() => {})
-    Object.defineProperty(history, 'state', { value: { isBack: true }, writable: true, configurable: true })
+    Object.defineProperty(history, 'state', {
+      value: { isBack: true },
+      writable: true,
+      configurable: true
+    })
     const map = new InteractiveMap('map', {
       behaviour: 'buttonFirst',
       mapProvider: mapProviderMock,
@@ -410,22 +582,36 @@ describe('InteractiveMap — _handleExitClick', () => {
     map._isClosingViaBack = true
     map._handleExitClick()
     expect(history.back).not.toHaveBeenCalled()
-    Object.defineProperty(history, 'state', { value: null, writable: true, configurable: true })
+    Object.defineProperty(history, 'state', {
+      value: null,
+      writable: true,
+      configurable: true
+    })
   })
 
   it('resets _isClosingViaBack after 1000ms safety-net timeout', () => {
     jest.useFakeTimers()
     jest.spyOn(history, 'back').mockImplementation(() => {})
-    Object.defineProperty(history, 'state', { value: { isBack: true }, writable: true, configurable: true })
+    Object.defineProperty(history, 'state', {
+      value: { isBack: true },
+      writable: true,
+      configurable: true
+    })
     const map = new InteractiveMap('map', {
-      behaviour: 'buttonFirst', mapProvider: mapProviderMock, manageHistoryState: true
+      behaviour: 'buttonFirst',
+      mapProvider: mapProviderMock,
+      manageHistoryState: true
     })
     map._handleExitClick()
     expect(map._isClosingViaBack).toBe(true)
     jest.advanceTimersByTime(1000)
     expect(map._isClosingViaBack).toBe(false)
     jest.useRealTimers()
-    Object.defineProperty(history, 'state', { value: null, writable: true, configurable: true })
+    Object.defineProperty(history, 'state', {
+      value: null,
+      writable: true,
+      configurable: true
+    })
   })
 })
 
@@ -437,7 +623,10 @@ describe('InteractiveMap — hideApp and showApp', () => {
 
   it('hideApp: hides element, focuses button, restores title, emits APP_CLOSED', () => {
     document.title = 'Map View: Original Page Title'
-    const map = new InteractiveMap('map', { behaviour: 'buttonFirst', mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'buttonFirst',
+      mapProvider: mapProviderMock
+    })
     map._openButton = mockButtonInstance
     map.hideApp()
     expect(map._isHidden).toBe(true)
@@ -445,7 +634,9 @@ describe('InteractiveMap — hideApp and showApp', () => {
     expect(mockButtonInstance.removeAttribute).toHaveBeenCalledWith('style')
     expect(mockButtonInstance.focus).toHaveBeenCalled()
     expect(document.title).toBe('Original Page Title')
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_CLOSED, { statePreserved: true })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_CLOSED, {
+      statePreserved: true
+    })
   })
 
   it('hideApp: works without _openButton', () => {
@@ -456,7 +647,10 @@ describe('InteractiveMap — hideApp and showApp', () => {
   })
 
   it('showApp: shows element, clears _isHidden, hides button, updates DOM, emits APP_OPENED', () => {
-    const map = new InteractiveMap('map', { behaviour: 'buttonFirst', mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'buttonFirst',
+      mapProvider: mapProviderMock
+    })
     map._isHidden = true
     map._openButton = mockButtonInstance
     map.rootEl.style.display = 'none'
@@ -465,7 +659,10 @@ describe('InteractiveMap — hideApp and showApp', () => {
     expect(map.rootEl.style.display).toBe('')
     expect(mockButtonInstance.style.display).toBe('none')
     expect(updateDOMState).toHaveBeenCalledWith(map)
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_OPENED, { statePreserved: true, isFullscreen: false })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_OPENED, {
+      statePreserved: true,
+      isFullscreen: false
+    })
   })
 
   it('showApp: works without _openButton', () => {
@@ -520,15 +717,22 @@ describe('_removeMapParamFromUrl', () => {
 
   beforeEach(() => {
     document.body.innerHTML = MAP_ROOT_HTML
-    map = new InteractiveMap('map', { mapProvider: { load: jest.fn() }, mapViewParamKey: PARAM })
+    map = new InteractiveMap('map', {
+      mapProvider: { load: jest.fn() },
+      mapViewParamKey: PARAM
+    })
   })
 
   it('removes param when followed by another param', () => {
-    expect(map._removeMapParamFromUrl(`${BASE}?${PARAM}=map&foo=1`, PARAM)).toBe(`${BASE}?foo=1`)
+    expect(
+      map._removeMapParamFromUrl(`${BASE}?${PARAM}=map&foo=1`, PARAM)
+    ).toBe(`${BASE}?foo=1`)
   })
 
   it('removes param when it is the last param', () => {
-    expect(map._removeMapParamFromUrl(`${BASE}?foo=1&${PARAM}=map`, PARAM)).toBe(`${BASE}?foo=1`)
+    expect(
+      map._removeMapParamFromUrl(`${BASE}?foo=1&${PARAM}=map`, PARAM)
+    ).toBe(`${BASE}?foo=1`)
   })
 
   it('removes lone param and trailing ?', () => {
@@ -565,9 +769,19 @@ describe('InteractiveMap — Public API Methods', () => {
     expect(map.eventBus.on).toHaveBeenCalledWith('testEvent', cb)
     expect(map.eventBus.off).toHaveBeenCalledWith('testEvent', cb)
     expect(map.eventBus.emit).toHaveBeenCalledWith('customEvent', 123)
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_ADD_MARKER, { id: 'marker-1', coords, options })
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_UPDATE_MARKER, { id: 'marker-1', options })
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_REMOVE_MARKER, 'marker-1')
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_ADD_MARKER, {
+      id: 'marker-1',
+      coords,
+      options
+    })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_UPDATE_MARKER, {
+      id: 'marker-1',
+      options
+    })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(
+      EVENTS.APP_REMOVE_MARKER,
+      'marker-1'
+    )
   })
 
   it('delegates Panel, Button, and Control API calls', () => {
@@ -584,25 +798,61 @@ describe('InteractiveMap — Public API Methods', () => {
     map.setApplicationMode('review', { include: ['mapStyles'] })
     map.setApplicationMode('focus')
     map.clearApplicationMode('review')
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SET_APPLICATION_MODE, { id: 'review', include: ['mapStyles'], exclude: null })
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SET_APPLICATION_MODE, { id: 'focus', include: null, exclude: null })
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_CLEAR_APPLICATION_MODE, 'review')
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_ADD_BUTTON, { id: 'btn1', config: buttonConfig })
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_ADD_PANEL, { id: 'panel1', config: panelConfig })
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_ADD_CONTROL, { id: 'ctrl1', config: controlConfig })
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_REMOVE_PANEL, 'panel1')
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SHOW_PANEL, { id: 'panel2', focus: true })
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_HIDE_PANEL, 'panel3')
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_TOGGLE_BUTTON_STATE, { id: 'btn-1', prop: 'disabled', value: true })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(
+      EVENTS.APP_SET_APPLICATION_MODE,
+      { id: 'review', include: ['mapStyles'], exclude: null }
+    )
+    expect(map.eventBus.emit).toHaveBeenCalledWith(
+      EVENTS.APP_SET_APPLICATION_MODE,
+      { id: 'focus', include: null, exclude: null }
+    )
+    expect(map.eventBus.emit).toHaveBeenCalledWith(
+      EVENTS.APP_CLEAR_APPLICATION_MODE,
+      'review'
+    )
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_ADD_BUTTON, {
+      id: 'btn1',
+      config: buttonConfig
+    })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_ADD_PANEL, {
+      id: 'panel1',
+      config: panelConfig
+    })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_ADD_CONTROL, {
+      id: 'ctrl1',
+      config: controlConfig
+    })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(
+      EVENTS.APP_REMOVE_PANEL,
+      'panel1'
+    )
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SHOW_PANEL, {
+      id: 'panel2',
+      focus: true
+    })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(
+      EVENTS.APP_HIDE_PANEL,
+      'panel3'
+    )
+    expect(map.eventBus.emit).toHaveBeenCalledWith(
+      EVENTS.APP_TOGGLE_BUTTON_STATE,
+      { id: 'btn-1', prop: 'disabled', value: true }
+    )
   })
 
   describe('showPanel — triggeringElement', () => {
-    afterEach(() => { document.body.innerHTML = '' })
+    afterEach(() => {
+      document.body.innerHTML = ''
+    })
 
     it('passes an explicit triggeringElement through unchanged', () => {
       const el = document.createElement('button')
       map.showPanel('panel1', { triggeringElement: el })
-      expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SHOW_PANEL, { id: 'panel1', focus: true, triggeringElement: el })
+      expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SHOW_PANEL, {
+        id: 'panel1',
+        focus: true,
+        triggeringElement: el
+      })
     })
 
     it('auto-captures the currently focused element when none is given', () => {
@@ -610,13 +860,21 @@ describe('InteractiveMap — Public API Methods', () => {
       document.body.appendChild(el)
       el.focus()
       map.showPanel('panel1')
-      expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SHOW_PANEL, { id: 'panel1', focus: true, triggeringElement: el })
+      expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SHOW_PANEL, {
+        id: 'panel1',
+        focus: true,
+        triggeringElement: el
+      })
     })
 
     it('does not fall back to document.body as a triggeringElement', () => {
       document.body.focus?.() // no-op in jsdom, but document.activeElement defaults to body regardless
       map.showPanel('panel1')
-      expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SHOW_PANEL, { id: 'panel1', focus: true, triggeringElement: undefined })
+      expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SHOW_PANEL, {
+        id: 'panel1',
+        focus: true,
+        triggeringElement: undefined
+      })
     })
 
     it('an explicit triggeringElement takes priority over the currently focused element', () => {
@@ -625,16 +883,26 @@ describe('InteractiveMap — Public API Methods', () => {
       focused.focus()
       const explicit = document.createElement('button')
       map.showPanel('panel1', { triggeringElement: explicit })
-      expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SHOW_PANEL, { id: 'panel1', focus: true, triggeringElement: explicit })
+      expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SHOW_PANEL, {
+        id: 'panel1',
+        focus: true,
+        triggeringElement: explicit
+      })
     })
   })
 
   it('setContinueEnabled enables and disables the journey continue button', () => {
     map.setContinueEnabled(true)
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_TOGGLE_BUTTON_STATE, { id: 'journeyContinue', prop: 'disabled', value: false })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(
+      EVENTS.APP_TOGGLE_BUTTON_STATE,
+      { id: 'journeyContinue', prop: 'disabled', value: false }
+    )
 
     map.setContinueEnabled(false)
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_TOGGLE_BUTTON_STATE, { id: 'journeyContinue', prop: 'disabled', value: true })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(
+      EVENTS.APP_TOGGLE_BUTTON_STATE,
+      { id: 'journeyContinue', prop: 'disabled', value: true }
+    )
   })
 
   it('fitToBounds and setView emit correct events', () => {
@@ -642,19 +910,31 @@ describe('InteractiveMap — Public API Methods', () => {
     const center = [-0.1276, 51.5074]
     map.fitToBounds(bbox, { preferPan: true })
     map.setView({ center, zoom: 12 })
-    expect(map.eventBus.emitWhenReady).toHaveBeenCalledWith(EVENTS.MAP_FIT_TO_BOUNDS, bbox, { preferPan: true })
-    expect(map.eventBus.emitWhenReady).toHaveBeenCalledWith(EVENTS.MAP_SET_VIEW, { center, zoom: 12 })
+    expect(map.eventBus.emitWhenReady).toHaveBeenCalledWith(
+      EVENTS.MAP_FIT_TO_BOUNDS,
+      bbox,
+      { preferPan: true }
+    )
+    expect(map.eventBus.emitWhenReady).toHaveBeenCalledWith(
+      EVENTS.MAP_SET_VIEW,
+      { center, zoom: 12 }
+    )
   })
 
   it('resetView emits the reset view event', () => {
     map.resetView()
-    expect(map.eventBus.emitWhenReady).toHaveBeenCalledWith(EVENTS.MAP_RESET_VIEW)
+    expect(map.eventBus.emitWhenReady).toHaveBeenCalledWith(
+      EVENTS.MAP_RESET_VIEW
+    )
   })
 
   it('showHint and dismissHint emit correct events', () => {
     map.showHint('Press <kbd>Enter</kbd> to select', { duration: 2000 })
     map.dismissHint()
-    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SHOW_HINT, { text: 'Press <kbd>Enter</kbd> to select', options: { duration: 2000 } })
+    expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_SHOW_HINT, {
+      text: 'Press <kbd>Enter</kbd> to select',
+      options: { duration: 2000 }
+    })
     expect(map.eventBus.emit).toHaveBeenCalledWith(EVENTS.APP_DISMISS_HINT)
   })
 })
@@ -665,11 +945,15 @@ describe('InteractiveMap — map loading', () => {
   beforeEach(setupBeforeEach)
   afterEach(() => jest.restoreAllMocks())
 
-  const handlerFor = (bus, event) => bus.on.mock.calls.find(([name]) => name === event)?.[1]
+  const handlerFor = (bus, event) =>
+    bus.on.mock.calls.find(([name]) => name === event)?.[1]
   const lastOverlay = () => createLoadingOverlay.mock.results.at(-1).value
 
   it('does not create a loading overlay when enableMapLoading is off', () => {
-    const map = new InteractiveMap('map', { behaviour: 'inline', mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'inline',
+      mapProvider: mapProviderMock
+    })
     expect(map._mapLoading).toBeUndefined()
     expect(createLoadingOverlay).not.toHaveBeenCalled()
   })
@@ -686,19 +970,36 @@ describe('InteractiveMap — map loading', () => {
     })
     await map.loadApp()
 
-    expect(createLoadingOverlay).toHaveBeenCalledWith({ text: 'Loading flood map', timeout: 10000 })
-    expect(lastOverlay().show).toHaveBeenCalledWith({ container: map.rootEl, isFullscreen: true })
+    expect(createLoadingOverlay).toHaveBeenCalledWith({
+      text: 'Loading flood map',
+      timeout: 10000
+    })
+    expect(lastOverlay().show).toHaveBeenCalledWith({
+      container: map.rootEl,
+      isFullscreen: true
+    })
   })
 
   it('passes the overlay to the app so it can move it into its layout', async () => {
-    const map = new InteractiveMap('map', { behaviour: 'inline', enableMapLoading: true, mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'inline',
+      enableMapLoading: true,
+      mapProvider: mapProviderMock
+    })
     await map.loadApp()
 
-    expect(initialiseApp).toHaveBeenCalledWith(map.rootEl, expect.objectContaining({ mapLoading: lastOverlay() }))
+    expect(initialiseApp).toHaveBeenCalledWith(
+      map.rootEl,
+      expect.objectContaining({ mapLoading: lastOverlay() })
+    )
   })
 
   it('dismisses the overlay when the map first finishes loading', () => {
-    const map = new InteractiveMap('map', { behaviour: 'inline', enableMapLoading: true, mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'inline',
+      enableMapLoading: true,
+      mapProvider: mapProviderMock
+    })
 
     handlerFor(map.eventBus, EVENTS.MAP_FIRST_IDLE)()
     expect(lastOverlay().dismiss).toHaveBeenCalled()
@@ -707,7 +1008,11 @@ describe('InteractiveMap — map loading', () => {
   it('dismisses the overlay when the app fails to load', async () => {
     shouldLoadComponent.mockReturnValue(false)
     jest.spyOn(console, 'error').mockImplementation(() => {})
-    const map = new InteractiveMap('map', { behaviour: 'inline', enableMapLoading: true, mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'inline',
+      enableMapLoading: true,
+      mapProvider: mapProviderMock
+    })
     initialiseApp.mockRejectedValueOnce(new Error('fail'))
 
     await expect(map.loadApp()).rejects.toThrow('fail')
@@ -716,7 +1021,11 @@ describe('InteractiveMap — map loading', () => {
 
   it('dismisses the overlay when the app is removed', () => {
     shouldLoadComponent.mockReturnValue(false)
-    const map = new InteractiveMap('map', { behaviour: 'buttonFirst', enableMapLoading: true, mapProvider: mapProviderMock })
+    const map = new InteractiveMap('map', {
+      behaviour: 'buttonFirst',
+      enableMapLoading: true,
+      mapProvider: mapProviderMock
+    })
 
     map.removeApp()
     expect(lastOverlay().dismiss).toHaveBeenCalled()

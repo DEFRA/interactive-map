@@ -4,10 +4,14 @@ import { mapButtons } from '../../renderer/mapButtons.js'
 import * as AppContext from '../../store/appContext' // import the module to mock
 
 // Simple child component to handle isHidden
-const TestChild = ({ isHidden, children, ...props }) => <div {...props}>{children}</div>
+const TestChild = ({ isHidden, children, ...props }) => (
+  <div {...props}>{children}</div>
+)
 
 jest.mock('../MapButton/MapButton.jsx', () => ({
-  MapButton: ({ isHidden }) => <button data-testid='map-button' hidden={isHidden} />
+  MapButton: ({ isHidden }) => (
+    <button data-testid="map-button" hidden={isHidden} />
+  )
 }))
 
 const ACTIONS_SELECTOR = '.im-c-actions'
@@ -29,7 +33,7 @@ describe('Actions component', () => {
   })
 
   it('renders the correct slot-based class', () => {
-    render(<Actions slot='actions'>Content</Actions>)
+    render(<Actions slot="actions">Content</Actions>)
     const container = screen.getByText('Content').closest('div')
     expect(container).toHaveClass('im-c-panel', 'im-c-actions')
   })
@@ -38,15 +42,15 @@ describe('Actions component', () => {
     mockUseApp.openPanels = { key: {} }
     mockUseApp.panelConfig = { key: { mobile: { slot: 'drawer' } } }
 
-    render(<Actions slot='actions'>Content</Actions>)
+    render(<Actions slot="actions">Content</Actions>)
     const container = screen.getByText('Content').closest('div')
     expect(container).toHaveClass('im-c-actions--border-top')
   })
 
   it('renders children correctly', () => {
     render(
-      <Actions slot='actions'>
-        <div data-testid='child'>Child Content</div>
+      <Actions slot="actions">
+        <div data-testid="child">Child Content</div>
       </Actions>
     )
     expect(screen.getByTestId('child')).toBeInTheDocument()
@@ -55,9 +59,13 @@ describe('Actions component', () => {
 
   it('hides the container when all children are hidden', () => {
     render(
-      <Actions slot='actions'>
-        <TestChild isHidden data-testid='child1'>Child 1</TestChild>
-        <TestChild isHidden data-testid='child2'>Child 2</TestChild>
+      <Actions slot="actions">
+        <TestChild isHidden data-testid="child1">
+          Child 1
+        </TestChild>
+        <TestChild isHidden data-testid="child2">
+          Child 2
+        </TestChild>
       </Actions>
     )
     const container = screen.getByTestId('child1').closest(ACTIONS_SELECTOR)
@@ -66,9 +74,13 @@ describe('Actions component', () => {
 
   it('shows the container when at least one child is visible', () => {
     render(
-      <Actions slot='actions'>
-        <TestChild isHidden={false} data-testid='child1'>Child 1</TestChild>
-        <TestChild isHidden data-testid='child2'>Child 2</TestChild>
+      <Actions slot="actions">
+        <TestChild isHidden={false} data-testid="child1">
+          Child 1
+        </TestChild>
+        <TestChild isHidden data-testid="child2">
+          Child 2
+        </TestChild>
       </Actions>
     )
     const container = screen.getByTestId('child1').closest(ACTIONS_SELECTOR)
@@ -77,8 +89,10 @@ describe('Actions component', () => {
 
   it('hides the container when all visible children have variant touch', () => {
     render(
-      <Actions slot='actions'>
-        <TestChild isHidden={false} variant='touch' data-testid='child1'>Child 1</TestChild>
+      <Actions slot="actions">
+        <TestChild isHidden={false} variant="touch" data-testid="child1">
+          Child 1
+        </TestChild>
       </Actions>
     )
     const container = screen.getByTestId('child1').closest(ACTIONS_SELECTOR)
@@ -106,24 +120,42 @@ describe('Actions component', () => {
     }
 
     const renderActionsWith = (appState) => {
-      const items = mapButtons({ slot: 'actions', appState, appConfig, evaluateProp })
-      return render(<Actions slot='actions'>{items.map(i => i.element)}</Actions>)
+      const items = mapButtons({
+        slot: 'actions',
+        appState,
+        appConfig,
+        evaluateProp
+      })
+      return render(
+        <Actions slot="actions">{items.map((i) => i.element)}</Actions>
+      )
     }
 
     it('shows the actions bar when a real mapButtons() button is visible', () => {
-      const appState = { ...baseAppState, buttonConfig: { cancel: { label: 'Cancel', desktop: { slot: 'actions' } } } }
+      const appState = {
+        ...baseAppState,
+        buttonConfig: {
+          cancel: { label: 'Cancel', desktop: { slot: 'actions' } }
+        }
+      }
       renderActionsWith(appState)
-      expect(screen.getByTestId('map-button').closest(ACTIONS_SELECTOR)).not.toHaveClass(HIDDEN_CLASS)
+      expect(
+        screen.getByTestId('map-button').closest(ACTIONS_SELECTOR)
+      ).not.toHaveClass(HIDDEN_CLASS)
     })
 
     it('hides the actions bar when the only real mapButtons() button is hidden', () => {
       const appState = {
         ...baseAppState,
         hiddenButtons: new Set(['cancel']),
-        buttonConfig: { cancel: { label: 'Cancel', desktop: { slot: 'actions' } } }
+        buttonConfig: {
+          cancel: { label: 'Cancel', desktop: { slot: 'actions' } }
+        }
       }
       renderActionsWith(appState)
-      expect(screen.getByTestId('map-button').closest(ACTIONS_SELECTOR)).toHaveClass(HIDDEN_CLASS)
+      expect(
+        screen.getByTestId('map-button').closest(ACTIONS_SELECTOR)
+      ).toHaveClass(HIDDEN_CLASS)
     })
   })
 })

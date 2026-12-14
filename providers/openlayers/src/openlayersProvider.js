@@ -8,7 +8,12 @@ import { supportedShortcuts, DEFAULTS } from './defaults.js'
 import { getViewResolutionConfig, ZOOM_ALIGNMENT } from './utils/zoom.js'
 import { attachMapEvents } from './mapEvents.js'
 import { attachAppEvents, createMapStyleLayer } from './appEvents.js'
-import { getAreaDimensions, getCardinalMove, getExtentFromGeoJSON, getPaddedExtent } from './utils/spatial.js'
+import {
+  getAreaDimensions,
+  getCardinalMove,
+  getExtentFromGeoJSON,
+  getPaddedExtent
+} from './utils/spatial.js'
 import { updateHighlightedFeatures } from './utils/highlightFeatures.js'
 import { SymbolImageCache } from './utils/symbolImages.js'
 import { PatternImageCache } from './utils/patternImages.js'
@@ -76,7 +81,7 @@ export default class OpenLayersProvider extends MapProvider {
    *   (`mapProviderConfig`), event name constants (`events`) and the event emitter for publishing
    *   map events (`eventBus`).
    */
-  constructor ({ mapProviderConfig = {}, events, eventBus }) {
+  constructor({ mapProviderConfig = {}, events, eventBus }) {
     super()
     this.events = events
     this.eventBus = eventBus
@@ -94,13 +99,13 @@ export default class OpenLayersProvider extends MapProvider {
     Object.assign(this, mapProviderConfig)
   }
 
-  get name () {
+  get name() {
     return 'OpenLayersProvider'
   }
 
   // Unlike MapLibre, initMap() awaits the OL style/sprite fetch before constructing the map, so
   // the base map is already loaded by the time this.map is set.
-  isBaseMapReady () {
+  isBaseMapReady() {
     return Boolean(this.map)
   }
 
@@ -110,8 +115,19 @@ export default class OpenLayersProvider extends MapProvider {
    * @param {MapInitConfig} config - Map initialization configuration.
    * @returns {Promise<void>}
    */
-  async initMap (config) {
-    const { container, padding, mapStyle, mapSize, center, zoom, bounds, minZoom, maxZoom, pixelRatio } = config
+  async initMap(config) {
+    const {
+      container,
+      padding,
+      mapStyle,
+      mapSize,
+      center,
+      zoom,
+      bounds,
+      minZoom,
+      maxZoom,
+      pixelRatio
+    } = config
     const { transformRequest } = config
     /** @type {string | undefined} */
     this.mapStyleId = mapStyle?.id
@@ -119,9 +135,14 @@ export default class OpenLayersProvider extends MapProvider {
     this.mapSize = mapSize
     const { events, eventBus } = this
 
-    const { layer: tileLayer, source } = await createMapStyleLayer(mapStyle, transformRequest)
+    const { layer: tileLayer, source } = await createMapStyleLayer(
+      mapStyle,
+      transformRequest
+    )
 
-    const viewResolutions = getViewResolutionConfig(this.zoomAlignment ?? ZOOM_ALIGNMENT.UK)
+    const viewResolutions = getViewResolutionConfig(
+      this.zoomAlignment ?? ZOOM_ALIGNMENT.UK
+    )
 
     // A View with no center never renders a frame, so 'rendercomplete' below (which applies
     // `bounds`) would never fire — fall back to the bounds' own center so it can.
@@ -166,14 +187,15 @@ export default class OpenLayersProvider extends MapProvider {
     })
 
     /** @type {ReturnType<typeof attachAppEvents> | null} */
-    this.appEventHandles = attachAppEvents({
-      mapProvider: this,
-      transformRequest,
-      events,
-      eventBus,
-      map,
-      onBaseSourceChange: this.mapEventHandles.setSource
-    }) || []
+    this.appEventHandles =
+      attachAppEvents({
+        mapProvider: this,
+        transformRequest,
+        events,
+        eventBus,
+        map,
+        onBaseSourceChange: this.mapEventHandles.setSource
+      }) || []
 
     /** @type {OlMap | null} */
     this.map = map
@@ -190,7 +212,7 @@ export default class OpenLayersProvider extends MapProvider {
   }
 
   /** Destroy the map and clean up resources. */
-  destroyMap () {
+  destroyMap() {
     this.mapEventHandles?.remove()
     this.appEventHandles?.remove()
 
@@ -219,8 +241,8 @@ export default class OpenLayersProvider extends MapProvider {
    * @param {{ center?: [number, number], zoom?: number }} options - View options: center coordinates
    *   [easting, northing] and zoom level.
    */
-  setView ({ center, zoom }) {
-    /** @type {View} */ (this.view).animate({
+  setView({ center, zoom }) {
+    ;/** @type {View} */ (this.view).animate({
       center: center ?? /** @type {View} */ (this.view).getCenter(),
       zoom: zoom ?? /** @type {View} */ (this.view).getZoom(),
       duration: DEFAULTS.animationDuration
@@ -232,9 +254,11 @@ export default class OpenLayersProvider extends MapProvider {
    *
    * @param {number} zoomDelta - Amount to zoom in.
    */
-  zoomIn (zoomDelta) {
-    /** @type {View} */ (this.view).animate({
-      zoom: /** @type {number} */ (/** @type {View} */ (this.view).getZoom()) + zoomDelta,
+  zoomIn(zoomDelta) {
+    ;/** @type {View} */ (this.view).animate({
+      zoom:
+        /** @type {number} */ (/** @type {View} */ (this.view).getZoom()) +
+        zoomDelta,
       duration: DEFAULTS.animationDuration
     })
   }
@@ -244,9 +268,11 @@ export default class OpenLayersProvider extends MapProvider {
    *
    * @param {number} zoomDelta - Amount to zoom out.
    */
-  zoomOut (zoomDelta) {
-    /** @type {View} */ (this.view).animate({
-      zoom: /** @type {number} */ (/** @type {View} */ (this.view).getZoom()) - zoomDelta,
+  zoomOut(zoomDelta) {
+    ;/** @type {View} */ (this.view).animate({
+      zoom:
+        /** @type {number} */ (/** @type {View} */ (this.view).getZoom()) -
+        zoomDelta,
       duration: DEFAULTS.animationDuration
     })
   }
@@ -256,14 +282,17 @@ export default class OpenLayersProvider extends MapProvider {
    *
    * @param {[number, number]} offset - Pixel offset [x, y].
    */
-  panBy (offset) {
+  panBy(offset) {
     const view = /** @type {View} */ (this.view)
     // The view is created with a centre and resolutions
     const center = /** @type {Coordinate} */ (view.getCenter())
     const resolution = /** @type {number} */ (view.getResolution())
     // Pixel x/y → easting increases right, northing increases up (flip y)
     view.animate({
-      center: [center[0] + offset[0] * resolution, center[1] - offset[1] * resolution],
+      center: [
+        center[0] + offset[0] * resolution,
+        center[1] - offset[1] * resolution
+      ],
       duration: DEFAULTS.animationDuration
     })
   }
@@ -275,10 +304,13 @@ export default class OpenLayersProvider extends MapProvider {
    * @param {{ padding?: { top: number, right: number, bottom: number, left: number } }} [options] - `padding`
    *   is extra space in pixels kept around the bounds, inside the view's padding.
    */
-  fitToBounds (bounds, { padding } = {}) {
+  fitToBounds(bounds, { padding } = {}) {
     const view = /** @type {View} */ (this.view)
     const extent = Array.isArray(bounds) ? bounds : getExtentFromGeoJSON(bounds)
-    view.fit(extent, { duration: DEFAULTS.animationDuration, ...(padding && { padding: toPaddingArray(padding) }) })
+    view.fit(extent, {
+      duration: DEFAULTS.animationDuration,
+      ...(padding && { padding: toPaddingArray(padding) })
+    })
   }
 
   /**
@@ -286,8 +318,8 @@ export default class OpenLayersProvider extends MapProvider {
    *
    * @param {{ top?: number, bottom?: number, left?: number, right?: number }} padding - Padding in pixels.
    */
-  setPadding (padding) {
-    /** @type {View} */ (this.view).padding = toPaddingArray(padding)
+  setPadding(padding) {
+    ;/** @type {View} */ (this.view).padding = toPaddingArray(padding)
   }
 
   // ==========================
@@ -299,9 +331,11 @@ export default class OpenLayersProvider extends MapProvider {
    *
    * @returns {[number, number]}
    */
-  getCenter () {
+  getCenter() {
     // The view is created with a centre
-    const center = /** @type {Coordinate} */ (/** @type {View} */ (this.view).getCenter())
+    const center = /** @type {Coordinate} */ (
+      /** @type {View} */ (this.view).getCenter()
+    )
     const p = DEFAULTS.coordinatePrecision
     return [
       Math.round(center[0] * Math.pow(10, p)) / Math.pow(10, p),
@@ -314,7 +348,7 @@ export default class OpenLayersProvider extends MapProvider {
    *
    * @returns {number}
    */
-  getZoom () {
+  getZoom() {
     return /** @type {number} */ (/** @type {View} */ (this.view).getZoom())
   }
 
@@ -323,9 +357,13 @@ export default class OpenLayersProvider extends MapProvider {
    *
    * @returns {[number, number, number, number]}
    */
-  getBounds () {
-    const extent = /** @type {View} */ (this.view).calculateExtent(/** @type {OlMap} */ (this.map).getSize())
-    return /** @type {[number, number, number, number]} */ (extent.map(n => Math.round(n * 100) / 100))
+  getBounds() {
+    const extent = /** @type {View} */ (this.view).calculateExtent(
+      /** @type {OlMap} */ (this.map).getSize()
+    )
+    return /** @type {[number, number, number, number]} */ (
+      extent.map((n) => Math.round(n * 100) / 100)
+    )
   }
 
   /**
@@ -336,7 +374,7 @@ export default class OpenLayersProvider extends MapProvider {
    *   sorted closest-first.
    * @returns {MapFeature[]}
    */
-  getFeaturesAtPoint (point, options) {
+  getFeaturesAtPoint(point, options) {
     return queryFeatures(/** @type {OlMap} */ (this.map), point, options)
   }
 
@@ -351,14 +389,26 @@ export default class OpenLayersProvider extends MapProvider {
    * @returns {Polygon|MultiPolygon|null} A GeoJSON Polygon or MultiPolygon geometry, or null if no fragments
    *   were found.
    */
-  getFeatureGeometry (layerId, featureId, idProperty) {
+  getFeatureGeometry(layerId, featureId, idProperty) {
     // Assumes the layer's fragments are polygons
     const fragments = /** @type {Array<Polygon | MultiPolygon>} */ (
-      collectTileFragments(/** @type {OlMap} */ (this.map), layerId, featureId, idProperty))
-    if (fragments.length === 0) { return null }
-    if (fragments.length === 1) { return fragments[0] }
+      collectTileFragments(
+        /** @type {OlMap} */ (this.map),
+        layerId,
+        featureId,
+        idProperty
+      )
+    )
+    if (fragments.length === 0) {
+      return null
+    }
+    if (fragments.length === 1) {
+      return fragments[0]
+    }
     /** @type {Position[][][]} */
-    const coords = fragments.flatMap(g => g.type === 'MultiPolygon' ? g.coordinates : [g.coordinates])
+    const coords = fragments.flatMap((g) =>
+      g.type === 'MultiPolygon' ? g.coordinates : [g.coordinates]
+    )
     return { type: 'MultiPolygon', coordinates: coords }
   }
 
@@ -368,7 +418,7 @@ export default class OpenLayersProvider extends MapProvider {
    *
    * @param {string[]} layerIds
    */
-  setHoverCursor (layerIds) {
+  setHoverCursor(layerIds) {
     if (!this.map) {
       return
     }
@@ -383,7 +433,7 @@ export default class OpenLayersProvider extends MapProvider {
    * @param {string[]} layerIds
    * @returns {MapFeature[]}
    */
-  getVisibleFeatures (layerIds) {
+  getVisibleFeatures(layerIds) {
     return getVisibleFeatures(/** @type {OlMap} */ (this.map), layerIds)
   }
 
@@ -397,10 +447,16 @@ export default class OpenLayersProvider extends MapProvider {
    * @param {Record<string, HighlightStyle> | null} stylesMap - Style configuration for highlighting.
    * @returns {[number, number, number, number] | null} The bounds of the selected features.
    */
-  updateHighlightedFeatures (selectedFeatures, activeFeatures, stylesMap) {
+  updateHighlightedFeatures(selectedFeatures, activeFeatures, stylesMap) {
     /** @type {HighlightArgs | undefined} */
     this._lastHighlightArgs = { selectedFeatures, activeFeatures, stylesMap }
-    return updateHighlightedFeatures(this.map, selectedFeatures, activeFeatures, stylesMap, this.symbolImages)
+    return updateHighlightedFeatures(
+      this.map,
+      selectedFeatures,
+      activeFeatures,
+      stylesMap,
+      this.symbolImages
+    )
   }
 
   /**
@@ -409,12 +465,19 @@ export default class OpenLayersProvider extends MapProvider {
    * layer's source, so highlights would otherwise be lost silently until the next selection
    * change.
    */
-  reapplyHighlights () {
+  reapplyHighlights() {
     if (!this._lastHighlightArgs) {
       return
     }
-    const { selectedFeatures, activeFeatures, stylesMap } = this._lastHighlightArgs
-    updateHighlightedFeatures(this.map, selectedFeatures, activeFeatures, stylesMap, this.symbolImages)
+    const { selectedFeatures, activeFeatures, stylesMap } =
+      this._lastHighlightArgs
+    updateHighlightedFeatures(
+      this.map,
+      selectedFeatures,
+      activeFeatures,
+      stylesMap,
+      this.symbolImages
+    )
   }
 
   // ==========================
@@ -431,9 +494,18 @@ export default class OpenLayersProvider extends MapProvider {
    * @param {number} [pixelRatio] - defaults to the map's current pixel ratio
    * @returns {Promise<void>}
    */
-  async addSymbolsToMap (symbolConfigs, mapStyle, symbolRegistry,
-    pixelRatio = /** @type {OlMap} */ (this.map).getPixelRatio() || 1) {
-    return this.symbolImages.registerSymbols(symbolConfigs, mapStyle, symbolRegistry, pixelRatio)
+  async addSymbolsToMap(
+    symbolConfigs,
+    mapStyle,
+    symbolRegistry,
+    pixelRatio = /** @type {OlMap} */ (this.map).getPixelRatio() || 1
+  ) {
+    return this.symbolImages.registerSymbols(
+      symbolConfigs,
+      mapStyle,
+      symbolRegistry,
+      pixelRatio
+    )
   }
 
   /**
@@ -442,7 +514,7 @@ export default class OpenLayersProvider extends MapProvider {
    * @param {string} imageId
    * @returns {HTMLCanvasElement|undefined}
    */
-  getSymbolImage (imageId) {
+  getSymbolImage(imageId) {
     return this.symbolImages.getImage(imageId)
   }
 
@@ -453,7 +525,7 @@ export default class OpenLayersProvider extends MapProvider {
    * @param {string} imageId
    * @returns {string|undefined}
    */
-  getSymbolDataUri (imageId) {
+  getSymbolDataUri(imageId) {
     return this.symbolImages.getDataUri(imageId)
   }
 
@@ -467,9 +539,18 @@ export default class OpenLayersProvider extends MapProvider {
    * @param {number} [pixelRatio] - defaults to the map's current pixel ratio
    * @returns {Promise<void>}
    */
-  async addPatternsToMap (patternConfigs, mapStyleId, patternRegistry,
-    pixelRatio = /** @type {OlMap} */ (this.map).getPixelRatio() || 1) {
-    return this.patternImages.registerPatterns(patternConfigs, mapStyleId, patternRegistry, pixelRatio)
+  async addPatternsToMap(
+    patternConfigs,
+    mapStyleId,
+    patternRegistry,
+    pixelRatio = /** @type {OlMap} */ (this.map).getPixelRatio() || 1
+  ) {
+    return this.patternImages.registerPatterns(
+      patternConfigs,
+      mapStyleId,
+      patternRegistry,
+      pixelRatio
+    )
   }
 
   /**
@@ -478,7 +559,7 @@ export default class OpenLayersProvider extends MapProvider {
    * @param {string} imageId
    * @returns {import('ol/style/Fill.js').default|undefined}
    */
-  getPatternFill (imageId) {
+  getPatternFill(imageId) {
     return this.patternImages.getFill(imageId)
   }
 
@@ -489,7 +570,7 @@ export default class OpenLayersProvider extends MapProvider {
    * @param {EncodedExpression[] | null} filter
    * @returns {FeatureFilter | null}
    */
-  buildFilterEvaluator (filter) {
+  buildFilterEvaluator(filter) {
     return buildFilterEvaluator(filter)
   }
 
@@ -499,7 +580,7 @@ export default class OpenLayersProvider extends MapProvider {
    * @param {string} normalImageId
    * @returns {string|null}
    */
-  getActiveSymbolImageId (normalImageId) {
+  getActiveSymbolImageId(normalImageId) {
     return this.symbolImages.getActiveImageId(normalImageId)
   }
 
@@ -509,7 +590,7 @@ export default class OpenLayersProvider extends MapProvider {
    * @param {string} normalImageId
    * @returns {string|null}
    */
-  getSelectedSymbolImageId (normalImageId) {
+  getSelectedSymbolImageId(normalImageId) {
     return this.symbolImages.getSelectedImageId(normalImageId)
   }
 
@@ -522,7 +603,7 @@ export default class OpenLayersProvider extends MapProvider {
    *
    * @returns {string}
    */
-  getAreaDimensions () {
+  getAreaDimensions() {
     return getAreaDimensions(getPaddedExtent(/** @type {OlMap} */ (this.map)))
   }
 
@@ -533,7 +614,7 @@ export default class OpenLayersProvider extends MapProvider {
    * @param {[number, number]} to - End coordinates [easting, northing].
    * @returns {string}
    */
-  getCardinalMove (from, to) {
+  getCardinalMove(from, to) {
     return getCardinalMove(from, to)
   }
 
@@ -542,8 +623,10 @@ export default class OpenLayersProvider extends MapProvider {
    *
    * @returns {number}
    */
-  getResolution () {
-    return /** @type {number} */ (/** @type {View} */ (this.view).getResolution())
+  getResolution() {
+    return /** @type {number} */ (
+      /** @type {View} */ (this.view).getResolution()
+    )
   }
 
   /**
@@ -552,7 +635,7 @@ export default class OpenLayersProvider extends MapProvider {
    * @param {[number, number]} coords - Map coordinates [easting, northing].
    * @returns {{ x: number, y: number }} Screen pixel position.
    */
-  mapToScreen (coords) {
+  mapToScreen(coords) {
     if (!this.map) {
       return { x: 0, y: 0 }
     }
@@ -569,8 +652,10 @@ export default class OpenLayersProvider extends MapProvider {
    * @param {{ x: number, y: number }} point - Screen pixel position.
    * @returns {[number, number]} Map coordinates [easting, northing].
    */
-  screenToMap (point) {
+  screenToMap(point) {
     const map = /** @type {OlMap} */ (this.map)
-    return /** @type {[number, number]} */ (map.getCoordinateFromPixel([point.x, point.y]))
+    return /** @type {[number, number]} */ (
+      map.getCoordinateFromPixel([point.x, point.y])
+    )
   }
 }

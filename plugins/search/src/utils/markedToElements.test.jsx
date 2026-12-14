@@ -1,7 +1,8 @@
 import { render } from '@testing-library/react'
 import { markedToElements } from './markedToElements'
 
-const renderMarked = (marked) => render(<span>{markedToElements(marked)}</span>).container.firstChild
+const renderMarked = (marked) =>
+  render(<span>{markedToElements(marked)}</span>).container.firstChild
 
 describe('markedToElements', () => {
   test('renders <mark> tags as mark elements', () => {
@@ -23,7 +24,9 @@ describe('markedToElements', () => {
   test('renders markup inside a mark as text', () => {
     const label = renderMarked('<mark><img src=x onerror="alert(1)"></mark>')
     expect(label.querySelector('img')).toBeNull()
-    expect(label.querySelector('mark').textContent).toBe('<img src=x onerror="alert(1)">')
+    expect(label.querySelector('mark').textContent).toBe(
+      '<img src=x onerror="alert(1)">'
+    )
   })
 
   test('renders mark tags with attributes as text', () => {

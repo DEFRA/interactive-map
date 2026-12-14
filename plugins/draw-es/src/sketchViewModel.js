@@ -22,10 +22,14 @@ export const createSketchViewModel = ({ mapProvider }) => {
   const { view } = mapProvider
 
   // Casts: a graphics layer's collection has an items array at runtime (see CollectionWithItems)
-  const sketchLayer = /** @type {DrawEsGraphicsLayer} */ (new GraphicsLayer({ id: 'sketchLayer' }))
+  const sketchLayer = /** @type {DrawEsGraphicsLayer} */ (
+    new GraphicsLayer({ id: 'sketchLayer' })
+  )
   view.map.add(sketchLayer)
 
-  const emptySketchLayer = /** @type {DrawEsGraphicsLayer} */ (new GraphicsLayer({ id: 'emptySketchLayer' }))
+  const emptySketchLayer = /** @type {DrawEsGraphicsLayer} */ (
+    new GraphicsLayer({ id: 'emptySketchLayer' })
+  )
   view.map.add(emptySketchLayer)
 
   const sketchViewModel = new SketchViewModel({

@@ -18,7 +18,9 @@ describe('checkDeviceSupport', () => {
   it('returns true when device is supported', () => {
     config = {
       mapProvider: {
-        checkDeviceCapabilities: jest.fn().mockReturnValue({ isSupported: true })
+        checkDeviceCapabilities: jest
+          .fn()
+          .mockReturnValue({ isSupported: true })
       },
       deviceNotSupportedText: 'Not supported'
     }

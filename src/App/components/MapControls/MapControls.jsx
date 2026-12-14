@@ -26,13 +26,36 @@ const DIRECTIONS = [
 
 /** @type {ZoomAction[]} */
 const ZOOM_ACTIONS = [
-  { id: 'nudgeZoomIn', label: 'Zoom in', announceLabel: 'Zoomed in', method: 'zoomIn' },
-  { id: 'nudgeZoomOut', label: 'Zoom out', announceLabel: 'Zoomed out', method: 'zoomOut' }
+  {
+    id: 'nudgeZoomIn',
+    label: 'Zoom in',
+    announceLabel: 'Zoomed in',
+    method: 'zoomIn'
+  },
+  {
+    id: 'nudgeZoomOut',
+    label: 'Zoom out',
+    announceLabel: 'Zoomed out',
+    method: 'zoomOut'
+  }
 ]
 
 export const MapControls = () => {
-  const { id: appId, mapProvider, panDelta, nudgePanDelta, zoomDelta, nudgeZoomDelta } = useConfig()
-  const { dispatch, expandedButtons, nudgeStepSize, interfaceType, layoutRefs } = useApp()
+  const {
+    id: appId,
+    mapProvider,
+    panDelta,
+    nudgePanDelta,
+    zoomDelta,
+    nudgeZoomDelta
+  } = useConfig()
+  const {
+    dispatch,
+    expandedButtons,
+    nudgeStepSize,
+    interfaceType,
+    layoutRefs
+  } = useApp()
   const { isAtMaxZoom, isAtMinZoom } = useMap()
   const { announce } = useService()
 
@@ -64,7 +87,9 @@ export const MapControls = () => {
   // arrow keys right after without an extra click into the map first.
   const returnFocusToViewport = () => {
     if (interfaceType !== 'keyboard') {
-      requestAnimationFrame(() => layoutRefs.viewportRef.current?.focus(getFocusOptions(interfaceType)))
+      requestAnimationFrame(() =>
+        layoutRefs.viewportRef.current?.focus(getFocusOptions(interfaceType))
+      )
     }
   }
 
@@ -101,7 +126,11 @@ export const MapControls = () => {
       return
     }
 
-    const amount = resolveStepAmount(effectiveIsLargeStep, nudgePanDelta, panDelta)
+    const amount = resolveStepAmount(
+      effectiveIsLargeStep,
+      nudgePanDelta,
+      panDelta
+    )
     mapProvider.panBy([dx * amount, dy * amount])
     announce(`${effectiveActionWord}d ${verb}`)
     returnFocusToViewport()
@@ -145,16 +174,24 @@ export const MapControls = () => {
   const containerClassName = [
     'im-c-map-controls',
     !isOpen && 'im-c-map-controls--collapsed'
-  ].filter(Boolean).join(' ')
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   const directionsGroup = (
-    <div key='directions' role='group' aria-label='Direction controls' className='im-c-map-controls__directions'>{/* NOSONAR - div with role="group" is correct for a button group */}
+    <div
+      key="directions"
+      role="group"
+      aria-label="Direction controls"
+      className="im-c-map-controls__directions"
+    >
+      {/* NOSONAR - div with role="group" is correct for a button group */}
       {DIRECTIONS.map(({ id, verb, dx, dy }) => (
         <MapButton
           key={id}
           buttonId={id}
           label={`${actionWord} ${verb}`}
-          iconId='chevron'
+          iconId="chevron"
           onClick={() => handlePan(dx, dy, verb)}
         />
       ))}
@@ -167,8 +204,13 @@ export const MapControls = () => {
           (longer ticks + a centre dot when active), not a different icon/concept, so
           it doesn't carry any of the meaning aria-pressed already conveys on its own. */}
       <MapButton
-        buttonId='nudgeStepToggle'
-        label={<>Precision <span aria-hidden='true'>({isLargeStep ? 'Off' : 'On'})</span></>}
+        buttonId="nudgeStepToggle"
+        label={
+          <>
+            Precision{' '}
+            <span aria-hidden="true">({isLargeStep ? 'Off' : 'On'})</span>
+          </>
+        }
         iconId={isLargeStep ? 'precision' : 'precision-active'}
         isPressed={!isLargeStep}
         onClick={handleToggleStep}
@@ -177,7 +219,13 @@ export const MapControls = () => {
   )
 
   const zoomGroup = (
-    <div key='zoom' role='group' aria-label='Zoom controls' className='im-c-map-controls__zoom'>{/* NOSONAR - div with role="group" is correct for a button group */}
+    <div
+      key="zoom"
+      role="group"
+      aria-label="Zoom controls"
+      className="im-c-map-controls__zoom"
+    >
+      {/* NOSONAR - div with role="group" is correct for a button group */}
       {ZOOM_ACTIONS.map(({ id, label, announceLabel, method }) => (
         <MapButton
           key={id}
@@ -192,7 +240,13 @@ export const MapControls = () => {
   )
 
   return (
-    <div id={`${appId}-map-controls-content`} className={containerClassName} onKeyDown={handleContainerKeyDown} data-map-keyboard-scope>{/* NOSONAR - only catches arrow-key bubbling from the real, already-focusable button descendants below; the div itself needs no role/tabIndex */}
+    <div
+      id={`${appId}-map-controls-content`}
+      className={containerClassName}
+      onKeyDown={handleContainerKeyDown}
+      data-map-keyboard-scope
+    >
+      {/* NOSONAR - only catches arrow-key bubbling from the real, already-focusable button descendants below; the div itself needs no role/tabIndex */}
       {directionsGroup}
       {zoomGroup}
     </div>

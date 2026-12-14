@@ -9,7 +9,9 @@ Defines a button that can be rendered in the UI at various breakpoints.
 ---
 
 <!-- jsdoc property ButtonDefinition.id -->
+
 ### `id`
+
 **Type:** `string`
 **Required**
 
@@ -19,7 +21,9 @@ Unique button identifier. It's also the id to list in an application mode's `inc
 ---
 
 <!-- jsdoc property ButtonDefinition.label -->
+
 ### `label`
+
 **Type:** `string | ((context: CallbackContext) => string)`
 **Required**
 
@@ -27,13 +31,16 @@ Accessible label. Used for the button label or tooltip if `showLabel` is false. 
 <!-- /jsdoc -->
 
 ```js
-label: (context) => context.appState.isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'
+label: (context) =>
+  context.appState.isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'
 ```
 
 ---
 
 <!-- jsdoc property ButtonDefinition.mobile -->
+
 ### `mobile`
+
 **Type:** `ButtonBreakpointConfig`
 **Required**
 
@@ -43,7 +50,9 @@ Mobile breakpoint configuration. See [Breakpoint Configuration](#breakpoint-conf
 ---
 
 <!-- jsdoc property ButtonDefinition.tablet -->
+
 ### `tablet`
+
 **Type:** `ButtonBreakpointConfig`
 **Required**
 
@@ -53,7 +62,9 @@ Tablet breakpoint configuration. See [Breakpoint Configuration](#breakpoint-conf
 ---
 
 <!-- jsdoc property ButtonDefinition.desktop -->
+
 ### `desktop`
+
 **Type:** `ButtonBreakpointConfig`
 
 Desktop breakpoint configuration. See [Breakpoint Configuration](#breakpoint-configuration) below.
@@ -62,7 +73,9 @@ Desktop breakpoint configuration. See [Breakpoint Configuration](#breakpoint-con
 ---
 
 <!-- jsdoc property ButtonDefinition.iconId -->
+
 ### `iconId`
+
 **Type:** `string`
 
 Icon identifier from the icon registry.
@@ -71,7 +84,9 @@ Icon identifier from the icon registry.
 ---
 
 <!-- jsdoc property ButtonDefinition.iconSvgContent -->
+
 ### `iconSvgContent`
+
 **Type:** `string`
 
 Raw SVG content for the button icon. The outer `<svg>` tag should be excluded.
@@ -80,7 +95,9 @@ Raw SVG content for the button icon. The outer `<svg>` tag should be excluded.
 ---
 
 <!-- jsdoc property ButtonDefinition.group -->
+
 ### `group`
+
 **Type:** `{ label: string, slotOrder?: number }`
 
 Groups this button with other buttons that share the same `label` (kebab-cased) — two or more buttons sharing a group are rendered inside a semantic `<div role="group">` wrapper, collapsing their visual borders into a single grouped unit.
@@ -94,14 +111,16 @@ Groups this button with other buttons that share the same `label` (kebab-cased) 
 { group: { label: 'Zoom controls', slotOrder: 2 }, ... }
 ```
 
-The `order` property on each button's breakpoint config (e.g. `desktop.order`) controls the button's position *within* the group when an explicit sequence is needed. If omitted, buttons appear in their declaration order.
+The `order` property on each button's breakpoint config (e.g. `desktop.order`) controls the button's position _within_ the group when an explicit sequence is needed. If omitted, buttons appear in their declaration order.
 
 > If only one button declares a given group label, it is rendered as a standalone button — no group wrapper — but still at the group's own `slotOrder`.
 
 ---
 
 <!-- jsdoc property ButtonDefinition.panelId -->
+
 ### `panelId`
+
 **Type:** `string`
 
 Associated panel identifier. When set, clicking the button toggles the panel open/closed.
@@ -110,7 +129,9 @@ Associated panel identifier. When set, clicking the button toggles the panel ope
 ---
 
 <!-- jsdoc property ButtonDefinition.ariaControls -->
+
 ### `ariaControls`
+
 **Type:** `string | ((context: CallbackContext) => string)`
 
 Id of a custom control this button toggles, applied as `aria-controls`. Use when the button opens or expands a custom control rendered elsewhere by the plugin. Can be a string or a function that receives the [Context](./context.md) and returns the id.
@@ -125,20 +146,25 @@ ariaControls: (context) => `${context.appConfig.id}-search-form`
 ---
 
 <!-- jsdoc property ButtonDefinition.description -->
+
 ### `description`
+
 **Type:** `string | ((context: CallbackContext) => string | undefined)`
 
 Extra information shown in the button's tooltip, after the label when the label isn't shown, and read by screen readers after the label. Can be a string or a function that receives the [Context](./context.md) and returns the text. When the function returns nothing, the button has no description.
 <!-- /jsdoc -->
 
 ```js
-description: (context) => context.pluginState.isOutOfRange ? 'Zoom in to use this' : undefined
+description: (context) =>
+  context.pluginState.isOutOfRange ? 'Zoom in to use this' : undefined
 ```
 
 ---
 
 <!-- jsdoc property ButtonDefinition.keepFocus -->
+
 ### `keepFocus`
+
 **Type:** `boolean`
 **Default:** `false`
 
@@ -165,7 +191,9 @@ Toggle buttons (`isPressed` / `pressedWhen`) always keep focus regardless of thi
 ---
 
 <!-- jsdoc property ButtonDefinition.menuItems -->
+
 ### `menuItems`
+
 **Type:** `MenuItemDefinition[]`
 
 Array of items to render in a popup menu when the button is clicked. When provided, the button acts as a menu trigger (`aria-haspopup`) rather than invoking `onClick` directly.
@@ -187,7 +215,9 @@ Menu item state (`hidden`, `disabled`, `pressed`) can be controlled at runtime v
 ---
 
 <!-- jsdoc property ButtonDefinition.inline -->
+
 ### `inline`
+
 **Type:** `boolean`
 **Default:** `true`
 
@@ -197,7 +227,9 @@ Whether the button is rendered when the app isn't fullscreen. Set to `false` to 
 ---
 
 <!-- jsdoc property ButtonDefinition.isPressed -->
+
 ### `isPressed`
+
 **Type:** `boolean`
 
 Initial pressed state of the button. Sets `aria-pressed` when provided. Use [`toggleButtonState`](../api.md#togglebuttonstateid-prop-value) to update at runtime.
@@ -208,6 +240,7 @@ Intended for host buttons added via `addButton()`. For plugin buttons, use the r
 ---
 
 ### `isDisabled`
+
 **Type:** `boolean`
 
 Initial disabled state of the button. Sets `aria-disabled` when `true`. Use [`toggleButtonState()`](../api.md#togglebuttonstateid-prop-value) to update at runtime.
@@ -215,6 +248,7 @@ Initial disabled state of the button. Sets `aria-disabled` when `true`. Use [`to
 ---
 
 ### `isHidden`
+
 **Type:** `boolean`
 
 Initial hidden state of the button. Sets `display: none` when `true`. Use [`toggleButtonState()`](../api.md#togglebuttonstateid-prop-value) to update at runtime.
@@ -222,7 +256,9 @@ Initial hidden state of the button. Sets `display: none` when `true`. Use [`togg
 ---
 
 <!-- jsdoc property ButtonDefinition.onClick -->
+
 ### `onClick`
+
 **Type:** `((event: ReactMouseEvent<HTMLElement>, context: CallbackContext) => void) | null`
 
 Click handler for the button. Receives the event and [Context](./context.md).
@@ -243,7 +279,9 @@ The following callbacks are evaluated automatically for plugin-defined buttons o
 ---
 
 <!-- jsdoc property ButtonDefinition.enableWhen -->
+
 ### `enableWhen`
+
 **Type:** `(context: CallbackContext) => boolean`
 
 Callback to determine if the button should be enabled. Returns `true` or `false`. Sets `aria-disabled` accordingly. Only evaluated for plugin-defined buttons; use [`toggleButtonState`](../api.md#togglebuttonstateid-prop-value) for host buttons.
@@ -256,7 +294,9 @@ enableWhen: (context) => context.pluginState.isReady
 ---
 
 <!-- jsdoc property ButtonDefinition.excludeWhen -->
+
 ### `excludeWhen`
+
 **Type:** `(context: CallbackContext) => boolean`
 
 Callback to determine if the button should be excluded from rendering entirely.
@@ -269,7 +309,9 @@ excludeWhen: (context) => !context.appState.hasPermission
 ---
 
 <!-- jsdoc property ButtonDefinition.hiddenWhen -->
+
 ### `hiddenWhen`
+
 **Type:** `(context: CallbackContext) => boolean`
 
 Callback to determine if the button should be hidden. Sets `display: none` if true. Only evaluated for plugin-defined buttons; use [`toggleButtonState`](../api.md#togglebuttonstateid-prop-value) for host buttons.
@@ -282,7 +324,9 @@ hiddenWhen: (context) => context.pluginState.isHidden
 ---
 
 <!-- jsdoc property ButtonDefinition.pressedWhen -->
+
 ### `pressedWhen`
+
 **Type:** `(context: CallbackContext) => boolean`
 
 Callback to determine if the button should appear pressed. Sets `aria-pressed` accordingly. Only evaluated for plugin-defined buttons; use [`toggleButtonState`](../api.md#togglebuttonstateid-prop-value) for host buttons.
@@ -295,6 +339,7 @@ pressedWhen: (context) => context.pluginState.isActive
 ---
 
 ### `expandedWhen`
+
 **Type:** `function`
 
 Callback to determine if the button should appear expanded. Sets `aria-expanded` accordingly. Typically used for buttons that control collapsible content other than a panel.
@@ -306,7 +351,9 @@ expandedWhen: (context) => context.pluginState.isExpanded
 ---
 
 <!-- jsdoc property ButtonDefinition.busyWhen -->
+
 ### `busyWhen`
+
 **Type:** `(context: CallbackContext) => boolean`
 
 Callback to determine if the action behind the button is in progress, for example while a check it depends on is running. Sets `aria-busy` accordingly. Evaluated on every render, like a function label.
@@ -325,7 +372,9 @@ Each breakpoint (`mobile`, `tablet`, `desktop`) accepts the following properties
 ---
 
 <!-- jsdoc property ButtonBreakpointConfig.slot -->
+
 ### `slot`
+
 **Type:** `string`
 **Required**
 
@@ -335,18 +384,22 @@ The [slot](./slots.md) where the button should appear at this breakpoint. Slots 
 ---
 
 <!-- jsdoc property ButtonBreakpointConfig.order -->
+
 ### `order`
+
 **Type:** `number`
 
 For **ungrouped buttons**, this is the button's position within its slot.
 <!-- /jsdoc -->
 
-For **grouped buttons**, this is the button's position *within its group*. The group's position within the slot is controlled by `group.slotOrder` instead. If omitted, buttons appear in their declaration order within the group.
+For **grouped buttons**, this is the button's position _within its group_. The group's position within the slot is controlled by `group.slotOrder` instead. If omitted, buttons appear in their declaration order within the group.
 
 ---
 
 <!-- jsdoc property ButtonBreakpointConfig.showLabel -->
+
 ### `showLabel`
+
 **Type:** `boolean`
 **Default:** `true`
 
@@ -362,7 +415,9 @@ Each object in a button's `menuItems` array supports the following properties:
 ---
 
 <!-- jsdoc property MenuItemDefinition.id -->
+
 ### `id`
+
 **Type:** `string`
 **Required**
 
@@ -372,7 +427,9 @@ Unique identifier for the menu item. Used to control item state via [`toggleButt
 ---
 
 <!-- jsdoc property MenuItemDefinition.label -->
+
 ### `label`
+
 **Type:** `string`
 **Required**
 
@@ -382,7 +439,9 @@ Display text for the item.
 ---
 
 <!-- jsdoc property MenuItemDefinition.onClick -->
+
 ### `onClick`
+
 **Type:** `(e: MouseEvent) => void`
 
 Click handler. Receives the native event as its only argument. Not called when `panelId` is set.
@@ -395,7 +454,9 @@ onClick: (event) => console.log('Item clicked')
 ---
 
 <!-- jsdoc property MenuItemDefinition.iconId -->
+
 ### `iconId`
+
 **Type:** `string`
 
 Icon identifier from the icon registry.
@@ -404,7 +465,9 @@ Icon identifier from the icon registry.
 ---
 
 <!-- jsdoc property MenuItemDefinition.iconSvgContent -->
+
 ### `iconSvgContent`
+
 **Type:** `string`
 
 Raw SVG content for the item icon. The outer `<svg>` tag should be excluded.
@@ -413,7 +476,9 @@ Raw SVG content for the item icon. The outer `<svg>` tag should be excluded.
 ---
 
 <!-- jsdoc property MenuItemDefinition.isPressed -->
+
 ### `isPressed`
+
 **Type:** `boolean`
 
 Initial checked state of the item. When set, the item renders as `menuitemcheckbox` with `aria-checked` reflecting the pressed state. Use [`toggleButtonState`](../api.md#togglebuttonstateid-prop-value) with the item's `id` to update at runtime.
@@ -424,7 +489,9 @@ Intended for host buttons added via `addButton()`. For plugin buttons, use `pres
 ---
 
 <!-- jsdoc property MenuItemDefinition.pressedWhen -->
+
 ### `pressedWhen`
+
 **Type:** `(context: CallbackContext) => boolean`
 
 Reactive callback to determine if the item should appear checked. When set, the item renders as `menuitemcheckbox`. Plugin buttons only.
@@ -437,7 +504,9 @@ pressedWhen: (context) => context.pluginState.selectedOption === 'opt-a'
 ---
 
 <!-- jsdoc property MenuItemDefinition.panelId -->
+
 ### `panelId`
+
 **Type:** `string`
 
 Associated panel identifier. When set, selecting the item opens the panel and moves focus to it. The item's `onClick` is not called.
@@ -446,7 +515,9 @@ Associated panel identifier. When set, selecting the item opens the panel and mo
 ---
 
 <!-- jsdoc property MenuItemDefinition.keepFocus -->
+
 ### `keepFocus`
+
 **Type:** `boolean`
 **Default:** `false`
 

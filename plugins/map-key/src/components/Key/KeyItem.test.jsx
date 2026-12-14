@@ -7,7 +7,7 @@ jest.mock('../../../../../src/utils/getValueForStyle.js', () => ({
 }))
 
 jest.mock('./KeySvg.jsx', () => ({
-  KeySvg: () => <svg data-testid='key-svg' />
+  KeySvg: () => <svg data-testid="key-svg" />
 }))
 
 const mapStyle = { id: 'default' }
@@ -24,13 +24,19 @@ beforeEach(() => {
 
 describe('KeyItem', () => {
   it('renders a dl with the item class', () => {
-    const { container } = render(<KeyItem keyDefinition={baseKeyDefinition} mapStyle={mapStyle} />)
+    const { container } = render(
+      <KeyItem keyDefinition={baseKeyDefinition} mapStyle={mapStyle} />
+    )
     expect(container.querySelector('.im-c-map-key-list__item')).toBeTruthy()
   })
 
   it('renders the symbol dt with the correct class', () => {
-    const { container } = render(<KeyItem keyDefinition={baseKeyDefinition} mapStyle={mapStyle} />)
-    expect(container.querySelector('.im-c-map-key-list__item-symbol')).toBeTruthy()
+    const { container } = render(
+      <KeyItem keyDefinition={baseKeyDefinition} mapStyle={mapStyle} />
+    )
+    expect(
+      container.querySelector('.im-c-map-key-list__item-symbol')
+    ).toBeTruthy()
   })
 
   it('renders KeySvg inside the symbol dt', () => {
@@ -39,8 +45,12 @@ describe('KeyItem', () => {
   })
 
   it('renders the label dd with the correct class', () => {
-    const { container } = render(<KeyItem keyDefinition={baseKeyDefinition} mapStyle={mapStyle} />)
-    expect(container.querySelector('.im-c-map-key-list__item-label')).toBeTruthy()
+    const { container } = render(
+      <KeyItem keyDefinition={baseKeyDefinition} mapStyle={mapStyle} />
+    )
+    expect(
+      container.querySelector('.im-c-map-key-list__item-label')
+    ).toBeTruthy()
   })
 
   it('renders the label text', () => {
@@ -50,7 +60,15 @@ describe('KeyItem', () => {
 
   it('renders the symbol description when getValueForStyle returns a value', () => {
     getValueForStyle.mockReturnValue('A marker symbol')
-    render(<KeyItem keyDefinition={{ ...baseKeyDefinition, symbolDescription: 'A marker symbol' }} mapStyle={mapStyle} />)
+    render(
+      <KeyItem
+        keyDefinition={{
+          ...baseKeyDefinition,
+          symbolDescription: 'A marker symbol'
+        }}
+        mapStyle={mapStyle}
+      />
+    )
     expect(screen.getByText('(A marker symbol)')).toBeTruthy()
   })
 
@@ -61,7 +79,12 @@ describe('KeyItem', () => {
   })
 
   it('calls getValueForStyle with the symbolDescription and mapStyle id', () => {
-    render(<KeyItem keyDefinition={{ ...baseKeyDefinition, symbolDescription: 'desc' }} mapStyle={mapStyle} />)
+    render(
+      <KeyItem
+        keyDefinition={{ ...baseKeyDefinition, symbolDescription: 'desc' }}
+        mapStyle={mapStyle}
+      />
+    )
     expect(getValueForStyle).toHaveBeenCalledWith('desc', 'default')
   })
 })

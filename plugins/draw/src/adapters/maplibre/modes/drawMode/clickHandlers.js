@@ -1,5 +1,9 @@
 import {
-  getSnapInstance, isSnapActive, isSnapEnabled, createSnappedEvent, createSnappedClickEvent
+  getSnapInstance,
+  isSnapActive,
+  isSnapEnabled,
+  createSnappedEvent,
+  createSnappedClickEvent
 } from '../../utils/snapHelpers.js'
 import { attemptPlacement } from '../../../../validation/validateGeometry.js'
 import { CHANGE_PHASE } from '../../../../adapterEvents.js'
@@ -19,10 +23,15 @@ import { CUSTOM_DRAW_EVENTS, MAPBOX_DRAW_EVENTS } from '../../drawEvents.js'
 const placedDrawGeometryChange = (feature, getCoords) => {
   const placed = getCoords(feature).slice(0, -1)
   const type = feature.toGeoJSON().geometry.type
-  const geometry = type === 'Polygon'
-    ? { type: 'Polygon', coordinates: [placed] }
-    : { type: 'LineString', coordinates: placed }
-  return { feature: { type: 'Feature', geometry, properties: {} }, phase: CHANGE_PHASE, vertexIndex: Math.max(0, placed.length - 1) }
+  const geometry =
+    type === 'Polygon'
+      ? { type: 'Polygon', coordinates: [placed] }
+      : { type: 'LineString', coordinates: placed }
+  return {
+    feature: { type: 'Feature', geometry, properties: {} },
+    phase: CHANGE_PHASE,
+    vertexIndex: Math.max(0, placed.length - 1)
+  }
 }
 
 // Fire a commit-level geometrychange for validation, deferred a tick so it runs after
@@ -36,8 +45,13 @@ const placedDrawGeometryChange = (feature, getCoords) => {
 const scheduleDrawValidation = (map, getFeature, getCoords, state) => {
   setTimeout(() => {
     const feature = getFeature(state)
-    if (!feature) { return }
-    map.fire(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, placedDrawGeometryChange(feature, getCoords))
+    if (!feature) {
+      return
+    }
+    map.fire(
+      CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE,
+      placedDrawGeometryChange(feature, getCoords)
+    )
   }, 0)
 }
 
@@ -62,8 +76,12 @@ const createClickHelpers = ({ geometryType, getFeature, getCoords }) => ({
    * @param {DrawMouseEvent} e
    * @returns {boolean}
    */
-  _isIgnorableClick (e) {
-    return e.originalEvent.button > 0 || this.map._undoInProgress || e.originalEvent.target !== this.map.getCanvas()
+  _isIgnorableClick(e) {
+    return (
+      e.originalEvent.button > 0 ||
+      this.map._undoInProgress ||
+      e.originalEvent.target !== this.map.getCanvas()
+    )
   },
 
   // Attempt a placement through the shared placement rules + user callback. On a veto
@@ -76,9 +94,11 @@ const createClickHelpers = ({ geometryType, getFeature, getCoords }) => ({
    * @param {Coord} point - the coordinate about to be placed
    * @returns {boolean}
    */
-  _canPlaceVertex (state, point) {
+  _canPlaceVertex(state, point) {
     const feature = getFeature(state)
-    if (!feature || !point) { return true }
+    if (!feature || !point) {
+      return true
+    }
     const result = attemptPlacement({
       placed: getCoords(feature).slice(0, -1),
       point,
@@ -95,7 +115,7 @@ const createClickHelpers = ({ geometryType, getFeature, getCoords }) => ({
    * @this {DrawModeContext}
    * @param {Coord[]} coords - the placed vertices, then the rubber band
    */
-  dispatchVertexChange (coords) {
+  dispatchVertexChange(coords) {
     // Both polygon ring and LineString store [v0...vN, rubber_band] during drawing — subtract 1 to get placed vertex count
     this.map.fire(CUSTOM_DRAW_EVENTS.VERTEX_CHANGE, {
       numVertices: Math.max(0, coords.length - 1)
@@ -108,23 +128,25 @@ const createClickHelpers = ({ geometryType, getFeature, getCoords }) => ({
    * @this {DrawModeContext}
    * @param {DrawModeState} state
    */
-  emitDrawValidation (state) {
+  emitDrawValidation(state) {
     scheduleDrawValidation(this.map, getFeature, getCoords, state)
   },
 
-  onTap () {
-
-  },
+  onTap() {},
 
   /**
    * @this {DrawModeContext}
    * @param {DrawModeState} state
    * @param {MouseEvent} e
    */
-  onVertexButtonClick (state, e) {
+  onVertexButtonClick(state, e) {
     // Only trigger for the specific add vertex button, and skip during undo
     // (the listener is on the window, and a click's target is an element)
-    if (state.addVertexButtonId && !this.map._undoInProgress && /** @type {Element} */ (e.target).closest(`#${state.addVertexButtonId}`)) {
+    if (
+      state.addVertexButtonId &&
+      !this.map._undoInProgress &&
+      /** @type {Element} */ (e.target).closest(`#${state.addVertexButtonId}`)
+    ) {
       this.doClick(state)
     }
   },
@@ -134,7 +156,7 @@ const createClickHelpers = ({ geometryType, getFeature, getCoords }) => ({
    * @param {DrawModeState} state
    * @param {DrawCreateEvent} e
    */
-  onCreate (state, e) {
+  onCreate(state, e) {
     reidCreatedFeature(this._ctx.api, e.features[0], state.featureId)
   }
 })
@@ -142,7 +164,13 @@ const createClickHelpers = ({ geometryType, getFeature, getCoords }) => ({
 // The click paths themselves: mouse clicks and the simulated crosshair click
 // (touch / keyboard / add-vertex button).
 /** @param {DrawModeDeps} deps */
-const createClickActions = ({ ParentMode, getFeature, getCoords, validateClick, finishOnInvalidClick }) => {
+const createClickActions = ({
+  ParentMode,
+  getFeature,
+  getCoords,
+  validateClick,
+  finishOnInvalidClick
+}) => {
   // Snap is inactive: sync the trailing rubber-band point to the click, then guard
   // against a duplicate-coordinate click reaching ParentMode, which would trigger a
   // changeMode chain and cause a runtime error on coords.length access (polygon).
@@ -166,13 +194,16 @@ const createClickActions = ({ ParentMode, getFeature, getCoords, validateClick, 
      * @param {DrawModeState} state
      * @param {DrawMouseEvent} e
      */
-    onClick (state, e) {
+    onClick(state, e) {
       // Skip non-primary clicks, undo operations, or clicks outside canvas
       if (this._isIgnorableClick(e)) {
         return
       }
       // Block a finish/close gesture (clicking a placed vertex) while the shape can't be finished.
-      if (this.map._drawCanFinish === false && e.featureTarget?.properties?.meta === 'vertex') {
+      if (
+        this.map._drawCanFinish === false &&
+        e.featureTarget?.properties?.meta === 'vertex'
+      ) {
         return
       }
       const snap = getSnapInstance(this.map)
@@ -202,7 +233,7 @@ const createClickActions = ({ ParentMode, getFeature, getCoords, validateClick, 
      * @this {DrawModeContext}
      * @param {DrawModeState} state
      */
-    doClick (state) {
+    doClick(state) {
       // Skip during undo operation
       if (this.map._undoInProgress) {
         return
@@ -218,14 +249,17 @@ const createClickActions = ({ ParentMode, getFeature, getCoords, validateClick, 
         // isValidLineClick only returns false with 2+ coords, so coords.length is always > 1 here.
         if (finishOnInvalidClick && this.map._drawCanFinish !== false) {
           coords.pop()
-          this.map.fire(MAPBOX_DRAW_EVENTS.CREATE, { features: [feature.toGeoJSON()] })
+          this.map.fire(MAPBOX_DRAW_EVENTS.CREATE, {
+            features: [feature.toGeoJSON()]
+          })
           this.changeMode('simple_select', { featureIds: [feature.id] })
         }
         return
       }
 
       const snap = getSnapInstance(this.map)
-      const snappedEvent = isSnapEnabled(state) && createSnappedClickEvent(this.map, snap)
+      const snappedEvent =
+        isSnapEnabled(state) && createSnappedClickEvent(this.map, snap)
 
       // Hard-gate parity with onClick: touch/keyboard/add-button placements are vetoed
       // at the point that would actually be committed (snapped or map centre).
@@ -257,7 +291,7 @@ const createClickActions = ({ ParentMode, getFeature, getCoords, validateClick, 
      * @this {DrawModeContext}
      * @param {DrawModeState} state
      */
-    _placeAtCrossHair (state) {
+    _placeAtCrossHair(state) {
       this.doClick(state)
     }
   }

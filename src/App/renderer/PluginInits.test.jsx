@@ -76,7 +76,7 @@ describe('PluginInits', () => {
   })
 
   it('renders wrapped InitComponent for plugin with InitComponent and valid mode', () => {
-    const InitComp = jest.fn(() => <div data-testid='init' />)
+    const InitComp = jest.fn(() => <div data-testid="init" />)
     const plugin = {
       id: 'plugin1',
       _originalPlugin: {},
@@ -89,11 +89,14 @@ describe('PluginInits', () => {
     expect(getByTestId('init')).toBeTruthy()
     expect(withPluginContexts).toHaveBeenCalledWith(InitComp)
     // The plugin's id and config, without its api, are passed when rendering
-    expect(InitComp.mock.calls[0][0]).toEqual({ pluginId: 'plugin1', pluginConfig: { foo: 'bar' } })
+    expect(InitComp.mock.calls[0][0]).toEqual({
+      pluginId: 'plugin1',
+      pluginConfig: { foo: 'bar' }
+    })
   })
 
   it('passes the same pluginConfig object on every render', () => {
-    const InitComp = jest.fn(() => <div data-testid='init' />)
+    const InitComp = jest.fn(() => <div data-testid="init" />)
     pluginRegistryMock.registeredPlugins.push({
       id: 'plugin1',
       _originalPlugin: {},
@@ -104,7 +107,9 @@ describe('PluginInits', () => {
     const { rerender } = render(<PluginInits />)
     rerender(<PluginInits />)
 
-    const [firstProps, secondProps] = InitComp.mock.calls.map(([props]) => props)
+    const [firstProps, secondProps] = InitComp.mock.calls.map(
+      ([props]) => props
+    )
     expect(secondProps.pluginConfig).toBe(firstProps.pluginConfig)
   })
 
@@ -141,7 +146,11 @@ describe('PluginInits', () => {
 
   it('handles plugin with api but missing config', () => {
     const mockFn = jest.fn()
-    const plugin = { id: 'pluginMissingConfig', _originalPlugin: {}, api: { testFn: mockFn } }
+    const plugin = {
+      id: 'pluginMissingConfig',
+      _originalPlugin: {},
+      api: { testFn: mockFn }
+    }
     pluginRegistryMock.registeredPlugins.push(plugin)
 
     render(<PluginInits />)
@@ -152,14 +161,18 @@ describe('PluginInits', () => {
 
   it('handles plugin without _originalPlugin gracefully', () => {
     const mockFn = jest.fn()
-    pluginRegistryMock.registeredPlugins.push({ id: 'pluginNoOriginal', api: { testFn: mockFn }, config: {} })
+    pluginRegistryMock.registeredPlugins.push({
+      id: 'pluginNoOriginal',
+      api: { testFn: mockFn },
+      config: {}
+    })
 
     const { container } = render(<PluginInits />)
     expect(container.textContent).toBe('')
   })
 
-  it('always renders a plugin\'s InitComponent (application modes hide UI, they never stop plugins initialising)', () => {
-    const InitComp = () => <div data-testid='initAlways' />
+  it("always renders a plugin's InitComponent (application modes hide UI, they never stop plugins initialising)", () => {
+    const InitComp = () => <div data-testid="initAlways" />
     const plugin = {
       id: 'pluginAlways',
       _originalPlugin: {},

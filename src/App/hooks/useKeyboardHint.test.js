@@ -29,7 +29,9 @@ describe('useKeyboardHint — keydown listener', () => {
     const props = defaultProps()
     renderHook(() => useKeyboardHint(props))
     act(() => {
-      props.containerRef.current.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+      props.containerRef.current.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape' })
+      )
     })
     expect(props.onViewportFocusChange).toHaveBeenCalledWith(false)
   })
@@ -38,7 +40,9 @@ describe('useKeyboardHint — keydown listener', () => {
     const props = defaultProps()
     renderHook(() => useKeyboardHint(props))
     act(() => {
-      props.containerRef.current.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
+      props.containerRef.current.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter' })
+      )
     })
     expect(props.onViewportFocusChange).not.toHaveBeenCalled()
   })

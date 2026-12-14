@@ -12,11 +12,9 @@
   margin: 0;
   padding: 0;
 
-  @include tools.border-focus-base(
-    $is-inset: true
-  );
+  @include tools.border-focus-base($is-inset: true);
 
-  [role="option"] {
+  [role='option'] {
     position: absolute;
     width: 1px;
     height: 1px;

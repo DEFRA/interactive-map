@@ -13,7 +13,7 @@ jest.mock('./MenuRadio.jsx', () => ({
     capturedOnChange = onChange
     return (
       <div
-        data-testid='layers-menu-radio'
+        data-testid="layers-menu-radio"
         data-item-id={menuGroupItem.id}
         data-name={name}
         data-checked={String(checked)}
@@ -44,7 +44,10 @@ describe('RadioGroupWrapper', () => {
     it('returns null when isVisibleWhen resolves to false', () => {
       isVisibleWhen.mockReturnValue(false)
       const { container } = render(
-        <RadioGroupWrapper {...makeProps()} menuGroup={{ ...baseGroup, visibleWhen: {} }} />
+        <RadioGroupWrapper
+          {...makeProps()}
+          menuGroup={{ ...baseGroup, visibleWhen: {} }}
+        />
       )
       expect(container.firstChild).toBeNull()
     })
@@ -63,7 +66,12 @@ describe('RadioGroupWrapper', () => {
 
     it('calls isVisibleWhen with the visibleWhen value', () => {
       const visibleWhen = { menu: ['someValue'] }
-      render(<RadioGroupWrapper {...makeProps()} menuGroup={{ ...baseGroup, visibleWhen }} />)
+      render(
+        <RadioGroupWrapper
+          {...makeProps()}
+          menuGroup={{ ...baseGroup, visibleWhen }}
+        />
+      )
       expect(isVisibleWhen).toHaveBeenCalledWith(visibleWhen)
     })
   })
@@ -85,7 +93,7 @@ describe('RadioGroupWrapper', () => {
       const { getAllByTestId } = render(
         <RadioGroupWrapper {...makeProps()} menuGroup={baseGroup} />
       )
-      getAllByTestId('layers-menu-radio').forEach(radio => {
+      getAllByTestId('layers-menu-radio').forEach((radio) => {
         expect(radio.dataset.name).toBe('group-1')
       })
     })
@@ -94,7 +102,10 @@ describe('RadioGroupWrapper', () => {
   describe('checked state', () => {
     it('marks the item matching menuState as checked', () => {
       const { getAllByTestId } = render(
-        <RadioGroupWrapper {...makeProps({ 'group-1': 'opt-a' })} menuGroup={baseGroup} />
+        <RadioGroupWrapper
+          {...makeProps({ 'group-1': 'opt-a' })}
+          menuGroup={baseGroup}
+        />
       )
       const radios = getAllByTestId('layers-menu-radio')
       expect(radios[0].dataset.checked).toBe('true')
@@ -105,7 +116,7 @@ describe('RadioGroupWrapper', () => {
       const { getAllByTestId } = render(
         <RadioGroupWrapper {...makeProps({})} menuGroup={baseGroup} />
       )
-      getAllByTestId('layers-menu-radio').forEach(radio => {
+      getAllByTestId('layers-menu-radio').forEach((radio) => {
         expect(radio.dataset.checked).toBe('false')
       })
     })
@@ -115,7 +126,9 @@ describe('RadioGroupWrapper', () => {
     it('dispatches UPDATE_MENU_STATE with the selected item id', () => {
       const props = makeProps({ 'group-1': 'opt-a' })
       render(<RadioGroupWrapper {...props} menuGroup={baseGroup} />)
-      act(() => { capturedOnChange({ target: { value: 'opt-b' } }) })
+      act(() => {
+        capturedOnChange({ target: { value: 'opt-b' } })
+      })
       expect(props.dispatch).toHaveBeenCalledWith({
         type: 'UPDATE_MENU_STATE',
         payload: { 'group-1': 'opt-b' }
@@ -126,7 +139,9 @@ describe('RadioGroupWrapper', () => {
       const group = { ...baseGroup, id: 'another-group' }
       const props = makeProps({ 'another-group': 'opt-a' })
       render(<RadioGroupWrapper {...props} menuGroup={group} />)
-      act(() => { capturedOnChange({ target: { value: 'opt-b' } }) })
+      act(() => {
+        capturedOnChange({ target: { value: 'opt-b' } })
+      })
       expect(props.dispatch).toHaveBeenCalledWith({
         type: 'UPDATE_MENU_STATE',
         payload: { 'another-group': 'opt-b' }

@@ -9,7 +9,9 @@ import { useApplicationModeFilter } from '../hooks/useApplicationModeFilter.js'
 /** @import { ReactNode } from 'react' */
 /** @import { SlotItem } from '../../types.js' */
 
-const SlotItemsContext = createContext(/** @type {Map<string | undefined, SlotItem[]>} */ (new Map()))
+const SlotItemsContext = createContext(
+  /** @type {Map<string | undefined, SlotItem[]>} */ (new Map())
+)
 
 /**
  * Builds every slot's items once per render and shares them with each SlotRenderer below it.
@@ -24,7 +26,12 @@ export const SlotItemsProvider = ({ children }) => {
   const evaluateProp = useEvaluateProp()
   const isHiddenByApplicationMode = useApplicationModeFilter()
 
-  const itemsBySlot = getItemsBySlot({ appConfig, appState, evaluateProp, isHiddenByApplicationMode })
+  const itemsBySlot = getItemsBySlot({
+    appConfig,
+    appState,
+    evaluateProp,
+    isHiddenByApplicationMode
+  })
 
   return (
     <SlotItemsContext.Provider value={itemsBySlot}>
@@ -40,4 +47,5 @@ const noItems = []
  * @param {string} slot
  * @returns {SlotItem[]}
  */
-export const useSlotItems = (slot) => useContext(SlotItemsContext).get(slot) ?? noItems
+export const useSlotItems = (slot) =>
+  useContext(SlotItemsContext).get(slot) ?? noItems

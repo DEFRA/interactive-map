@@ -26,33 +26,41 @@ import { PluginContext } from '../store/PluginProvider.jsx'
  *
  * @param {EvaluateButtonStateOptions} options
  */
-function evaluateButtonState ({ btn, pluginId, appState, dispatch, evaluateProp }) {
+function evaluateButtonState({
+  btn,
+  pluginId,
+  appState,
+  dispatch,
+  evaluateProp
+}) {
   /** @type {Array<{ prop: ButtonStateProp, state: Set<string>, action: string, invert?: boolean, key: string }>} */
-  const checks = [{
-    prop: 'enableWhen',
-    state: appState.disabledButtons,
-    action: 'TOGGLE_BUTTON_DISABLED',
-    invert: true,
-    key: 'isDisabled'
-  },
-  {
-    prop: 'hiddenWhen',
-    state: appState.hiddenButtons,
-    action: 'TOGGLE_BUTTON_HIDDEN',
-    key: 'isHidden'
-  },
-  {
-    prop: 'pressedWhen',
-    state: appState.pressedButtons,
-    action: 'TOGGLE_BUTTON_PRESSED',
-    key: 'isPressed'
-  },
-  {
-    prop: 'expandedWhen',
-    state: appState.expandedButtons,
-    action: 'TOGGLE_BUTTON_EXPANDED',
-    key: 'isExpanded'
-  }]
+  const checks = [
+    {
+      prop: 'enableWhen',
+      state: appState.disabledButtons,
+      action: 'TOGGLE_BUTTON_DISABLED',
+      invert: true,
+      key: 'isDisabled'
+    },
+    {
+      prop: 'hiddenWhen',
+      state: appState.hiddenButtons,
+      action: 'TOGGLE_BUTTON_HIDDEN',
+      key: 'isHidden'
+    },
+    {
+      prop: 'pressedWhen',
+      state: appState.pressedButtons,
+      action: 'TOGGLE_BUTTON_PRESSED',
+      key: 'isPressed'
+    },
+    {
+      prop: 'expandedWhen',
+      state: appState.expandedButtons,
+      action: 'TOGGLE_BUTTON_EXPANDED',
+      key: 'isExpanded'
+    }
+  ]
 
   checks.forEach(({ prop, state, action, key, invert }) => {
     if (typeof btn[prop] !== 'function') {
@@ -79,7 +87,7 @@ function evaluateButtonState ({ btn, pluginId, appState, dispatch, evaluateProp 
  *
  * @param {EvaluateProp} evaluateProp
  */
-export function useButtonStateEvaluator (evaluateProp) {
+export function useButtonStateEvaluator(evaluateProp) {
   const appState = useApp()
   const { pluginRegistry } = useConfig()
   const pluginContext = useContext(PluginContext)
@@ -97,10 +105,13 @@ export function useButtonStateEvaluator (evaluateProp) {
       dispatch(action)
     }
 
-    pluginRegistry.registeredPlugins.forEach(plugin => {
-      const buttons = (plugin?.manifest?.buttons ?? []).flatMap(b => [b, ...(b.menuItems ?? [])])
+    pluginRegistry.registeredPlugins.forEach((plugin) => {
+      const buttons = (plugin?.manifest?.buttons ?? []).flatMap((b) => [
+        b,
+        ...(b.menuItems ?? [])
+      ])
 
-      buttons.forEach(btn =>
+      buttons.forEach((btn) =>
         evaluateButtonState({
           btn,
           pluginId: plugin.id,

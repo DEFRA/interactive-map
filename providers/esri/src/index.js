@@ -16,7 +16,8 @@ import { getWebGL } from './utils/detectWebGL.js'
 
 const browser = {
   // documentMode is only defined in Internet Explorer
-  isIE: /** @type {Document & { documentMode?: number }} */ (document).documentMode,
+  isIE: /** @type {Document & { documentMode?: number }} */ (document)
+    .documentMode,
   error: 'Internet Explorer is not supported'
 }
 
@@ -33,11 +34,12 @@ const webGL = getWebGL(['webgl2', 'webgl1'])
  * @param {EsriProviderConfig} [config]
  * @returns {MapProviderDescriptor}
  */
-export default function createEsriProvider (config = {}) {
+export default function createEsriProvider(config = {}) {
   return {
     checkDeviceCapabilities: () => {
       return {
-        isSupported: arrayFindLast.isSupported && webGL.isEnabled && !browser.isIE,
+        isSupported:
+          arrayFindLast.isSupported && webGL.isEnabled && !browser.isIE,
         error: browser.error || arrayFindLast.error || webGL.error
       }
     },
@@ -49,7 +51,11 @@ export default function createEsriProvider (config = {}) {
       }
 
       try {
-        const MapProvider = (await import(/* webpackChunkName: "im-esri-provider" */ './esriProvider.js')).default
+        const MapProvider = (
+          await import(
+            /* webpackChunkName: "im-esri-provider" */ './esriProvider.js'
+          )
+        ).default
 
         return {
           MapProvider,

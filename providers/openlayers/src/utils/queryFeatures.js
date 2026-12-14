@@ -16,7 +16,10 @@ import { buildFilterEvaluator } from './filterEvaluator.js'
 
 const CRS = 'EPSG:27700'
 
-const geoJsonFormat = new GeoJSON({ dataProjection: CRS, featureProjection: CRS })
+const geoJsonFormat = new GeoJSON({
+  dataProjection: CRS,
+  featureProjection: CRS
+})
 
 // Layers are classified by a `layerType` tag ('vector' | 'vectorTile') set at creation,
 // not `instanceof VectorLayer`/`VectorTileLayer` — a UMD consumer loads this provider and
@@ -62,7 +65,9 @@ const pushLayerIdResult = (results, seenKeys, layerId, feature) => {
     id: feature.getId(),
     layer: { id: layerId },
     // A feature on the map has a geometry
-    geometry: geoJsonFormat.writeGeometryObject(/** @type {OlGeometry} */ (feature.getGeometry())),
+    geometry: geoJsonFormat.writeGeometryObject(
+      /** @type {OlGeometry} */ (feature.getGeometry())
+    ),
     properties: feature.getProperties()
   })
 }
@@ -104,10 +109,20 @@ const pushVectorTileResult = (results, seenKeys, layer, feature) => {
   /** @type {MapboxStyleLayer | undefined} */
   const mapboxLayer = feature.get('mapbox-layer')
   if (mapboxLayer) {
-    pushMapboxLayerResult(results, seenKeys, mapboxLayer, /** @type {RenderFeature} */ (feature))
+    pushMapboxLayerResult(
+      results,
+      seenKeys,
+      mapboxLayer,
+      /** @type {RenderFeature} */ (feature)
+    )
     return
   }
-  pushLayerIdResult(results, seenKeys, layer.get('layerId'), /** @type {Feature} */ (feature))
+  pushLayerIdResult(
+    results,
+    seenKeys,
+    layer.get('layerId'),
+    /** @type {Feature} */ (feature)
+  )
 }
 
 /**
@@ -134,8 +149,16 @@ export const queryFeatures = (map, point, options = {}) => {
     (feature, layer) => {
       if (layer.get('layerType') === 'vectorTile') {
         pushVectorTileResult(results, seenKeys, layer, feature)
-      } else if (layer.get('layerType') === 'vector' && !layer.get('_highlight')) {
-        pushLayerIdResult(results, seenKeys, layer.get('layerId'), /** @type {Feature} */ (feature))
+      } else if (
+        layer.get('layerType') === 'vector' &&
+        !layer.get('_highlight')
+      ) {
+        pushLayerIdResult(
+          results,
+          seenKeys,
+          layer.get('layerId'),
+          /** @type {Feature} */ (feature)
+        )
       } else {
         // other layer types (e.g. TileLayer), or a highlight overlay — skip
       }
@@ -176,31 +199,46 @@ export const getVisibleFeatures = (map, layerIds) => {
   const seenKeys = new Set()
   const extent = map.getView().calculateExtent(map.getSize())
 
-  map.getLayers().forEach(mapLayer => {
+  map.getLayers().forEach((mapLayer) => {
     if (mapLayer.get('layerType') === 'vectorTile') {
-      const sourceTiles = /** @type {TaggedVectorTileLayer} */ (mapLayer).getSource()?.sourceTiles_
+      const sourceTiles = /** @type {TaggedVectorTileLayer} */ (
+        mapLayer
+      ).getSource()?.sourceTiles_
       if (!sourceTiles) {
         return
       }
       const layerId = mapLayer.get('layerId')
       const matchesFilter = buildFilterEvaluator(mapLayer.get('filter'))
-      Object.values(sourceTiles).forEach(tile => {
+      Object.values(sourceTiles).forEach((tile) => {
         if (tile.getState() !== TileState.LOADED) {
           return
         }
         // A loaded tile has its features
         const features = /** @type {FeatureLike[]} */ (tile.getFeatures())
-        features.forEach(feature => {
+        features.forEach((feature) => {
           /** @type {MapboxStyleLayer | undefined} */
           const mapboxLayer = feature.get('mapbox-layer')
           if (mapboxLayer) {
             if (wanted.has(mapboxLayer.id)) {
-              pushMapboxLayerResult(results, seenKeys, mapboxLayer, /** @type {RenderFeature} */ (feature))
+              pushMapboxLayerResult(
+                results,
+                seenKeys,
+                mapboxLayer,
+                /** @type {RenderFeature} */ (feature)
+              )
             }
             return
           }
-          if (wanted.has(layerId) && (!matchesFilter || matchesFilter(feature))) {
-            pushLayerIdResult(results, seenKeys, layerId, /** @type {Feature} */ (feature))
+          if (
+            wanted.has(layerId) &&
+            (!matchesFilter || matchesFilter(feature))
+          ) {
+            pushLayerIdResult(
+              results,
+              seenKeys,
+              layerId,
+              /** @type {Feature} */ (feature)
+            )
           }
         })
       })
@@ -211,7 +249,7 @@ export const getVisibleFeatures = (map, layerIds) => {
       }
       const matchesFilter = buildFilterEvaluator(mapLayer.get('filter'))
       const source = /** @type {TaggedVectorLayer} */ (mapLayer).getSource()
-      source?.getFeaturesInExtent(extent).forEach(feature => {
+      source?.getFeaturesInExtent(extent).forEach((feature) => {
         if (!matchesFilter || matchesFilter(feature)) {
           pushLayerIdResult(results, seenKeys, layerId, feature)
         }

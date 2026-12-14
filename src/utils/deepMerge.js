@@ -12,8 +12,15 @@ export const deepMerge = (base, override) => {
   const result = /** @type {Record<string, unknown>} */ ({ ...base })
 
   for (const key in override) {
-    if (typeof override[key] === 'object' && !Array.isArray(override[key]) && override[key] !== null) {
-      result[key] = deepMerge(/** @type {Record<string, unknown>} */ (base)[key] || {}, override[key])
+    if (
+      typeof override[key] === 'object' &&
+      !Array.isArray(override[key]) &&
+      override[key] !== null
+    ) {
+      result[key] = deepMerge(
+        /** @type {Record<string, unknown>} */ (base)[key] || {},
+        override[key]
+      )
     } else {
       result[key] = override[key]
     }

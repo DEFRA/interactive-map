@@ -54,7 +54,9 @@ Options are passed to the factory function when creating the plugin.
 ---
 
 <!-- jsdoc property MenuPluginOptions.menu -->
+
 ### `menu`
+
 **Type:** `MenuGroup[]`
 **Required**
 
@@ -64,25 +66,29 @@ The menu's groups of options. Datasets can be shown or hidden by the selected op
 #### `MenuGroup` properties
 
 <!-- jsdoc table MenuGroup -->
-| Property | Type | Description |
-|----------|------|-------------|
-| `id` | `string` | **Required.** Unique identifier for the group, also used as its URL parameter |
-| `label` | `string` | The group's legend |
-| `type` | `'radio' \| 'checkbox'` | **Required.** Whether one option (radio) or any number of options (checkbox) can be selected |
-| `value` | `string` | Radio groups only. The selected option's `id`, when the URL doesn't set it |
-| `items` | `MenuItem[]` | **Required.** The group's options |
-| `visibleWhen` | `boolean \| { menu?: Record<string, string[]> }` | When the group is shown. A hidden group's URL parameter is removed |
+
+| Property      | Type                                             | Description                                                                                  |
+| ------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `id`          | `string`                                         | **Required.** Unique identifier for the group, also used as its URL parameter                |
+| `label`       | `string`                                         | The group's legend                                                                           |
+| `type`        | `'radio' \| 'checkbox'`                          | **Required.** Whether one option (radio) or any number of options (checkbox) can be selected |
+| `value`       | `string`                                         | Radio groups only. The selected option's `id`, when the URL doesn't set it                   |
+| `items`       | `MenuItem[]`                                     | **Required.** The group's options                                                            |
+| `visibleWhen` | `boolean \| { menu?: Record<string, string[]> }` | When the group is shown. A hidden group's URL parameter is removed                           |
+
 <!-- /jsdoc -->
 
 #### `MenuItem` properties
 
 <!-- jsdoc table MenuItem -->
-| Property | Type | Description |
-|----------|------|-------------|
-| `id` | `string` | **Required.** The option's value: a radio group's value, or a checkbox's ID |
-| `label` | `string` | **Required.** Text shown beside the option |
-| `checked` | `boolean` | Checkbox groups only. Whether the checkbox starts checked, when the URL doesn't set the group |
-| `visibleWhen` | `boolean \| { menu?: Record<string, string[]> }` | When the option is shown |
+
+| Property      | Type                                             | Description                                                                                   |
+| ------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `id`          | `string`                                         | **Required.** The option's value: a radio group's value, or a checkbox's ID                   |
+| `label`       | `string`                                         | **Required.** Text shown beside the option                                                    |
+| `checked`     | `boolean`                                        | Checkbox groups only. Whether the checkbox starts checked, when the URL doesn't set the group |
+| `visibleWhen` | `boolean \| { menu?: Record<string, string[]> }` | When the option is shown                                                                      |
+
 <!-- /jsdoc -->
 
 #### `MenuVisibleWhen`
@@ -94,7 +100,9 @@ The menu's groups of options. Datasets can be shown or hidden by the selected op
 ---
 
 <!-- jsdoc property MenuPluginOptions.manifest -->
+
 ### `manifest`
+
 **Type:** `Partial<PluginManifest>`
 
 Overrides for the plugin's buttons, panels and controls, matched by `id`. See [`PluginDescriptor.manifest`](./plugin-descriptor.md#manifest).

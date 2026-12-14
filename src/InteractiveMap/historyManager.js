@@ -16,7 +16,7 @@ import { isHybridFullscreen } from '../utils/getIsFullscreen.js'
  * @param {InteractiveMap} mapInstance
  *   The map instance whose application should be opened.
  */
-function openMap (mapInstance) {
+function openMap(mapInstance) {
   if (mapInstance._isHidden) {
     mapInstance.showApp?.()
   } else {
@@ -33,7 +33,7 @@ function openMap (mapInstance) {
  * @param {InteractiveMap} mapInstance
  *   The map instance whose application should be closed.
  */
-function closeMap (mapInstance) {
+function closeMap(mapInstance) {
   if (mapInstance.config.preserveStateOnClose) {
     mapInstance.hideApp?.()
   } else {
@@ -48,7 +48,7 @@ function closeMap (mapInstance) {
  * @param {string|null} viewId - The current `mv` query param value.
  * @private
  */
-function syncMapInstance (mapInstance, viewId) {
+function syncMapInstance(mapInstance, viewId) {
   if (mapInstance.config.manageHistoryState === false) {
     return
   }
@@ -56,7 +56,9 @@ function syncMapInstance (mapInstance, viewId) {
   mapInstance._isClosingViaBack = false
 
   const shouldBeOpen = mapInstance.id === viewId
-  const isHybridVisible = mapInstance.config.behaviour === 'hybrid' && !isHybridFullscreen(mapInstance.config)
+  const isHybridVisible =
+    mapInstance.config.behaviour === 'hybrid' &&
+    !isHybridFullscreen(mapInstance.config)
   const isOpen = mapInstance.rootEl?.children.length
 
   if (shouldBeOpen && (!isOpen || mapInstance._isHidden)) {
@@ -83,8 +85,8 @@ function syncMapInstance (mapInstance, viewId) {
  * @private
  * @returns {void}
  */
-function handlePopstate () {
-  components.forEach(mapInstance => {
+function handlePopstate() {
+  components.forEach((mapInstance) => {
     const viewId = getQueryParam(mapInstance.config.mapViewQueryParam)
     syncMapInstance(mapInstance, viewId)
   })
@@ -118,7 +120,7 @@ let initialized = false
  *   methods that load, show, hide and remove the app.
  * @returns {void}
  */
-function register (component) {
+function register(component) {
   if (!initialized) {
     globalThis.addEventListener('popstate', handlePopstate)
     initialized = true
@@ -133,7 +135,7 @@ function register (component) {
  * @param {Pick<InteractiveMap, 'id'>} component - Component to unregister, by its unique ID.
  * @returns {void}
  */
-function unregister (component) {
+function unregister(component) {
   components.delete(component.id)
 
   if (components.size === 0) {

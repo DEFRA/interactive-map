@@ -1,6 +1,10 @@
 import { BUILT_IN_PATTERNS } from '../config/patternConfig.js'
 import { getValueForStyle } from '../utils/getValueForStyle.js'
-import { KEY_BORDER_PATH, getEffectivePixelRatio, injectColors } from '../utils/patternUtils.js'
+import {
+  KEY_BORDER_PATH,
+  getEffectivePixelRatio,
+  injectColors
+} from '../utils/patternUtils.js'
 import { rasteriseToImageData } from '../utils/rasteriseToImageData.js'
 import { hashString } from '../utils/hashString.js'
 import { createImageDataCache } from '../utils/imageDataCache.js'
@@ -37,7 +41,7 @@ const patternImageMethods = {
    * @param {PatternStyle} style
    * @returns {string|null}
    */
-  getPatternInnerContent (style) {
+  getPatternInnerContent(style) {
     if (style.fillPatternSvgContent) {
       return style.fillPatternSvgContent
     }
@@ -57,13 +61,16 @@ const patternImageMethods = {
    * @param {string} mapStyleId
    * @returns {{ border: string, content: string }|null}
    */
-  getKeyPatternPaths (style, mapStyleId) {
+  getKeyPatternPaths(style, mapStyleId) {
     const innerContent = this.getPatternInnerContent(style)
     if (!innerContent) {
       return null
     }
-    const fg = getValueForStyle(style.fillPatternForegroundColor, mapStyleId) || 'black'
-    const bg = getValueForStyle(style.fillPatternBackgroundColor, mapStyleId) || 'transparent'
+    const fg =
+      getValueForStyle(style.fillPatternForegroundColor, mapStyleId) || 'black'
+    const bg =
+      getValueForStyle(style.fillPatternBackgroundColor, mapStyleId) ||
+      'transparent'
     const borderStroke = getValueForStyle(style.stroke, mapStyleId) || fg
     const keyPatternPaths = {
       border: injectColors(KEY_BORDER_PATH, borderStroke, bg),
@@ -81,13 +88,17 @@ const patternImageMethods = {
    * @param {number} pixelRatio - Device pixel ratio × map size scale factor
    * @returns {string|null}
    */
-  getPatternImageId (dataset, mapStyleId, pixelRatio) {
+  getPatternImageId(dataset, mapStyleId, pixelRatio) {
     const innerContent = this.getPatternInnerContent(dataset)
     if (!innerContent) {
       return null
     }
-    const fg = getValueForStyle(dataset.fillPatternForegroundColor, mapStyleId) || 'black'
-    const bg = getValueForStyle(dataset.fillPatternBackgroundColor, mapStyleId) || 'transparent'
+    const fg =
+      getValueForStyle(dataset.fillPatternForegroundColor, mapStyleId) ||
+      'black'
+    const bg =
+      getValueForStyle(dataset.fillPatternBackgroundColor, mapStyleId) ||
+      'transparent'
     const effectiveRatio = getEffectivePixelRatio(pixelRatio)
     return `pattern-${hashString(innerContent + fg + bg)}-${effectiveRatio}x`
   },
@@ -101,7 +112,7 @@ const patternImageMethods = {
    * @param {number} pixelRatio - Device pixel ratio × map size scale factor
    * @returns {Promise<{imageId: string, imageData: ImageData}|null>}
    */
-  async rasterisePatternImage (style, mapStyleId, pixelRatio) {
+  async rasterisePatternImage(style, mapStyleId, pixelRatio) {
     const innerContent = this.getPatternInnerContent(style)
     if (!innerContent) {
       return null
@@ -112,13 +123,21 @@ const patternImageMethods = {
     }
     let imageData = imageDataCache.get(imageId)
     if (!imageData) {
-      const fg = getValueForStyle(style.fillPatternForegroundColor, mapStyleId) || 'black'
-      const bg = getValueForStyle(style.fillPatternBackgroundColor, mapStyleId) || 'transparent'
+      const fg =
+        getValueForStyle(style.fillPatternForegroundColor, mapStyleId) ||
+        'black'
+      const bg =
+        getValueForStyle(style.fillPatternBackgroundColor, mapStyleId) ||
+        'transparent'
       const colored = injectColors(innerContent, fg, bg)
       const bgRect = `<rect width="${PATTERN_VIEWBOX_SIZE}" height="${PATTERN_VIEWBOX_SIZE}" fill="${bg}"/>`
-      const physicalSize = Math.round(PATTERN_TILE_SIZE * getEffectivePixelRatio(pixelRatio))
+      const physicalSize = Math.round(
+        PATTERN_TILE_SIZE * getEffectivePixelRatio(pixelRatio)
+      )
       const svgString = `<svg xmlns="http://www.w3.org/2000/svg" width="${physicalSize}" height="${physicalSize}" viewBox="0 0 ${PATTERN_VIEWBOX_SIZE} ${PATTERN_VIEWBOX_SIZE}">${bgRect}${colored}</svg>`
-      imageData = await imageDataCache.rasteriseOnce(imageId, () => rasteriseToImageData(svgString, physicalSize, physicalSize))
+      imageData = await imageDataCache.rasteriseOnce(imageId, () =>
+        rasteriseToImageData(svgString, physicalSize, physicalSize)
+      )
     }
     return { imageId, imageData }
   }
@@ -141,7 +160,7 @@ export const createPatternRegistry = () => {
      * @param {string} svgContent - Inner SVG path content in a 16×16 coordinate space.
      *   Use {{foregroundColor}} and {{backgroundColor}} tokens for colour injection.
      */
-    register (id, svgContent) {
+    register(id, svgContent) {
       patterns.set(id, { id, svgContent })
     },
 
@@ -151,7 +170,7 @@ export const createPatternRegistry = () => {
      * @param {string} id
      * @returns {PatternDef|undefined}
      */
-    get (id) {
+    get(id) {
       return patterns.get(id)
     },
 
@@ -160,21 +179,21 @@ export const createPatternRegistry = () => {
      *
      * @returns {PatternDef[]}
      */
-    list () {
+    list() {
       return [...patterns.values()]
     },
 
     /**
      * Clears all registered patterns (including built-ins). Mainly for testing purposes.
      */
-    clear () {
+    clear() {
       patterns.clear()
     },
 
     /**
      * Registers the built-in patterns. Called when the registry is created.
      */
-    initialise () {
+    initialise() {
       Object.entries(BUILT_IN_PATTERNS).forEach(([id, svgContent]) => {
         this.register(id, svgContent)
       })

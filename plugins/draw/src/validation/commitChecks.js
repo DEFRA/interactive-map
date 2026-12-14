@@ -1,4 +1,8 @@
-import { validateGeometry, normaliseResult, withSource } from './validateGeometry.js'
+import {
+  validateGeometry,
+  normaliseResult,
+  withSource
+} from './validateGeometry.js'
 import { COMMIT_RULES } from './rules.js'
 import { logger } from '../../../../src/services/logger.js'
 import { stripInternalProperties } from '../utils/stripInternalProperties.js'
@@ -45,7 +49,9 @@ export const SLOW_CHECK_MS = 300
  * @returns {value is PromiseLike<unknown>}
  */
 const isThenable = (value) =>
-  typeof /** @type {{ then?: unknown } | null | undefined} */ (value)?.then === 'function'
+  typeof (
+    /** @type {{ then?: unknown } | null | undefined} */ (value)?.then
+  ) === 'function'
 
 /**
  * @param {ValidationResult} result
@@ -69,7 +75,14 @@ const BLOCKING_STATUSES = new Set(['invalid', 'error'])
  * @param {(error: unknown) => void} params.onError
  * @param {() => void} params.onPending
  */
-const callConsumerCheck = ({ consumerCheck, event, options, onResult, onError, onPending }) => {
+const callConsumerCheck = ({
+  consumerCheck,
+  event,
+  options,
+  onResult,
+  onError,
+  onPending
+}) => {
   /** @type {GeometryCheckReturn | Promise<GeometryCheckReturn>} */
   let output
   try {
@@ -79,7 +92,10 @@ const callConsumerCheck = ({ consumerCheck, event, options, onResult, onError, o
     return
   }
 
-  if (!isThenable(output)) { onResult(output); return }
+  if (!isThenable(output)) {
+    onResult(output)
+    return
+  }
 
   onPending()
   output.then(onResult, onError)
@@ -96,7 +112,9 @@ const callConsumerCheck = ({ consumerCheck, event, options, onResult, onError, o
  */
 export const canFinishCheck = ({ status, lastResultStatus, context }) =>
   status === 'valid' ||
-  (status === 'pending' && context?.phase !== 'edit-start' && !BLOCKING_STATUSES.has(lastResultStatus))
+  (status === 'pending' &&
+    context?.phase !== 'edit-start' &&
+    !BLOCKING_STATUSES.has(lastResultStatus))
 
 /**
  * Runs the commit-level check for each committed change: the built-in COMMIT_RULES first,
@@ -153,8 +171,12 @@ export const createCommitChecks = () => {
    *   consumer's callback
    */
   const settle = (rev, next, { fromCallback = false } = {}) => {
-    if (rev !== revision) { return }
-    const lastResultStatus = fromCallback ? next.status : latest.lastResultStatus
+    if (rev !== revision) {
+      return
+    }
+    const lastResultStatus = fromCallback
+      ? next.status
+      : latest.lastResultStatus
     if (next.status !== 'pending') {
       abortController = null
       // Cast: clearTimeout ignores null, which the DOM types do not allow
@@ -168,21 +190,31 @@ export const createCommitChecks = () => {
   }
 
   return {
-    get state () { return latest },
+    get state() {
+      return latest
+    },
 
-    setOnSettle (fn) { onSettle = fn },
+    setOnSettle(fn) {
+      onSettle = fn
+    },
 
     // The finished shape held for the latest check, if any
-    get heldId () { return held?.revision === revision ? held.id : undefined },
+    get heldId() {
+      return held?.revision === revision ? held.id : undefined
+    },
 
-    hold (featureId) { held = { id: featureId, revision } },
+    hold(featureId) {
+      held = { id: featureId, revision }
+    },
 
-    release () { held = null },
+    release() {
+      held = null
+    },
 
     /**
      * @param {CommitCheckRun} params
      */
-    run ({ feature, context, consumerCheck, rules = COMMIT_RULES }) {
+    run({ feature, context, consumerCheck, rules = COMMIT_RULES }) {
       abortPending()
       revision++
       const rev = revision
@@ -202,28 +234,44 @@ export const createCommitChecks = () => {
         options: { signal: abortController.signal, revision: rev },
         onResult: (value) => {
           const result = withSource(normaliseResult(value), 'callback')
-          settle(rev, { ...base, status: statusFor(result), result }, { fromCallback: true })
+          settle(
+            rev,
+            { ...base, status: statusFor(result), result },
+            { fromCallback: true }
+          )
         },
         onError: (error) => {
           // A superseded check rejecting (e.g. on its aborted signal) isn't a failure
-          if (rev !== revision) { return }
+          if (rev !== revision) {
+            return
+          }
           logger.warn(`[draw] geometry check failed (${context?.phase})`, error)
-          settle(rev, {
-            ...base, status: 'error', result: { valid: false, reason: null, source: 'callback' }, error
-          }, { fromCallback: true })
+          settle(
+            rev,
+            {
+              ...base,
+              status: 'error',
+              result: { valid: false, reason: null, source: 'callback' },
+              error
+            },
+            { fromCallback: true }
+          )
         },
         onPending: () => {
           /** @type {CheckSettlement} */
           const pending = { ...base, status: 'pending', result: null }
           settle(rev, pending)
-          slowTimer = setTimeout(() => settle(rev, { ...pending, slow: true }), SLOW_CHECK_MS)
+          slowTimer = setTimeout(
+            () => settle(rev, { ...pending, slow: true }),
+            SLOW_CHECK_MS
+          )
         }
       })
     },
 
     // Ends the session: aborts any check in flight and drops whatever it returns. Returns
     // the id of a shape that was held for it, which nothing will now create.
-    reset () {
+    reset() {
       const heldId = held?.revision === revision ? held.id : undefined
       abortPending()
       revision++
@@ -261,7 +309,9 @@ export const getCommitChecks = (draw) => {
 const openRing = (ring) => {
   const first = ring[0]
   const last = ring[ring.length - 1]
-  return ring.length > 1 && first[0] === last[0] && first[1] === last[1] ? ring.slice(0, -1) : ring
+  return ring.length > 1 && first[0] === last[0] && first[1] === last[1]
+    ? ring.slice(0, -1)
+    : ring
 }
 
 /**
@@ -284,8 +334,13 @@ const comparableCoords = (geometry) =>
 export const isSameGeometry = (a, b) => {
   const geomA = a?.geometry
   const geomB = b?.geometry
-  if (!geomA || !geomB || geomA.type !== geomB.type) { return false }
-  return JSON.stringify(comparableCoords(geomA)) === JSON.stringify(comparableCoords(geomB))
+  if (!geomA || !geomB || geomA.type !== geomB.type) {
+    return false
+  }
+  return (
+    JSON.stringify(comparableCoords(geomA)) ===
+    JSON.stringify(comparableCoords(geomB))
+  )
 }
 
 /**
@@ -303,10 +358,18 @@ export const isSameGeometry = (a, b) => {
  * @param {CheckSessionCallbacks} [pluginConfig] - the plugin-level callbacks
  * @param {EventBus | null} [eventBus] - announces a discarded shape with draw:cancelled
  */
-export const startCheckSession = (draw, options = {}, pluginConfig = {}, eventBus = null) => {
-  draw._previewValidator = options.onGeometryPreview ?? pluginConfig.onGeometryPreview
-  draw._commitValidator = options.onGeometryChange ?? pluginConfig.onGeometryChange
-  draw._finishValidator = options.onGeometryFinish ?? pluginConfig.onGeometryFinish
+export const startCheckSession = (
+  draw,
+  options = {},
+  pluginConfig = {},
+  eventBus = null
+) => {
+  draw._previewValidator =
+    options.onGeometryPreview ?? pluginConfig.onGeometryPreview
+  draw._commitValidator =
+    options.onGeometryChange ?? pluginConfig.onGeometryChange
+  draw._finishValidator =
+    options.onGeometryFinish ?? pluginConfig.onGeometryFinish
   const heldId = getCommitChecks(draw).reset()
   if (heldId !== undefined) {
     const discarded = draw.get(heldId)

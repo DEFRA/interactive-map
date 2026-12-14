@@ -11,7 +11,11 @@
  * @param {Record<string, OpenPanel>} [prevOpenPanels]
  * @returns {Record<string, OpenPanel>}
  */
-export function getInitialOpenPanels (panelConfig, breakpoint, prevOpenPanels = {}) {
+export function getInitialOpenPanels(
+  panelConfig,
+  breakpoint,
+  prevOpenPanels = {}
+) {
   /** @type {Record<string, OpenPanel>} */
   const openPanels = {}
 

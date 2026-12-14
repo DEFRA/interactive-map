@@ -25,12 +25,23 @@ import { findNearest } from './vertexHitTest.js'
  * @param {PointerHandlersOptions} options
  * @returns {{ destroy: () => void }}
  */
-export const createPointerHandlers = ({ map, container, getState, setState, touchHandler, deleteVertexButtonId, onDeleteVertex }) => {
+export const createPointerHandlers = ({
+  map,
+  container,
+  getState,
+  setState,
+  touchHandler,
+  deleteVertexButtonId,
+  onDeleteVertex
+}) => {
   /** @param {MouseEvent} e */
   const hitAt = (e) => {
     const { vertices, midpoints } = getState()
     const olPixel = map.getEventPixel(e)
-    return findNearest(map, vertices, midpoints, { x: olPixel[0], y: olPixel[1] })
+    return findNearest(map, vertices, midpoints, {
+      x: olPixel[0],
+      y: olPixel[1]
+    })
   }
 
   /** @param {PointerEvent} e */
@@ -78,7 +89,10 @@ export const createPointerHandlers = ({ map, container, getState, setState, touc
   /** @param {MouseEvent} e */
   const onButtonClick = (e) => {
     // A click's target is an element
-    if (deleteVertexButtonId && /** @type {Element} */ (e.target).closest(`#${deleteVertexButtonId}`)) {
+    if (
+      deleteVertexButtonId &&
+      /** @type {Element} */ (e.target).closest(`#${deleteVertexButtonId}`)
+    ) {
       onDeleteVertex()
     }
   }
@@ -90,7 +104,7 @@ export const createPointerHandlers = ({ map, container, getState, setState, touc
   globalThis.addEventListener('click', onButtonClick)
 
   return {
-    destroy () {
+    destroy() {
       container.removeEventListener('pointerdown', onPointerdown)
       container.removeEventListener('pointerenter', onPointerMove)
       container.removeEventListener('pointermove', onPointerMove)

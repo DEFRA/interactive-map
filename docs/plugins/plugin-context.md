@@ -5,6 +5,7 @@
 Plugin components and callbacks receive the base [Context](../api/context.md) plus the plugin-specific properties documented below.
 
 PluginContext is received by:
+
 - [InitComponent](./plugin-manifest.md#initcomponent) - as props
 - [API methods](./plugin-manifest.md#api) - as the first argument
 - [Panel render components](../api/panel-definition.md#render) - as props
@@ -16,6 +17,7 @@ PluginContext is received by:
 Callbacks in button, menu item and panel definitions are typed as receiving a `CallbackContext`.
 
 <!-- jsdoc description CallbackContext -->
+
 The context passed to button, menu item and panel callbacks such as `enableWhen` and `label`: the [`PluginContext`](../api/context.md#properties), except that callbacks of a plugin that has a reducer get `pluginState`, and other callbacks get `pluginStates`, the state of every plugin keyed by plugin id.
 <!-- /jsdoc -->
 
@@ -35,7 +37,9 @@ See [Context](../api/context.md) for the following properties available to all c
 ---
 
 <!-- jsdoc property PluginContext.pluginConfig -->
+
 ### `pluginConfig`
+
 **Type:** `PluginConfig`
 
 Plugin-specific configuration. Contains all properties from the [`PluginDescriptor`](./plugin-descriptor.md) except `id` and `load`.
@@ -56,7 +60,9 @@ See [Creating a Plugin Descriptor](./plugin-descriptor.md#creating-a-plugin-desc
 ---
 
 <!-- jsdoc property PluginContext.pluginState -->
+
 ### `pluginState`
+
 **Type:** `PluginState`
 
 Plugin-specific state managed by the plugin's reducer, plus utilities for updating state.
@@ -83,14 +89,18 @@ context.pluginState.dispatch({ type: 'setActive', payload: true })
 ---
 
 <!-- jsdoc property PluginContext.setApplicationMode -->
+
 ### `setApplicationMode`
+
 **Type:** `(id: string, options?: ApplicationModeOptions) => void`
 
 Plugin components only. Enters an application mode, putting it on top of the stack (or moving it to the top if it's already set). Its lists usually come from the manifest's applicationModes; options adjust them for this call, applied last.
 <!-- /jsdoc -->
 
 <!-- jsdoc property PluginContext.clearApplicationMode -->
+
 ### `clearApplicationMode`
+
 **Type:** `(id: string) => void`
 
 Plugin components only. Leaves an application mode, so the mode underneath (if any) takes over.

@@ -3,7 +3,9 @@ import { setDatasetVisibility } from './setDatasetVisibility.js'
 describe('setDatasetVisibility', () => {
   const dispatch = jest.fn()
   it('dispatches SET_DATASET_VISIBILITY with visible false', () => {
-    setDatasetVisibility({ pluginState: { dispatch } }, false, { datasetId: 'my-dataset' })
+    setDatasetVisibility({ pluginState: { dispatch } }, false, {
+      datasetId: 'my-dataset'
+    })
 
     expect(dispatch).toHaveBeenCalledWith({
       type: 'SET_DATASET_VISIBILITY',
@@ -12,7 +14,10 @@ describe('setDatasetVisibility', () => {
   })
 
   it('combines datasetId and sublayerId for the dispatched id', () => {
-    setDatasetVisibility({ pluginState: { dispatch } }, true, { datasetId: 'parent', sublayerId: 'child' })
+    setDatasetVisibility({ pluginState: { dispatch } }, true, {
+      datasetId: 'parent',
+      sublayerId: 'child'
+    })
 
     expect(dispatch).toHaveBeenCalledWith({
       type: 'SET_DATASET_VISIBILITY',

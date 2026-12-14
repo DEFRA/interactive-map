@@ -10,7 +10,8 @@ import { SYMBOL_KEYS } from './symbolKeys.js'
  * @param {string} key - a property name
  * @returns {boolean}
  */
-export const isInternalProperty = (key) => key === 'sortKey' || (key.startsWith('symbol') && !SYMBOL_KEYS.has(key))
+export const isInternalProperty = (key) =>
+  key === 'sortKey' || (key.startsWith('symbol') && !SYMBOL_KEYS.has(key))
 
 /**
  * @template {{ properties?: GeoJsonProperties } | null | undefined} F

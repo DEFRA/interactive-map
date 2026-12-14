@@ -1,21 +1,37 @@
 // --- MOCKS ---
 let rafQueue = []
-global.requestAnimationFrame = jest.fn(cb => {
+global.requestAnimationFrame = jest.fn((cb) => {
   rafQueue.push(cb)
   return rafQueue.length
 })
 global.cancelAnimationFrame = jest.fn()
-const flushRAF = () => { rafQueue.forEach(cb => cb()); rafQueue = [] }
+const flushRAF = () => {
+  rafQueue.forEach((cb) => cb())
+  rafQueue = []
+}
 
 const mediaListeners = {}
 let mockedQueries = {}
 
 class MockResizeObserver {
-  constructor (callback) { this.callback = callback }
-  observe () { MockResizeObserver.instance = this }
-  disconnect () { MockResizeObserver.instance = null }
-  trigger (width, fallback) {
-    this.callback([fallback ? { contentRect: { width } } : { borderBoxSize: [{ inlineSize: width }], contentRect: { width } }])
+  constructor(callback) {
+    this.callback = callback
+  }
+
+  observe() {
+    MockResizeObserver.instance = this
+  }
+
+  disconnect() {
+    MockResizeObserver.instance = null
+  }
+
+  trigger(width, fallback) {
+    this.callback([
+      fallback
+        ? { contentRect: { width } }
+        : { borderBoxSize: [{ inlineSize: width }], contentRect: { width } }
+    ])
   }
 }
 MockResizeObserver.instance = null
@@ -25,8 +41,14 @@ const mockMatchMedia = (query) => {
   const mq = {
     matches: false,
     media: query,
-    addEventListener: jest.fn((e, fn) => e === 'change' && (mediaListeners[query] ||= []).push(fn)),
-    removeEventListener: jest.fn((e, fn) => e === 'change' && (mediaListeners[query] = mediaListeners[query]?.filter(l => l !== fn)))
+    addEventListener: jest.fn(
+      (e, fn) => e === 'change' && (mediaListeners[query] ||= []).push(fn)
+    ),
+    removeEventListener: jest.fn(
+      (e, fn) =>
+        e === 'change' &&
+        (mediaListeners[query] = mediaListeners[query]?.filter((l) => l !== fn))
+    )
   }
   mockedQueries[query] = mq
   return mq
@@ -38,7 +60,7 @@ const triggerMQ = (query, matches) => {
   if (mockedQueries[query]) {
     mockedQueries[query].matches = matches
   }
-  mediaListeners[query]?.forEach(fn => fn({ matches }))
+  mediaListeners[query]?.forEach((fn) => fn({ matches }))
 }
 
 // --- TESTS ---
@@ -48,7 +70,7 @@ describe('detectBreakpoint', () => {
 
   beforeEach(async () => {
     jest.resetModules()
-    Object.keys(mediaListeners).forEach(k => delete mediaListeners[k])
+    Object.keys(mediaListeners).forEach((k) => delete mediaListeners[k])
     mockedQueries = {}
     MockResizeObserver.instance = null
     rafQueue = []
@@ -57,7 +79,7 @@ describe('detectBreakpoint', () => {
   })
 
   it('returns desktop when matchMedia matches desktop', () => {
-    window.matchMedia.mockImplementation(q => {
+    window.matchMedia.mockImplementation((q) => {
       const mq = mockMatchMedia(q)
       if (q === '(min-width: 1024px)') {
         mq.matches = true
@@ -116,7 +138,7 @@ describe('detectBreakpoint', () => {
       ['desktop', false, true],
       ['tablet', false, false]
     ])('detects %s', (name, mobile, desktop) => {
-      window.matchMedia.mockImplementation(q => {
+      window.matchMedia.mockImplementation((q) => {
         const mq = mockMatchMedia(q)
         if (q === '(max-width: 768px)') {
           mq.matches = mobile

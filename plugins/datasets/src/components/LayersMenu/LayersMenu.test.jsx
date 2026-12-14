@@ -12,17 +12,14 @@ jest.mock('./LayersMenuCheckbox.jsx', () => ({
   LayersMenuCheckbox: ({ menuGroupItem, onChange }) => {
     capturedOnChange = onChange
     return (
-      <div
-        data-testid='layers-menu-checkbox'
-        data-item-id={menuGroupItem.id}
-      />
+      <div data-testid="layers-menu-checkbox" data-item-id={menuGroupItem.id} />
     )
   }
 }))
 
 jest.mock('./LayersMenuGroupWrapper.jsx', () => ({
   LayersMenuGroupWrapper: ({ menuGroup, children }) => (
-    <div data-testid='layers-menu-group-wrapper' data-group-id={menuGroup.id}>
+    <div data-testid="layers-menu-group-wrapper" data-group-id={menuGroup.id}>
       {children}
     </div>
   )
@@ -41,17 +38,23 @@ describe('LayersMenu', () => {
 
   describe('container class', () => {
     it('renders the base container class when no groups have a groupLabel', () => {
-      const pluginState = makePluginState([{ id: 'g1', type: 'checkbox', items: [] }])
+      const pluginState = makePluginState([
+        { id: 'g1', type: 'checkbox', items: [] }
+      ])
       const { container } = render(<LayersMenu pluginState={pluginState} />)
       const div = container.firstChild
       expect(div.className).toBe('im-c-datasets-layers')
     })
 
     it('adds the --has-groups modifier when at least one group has a groupLabel', () => {
-      const pluginState = makePluginState([{ id: 'g1', type: 'checkbox', groupLabel: 'My Group', items: [] }])
+      const pluginState = makePluginState([
+        { id: 'g1', type: 'checkbox', groupLabel: 'My Group', items: [] }
+      ])
       const { container } = render(<LayersMenu pluginState={pluginState} />)
       const div = container.firstChild
-      expect(div.className).toBe('im-c-datasets-layers im-c-datasets-layers--has-groups')
+      expect(div.className).toBe(
+        'im-c-datasets-layers im-c-datasets-layers--has-groups'
+      )
     })
   })
 
@@ -74,15 +77,23 @@ describe('LayersMenu', () => {
         { id: 'g1', type: 'checkbox', items: [] },
         { id: 'g2', type: 'checkbox', items: [] }
       ])
-      const { getAllByTestId } = render(<LayersMenu pluginState={pluginState} />)
+      const { getAllByTestId } = render(
+        <LayersMenu pluginState={pluginState} />
+      )
       expect(getAllByTestId('layers-menu-group-wrapper')).toHaveLength(2)
     })
 
     it('renders a LayersMenuCheckbox for each item in a checkbox group', () => {
       const pluginState = makePluginState([
-        { id: 'g1', type: 'checkbox', items: [{ id: 'item-a' }, { id: 'item-b' }] }
+        {
+          id: 'g1',
+          type: 'checkbox',
+          items: [{ id: 'item-a' }, { id: 'item-b' }]
+        }
       ])
-      const { getAllByTestId } = render(<LayersMenu pluginState={pluginState} />)
+      const { getAllByTestId } = render(
+        <LayersMenu pluginState={pluginState} />
+      )
       expect(getAllByTestId('layers-menu-checkbox')).toHaveLength(2)
     })
 
@@ -90,7 +101,9 @@ describe('LayersMenu', () => {
       const group = { id: 'group-x', type: 'checkbox', items: [] }
       const pluginState = makePluginState([group])
       const { getByTestId } = render(<LayersMenu pluginState={pluginState} />)
-      expect(getByTestId('layers-menu-group-wrapper').dataset.groupId).toBe('group-x')
+      expect(getByTestId('layers-menu-group-wrapper').dataset.groupId).toBe(
+        'group-x'
+      )
     })
 
     it('passes the correct item to LayersMenuCheckbox', () => {
@@ -110,11 +123,9 @@ describe('LayersMenu', () => {
       render(<LayersMenu pluginState={pluginState} />)
       capturedOnChange({ target: { value: 'dataset-abc', checked: true } })
       expect(setDatasetVisibility).toHaveBeenCalledTimes(1)
-      expect(setDatasetVisibility).toHaveBeenCalledWith(
-        { pluginState },
-        true,
-        { datasetId: 'dataset-abc' }
-      )
+      expect(setDatasetVisibility).toHaveBeenCalledWith({ pluginState }, true, {
+        datasetId: 'dataset-abc'
+      })
     })
 
     it('passes checked: false to setDatasetVisibility when unchecking', () => {

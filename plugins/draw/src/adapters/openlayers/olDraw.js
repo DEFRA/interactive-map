@@ -32,9 +32,19 @@ import { logger } from '../../../../../src/services/logger.js'
  * @param {OLDrawOptions} options
  * @returns {{ manager: DrawManager, remove: () => void }}
  */
-export const createOLDraw = ({ mapProvider, symbolRegistry, events, eventBus, pluginConfig = {}, mapStyle = null }) => {
+export const createOLDraw = ({
+  mapProvider,
+  symbolRegistry,
+  events,
+  eventBus,
+  pluginConfig = {},
+  mapStyle = null
+}) => {
   const { map } = mapProvider
-  const manager = new OLDrawManager(map, pluginConfig, { mapProvider, symbolRegistry })
+  const manager = new OLDrawManager(map, pluginConfig, {
+    mapProvider,
+    symbolRegistry
+  })
 
   if (mapStyle) {
     manager.setMapStyle(mapStyle)
@@ -43,12 +53,15 @@ export const createOLDraw = ({ mapProvider, symbolRegistry, events, eventBus, pl
   mapProvider.draw = manager
 
   // Nudges useHighlightSync to re-apply the highlight overlay — OL's own MAP_DATA_CHANGE is driven purely by basemap 'tileloadend', unrelated to the draw source.
-  const notifyPointSymbolsRefreshed = () => eventBus.emit(events.MAP_DATA_CHANGE)
+  const notifyPointSymbolsRefreshed = () =>
+    eventBus.emit(events.MAP_DATA_CHANGE)
   /** @param {number} [pixelRatioOverride] */
   const refreshPointSymbols = (pixelRatioOverride) => {
     refreshAllPointSymbols({ manager, mapProvider, pixelRatioOverride })
       .then(notifyPointSymbolsRefreshed)
-      .catch((error) => logger.error('[draw] failed to refresh point symbols', error))
+      .catch((error) =>
+        logger.error('[draw] failed to refresh point symbols', error)
+      )
   }
 
   // Point symbols are rasterised at the map's pixelRatio, so re-resolve them when it changes (on a
@@ -70,7 +83,7 @@ export const createOLDraw = ({ mapProvider, symbolRegistry, events, eventBus, pl
 
   return {
     manager,
-    remove () {
+    remove() {
       eventBus.off(events.MAP_SET_PIXEL_RATIO, handleSetPixelRatio)
       eventBus.off(events.MAP_SET_STYLE, handleSetMapStyle)
       manager.remove()

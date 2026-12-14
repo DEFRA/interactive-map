@@ -7,7 +7,7 @@ describe('RecentImageSets', () => {
     expect(sets.add('outdoor|3', ['c', 'd'])).toEqual([])
   })
 
-  it('reports the oldest size or style\'s ids when a third is registered', () => {
+  it("reports the oldest size or style's ids when a third is registered", () => {
     const sets = new RecentImageSets()
     sets.add('outdoor|2', ['a', 'b'])
     sets.add('outdoor|3', ['c'])

@@ -13,7 +13,7 @@ import { Key } from './Key.jsx'
  *
  * @param {MapKeyContext} props
  */
-export function MapKey ({
+export function MapKey({
   mapState: { mapStyle },
   pluginConfig: { noKeyItemText },
   pluginState,
@@ -26,12 +26,17 @@ export function MapKey ({
   // Lazily seed from the registry (already populated whenever the key is opened after
   // datasets:ready) so the first paint shows real content instead of flashing the empty
   // state while the effect below catches up on the next tick.
-  const [keyGroups, setKeyGroups] = useState(() => datasetRegistry?.keyItems().items ?? [])
-  const [hasGroups, setHasGroups] = useState(() => datasetRegistry?.keyItems().hasGroups ?? false)
+  const [keyGroups, setKeyGroups] = useState(
+    () => datasetRegistry?.keyItems().items ?? []
+  )
+  const [hasGroups, setHasGroups] = useState(
+    () => datasetRegistry?.keyItems().hasGroups ?? false
+  )
 
   // Cast (here and in onMenuChanged): only called once the registry is in plugin state (see the effects below)
   const getKeyItems = () => {
-    const { items, hasGroups: _hasGroups } = /** @type {MapKeyDatasetRegistry} */ (datasetRegistry).keyItems()
+    const { items, hasGroups: _hasGroups } =
+      /** @type {MapKeyDatasetRegistry} */ (datasetRegistry).keyItems()
     // Post Process the items - based on the map-key pluginConfig adding any groupConfigs
     const groupItems = mergeKeyGroupItems(items, pluginStateRef.current)
     setKeyGroups(groupItems)
@@ -40,7 +45,9 @@ export function MapKey ({
 
   /** @param {unknown} menuState */
   const onMenuChanged = (menuState) => {
-    /** @type {MapKeyDatasetRegistry} */ (datasetRegistry).invalidateKeyItemsOnMenuStateChange(menuState)
+    ;/** @type {MapKeyDatasetRegistry} */ (
+      datasetRegistry
+    ).invalidateKeyItemsOnMenuStateChange(menuState)
     getKeyItems()
   }
 

@@ -9,7 +9,9 @@ Context object providing access to configuration, state, and services. This obje
 ---
 
 <!-- jsdoc property PluginContext.appConfig -->
+
 ### `appConfig`
+
 **Type:** `AppConfig`
 **Required**
 
@@ -19,7 +21,9 @@ Application configuration passed to the InteractiveMap constructor.
 ---
 
 <!-- jsdoc property PluginContext.appState -->
+
 ### `appState`
+
 **Type:** `AppState`
 **Required**
 
@@ -37,7 +41,9 @@ Current application state, such as the `breakpoint` and `interfaceType`.
 ---
 
 <!-- jsdoc property PluginContext.iconRegistry -->
+
 ### `iconRegistry`
+
 **Type:** `Record<string, string>`
 
 Registry of icons available for use in buttons and controls.
@@ -46,7 +52,9 @@ Registry of icons available for use in buttons and controls.
 ---
 
 <!-- jsdoc property PluginContext.mapProvider -->
+
 ### `mapProvider`
+
 **Type:** `MapProvider`
 **Required**
 
@@ -70,7 +78,11 @@ Rasterises and registers each pattern fill's image with the map engine. Images a
 
 ```js
 // In a plugin's layer adapter
-await mapProvider.addPatternsToMap(patternConfigs, mapStyleId, services.patternRegistry)
+await mapProvider.addPatternsToMap(
+  patternConfigs,
+  mapStyleId,
+  services.patternRegistry
+)
 ```
 
 On OpenLayers, `mapProvider.getPatternFill(imageId)` returns a registered pattern's `ol/style/Fill`, for a style function's `fill`.
@@ -88,7 +100,11 @@ Rasterises and registers each symbol's normal, active and selected images with t
 
 ```js
 // In a plugin's layer adapter
-await mapProvider.addSymbolsToMap(symbolConfigs, mapStyle, services.symbolRegistry)
+await mapProvider.addSymbolsToMap(
+  symbolConfigs,
+  mapStyle,
+  services.symbolRegistry
+)
 ```
 
 `mapProvider.getActiveSymbolImageId(imageId)` and `mapProvider.getSelectedSymbolImageId(imageId)` return the image id of a registered symbol's active (keyboard cursor) and selected variants.
@@ -96,7 +112,9 @@ await mapProvider.addSymbolsToMap(symbolConfigs, mapStyle, services.symbolRegist
 ---
 
 <!-- jsdoc property PluginContext.mapState -->
+
 ### `mapState`
+
 **Type:** `MapState`
 **Required**
 
@@ -121,7 +139,9 @@ Current map state, such as the `zoom`, `center` and `bounds`.
 ---
 
 <!-- jsdoc property PluginContext.services -->
+
 ### `services`
+
 **Type:** `PluginServices`
 **Required**
 
@@ -143,8 +163,8 @@ context.services.announce('3 results found')
 
 Moves focus to the map viewport. An optional `message` is added to the end of the viewport's accessible name (`mapLabel`), so screen readers speak it as part of the focus announcement. The message is removed when focus leaves the map. While it is set, the automatic map move announcement ("New area approximately…") is skipped until the user next presses a key or pointer on the map.
 
-| Option | Type | Description |
-|--------|------|-------------|
+| Option    | Type     | Description                                                                                                        |
+| --------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
 | `message` | `string` | Optional text read out after the map's name when it receives focus, e.g. the result of the action that moved focus |
 
 ```js
@@ -184,7 +204,10 @@ See [Symbol Registry](./symbol-registry.md) for full documentation.
 Registry of named fill pattern definitions. Built-in patterns (`'dot'`, `'cross-hatch'`, `'diamond'`, etc.) are pre-registered. Use this to register custom named patterns that can be shared across plugins.
 
 ```js
-context.services.patternRegistry.register('my-hatch', '<path d="M0 0L16 16" stroke="{{foregroundColor}}"/>')
+context.services.patternRegistry.register(
+  'my-hatch',
+  '<path d="M0 0L16 16" stroke="{{foregroundColor}}"/>'
+)
 ```
 
 Patterns authored in a 16×16 coordinate space. Use `{{foregroundColor}}` and `{{backgroundColor}}` tokens for colour injection.

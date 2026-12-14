@@ -13,11 +13,18 @@ import { useEffect } from 'react'
  * @param {InteractionMode[] | null} interactionModes
  * @param {InteractLayerConfig[]} layers
  */
-export const useHoverCursor = (mapProvider, enabled, interactionModes, layers) => {
+export const useHoverCursor = (
+  mapProvider,
+  enabled,
+  interactionModes,
+  layers
+) => {
   useEffect(() => {
     const canSelect = enabled && interactionModes?.includes('selectFeature')
-    const layerIds = canSelect ? layers.map(l => l.layerId) : []
+    const layerIds = canSelect ? layers.map((l) => l.layerId) : []
     mapProvider.setHoverCursor?.(layerIds)
-    return () => { mapProvider.setHoverCursor?.([]) }
+    return () => {
+      mapProvider.setHoverCursor?.([])
+    }
   }, [enabled, interactionModes, layers])
 }

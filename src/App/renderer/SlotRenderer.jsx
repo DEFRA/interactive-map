@@ -17,17 +17,13 @@ export const SlotRenderer = ({ slot }) => {
 
   return (
     <>
-      {slot === 'actions'
-        ? (
-            <Actions slot='actions'>
-              {slotItems.map(item => item.element)}
-            </Actions>
-          )
-        : (
-            <>
-              {slotItems.map(item => item.element)}
-            </>
-          )}
+      {slot === 'actions' ? (
+        <Actions slot="actions">
+          {slotItems.map((item) => item.element)}
+        </Actions>
+      ) : (
+        <>{slotItems.map((item) => item.element)}</>
+      )}
     </>
   )
 }

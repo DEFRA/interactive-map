@@ -4,7 +4,9 @@ import { HtmlElementHost, getSlotRef } from './HtmlElementHost.jsx'
 import { useApp } from '../store/appContext'
 
 jest.mock('../store/appContext', () => ({ useApp: jest.fn() }))
-jest.mock('../store/configContext', () => ({ useConfig: jest.fn(() => ({ id: 'test' })) }))
+jest.mock('../store/configContext', () => ({
+  useConfig: jest.fn(() => ({ id: 'test' }))
+}))
 jest.mock('../components/Panel/Panel.jsx', () => ({
   Panel: ({ panelId, html, isOpen, rootRef }) => (
     <div ref={rootRef} data-testid={`panel-${panelId}`} data-open={isOpen}>
@@ -25,12 +27,12 @@ jest.mock('./slots.js', () => ({
  */
 const SlotHarness = ({ layoutRefs, children }) => (
   <div>
-    <div ref={layoutRefs.leftTopRef} data-slot='left-top' />
-    <div ref={layoutRefs.sideRef} data-slot='side' />
-    <div ref={layoutRefs.modalRef} data-slot='modal' />
-    <div ref={layoutRefs.drawerRef} data-slot='drawer' />
-    <div ref={layoutRefs.bannerRef} data-slot='banner' />
-    <div ref={layoutRefs.actionsRef} data-slot='actions' />
+    <div ref={layoutRefs.leftTopRef} data-slot="left-top" />
+    <div ref={layoutRefs.sideRef} data-slot="side" />
+    <div ref={layoutRefs.modalRef} data-slot="modal" />
+    <div ref={layoutRefs.drawerRef} data-slot="drawer" />
+    <div ref={layoutRefs.bannerRef} data-slot="banner" />
+    <div ref={layoutRefs.actionsRef} data-slot="actions" />
     {children}
   </div>
 )
@@ -87,7 +89,9 @@ describe('HtmlElementHost', () => {
 
   it('ignores plugin panels (with pluginId)', () => {
     mockApp({
-      panelConfig: { p1: { pluginId: 'plug1', html: '<p>Hi</p>', desktop: { slot: 'inset' } } },
+      panelConfig: {
+        p1: { pluginId: 'plug1', html: '<p>Hi</p>', desktop: { slot: 'inset' } }
+      },
       openPanels: { p1: { props: {} } }
     })
     const { container } = render(<HtmlElementHost />)
@@ -96,7 +100,14 @@ describe('HtmlElementHost', () => {
 
   it('ignores plugin controls (with pluginId)', () => {
     mockApp({
-      controlConfig: { c1: { id: 'c1', pluginId: 'plug1', html: '<p>Hi</p>', desktop: { slot: 'inset' } } }
+      controlConfig: {
+        c1: {
+          id: 'c1',
+          pluginId: 'plug1',
+          html: '<p>Hi</p>',
+          desktop: { slot: 'inset' }
+        }
+      }
     })
     const { container } = render(<HtmlElementHost />)
     expect(container.firstChild).toBeNull()
@@ -104,15 +115,21 @@ describe('HtmlElementHost', () => {
 
   it('projects open panel into correct slot', () => {
     const { container } = renderWithSlots({
-      panelConfig: { p1: { html: '<p>Hi</p>', label: 'Test', desktop: { slot: 'left-top' } } },
+      panelConfig: {
+        p1: { html: '<p>Hi</p>', label: 'Test', desktop: { slot: 'left-top' } }
+      },
       openPanels: { p1: { props: {} } }
     })
-    expect(container.querySelector('[data-slot="left-top"] [data-testid="panel-p1"]')).toBeTruthy()
+    expect(
+      container.querySelector('[data-slot="left-top"] [data-testid="panel-p1"]')
+    ).toBeTruthy()
   })
 
   it('hides panel when closed and passes isOpen=false', () => {
     const { getByTestId } = renderWithSlots({
-      panelConfig: { p1: { html: '<p>Hi</p>', label: 'Test', desktop: { slot: 'inset' } } },
+      panelConfig: {
+        p1: { html: '<p>Hi</p>', label: 'Test', desktop: { slot: 'inset' } }
+      },
       openPanels: {}
     })
     expect(getByTestId('panel-p1').style.display).toBe('none')
@@ -121,7 +138,14 @@ describe('HtmlElementHost', () => {
 
   it('hides panel with inline:false when not fullscreen', () => {
     const { getByTestId } = renderWithSlots({
-      panelConfig: { p1: { html: '<p>Hi</p>', label: 'Test', desktop: { slot: 'left-top' }, inline: false } },
+      panelConfig: {
+        p1: {
+          html: '<p>Hi</p>',
+          label: 'Test',
+          desktop: { slot: 'left-top' },
+          inline: false
+        }
+      },
       openPanels: { p1: { props: {} } },
       isFullscreen: false
     })
@@ -130,7 +154,14 @@ describe('HtmlElementHost', () => {
 
   it('shows panel with inline:false when fullscreen', () => {
     const { getByTestId } = renderWithSlots({
-      panelConfig: { p1: { html: '<p>Hi</p>', label: 'Test', desktop: { slot: 'left-top' }, inline: false } },
+      panelConfig: {
+        p1: {
+          html: '<p>Hi</p>',
+          label: 'Test',
+          desktop: { slot: 'left-top' },
+          inline: false
+        }
+      },
       openPanels: { p1: { props: {} } },
       isFullscreen: true
     })
@@ -139,28 +170,46 @@ describe('HtmlElementHost', () => {
 
   it('resolves drawer slot to left-top on desktop', () => {
     const { container } = renderWithSlots({
-      panelConfig: { p1: { html: '<p>Hi</p>', label: 'Test', desktop: { slot: 'drawer' } } },
+      panelConfig: {
+        p1: { html: '<p>Hi</p>', label: 'Test', desktop: { slot: 'drawer' } }
+      },
       openPanels: { p1: { props: {} } }
     })
-    expect(container.querySelector('[data-slot="left-top"] [data-testid="panel-p1"]')).toBeTruthy()
-    expect(container.querySelector('[data-slot="drawer"] [data-testid="panel-p1"]')).toBeNull()
+    expect(
+      container.querySelector('[data-slot="left-top"] [data-testid="panel-p1"]')
+    ).toBeTruthy()
+    expect(
+      container.querySelector('[data-slot="drawer"] [data-testid="panel-p1"]')
+    ).toBeNull()
   })
 
   it('only shows topmost modal panel', () => {
     const { getByTestId, container } = renderWithSlots({
       panelConfig: {
-        p1: { html: '<p>1</p>', label: 'M1', desktop: { slot: 'side', modal: true } },
-        p2: { html: '<p>2</p>', label: 'M2', desktop: { slot: 'side', modal: true } }
+        p1: {
+          html: '<p>1</p>',
+          label: 'M1',
+          desktop: { slot: 'side', modal: true }
+        },
+        p2: {
+          html: '<p>2</p>',
+          label: 'M2',
+          desktop: { slot: 'side', modal: true }
+        }
       },
       openPanels: { p1: { props: {} }, p2: { props: {} } }
     })
     expect(getByTestId('panel-p1').style.display).toBe('none')
-    expect(container.querySelector('[data-slot="modal"] [data-testid="panel-p2"]')).toBeTruthy()
+    expect(
+      container.querySelector('[data-slot="modal"] [data-testid="panel-p2"]')
+    ).toBeTruthy()
   })
 
   it('hides panel when breakpoint config is missing', () => {
     const { getByTestId } = renderWithSlots({
-      panelConfig: { p1: { html: '<p>Hi</p>', label: 'Test', mobile: { slot: 'inset' } } },
+      panelConfig: {
+        p1: { html: '<p>Hi</p>', label: 'Test', mobile: { slot: 'inset' } }
+      },
       openPanels: { p1: { props: {} } },
       breakpoint: 'desktop'
     })
@@ -169,33 +218,62 @@ describe('HtmlElementHost', () => {
 
   it('projects visible control into correct slot', () => {
     const { container } = renderWithSlots({
-      controlConfig: { c1: { id: 'c1', html: '<input type="checkbox">', desktop: { slot: 'left-top' } } }
+      controlConfig: {
+        c1: {
+          id: 'c1',
+          html: '<input type="checkbox">',
+          desktop: { slot: 'left-top' }
+        }
+      }
     })
-    const control = container.querySelector('[data-slot="left-top"] .im-c-control')
+    const control = container.querySelector(
+      '[data-slot="left-top"] .im-c-control'
+    )
     expect(control).toBeTruthy()
     expect(control).toHaveClass('im-c-control--c1')
     expect(control.innerHTML).toBe('<input type="checkbox">')
   })
 
-  it('hides (keeps mounted) a consumer control that an application mode doesn\'t show', () => {
-    const controlConfig = { c1: { id: 'c1', html: '<p>Hi</p>', desktop: { slot: 'left-top' } } }
-    const hidden = renderWithSlots({ controlConfig, applicationModeEntries: [{ id: 'draw', include: ['c2'], exclude: null }] })
-    expect(hidden.container.querySelector('.im-c-control').style.display).toBe('none')
-    const kept = renderWithSlots({ controlConfig, applicationModeEntries: [{ id: 'draw', include: ['c1'], exclude: null }] })
-    expect(kept.container.querySelector('[data-slot="left-top"] .im-c-control').style.display).toBe('')
+  it("hides (keeps mounted) a consumer control that an application mode doesn't show", () => {
+    const controlConfig = {
+      c1: { id: 'c1', html: '<p>Hi</p>', desktop: { slot: 'left-top' } }
+    }
+    const hidden = renderWithSlots({
+      controlConfig,
+      applicationModeEntries: [{ id: 'draw', include: ['c2'], exclude: null }]
+    })
+    expect(hidden.container.querySelector('.im-c-control').style.display).toBe(
+      'none'
+    )
+    const kept = renderWithSlots({
+      controlConfig,
+      applicationModeEntries: [{ id: 'draw', include: ['c1'], exclude: null }]
+    })
+    expect(
+      kept.container.querySelector('[data-slot="left-top"] .im-c-control').style
+        .display
+    ).toBe('')
   })
 
-  it('hides an open non-modal consumer panel that an application mode doesn\'t show, but never a modal one', () => {
+  it("hides an open non-modal consumer panel that an application mode doesn't show, but never a modal one", () => {
     const applicationModeEntries = [{ id: 'draw', include: [], exclude: null }]
     const nonModal = renderWithSlots({
-      panelConfig: { p1: { html: '<p>Hi</p>', label: 'Test', desktop: { slot: 'left-top' } } },
+      panelConfig: {
+        p1: { html: '<p>Hi</p>', label: 'Test', desktop: { slot: 'left-top' } }
+      },
       openPanels: { p1: { props: {} } },
       applicationModeEntries
     })
     expect(nonModal.getByTestId('panel-p1').style.display).toBe('none')
     nonModal.unmount()
     const modal = renderWithSlots({
-      panelConfig: { p1: { html: '<p>Hi</p>', label: 'Test', desktop: { slot: 'side', modal: true } } },
+      panelConfig: {
+        p1: {
+          html: '<p>Hi</p>',
+          label: 'Test',
+          desktop: { slot: 'side', modal: true }
+        }
+      },
       openPanels: { p1: { props: {} } },
       applicationModeEntries
     })
@@ -204,7 +282,9 @@ describe('HtmlElementHost', () => {
 
   it('hides panel when slot is not allowed', () => {
     const { getByTestId } = renderWithSlots({
-      panelConfig: { p1: { html: '<p>Hi</p>', label: 'Test', desktop: { slot: 'invalid' } } },
+      panelConfig: {
+        p1: { html: '<p>Hi</p>', label: 'Test', desktop: { slot: 'invalid' } }
+      },
       openPanels: { p1: { props: {} } }
     })
     expect(getByTestId('panel-p1').style.display).toBe('none')
@@ -212,7 +292,9 @@ describe('HtmlElementHost', () => {
 
   it('hides control when breakpoint config is missing', () => {
     const { container } = renderWithSlots({
-      controlConfig: { c1: { id: 'c1', html: '<p>Hi</p>', mobile: { slot: 'inset' } } },
+      controlConfig: {
+        c1: { id: 'c1', html: '<p>Hi</p>', mobile: { slot: 'inset' } }
+      },
       breakpoint: 'desktop'
     })
     const control = container.querySelector('.im-c-control')
@@ -231,7 +313,13 @@ describe('HtmlElementHost', () => {
     const refs = { ...layoutRefs, modalRef, appContainerRef }
 
     mockApp({
-      panelConfig: { p1: { html: '<p>Hi</p>', label: 'Menu', desktop: { slot: 'side', modal: true } } },
+      panelConfig: {
+        p1: {
+          html: '<p>Hi</p>',
+          label: 'Menu',
+          desktop: { slot: 'side', modal: true }
+        }
+      },
       openPanels: { p1: { props: {} } },
       layoutRefs: refs
     })
@@ -240,7 +328,7 @@ describe('HtmlElementHost', () => {
       <div>
         <div ref={appContainerRef}>
           <div ref={modalRef}>
-            <div className='im-o-app__modal-backdrop' />
+            <div className="im-o-app__modal-backdrop" />
           </div>
         </div>
         <HtmlElementHost />
@@ -248,8 +336,12 @@ describe('HtmlElementHost', () => {
     )
 
     const children = Array.from(modalRef.current.children)
-    const panelIndex = children.findIndex(el => el.dataset.testid === 'panel-p1')
-    const backdropIndex = children.findIndex(el => el.classList.contains('im-o-app__modal-backdrop'))
+    const panelIndex = children.findIndex(
+      (el) => el.dataset.testid === 'panel-p1'
+    )
+    const backdropIndex = children.findIndex((el) =>
+      el.classList.contains('im-o-app__modal-backdrop')
+    )
 
     expect(panelIndex).toBeGreaterThanOrEqual(0)
     expect(panelIndex).toBeLessThan(backdropIndex)
@@ -263,7 +355,11 @@ describe('HtmlElementHost', () => {
 
     // Panel config: modal slot
     const panelConfig = {
-      p1: { html: '<p>Hi</p>', label: 'Menu', desktop: { slot: 'modal', modal: true } }
+      p1: {
+        html: '<p>Hi</p>',
+        label: 'Menu',
+        desktop: { slot: 'modal', modal: true }
+      }
     }
 
     // App state: panel initially open
@@ -283,7 +379,9 @@ describe('HtmlElementHost', () => {
     )
 
     // Now it should actually be inside modalRef
-    const panelInModal = modalRef.current.querySelector('[data-testid="panel-p1"]')
+    const panelInModal = modalRef.current.querySelector(
+      '[data-testid="panel-p1"]'
+    )
     expect(panelInModal).toBeTruthy()
     expect(modalRef.current.contains(panelInModal)).toBe(true)
 
@@ -307,7 +405,9 @@ describe('HtmlElementHost', () => {
     )
 
     // It should have moved to appContainerRef
-    const panelInApp = appContainerRef.current.querySelector('[data-testid="panel-p1"]')
+    const panelInApp = appContainerRef.current.querySelector(
+      '[data-testid="panel-p1"]'
+    )
     expect(panelInApp).toBeTruthy()
     expect(appContainerRef.current.contains(panelInApp)).toBe(true)
     expect(modalRef.current.contains(panelInApp)).toBe(false)
@@ -343,7 +443,11 @@ describe('HtmlElementHost', () => {
 
   it('re-attempts DOM projection into a panel-body slot once its anchor appears (panel opens)', () => {
     const controlConfig = {
-      mapStylesNote: { id: 'mapStylesNote', desktop: { slot: 'map-styles-panel' }, html: '<p>Injected note</p>' }
+      mapStylesNote: {
+        id: 'mapStylesNote',
+        desktop: { slot: 'map-styles-panel' },
+        html: '<p>Injected note</p>'
+      }
     }
 
     // A real React-rendered node, mimicking the real Panel.jsx body div — present in the DOM
@@ -364,7 +468,10 @@ describe('HtmlElementHost', () => {
     // Panel opens: its body anchor is marked, and openPanels changes (two entries, so the
     // anchorKey sort's localeCompare comparator actually runs)
     panelBodyRef.current.setAttribute('data-panel-slot', 'map-styles-panel')
-    mockApp({ controlConfig, openPanels: { mapStyles: { props: {} }, other: { props: {} } } })
+    mockApp({
+      controlConfig,
+      openPanels: { mapStyles: { props: {} }, other: { props: {} } }
+    })
     rerender(
       <div>
         <div ref={panelBodyRef} />
@@ -377,7 +484,11 @@ describe('HtmlElementHost', () => {
 
   it('does not crash a panel-targeting control when appState.openPanels is missing', () => {
     const controlConfig = {
-      mapStylesNote: { id: 'mapStylesNote', desktop: { slot: 'map-styles-panel' }, html: '<p>Injected note</p>' }
+      mapStylesNote: {
+        id: 'mapStylesNote',
+        desktop: { slot: 'map-styles-panel' },
+        html: '<p>Injected note</p>'
+      }
     }
     mockApp({ controlConfig, openPanels: undefined })
     expect(() => render(<HtmlElementHost />)).not.toThrow()
@@ -403,7 +514,9 @@ describe('HtmlElementHost', () => {
 
     // 3. Verify that the panel was NOT moved into a slot container
     // Since sideRef.current is null, it should still be sitting in the root of the Host
-    expect(container.querySelector('[data-slot="side"] [data-testid="panel-p1"]')).toBeNull()
+    expect(
+      container.querySelector('[data-slot="side"] [data-testid="panel-p1"]')
+    ).toBeNull()
 
     // The panel exists in the DOM but hasn't been "projected"
     expect(panel).toBeTruthy()

@@ -8,12 +8,18 @@ const MAP_STYLE = { id: 'outdoor' }
 describe('EsriDataset', () => {
   beforeEach(() => {
     datasetRegistry.attachMapStyle(MAP_STYLE)
-    datasetRegistry.attachCreateDataset(def => new EsriDataset(def, datasetRegistry))
+    datasetRegistry.attachCreateDataset(
+      (def) => new EsriDataset(def, datasetRegistry)
+    )
     datasetRegistry.mockExtend({
       // applyLayerPaintProperties
       'esri-bare': { id: 'esri-bare', style: { stroke: null } },
       // esriGroupId — parent owns the id, child inherits it
-      'esri-group': { id: 'esri-group', esriGroupId: 'group-123', sublayerIds: ['esri-child'] },
+      'esri-group': {
+        id: 'esri-group',
+        esriGroupId: 'group-123',
+        sublayerIds: ['esri-child']
+      },
       'esri-child': { id: 'esri-child', parentId: 'esri-group' },
       // useServerStyle
       'esri-server-style': { id: 'esri-server-style', esriUseServerStyle: true }
@@ -126,11 +132,15 @@ describe('EsriDataset', () => {
 
   describe('useServerStyle', () => {
     it('returns true when esriUseServerStyle is true', () => {
-      expect(datasetRegistry.getDataset('esri-server-style').useServerStyle).toBe(true)
+      expect(
+        datasetRegistry.getDataset('esri-server-style').useServerStyle
+      ).toBe(true)
     })
 
     it('returns false when esriUseServerStyle is not set', () => {
-      expect(datasetRegistry.getDataset('land-covers-other').useServerStyle).toBe(false)
+      expect(
+        datasetRegistry.getDataset('land-covers-other').useServerStyle
+      ).toBe(false)
     })
   })
 
@@ -167,7 +177,9 @@ describe('EsriDataset', () => {
         'fs-with-renderer': {
           id: 'fs-with-renderer',
           type: 'FeatureService',
-          style: { renderer: { type: 'simple', symbol: { type: 'simple-fill' } } }
+          style: {
+            renderer: { type: 'simple', symbol: { type: 'simple-fill' } }
+          }
         },
         'fs-with-color': {
           id: 'fs-with-color',
@@ -182,22 +194,32 @@ describe('EsriDataset', () => {
             }
           }
         },
-        'non-feature-service': { id: 'non-feature-service', type: 'VectorTileService' }
+        'non-feature-service': {
+          id: 'non-feature-service',
+          type: 'VectorTileService'
+        }
       })
     })
 
     it('returns undefined for non-FeatureService datasets', () => {
-      expect(datasetRegistry.getDataset('non-feature-service').renderer).toBeUndefined()
+      expect(
+        datasetRegistry.getDataset('non-feature-service').renderer
+      ).toBeUndefined()
     })
 
     it('returns undefined for FeatureService dataset with no renderer definition', () => {
-      expect(datasetRegistry.getDataset('fs-no-renderer').renderer).toBeUndefined()
+      expect(
+        datasetRegistry.getDataset('fs-no-renderer').renderer
+      ).toBeUndefined()
     })
 
     it('returns cloned renderer object for dataset with renderer', () => {
       const ds = datasetRegistry.getDataset('fs-with-renderer')
       const renderer = ds.renderer
-      expect(renderer).toEqual({ type: 'simple', symbol: { type: 'simple-fill' } })
+      expect(renderer).toEqual({
+        type: 'simple',
+        symbol: { type: 'simple-fill' }
+      })
     })
 
     it('resolves symbol.color via getValueForStyle', () => {

@@ -75,9 +75,14 @@ describe('Suggestions', () => {
   })
 
   it('renders mark tags in labels and other markup as text', () => {
-    const suggestions = [{ id: '1', marked: '<mark>Lon</mark>don <img src=x onerror="alert(1)">' }]
+    const suggestions = [
+      { id: '1', marked: '<mark>Lon</mark>don <img src=x onerror="alert(1)">' }
+    ]
     const { container } = render(
-      <Suggestions {...baseProps} pluginState={{ ...baseProps.pluginState, suggestions }} />
+      <Suggestions
+        {...baseProps}
+        pluginState={{ ...baseProps.pluginState, suggestions }}
+      />
     )
     const label = container.querySelector('.im-c-search-suggestions__label')
     expect(label.querySelector('mark').textContent).toBe('Lon')

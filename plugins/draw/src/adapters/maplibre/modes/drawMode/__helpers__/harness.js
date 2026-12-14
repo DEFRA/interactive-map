@@ -31,12 +31,16 @@ const createMap = () => {
     getCenter: () => ({ ...CENTER }),
     project: jest.fn(() => ({ x: 50, y: 50 })),
     unproject: jest.fn(() => ({ ...CENTER })),
-    fire: jest.fn(function (type, event) { (listeners[type] ?? []).forEach((handler) => handler(event)) }),
+    fire: jest.fn(function (type, event) {
+      ;(listeners[type] ?? []).forEach((handler) => handler(event))
+    }),
     on: jest.fn((type, handler) => {
       listeners[type] ??= []
       listeners[type].push(handler)
     }),
-    off: jest.fn((type, handler) => { listeners[type] = (listeners[type] ?? []).filter((x) => x !== handler) })
+    off: jest.fn((type, handler) => {
+      listeners[type] = (listeners[type] ?? []).filter((x) => x !== handler)
+    })
   }
 }
 
@@ -53,7 +57,11 @@ const createModeContext = (mode) => {
   }
   const ctx = {
     map,
-    _ctx: { store, api: { changeMode: jest.fn(), add: jest.fn(), delete: jest.fn() }, options: {} },
+    _ctx: {
+      store,
+      api: { changeMode: jest.fn(), add: jest.fn(), delete: jest.fn() },
+      options: {}
+    },
     addFeature: (f) => store.add(f),
     getFeature: (id) => features.get(id),
     deleteFeature: jest.fn((ids) => ids.forEach((id) => features.delete(id))),
@@ -63,9 +71,10 @@ const createModeContext = (mode) => {
     setActionableState: jest.fn(),
     changeMode: jest.fn()
   }
-  ctx.newFeature = (geojson) => geojson.geometry.type === 'Polygon'
-    ? new PolygonFeature(ctx._ctx, geojson)
-    : new LineStringFeature(ctx._ctx, geojson)
+  ctx.newFeature = (geojson) =>
+    geojson.geometry.type === 'Polygon'
+      ? new PolygonFeature(ctx._ctx, geojson)
+      : new LineStringFeature(ctx._ctx, geojson)
   Object.assign(ctx, mode)
   contexts.push(ctx)
   return ctx
@@ -73,8 +82,12 @@ const createModeContext = (mode) => {
 
 // Remove window/container/map listeners registered by onSetup so tests don't leak into each other
 const contexts = []
-const removeListeners = (ctx) => ctx._listeners?.forEach(([target, eventName, handler, opts]) =>
-  target.removeEventListener ? target.removeEventListener(eventName, handler, opts) : target.off(eventName, handler))
+const removeListeners = (ctx) =>
+  ctx._listeners?.forEach(([target, eventName, handler, opts]) =>
+    target.removeEventListener
+      ? target.removeEventListener(eventName, handler, opts)
+      : target.off(eventName, handler)
+  )
 
 const createContainer = () => {
   const container = document.createElement('div')
@@ -111,11 +124,20 @@ export const clickEvent = (ctx, lng, lat, overrides = {}) => ({
   originalEvent: { button: 0, target: ctx.map.getCanvas(), ...overrides }
 })
 
-export const clickAt = (ctx, state, lng, lat) => ctx.onClick(state, clickEvent(ctx, lng, lat))
+export const clickAt = (ctx, state, lng, lat) =>
+  ctx.onClick(state, clickEvent(ctx, lng, lat))
 
-export const firedWith = (map, type) => map.fire.mock.calls.filter(([eventType]) => eventType === type).map(([, event]) => event)
+export const firedWith = (map, type) =>
+  map.fire.mock.calls
+    .filter(([eventType]) => eventType === type)
+    .map(([, event]) => event)
 
-export const activeSnap = () => ({ status: true, snapStatus: true, snapCoords: SNAP_TARGET, snapToClosestPoint: jest.fn() })
+export const activeSnap = () => ({
+  status: true,
+  snapStatus: true,
+  snapCoords: SNAP_TARGET,
+  snapToClosestPoint: jest.fn()
+})
 
 afterEach(() => {
   contexts.splice(0).forEach(removeListeners)

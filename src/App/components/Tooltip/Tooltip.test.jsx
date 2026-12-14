@@ -10,15 +10,23 @@ jest.useFakeTimers()
 
 describe('Tooltip', () => {
   // Standard test button
-  const Button = forwardRef((props, ref) => <button ref={ref} {...props}>Test button</button>)
+  const Button = forwardRef((props, ref) => (
+    <button ref={ref} {...props}>
+      Test button
+    </button>
+  ))
 
   // Helper to render Tooltip and return elements
-  const renderTooltip = (props = {}, interfaceType = 'mouse', Child = Button) => {
+  const renderTooltip = (
+    props = {},
+    interfaceType = 'mouse',
+    Child = Button
+  ) => {
     useApp.mockReturnValue({ interfaceType })
     getTooltipPosition.mockReturnValue('bottom')
 
     const { container, unmount } = render(
-      <Tooltip label='Test tooltip' {...props}>
+      <Tooltip label="Test tooltip" {...props}>
         <Child />
       </Tooltip>
     )
@@ -44,7 +52,10 @@ describe('Tooltip', () => {
   })
 
   it('describes the trigger with the description, without naming it', () => {
-    const { button, tooltip } = renderTooltip({ label: undefined, description: 'More detail' })
+    const { button, tooltip } = renderTooltip({
+      label: undefined,
+      description: 'More detail'
+    })
     expect(tooltip).toHaveTextContent('More detail')
     expect(button).toHaveAccessibleName('Test button')
     expect(button).toHaveAccessibleDescription('More detail')
@@ -57,7 +68,7 @@ describe('Tooltip', () => {
     expect(button).toHaveAccessibleDescription('More detail')
   })
 
-  it('keeps the trigger\'s own handlers', () => {
+  it("keeps the trigger's own handlers", () => {
     const handlers = {
       onMouseEnter: jest.fn(),
       onMouseLeave: jest.fn(),
@@ -67,7 +78,11 @@ describe('Tooltip', () => {
       onBlur: jest.fn()
     }
     useApp.mockReturnValue({ interfaceType: 'keyboard' })
-    const { container } = render(<Tooltip label='Test tooltip'><Button {...handlers} /></Tooltip>)
+    const { container } = render(
+      <Tooltip label="Test tooltip">
+        <Button {...handlers} />
+      </Tooltip>
+    )
     const button = container.querySelector('button')
     fireEvent.mouseEnter(button)
     fireEvent.mouseLeave(button)
@@ -75,7 +90,9 @@ describe('Tooltip', () => {
     fireEvent.keyDown(button, { key: 'ArrowDown' })
     fireEvent.focus(button)
     fireEvent.blur(button)
-    Object.values(handlers).forEach(handler => expect(handler).toHaveBeenCalledTimes(1))
+    Object.values(handlers).forEach((handler) =>
+      expect(handler).toHaveBeenCalledTimes(1)
+    )
   })
 
   it('renders with correct initial state', () => {
@@ -146,14 +163,16 @@ describe('Tooltip', () => {
   // --- Ref tests ---
   // Function ref
   const ChildWithFunctionRef = forwardRef((props, ref) => (
-    <button ref={ref} {...props}>Function Ref</button>
+    <button ref={ref} {...props}>
+      Function Ref
+    </button>
   ))
 
   it('calls a function ref on child', () => {
     const fnRef = jest.fn()
 
     render(
-      <Tooltip label='Test tooltip'>
+      <Tooltip label="Test tooltip">
         <ChildWithFunctionRef ref={fnRef} />
       </Tooltip>
     )
@@ -166,14 +185,16 @@ describe('Tooltip', () => {
 
   // Object ref
   const ChildWithObjectRef = forwardRef((props, ref) => (
-    <button ref={ref} {...props}>Object Ref</button>
+    <button ref={ref} {...props}>
+      Object Ref
+    </button>
   ))
 
   it('assigns ref.current when child has object ref', () => {
     const objRef = { current: null }
 
     render(
-      <Tooltip label='Test tooltip'>
+      <Tooltip label="Test tooltip">
         <ChildWithObjectRef ref={objRef} />
       </Tooltip>
     )

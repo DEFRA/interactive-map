@@ -7,13 +7,18 @@ jest.mock('../../../../../src/utils/getValueForStyle.js', () => ({
 }))
 
 const mapStyle = { id: 'outdoor' }
-const fillKeyDefinition = { style: { fill: { outdoor: '#3d9', dark: '#1a5' }, stroke: '#123' } }
+const fillKeyDefinition = {
+  style: { fill: { outdoor: '#3d9', dark: '#1a5' }, stroke: '#123' }
+}
 const patternKeyDefinition = {
   hasPattern: true,
   style: { fillPattern: 'dot', fillPatternForegroundColor: '#2E7D32' }
 }
 const patternRegistry = {
-  getKeyPatternPaths: jest.fn(() => ({ border: '<path/>', content: '<path d="M0 0h1v1H0z" fill="#2E7D32"/>' }))
+  getKeyPatternPaths: jest.fn(() => ({
+    border: '<path/>',
+    content: '<path d="M0 0h1v1H0z" fill="#2E7D32"/>'
+  }))
 }
 
 beforeEach(() => {
@@ -24,7 +29,13 @@ beforeEach(() => {
 })
 
 const renderRamp = (keyDefinition) =>
-  render(<KeySvgRamp mapStyle={mapStyle} keyDefinition={keyDefinition} patternRegistry={patternRegistry} />)
+  render(
+    <KeySvgRamp
+      mapStyle={mapStyle}
+      keyDefinition={keyDefinition}
+      patternRegistry={patternRegistry}
+    />
+  )
 
 describe('KeySvgRamp', () => {
   it('renders an svg without a viewBox, so the band stretches without distortion', () => {
@@ -53,7 +64,10 @@ describe('KeySvgRamp', () => {
     const { container } = renderRamp(patternKeyDefinition)
     const pattern = container.querySelector('pattern')
     const rect = container.querySelector('rect')
-    expect(patternRegistry.getKeyPatternPaths).toHaveBeenCalledWith(patternKeyDefinition.style, 'outdoor')
+    expect(patternRegistry.getKeyPatternPaths).toHaveBeenCalledWith(
+      patternKeyDefinition.style,
+      'outdoor'
+    )
     expect(pattern.getAttribute('patternUnits')).toBe('userSpaceOnUse')
     expect(pattern.getAttribute('width')).toBe('16')
     expect(pattern.querySelector('path')).toBeTruthy()
@@ -68,8 +82,16 @@ describe('KeySvgRamp', () => {
   it('gives each band its own pattern id', () => {
     const { container } = render(
       <>
-        <KeySvgRamp mapStyle={mapStyle} keyDefinition={patternKeyDefinition} patternRegistry={patternRegistry} />
-        <KeySvgRamp mapStyle={mapStyle} keyDefinition={patternKeyDefinition} patternRegistry={patternRegistry} />
+        <KeySvgRamp
+          mapStyle={mapStyle}
+          keyDefinition={patternKeyDefinition}
+          patternRegistry={patternRegistry}
+        />
+        <KeySvgRamp
+          mapStyle={mapStyle}
+          keyDefinition={patternKeyDefinition}
+          patternRegistry={patternRegistry}
+        />
       </>
     )
     const [a, b] = container.querySelectorAll('pattern')

@@ -56,14 +56,20 @@ export const Tooltip = ({ children, label, description }) => {
   const tooltipRef = useRef(/** @type {HTMLDivElement | null} */ (null))
   const [visible, setVisible] = useState(false)
   const [focused, setFocused] = useState(false)
-  const [position, setPosition] = useState(/** @type {TooltipSide | null} */ (null))
+  const [position, setPosition] = useState(
+    /** @type {TooltipSide | null} */ (null)
+  )
   const [tooltipId] = useState(() => {
     tooltipIdCounter += 1
     return `tooltip-${tooltipIdCounter}`
   })
 
-  const showTimeout = useRef(/** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined))
-  const hideTimeout = useRef(/** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined))
+  const showTimeout = useRef(
+    /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined)
+  )
+  const hideTimeout = useRef(
+    /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined)
+  )
 
   const cancel = () => {
     clearTimeout(showTimeout.current)
@@ -153,16 +159,22 @@ export const Tooltip = ({ children, label, description }) => {
   })
 
   return (
-    <div className={`im-c-tooltip-wrapper${focused ? ' im-c-tooltip-wrapper--has-focus' : ''}`}>
+    <div
+      className={`im-c-tooltip-wrapper${focused ? ' im-c-tooltip-wrapper--has-focus' : ''}`}
+    >
       {childWithProps}
       <div
         id={tooltipId}
         ref={tooltipRef}
         className={`im-c-tooltip im-c-tooltip--${position || 'hidden'} ${visible ? 'im-c-tooltip--is-visible' : ''}`}
-        role='tooltip'
+        role="tooltip"
         aria-hidden={!visible}
       >
-        <TooltipText tooltipId={tooltipId} label={label} description={description} />
+        <TooltipText
+          tooltipId={tooltipId}
+          label={label}
+          description={description}
+        />
       </div>
     </div>
   )

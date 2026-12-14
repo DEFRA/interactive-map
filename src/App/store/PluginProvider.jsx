@@ -1,5 +1,11 @@
 // src/App/store/PluginProvider.jsx
-import React, { createContext, useReducer, useContext, useMemo, useRef } from 'react'
+import React, {
+  createContext,
+  useReducer,
+  useContext,
+  useMemo,
+  useRef
+} from 'react'
 import { useConfig } from '../store/configContext.js'
 
 /**
@@ -19,7 +25,9 @@ import { useConfig } from '../store/configContext.js'
  * @property {(pluginId: string, key: string) => RefObject<HTMLElement | null>} getPluginRef
  */
 
-export const PluginContext = createContext(/** @type {PluginContextValue | null} */ (null))
+export const PluginContext = createContext(
+  /** @type {PluginContextValue | null} */ (null)
+)
 
 /**
  * Makes a plugin's reducer from its action handlers.
@@ -27,7 +35,7 @@ export const PluginContext = createContext(/** @type {PluginContextValue | null}
  * @param {Record<string, PluginReducerAction>} [actionsMap]
  * @returns {(state: PluginStateValues | undefined, action: PluginAction) => PluginStateValues}
  */
-export function makeReducer (actionsMap) {
+export function makeReducer(actionsMap) {
   return (state = {}, action) => {
     const reducerFn = actionsMap?.[action?.type]
     return reducerFn ? reducerFn(state, action.payload) : state
@@ -47,7 +55,7 @@ export const PluginProvider = ({ children }) => {
   const refs = useRef(/** @type {PluginRefs} */ ({})) // Persistent ref registry
 
   // Build plugin definitions and initial state
-  pluginRegistry.registeredPlugins.forEach(plugin => {
+  pluginRegistry.registeredPlugins.forEach((plugin) => {
     const reducerDef = plugin.reducer
     if (reducerDef) {
       const { initialState: init, actions } = reducerDef
@@ -96,12 +104,15 @@ export const PluginProvider = ({ children }) => {
     return refs.current[pluginId][key]
   }
 
-  const contextValue = useMemo(() => ({
-    state,
-    dispatch,
-    refs, // persist refs identity here
-    getPluginRef
-  }), [state, dispatch]) // refs excluded to keep identity stable
+  const contextValue = useMemo(
+    () => ({
+      state,
+      dispatch,
+      refs, // persist refs identity here
+      getPluginRef
+    }),
+    [state, dispatch]
+  ) // refs excluded to keep identity stable
 
   return (
     <PluginContext.Provider value={contextValue}>
@@ -136,7 +147,8 @@ export const usePlugin = (pluginId) => {
 
   return {
     ...state[stateKey],
-    dispatch: (/** @type {PluginAction} */ action) => dispatch({ ...action, pluginId }),
+    dispatch: (/** @type {PluginAction} */ action) =>
+      dispatch({ ...action, pluginId }),
     refs: refs.current[stateKey], // stable identity object
     useRef: (/** @type {string} */ key) => getPluginRef(stateKey, key)
   }

@@ -5,7 +5,10 @@ describe('getFocusOptions', () => {
     expect(getFocusOptions('keyboard')).toEqual({ preventScroll: false })
   })
 
-  it.each(['pointer', 'touch', undefined])('prevents the page scrolling for %s', (interfaceType) => {
-    expect(getFocusOptions(interfaceType)).toEqual({ preventScroll: true })
-  })
+  it.each(['pointer', 'touch', undefined])(
+    'prevents the page scrolling for %s',
+    (interfaceType) => {
+      expect(getFocusOptions(interfaceType)).toEqual({ preventScroll: true })
+    }
+  )
 })

@@ -32,22 +32,40 @@ beforeEach(() => {
     putImageData: jest.fn(),
     createPattern: jest.fn(() => ({}))
   }))
-  HTMLCanvasElement.prototype.toDataURL = jest.fn(() => 'data:image/png;base64,mock')
+  HTMLCanvasElement.prototype.toDataURL = jest.fn(
+    () => 'data:image/png;base64,mock'
+  )
   globalThis.Image = class {
-    constructor (w, h) { this.width = w; this.height = h; this._src = '' }
-    get src () { return this._src }
-    set src (val) { this._src = val; this.onload?.() }
+    constructor(w, h) {
+      this.width = w
+      this.height = h
+      this._src = ''
+    }
+
+    get src() {
+      return this._src
+    }
+
+    set src(val) {
+      this._src = val
+      this.onload?.()
+    }
   }
 })
 
-const point = (id, coords) => ({ type: 'Feature', id, properties: {}, geometry: { type: 'Point', coordinates: coords } })
+const point = (id, coords) => ({
+  type: 'Feature',
+  id,
+  properties: {},
+  geometry: { type: 'Point', coordinates: coords }
+})
 
 const makeMap = (pixelRatio = 1) => {
   const layers = new Set()
   return {
     layers,
-    addLayer: jest.fn(layer => layers.add(layer)),
-    removeLayer: jest.fn(layer => layers.delete(layer)),
+    addLayer: jest.fn((layer) => layers.add(layer)),
+    removeLayer: jest.fn((layer) => layers.delete(layer)),
     getPixelRatio: jest.fn(() => pixelRatio)
   }
 }
@@ -58,9 +76,24 @@ const makeMapProvider = (map) => {
   const patternImages = new PatternImageCache()
   return {
     map,
-    addSymbolsToMap: jest.fn((configs, mapStyle, symbolRegistry, pixelRatio) => symbolImages.registerSymbols(configs, mapStyle, symbolRegistry, pixelRatio)),
+    addSymbolsToMap: jest.fn((configs, mapStyle, symbolRegistry, pixelRatio) =>
+      symbolImages.registerSymbols(
+        configs,
+        mapStyle,
+        symbolRegistry,
+        pixelRatio
+      )
+    ),
     getSymbolDataUri: (imageId) => symbolImages.getDataUri(imageId),
-    addPatternsToMap: jest.fn((configs, mapStyleId, patternRegistry, pixelRatio) => patternImages.registerPatterns(configs, mapStyleId, patternRegistry, pixelRatio)),
+    addPatternsToMap: jest.fn(
+      (configs, mapStyleId, patternRegistry, pixelRatio) =>
+        patternImages.registerPatterns(
+          configs,
+          mapStyleId,
+          patternRegistry,
+          pixelRatio
+        )
+    ),
     getPatternFill: (imageId) => patternImages.getFill(imageId),
     buildFilterEvaluator,
     reapplyHighlights: jest.fn()
@@ -72,24 +105,77 @@ let map, mapProvider, adapter
 beforeEach(() => {
   map = makeMap()
   mapProvider = makeMapProvider(map)
-  adapter = new OpenLayersLayerAdapter(mapProvider, symbolRegistry, patternRegistry, datasetRegistry)
+  adapter = new OpenLayersLayerAdapter(
+    mapProvider,
+    symbolRegistry,
+    patternRegistry,
+    datasetRegistry
+  )
   datasetRegistry.attachCreateDataset(adapter.createDataset)
   datasetRegistry.mockExtend({
-    'ds-fill': { id: 'ds-fill', style: { fill: '#0000ff' }, geojson: { type: 'FeatureCollection', features: [point(1, [0, 0])] } },
+    'ds-fill': {
+      id: 'ds-fill',
+      style: { fill: '#0000ff' },
+      geojson: { type: 'FeatureCollection', features: [point(1, [0, 0])] }
+    },
     'ds-bare': { id: 'ds-bare', style: { stroke: null } },
-    'ds-tiles': { id: 'ds-tiles', tiles: ['https://example.com/{z}/{x}/{y}'], style: { fill: '#0000ff' } },
-    'ds-tiles-bare': { id: 'ds-tiles-bare', style: { stroke: null }, tiles: ['https://example.com/{z}/{x}/{y}'] },
-    'ds-dynamic': { id: 'ds-dynamic', style: { fill: '#0000ff' }, dynamicGeoJSON: { url: 'https://example.com', idProperty: 'ref' } },
-    'ds-parent': { id: 'ds-parent', sublayerIds: ['ds-child-a', 'ds-child-b'], geojson: { type: 'FeatureCollection', features: [point(1, [0, 0])] } },
-    'ds-child-a': { id: 'ds-child-a', parentId: 'ds-parent', style: { fill: '#ff0000' }, filter: ['==', ['get', 'cat'], 'a'] },
-    'ds-child-b': { id: 'ds-child-b', parentId: 'ds-parent', style: { fill: '#00ff00' }, filter: ['==', ['get', 'cat'], 'b'] },
-    'ds-pattern': { id: 'ds-pattern', style: { fillPattern: 'dot' }, geojson: { type: 'FeatureCollection', features: [] } },
-    'ds-symbol': { id: 'ds-symbol', style: { symbol: 'pin' }, geojson: { type: 'FeatureCollection', features: [point(1, [0, 0])] } },
+    'ds-tiles': {
+      id: 'ds-tiles',
+      tiles: ['https://example.com/{z}/{x}/{y}'],
+      style: { fill: '#0000ff' }
+    },
+    'ds-tiles-bare': {
+      id: 'ds-tiles-bare',
+      style: { stroke: null },
+      tiles: ['https://example.com/{z}/{x}/{y}']
+    },
+    'ds-dynamic': {
+      id: 'ds-dynamic',
+      style: { fill: '#0000ff' },
+      dynamicGeoJSON: { url: 'https://example.com', idProperty: 'ref' }
+    },
+    'ds-parent': {
+      id: 'ds-parent',
+      sublayerIds: ['ds-child-a', 'ds-child-b'],
+      geojson: { type: 'FeatureCollection', features: [point(1, [0, 0])] }
+    },
+    'ds-child-a': {
+      id: 'ds-child-a',
+      parentId: 'ds-parent',
+      style: { fill: '#ff0000' },
+      filter: ['==', ['get', 'cat'], 'a']
+    },
+    'ds-child-b': {
+      id: 'ds-child-b',
+      parentId: 'ds-parent',
+      style: { fill: '#00ff00' },
+      filter: ['==', ['get', 'cat'], 'b']
+    },
+    'ds-pattern': {
+      id: 'ds-pattern',
+      style: { fillPattern: 'dot' },
+      geojson: { type: 'FeatureCollection', features: [] }
+    },
+    'ds-symbol': {
+      id: 'ds-symbol',
+      style: { symbol: 'pin' },
+      geojson: { type: 'FeatureCollection', features: [point(1, [0, 0])] }
+    },
     // Two top-level datasets pointing at the same tiles URL share one OL source by sourceId
     // (see layerBuilders.js's createDatasetSource) — mirrors the real demo's
     // existing-fields/hedge-control pair, both reading field_parcels_with_hedges_*.
-    'ds-tiles-shared-a': { id: 'ds-tiles-shared-a', tiles: ['https://example.com/shared/{z}/{x}/{y}'], sourceLayer: 'layer-a', style: { fill: '#0000ff' } },
-    'ds-tiles-shared-b': { id: 'ds-tiles-shared-b', tiles: ['https://example.com/shared/{z}/{x}/{y}'], sourceLayer: 'layer-b', style: { fill: '#ff0000' } }
+    'ds-tiles-shared-a': {
+      id: 'ds-tiles-shared-a',
+      tiles: ['https://example.com/shared/{z}/{x}/{y}'],
+      sourceLayer: 'layer-a',
+      style: { fill: '#0000ff' }
+    },
+    'ds-tiles-shared-b': {
+      id: 'ds-tiles-shared-b',
+      tiles: ['https://example.com/shared/{z}/{x}/{y}'],
+      sourceLayer: 'layer-b',
+      style: { fill: '#ff0000' }
+    }
   })
 })
 
@@ -170,7 +256,11 @@ describe('removeDataset', () => {
   })
 
   it('skips a layer id that never got built, rather than calling removeLayer(undefined)', async () => {
-    const buildSourceSpy = jest.spyOn(layerBuilders, 'createDatasetSource').mockImplementationOnce(() => { throw new Error('boom') })
+    const buildSourceSpy = jest
+      .spyOn(layerBuilders, 'createDatasetSource')
+      .mockImplementationOnce(() => {
+        throw new Error('boom')
+      })
     const warnSpy = jest.spyOn(logger, 'warn').mockImplementation(() => {})
     await adapter.addDataset('ds-fill') // fails to build — never added to the adapter's own layer map
     expect(() => adapter.removeDataset('ds-fill')).not.toThrow()
@@ -183,40 +273,76 @@ describe('removeDataset', () => {
 describe('setData', () => {
   it('replaces the features on the dataset source', async () => {
     await adapter.addDataset('ds-dynamic')
-    adapter.setData('ds-dynamic', { type: 'FeatureCollection', features: [point('f1', [1, 1]), point('f2', [2, 2])] })
+    adapter.setData('ds-dynamic', {
+      type: 'FeatureCollection',
+      features: [point('f1', [1, 1]), point('f2', [2, 2])]
+    })
     expect(getLayer('ds-dynamic').getSource().getFeatures()).toHaveLength(2)
   })
 
   it('promotes idProperty onto feature ids', async () => {
     await adapter.addDataset('ds-dynamic')
-    adapter.setData('ds-dynamic', { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { ref: 'abc' }, geometry: { type: 'Point', coordinates: [1, 1] } }] })
-    expect(getLayer('ds-dynamic').getSource().getFeatures()[0].getId()).toBe('abc')
+    adapter.setData('ds-dynamic', {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { ref: 'abc' },
+          geometry: { type: 'Point', coordinates: [1, 1] }
+        }
+      ]
+    })
+    expect(getLayer('ds-dynamic').getSource().getFeatures()[0].getId()).toBe(
+      'abc'
+    )
   })
 
   it('clears existing features and adds none when the new geojson has no features', async () => {
     await adapter.addDataset('ds-dynamic')
-    adapter.setData('ds-dynamic', { type: 'FeatureCollection', features: [point('f1', [1, 1])] })
+    adapter.setData('ds-dynamic', {
+      type: 'FeatureCollection',
+      features: [point('f1', [1, 1])]
+    })
     expect(getLayer('ds-dynamic').getSource().getFeatures()).toHaveLength(1)
     adapter.setData('ds-dynamic', { type: 'FeatureCollection', features: [] })
     expect(getLayer('ds-dynamic').getSource().getFeatures()).toHaveLength(0)
   })
 
   it('is a no-op for a dataset with no tracked source', () => {
-    expect(() => adapter.setData('does-not-exist', { type: 'FeatureCollection', features: [] })).not.toThrow()
+    expect(() =>
+      adapter.setData('does-not-exist', {
+        type: 'FeatureCollection',
+        features: []
+      })
+    ).not.toThrow()
   })
 })
 
 describe('updateData', () => {
-  const parcel = (ref, x) => ({ type: 'Feature', properties: { ref }, geometry: { type: 'Point', coordinates: [x, x] } })
-  const featureIds = (source) => source.getFeatures().map(feature => feature.getId()).sort()
+  const parcel = (ref, x) => ({
+    type: 'Feature',
+    properties: { ref },
+    geometry: { type: 'Point', coordinates: [x, x] }
+  })
+  const featureIds = (source) =>
+    source
+      .getFeatures()
+      .map((feature) => feature.getId())
+      .sort()
 
   it('adds and removes features by id, leaving the rest in place', async () => {
     await adapter.addDataset('ds-dynamic')
     const source = getLayer('ds-dynamic').getSource()
-    adapter.setData('ds-dynamic', { type: 'FeatureCollection', features: [parcel('a', 1), parcel('b', 2)] })
+    adapter.setData('ds-dynamic', {
+      type: 'FeatureCollection',
+      features: [parcel('a', 1), parcel('b', 2)]
+    })
     const kept = source.getFeatureById('b')
 
-    adapter.updateData('ds-dynamic', { add: [parcel('c', 3)], remove: ['a', 'not-held'] })
+    adapter.updateData('ds-dynamic', {
+      add: [parcel('c', 3)],
+      remove: ['a', 'not-held']
+    })
     expect(featureIds(source)).toEqual(['b', 'c'])
     expect(source.getFeatureById('b')).toBe(kept)
 
@@ -225,14 +351,22 @@ describe('updateData', () => {
   })
 
   it('is a no-op for a dataset with no tracked source', () => {
-    expect(() => adapter.updateData('does-not-exist', { add: [], remove: [] })).not.toThrow()
+    expect(() =>
+      adapter.updateData('does-not-exist', { add: [], remove: [] })
+    ).not.toThrow()
   })
 })
 
 describe('opacity', () => {
   it('applyDatasetOpacity sets the layer opacity', async () => {
     await adapter.addDataset('ds-fill')
-    datasetRegistry.mockExtend({ 'ds-fill': { id: 'ds-fill', style: { fill: '#0000ff', opacity: 0.4 }, geojson: { type: 'FeatureCollection', features: [] } } })
+    datasetRegistry.mockExtend({
+      'ds-fill': {
+        id: 'ds-fill',
+        style: { fill: '#0000ff', opacity: 0.4 },
+        geojson: { type: 'FeatureCollection', features: [] }
+      }
+    })
     adapter.applyDatasetOpacity('ds-fill')
     expect(getLayer('ds-fill').getOpacity()).toBe(0.4)
   })
@@ -247,9 +381,20 @@ describe('opacity', () => {
     // rather than layering onto the previous mockExtend — so ds-parent must be included again
     // here, or forEachDataset (which only walks top-level datasets) would skip its children.
     datasetRegistry.mockExtend({
-      'ds-parent': { id: 'ds-parent', sublayerIds: ['ds-child-a', 'ds-child-b'] },
-      'ds-child-a': { id: 'ds-child-a', parentId: 'ds-parent', style: { fill: '#ff0000', opacity: 0.2 } },
-      'ds-child-b': { id: 'ds-child-b', parentId: 'ds-parent', style: { fill: '#00ff00', opacity: 0.6 } }
+      'ds-parent': {
+        id: 'ds-parent',
+        sublayerIds: ['ds-child-a', 'ds-child-b']
+      },
+      'ds-child-a': {
+        id: 'ds-child-a',
+        parentId: 'ds-parent',
+        style: { fill: '#ff0000', opacity: 0.2 }
+      },
+      'ds-child-b': {
+        id: 'ds-child-b',
+        parentId: 'ds-parent',
+        style: { fill: '#00ff00', opacity: 0.6 }
+      }
     })
     adapter.applyGlobalOpacity()
     expect(getLayer('ds-child-a').getOpacity()).toBe(0.2)
@@ -260,7 +405,14 @@ describe('opacity', () => {
 describe('visibility', () => {
   it('applyDatasetVisibility hides the layer when visible is false', async () => {
     await adapter.addDataset('ds-fill')
-    datasetRegistry.mockExtend({ 'ds-fill': { id: 'ds-fill', visible: false, style: { fill: '#0000ff' }, geojson: { type: 'FeatureCollection', features: [] } } })
+    datasetRegistry.mockExtend({
+      'ds-fill': {
+        id: 'ds-fill',
+        visible: false,
+        style: { fill: '#0000ff' },
+        geojson: { type: 'FeatureCollection', features: [] }
+      }
+    })
     adapter.applyDatasetVisibility('ds-fill')
     expect(getLayer('ds-fill').getVisible()).toBe(false)
   })
@@ -272,7 +424,12 @@ describe('visibility', () => {
   it('applyGlobalVisibility updates every tracked layer', async () => {
     await adapter.addDataset('ds-fill')
     datasetRegistry.mockExtend({
-      'ds-fill': { id: 'ds-fill', visible: false, style: { fill: '#0000ff' }, geojson: { type: 'FeatureCollection', features: [] } }
+      'ds-fill': {
+        id: 'ds-fill',
+        visible: false,
+        style: { fill: '#0000ff' },
+        geojson: { type: 'FeatureCollection', features: [] }
+      }
     })
     adapter.applyGlobalVisibility()
     expect(getLayer('ds-fill').getVisible()).toBe(false)
@@ -282,7 +439,14 @@ describe('visibility', () => {
 describe('applyFeatureFilter', () => {
   it('re-derives the flat style to reflect newly hidden features', async () => {
     await adapter.addDataset('ds-fill')
-    datasetRegistry.mockExtend({ 'ds-fill': { id: 'ds-fill', style: { fill: '#0000ff' }, hiddenFeatures: [1], geojson: { type: 'FeatureCollection', features: [] } } })
+    datasetRegistry.mockExtend({
+      'ds-fill': {
+        id: 'ds-fill',
+        style: { fill: '#0000ff' },
+        hiddenFeatures: [1],
+        geojson: { type: 'FeatureCollection', features: [] }
+      }
+    })
     adapter.applyFeatureFilter('ds-fill')
     // the flat style now wraps in a filter rule — confirm the layer's style function reflects it by
     // checking the underlying style was re-set to the dataset's current (filtered) flat style.
@@ -309,7 +473,11 @@ describe('applyStyle', () => {
     await adapter.addDataset('ds-bare')
     expect(getLayer('ds-bare')).toBeUndefined()
     datasetRegistry.mockExtend({
-      'ds-bare': { id: 'ds-bare', style: { fill: '#0000ff' }, geojson: { type: 'FeatureCollection', features: [] } }
+      'ds-bare': {
+        id: 'ds-bare',
+        style: { fill: '#0000ff' },
+        geojson: { type: 'FeatureCollection', features: [] }
+      }
     })
     await adapter.applyStyle('ds-bare')
     expect(getLayer('ds-bare')).toBeInstanceOf(VectorLayer)
@@ -325,7 +493,7 @@ describe('robustness — malformed dataset config or a failed source/layer build
     jest.restoreAllMocks()
   })
 
-  it('logs and leaves the existing layer in place when a restyle filter is invalid for OL\'s expression parser', async () => {
+  it("logs and leaves the existing layer in place when a restyle filter is invalid for OL's expression parser", async () => {
     // ol/style/flat's "in" operator requires a real array second argument, unlike MapLibre's own
     // filter dialect (which also accepts a bare scalar) — a hand-authored filter written for
     // MapLibre can hit this on restyle (applyFeatureFilter/applyStyle/onMapStyleChange all funnel
@@ -334,23 +502,40 @@ describe('robustness — malformed dataset config or a failed source/layer build
     const layer = getLayer('ds-fill')
     const warnSpy = jest.spyOn(logger, 'warn').mockImplementation(() => {})
     datasetRegistry.mockExtend({
-      'ds-fill': { id: 'ds-fill', style: { fill: '#0000ff' }, filter: ['in', ['get', 'category'], 'a'], geojson: { type: 'FeatureCollection', features: [] } }
+      'ds-fill': {
+        id: 'ds-fill',
+        style: { fill: '#0000ff' },
+        filter: ['in', ['get', 'category'], 'a'],
+        geojson: { type: 'FeatureCollection', features: [] }
+      }
     })
     expect(() => adapter.applyFeatureFilter('ds-fill')).not.toThrow()
-    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('failed to build a style for dataset "ds-fill"'))
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.stringContaining('failed to build a style for dataset "ds-fill"')
+    )
     expect(getLayer('ds-fill')).toBe(layer)
   })
 
   it('logs and skips a dataset whose source fails to build, without adding a layer for it', async () => {
-    jest.spyOn(layerBuilders, 'createDatasetSource').mockImplementationOnce(() => { throw new Error('boom') })
+    jest
+      .spyOn(layerBuilders, 'createDatasetSource')
+      .mockImplementationOnce(() => {
+        throw new Error('boom')
+      })
     const warnSpy = jest.spyOn(logger, 'warn').mockImplementation(() => {})
     await expect(adapter.addDataset('ds-fill')).resolves.toBeUndefined()
-    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('failed to build a source for dataset "ds-fill"'))
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.stringContaining('failed to build a source for dataset "ds-fill"')
+    )
     expect(getLayer('ds-fill')).toBeUndefined()
   })
 
-  it('does not stop other datasets from loading when one dataset\'s source build fails', async () => {
-    jest.spyOn(layerBuilders, 'createDatasetSource').mockImplementationOnce(() => { throw new Error('boom') })
+  it("does not stop other datasets from loading when one dataset's source build fails", async () => {
+    jest
+      .spyOn(layerBuilders, 'createDatasetSource')
+      .mockImplementationOnce(() => {
+        throw new Error('boom')
+      })
     jest.spyOn(logger, 'warn').mockImplementation(() => {})
     await adapter.init()
     expect(getLayer('ds-symbol')).toBeInstanceOf(VectorLayer)
@@ -388,7 +573,11 @@ describe('pattern registration', () => {
     await adapter.addDataset('ds-fill')
     expect(getLayer('ds-fill').getStyle()).toEqual({ 'fill-color': '#0000ff' })
     datasetRegistry.mockExtend({
-      'ds-fill': { id: 'ds-fill', style: { fillPattern: 'dot' }, geojson: { type: 'FeatureCollection', features: [] } }
+      'ds-fill': {
+        id: 'ds-fill',
+        style: { fillPattern: 'dot' },
+        geojson: { type: 'FeatureCollection', features: [] }
+      }
     })
     await adapter.applyStyle('ds-fill')
     const styleFn = getLayer('ds-fill').getStyle()
@@ -404,7 +593,7 @@ describe('pattern registration', () => {
     expect(setStyleSpy).toHaveBeenCalledWith(expect.any(Function))
   })
 
-  it('onMapSizeChange() re-registers and re-applies crisp canvas pattern styles, so they stay sized for the map\'s current pixelRatio', async () => {
+  it("onMapSizeChange() re-registers and re-applies crisp canvas pattern styles, so they stay sized for the map's current pixelRatio", async () => {
     await adapter.addDataset('ds-pattern')
     const layer = getLayer('ds-pattern')
     const setStyleSpy = jest.spyOn(layer, 'setStyle')
@@ -421,7 +610,10 @@ describe('pattern registration', () => {
     map.getPixelRatio.mockReturnValue(2)
     await adapter.onMapSizeChange()
 
-    expect(layer.getStyle()).toMatchObject({ 'icon-src': 'data:image/png;base64,mock', 'icon-scale': 0.5 })
+    expect(layer.getStyle()).toMatchObject({
+      'icon-src': 'data:image/png;base64,mock',
+      'icon-scale': 0.5
+    })
     expect(layer.get('symbolMeta').pixelRatio).toBe(2)
   })
 
@@ -436,7 +628,7 @@ describe('pattern registration', () => {
     expect(setStyleSpy).not.toHaveBeenCalled()
   })
 
-  it('onMapSizeChange() redraws highlights once the new images are in place, so a selected symbol isn\'t left blurry', async () => {
+  it("onMapSizeChange() redraws highlights once the new images are in place, so a selected symbol isn't left blurry", async () => {
     await adapter.addDataset('ds-symbol')
     const layer = getLayer('ds-symbol')
     const setStyleSpy = jest.spyOn(layer, 'setStyle')
@@ -457,7 +649,7 @@ describe('pattern registration', () => {
     expect(mapProvider.reapplyHighlights).not.toHaveBeenCalled()
   })
 
-  it('onMapSizeChange() does not touch a plain fill/stroke dataset\'s style', async () => {
+  it("onMapSizeChange() does not touch a plain fill/stroke dataset's style", async () => {
     await adapter.addDataset('ds-fill')
     const layer = getLayer('ds-fill')
     const setStyleSpy = jest.spyOn(layer, 'setStyle')
@@ -467,37 +659,50 @@ describe('pattern registration', () => {
 })
 
 describe('symbol registration', () => {
-  it('registers symbol images with the OL provider, using the adapter\'s registry at the map\'s pixel ratio', async () => {
+  it("registers symbol images with the OL provider, using the adapter's registry at the map's pixel ratio", async () => {
     map.getPixelRatio.mockReturnValue(2)
     await adapter.addDataset('ds-symbol')
     expect(mapProvider.addSymbolsToMap).toHaveBeenCalledWith(
-      [expect.objectContaining({ symbol: 'pin' })], datasetRegistry.mapStyle, symbolRegistry, 2
+      [expect.objectContaining({ symbol: 'pin' })],
+      datasetRegistry.mapStyle,
+      symbolRegistry,
+      2
     )
   })
 
-  it('doesn\'t call the provider when there are no symbols to register', async () => {
+  it("doesn't call the provider when there are no symbols to register", async () => {
     await adapter.addDataset('ds-fill')
     expect(mapProvider.addSymbolsToMap).not.toHaveBeenCalled()
   })
 
   it('registers a symbol before init() adds its layer, so getFlatStyle already resolves it', async () => {
     await adapter.init()
-    expect(getLayer('ds-symbol').getStyle()).toMatchObject({ 'icon-src': 'data:image/png;base64,mock' })
+    expect(getLayer('ds-symbol').getStyle()).toMatchObject({
+      'icon-src': 'data:image/png;base64,mock'
+    })
   })
 
   it('registers a symbol before addDataset() adds its layer', async () => {
     await adapter.addDataset('ds-symbol')
-    expect(getLayer('ds-symbol').getStyle()).toMatchObject({ 'icon-src': 'data:image/png;base64,mock' })
+    expect(getLayer('ds-symbol').getStyle()).toMatchObject({
+      'icon-src': 'data:image/png;base64,mock'
+    })
   })
 
   it('re-registers a symbol for a newly-introduced one on applyStyle()', async () => {
     await adapter.addDataset('ds-fill')
     expect(getLayer('ds-fill').getStyle()).toEqual({ 'fill-color': '#0000ff' })
     datasetRegistry.mockExtend({
-      'ds-fill': { id: 'ds-fill', style: { symbol: 'pin' }, geojson: { type: 'FeatureCollection', features: [] } }
+      'ds-fill': {
+        id: 'ds-fill',
+        style: { symbol: 'pin' },
+        geojson: { type: 'FeatureCollection', features: [] }
+      }
     })
     await adapter.applyStyle('ds-fill')
-    expect(getLayer('ds-fill').getStyle()).toMatchObject({ 'icon-src': 'data:image/png;base64,mock' })
+    expect(getLayer('ds-fill').getStyle()).toMatchObject({
+      'icon-src': 'data:image/png;base64,mock'
+    })
   })
 
   it('re-registers symbols on onMapStyleChange() in case colours are mapStyle-keyed', async () => {
@@ -505,7 +710,9 @@ describe('symbol registration', () => {
     const layer = getLayer('ds-symbol')
     const setStyleSpy = jest.spyOn(layer, 'setStyle')
     await adapter.onMapStyleChange()
-    expect(setStyleSpy).toHaveBeenCalledWith(expect.objectContaining({ 'icon-src': 'data:image/png;base64,mock' }))
+    expect(setStyleSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ 'icon-src': 'data:image/png;base64,mock' })
+    )
   })
 
   // symbolMeta.imageId is only ever resolved for the 'normal' variant, but that's still
@@ -522,13 +729,16 @@ describe('symbol registration', () => {
     expect(mapProvider.reapplyHighlights).toHaveBeenCalledTimes(1)
   })
 
-  it('refreshes symbolMeta on onMapStyleChange(), not just the layer\'s own style', async () => {
+  it("refreshes symbolMeta on onMapStyleChange(), not just the layer's own style", async () => {
     await adapter.addDataset('ds-symbol')
     const layer = getLayer('ds-symbol')
     const before = layer.get('symbolMeta')
     const setSpy = jest.spyOn(layer, 'set')
     await adapter.onMapStyleChange()
-    expect(setSpy).toHaveBeenCalledWith('symbolMeta', expect.objectContaining({ imageId: before?.imageId }))
+    expect(setSpy).toHaveBeenCalledWith(
+      'symbolMeta',
+      expect.objectContaining({ imageId: before?.imageId })
+    )
   })
 })
 

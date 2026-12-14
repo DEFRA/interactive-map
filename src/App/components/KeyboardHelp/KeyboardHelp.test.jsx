@@ -14,7 +14,9 @@ jest.mock('../../store/appContext.js', () => ({
   useApp: jest.fn()
 }))
 
-jest.mock('../../hooks/useResizeObserver.js', () => ({ useResizeObserver: jest.fn() }))
+jest.mock('../../hooks/useResizeObserver.js', () => ({
+  useResizeObserver: jest.fn()
+}))
 
 const SELECT_FEATURES_GROUP = 'Select features'
 const DEFAULT_GROUP = 'Navigate'
@@ -26,8 +28,20 @@ const VIEWPORT_SHORTCUTS = [
 ]
 
 const LISTBOX_SHORTCUTS = [
-  { id: '3', group: SELECT_FEATURES_GROUP, context: 'listbox', title: 'Navigate', command: '<kbd>↓</kbd>' },
-  { id: '4', group: SELECT_FEATURES_GROUP, context: 'listbox', title: 'Select', command: '<kbd>Enter</kbd>' }
+  {
+    id: '3',
+    group: SELECT_FEATURES_GROUP,
+    context: 'listbox',
+    title: 'Navigate',
+    command: '<kbd>↓</kbd>'
+  },
+  {
+    id: '4',
+    group: SELECT_FEATURES_GROUP,
+    context: 'listbox',
+    title: 'Select',
+    command: '<kbd>Enter</kbd>'
+  }
 ]
 
 const GLOBAL_SHORTCUTS = [
@@ -36,7 +50,10 @@ const GLOBAL_SHORTCUTS = [
 
 beforeEach(() => {
   useConfig.mockReturnValue({})
-  useApp.mockReturnValue({ listboxIsActive: false, keyboardShortcutRegistry: { getKeyboardShortcuts } })
+  useApp.mockReturnValue({
+    listboxIsActive: false,
+    keyboardShortcutRegistry: { getKeyboardShortcuts }
+  })
 })
 
 afterEach(() => {
@@ -71,10 +88,18 @@ describe('KeyboardHelp — flat list', () => {
   it('visually hides a shortcut flagged visuallyHidden but keeps it in the DOM for assistive tech', () => {
     getKeyboardShortcuts.mockReturnValue([
       ...VIEWPORT_SHORTCUTS,
-      { id: 'sr', context: 'viewport', title: 'Get info', command: '<kbd>Alt</kbd> + <kbd>I</kbd>', visuallyHidden: true }
+      {
+        id: 'sr',
+        context: 'viewport',
+        title: 'Get info',
+        command: '<kbd>Alt</kbd> + <kbd>I</kbd>',
+        visuallyHidden: true
+      }
     ])
     render(<KeyboardHelp />)
-    const item = screen.getByText('Get info').closest('.im-c-keyboard-help__item')
+    const item = screen
+      .getByText('Get info')
+      .closest('.im-c-keyboard-help__item')
     expect(item).toHaveClass('im-u-visually-hidden')
   })
 
@@ -89,10 +114,17 @@ describe('KeyboardHelp — flat list', () => {
 // ─── tab UI (multiple groups) ─────────────────────────────────────────────────
 
 describe('KeyboardHelp — tabs', () => {
-  const allShortcuts = [...GLOBAL_SHORTCUTS, ...VIEWPORT_SHORTCUTS, ...LISTBOX_SHORTCUTS]
+  const allShortcuts = [
+    ...GLOBAL_SHORTCUTS,
+    ...VIEWPORT_SHORTCUTS,
+    ...LISTBOX_SHORTCUTS
+  ]
 
   beforeEach(() => {
-    useApp.mockReturnValue({ listboxIsActive: true, keyboardShortcutRegistry: { getKeyboardShortcuts } })
+    useApp.mockReturnValue({
+      listboxIsActive: true,
+      keyboardShortcutRegistry: { getKeyboardShortcuts }
+    })
   })
 
   it('renders a tab for each group when listboxIsActive is true', () => {
@@ -100,50 +132,80 @@ describe('KeyboardHelp — tabs', () => {
     render(<KeyboardHelp />)
     expect(screen.getByRole('tablist')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: DEFAULT_GROUP })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: SELECT_FEATURES_GROUP })).toBeInTheDocument()
+    expect(
+      screen.getByRole('tab', { name: SELECT_FEATURES_GROUP })
+    ).toBeInTheDocument()
   })
 
   it('defaults to first viewport-context tab when context is viewport', () => {
     getKeyboardShortcuts.mockReturnValue(allShortcuts)
-    render(<KeyboardHelp context='viewport' />)
-    expect(screen.getByRole('tab', { name: DEFAULT_GROUP })).toHaveAttribute('aria-selected', 'true')
+    render(<KeyboardHelp context="viewport" />)
+    expect(screen.getByRole('tab', { name: DEFAULT_GROUP })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
     expect(screen.getByText('Move')).toBeInTheDocument()
   })
 
   it('defaults to first listbox-context tab when context is listbox', () => {
     getKeyboardShortcuts.mockReturnValue(allShortcuts)
-    render(<KeyboardHelp context='listbox' />)
-    expect(screen.getByRole('tab', { name: SELECT_FEATURES_GROUP })).toHaveAttribute('aria-selected', 'true')
+    render(<KeyboardHelp context="listbox" />)
+    expect(
+      screen.getByRole('tab', { name: SELECT_FEATURES_GROUP })
+    ).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText('Select')).toBeInTheDocument()
   })
 
   it('falls back to first global-context tab when no exact match exists', () => {
-    getKeyboardShortcuts.mockReturnValue([...GLOBAL_SHORTCUTS, ...LISTBOX_SHORTCUTS])
-    render(<KeyboardHelp context='viewport' />)
-    expect(screen.getByRole('tab', { name: DEFAULT_GROUP })).toHaveAttribute('aria-selected', 'true')
+    getKeyboardShortcuts.mockReturnValue([
+      ...GLOBAL_SHORTCUTS,
+      ...LISTBOX_SHORTCUTS
+    ])
+    render(<KeyboardHelp context="viewport" />)
+    expect(screen.getByRole('tab', { name: DEFAULT_GROUP })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
   })
 
   it('falls back to first tab when no exact or global-context match exists', () => {
     getKeyboardShortcuts.mockReturnValue([
-      { id: 'a', group: 'Group A', context: 'listbox', title: 'A', command: '<kbd>A</kbd>' },
-      { id: 'b', group: 'Group B', context: 'listbox', title: 'B', command: '<kbd>B</kbd>' }
+      {
+        id: 'a',
+        group: 'Group A',
+        context: 'listbox',
+        title: 'A',
+        command: '<kbd>A</kbd>'
+      },
+      {
+        id: 'b',
+        group: 'Group B',
+        context: 'listbox',
+        title: 'B',
+        command: '<kbd>B</kbd>'
+      }
     ])
-    render(<KeyboardHelp context='viewport' />)
-    expect(screen.getByRole('tab', { name: 'Group A' })).toHaveAttribute('aria-selected', 'true')
+    render(<KeyboardHelp context="viewport" />)
+    expect(screen.getByRole('tab', { name: 'Group A' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
   })
 
   it('shows only the active tab panel content — the inactive one stays in the DOM (so its aria-controls target exists) but hidden', () => {
     getKeyboardShortcuts.mockReturnValue(allShortcuts)
-    render(<KeyboardHelp context='viewport' />)
+    render(<KeyboardHelp context="viewport" />)
     expect(screen.getByText('Move')).toBeVisible()
     expect(screen.getByText('Select')).not.toBeVisible()
   })
 
   it('switches tab and content on click', () => {
     getKeyboardShortcuts.mockReturnValue(allShortcuts)
-    render(<KeyboardHelp context='viewport' />)
+    render(<KeyboardHelp context="viewport" />)
     fireEvent.click(screen.getByRole('tab', { name: SELECT_FEATURES_GROUP }))
-    expect(screen.getByRole('tab', { name: SELECT_FEATURES_GROUP })).toHaveAttribute('aria-selected', 'true')
+    expect(
+      screen.getByRole('tab', { name: SELECT_FEATURES_GROUP })
+    ).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText('Select')).toBeVisible()
     expect(screen.getByText('Move')).not.toBeVisible()
   })
@@ -160,11 +222,23 @@ describe('KeyboardHelp — tabs', () => {
 
   it('merges group names that differ only by case/whitespace into one tab (groupIntoTabs)', () => {
     getKeyboardShortcuts.mockReturnValue([
-      { id: 'a', group: 'Select Features', context: 'listbox', title: 'Shortcut A', command: '<kbd>Ctrl+A</kbd>' },
-      { id: 'b', group: 'select features', context: 'listbox', title: 'Shortcut B', command: '<kbd>Ctrl+B</kbd>' },
+      {
+        id: 'a',
+        group: 'Select Features',
+        context: 'listbox',
+        title: 'Shortcut A',
+        command: '<kbd>Ctrl+A</kbd>'
+      },
+      {
+        id: 'b',
+        group: 'select features',
+        context: 'listbox',
+        title: 'Shortcut B',
+        command: '<kbd>Ctrl+B</kbd>'
+      },
       ...VIEWPORT_SHORTCUTS
     ])
-    render(<KeyboardHelp context='listbox' />)
+    render(<KeyboardHelp context="listbox" />)
     // Two groups present (Select Features, Navigate) — not one, so tabs render at all
     expect(screen.getAllByRole('tab')).toHaveLength(2)
     // First-encountered member's raw group string wins as the tab's displayed name
@@ -179,12 +253,18 @@ describe('KeyboardHelp — tabs', () => {
 // ─── listboxIsActive filtering ────────────────────────────────────────────────
 
 describe('KeyboardHelp — listboxIsActive filtering', () => {
-  const allShortcuts = [...GLOBAL_SHORTCUTS, ...VIEWPORT_SHORTCUTS, ...LISTBOX_SHORTCUTS]
+  const allShortcuts = [
+    ...GLOBAL_SHORTCUTS,
+    ...VIEWPORT_SHORTCUTS,
+    ...LISTBOX_SHORTCUTS
+  ]
 
   it('hides the Select features tab when listboxIsActive is false', () => {
     getKeyboardShortcuts.mockReturnValue(allShortcuts)
     render(<KeyboardHelp />)
-    expect(screen.queryByRole('tab', { name: SELECT_FEATURES_GROUP })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('tab', { name: SELECT_FEATURES_GROUP })
+    ).not.toBeInTheDocument()
   })
 
   it('still shows ungrouped shortcuts when listboxIsActive is false', () => {
@@ -196,16 +276,26 @@ describe('KeyboardHelp — listboxIsActive filtering', () => {
   it('shows non-listbox grouped shortcuts (e.g. Drawing) when listboxIsActive is false', () => {
     getKeyboardShortcuts.mockReturnValue([
       ...VIEWPORT_SHORTCUTS,
-      { id: 'd1', group: 'Drawing', title: 'Add new point', command: '<kbd>Enter</kbd>' },
+      {
+        id: 'd1',
+        group: 'Drawing',
+        title: 'Add new point',
+        command: '<kbd>Enter</kbd>'
+      },
       ...LISTBOX_SHORTCUTS
     ])
     render(<KeyboardHelp />)
     expect(screen.getByRole('tab', { name: 'Drawing' })).toBeInTheDocument()
-    expect(screen.queryByRole('tab', { name: SELECT_FEATURES_GROUP })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('tab', { name: SELECT_FEATURES_GROUP })
+    ).not.toBeInTheDocument()
   })
 
   it('renders as a flat list when only ungrouped shortcuts remain after filtering', () => {
-    getKeyboardShortcuts.mockReturnValue([...VIEWPORT_SHORTCUTS, ...LISTBOX_SHORTCUTS])
+    getKeyboardShortcuts.mockReturnValue([
+      ...VIEWPORT_SHORTCUTS,
+      ...LISTBOX_SHORTCUTS
+    ])
     render(<KeyboardHelp />)
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
     expect(screen.getByText('Move')).toBeInTheDocument()

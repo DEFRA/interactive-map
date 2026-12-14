@@ -8,28 +8,16 @@ describe('CloseButton', () => {
     const onClick = jest.fn()
 
     render(
-      <CloseButton
-        defaultExpanded={false}
-        onClick={onClick}
-        closeIcon={null}
-      />
+      <CloseButton defaultExpanded={false} onClick={onClick} closeIcon={null} />
     )
 
-    fireEvent.click(
-      screen.getByRole('button', { name: /close search/i })
-    )
+    fireEvent.click(screen.getByRole('button', { name: /close search/i }))
 
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
   it('applies display:none when defaultExpanded is true', () => {
-    render(
-      <CloseButton
-        defaultExpanded
-        onClick={jest.fn()}
-        closeIcon={null}
-      />
-    )
+    render(<CloseButton defaultExpanded onClick={jest.fn()} closeIcon={null} />)
 
     const button = screen.getByLabelText('Close search', {
       selector: 'button'

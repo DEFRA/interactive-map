@@ -3,21 +3,27 @@ import { PopupMenu } from './PopupMenu'
 
 // Mock Icon
 jest.mock('../Icon/Icon', () => ({
-  Icon: ({ id, svgContent }) => <svg data-testid={id || 'custom-icon'} data-svg={svgContent} />
+  Icon: ({ id, svgContent }) => (
+    <svg data-testid={id || 'custom-icon'} data-svg={svgContent} />
+  )
 }))
 
 // Mock useEvaluateProp
-const mockEvaluateProp = jest.fn((fn) => fn({ /* mock context */ }))
+const mockEvaluateProp = jest.fn((fn) => fn({/* mock context */}))
 jest.mock('../../hooks/useEvaluateProp.js', () => ({
   useEvaluateProp: () => mockEvaluateProp
 }))
 
 // Mock useConfig to provide `id` used for stable item ids
-jest.mock('../../store/configContext', () => ({ useConfig: () => ({ id: 'app' }) }))
+jest.mock('../../store/configContext', () => ({
+  useConfig: () => ({ id: 'app' })
+}))
 
 // Mock useApp
 const mockUseApp = {
-  buttonRefs: { current: { instigator: { focus: jest.fn(), contains: () => false } } },
+  buttonRefs: {
+    current: { instigator: { focus: jest.fn(), contains: () => false } }
+  },
   buttonConfig: {},
   hiddenButtons: new Set(),
   disabledButtons: new Set(),
@@ -35,7 +41,13 @@ jest.mock('../../store/appContext', () => ({
 describe('PopupMenu', () => {
   const items = [
     { id: 'item1', label: 'Item 1', onClick: jest.fn() },
-    { id: 'item2', label: 'Item 2', onClick: jest.fn(), iconId: 'icon2', pressedWhen: () => true }
+    {
+      id: 'item2',
+      label: 'Item 2',
+      onClick: jest.fn(),
+      iconId: 'icon2',
+      pressedWhen: () => true
+    }
   ]
   let menuRef
   const mockSetIsOpen = jest.fn()
@@ -45,7 +57,9 @@ describe('PopupMenu', () => {
     menuRef = { current: { focus: jest.fn(), contains: () => false } }
 
     // Reset mockUseApp state
-    mockUseApp.buttonRefs.current = { instigator: { focus: jest.fn(), contains: () => false } }
+    mockUseApp.buttonRefs.current = {
+      instigator: { focus: jest.fn(), contains: () => false }
+    }
     mockUseApp.buttonConfig = {}
     mockUseApp.hiddenButtons = new Set()
     mockUseApp.disabledButtons = new Set()
@@ -55,9 +69,9 @@ describe('PopupMenu', () => {
   const renderMenu = (props = {}) =>
     render(
       <PopupMenu
-        id='menu'
-        pluginId='plugin1'
-        instigatorId='instigator'
+        id="menu"
+        pluginId="plugin1"
+        instigatorId="instigator"
         startIndex={0}
         menuRef={menuRef}
         items={items}
@@ -74,12 +88,14 @@ describe('PopupMenu', () => {
     mockUseApp.pressedButtons = new Set(ids)
   }
   const renderDirect = (opts = {}) => {
-    const directMenuRef = { current: { focus: jest.fn(), contains: () => false } }
+    const directMenuRef = {
+      current: { focus: jest.fn(), contains: () => false }
+    }
     render(
       <PopupMenu
-        id='direct'
-        pluginId='plugin1'
-        instigatorId='instigator'
+        id="direct"
+        pluginId="plugin1"
+        instigatorId="instigator"
         menuRef={directMenuRef}
         items={items}
         setIsOpen={mockSetIsOpen}
@@ -88,15 +104,27 @@ describe('PopupMenu', () => {
     )
     return directMenuRef
   }
-  const dispatchFocusIn = ({ menuContains = false, instigatorContains = false, target = document.body } = {}) => {
+  const dispatchFocusIn = ({
+    menuContains = false,
+    instigatorContains = false,
+    target = document.body
+  } = {}) => {
     jest.spyOn(menuRef.current, 'contains').mockReturnValue(menuContains)
-    jest.spyOn(mockUseApp.buttonRefs.current.instigator, 'contains').mockReturnValue(instigatorContains)
+    jest
+      .spyOn(mockUseApp.buttonRefs.current.instigator, 'contains')
+      .mockReturnValue(instigatorContains)
     const ev = new FocusEvent('focusin')
     Object.defineProperty(ev, 'target', { value: target, enumerable: true })
     document.dispatchEvent(ev)
   }
-  const expectSelected = (text) => expect(screen.getByText(text).parentElement).toHaveClass('im-c-popup-menu__item--selected')
-  const expectNotSelected = (text) => expect(screen.getByText(text).parentElement).not.toHaveClass('im-c-popup-menu__item--selected')
+  const expectSelected = (text) =>
+    expect(screen.getByText(text).parentElement).toHaveClass(
+      'im-c-popup-menu__item--selected'
+    )
+  const expectNotSelected = (text) =>
+    expect(screen.getByText(text).parentElement).not.toHaveClass(
+      'im-c-popup-menu__item--selected'
+    )
 
   it('renders items with labels and icons', () => {
     renderMenu()
@@ -116,15 +144,25 @@ describe('PopupMenu', () => {
     renderMenu()
     const ul = screen.getByRole('menu')
     fireEvent.keyDown(ul, { key: 'ArrowDown' })
-    expect(screen.getByText('Item 2').parentElement).toHaveClass('im-c-popup-menu__item--selected')
+    expect(screen.getByText('Item 2').parentElement).toHaveClass(
+      'im-c-popup-menu__item--selected'
+    )
     fireEvent.keyDown(ul, { key: 'ArrowDown' })
-    expect(screen.getByText('Item 1').parentElement).toHaveClass('im-c-popup-menu__item--selected')
+    expect(screen.getByText('Item 1').parentElement).toHaveClass(
+      'im-c-popup-menu__item--selected'
+    )
     fireEvent.keyDown(ul, { key: 'ArrowUp' })
-    expect(screen.getByText('Item 2').parentElement).toHaveClass('im-c-popup-menu__item--selected')
+    expect(screen.getByText('Item 2').parentElement).toHaveClass(
+      'im-c-popup-menu__item--selected'
+    )
     fireEvent.keyDown(ul, { key: 'Home' })
-    expect(screen.getByText('Item 1').parentElement).toHaveClass('im-c-popup-menu__item--selected')
+    expect(screen.getByText('Item 1').parentElement).toHaveClass(
+      'im-c-popup-menu__item--selected'
+    )
     fireEvent.keyDown(ul, { key: 'End' })
-    expect(screen.getByText('Item 2').parentElement).toHaveClass('im-c-popup-menu__item--selected')
+    expect(screen.getByText('Item 2').parentElement).toHaveClass(
+      'im-c-popup-menu__item--selected'
+    )
   })
 
   it('handles Enter key to call onClick and close menu', () => {
@@ -155,12 +193,17 @@ describe('PopupMenu', () => {
       document.body.append(before, instigatorEl, after1, after2)
       // jsdom never computes layout, so offsetParent is always null — findTabStop
       // treats that as "hidden" and skips it, so it must be stubbed for these to look focusable.
-      ;[before, instigatorEl, after1, after2].forEach(el => Object.defineProperty(el, 'offsetParent', { value: true, configurable: true }))
+      ;[before, instigatorEl, after1, after2].forEach((el) =>
+        Object.defineProperty(el, 'offsetParent', {
+          value: true,
+          configurable: true
+        })
+      )
       mockUseApp.buttonRefs.current.instigator = instigatorEl
     })
 
     afterEach(() => {
-      [before, instigatorEl, after1, after2].forEach(el => el.remove())
+      ;[before, instigatorEl, after1, after2].forEach((el) => el.remove())
     })
 
     it('moves focus to the tab stop after the instigator, not the first tab stop on the page', () => {
@@ -171,16 +214,23 @@ describe('PopupMenu', () => {
 
     it('Shift+Tab moves focus to the tab stop before the instigator', () => {
       renderMenu()
-      fireEvent.keyDown(screen.getByRole('menu'), { key: 'Tab', shiftKey: true })
+      fireEvent.keyDown(screen.getByRole('menu'), {
+        key: 'Tab',
+        shiftKey: true
+      })
       expect(document.activeElement).toBe(before)
     })
 
     it('falls back to computing the tab stop from the menu itself when the instigator is no longer available', () => {
       mockUseApp.buttonRefs.current.instigator = null
       renderMenu()
-      expect(() => fireEvent.keyDown(screen.getByRole('menu'), { key: 'Tab' })).not.toThrow()
+      expect(() =>
+        fireEvent.keyDown(screen.getByRole('menu'), { key: 'Tab' })
+      ).not.toThrow()
       expect(document.activeElement).toBe(before)
-      expect(mockUseApp.layoutRefs.viewportRef.current.focus).not.toHaveBeenCalled()
+      expect(
+        mockUseApp.layoutRefs.viewportRef.current.focus
+      ).not.toHaveBeenCalled()
     })
   })
 
@@ -196,7 +246,12 @@ describe('PopupMenu', () => {
       dialogEl.append(insideBefore, instigatorEl)
       outsideAfter = document.createElement('button')
       document.body.append(dialogEl, outsideAfter)
-      ;[insideBefore, instigatorEl, outsideAfter].forEach(el => Object.defineProperty(el, 'offsetParent', { value: true, configurable: true }))
+      ;[insideBefore, instigatorEl, outsideAfter].forEach((el) =>
+        Object.defineProperty(el, 'offsetParent', {
+          value: true,
+          configurable: true
+        })
+      )
       mockUseApp.buttonRefs.current.instigator = instigatorEl
     })
 
@@ -226,7 +281,10 @@ describe('PopupMenu', () => {
     fireEvent.click(screen.getByText('Item 1'))
     expect(mockUseApp.dispatch).toHaveBeenCalledWith({
       type: 'OPEN_PANEL',
-      payload: { panelId: 'myPanel', props: { triggeringElement: mockUseApp.buttonRefs.current.instigator } }
+      payload: {
+        panelId: 'myPanel',
+        props: { triggeringElement: mockUseApp.buttonRefs.current.instigator }
+      }
     })
     expect(mockSetIsOpen).toHaveBeenCalledWith(false)
   })
@@ -237,7 +295,11 @@ describe('PopupMenu', () => {
     fireEvent.click(screen.getByText('Item 1'))
     expect(mockUseApp.dispatch).toHaveBeenCalledWith({
       type: 'OPEN_PANEL',
-      payload: { panelId: 'myPanel', props: { triggeringElement: mockUseApp.buttonRefs.current.instigator }, focusOnOpen: false }
+      payload: {
+        panelId: 'myPanel',
+        props: { triggeringElement: mockUseApp.buttonRefs.current.instigator },
+        focusOnOpen: false
+      }
     })
   })
 
@@ -253,13 +315,18 @@ describe('PopupMenu', () => {
   it.each([
     ['pointer', true],
     ['keyboard', false]
-  ])('click on item focuses viewport with preventScroll for %s users', (interfaceType, preventScroll) => {
-    mockUseApp.interfaceType = interfaceType
-    renderMenu()
-    fireEvent.click(screen.getByText('Item 1'))
-    expect(mockUseApp.layoutRefs.viewportRef.current.focus).toHaveBeenCalledWith({ preventScroll })
-    delete mockUseApp.interfaceType
-  })
+  ])(
+    'click on item focuses viewport with preventScroll for %s users',
+    (interfaceType, preventScroll) => {
+      mockUseApp.interfaceType = interfaceType
+      renderMenu()
+      fireEvent.click(screen.getByText('Item 1'))
+      expect(
+        mockUseApp.layoutRefs.viewportRef.current.focus
+      ).toHaveBeenCalledWith({ preventScroll })
+      delete mockUseApp.interfaceType
+    }
+  )
 
   it('click on item with keepFocus passes preventScroll to the instigator for pointer users', () => {
     const focusSpy = jest.fn()
@@ -316,7 +383,10 @@ describe('PopupMenu', () => {
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Enter' })
     expect(mockUseApp.dispatch).toHaveBeenCalledWith({
       type: 'OPEN_PANEL',
-      payload: { panelId: 'myPanel', props: { triggeringElement: mockUseApp.buttonRefs.current.instigator } }
+      payload: {
+        panelId: 'myPanel',
+        props: { triggeringElement: mockUseApp.buttonRefs.current.instigator }
+      }
     })
     expect(mockSetIsOpen).toHaveBeenCalledWith(false)
   })
@@ -327,7 +397,11 @@ describe('PopupMenu', () => {
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Enter' })
     expect(mockUseApp.dispatch).toHaveBeenCalledWith({
       type: 'OPEN_PANEL',
-      payload: { panelId: 'myPanel', props: { triggeringElement: mockUseApp.buttonRefs.current.instigator }, focusOnOpen: false }
+      payload: {
+        panelId: 'myPanel',
+        props: { triggeringElement: mockUseApp.buttonRefs.current.instigator },
+        focusOnOpen: false
+      }
     })
   })
 
@@ -342,8 +416,16 @@ describe('PopupMenu', () => {
   })
 
   it('Enter on regular item focuses viewport via requestAnimationFrame', () => {
-    const rafSpy = jest.spyOn(global, 'requestAnimationFrame').mockImplementation(cb => { cb(); return 1 })
-    const focusSpy = jest.spyOn(mockUseApp.layoutRefs.viewportRef.current, 'focus')
+    const rafSpy = jest
+      .spyOn(global, 'requestAnimationFrame')
+      .mockImplementation((cb) => {
+        cb()
+        return 1
+      })
+    const focusSpy = jest.spyOn(
+      mockUseApp.layoutRefs.viewportRef.current,
+      'focus'
+    )
     renderMenu({ startIndex: 0 })
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Enter' })
     expect(focusSpy).toHaveBeenCalled()
@@ -360,34 +442,53 @@ describe('PopupMenu', () => {
 
   it('does nothing if click is inside instigator', () => {
     renderMenu()
-    dispatchFocusIn({ menuContains: false, instigatorContains: true, target: document.createElement('div') })
+    dispatchFocusIn({
+      menuContains: false,
+      instigatorContains: true,
+      target: document.createElement('div')
+    })
     expect(mockSetIsOpen).not.toHaveBeenCalled()
   })
 
   it('returns early if click/focus target is inside menu or instigator', () => {
     // menuRef contains → early return
     renderMenu()
-    dispatchFocusIn({ menuContains: true, target: document.createElement('div') })
+    dispatchFocusIn({
+      menuContains: true,
+      target: document.createElement('div')
+    })
     expect(mockSetIsOpen).not.toHaveBeenCalled()
 
     // instigator contains → early return
     jest.clearAllMocks()
     jest.restoreAllMocks()
-    jest.spyOn(mockUseApp.buttonRefs.current.instigator, 'contains').mockReturnValue(true)
+    jest
+      .spyOn(mockUseApp.buttonRefs.current.instigator, 'contains')
+      .mockReturnValue(true)
     renderMenu()
-    dispatchFocusIn({ menuContains: false, instigatorContains: true, target: document.createElement('div') })
+    dispatchFocusIn({
+      menuContains: false,
+      instigatorContains: true,
+      target: document.createElement('div')
+    })
     expect(mockSetIsOpen).not.toHaveBeenCalled()
   })
 
   it('evaluates line 51 but continues if target is outside', () => {
     renderMenu()
-    dispatchFocusIn({ menuContains: false, instigatorContains: false, target: document.body })
+    dispatchFocusIn({
+      menuContains: false,
+      instigatorContains: false,
+      target: document.body
+    })
     expect(mockSetIsOpen).toHaveBeenCalled()
   })
 
   it('closes when clicking outside', () => {
     renderMenu()
-    document.dispatchEvent(new MouseEvent('pointerdown', { target: document.body }))
+    document.dispatchEvent(
+      new MouseEvent('pointerdown', { target: document.body })
+    )
     expect(mockSetIsOpen).toHaveBeenCalled()
   })
 
@@ -407,22 +508,32 @@ describe('PopupMenu', () => {
     renderMenu({ startIndex: -1 })
     const ul = screen.getByRole('menu')
     fireEvent.keyDown(ul, { key: 'ArrowDown' })
-    expect(screen.getByText('Item 1').parentElement).toHaveClass('im-c-popup-menu__item--selected')
+    expect(screen.getByText('Item 1').parentElement).toHaveClass(
+      'im-c-popup-menu__item--selected'
+    )
     fireEvent.keyDown(ul, { key: 'ArrowUp' })
-    expect(screen.getByText('Item 2').parentElement).toHaveClass('im-c-popup-menu__item--selected')
+    expect(screen.getByText('Item 2').parentElement).toHaveClass(
+      'im-c-popup-menu__item--selected'
+    )
   })
 
   it('ArrowUp from no selection picks last visible', () => {
     renderMenu({ startIndex: -1 })
     const ul = screen.getByRole('menu')
     fireEvent.keyDown(ul, { key: 'ArrowUp' })
-    expect(screen.getByText('Item 2').parentElement).toHaveClass('im-c-popup-menu__item--selected')
+    expect(screen.getByText('Item 2').parentElement).toHaveClass(
+      'im-c-popup-menu__item--selected'
+    )
   })
 
   it('initializes with no selection when neither startIndex nor startPos provided', () => {
     renderMenu({ startIndex: undefined, startPos: undefined })
-    expect(screen.getByText('Item 1').parentElement).not.toHaveClass('im-c-popup-menu__item--selected')
-    expect(screen.getByText('Item 2').parentElement).not.toHaveClass('im-c-popup-menu__item--selected')
+    expect(screen.getByText('Item 1').parentElement).not.toHaveClass(
+      'im-c-popup-menu__item--selected'
+    )
+    expect(screen.getByText('Item 2').parentElement).not.toHaveClass(
+      'im-c-popup-menu__item--selected'
+    )
   })
 
   it('does nothing when navigating and no visible items', () => {
@@ -430,8 +541,12 @@ describe('PopupMenu', () => {
     renderMenu({ startIndex: -1 })
     const ul = screen.getByRole('menu')
     fireEvent.keyDown(ul, { key: 'ArrowDown' })
-    expect(screen.getByText('Item 1').parentElement).not.toHaveClass('im-c-popup-menu__item--selected')
-    expect(screen.getByText('Item 2').parentElement).not.toHaveClass('im-c-popup-menu__item--selected')
+    expect(screen.getByText('Item 1').parentElement).not.toHaveClass(
+      'im-c-popup-menu__item--selected'
+    )
+    expect(screen.getByText('Item 2').parentElement).not.toHaveClass(
+      'im-c-popup-menu__item--selected'
+    )
   })
 
   it('Enter with no selection closes but does not call any item onClick', () => {
@@ -454,7 +569,10 @@ describe('PopupMenu', () => {
 
   it('Escape falls back to focusing viewport when instigator is no longer available', () => {
     mockUseApp.buttonRefs.current.instigator = null
-    const focusSpy = jest.spyOn(mockUseApp.layoutRefs.viewportRef.current, 'focus')
+    const focusSpy = jest.spyOn(
+      mockUseApp.layoutRefs.viewportRef.current,
+      'focus'
+    )
     renderMenu()
     const ul = screen.getByRole('menu')
     expect(() => fireEvent.keyDown(ul, { key: 'Escape' })).not.toThrow()
@@ -508,8 +626,8 @@ describe('PopupMenu', () => {
     const noHandlerItems = [{ id: 'noHandler', label: 'No Handler' }]
     render(
       <PopupMenu
-        pluginId='plugin1'
-        instigatorId='instigator'
+        pluginId="plugin1"
+        instigatorId="instigator"
         startIndex={0}
         menuRef={menuRef}
         items={noHandlerItems}
@@ -521,7 +639,9 @@ describe('PopupMenu', () => {
   })
 
   it('activateItem skips synthetic click when element is not found in DOM (line 132 false branch)', () => {
-    const getByIdSpy = jest.spyOn(document, 'getElementById').mockReturnValue(null)
+    const getByIdSpy = jest
+      .spyOn(document, 'getElementById')
+      .mockReturnValue(null)
     renderMenu({ startIndex: 0 })
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Enter' })
     expect(mockSetIsOpen).toHaveBeenCalledWith(false)
@@ -569,18 +689,29 @@ describe('PopupMenu', () => {
       fireEvent.keyDown(screen.getByRole('menu'), { key: ' ' })
       expect(mockUseApp.dispatch).toHaveBeenCalledWith({
         type: 'OPEN_PANEL',
-        payload: { panelId: 'myPanel', props: { triggeringElement: mockUseApp.buttonRefs.current.instigator } }
+        payload: {
+          panelId: 'myPanel',
+          props: { triggeringElement: mockUseApp.buttonRefs.current.instigator }
+        }
       })
       expect(mockSetIsOpen).toHaveBeenCalledWith(false)
     })
 
     it('Space on item with panelId and keepFocus includes focusOnOpen: false in dispatch', () => {
-      mockUseApp.buttonConfig = { item1: { panelId: 'myPanel', keepFocus: true } }
+      mockUseApp.buttonConfig = {
+        item1: { panelId: 'myPanel', keepFocus: true }
+      }
       renderMenu({ startIndex: 0 })
       fireEvent.keyDown(screen.getByRole('menu'), { key: ' ' })
       expect(mockUseApp.dispatch).toHaveBeenCalledWith({
         type: 'OPEN_PANEL',
-        payload: { panelId: 'myPanel', props: { triggeringElement: mockUseApp.buttonRefs.current.instigator }, focusOnOpen: false }
+        payload: {
+          panelId: 'myPanel',
+          props: {
+            triggeringElement: mockUseApp.buttonRefs.current.instigator
+          },
+          focusOnOpen: false
+        }
       })
     })
 
@@ -595,8 +726,16 @@ describe('PopupMenu', () => {
     })
 
     it('Space on regular item focuses viewport via requestAnimationFrame', () => {
-      const rafSpy = jest.spyOn(global, 'requestAnimationFrame').mockImplementation(cb => { cb(); return 1 })
-      const focusSpy = jest.spyOn(mockUseApp.layoutRefs.viewportRef.current, 'focus')
+      const rafSpy = jest
+        .spyOn(global, 'requestAnimationFrame')
+        .mockImplementation((cb) => {
+          cb()
+          return 1
+        })
+      const focusSpy = jest.spyOn(
+        mockUseApp.layoutRefs.viewportRef.current,
+        'focus'
+      )
       renderMenu({ startIndex: 0 })
       fireEvent.keyDown(screen.getByRole('menu'), { key: ' ' })
       expect(focusSpy).toHaveBeenCalled()
@@ -607,19 +746,29 @@ describe('PopupMenu', () => {
 
   describe('buttonRect positioning', () => {
     beforeEach(() => {
-      Object.defineProperty(window, 'innerWidth', { value: 1024, configurable: true })
-      Object.defineProperty(window, 'innerHeight', { value: 768, configurable: true })
+      Object.defineProperty(window, 'innerWidth', {
+        value: 1024,
+        configurable: true
+      })
+      Object.defineProperty(window, 'innerHeight', {
+        value: 768,
+        configurable: true
+      })
     })
 
     it('uses top and data-direction=below when button is in top half', () => {
-      renderMenu({ buttonRect: { top: 100, bottom: 140, left: 50, right: 100 } })
+      renderMenu({
+        buttonRect: { top: 100, bottom: 140, left: 50, right: 100 }
+      })
       const menu = screen.getByRole('menu')
       expect(menu).toHaveStyle({ top: '140px' })
       expect(menu).toHaveAttribute('data-direction', 'below')
     })
 
     it('uses bottom and data-direction=above when button is in bottom half', () => {
-      renderMenu({ buttonRect: { top: 500, bottom: 540, left: 50, right: 100 } })
+      renderMenu({
+        buttonRect: { top: 500, bottom: 540, left: 50, right: 100 }
+      })
       const menu = screen.getByRole('menu')
       expect(menu).toHaveStyle({ bottom: '268px' }) // 768 - 500
       expect(menu).toHaveAttribute('data-direction', 'above')
@@ -627,7 +776,9 @@ describe('PopupMenu', () => {
 
     it('uses left and data-halign=left when button center is in left third', () => {
       // centerX = (50+100)/2 = 75 < 1024/3 ≈ 341
-      renderMenu({ buttonRect: { top: 100, bottom: 140, left: 50, right: 100 } })
+      renderMenu({
+        buttonRect: { top: 100, bottom: 140, left: 50, right: 100 }
+      })
       const menu = screen.getByRole('menu')
       expect(menu).toHaveStyle({ left: '50px' })
       expect(menu).toHaveAttribute('data-halign', 'left')
@@ -635,7 +786,9 @@ describe('PopupMenu', () => {
 
     it('uses right and data-halign=right when button center is in right third', () => {
       // centerX = (700+750)/2 = 725 > 1024*2/3 ≈ 683
-      renderMenu({ buttonRect: { top: 100, bottom: 140, left: 700, right: 750 } })
+      renderMenu({
+        buttonRect: { top: 100, bottom: 140, left: 700, right: 750 }
+      })
       const menu = screen.getByRole('menu')
       expect(menu).toHaveStyle({ right: '274px' }) // 1024 - 750
       expect(menu).toHaveAttribute('data-halign', 'right')
@@ -643,7 +796,9 @@ describe('PopupMenu', () => {
 
     it('uses button centerX and data-halign=center when button center is in middle third', () => {
       // centerX = (400+450)/2 = 425, between 341 and 683
-      renderMenu({ buttonRect: { top: 100, bottom: 140, left: 400, right: 450 } })
+      renderMenu({
+        buttonRect: { top: 100, bottom: 140, left: 400, right: 450 }
+      })
       const menu = screen.getByRole('menu')
       expect(menu).toHaveStyle({ left: '425px' })
       expect(menu).toHaveAttribute('data-halign', 'center')
@@ -688,10 +843,10 @@ describe('PopupMenu', () => {
 
       rerender(
         <PopupMenu
-          id='menu'
-          pluginId='plugin1'
-          instigatorId='instigator'
-          startPos='first'
+          id="menu"
+          pluginId="plugin1"
+          instigatorId="instigator"
+          startPos="first"
           menuRef={menuRef}
           items={items}
           setIsOpen={mockSetIsOpen}
@@ -707,15 +862,18 @@ describe('PopupMenu', () => {
     })
 
     it('resets selection on every open rather than carrying over a stale index from a previous open', () => {
-      const { rerender } = renderMenu({ startPos: 'first', startIndex: undefined })
+      const { rerender } = renderMenu({
+        startPos: 'first',
+        startIndex: undefined
+      })
       expectSelected('Item 1')
 
       // Close, then reopen via a plain click — selection should reset, not carry over.
       rerender(
         <PopupMenu
-          id='menu'
-          pluginId='plugin1'
-          instigatorId='instigator'
+          id="menu"
+          pluginId="plugin1"
+          instigatorId="instigator"
           menuRef={menuRef}
           items={items}
           setIsOpen={mockSetIsOpen}
@@ -724,9 +882,9 @@ describe('PopupMenu', () => {
       )
       rerender(
         <PopupMenu
-          id='menu'
-          pluginId='plugin1'
-          instigatorId='instigator'
+          id="menu"
+          pluginId="plugin1"
+          instigatorId="instigator"
           menuRef={menuRef}
           items={items}
           setIsOpen={mockSetIsOpen}

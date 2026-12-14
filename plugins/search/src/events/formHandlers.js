@@ -14,7 +14,10 @@ import { DEFAULTS } from '../defaults.js'
  * @returns {HTMLElement | null}
  */
 const getTriggerButton = (buttonRefs) =>
-  buttonRefs?.current?.search || /** @type {HTMLElement | null} */ (document.querySelector('.im-c-map-button--search'))
+  buttonRefs?.current?.search ||
+  /** @type {HTMLElement | null} */ (
+    document.querySelector('.im-c-map-button--search')
+  )
 
 // Restore focus to the open trigger once the closing DOM has settled. The trigger only
 // becomes focusable again a frame or two after the form closes (its hidden/exclusive
@@ -44,11 +47,15 @@ const restoreTriggerFocus = (buttonRefs) => {
 // list) and visually hidden but still-rendered ones (e.g. buttons search hides with opacity while open).
 const TAB_STOP_SELECTOR = 'input, button, select, textarea, a[href], [tabindex]'
 /** @returns {HTMLElement[]} */
-const getTabStops = () => Array.from(
-  // Cast: the selector matches HTML elements; `disabled` is read from those that have it
-  /** @type {NodeListOf<HTMLElement & { disabled?: boolean }>} */ (document.querySelectorAll(TAB_STOP_SELECTOR))
-)
-  .filter(el => el.tabIndex >= 0 && !el.disabled && el.getClientRects().length > 0)
+const getTabStops = () =>
+  Array.from(
+    // Cast: the selector matches HTML elements; `disabled` is read from those that have it
+    /** @type {NodeListOf<HTMLElement & { disabled?: boolean }>} */ (
+      document.querySelectorAll(TAB_STOP_SELECTOR)
+    )
+  ).filter(
+    (el) => el.tabIndex >= 0 && !el.disabled && el.getClientRects().length > 0
+  )
 
 // The form renders apart from its trigger (a slot's controls come before its buttons), so native
 // Tab order would leave the form for whatever happens to follow it in the DOM. Continue from the
@@ -65,7 +72,11 @@ const tabOutFromTrigger = (event, buttonRefs, searchContainerRef) => {
     return
   }
   const stops = getTabStops()
-  const adjacent = stops[stops.indexOf(/** @type {HTMLElement} */ (event.target)) + (event.shiftKey ? -1 : 1)]
+  const adjacent =
+    stops[
+      stops.indexOf(/** @type {HTMLElement} */ (event.target)) +
+        (event.shiftKey ? -1 : 1)
+    ]
   if (searchContainerRef.current?.contains(adjacent)) {
     return
   }
@@ -101,7 +112,7 @@ export const createFormHandlers = ({
      * @param {KeyboardEvent<HTMLDivElement>} event
      * @param {ButtonRefs} buttonRefs
      */
-    handleTabOut (event, buttonRefs) {
+    handleTabOut(event, buttonRefs) {
       tabOutFromTrigger(event, buttonRefs, searchContainerRef)
     },
 
@@ -109,9 +120,12 @@ export const createFormHandlers = ({
      * @param {MouseEvent<HTMLButtonElement>} _e
      * @param {AppState} appState
      */
-    handleCloseClick (_e, appState) {
+    handleCloseClick(_e, appState) {
       dispatch({ type: 'TOGGLE_EXPANDED', payload: false })
-      dispatch({ type: 'UPDATE_SUGGESTIONS', payload: { results: [], hasError: false } })
+      dispatch({
+        type: 'UPDATE_SUGGESTIONS',
+        payload: { results: [], hasError: false }
+      })
       dispatch({ type: 'SET_VALUE', payload: '' })
       restoreTriggerFocus(appState?.buttonRefs)
       markers.remove('search')
@@ -124,7 +138,7 @@ export const createFormHandlers = ({
      * @param {AppState} appState
      * @param {SearchPluginStateValues} pluginState
      */
-    async handleSubmit (e, appState, pluginState) {
+    async handleSubmit(e, appState, pluginState) {
       e.preventDefault()
       const { suggestions, selectedIndex, value } = pluginState
       const trimmedValue = value?.trim()
@@ -135,7 +149,15 @@ export const createFormHandlers = ({
       if (selectedIndex >= 0) {
         const suggestion = suggestions[selectedIndex]
         dispatch({ type: 'SET_VALUE', payload: suggestion.text })
-        showResult({ suggestion, query: suggestion.text, services, mapProvider, markers, showMarker, markerOptions })
+        showResult({
+          suggestion,
+          query: suggestion.text,
+          services,
+          mapProvider,
+          markers,
+          showMarker,
+          markerOptions
+        })
         return
       }
 
@@ -145,7 +167,12 @@ export const createFormHandlers = ({
 
       let newSuggestions = suggestions
       if (!suggestions.length || trimmedValue !== lastFetchedValue) {
-        const { results, sanitisedValue } = await fetchSuggestions(trimmedValue, datasets, dispatch, transformRequest)
+        const { results, sanitisedValue } = await fetchSuggestions(
+          trimmedValue,
+          datasets,
+          dispatch,
+          transformRequest
+        )
         newSuggestions = results
         lastFetchedValue = sanitisedValue
       }
@@ -155,7 +182,15 @@ export const createFormHandlers = ({
           dispatch({ type: 'TOGGLE_EXPANDED', payload: false })
           services.eventBus.emit('search:close')
         }
-        showResult({ suggestion: newSuggestions[0], query: value, services, mapProvider, markers, showMarker, markerOptions })
+        showResult({
+          suggestion: newSuggestions[0],
+          query: value,
+          services,
+          mapProvider,
+          markers,
+          showMarker,
+          markerOptions
+        })
       }
     }
   }

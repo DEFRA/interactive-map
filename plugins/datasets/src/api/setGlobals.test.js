@@ -19,15 +19,18 @@ describe('setGlobals', () => {
     })
   })
 
-  it.each(['dataset', 'global', 'multiply'])('accepts valid opacityMode: %s', (opacityMode) => {
-    setGlobals({ pluginState: { dispatch } }, { opacityMode })
+  it.each(['dataset', 'global', 'multiply'])(
+    'accepts valid opacityMode: %s',
+    (opacityMode) => {
+      setGlobals({ pluginState: { dispatch } }, { opacityMode })
 
-    expect(dispatch).toHaveBeenCalledWith({
-      type: 'SET_GLOBAL_STATE',
-      payload: { opacityMode }
-    })
-    expect(logger.warn).not.toHaveBeenCalled()
-  })
+      expect(dispatch).toHaveBeenCalledWith({
+        type: 'SET_GLOBAL_STATE',
+        payload: { opacityMode }
+      })
+      expect(logger.warn).not.toHaveBeenCalled()
+    }
+  )
 
   it('warns and does not dispatch when opacityMode is invalid', () => {
     setGlobals({ pluginState: { dispatch } }, { opacityMode: 'invalid' })

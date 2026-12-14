@@ -16,7 +16,7 @@ const INPUT_EVENTS = ['wheel', 'keydown', 'keyup']
  * touch or the keyboard anywhere in the app (the map, or controls like the zoom buttons), false
  * when code moved the map.
  */
-export function useUserMoveTracking () {
+export function useUserMoveTracking() {
   const { mapProvider } = useConfig()
   const { layoutRefs } = useApp()
   const { dispatch } = useMap()
@@ -46,7 +46,8 @@ export function useUserMoveTracking () {
     // MapLibre's ResizeObserver, and rendering for each one causes a ResizeObserver loop error.
     let lastIsUserMove = false
     const handleMoveStart = () => {
-      const isUserMove = isPointerDown || Date.now() - lastInputAt <= USER_INPUT_WINDOW_MS
+      const isUserMove =
+        isPointerDown || Date.now() - lastInputAt <= USER_INPUT_WINDOW_MS
       if (isUserMove === lastIsUserMove) {
         return
       }
@@ -56,14 +57,18 @@ export function useUserMoveTracking () {
 
     // Capture phase, so map libraries that stop propagation can't hide the input
     container.addEventListener('pointerdown', handlePointerDown, true)
-    INPUT_EVENTS.forEach(type => container.addEventListener(type, handleInput, true))
+    INPUT_EVENTS.forEach((type) =>
+      container.addEventListener(type, handleInput, true)
+    )
     document.addEventListener('pointerup', handlePointerUp, true)
     document.addEventListener('pointercancel', handlePointerUp, true)
     eventBus.on(events.MAP_MOVE_START, handleMoveStart)
 
     return () => {
       container.removeEventListener('pointerdown', handlePointerDown, true)
-      INPUT_EVENTS.forEach(type => container.removeEventListener(type, handleInput, true))
+      INPUT_EVENTS.forEach((type) =>
+        container.removeEventListener(type, handleInput, true)
+      )
       document.removeEventListener('pointerup', handlePointerUp, true)
       document.removeEventListener('pointercancel', handlePointerUp, true)
       eventBus.off(events.MAP_MOVE_START, handleMoveStart)

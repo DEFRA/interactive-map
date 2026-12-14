@@ -14,18 +14,34 @@ const POLYGON_CONFIG = {
   getPlacedCoords: () => []
 }
 
-const build = (parent = {}, config = POLYGON_CONFIG) => createDrawMode(parent, config)
+const build = (parent = {}, config = POLYGON_CONFIG) =>
+  createDrawMode(parent, config)
 
 describe('createDrawMode composition', () => {
   test('assembles a mode object with methods from every handler group', () => {
     const mode = build()
     const contributed = [
-      'onSetup', 'onStop', // lifecycle
-      'onClick', 'onTap', 'doClick', '_placeAtCrossHair', 'onVertexButtonClick', 'onCreate', // click
-      'pushDrawUndo', 'undoVertex', 'onUndo', // undo
-      'onKeydown', 'onKeyup', 'onKeyUp', // keyboard
-      'onMove', 'onMouseMove', 'onTouchStart', 'onBlur', // pointer
-      'toDisplayFeatures', '_showCrossHair', '_simulateMouse' // render
+      'onSetup',
+      'onStop', // lifecycle
+      'onClick',
+      'onTap',
+      'doClick',
+      '_placeAtCrossHair',
+      'onVertexButtonClick',
+      'onCreate', // click
+      'pushDrawUndo',
+      'undoVertex',
+      'onUndo', // undo
+      'onKeydown',
+      'onKeyup',
+      'onKeyUp', // keyboard
+      'onMove',
+      'onMouseMove',
+      'onTouchStart',
+      'onBlur', // pointer
+      'toDisplayFeatures',
+      '_showCrossHair',
+      '_simulateMouse' // render
     ]
     for (const method of contributed) {
       expect(typeof mode[method]).toBe('function')
@@ -33,7 +49,7 @@ describe('createDrawMode composition', () => {
   })
 
   test('preserves non-overridden ParentMode members and overrides shared ones', () => {
-    const parent = { parentOnly () {}, onClick: 'parent-onclick' }
+    const parent = { parentOnly() {}, onClick: 'parent-onclick' }
     const mode = build(parent)
     expect(mode.parentOnly).toBe(parent.parentOnly) // passed through
     expect(typeof mode.onClick).toBe('function') // overridden by the click handlers
@@ -47,7 +63,13 @@ describe('createDrawMode composition', () => {
     const map = { _undoStack: { push: jest.fn() }, _undoInProgress: false }
     polygonMode.pushDrawUndo.call({ map }, { polygon: { id: 'p1' } })
     lineMode.pushDrawUndo.call({ map }, { line: { id: 'l1' } })
-    expect(map._undoStack.push).toHaveBeenNthCalledWith(1, expect.objectContaining({ featureId: 'p1' }))
-    expect(map._undoStack.push).toHaveBeenNthCalledWith(2, expect.objectContaining({ featureId: 'l1' }))
+    expect(map._undoStack.push).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ featureId: 'p1' })
+    )
+    expect(map._undoStack.push).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ featureId: 'l1' })
+    )
   })
 })

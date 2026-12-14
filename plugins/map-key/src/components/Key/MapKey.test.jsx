@@ -8,7 +8,7 @@ jest.mock('./Key.jsx', () => ({
     mockKeyRenderCount++
     return (
       <div
-        data-testid='key'
+        data-testid="key"
         data-no-key-item-text={noKeyItemText}
         data-has-groups={String(hasGroups)}
         data-map-style-id={mapStyle.id}
@@ -52,7 +52,9 @@ beforeEach(() => {
 
 describe('MapKey', () => {
   describe('when datasetRegistry is null', () => {
-    beforeEach(() => { datasetRegistry = null })
+    beforeEach(() => {
+      datasetRegistry = null
+    })
 
     it('passes empty items and hasGroups false to Key', () => {
       const { getByTestId } = render(<MapKey {...baseProps()} />)
@@ -99,32 +101,54 @@ describe('MapKey', () => {
 
     it('registers menu:changed and datasets:changed listeners', () => {
       render(<MapKey {...baseProps()} />)
-      expect(eventBus.on).toHaveBeenCalledWith('menu:changed', expect.any(Function))
-      expect(eventBus.on).toHaveBeenCalledWith('datasets:changed', expect.any(Function))
+      expect(eventBus.on).toHaveBeenCalledWith(
+        'menu:changed',
+        expect.any(Function)
+      )
+      expect(eventBus.on).toHaveBeenCalledWith(
+        'datasets:changed',
+        expect.any(Function)
+      )
     })
 
     it('deregisters listeners on unmount', () => {
       const { unmount } = render(<MapKey {...baseProps()} />)
       unmount()
-      expect(eventBus.off).toHaveBeenCalledWith('menu:changed', expect.any(Function))
-      expect(eventBus.off).toHaveBeenCalledWith('datasets:changed', expect.any(Function))
+      expect(eventBus.off).toHaveBeenCalledWith(
+        'menu:changed',
+        expect.any(Function)
+      )
+      expect(eventBus.off).toHaveBeenCalledWith(
+        'datasets:changed',
+        expect.any(Function)
+      )
     })
 
     it('refreshes key items when datasets:changed fires', () => {
       render(<MapKey {...baseProps()} />)
       const callsAtMount = registry.keyItems.mock.calls.length
-      const onDatasetsChanged = eventBus.on.mock.calls.find(([e]) => e === 'datasets:changed')[1]
-      act(() => { onDatasetsChanged() })
+      const onDatasetsChanged = eventBus.on.mock.calls.find(
+        ([e]) => e === 'datasets:changed'
+      )[1]
+      act(() => {
+        onDatasetsChanged()
+      })
       expect(registry.keyItems).toHaveBeenCalledTimes(callsAtMount + 1)
     })
 
     it('invalidates and refreshes key items when menu:changed fires', () => {
       render(<MapKey {...baseProps()} />)
       const callsAtMount = registry.keyItems.mock.calls.length
-      const onMenuChanged = eventBus.on.mock.calls.find(([e]) => e === 'menu:changed')[1]
+      const onMenuChanged = eventBus.on.mock.calls.find(
+        ([e]) => e === 'menu:changed'
+      )[1]
       const menuState = { someKey: 'value' }
-      act(() => { onMenuChanged(menuState) })
-      expect(registry.invalidateKeyItemsOnMenuStateChange).toHaveBeenCalledWith(menuState)
+      act(() => {
+        onMenuChanged(menuState)
+      })
+      expect(registry.invalidateKeyItemsOnMenuStateChange).toHaveBeenCalledWith(
+        menuState
+      )
       expect(registry.keyItems).toHaveBeenCalledTimes(callsAtMount + 1)
     })
 
@@ -139,14 +163,20 @@ describe('MapKey', () => {
         keyDefinitions: [{ id: 'm1', groupId: 'manual' }]
       }
       rerender(<MapKey {...baseProps(groupState)} />)
-      const onDatasetsChanged = eventBus.on.mock.calls.find(([e]) => e === 'datasets:changed')[1]
-      act(() => { onDatasetsChanged() })
+      const onDatasetsChanged = eventBus.on.mock.calls.find(
+        ([e]) => e === 'datasets:changed'
+      )[1]
+      act(() => {
+        onDatasetsChanged()
+      })
       expect(getByTestId('key').dataset.keyGroupsLength).toBe('3')
     })
   })
 
   describe('props forwarded to Key', () => {
-    beforeEach(() => { datasetRegistry = null })
+    beforeEach(() => {
+      datasetRegistry = null
+    })
 
     it('passes noKeyItemText from pluginConfig', () => {
       const { getByTestId } = render(<MapKey {...baseProps()} />)

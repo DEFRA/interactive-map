@@ -18,7 +18,14 @@ import { attachEvents } from '../events.js'
  * @param {EventBus} options.eventBus
  * @param {HandleInteraction} options.handleInteraction
  */
-export function useAttachEvents ({ pluginState, appState, mapState, buttonConfig, eventBus, handleInteraction }) {
+export function useAttachEvents({
+  pluginState,
+  appState,
+  mapState,
+  buttonConfig,
+  eventBus,
+  handleInteraction
+}) {
   // Refs updated synchronously each render — keeps callbacks fresh without re-attaching events
   const handleInteractionRef = useRef(handleInteraction)
   handleInteractionRef.current = handleInteraction
@@ -36,7 +43,9 @@ export function useAttachEvents ({ pluginState, appState, mapState, buttonConfig
   const clickReadyRef = useRef(false)
   useEffect(() => {
     clickReadyRef.current = false
-    const timer = setTimeout(() => { clickReadyRef.current = true }, 0)
+    const timer = setTimeout(() => {
+      clickReadyRef.current = true
+    }, 0)
     return () => clearTimeout(timer)
   }, [pluginState.enabled])
 
@@ -70,7 +79,8 @@ export function useAttachEvents ({ pluginState, appState, mapState, buttonConfig
     if (!pluginState.enabled) {
       return undefined
     }
-    const activate = () => handleInteractionRef.current(mapState.crossHair.getDetail())
+    const activate = () =>
+      handleInteractionRef.current(mapState.crossHair.getDetail())
     mapState.crossHair.activate = activate
     return () => {
       if (mapState.crossHair.activate === activate) {

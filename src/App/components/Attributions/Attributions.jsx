@@ -16,8 +16,10 @@ export const Attributions = () => {
     (!isMobile || mapStyle.showAttributionOnMobile) && (
       // An undefined attribution renders an empty element
       <div
-        className='im-c-attributions'
-        dangerouslySetInnerHTML={{ __html: /** @type {string} */ (mapStyle.attribution) }}
+        className="im-c-attributions"
+        dangerouslySetInnerHTML={{
+          __html: /** @type {string} */ (mapStyle.attribution)
+        }}
       />
     )
   )

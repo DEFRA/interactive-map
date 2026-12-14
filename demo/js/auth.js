@@ -3,7 +3,7 @@ const osAuth = { token: null, expiresAt: 0 }
 
 const transformGeocodeRequest = (request) => {
   // Add API key to OS Names service
-  if(request.url.startsWith('https://api.os.uk')) {
+  if (request.url.startsWith('https://api.os.uk')) {
     const url = new URL(request.url)
     url.searchParams.set('key', process.env.OS_CLIENT_ID)
     return new Request(url.toString(), {
@@ -19,19 +19,20 @@ const transformVtsRequest3857 = (url, resourceType) => {
   let headers = {}
 
   // OS Vector Tile API
-  if(resourceType !== 'Style' && url.startsWith('https://api.os.uk')) {
+  if (resourceType !== 'Style' && url.startsWith('https://api.os.uk')) {
     url = new URL(url)
     if (!url.searchParams.has('key')) {
       url.searchParams.append('key', process.env.OS_CLIENT_ID)
     }
-    if(!url.searchParams.has('srs')) {
+    if (!url.searchParams.has('srs')) {
       url.searchParams.append('srs', 3857)
     }
     url = new Request(url).url
   }
 
   return {
-    url, headers
+    url,
+    headers
   }
 }
 
@@ -61,7 +62,7 @@ async function getEsriToken() {
       esriAuth.token = json.token
       esriAuth.expiresAt = Date.now() + (json.expires_in - 30) * 1000
     } catch (err) {
-      console.error("Failed to fetch ESRI token:", err)
+      console.error('Failed to fetch ESRI token:', err)
       throw err
     }
   }
@@ -80,7 +81,7 @@ async function getOsToken() {
       osAuth.token = json.access_token
       osAuth.expiresAt = Date.now() + (json.expires_in - 30) * 1000
     } catch (err) {
-      console.error("Failed to fetch OS token:", err)
+      console.error('Failed to fetch OS token:', err)
       throw err
     }
   }

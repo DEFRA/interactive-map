@@ -11,8 +11,16 @@ const setup = () => {
 }
 
 const renderedColor = (layer, feature) => {
-  const ctx = { beginPath: jest.fn(), arc: jest.fn(), fill: jest.fn(), fillStyle: null }
-  layer.getStyle()(feature).getRenderer()([5, 6], { context: ctx, pixelRatio: 2 })
+  const ctx = {
+    beginPath: jest.fn(),
+    arc: jest.fn(),
+    fill: jest.fn(),
+    fillStyle: null
+  }
+  layer.getStyle()(feature).getRenderer()([5, 6], {
+    context: ctx,
+    pixelRatio: 2
+  })
   return { color: ctx.fillStyle, arc: ctx.arc.mock.calls[0] }
 }
 
@@ -21,7 +29,9 @@ test('show places a single reused feature; repeated shows move it rather than du
   indicator.show([10, 10], 'vertex')
   indicator.show([20, 20], 'edge')
   expect(source.getFeatures()).toHaveLength(1)
-  expect(source.getFeatures()[0].getGeometry().getCoordinates()).toEqual([20, 20])
+  expect(source.getFeatures()[0].getGeometry().getCoordinates()).toEqual([
+    20, 20
+  ])
   expect(source.getFeatures()[0].get('snapType')).toBe('edge')
 })
 
@@ -29,7 +39,10 @@ test('vertex and edge snaps render circles in their own colours, scaled by pixel
   const { indicator, layer, source } = setup()
   indicator.show([10, 10], 'vertex')
   const feature = source.getFeatures()[0]
-  expect(renderedColor(layer, feature)).toEqual({ color: colors.snapVertex, arc: [5, 6, 20, 0, Math.PI * 2] })
+  expect(renderedColor(layer, feature)).toEqual({
+    color: colors.snapVertex,
+    arc: [5, 6, 20, 0, Math.PI * 2]
+  })
 
   feature.set('snapType', 'edge', true)
   expect(renderedColor(layer, feature).color).toBe(colors.snapEdge)

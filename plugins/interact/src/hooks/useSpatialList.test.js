@@ -15,13 +15,17 @@ const CONFIRM = EVENTS.MAP_SELECT_ITEM
 // idProperty/geometry/properties) — see useSpatialList.js's own comment on why. These two
 // helpers assert only the fields each test actually cares about, rather than retyping the full
 // object everywhere a marker/feature item shows up.
-const markerItem = (overrides) => expect.objectContaining({ isMarker: true, ...overrides })
-const featureItem = (overrides) => expect.objectContaining({ isMarker: false, ...overrides })
+const markerItem = (overrides) =>
+  expect.objectContaining({ isMarker: true, ...overrides })
+const featureItem = (overrides) =>
+  expect.objectContaining({ isMarker: false, ...overrides })
 
 const makeEventBus = () => {
   const listeners = {}
   return {
-    on: jest.fn((eventName, fn) => { listeners[eventName] = fn }),
+    on: jest.fn((eventName, fn) => {
+      listeners[eventName] = fn
+    }),
     off: jest.fn(),
     emit: jest.fn((eventName, payload) => listeners[eventName]?.(payload))
   }
@@ -55,7 +59,16 @@ const makeMapProvider = (features = []) => ({
   mapToScreen: jest.fn(() => ({ x: 10, y: 20 }))
 })
 
-const setup = ({ interactionModes = [], markers, layers = [], mapProvider, eventBus, dispatch, multiSelect = false, mapSizeScale = 1 } = {}) => {
+const setup = ({
+  interactionModes = [],
+  markers,
+  layers = [],
+  mapProvider,
+  eventBus,
+  dispatch,
+  multiSelect = false,
+  mapSizeScale = 1
+} = {}) => {
   const eb = eventBus ?? makeEventBus()
   const mp = mapProvider ?? makeMapProvider()
   const dp = dispatch ?? jest.fn()
@@ -65,13 +78,15 @@ const setup = ({ interactionModes = [], markers, layers = [], mapProvider, event
   // registry's own aggregation/exclusive-claim logic is covered separately, in
   // spatialListRegistry.test.js.
   const spatialListRegistry = createSpatialListRegistry({ eventBus: eb })
-  const { result, unmount } = renderHook(() => useSpatialList({
-    mapState: { markers: markers ?? makeMarkers(), mapSizeScale },
-    pluginState: { interactionModes, layers, dispatch: dp, multiSelect },
-    services: { eventBus: eb },
-    mapProvider: mp,
-    spatialListRegistry
-  }))
+  const { result, unmount } = renderHook(() =>
+    useSpatialList({
+      mapState: { markers: markers ?? makeMarkers(), mapSizeScale },
+      pluginState: { interactionModes, layers, dispatch: dp, multiSelect },
+      services: { eventBus: eb },
+      mapProvider: mp,
+      spatialListRegistry
+    })
+  )
   return { eb, mp, dp, result, unmount, spatialListRegistry }
 }
 
@@ -80,7 +95,9 @@ const setup = ({ interactionModes = [], markers, layers = [], mapProvider, event
 // resolves purely by looking the id up in that same list. This helper builds one that will.
 const setupVisibleMarker = (overrides = {}) => {
   const { el, container } = makeMarkerEl({ inViewport: true })
-  const markers = makeMarkers([{ id: 'm1', label: 'Marker', symbol: 'pin', isVisible: true, ...overrides }])
+  const markers = makeMarkers([
+    { id: 'm1', label: 'Marker', symbol: 'pin', isVisible: true, ...overrides }
+  ])
   markers.markerRefs.set('m1', el)
   return { markers, container }
 }
@@ -97,26 +114,40 @@ describe('useSpatialList — lifecycle', () => {
     const eb = makeEventBus()
     const spatialListRegistry = createSpatialListRegistry({ eventBus: eb })
     const registerSpy = jest.spyOn(spatialListRegistry, 'registerItemProvider')
-    const { unmount } = renderHook(() => useSpatialList({
-      mapState: { markers: makeMarkers(), mapSizeScale: 1 },
-      pluginState: { interactionModes: [], layers: [], dispatch: jest.fn(), multiSelect: false },
-      services: { eventBus: eb },
-      mapProvider: makeMapProvider(),
-      spatialListRegistry
-    }))
-    expect(registerSpy).toHaveBeenCalledWith('interact', { getItems: expect.any(Function) })
+    const { unmount } = renderHook(() =>
+      useSpatialList({
+        mapState: { markers: makeMarkers(), mapSizeScale: 1 },
+        pluginState: {
+          interactionModes: [],
+          layers: [],
+          dispatch: jest.fn(),
+          multiSelect: false
+        },
+        services: { eventBus: eb },
+        mapProvider: makeMapProvider(),
+        spatialListRegistry
+      })
+    )
+    expect(registerSpy).toHaveBeenCalledWith('interact', {
+      getItems: expect.any(Function)
+    })
     unmount()
   })
 
   it('unregisters the "interact" item provider on unmount', () => {
     const { spatialListRegistry, unmount } = setup()
-    const unregisterSpy = jest.spyOn(spatialListRegistry, 'unregisterItemProvider')
+    const unregisterSpy = jest.spyOn(
+      spatialListRegistry,
+      'unregisterItemProvider'
+    )
     unmount()
     expect(unregisterSpy).toHaveBeenCalledWith('interact')
   })
 
-  it('does not re-register the provider just because the map moves — it registers once for the hook\'s lifetime', () => {
-    const { eb, spatialListRegistry } = setup({ interactionModes: ['selectMarker'] })
+  it("does not re-register the provider just because the map moves — it registers once for the hook's lifetime", () => {
+    const { eb, spatialListRegistry } = setup({
+      interactionModes: ['selectMarker']
+    })
     const registerSpy = jest.spyOn(spatialListRegistry, 'registerItemProvider')
     act(() => eb.emit(MOVE_END, {}))
     act(() => eb.emit(DATA_CHANGE, {}))
@@ -144,42 +175,58 @@ describe('useSpatialList — lifecycle', () => {
 // ─── useSpatialList — initial population ─────────────────────────────────
 
 describe('useSpatialList — initial population', () => {
-  afterEach(() => { document.body.innerHTML = '' })
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
 
   it('emits visible markers immediately on mount without waiting for moveend', () => {
     const { el, container } = makeMarkerEl({ inViewport: true })
-    const markers = makeMarkers([{ id: 'm1', label: MARKER_LABEL, symbol: 'pin', isVisible: true }])
+    const markers = makeMarkers([
+      { id: 'm1', label: MARKER_LABEL, symbol: 'pin', isVisible: true }
+    ])
     markers.markerRefs.set('m1', el)
 
     const { eb } = setup({ interactionModes: ['selectMarker'], markers })
 
     expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
-      items: [markerItem({ id: 'm1', label: MARKER_LABEL })], multiselectable: false, label: 'Map features'
+      items: [markerItem({ id: 'm1', label: MARKER_LABEL })],
+      multiselectable: false,
+      label: 'Map features'
     })
     container.remove()
   })
 
   it('emits empty items immediately when no markers are in viewport', () => {
     const { eb } = setup({ interactionModes: ['selectMarker'] })
-    expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, { items: [], multiselectable: false, label: 'Map features' })
+    expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
+      items: [],
+      multiselectable: false,
+      label: 'Map features'
+    })
   })
 })
 
 // ─── useSpatialList — datachange trigger ─────────────────────────────────
 
 describe('useSpatialList — datachange trigger', () => {
-  afterEach(() => { document.body.innerHTML = '' })
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
 
   it('re-emits items on map:datachange the same as map:moveend', () => {
     const { el, container } = makeMarkerEl({ inViewport: true })
-    const markers = makeMarkers([{ id: 'm1', label: MARKER_LABEL, symbol: 'pin', isVisible: true }])
+    const markers = makeMarkers([
+      { id: 'm1', label: MARKER_LABEL, symbol: 'pin', isVisible: true }
+    ])
     markers.markerRefs.set('m1', el)
 
     const { eb } = setup({ interactionModes: ['selectMarker'], markers })
     act(() => eb.emit(DATA_CHANGE, {}))
 
     expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
-      items: [markerItem({ id: 'm1', label: MARKER_LABEL })], multiselectable: false, label: 'Map features'
+      items: [markerItem({ id: 'm1', label: MARKER_LABEL })],
+      multiselectable: false,
+      label: 'Map features'
     })
     container.remove()
   })
@@ -188,18 +235,24 @@ describe('useSpatialList — datachange trigger', () => {
 // ─── useSpatialList — selectMarker mode ───────────────────────────────────
 
 describe('useSpatialList — selectMarker mode', () => {
-  afterEach(() => { document.body.innerHTML = '' })
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
 
   it('emits visible markers as items on moveend', () => {
     const { el, container } = makeMarkerEl({ inViewport: true })
-    const markers = makeMarkers([{ id: 'm1', label: MARKER_LABEL, symbol: 'pin', isVisible: true }])
+    const markers = makeMarkers([
+      { id: 'm1', label: MARKER_LABEL, symbol: 'pin', isVisible: true }
+    ])
     markers.markerRefs.set('m1', el)
 
     const { eb } = setup({ interactionModes: ['selectMarker'], markers })
     act(() => eb.emit(MOVE_END, {}))
 
     expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
-      items: [markerItem({ id: 'm1', label: MARKER_LABEL })], multiselectable: false, label: 'Map features'
+      items: [markerItem({ id: 'm1', label: MARKER_LABEL })],
+      multiselectable: false,
+      label: 'Map features'
     })
     container.remove()
   })
@@ -207,37 +260,55 @@ describe('useSpatialList — selectMarker mode', () => {
   it('excludes markers whose element has no .im-c-viewport__markers ancestor', () => {
     const el = document.createElement('div')
     document.body.appendChild(el)
-    const markers = makeMarkers([{ id: 'm1', label: 'Orphan', symbol: 'pin', isVisible: true }])
+    const markers = makeMarkers([
+      { id: 'm1', label: 'Orphan', symbol: 'pin', isVisible: true }
+    ])
     markers.markerRefs.set('m1', el)
 
     const { eb } = setup({ interactionModes: ['selectMarker'], markers })
     act(() => eb.emit(MOVE_END, {}))
 
-    expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, { items: [], multiselectable: false, label: 'Map features' })
+    expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
+      items: [],
+      multiselectable: false,
+      label: 'Map features'
+    })
     el.remove()
   })
 
   it('excludes markers outside the viewport', () => {
     const { el, container } = makeMarkerEl({ inViewport: false })
-    const markers = makeMarkers([{ id: 'm1', label: 'Offscreen', symbol: 'pin', isVisible: true }])
+    const markers = makeMarkers([
+      { id: 'm1', label: 'Offscreen', symbol: 'pin', isVisible: true }
+    ])
     markers.markerRefs.set('m1', el)
 
     const { eb } = setup({ interactionModes: ['selectMarker'], markers })
     act(() => eb.emit(MOVE_END, {}))
 
-    expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, { items: [], multiselectable: false, label: 'Map features' })
+    expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
+      items: [],
+      multiselectable: false,
+      label: 'Map features'
+    })
     container.remove()
   })
 
   it('excludes standalone label markers', () => {
     const { el, container } = makeMarkerEl({ inViewport: true })
-    const markers = makeMarkers([{ id: 'm1', label: 'Label', symbol: null, isVisible: true }])
+    const markers = makeMarkers([
+      { id: 'm1', label: 'Label', symbol: null, isVisible: true }
+    ])
     markers.markerRefs.set('m1', el)
 
     const { eb } = setup({ interactionModes: ['selectMarker'], markers })
     act(() => eb.emit(MOVE_END, {}))
 
-    expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, { items: [], multiselectable: false, label: 'Map features' })
+    expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
+      items: [],
+      multiselectable: false,
+      label: 'Map features'
+    })
     container.remove()
   })
 
@@ -249,39 +320,66 @@ describe('useSpatialList — selectMarker mode', () => {
     const { eb } = setup({ interactionModes: ['selectMarker'], markers })
     act(() => eb.emit(MOVE_END, {}))
 
-    expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, { items: [], multiselectable: false, label: 'Map features' })
+    expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
+      items: [],
+      multiselectable: false,
+      label: 'Map features'
+    })
     container.remove()
   })
 
   it('includes x/y screen position, scaled for mapSizeScale, when the marker has coords', () => {
     const { el, container } = makeMarkerEl({ inViewport: true })
-    const markers = makeMarkers([{ id: 'm1', label: MARKER_LABEL, symbol: 'pin', isVisible: true, coords: [-2.4, 54.5] }])
+    const markers = makeMarkers([
+      {
+        id: 'm1',
+        label: MARKER_LABEL,
+        symbol: 'pin',
+        isVisible: true,
+        coords: [-2.4, 54.5]
+      }
+    ])
     markers.markerRefs.set('m1', el)
     const mp = makeMapProvider()
     mp.mapToScreen.mockReturnValue({ x: 100, y: 200 })
 
-    const { eb } = setup({ interactionModes: ['selectMarker'], markers, mapProvider: mp, mapSizeScale: 1.5 })
+    const { eb } = setup({
+      interactionModes: ['selectMarker'],
+      markers,
+      mapProvider: mp,
+      mapSizeScale: 1.5
+    })
     act(() => eb.emit(MOVE_END, {}))
 
     expect(mp.mapToScreen).toHaveBeenCalledWith([-2.4, 54.5])
     expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
-      items: [markerItem({ id: 'm1', label: MARKER_LABEL, x: 150, y: 300 })], multiselectable: false, label: 'Map features'
+      items: [markerItem({ id: 'm1', label: MARKER_LABEL, x: 150, y: 300 })],
+      multiselectable: false,
+      label: 'Map features'
     })
     container.remove()
   })
 
   it('omits x/y when the marker has no coords, without calling mapToScreen', () => {
     const { el, container } = makeMarkerEl({ inViewport: true })
-    const markers = makeMarkers([{ id: 'm1', label: MARKER_LABEL, symbol: 'pin', isVisible: true }])
+    const markers = makeMarkers([
+      { id: 'm1', label: MARKER_LABEL, symbol: 'pin', isVisible: true }
+    ])
     markers.markerRefs.set('m1', el)
     const mp = makeMapProvider()
 
-    const { eb } = setup({ interactionModes: ['selectMarker'], markers, mapProvider: mp })
+    const { eb } = setup({
+      interactionModes: ['selectMarker'],
+      markers,
+      mapProvider: mp
+    })
     act(() => eb.emit(MOVE_END, {}))
 
     expect(mp.mapToScreen).not.toHaveBeenCalled()
     expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
-      items: [markerItem({ id: 'm1', label: MARKER_LABEL })], multiselectable: false, label: 'Map features'
+      items: [markerItem({ id: 'm1', label: MARKER_LABEL })],
+      multiselectable: false,
+      label: 'Map features'
     })
     container.remove()
   })
@@ -290,11 +388,16 @@ describe('useSpatialList — selectMarker mode', () => {
 // ─── useSpatialList — selectFeature mode: label resolution ───────────────
 
 describe('useSpatialList — selectFeature mode: label resolution', () => {
-  const layers = [{ layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }]
+  const layers = [
+    { layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }
+  ]
 
   it('emits layer features as items on moveend', () => {
     const features = [
-      { layer: { id: 'roads' }, properties: { road_id: '1', road_name: 'High Street' } }
+      {
+        layer: { id: 'roads' },
+        properties: { road_id: '1', road_name: 'High Street' }
+      }
     ]
     const { eb, mp } = setup({
       interactionModes: ['selectFeature'],
@@ -306,7 +409,15 @@ describe('useSpatialList — selectFeature mode: label resolution', () => {
 
     expect(mp.getVisibleFeatures).toHaveBeenCalledWith(['roads'])
     expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
-      items: [featureItem({ id: '1', label: 'High Street', featureId: '1', layerId: 'roads', idProperty: 'road_id' })],
+      items: [
+        featureItem({
+          id: '1',
+          label: 'High Street',
+          featureId: '1',
+          layerId: 'roads',
+          idProperty: 'road_id'
+        })
+      ],
       multiselectable: false,
       label: 'Map features'
     })
@@ -314,10 +425,16 @@ describe('useSpatialList — selectFeature mode: label resolution', () => {
 
   it('falls back to idProperty value when labelProperty is absent on feature', () => {
     const features = [{ layer: { id: 'roads' }, properties: { road_id: '2' } }]
-    const { eb } = setup({ interactionModes: ['selectFeature'], layers, mapProvider: makeMapProvider(features) })
+    const { eb } = setup({
+      interactionModes: ['selectFeature'],
+      layers,
+      mapProvider: makeMapProvider(features)
+    })
     act(() => eb.emit(MOVE_END, {}))
     expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
-      items: [featureItem({ id: '2', label: '2' })], multiselectable: false, label: 'Map features'
+      items: [featureItem({ id: '2', label: '2' })],
+      multiselectable: false,
+      label: 'Map features'
     })
   })
 
@@ -330,80 +447,147 @@ describe('useSpatialList — selectFeature mode: label resolution', () => {
     })
     act(() => eb.emit(MOVE_END, {}))
     expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
-      items: [], multiselectable: false, label: 'Map features'
+      items: [],
+      multiselectable: false,
+      label: 'Map features'
     })
   })
 
   it('uses feature.id when idProperty is not present in feature properties', () => {
-    const features = [{ layer: { id: 'roads' }, id: 42, properties: { road_name: 'Oak Ave' } }]
-    const { eb } = setup({ interactionModes: ['selectFeature'], layers, mapProvider: makeMapProvider(features) })
+    const features = [
+      { layer: { id: 'roads' }, id: 42, properties: { road_name: 'Oak Ave' } }
+    ]
+    const { eb } = setup({
+      interactionModes: ['selectFeature'],
+      layers,
+      mapProvider: makeMapProvider(features)
+    })
     act(() => eb.emit(MOVE_END, {}))
     expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
-      items: [featureItem({ id: '42', label: 'Oak Ave' })], multiselectable: false, label: 'Map features'
+      items: [featureItem({ id: '42', label: 'Oak Ave' })],
+      multiselectable: false,
+      label: 'Map features'
     })
   })
 
   it('skips feature when both idProperty and feature.id are absent', () => {
-    const features = [{ layer: { id: 'roads' }, properties: { road_name: 'Lost Lane' } }]
-    const { eb } = setup({ interactionModes: ['selectFeature'], layers, mapProvider: makeMapProvider(features) })
+    const features = [
+      { layer: { id: 'roads' }, properties: { road_name: 'Lost Lane' } }
+    ]
+    const { eb } = setup({
+      interactionModes: ['selectFeature'],
+      layers,
+      mapProvider: makeMapProvider(features)
+    })
     act(() => eb.emit(MOVE_END, {}))
-    expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, { items: [], multiselectable: false, label: 'Map features' })
+    expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
+      items: [],
+      multiselectable: false,
+      label: 'Map features'
+    })
   })
 
   it('falls back to stringId label when feature has no properties object', () => {
     // feature.properties is undefined → ?. short-circuits → ?? stringId used
     const features = [{ layer: { id: 'roads' }, id: 99 }]
-    const { eb } = setup({ interactionModes: ['selectFeature'], layers, mapProvider: makeMapProvider(features) })
+    const { eb } = setup({
+      interactionModes: ['selectFeature'],
+      layers,
+      mapProvider: makeMapProvider(features)
+    })
     act(() => eb.emit(MOVE_END, {}))
     expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
-      items: [featureItem({ id: '99', label: '99' })], multiselectable: false, label: 'Map features'
+      items: [featureItem({ id: '99', label: '99' })],
+      multiselectable: false,
+      label: 'Map features'
     })
   })
 
   it('deduplicates features with the same id', () => {
     const features = [
-      { layer: { id: 'roads' }, properties: { road_id: '1', road_name: 'High Street' } },
-      { layer: { id: 'roads' }, properties: { road_id: '1', road_name: 'Duplicate' } }
+      {
+        layer: { id: 'roads' },
+        properties: { road_id: '1', road_name: 'High Street' }
+      },
+      {
+        layer: { id: 'roads' },
+        properties: { road_id: '1', road_name: 'Duplicate' }
+      }
     ]
     const { eb } = setup({
       interactionModes: ['selectFeature'],
-      layers: [{ layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }],
+      layers: [
+        { layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }
+      ],
       mapProvider: makeMapProvider(features)
     })
     act(() => eb.emit(MOVE_END, {}))
     expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
-      items: [featureItem({ id: '1', label: 'High Street' })], multiselectable: false, label: 'Map features'
+      items: [featureItem({ id: '1', label: 'High Street' })],
+      multiselectable: false,
+      label: 'Map features'
     })
   })
 
   it('includes x/y at the bbox centre of the feature geometry, scaled for mapSizeScale', () => {
-    const features = [{
-      layer: { id: 'roads' },
-      properties: { road_id: '1', road_name: 'High Street' },
-      geometry: { type: 'Polygon', coordinates: [[[0, 0], [4, 0], [4, 2], [0, 2], [0, 0]]] }
-    }]
+    const features = [
+      {
+        layer: { id: 'roads' },
+        properties: { road_id: '1', road_name: 'High Street' },
+        geometry: {
+          type: 'Polygon',
+          coordinates: [
+            [
+              [0, 0],
+              [4, 0],
+              [4, 2],
+              [0, 2],
+              [0, 0]
+            ]
+          ]
+        }
+      }
+    ]
     const mp = makeMapProvider(features)
     mp.mapToScreen.mockReturnValue({ x: 100, y: 200 })
 
-    const { eb } = setup({ interactionModes: ['selectFeature'], layers, mapProvider: mp, mapSizeScale: 1.5 })
+    const { eb } = setup({
+      interactionModes: ['selectFeature'],
+      layers,
+      mapProvider: mp,
+      mapSizeScale: 1.5
+    })
     act(() => eb.emit(MOVE_END, {}))
 
     expect(mp.mapToScreen).toHaveBeenCalledWith([2, 1]) // bbox centre of the polygon above
     expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
-      items: [featureItem({ id: '1', label: 'High Street', x: 150, y: 300 })], multiselectable: false, label: 'Map features'
+      items: [featureItem({ id: '1', label: 'High Street', x: 150, y: 300 })],
+      multiselectable: false,
+      label: 'Map features'
     })
   })
 
   it('omits x/y when the feature has no geometry, without calling mapToScreen', () => {
-    const features = [{ layer: { id: 'roads' }, properties: { road_id: '1', road_name: 'High Street' } }]
+    const features = [
+      {
+        layer: { id: 'roads' },
+        properties: { road_id: '1', road_name: 'High Street' }
+      }
+    ]
     const mp = makeMapProvider(features)
 
-    const { eb } = setup({ interactionModes: ['selectFeature'], layers, mapProvider: mp })
+    const { eb } = setup({
+      interactionModes: ['selectFeature'],
+      layers,
+      mapProvider: mp
+    })
     act(() => eb.emit(MOVE_END, {}))
 
     expect(mp.mapToScreen).not.toHaveBeenCalled()
     expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
-      items: [featureItem({ id: '1', label: 'High Street' })], multiselectable: false, label: 'Map features'
+      items: [featureItem({ id: '1', label: 'High Street' })],
+      multiselectable: false,
+      label: 'Map features'
     })
   })
 })
@@ -411,23 +595,44 @@ describe('useSpatialList — selectFeature mode: label resolution', () => {
 // ─── useSpatialList — selectFeature mode: guards ─────────────────────────
 
 describe('useSpatialList — selectFeature mode: guards', () => {
-  const layers = [{ layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }]
+  const layers = [
+    { layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }
+  ]
 
   it('skips features with no matching layer config', () => {
-    const features = [{ layer: { id: 'unknown-layer' }, properties: { road_id: '4' } }]
-    const { eb } = setup({ interactionModes: ['selectFeature'], layers, mapProvider: makeMapProvider(features) })
+    const features = [
+      { layer: { id: 'unknown-layer' }, properties: { road_id: '4' } }
+    ]
+    const { eb } = setup({
+      interactionModes: ['selectFeature'],
+      layers,
+      mapProvider: makeMapProvider(features)
+    })
     act(() => eb.emit(MOVE_END, {}))
-    expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, { items: [], multiselectable: false, label: 'Map features' })
+    expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
+      items: [],
+      multiselectable: false,
+      label: 'Map features'
+    })
   })
 
   it('emits empty items when layers array is empty', () => {
     const { eb } = setup({ interactionModes: ['selectFeature'], layers: [] })
     act(() => eb.emit(MOVE_END, {}))
-    expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, { items: [], multiselectable: false, label: 'Map features' })
+    expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
+      items: [],
+      multiselectable: false,
+      label: 'Map features'
+    })
   })
 
   it('includes multiselectable: true in payload when multiSelect is enabled', () => {
-    const features = [{ layer: { id: 'roads' }, properties: { road_id: '1', road_name: 'High St' } }]
+    const features = [
+      {
+        layer: { id: 'roads' },
+        properties: { road_id: '1', road_name: 'High St' }
+      }
+    ]
     const { eb } = setup({
       interactionModes: ['selectFeature'],
       layers,
@@ -436,7 +641,9 @@ describe('useSpatialList — selectFeature mode: guards', () => {
     })
     act(() => eb.emit(MOVE_END, {}))
     expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
-      items: [featureItem({ id: '1', label: 'High St' })], multiselectable: true, label: 'Map features'
+      items: [featureItem({ id: '1', label: 'High St' })],
+      multiselectable: true,
+      label: 'Map features'
     })
   })
 })
@@ -444,15 +651,26 @@ describe('useSpatialList — selectFeature mode: guards', () => {
 // ─── useSpatialList — combined modes ─────────────────────────────────────
 
 describe('useSpatialList — combined modes', () => {
-  afterEach(() => { document.body.innerHTML = '' })
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
 
   it('emits both markers and features when both modes are active', () => {
     const { el, container } = makeMarkerEl({ inViewport: true })
-    const markers = makeMarkers([{ id: 'm1', label: 'A Marker', symbol: 'pin', isVisible: true }])
+    const markers = makeMarkers([
+      { id: 'm1', label: 'A Marker', symbol: 'pin', isVisible: true }
+    ])
     markers.markerRefs.set('m1', el)
 
-    const layers = [{ layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }]
-    const features = [{ layer: { id: 'roads' }, properties: { road_id: '1', road_name: 'Main Rd' } }]
+    const layers = [
+      { layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }
+    ]
+    const features = [
+      {
+        layer: { id: 'roads' },
+        properties: { road_id: '1', road_name: 'Main Rd' }
+      }
+    ]
 
     const { eb } = setup({
       interactionModes: ['selectMarker', 'selectFeature'],
@@ -464,7 +682,10 @@ describe('useSpatialList — combined modes', () => {
     act(() => eb.emit(MOVE_END, {}))
 
     expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
-      items: [markerItem({ id: 'm1', label: 'A Marker' }), featureItem({ id: '1', label: 'Main Rd' })],
+      items: [
+        markerItem({ id: 'm1', label: 'A Marker' }),
+        featureItem({ id: '1', label: 'Main Rd' })
+      ],
       multiselectable: false,
       label: 'Map features'
     })
@@ -474,14 +695,20 @@ describe('useSpatialList — combined modes', () => {
   it('emits empty items when no interaction modes are active', () => {
     const { eb } = setup({ interactionModes: [] })
     act(() => eb.emit(MOVE_END, {}))
-    expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, { items: [], multiselectable: false, label: 'Map features' })
+    expect(eb.emit).toHaveBeenCalledWith(SET_FEATURES, {
+      items: [],
+      multiselectable: false,
+      label: 'Map features'
+    })
   })
 })
 
 // ─── useSpatialList — map:setactivefeature listener ──────────────────────
 
 describe('useSpatialList — map:setactivefeature listener', () => {
-  afterEach(() => { document.body.innerHTML = '' })
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
 
   it('subscribes to map:setactivefeature on mount and unsubscribes on unmount', () => {
     const { eb, unmount } = setup()
@@ -493,21 +720,33 @@ describe('useSpatialList — map:setactivefeature listener', () => {
   it('dispatches SET_LISTBOX_ACTIVE null when id is null', () => {
     const { eb, dp } = setup({ interactionModes: ['selectMarker'] })
     act(() => eb.emit(SET_ACTIVE, { id: null })) // NOSONAR
-    expect(dp).toHaveBeenCalledWith({ type: 'SET_LISTBOX_ACTIVE', payload: null })
+    expect(dp).toHaveBeenCalledWith({
+      type: 'SET_LISTBOX_ACTIVE',
+      payload: null
+    })
   })
 
   it('dispatches SET_LISTBOX_ACTIVE null when id matches a marker (ring handled by Markers.jsx)', () => {
     const { markers, container } = setupVisibleMarker()
     const { eb, dp } = setup({ interactionModes: ['selectMarker'], markers })
     act(() => eb.emit(SET_ACTIVE, { id: 'm1' })) // NOSONAR
-    expect(dp).toHaveBeenCalledWith({ type: 'SET_LISTBOX_ACTIVE', payload: null })
+    expect(dp).toHaveBeenCalledWith({
+      type: 'SET_LISTBOX_ACTIVE',
+      payload: null
+    })
     container.remove()
   })
 
   it('dispatches SET_LISTBOX_ACTIVE with feature payload when id matches a feature', () => {
-    const layers = [{ layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }]
+    const layers = [
+      { layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }
+    ]
     const features = [
-      { layer: { id: 'roads' }, properties: { road_id: '1', road_name: 'High St' }, geometry: { type: 'Point' } }
+      {
+        layer: { id: 'roads' },
+        properties: { road_id: '1', road_name: 'High St' },
+        geometry: { type: 'Point' }
+      }
     ]
     const { eb, dp } = setup({
       interactionModes: ['selectFeature'],
@@ -527,9 +766,15 @@ describe('useSpatialList — map:setactivefeature listener', () => {
   })
 
   it('preserves raw numeric featureId in SET_LISTBOX_ACTIVE payload (MapLibre filter type-strictness)', () => {
-    const layers = [{ layerId: 'hedges', idProperty: 'id', labelProperty: 'name' }]
+    const layers = [
+      { layerId: 'hedges', idProperty: 'id', labelProperty: 'name' }
+    ]
     const features = [
-      { layer: { id: 'hedges' }, properties: { id: 27665979, name: 'Hedge' }, geometry: { type: 'LineString' } }
+      {
+        layer: { id: 'hedges' },
+        properties: { id: 27665979, name: 'Hedge' },
+        geometry: { type: 'LineString' }
+      }
     ]
     const { eb, dp } = setup({
       interactionModes: ['selectFeature'],
@@ -549,7 +794,9 @@ describe('useSpatialList — map:setactivefeature listener', () => {
   })
 
   it('does not dispatch when the id was never part of the built item list', () => {
-    const layers = [{ layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }]
+    const layers = [
+      { layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }
+    ]
     const { eb, dp } = setup({
       interactionModes: ['selectFeature'],
       layers,
@@ -560,8 +807,16 @@ describe('useSpatialList — map:setactivefeature listener', () => {
   })
 
   it('does not dispatch for a feature from an unknown layer — it was never built into an item', () => {
-    const layers = [{ layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }]
-    const features = [{ layer: { id: 'unknown' }, properties: { some_id: '1' }, geometry: { type: 'Point' } }]
+    const layers = [
+      { layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }
+    ]
+    const features = [
+      {
+        layer: { id: 'unknown' },
+        properties: { some_id: '1' },
+        geometry: { type: 'Point' }
+      }
+    ]
     const { eb, dp } = setup({
       interactionModes: ['selectFeature'],
       layers,
@@ -572,10 +827,18 @@ describe('useSpatialList — map:setactivefeature listener', () => {
   })
 
   it('does not dispatch for a feature id when interactionModes excludes selectFeature — no feature items were built', () => {
-    const features = [{ layer: { id: 'roads' }, properties: { road_id: '1' }, geometry: { type: 'Point' } }]
+    const features = [
+      {
+        layer: { id: 'roads' },
+        properties: { road_id: '1' },
+        geometry: { type: 'Point' }
+      }
+    ]
     const { eb, dp } = setup({
       interactionModes: ['selectMarker'],
-      layers: [{ layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }],
+      layers: [
+        { layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }
+      ],
       mapProvider: makeMapProvider(features)
     })
     act(() => eb.emit(SET_ACTIVE, { id: '1' }))
@@ -583,19 +846,36 @@ describe('useSpatialList — map:setactivefeature listener', () => {
   })
 
   it('does not dispatch for a feature id when layers is empty — no feature items were built', () => {
-    const { eb, dp } = setup({ interactionModes: ['selectFeature'], layers: [] })
+    const { eb, dp } = setup({
+      interactionModes: ['selectFeature'],
+      layers: []
+    })
     act(() => eb.emit(SET_ACTIVE, { id: '1' }))
     expect(dp).not.toHaveBeenCalled()
   })
 
   it('resolves the active item from the already-built list, without re-querying the map engine', () => {
-    const layers = [{ layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }]
+    const layers = [
+      { layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }
+    ]
     const features = [
-      { layer: { id: 'roads' }, properties: { road_id: '1', road_name: 'High St' }, geometry: { type: 'Point' } },
-      { layer: { id: 'roads' }, properties: { road_id: '2', road_name: 'Low St' }, geometry: { type: 'Point' } }
+      {
+        layer: { id: 'roads' },
+        properties: { road_id: '1', road_name: 'High St' },
+        geometry: { type: 'Point' }
+      },
+      {
+        layer: { id: 'roads' },
+        properties: { road_id: '2', road_name: 'Low St' },
+        geometry: { type: 'Point' }
+      }
     ]
     const mp = makeMapProvider(features)
-    const { eb, dp } = setup({ interactionModes: ['selectFeature'], layers, mapProvider: mp })
+    const { eb, dp } = setup({
+      interactionModes: ['selectFeature'],
+      layers,
+      mapProvider: mp
+    })
 
     expect(mp.getVisibleFeatures).toHaveBeenCalledTimes(1) // once, building the list on mount
 
@@ -606,7 +886,12 @@ describe('useSpatialList — map:setactivefeature listener', () => {
     expect(mp.getVisibleFeatures).toHaveBeenCalledTimes(1) // still just the once
     expect(dp).toHaveBeenLastCalledWith({
       type: 'SET_LISTBOX_ACTIVE',
-      payload: { featureId: '1', layerId: 'roads', idProperty: 'road_id', geometry: { type: 'Point' } }
+      payload: {
+        featureId: '1',
+        layerId: 'roads',
+        idProperty: 'road_id',
+        geometry: { type: 'Point' }
+      }
     })
   })
 })
@@ -634,7 +919,10 @@ describe('useSpatialList — confirm: lifecycle and guards', () => {
     act(() => eb.emit(CONFIRM))
     dp.mockClear()
     act(() => eb.emit(CONFIRM))
-    expect(dp).toHaveBeenCalledWith({ type: 'TOGGLE_SELECTED_MARKERS', payload: { markerId: 'm1', multiSelect: false } })
+    expect(dp).toHaveBeenCalledWith({
+      type: 'TOGGLE_SELECTED_MARKERS',
+      payload: { markerId: 'm1', multiSelect: false }
+    })
     container.remove()
   })
 })
@@ -642,7 +930,9 @@ describe('useSpatialList — confirm: lifecycle and guards', () => {
 // ─── useSpatialList — confirm: dispatches ────────────────────────────────
 
 describe('useSpatialList — confirm: marker dispatches', () => {
-  afterEach(() => { document.body.innerHTML = '' })
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
 
   it('dispatches TOGGLE_SELECTED_MARKERS after activating a marker', () => {
     const { markers, container } = setupVisibleMarker()
@@ -659,9 +949,15 @@ describe('useSpatialList — confirm: marker dispatches', () => {
 
 describe('useSpatialList — confirm: feature dispatches', () => {
   it('dispatches TOGGLE_SELECTED_FEATURES after activating a feature', () => {
-    const layers = [{ layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }]
+    const layers = [
+      { layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }
+    ]
     const features = [
-      { layer: { id: 'roads' }, properties: { road_id: '1', road_name: 'High St' }, geometry: { type: 'Point' } }
+      {
+        layer: { id: 'roads' },
+        properties: { road_id: '1', road_name: 'High St' },
+        geometry: { type: 'Point' }
+      }
     ]
     const { eb, dp } = setup({
       interactionModes: ['selectFeature'],
@@ -685,9 +981,15 @@ describe('useSpatialList — confirm: feature dispatches', () => {
   })
 
   it('dispatches with multiSelect: true and replaceAll: false when plugin multiSelect is enabled', () => {
-    const layers = [{ layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }]
+    const layers = [
+      { layerId: 'roads', idProperty: 'road_id', labelProperty: 'road_name' }
+    ]
     const features = [
-      { layer: { id: 'roads' }, properties: { road_id: '1', road_name: 'High St' }, geometry: { type: 'Point' } }
+      {
+        layer: { id: 'roads' },
+        properties: { road_id: '1', road_name: 'High St' },
+        geometry: { type: 'Point' }
+      }
     ]
     const { eb, dp } = setup({
       interactionModes: ['selectFeature'],
@@ -704,9 +1006,15 @@ describe('useSpatialList — confirm: feature dispatches', () => {
   })
 
   it('preserves raw numeric featureId in TOGGLE_SELECTED_FEATURES payload', () => {
-    const layers = [{ layerId: 'hedges', idProperty: 'id', labelProperty: 'name' }]
+    const layers = [
+      { layerId: 'hedges', idProperty: 'id', labelProperty: 'name' }
+    ]
     const features = [
-      { layer: { id: 'hedges' }, properties: { id: 27665979, name: 'Hedge' }, geometry: { type: 'LineString' } }
+      {
+        layer: { id: 'hedges' },
+        properties: { id: 27665979, name: 'Hedge' },
+        geometry: { type: 'LineString' }
+      }
     ]
     const { eb, dp } = setup({
       interactionModes: ['selectFeature'],

@@ -7,4 +7,5 @@ export const IdPrefixContext = createContext('map-menu')
  * @param {string} suffix
  * @returns {string}
  */
-export const useIdPrefix = (suffix) => `${useContext(IdPrefixContext)}-${suffix}`
+export const useIdPrefix = (suffix) =>
+  `${useContext(IdPrefixContext)}-${suffix}`

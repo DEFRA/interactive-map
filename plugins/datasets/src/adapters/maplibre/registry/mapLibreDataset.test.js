@@ -14,20 +14,48 @@ const STATIC_GEOJSON_SOURCE_ID = `geojson-${hashString('https://example.com/stat
 describe('MapLibreDataset', () => {
   beforeEach(() => {
     logger.warn.mockClear()
-    datasetRegistry.attachCreateDataset(def => new MapLibreDataset(def, datasetRegistry))
+    datasetRegistry.attachCreateDataset(
+      (def) => new MapLibreDataset(def, datasetRegistry)
+    )
     datasetRegistry.mockExtend({
       // layerIds
-      'ds-fill-only': { id: 'ds-fill-only', visible: true, minZoom: 10, maxZoom: 24, style: { fill: 'blue' } },
-      'ds-pattern-only': { id: 'ds-pattern-only', style: { fillPattern: 'dots' } },
-      'ds-transparent-fill': { id: 'ds-transparent-fill', style: { fill: 'transparent' } },
+      'ds-fill-only': {
+        id: 'ds-fill-only',
+        visible: true,
+        minZoom: 10,
+        maxZoom: 24,
+        style: { fill: 'blue' }
+      },
+      'ds-pattern-only': {
+        id: 'ds-pattern-only',
+        style: { fillPattern: 'dots' }
+      },
+      'ds-transparent-fill': {
+        id: 'ds-transparent-fill',
+        style: { fill: 'transparent' }
+      },
       // shared: no special properties — used by layerIds, sourceId, source, visibility,
       //   _hiddenFeaturesIdExpression, _hiddenFeaturesFilter, and filter tests
       'ds-bare': { id: 'ds-bare', style: { stroke: null } },
-      'ds-no-id-prop': { id: 'ds-no-id-prop', geojson: 'https://example.com/data', transformRequest: () => {} },
-      'ds-no-transform': { id: 'ds-no-transform', geojson: 'https://example.com/data', idProperty: 'id' },
-      'ds-static-url': { id: 'ds-static-url', geojson: 'https://example.com/static.geojson' },
+      'ds-no-id-prop': {
+        id: 'ds-no-id-prop',
+        geojson: 'https://example.com/data',
+        transformRequest: () => {}
+      },
+      'ds-no-transform': {
+        id: 'ds-no-transform',
+        geojson: 'https://example.com/data',
+        idProperty: 'id'
+      },
+      'ds-static-url': {
+        id: 'ds-static-url',
+        geojson: 'https://example.com/static.geojson'
+      },
       // shared: tiles with no zoom — used by source minzoom and maxzoom fallback tests
-      'ds-tiles-no-zoom': { id: 'ds-tiles-no-zoom', tiles: ['https://example.com/{z}/{x}/{y}'] },
+      'ds-tiles-no-zoom': {
+        id: 'ds-tiles-no-zoom',
+        tiles: ['https://example.com/{z}/{x}/{y}']
+      },
       // getSymbolSource/getFillSource/getStrokeSource 'has filter' tests use historic-monuments-prehistoric and existing-fields from demo data
       // _hiddenFeaturesFilter — ds-hf-123 also reused in filter describe
       'ds-hf-123': { id: 'ds-hf-123', hiddenFeatures: [1, 2, 3] },
@@ -35,22 +63,45 @@ describe('MapLibreDataset', () => {
       'ds-hf-all-neg1': { id: 'ds-hf-all-neg1', hiddenFeatures: [-1] },
       'ds-hf-empty': { id: 'ds-hf-empty', hiddenFeatures: [] },
       // filter
-      'ds-combined': { id: 'ds-combined', filter: ['==', ['get', 'type'], 'foo'], hiddenFeatures: [5] },
+      'ds-combined': {
+        id: 'ds-combined',
+        filter: ['==', ['get', 'type'], 'foo'],
+        hiddenFeatures: [5]
+      },
       // _geojsonIdStrategy string-id warning
-      'ds-string-ids': { id: 'ds-string-ids', geojson: { type: 'FeatureCollection', features: [{ type: 'Feature', id: 'feature-1', properties: {}, geometry: null }] } },
-      'ds-integer-ids': { id: 'ds-integer-ids', geojson: { type: 'FeatureCollection', features: [{ type: 'Feature', id: 1, properties: {}, geometry: null }] } }
+      'ds-string-ids': {
+        id: 'ds-string-ids',
+        geojson: {
+          type: 'FeatureCollection',
+          features: [
+            { type: 'Feature', id: 'feature-1', properties: {}, geometry: null }
+          ]
+        }
+      },
+      'ds-integer-ids': {
+        id: 'ds-integer-ids',
+        geojson: {
+          type: 'FeatureCollection',
+          features: [{ type: 'Feature', id: 1, properties: {}, geometry: null }]
+        }
+      }
     })
   })
 
   describe('layerIds', () => {
     it('returns [id] when dataset has a symbol (historic-monuments-prehistoric inherits symbol from parent)', () => {
-      const dataset = datasetRegistry.getDataset('historic-monuments-prehistoric')
+      const dataset = datasetRegistry.getDataset(
+        'historic-monuments-prehistoric'
+      )
       expect(dataset.layerIds).toEqual(['historic-monuments-prehistoric'])
     })
 
     it('returns [id, id-stroke] when dataset has both fill and stroke (existing-fields)', () => {
       const dataset = datasetRegistry.getDataset('existing-fields')
-      expect(dataset.layerIds).toEqual(['existing-fields', 'existing-fields-stroke'])
+      expect(dataset.layerIds).toEqual([
+        'existing-fields',
+        'existing-fields-stroke'
+      ])
     })
 
     it('returns [id] when dataset has only fill', () => {
@@ -70,7 +121,10 @@ describe('MapLibreDataset', () => {
 
     it('returns [id, id-stroke] when dataset has fillPattern and stroke (land-covers-130-131)', () => {
       const dataset = datasetRegistry.getDataset('land-covers-130-131')
-      expect(dataset.layerIds).toEqual(['land-covers-130-131', 'land-covers-130-131-stroke'])
+      expect(dataset.layerIds).toEqual([
+        'land-covers-130-131',
+        'land-covers-130-131-stroke'
+      ])
     })
 
     it('returns null when fill is transparent and there is no stroke, symbol, or pattern', () => {
@@ -95,22 +149,31 @@ describe('MapLibreDataset', () => {
     it('returns the combined layerIds from all sublayers (land-covers)', () => {
       const dataset = datasetRegistry.getDataset('land-covers')
       expect(dataset.layerIds).toEqual([
-        'land-covers-130-131', 'land-covers-130-131-stroke',
-        'land-covers-332', 'land-covers-332-stroke',
-        'land-covers-110', 'land-covers-110-stroke',
-        'land-covers-379', 'land-covers-379-stroke',
-        'land-covers-other', 'land-covers-other-stroke'
+        'land-covers-130-131',
+        'land-covers-130-131-stroke',
+        'land-covers-332',
+        'land-covers-332-stroke',
+        'land-covers-110',
+        'land-covers-110-stroke',
+        'land-covers-379',
+        'land-covers-379-stroke',
+        'land-covers-other',
+        'land-covers-other-stroke'
       ])
     })
   })
 
   describe('visibility', () => {
     it('returns "visible" when visible is true', () => {
-      expect(datasetRegistry.getDataset('existing-fields').visibility).toBe('visible')
+      expect(datasetRegistry.getDataset('existing-fields').visibility).toBe(
+        'visible'
+      )
     })
 
     it('returns "none" when visible is false', () => {
-      expect(datasetRegistry.getDataset('hedge-control').visibility).toBe('none')
+      expect(datasetRegistry.getDataset('hedge-control').visibility).toBe(
+        'none'
+      )
     })
   })
 
@@ -119,11 +182,26 @@ describe('MapLibreDataset', () => {
       const registryDataset = datasetRegistry.getDataset('land-covers')
       const layersWithVisibility = registryDataset.getLayersWithVisibility()
       expect(layersWithVisibility).toEqual([
-        { layerIds: ['land-covers-130-131', 'land-covers-130-131-stroke'], visibility: 'visible' },
-        { layerIds: ['land-covers-332', 'land-covers-332-stroke'], visibility: 'visible' },
-        { layerIds: ['land-covers-110', 'land-covers-110-stroke'], visibility: 'visible' },
-        { layerIds: ['land-covers-379', 'land-covers-379-stroke'], visibility: 'none' },
-        { layerIds: ['land-covers-other', 'land-covers-other-stroke'], visibility: 'visible' }
+        {
+          layerIds: ['land-covers-130-131', 'land-covers-130-131-stroke'],
+          visibility: 'visible'
+        },
+        {
+          layerIds: ['land-covers-332', 'land-covers-332-stroke'],
+          visibility: 'visible'
+        },
+        {
+          layerIds: ['land-covers-110', 'land-covers-110-stroke'],
+          visibility: 'visible'
+        },
+        {
+          layerIds: ['land-covers-379', 'land-covers-379-stroke'],
+          visibility: 'none'
+        },
+        {
+          layerIds: ['land-covers-other', 'land-covers-other-stroke'],
+          visibility: 'visible'
+        }
       ])
     })
   })
@@ -131,22 +209,38 @@ describe('MapLibreDataset', () => {
   describe('getLayersWithOpacity', () => {
     it('returns layerIds and opacity for a sublayer with no sublayers', () => {
       const dataset = datasetRegistry.getDataset('existing-fields')
-      expect(dataset.getLayersWithOpacity()).toEqual([{ layerIds: ['existing-fields', 'existing-fields-stroke'], opacity: 1 }])
+      expect(dataset.getLayersWithOpacity()).toEqual([
+        { layerIds: ['existing-fields', 'existing-fields-stroke'], opacity: 1 }
+      ])
     })
 
     it('returns layerIds and opacity for a sublayer', () => {
       const dataset = datasetRegistry.getDataset('land-covers-130-131')
       const result = dataset.getLayersWithOpacity()
-      expect(result).toEqual([{ layerIds: ['land-covers-130-131', 'land-covers-130-131-stroke'], opacity: 1 }])
+      expect(result).toEqual([
+        {
+          layerIds: ['land-covers-130-131', 'land-covers-130-131-stroke'],
+          opacity: 1
+        }
+      ])
     })
 
     it('returns layerIds and opacity for a sublayer with sublayers with specific opacity', () => {
       const parentDef = { id: 'parent-ds', sublayerIds: ['parent-ds-sub'] }
-      const subDef = { id: 'parent-ds-sub', parentId: 'parent-ds', style: { stroke: '#ff0000', fill: '#00ff00', opacity: 0.75 } }
-      datasetRegistry.attach({ 'parent-ds': parentDef, 'parent-ds-sub': subDef })
+      const subDef = {
+        id: 'parent-ds-sub',
+        parentId: 'parent-ds',
+        style: { stroke: '#ff0000', fill: '#00ff00', opacity: 0.75 }
+      }
+      datasetRegistry.attach({
+        'parent-ds': parentDef,
+        'parent-ds-sub': subDef
+      })
       const dataset = datasetRegistry.getDataset('parent-ds')
       const result = dataset.getLayersWithOpacity()
-      expect(result).toEqual([{ layerIds: ['parent-ds-sub', 'parent-ds-sub-stroke'], opacity: 0.75 }])
+      expect(result).toEqual([
+        { layerIds: ['parent-ds-sub', 'parent-ds-sub-stroke'], opacity: 0.75 }
+      ])
     })
 
     it('returns layerIds and opacity for all sublayers', () => {
@@ -184,23 +278,37 @@ describe('MapLibreDataset', () => {
 
     it('returns an entry with layerIds and filter when the dataset has hidden features', () => {
       const dataset = datasetRegistry.getDataset('land-covers-130-131')
-      expect(dataset.getLayersWithFilters()).toEqual([{
-        layerIds: ['land-covers-130-131', 'land-covers-130-131-stroke'],
-        filter: ['all',
-          ['!', ['in', ['to-string', ['get', 'id']], ['literal', ['42']]]],
-          ['in', ['get', 'dominant_land_cover'], ['literal', ['130', '131']]]]
-      }])
+      expect(dataset.getLayersWithFilters()).toEqual([
+        {
+          layerIds: ['land-covers-130-131', 'land-covers-130-131-stroke'],
+          filter: [
+            'all',
+            ['!', ['in', ['to-string', ['get', 'id']], ['literal', ['42']]]],
+            ['in', ['get', 'dominant_land_cover'], ['literal', ['130', '131']]]
+          ]
+        }
+      ])
     })
 
     it('includes sublayer entries when a sublayer has hidden features', () => {
       const parentDef = { id: 'parent-ds', sublayerIds: ['parent-ds-sub'] }
-      const subDef = { id: 'parent-ds-sub', parentId: 'parent-ds', hiddenFeatures: [7], style: { stroke: '#ff0000', fill: '#00ff00' } }
-      datasetRegistry.attach({ 'parent-ds': parentDef, 'parent-ds-sub': subDef })
+      const subDef = {
+        id: 'parent-ds-sub',
+        parentId: 'parent-ds',
+        hiddenFeatures: [7],
+        style: { stroke: '#ff0000', fill: '#00ff00' }
+      }
+      datasetRegistry.attach({
+        'parent-ds': parentDef,
+        'parent-ds-sub': subDef
+      })
       const dataset = datasetRegistry.getDataset('parent-ds')
-      expect(dataset.getLayersWithFilters()).toEqual([{
-        layerIds: ['parent-ds-sub', 'parent-ds-sub-stroke'],
-        filter: ['!', ['in', ['to-string', ['id']], ['literal', ['7']]]]
-      }])
+      expect(dataset.getLayersWithFilters()).toEqual([
+        {
+          layerIds: ['parent-ds-sub', 'parent-ds-sub-stroke'],
+          filter: ['!', ['in', ['to-string', ['id']], ['literal', ['7']]]]
+        }
+      ])
     })
 
     it('returns an empty array when sublayers exist but none have hidden features', () => {
@@ -212,7 +320,9 @@ describe('MapLibreDataset', () => {
   describe('sourceId', () => {
     it('returns the parent sourceId for a sublayer', () => {
       const sublayer = datasetRegistry.getDataset('land-covers-130-131')
-      expect(sublayer.sourceId).toBe(datasetRegistry.getDataset('land-covers').sourceId)
+      expect(sublayer.sourceId).toBe(
+        datasetRegistry.getDataset('land-covers').sourceId
+      )
     })
 
     it('returns a tiles-based id for a tile dataset (array tiles)', () => {
@@ -226,11 +336,15 @@ describe('MapLibreDataset', () => {
     })
 
     it('returns geojson-dynamic-{id} for a dynamic geojson source', () => {
-      expect(datasetRegistry.getDataset('land-covers').sourceId).toBe('geojson-dynamic-land-covers')
+      expect(datasetRegistry.getDataset('land-covers').sourceId).toBe(
+        'geojson-dynamic-land-covers'
+      )
     })
 
     it('returns geojson-{hash} for a static string geojson url', () => {
-      expect(datasetRegistry.getDataset('ds-static-url').sourceId).toBe(STATIC_GEOJSON_SOURCE_ID)
+      expect(datasetRegistry.getDataset('ds-static-url').sourceId).toBe(
+        STATIC_GEOJSON_SOURCE_ID
+      )
     })
 
     it('returns geojson-{id} for an object geojson source', () => {
@@ -239,7 +353,9 @@ describe('MapLibreDataset', () => {
     })
 
     it('returns source-{id} when there are no tiles and no geojson', () => {
-      expect(datasetRegistry.getDataset('ds-bare').sourceId).toBe('source-ds-bare')
+      expect(datasetRegistry.getDataset('ds-bare').sourceId).toBe(
+        'source-ds-bare'
+      )
     })
   })
 
@@ -247,7 +363,8 @@ describe('MapLibreDataset', () => {
     it('returns a vector source for a tile dataset', () => {
       expect(datasetRegistry.getDataset('existing-fields').source).toEqual({
         type: 'vector',
-        tiles: 'https://farming-tiles-702a60f45633.herokuapp.com/field_parcels_with_hedges_wgs84/{z}/{x}/{y}',
+        tiles:
+          'https://farming-tiles-702a60f45633.herokuapp.com/field_parcels_with_hedges_wgs84/{z}/{x}/{y}',
         minzoom: 10,
         maxzoom: 24
       })
@@ -279,7 +396,13 @@ describe('MapLibreDataset', () => {
     })
 
     it('returns a geojson source with generateId when generateIds is true', () => {
-      datasetRegistry.mockExtend({ 'ds-generate-ids': { id: 'ds-generate-ids', geojson: 'https://example.com/data', generateIds: true } })
+      datasetRegistry.mockExtend({
+        'ds-generate-ids': {
+          id: 'ds-generate-ids',
+          geojson: 'https://example.com/data',
+          generateIds: true
+        }
+      })
       expect(datasetRegistry.getDataset('ds-generate-ids').source).toEqual({
         type: 'geojson',
         data: 'https://example.com/data',
@@ -297,28 +420,63 @@ describe('MapLibreDataset', () => {
     })
 
     it('warns when geojson features have string native IDs and no id strategy is set', () => {
-      expect(datasetRegistry.getDataset('ds-string-ids').source).toEqual(expect.objectContaining({ type: 'geojson' }))
-      expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('"ds-string-ids"'))
-      expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('string native IDs'))
+      expect(datasetRegistry.getDataset('ds-string-ids').source).toEqual(
+        expect.objectContaining({ type: 'geojson' })
+      )
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining('"ds-string-ids"')
+      )
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining('string native IDs')
+      )
     })
 
     it('does not warn when geojson features have integer native IDs', () => {
-      expect(datasetRegistry.getDataset('ds-integer-ids').source).toEqual(expect.objectContaining({ type: 'geojson' }))
+      expect(datasetRegistry.getDataset('ds-integer-ids').source).toEqual(
+        expect.objectContaining({ type: 'geojson' })
+      )
       expect(logger.warn).not.toHaveBeenCalled()
     })
 
     it('does not warn when idProperty is set even if features have string native IDs', () => {
-      datasetRegistry.mockExtend({ 'ds-string-with-prop': { id: 'ds-string-with-prop', idProperty: 'myId', geojson: { type: 'FeatureCollection', features: [{ type: 'Feature', id: 'f-1', properties: { myId: 1 }, geometry: null }] } } })
-      expect(datasetRegistry.getDataset('ds-string-with-prop').source).toEqual(expect.objectContaining({ type: 'geojson' }))
+      datasetRegistry.mockExtend({
+        'ds-string-with-prop': {
+          id: 'ds-string-with-prop',
+          idProperty: 'myId',
+          geojson: {
+            type: 'FeatureCollection',
+            features: [
+              {
+                type: 'Feature',
+                id: 'f-1',
+                properties: { myId: 1 },
+                geometry: null
+              }
+            ]
+          }
+        }
+      })
+      expect(datasetRegistry.getDataset('ds-string-with-prop').source).toEqual(
+        expect.objectContaining({ type: 'geojson' })
+      )
       expect(logger.warn).not.toHaveBeenCalled()
     })
 
     it('adds promoteId keyed by sourceLayer when a vector source has both idProperty and sourceLayer', () => {
-      datasetRegistry.mockExtend({ 'ds-tiles-id-prop': { id: 'ds-tiles-id-prop', tiles: ['https://example.com/{z}/{x}/{y}'], idProperty: 'myId', sourceLayer: 'my-layer' } })
-      expect(datasetRegistry.getDataset('ds-tiles-id-prop').source).toEqual(expect.objectContaining({
-        type: 'vector',
-        promoteId: { 'my-layer': 'myId' }
-      }))
+      datasetRegistry.mockExtend({
+        'ds-tiles-id-prop': {
+          id: 'ds-tiles-id-prop',
+          tiles: ['https://example.com/{z}/{x}/{y}'],
+          idProperty: 'myId',
+          sourceLayer: 'my-layer'
+        }
+      })
+      expect(datasetRegistry.getDataset('ds-tiles-id-prop').source).toEqual(
+        expect.objectContaining({
+          type: 'vector',
+          promoteId: { 'my-layer': 'myId' }
+        })
+      )
     })
   })
 
@@ -336,28 +494,55 @@ describe('MapLibreDataset', () => {
     const ICON_LAYOUT = { 'icon-anchor': 'bottom', 'icon-offset': [0, 4.7] }
 
     it('returns a symbol layer spec with the correct shape', () => {
-      expect(datasetRegistry.getDataset('historic-monuments-prehistoric').getSymbolSource('my-icon', ICON_LAYOUT)).toEqual({
+      expect(
+        datasetRegistry
+          .getDataset('historic-monuments-prehistoric')
+          .getSymbolSource('my-icon', ICON_LAYOUT)
+      ).toEqual({
         ...prehistoricBase,
-        layout: { visibility: 'visible', 'icon-image': 'my-icon', ...ICON_LAYOUT, 'icon-allow-overlap': true }
+        layout: {
+          visibility: 'visible',
+          'icon-image': 'my-icon',
+          ...ICON_LAYOUT,
+          'icon-allow-overlap': true
+        }
       })
     })
 
     it('does not include a filter property when filter is null', () => {
-      expect(datasetRegistry.getDataset('historic-monuments').getSymbolSource('icon', ICON_LAYOUT)).toEqual({
+      expect(
+        datasetRegistry
+          .getDataset('historic-monuments')
+          .getSymbolSource('icon', ICON_LAYOUT)
+      ).toEqual({
         id: null,
         type: 'symbol',
         source: 'geojson-historic-monuments',
         'source-layer': undefined,
         minzoom: 10,
         maxzoom: 24,
-        layout: { visibility: 'visible', 'icon-image': 'icon', ...ICON_LAYOUT, 'icon-allow-overlap': true }
+        layout: {
+          visibility: 'visible',
+          'icon-image': 'icon',
+          ...ICON_LAYOUT,
+          'icon-allow-overlap': true
+        }
       })
     })
 
     it('includes a filter property when the dataset has a filter', () => {
-      expect(datasetRegistry.getDataset('historic-monuments-prehistoric').getSymbolSource('icon', ICON_LAYOUT)).toEqual({
+      expect(
+        datasetRegistry
+          .getDataset('historic-monuments-prehistoric')
+          .getSymbolSource('icon', ICON_LAYOUT)
+      ).toEqual({
         ...prehistoricBase,
-        layout: { visibility: 'visible', 'icon-image': 'icon', ...ICON_LAYOUT, 'icon-allow-overlap': true }
+        layout: {
+          visibility: 'visible',
+          'icon-image': 'icon',
+          ...ICON_LAYOUT,
+          'icon-allow-overlap': true
+        }
       })
     })
   })
@@ -374,18 +559,26 @@ describe('MapLibreDataset', () => {
     }
 
     it('returns a fill layer spec with the correct shape', () => {
-      expect(datasetRegistry.getDataset('ds-fill-only').getFillSource({ 'fill-color': '#ff0000' })).toEqual({
+      expect(
+        datasetRegistry
+          .getDataset('ds-fill-only')
+          .getFillSource({ 'fill-color': '#ff0000' })
+      ).toEqual({
         ...fillBase,
         paint: { 'fill-color': '#ff0000' }
       })
     })
 
     it('does not include a filter property when filter is null', () => {
-      expect(datasetRegistry.getDataset('ds-fill-only').getFillSource({})).toEqual({ ...fillBase, paint: {} })
+      expect(
+        datasetRegistry.getDataset('ds-fill-only').getFillSource({})
+      ).toEqual({ ...fillBase, paint: {} })
     })
 
     it('includes a filter property when the dataset has a filter', () => {
-      expect(datasetRegistry.getDataset('existing-fields').getFillSource({})).toEqual({
+      expect(
+        datasetRegistry.getDataset('existing-fields').getFillSource({})
+      ).toEqual({
         id: 'existing-fields',
         type: 'fill',
         source: EXISTING_FIELDS_SOURCE_ID,
@@ -394,55 +587,72 @@ describe('MapLibreDataset', () => {
         maxzoom: 24,
         layout: { visibility: 'visible' },
         paint: {},
-        filter: ['all', ['==', ['get', 'sbi'], '106223377'], ['==', ['get', 'is_dominant_land_cover'], true]]
+        filter: [
+          'all',
+          ['==', ['get', 'sbi'], '106223377'],
+          ['==', ['get', 'is_dominant_land_cover'], true]
+        ]
       })
     })
   })
 
   describe('getStrokeSource', () => {
     it('returns a line layer spec with the correct shape', () => {
-      expect(datasetRegistry.getDataset('hedge-control')
-        .getStrokeSource({ 'line-color': '#ff0000', 'line-width': 2 }))
-        .toEqual({
-          id: 'hedge-control',
-          type: 'line',
-          source: EXISTING_FIELDS_SOURCE_ID,
-          'source-layer': 'hedge_control',
-          minzoom: 10,
-          maxzoom: 24,
-          layout: { visibility: 'none' },
-          paint: { 'line-color': '#ff0000', 'line-width': 2 }
-        })
+      expect(
+        datasetRegistry
+          .getDataset('hedge-control')
+          .getStrokeSource({ 'line-color': '#ff0000', 'line-width': 2 })
+      ).toEqual({
+        id: 'hedge-control',
+        type: 'line',
+        source: EXISTING_FIELDS_SOURCE_ID,
+        'source-layer': 'hedge_control',
+        minzoom: 10,
+        maxzoom: 24,
+        layout: { visibility: 'none' },
+        paint: { 'line-color': '#ff0000', 'line-width': 2 }
+      })
     })
 
     it('includes a filter property when the dataset has a filter', () => {
-      expect(datasetRegistry.getDataset('existing-fields')
-        .getStrokeSource({}))
-        .toEqual({
-          id: 'existing-fields-stroke',
-          type: 'line',
-          source: EXISTING_FIELDS_SOURCE_ID,
-          'source-layer': 'field_parcels_wgs84',
-          minzoom: 10,
-          maxzoom: 24,
-          layout: { visibility: 'visible' },
-          paint: {},
-          filter: ['all', ['==', ['get', 'sbi'], '106223377'], ['==', ['get', 'is_dominant_land_cover'], true]]
-        })
+      expect(
+        datasetRegistry.getDataset('existing-fields').getStrokeSource({})
+      ).toEqual({
+        id: 'existing-fields-stroke',
+        type: 'line',
+        source: EXISTING_FIELDS_SOURCE_ID,
+        'source-layer': 'field_parcels_wgs84',
+        minzoom: 10,
+        maxzoom: 24,
+        layout: { visibility: 'visible' },
+        paint: {},
+        filter: [
+          'all',
+          ['==', ['get', 'sbi'], '106223377'],
+          ['==', ['get', 'is_dominant_land_cover'], true]
+        ]
+      })
     })
   })
 
   describe('_hiddenFeaturesIdExpression', () => {
     it('uses get(idProperty) when idProperty is set', () => {
-      expect(datasetRegistry.getDataset('land-covers')._hiddenFeaturesIdExpression).toEqual(['to-string', ['get', 'id']])
+      expect(
+        datasetRegistry.getDataset('land-covers')._hiddenFeaturesIdExpression
+      ).toEqual(['to-string', ['get', 'id']])
     })
 
     it('uses get(idProperty) for a non-dynamic dataset with idProperty set', () => {
-      expect(datasetRegistry.getDataset('ds-no-transform')._hiddenFeaturesIdExpression).toEqual(['to-string', ['get', 'id']])
+      expect(
+        datasetRegistry.getDataset('ds-no-transform')
+          ._hiddenFeaturesIdExpression
+      ).toEqual(['to-string', ['get', 'id']])
     })
 
     it('uses the feature id when idProperty is not set', () => {
-      expect(datasetRegistry.getDataset('ds-bare')._hiddenFeaturesIdExpression).toEqual(['to-string', ['id']])
+      expect(
+        datasetRegistry.getDataset('ds-bare')._hiddenFeaturesIdExpression
+      ).toEqual(['to-string', ['id']])
     })
   })
 
@@ -452,23 +662,37 @@ describe('MapLibreDataset', () => {
     })
 
     it('returns the own filter directly when it is the only filter', () => {
-      expect(datasetRegistry.getDataset('historic-monuments-prehistoric').filter)
-        .toEqual(['in', ['get', 'category'], 'prehistoric'])
+      expect(
+        datasetRegistry.getDataset('historic-monuments-prehistoric').filter
+      ).toEqual(['in', ['get', 'category'], 'prehistoric'])
     })
 
     it('returns ["all", parentFilter, ownFilter] when both parent and own filter are present', () => {
       const parentFilter = ['==', ['get', 'cat'], 'a']
       const childFilter = ['==', ['get', 'sub'], 'b']
-      const parentDef = { id: 'p-filter', filter: parentFilter, sublayerIds: ['p-filter-child'] }
-      const childDef = { id: 'p-filter-child', parentId: 'p-filter', filter: childFilter }
-      datasetRegistry.attach({ 'p-filter': parentDef, 'p-filter-child': childDef })
+      const parentDef = {
+        id: 'p-filter',
+        filter: parentFilter,
+        sublayerIds: ['p-filter-child']
+      }
+      const childDef = {
+        id: 'p-filter-child',
+        parentId: 'p-filter',
+        filter: childFilter
+      }
+      datasetRegistry.attach({
+        'p-filter': parentDef,
+        'p-filter-child': childDef
+      })
       const dataset = datasetRegistry.getDataset('p-filter-child')
       expect(dataset.filter).toEqual(['all', parentFilter, childFilter])
     })
 
     it('returns the hidden features filter directly when it is the only filter', () => {
-      expect(datasetRegistry.getDataset('ds-hf-123').filter)
-        .toEqual(['!', ['in', ['to-string', ['id']], ['literal', ['1', '2', '3']]]])
+      expect(datasetRegistry.getDataset('ds-hf-123').filter).toEqual([
+        '!',
+        ['in', ['to-string', ['id']], ['literal', ['1', '2', '3']]]
+      ])
     })
 
     it('returns ["all", ...] when both own filter and hidden features filter are present', () => {
@@ -476,10 +700,7 @@ describe('MapLibreDataset', () => {
       expect(filter).toEqual([
         'all',
         ['==', ['get', 'type'], 'foo'],
-        [
-          '!',
-          ['in', ['to-string', ['id']], ['literal', ['5']]]
-        ]
+        ['!', ['in', ['to-string', ['id']], ['literal', ['5']]]]
       ])
     })
   })

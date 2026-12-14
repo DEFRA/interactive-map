@@ -1,11 +1,11 @@
 // Touch vertex target (MapLibre)
 .touch-vertex-target {
-    circle {
-        fill: var(--map-overlay-foreground-color);
-    }
-    path {
-        fill: var(--map-overlay-halo-color);
-    }
+  circle {
+    fill: var(--map-overlay-foreground-color);
+  }
+  path {
+    fill: var(--map-overlay-halo-color);
+  }
 }
 
 // Touch vertex target (OpenLayers)
@@ -27,8 +27,8 @@
 
 // Snap is a toggle in the top row, where core gives pressed buttons no visual state — reuse the
 // inverted pressed treatment from the actions bar and map controls so its on state is visible.
-.im-c-map-button--draw-snap[aria-pressed="true"] {
-    color: var(--pressed-button-foreground-color);
-    border-color: var(--pressed-button-border-color);
-    background-color: var(--pressed-button-background-color);
+.im-c-map-button--draw-snap[aria-pressed='true'] {
+  color: var(--pressed-button-foreground-color);
+  border-color: var(--pressed-button-border-color);
+  background-color: var(--pressed-button-background-color);
 }

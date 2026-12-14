@@ -1,5 +1,12 @@
 // src/App/store/AppProvider.jsx
-import { createContext, useRef, useEffect, useReducer, useMemo, useCallback } from 'react'
+import {
+  createContext,
+  useRef,
+  useEffect,
+  useReducer,
+  useMemo,
+  useCallback
+} from 'react'
 import { initialState, reducer } from './appReducer.js'
 import { handleActionSideEffects } from './appDispatchMiddleware.js'
 import { ConfigContext } from './configContext.js'
@@ -22,7 +29,8 @@ export const AppContext = createContext(/** @type {AppState | null} */ (null))
  */
 const getNextPanelConfig = (panelConfig, { type, payload }) => {
   if (type === 'ADD_PANEL') {
-    const { id, config } = /** @type {{ id: string, config: PanelDefinition }} */ (payload)
+    const { id, config } =
+      /** @type {{ id: string, config: PanelDefinition }} */ (payload)
     return addPanel(panelConfig, id, config)
   }
   if (type === 'REMOVE_PANEL') {
@@ -39,7 +47,16 @@ const getNextPanelConfig = (panelConfig, { type, payload }) => {
 
 /** @param {AppProviderProps} props */
 export const AppProvider = ({ options, children }) => {
-  const { pluginRegistry, buttonRegistry, panelRegistry, controlRegistry, keyboardShortcutRegistry, spatialListRegistry, eventBus, breakpointDetector } = options
+  const {
+    pluginRegistry,
+    buttonRegistry,
+    panelRegistry,
+    controlRegistry,
+    keyboardShortcutRegistry,
+    spatialListRegistry,
+    eventBus,
+    breakpointDetector
+  } = options
 
   /** @type {LayoutRefs} */
   const layoutRefs = {
@@ -70,7 +87,9 @@ export const AppProvider = ({ options, children }) => {
     viewportRef: useRef(null)
   }
 
-  const buttonRefs = useRef(/** @type {Record<string, HTMLElement | null>} */ ({}))
+  const buttonRefs = useRef(
+    /** @type {Record<string, HTMLElement | null>} */ ({})
+  )
 
   const [state, rawDispatch] = useReducer(reducer, initialState(options))
 
@@ -80,13 +99,17 @@ export const AppProvider = ({ options, children }) => {
   panelConfigRef.current = state.panelConfig
 
   // Wrap dispatch to handle side effects
-  const dispatch = useCallback((/** @type {AppAction} */ action) => {
-    const panelConfig = panelConfigRef.current || options.panelRegistry.getPanelConfig()
-    const previousState = state
-    rawDispatch(action)
-    panelConfigRef.current = getNextPanelConfig(panelConfig, action)
-    handleActionSideEffects(action, previousState, panelConfig, eventBus)
-  }, [state, options, eventBus])
+  const dispatch = useCallback(
+    (/** @type {AppAction} */ action) => {
+      const panelConfig =
+        panelConfigRef.current || options.panelRegistry.getPanelConfig()
+      const previousState = state
+      rawDispatch(action)
+      panelConfigRef.current = getNextPanelConfig(panelConfig, action)
+      handleActionSideEffects(action, previousState, panelConfig, eventBus)
+    },
+    [state, options, eventBus]
+  )
 
   useMediaQueryDispatch(rawDispatch, options)
 
@@ -113,24 +136,25 @@ export const AppProvider = ({ options, children }) => {
     }
   }, [])
 
-  const appStore = useMemo(() => ({
-    ...state,
-    dispatch,
-    layoutRefs,
-    buttonRefs,
-    pluginRegistry,
-    buttonRegistry,
-    panelRegistry,
-    controlRegistry,
-    keyboardShortcutRegistry,
-    spatialListRegistry
-  }), [state, dispatch])
+  const appStore = useMemo(
+    () => ({
+      ...state,
+      dispatch,
+      layoutRefs,
+      buttonRefs,
+      pluginRegistry,
+      buttonRegistry,
+      panelRegistry,
+      controlRegistry,
+      keyboardShortcutRegistry,
+      spatialListRegistry
+    }),
+    [state, dispatch]
+  )
 
   return (
     <ConfigContext.Provider value={options}>
-      <AppContext.Provider value={appStore}>
-        {children}
-      </AppContext.Provider>
+      <AppContext.Provider value={appStore}>{children}</AppContext.Provider>
     </ConfigContext.Provider>
   )
 }

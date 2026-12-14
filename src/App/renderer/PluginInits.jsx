@@ -30,7 +30,9 @@ const PluginInit = ({ plugin }) => {
     if (plugin.api && plugin._originalPlugin) {
       Object.entries(plugin.api).forEach(([key, fn]) => {
         // Checked above; the narrowing doesn't carry into the callback
-        const originalPlugin = /** @type {PluginInstance} */ (plugin._originalPlugin)
+        const originalPlugin = /** @type {PluginInstance} */ (
+          plugin._originalPlugin
+        )
         originalPlugin[key] = withPluginApiContexts(fn, {
           pluginId: plugin.id,
           pluginConfig: plugin?.config || {},

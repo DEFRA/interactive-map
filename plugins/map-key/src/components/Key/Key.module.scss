@@ -1,4 +1,3 @@
-
 // When groups are present, every direct child gets a border-top
 .im-c-map-key > *:first-child {
   padding-top: 5px;
@@ -56,7 +55,9 @@ $map-key-item-padding: 10px;
 
 // Last item in all scenarios — flat or inside the last group
 .im-c-map-key > .im-c-map-key-list__item:last-child,
-.im-c-map-key__group:last-child > .im-c-map-key-list .im-c-map-key-list__item:last-child {
+.im-c-map-key__group:last-child
+  > .im-c-map-key-list
+  .im-c-map-key-list__item:last-child {
   padding-bottom: 5px;
 }
 
@@ -124,7 +125,9 @@ $map-key-ramp-radius: 3px;
   // Butted bands sit at fractional pixel positions, and each svg anti-aliases its own edges,
   // so the panel shows through as a hairline at each seam. Extending every band but the last
   // 1px under the next one puts a band, not the panel, behind each seam.
-  &:not(.im-c-map-key-list--has-stroke) .im-c-map-key-list__item:not(:last-child) .im-c-map-key-symbol {
+  &:not(.im-c-map-key-list--has-stroke)
+    .im-c-map-key-list__item:not(:last-child)
+    .im-c-map-key-symbol {
     width: calc(100% + 1px);
   }
 
@@ -146,8 +149,12 @@ $map-key-ramp-radius: 3px;
 }
 
 // Same specificity as the standard list item rules above, so horizontal items have no padding
-.im-c-map-key__group > .im-c-map-key-list--ramp-horizontal .im-c-map-key-list__item,
-.im-c-map-key__group:last-child > .im-c-map-key-list--ramp-horizontal .im-c-map-key-list__item:last-child {
+.im-c-map-key__group
+  > .im-c-map-key-list--ramp-horizontal
+  .im-c-map-key-list__item,
+.im-c-map-key__group:last-child
+  > .im-c-map-key-list--ramp-horizontal
+  .im-c-map-key-list__item:last-child {
   padding-top: 0;
   padding-bottom: 0;
 }
@@ -183,7 +190,9 @@ $map-key-ramp-radius: 3px;
   }
 
   // As for horizontal, extend every band but the last 1px under the next one
-  &:not(.im-c-map-key-list--has-stroke) .im-c-map-key-list__item:not(:last-child) .im-c-map-key-symbol {
+  &:not(.im-c-map-key-list--has-stroke)
+    .im-c-map-key-list__item:not(:last-child)
+    .im-c-map-key-symbol {
     height: calc(100% + 1px);
   }
 
@@ -199,13 +208,17 @@ $map-key-ramp-radius: 3px;
 }
 
 // Same specificity as the standard last item rule above, so the last band is full height
-.im-c-map-key__group:last-child > .im-c-map-key-list--ramp-vertical .im-c-map-key-list__item:last-child {
+.im-c-map-key__group:last-child
+  > .im-c-map-key-list--ramp-vertical
+  .im-c-map-key-list__item:last-child {
   padding-bottom: $map-key-item-padding;
 }
 
 // Stroked bands are separated by the gap, so the padding either side of it gives up half the
 // gap each, keeping the label spacing the same as in other groups
-.im-c-map-key__group > .im-c-map-key-list--ramp-vertical.im-c-map-key-list--has-stroke .im-c-map-key-list__item {
+.im-c-map-key__group
+  > .im-c-map-key-list--ramp-vertical.im-c-map-key-list--has-stroke
+  .im-c-map-key-list__item {
   &:not(:first-child) {
     padding-top: $map-key-item-padding - $map-key-ramp-gap * 0.5;
   }

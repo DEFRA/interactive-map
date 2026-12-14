@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { areAllContiguous, isContiguousWithAny } from '../utils/spatial.js'
-import { getFeaturesAtPoint, findMatchingFeature, buildLayerConfigMap } from '../utils/featureQueries.js'
+import {
+  getFeaturesAtPoint,
+  findMatchingFeature,
+  buildLayerConfigMap
+} from '../utils/featureQueries.js'
 import { isStandaloneLabel } from '../../../../src/utils/symbolUtils.js'
 
 /**
@@ -53,13 +57,17 @@ const findMarkerAtPoint = (markers, point, scale) => {
       continue
     }
     const container = el.closest('.im-c-viewport__markers') || el.parentElement
-    const parentRect = container ? container.getBoundingClientRect() : { left: 0, top: 0 }
+    const parentRect = container
+      ? container.getBoundingClientRect()
+      : { left: 0, top: 0 }
     const { left, top, right, bottom } = el.getBoundingClientRect()
     const scaledX = point.x * scale
     const scaledY = point.y * scale
     if (
-      scaledX >= left - parentRect.left && scaledX <= right - parentRect.left &&
-      scaledY >= top - parentRect.top && scaledY <= bottom - parentRect.top
+      scaledX >= left - parentRect.left &&
+      scaledX <= right - parentRect.left &&
+      scaledY >= top - parentRect.top &&
+      scaledY <= bottom - parentRect.top
     ) {
       return marker.id
     }
@@ -74,24 +82,44 @@ const findMarkerAtPoint = (markers, point, scale) => {
  * @param {SelectedFeature[]} selectedFeatures
  * @param {string[]} selectedMarkers
  */
-const useSelectionChangeEmitter = (eventBus, selectedFeatures, selectedMarkers) => {
+const useSelectionChangeEmitter = (
+  eventBus,
+  selectedFeatures,
+  selectedMarkers
+) => {
   /** @type {RefObject<EmittedSelection | null>} */
   const lastEmittedSelectionChange = useRef(null)
 
   useEffect(() => {
     const prev = lastEmittedSelectionChange.current
-    const wasEmpty = prev === null || (prev.features.length === 0 && prev.markers.length === 0)
-    if (wasEmpty && selectedFeatures.length === 0 && selectedMarkers.length === 0) {
+    const wasEmpty =
+      prev === null || (prev.features.length === 0 && prev.markers.length === 0)
+    if (
+      wasEmpty &&
+      selectedFeatures.length === 0 &&
+      selectedMarkers.length === 0
+    ) {
       return
     }
 
     eventBus.emit('interact:selectionchange', {
-      selectedFeatures: selectedFeatures.map(({ featureId, layerId, idProperty, properties, geometry }) => ({ featureId, layerId, idProperty, properties, geometryType: geometry?.type })),
+      selectedFeatures: selectedFeatures.map(
+        ({ featureId, layerId, idProperty, properties, geometry }) => ({
+          featureId,
+          layerId,
+          idProperty,
+          properties,
+          geometryType: geometry?.type
+        })
+      ),
       selectedMarkers,
       contiguous: areAllContiguous(selectedFeatures)
     })
 
-    lastEmittedSelectionChange.current = { features: selectedFeatures, markers: selectedMarkers }
+    lastEmittedSelectionChange.current = {
+      features: selectedFeatures,
+      markers: selectedMarkers
+    }
   }, [selectedFeatures, selectedMarkers])
 }
 
@@ -117,8 +145,11 @@ const trimToContiguousGroup = (features) => {
       if (connected.has(i)) {
         continue
       }
-      const connectedFeatures = [...connected].map(idx => features[idx])
-      if (features[i].geometry?.type && isContiguousWithAny(features[i], connectedFeatures)) {
+      const connectedFeatures = [...connected].map((idx) => features[idx])
+      if (
+        features[i].geometry?.type &&
+        isContiguousWithAny(features[i], connectedFeatures)
+      ) {
         connected.add(i)
         changed = true
       }
@@ -127,7 +158,7 @@ const trimToContiguousGroup = (features) => {
   if (connected.size === features.length) {
     return null
   }
-  return [...connected].map(idx => features[idx])
+  return [...connected].map((idx) => features[idx])
 }
 
 /**
@@ -171,18 +202,26 @@ const buildTogglePayload = (featureId, multiSelect, config, feature) => ({
  * @param {boolean} params.multiSelect
  * @returns {boolean} True if this function dispatched; false if the caller should.
  */
-const resolveContiguousDispatch = ({ featureId, feature, config, selectedFeatures, dispatch, multiSelect }) => {
+const resolveContiguousDispatch = ({
+  featureId,
+  feature,
+  config,
+  selectedFeatures,
+  dispatch,
+  multiSelect
+}) => {
   if (!selectedFeatures.length) {
     return false
   }
 
   const existingIndex = selectedFeatures.findIndex(
-    f => f.featureId === featureId && f.layerId === config.layerId
+    (f) => f.featureId === featureId && f.layerId === config.layerId
   )
 
   if (existingIndex !== -1) {
     // Deselect: trim to first connected group if the removal splits the selection.
-    if (selectedFeatures.length < 3) { // NOSONAR
+    if (selectedFeatures.length < 3) {
+      // NOSONAR
       return false
     }
     const remaining = selectedFeatures.filter((_, i) => i !== existingIndex)
@@ -195,7 +234,7 @@ const resolveContiguousDispatch = ({ featureId, feature, config, selectedFeature
   }
 
   // Add: replace selection if the new feature doesn't touch any existing feature.
-  const validSelected = selectedFeatures.filter(f => f.geometry?.type)
+  const validSelected = selectedFeatures.filter((f) => f.geometry?.type)
   if (!feature.geometry?.type || !validSelected.length) {
     return false
   }
@@ -205,7 +244,10 @@ const resolveContiguousDispatch = ({ featureId, feature, config, selectedFeature
 
   dispatch({
     type: 'TOGGLE_SELECTED_FEATURES',
-    payload: { ...buildTogglePayload(featureId, multiSelect, config, feature), replaceAll: true }
+    payload: {
+      ...buildTogglePayload(featureId, multiSelect, config, feature),
+      replaceAll: true
+    }
   })
   return true
 }
@@ -216,9 +258,18 @@ const resolveContiguousDispatch = ({ featureId, feature, config, selectedFeature
  */
 const logDebugFeatures = (coords, features) => {
   const [lng, lat] = coords
-  console.groupCollapsed(`[interact] click (${lng.toFixed(4)}, ${lat.toFixed(4)}) — ${features.length} feature${features.length !== 1 ? 's' : ''}`) // NOSONAR
-  features.forEach(f => { // NOSONAR
-    console.log({ layer: f.layer.id, type: f.layer.type, id: f.id ?? '—', sourceLayer: f.sourceLayer ?? '—', properties: f.properties }) // NOSONAR
+  console.groupCollapsed(
+    `[interact] click (${lng.toFixed(4)}, ${lat.toFixed(4)}) — ${features.length} feature${features.length !== 1 ? 's' : ''}`
+  ) // NOSONAR
+  features.forEach((f) => {
+    // NOSONAR
+    console.log({
+      layer: f.layer.id,
+      type: f.layer.type,
+      id: f.id ?? '—',
+      sourceLayer: f.sourceLayer ?? '—',
+      properties: f.properties
+    }) // NOSONAR
   })
   console.groupEnd() // NOSONAR
 }
@@ -246,29 +297,65 @@ const logDebugFeatures = (coords, features) => {
  * @param {number} deps.scale - mapState.mapSizeScale
  * @returns {HandleInteraction}
  */
-const useHandleInteraction = ({ mapProvider, layers, interactionModes, multiSelect, dispatch, markers, layerConfigMap, debug, tolerance, processFeatureMatch, processFallback, scale }) => {
-  return useCallback(({ point, coords }) => {
-    const debugFeatures = debug ? getFeaturesAtPoint(mapProvider, point, { radius: tolerance }) : null
-    if (debugFeatures) {
-      logDebugFeatures(coords, debugFeatures)
-    }
-    if (interactionModes.includes('selectMarker')) {
-      const markerHit = findMarkerAtPoint(markers, point, scale)
-      if (markerHit) {
-        dispatch({ type: 'TOGGLE_SELECTED_MARKERS', payload: { markerId: markerHit, multiSelect } })
-        return
+const useHandleInteraction = ({
+  mapProvider,
+  layers,
+  interactionModes,
+  multiSelect,
+  dispatch,
+  markers,
+  layerConfigMap,
+  debug,
+  tolerance,
+  processFeatureMatch,
+  processFallback,
+  scale
+}) => {
+  return useCallback(
+    ({ point, coords }) => {
+      const debugFeatures = debug
+        ? getFeaturesAtPoint(mapProvider, point, { radius: tolerance })
+        : null
+      if (debugFeatures) {
+        logDebugFeatures(coords, debugFeatures)
       }
-    }
-    if (interactionModes.includes('selectFeature') && layers.length > 0) {
-      const allFeatures = debugFeatures ?? getFeaturesAtPoint(mapProvider, point, { radius: tolerance })
-      const match = findMatchingFeature(allFeatures, layerConfigMap)
-      if (match) {
-        processFeatureMatch(match)
-        return
+      if (interactionModes.includes('selectMarker')) {
+        const markerHit = findMarkerAtPoint(markers, point, scale)
+        if (markerHit) {
+          dispatch({
+            type: 'TOGGLE_SELECTED_MARKERS',
+            payload: { markerId: markerHit, multiSelect }
+          })
+          return
+        }
       }
-    }
-    processFallback({ coords })
-  }, [mapProvider, layers, interactionModes, multiSelect, dispatch, markers, layerConfigMap, debug, tolerance, processFeatureMatch, processFallback, scale])
+      if (interactionModes.includes('selectFeature') && layers.length > 0) {
+        const allFeatures =
+          debugFeatures ??
+          getFeaturesAtPoint(mapProvider, point, { radius: tolerance })
+        const match = findMatchingFeature(allFeatures, layerConfigMap)
+        if (match) {
+          processFeatureMatch(match)
+          return
+        }
+      }
+      processFallback({ coords })
+    },
+    [
+      mapProvider,
+      layers,
+      interactionModes,
+      multiSelect,
+      dispatch,
+      markers,
+      layerConfigMap,
+      debug,
+      tolerance,
+      processFeatureMatch,
+      processFallback,
+      scale
+    ]
+  )
 }
 
 /**
@@ -282,11 +369,23 @@ const useHandleInteraction = ({ mapProvider, layers, interactionModes, multiSele
  * @param {InteractMapProvider} options.mapProvider
  * @returns {{ handleInteraction: HandleInteraction }}
  */
-export const useInteractionHandlers = ({ mapState, pluginState, services, mapProvider }) => {
+export const useInteractionHandlers = ({
+  mapState,
+  pluginState,
+  services,
+  mapProvider
+}) => {
   const { markers, mapSizeScale: scale } = mapState
   const {
-    dispatch, layers, interactionModes, multiSelect, contiguous,
-    marker: markerOptions, tolerance, selectedFeatures, selectedMarkers,
+    dispatch,
+    layers,
+    interactionModes,
+    multiSelect,
+    contiguous,
+    marker: markerOptions,
+    tolerance,
+    selectedFeatures,
+    selectedMarkers,
     deselectOnClickOutside
     // Cast: interactions are only handled while enabled, and enable() always sets the modes and the
     // marker options (from DEFAULTS when not given)
@@ -296,40 +395,73 @@ export const useInteractionHandlers = ({ mapState, pluginState, services, mapPro
   const { eventBus } = services
   const layerConfigMap = buildLayerConfigMap(layers)
 
-  const processFeatureMatch = useCallback(/** @param {FeatureMatch} match */ ({ feature, config }) => {
-    markers.remove('location')
-    // Casts: without an idProperty the lookup finds nothing and the feature's own id is used, and
-    // identifier property values are strings or numbers
-    const featureId = /** @type {string | number | null | undefined} */ (
-      feature.properties?.[/** @type {string} */ (config.idProperty)]
-    ) ?? feature.id
-    if (featureId == null) {
-      return
-    }
-    const enrichedGeometry = mapProvider.getFeatureGeometry?.(config.layerId, featureId, config.idProperty)
-    const enrichedFeature = enrichedGeometry ? { ...feature, geometry: enrichedGeometry } : feature
-    if (contiguous && multiSelect) {
-      const handled = resolveContiguousDispatch(
-        { featureId, feature: enrichedFeature, config, selectedFeatures, dispatch, multiSelect }
-      )
-      if (handled) {
+  const processFeatureMatch = useCallback(
+    /** @param {FeatureMatch} match */ ({ feature, config }) => {
+      markers.remove('location')
+      // Casts: without an idProperty the lookup finds nothing and the feature's own id is used, and
+      // identifier property values are strings or numbers
+      const featureId =
+        /** @type {string | number | null | undefined} */ (
+          feature.properties?.[/** @type {string} */ (config.idProperty)]
+        ) ?? feature.id
+      if (featureId == null) {
         return
       }
-    }
-    dispatch({ type: 'TOGGLE_SELECTED_FEATURES', payload: buildTogglePayload(featureId, multiSelect, config, enrichedFeature) })
-  }, [markers, dispatch, multiSelect, contiguous, selectedFeatures, mapProvider])
+      const enrichedGeometry = mapProvider.getFeatureGeometry?.(
+        config.layerId,
+        featureId,
+        config.idProperty
+      )
+      const enrichedFeature = enrichedGeometry
+        ? { ...feature, geometry: enrichedGeometry }
+        : feature
+      if (contiguous && multiSelect) {
+        const handled = resolveContiguousDispatch({
+          featureId,
+          feature: enrichedFeature,
+          config,
+          selectedFeatures,
+          dispatch,
+          multiSelect
+        })
+        if (handled) {
+          return
+        }
+      }
+      dispatch({
+        type: 'TOGGLE_SELECTED_FEATURES',
+        payload: buildTogglePayload(
+          featureId,
+          multiSelect,
+          config,
+          enrichedFeature
+        )
+      })
+    },
+    [markers, dispatch, multiSelect, contiguous, selectedFeatures, mapProvider]
+  )
 
-  const processFallback = useCallback(/** @param {{ coords: [number, number] }} event */ ({ coords }) => {
-    const canPlace = interactionModes.includes('placeMarker')
-    if (!canPlace && !deselectOnClickOutside) {
-      return
-    }
-    dispatch({ type: 'CLEAR_SELECTED_FEATURES' })
-    if (canPlace) {
-      markers.add('location', coords, markerOptions)
-      eventBus.emit('interact:markerchange', { coords })
-    }
-  }, [interactionModes, dispatch, markers, markerOptions, eventBus, deselectOnClickOutside])
+  const processFallback = useCallback(
+    /** @param {{ coords: [number, number] }} event */ ({ coords }) => {
+      const canPlace = interactionModes.includes('placeMarker')
+      if (!canPlace && !deselectOnClickOutside) {
+        return
+      }
+      dispatch({ type: 'CLEAR_SELECTED_FEATURES' })
+      if (canPlace) {
+        markers.add('location', coords, markerOptions)
+        eventBus.emit('interact:markerchange', { coords })
+      }
+    },
+    [
+      interactionModes,
+      dispatch,
+      markers,
+      markerOptions,
+      eventBus,
+      deselectOnClickOutside
+    ]
+  )
 
   const handleInteraction = useHandleInteraction({
     mapProvider,

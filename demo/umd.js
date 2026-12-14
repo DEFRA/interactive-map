@@ -11,13 +11,15 @@ const datasetsPlugin = defra.datasetsPlugin({
             properties: {},
             geometry: {
               type: 'Polygon',
-              coordinates: [[
-                [-0.15, 51.52],
-                [-0.1, 51.52],
-                [-0.1, 51.49],
-                [-0.15, 51.49],
-                [-0.15, 51.52]
-              ]]
+              coordinates: [
+                [
+                  [-0.15, 51.52],
+                  [-0.1, 51.52],
+                  [-0.1, 51.49],
+                  [-0.15, 51.49],
+                  [-0.15, 51.52]
+                ]
+              ]
             }
           }
         ]
@@ -46,7 +48,9 @@ const interactiveMap = new defra.InteractiveMap('map', {
 })
 
 interactiveMap.on('map:ready', function () {
-  console.log('map:ready — datasets plugin (MapLibre bundle) loaded successfully')
+  console.log(
+    'map:ready — datasets plugin (MapLibre bundle) loaded successfully'
+  )
 })
 
 // Two more maps whose datasets share an id but not their data, so each map must keep its own
@@ -61,7 +65,15 @@ const createAreaFeature = (name, [west, south, east, north]) => ({
   properties: { name },
   geometry: {
     type: 'Polygon',
-    coordinates: [[[west, north], [east, north], [east, south], [west, south], [west, north]]]
+    coordinates: [
+      [
+        [west, north],
+        [east, north],
+        [east, south],
+        [west, south],
+        [west, north]
+      ]
+    ]
   }
 })
 
@@ -77,22 +89,30 @@ const londonPoints = {
 const manchesterAreas = {
   type: 'FeatureCollection',
   features: [
-    createAreaFeature('Piccadilly Gardens', [-2.2378, 53.4803, -2.2348, 53.4818]),
-    createAreaFeature('Castlefield', [-2.2575, 53.4735, -2.2505, 53.4770])
+    createAreaFeature(
+      'Piccadilly Gardens',
+      [-2.2378, 53.4803, -2.2348, 53.4818]
+    ),
+    createAreaFeature('Castlefield', [-2.2575, 53.4735, -2.2505, 53.477])
   ]
 }
 
-const createDatasetMap = (id, center, dataset) => new defra.InteractiveMap(id, {
-  behaviour: 'inline',
-  mapProvider: defra.maplibreProvider(),
-  mapStyle: {
-    url: 'https://tiles.openfreemap.org/styles/liberty'
-  },
-  center,
-  zoom: 13,
-  containerHeight: '400px',
-  plugins: [defra.datasetsPlugin({ datasets: [{ id: 'features', showInMenu: false, ...dataset }] })]
-})
+const createDatasetMap = (id, center, dataset) =>
+  new defra.InteractiveMap(id, {
+    behaviour: 'inline',
+    mapProvider: defra.maplibreProvider(),
+    mapStyle: {
+      url: 'https://tiles.openfreemap.org/styles/liberty'
+    },
+    center,
+    zoom: 13,
+    containerHeight: '400px',
+    plugins: [
+      defra.datasetsPlugin({
+        datasets: [{ id: 'features', showInMenu: false, ...dataset }]
+      })
+    ]
+  })
 
 createDatasetMap('map-2', [-0.1, 51.511], {
   label: 'London places',

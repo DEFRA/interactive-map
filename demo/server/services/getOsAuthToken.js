@@ -5,7 +5,7 @@ export default async function authOS({ clientId, clientSecret }) {
   const postData = querystring.stringify({
     grant_type: 'client_credentials',
     client_id: clientId,
-    client_secret: clientSecret,
+    client_secret: clientSecret
   })
 
   const options = {
@@ -14,8 +14,8 @@ export default async function authOS({ clientId, clientSecret }) {
     path: '/oauth2/token/v1',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
-      'Content-Length': Buffer.byteLength(postData),
-    },
+      'Content-Length': Buffer.byteLength(postData)
+    }
   }
 
   return new Promise((resolve, reject) => {

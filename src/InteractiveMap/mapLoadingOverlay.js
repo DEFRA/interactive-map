@@ -10,7 +10,7 @@ const SHOW_DELAY = 200
  * @param {string} text - Message shown under the spinner.
  * @returns {{ overlay: HTMLDivElement, spinner: HTMLSpanElement }}
  */
-function createOverlayElements (text) {
+function createOverlayElements(text) {
   const overlay = document.createElement('div')
   overlay.className = OVERLAY_CLASS
   overlay.setAttribute('aria-hidden', 'true')
@@ -44,7 +44,7 @@ function createOverlayElements (text) {
  * @param {number} options.timeout - Milliseconds after which loading ends anyway. `0` never ends it.
  * @returns The overlay's `show`, `attachTo`, `dismiss`, `isLoading`, `hasTimedOut` and `onDismiss` functions.
  */
-export function createLoadingOverlay ({ text, timeout }) {
+export function createLoadingOverlay({ text, timeout }) {
   const { overlay, spinner } = createOverlayElements(text)
 
   /** @type {HTMLElement | null} */
@@ -61,7 +61,7 @@ export function createLoadingOverlay ({ text, timeout }) {
 
   // Moving an element restarts its CSS animations, so start them part way
   // through to carry on from where they were
-  function insert () {
+  function insert() {
     if (shownAt === null) {
       shownAt = Date.now()
     }
@@ -80,7 +80,7 @@ export function createLoadingOverlay ({ text, timeout }) {
    * @param {HTMLElement} options.container - The map container.
    * @param {boolean} options.isFullscreen - Whether the map opens fullscreen.
    */
-  function show ({ container, isFullscreen }) {
+  function show({ container, isFullscreen }) {
     reset()
     timedOut = false
     parentEl = container
@@ -104,7 +104,7 @@ export function createLoadingOverlay ({ text, timeout }) {
    *
    * @param {HTMLElement} appEl - The app's root element.
    */
-  function attachTo (appEl) {
+  function attachTo(appEl) {
     if (!parentEl || !appEl) {
       return
     }
@@ -115,7 +115,7 @@ export function createLoadingOverlay ({ text, timeout }) {
     }
   }
 
-  function reset () {
+  function reset() {
     clearTimeout(delayTimer ?? undefined)
     clearTimeout(timeoutTimer ?? undefined)
     delayTimer = null
@@ -129,12 +129,12 @@ export function createLoadingOverlay ({ text, timeout }) {
    * End loading: remove the overlay, or stop it appearing if it is still
    * waiting to show.
    */
-  function dismiss () {
+  function dismiss() {
     if (!isLoading()) {
       return
     }
     reset()
-    dismissListeners.forEach(listener => listener())
+    dismissListeners.forEach((listener) => listener())
   }
 
   /**
@@ -142,7 +142,7 @@ export function createLoadingOverlay ({ text, timeout }) {
    *
    * @returns {boolean}
    */
-  function isLoading () {
+  function isLoading() {
     return parentEl !== null
   }
 
@@ -151,7 +151,7 @@ export function createLoadingOverlay ({ text, timeout }) {
    *
    * @returns {boolean}
    */
-  function hasTimedOut () {
+  function hasTimedOut() {
     return timedOut
   }
 
@@ -161,7 +161,7 @@ export function createLoadingOverlay ({ text, timeout }) {
    * @param {() => void} listener
    * @returns {() => void} Stops calling the listener.
    */
-  function onDismiss (listener) {
+  function onDismiss(listener) {
     dismissListeners.add(listener)
     return () => dismissListeners.delete(listener)
   }

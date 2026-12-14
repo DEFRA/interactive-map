@@ -10,7 +10,7 @@ const TOLERANCE = 50 // pixels
  * @param {Element | null} [containerEl] - defaults to the app's main element
  * @returns {TooltipSide}
  */
-export function getTooltipPosition (triggerEl, containerEl) {
+export function getTooltipPosition(triggerEl, containerEl) {
   if (!triggerEl) {
     return 'bottom'
   }
@@ -21,7 +21,9 @@ export function getTooltipPosition (triggerEl, containerEl) {
 
   const triggerRect = triggerEl.getBoundingClientRect()
   // A tooltip's trigger is always inside the app's main element
-  const containerRect = /** @type {Element} */ (containerEl).getBoundingClientRect()
+  const containerRect = /** @type {Element} */ (
+    containerEl
+  ).getBoundingClientRect()
 
   const space = {
     top: triggerRect.top - containerRect.top,
@@ -31,14 +33,19 @@ export function getTooltipPosition (triggerEl, containerEl) {
   }
 
   // Step 1: Find the actual smallest space
-  const entries = /** @type {Array<[TooltipSide, number]>} */ (Object.entries(space))
+  const entries = /** @type {Array<[TooltipSide, number]>} */ (
+    Object.entries(space)
+  )
   entries.sort(([, a], [, b]) => a - b)
   const [leastSide, leastValue] = entries[0]
 
   // Step 2: Prefer horizontal if it's close in smallness
-  if ((leastSide === 'top' || leastSide === 'bottom')) {
+  if (leastSide === 'top' || leastSide === 'bottom') {
     for (const [side, value] of entries) {
-      if ((side === 'left' || side === 'right') && Math.abs(value - leastValue) <= TOLERANCE) {
+      if (
+        (side === 'left' || side === 'right') &&
+        Math.abs(value - leastValue) <= TOLERANCE
+      ) {
         return side === 'left' ? 'right' : 'left' // show on opposite side
       }
     }

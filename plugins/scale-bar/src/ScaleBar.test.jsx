@@ -55,8 +55,12 @@ describe('ScaleBar', () => {
       renderScaleBar()
       const label = document.querySelector('.im-c-scale-bar__label')
       const spoken = [...label.childNodes]
-        .filter(node => node.nodeType === Node.TEXT_NODE || node.getAttribute('aria-hidden') !== 'true')
-        .map(node => node.textContent)
+        .filter(
+          (node) =>
+            node.nodeType === Node.TEXT_NODE ||
+            node.getAttribute('aria-hidden') !== 'true'
+        )
+        .map((node) => node.textContent)
         .join('')
       expect(spoken).toMatch(/^Scale bar: \d+ (metres?|kilometres?)$/)
     })
@@ -66,8 +70,10 @@ describe('ScaleBar', () => {
 
       // The full unit (e.g., "metres") should be visually hidden but present
       const hiddenElements = document.querySelectorAll('.im-u-visually-hidden')
-      const hasUnitText = Array.from(hiddenElements).some(el =>
-        el.textContent.includes('metre') || el.textContent.includes('kilometre')
+      const hasUnitText = Array.from(hiddenElements).some(
+        (el) =>
+          el.textContent.includes('metre') ||
+          el.textContent.includes('kilometre')
       )
       expect(hasUnitText).toBe(true)
     })
@@ -105,8 +111,10 @@ describe('ScaleBar', () => {
       renderScaleBar({ pluginConfig: { units: 'metric' } })
 
       const hiddenElements = document.querySelectorAll('.im-u-visually-hidden')
-      const hasMetricUnit = Array.from(hiddenElements).some(el =>
-        el.textContent.includes('metre') || el.textContent.includes('kilometre')
+      const hasMetricUnit = Array.from(hiddenElements).some(
+        (el) =>
+          el.textContent.includes('metre') ||
+          el.textContent.includes('kilometre')
       )
       expect(hasMetricUnit).toBe(true)
     })
@@ -115,11 +123,12 @@ describe('ScaleBar', () => {
       renderScaleBar({ pluginConfig: { units: 'imperial' } })
 
       const hiddenElements = document.querySelectorAll('.im-u-visually-hidden')
-      const hasImperialUnit = Array.from(hiddenElements).some(el =>
-        el.textContent.includes('mile') ||
-        el.textContent.includes('yard') ||
-        el.textContent.includes('feet') ||
-        el.textContent.includes('foot')
+      const hasImperialUnit = Array.from(hiddenElements).some(
+        (el) =>
+          el.textContent.includes('mile') ||
+          el.textContent.includes('yard') ||
+          el.textContent.includes('feet') ||
+          el.textContent.includes('foot')
       )
       expect(hasImperialUnit).toBe(true)
     })

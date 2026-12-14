@@ -12,13 +12,14 @@
 }
 
 // Scope all Calcite variables to only work inside Esri/Calcite components
-:root:not(.esri-ui):not([class*="calcite"]):not([class*="esri"]) {
+:root:not(.esri-ui):not([class*='calcite']):not([class*='esri']) {
   --calcite-font-family: inherit !important;
   --calcite-sans-family: inherit !important;
 }
 
 // Prevent body/html from inheriting Calcite styles
-body, html {
+body,
+html {
   font-family: inherit !important;
   text-rendering: auto !important;
   -webkit-font-smoothing: auto !important;
@@ -33,7 +34,7 @@ body, html {
 }
 
 // Prevent .calcite-typography from affecting anything outside map
-:not(.esri-view):not(.esri-ui):not([class*="calcite"]):not([class*="esri"]) {
+:not(.esri-view):not(.esri-ui):not([class*='calcite']):not([class*='esri']) {
   &.calcite-typography,
   & .calcite-typography {
     font-family: inherit !important;

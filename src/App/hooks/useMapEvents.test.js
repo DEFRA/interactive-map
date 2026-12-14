@@ -39,8 +39,14 @@ describe('useMapEvents', () => {
     renderHook(() => useMapEvents(eventMap))
 
     expect(mockEventBus.on).toHaveBeenCalledTimes(2)
-    expect(mockEventBus.on).toHaveBeenCalledWith(EVENTS.MAP_CLICK, expect.any(Function))
-    expect(mockEventBus.on).toHaveBeenCalledWith('map:zoom', expect.any(Function))
+    expect(mockEventBus.on).toHaveBeenCalledWith(
+      EVENTS.MAP_CLICK,
+      expect.any(Function)
+    )
+    expect(mockEventBus.on).toHaveBeenCalledWith(
+      'map:zoom',
+      expect.any(Function)
+    )
   })
 
   it('calls callbacks when events are triggered', () => {
@@ -79,10 +85,9 @@ describe('useMapEvents', () => {
     const callback1 = jest.fn()
     const callback2 = jest.fn()
 
-    const { rerender } = renderHook(
-      ({ eventMap }) => useMapEvents(eventMap),
-      { initialProps: { eventMap: { [EVENTS.MAP_CLICK]: callback1 } } }
-    )
+    const { rerender } = renderHook(({ eventMap }) => useMapEvents(eventMap), {
+      initialProps: { eventMap: { [EVENTS.MAP_CLICK]: callback1 } }
+    })
 
     expect(mockEventBus.on).toHaveBeenCalledTimes(1)
 
@@ -90,7 +95,10 @@ describe('useMapEvents', () => {
 
     expect(mockEventBus.off).toHaveBeenCalledTimes(1)
     expect(mockEventBus.on).toHaveBeenCalledTimes(2)
-    expect(mockEventBus.on).toHaveBeenCalledWith('map:zoom', expect.any(Function))
+    expect(mockEventBus.on).toHaveBeenCalledWith(
+      'map:zoom',
+      expect.any(Function)
+    )
   })
 
   it('handles empty eventMap', () => {

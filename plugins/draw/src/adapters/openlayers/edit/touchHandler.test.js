@@ -1,7 +1,18 @@
 import { createTouchHandler } from './touchHandler.js'
-import { createFakeMap, createContainer, polygonFeature, domEvent } from '../__helpers__/harness.js'
+import {
+  createFakeMap,
+  createContainer,
+  polygonFeature,
+  domEvent
+} from '../__helpers__/harness.js'
 
-const RING = [[0, 0], [100, 0], [100, 100], [0, 100], [0, 0]]
+const RING = [
+  [0, 0],
+  [100, 0],
+  [100, 100],
+  [0, 100],
+  [0, 0]
+]
 
 // Guard-path tests only — the happy touch-drag and tap flows are covered through EditMode
 const setup = (stateOverrides = {}, { snap = null } = {}) => {
@@ -11,7 +22,12 @@ const setup = (stateOverrides = {}, { snap = null } = {}) => {
     olFeature: polygonFeature(RING),
     selectedVertexIndex: 1,
     selectedVertexType: 'vertex',
-    vertices: [[0, 0], [100, 0], [100, 100], [0, 100]],
+    vertices: [
+      [0, 0],
+      [100, 0],
+      [100, 100],
+      [0, 100]
+    ],
     midpoints: [],
     interfaceType: 'touch',
     ...stateOverrides
@@ -19,19 +35,35 @@ const setup = (stateOverrides = {}, { snap = null } = {}) => {
   const setState = jest.fn((updates) => Object.assign(state, updates))
   const onVertexMoved = jest.fn()
   const onTap = jest.fn()
-  const handler = createTouchHandler({ map, container, getState: () => state, setState, onVertexMoved, onTap, colors: {}, snap })
+  const handler = createTouchHandler({
+    map,
+    container,
+    getState: () => state,
+    setState,
+    onVertexMoved,
+    onTap,
+    colors: {},
+    snap
+  })
   const grip = container.querySelector('[data-im-draw-touch-target] circle')
-  const touch = (type, x, y) => grip.dispatchEvent(domEvent(type, {
-    touches: [{ clientX: x, clientY: y }],
-    changedTouches: [{ clientX: x, clientY: y }]
-  }))
+  const touch = (type, x, y) =>
+    grip.dispatchEvent(
+      domEvent(type, {
+        touches: [{ clientX: x, clientY: y }],
+        changedTouches: [{ clientX: x, clientY: y }]
+      })
+    )
   return { map, container, state, handler, onVertexMoved, onTap, touch, grip }
 }
 
-afterEach(() => { document.body.innerHTML = '' })
+afterEach(() => {
+  document.body.innerHTML = ''
+})
 
 test('touching the target with nothing selected starts neither a drag nor a tap', () => {
-  const { state, handler, touch, onVertexMoved, onTap } = setup({ selectedVertexIndex: -1 })
+  const { state, handler, touch, onVertexMoved, onTap } = setup({
+    selectedVertexIndex: -1
+  })
   touch('touchstart', 100, 0)
   touch('touchmove', 120, 10)
   touch('touchend', 120, 10)
@@ -75,7 +107,10 @@ test('the offset target hides when its vertex cannot be projected', () => {
 // visibly "jumps" to the snap candidate, not the target. Once the drag actually ends, the
 // target re-syncs to the vertex's own final (possibly snapped) position, collapsing the gap.
 test('the offset target tracks the raw touch point while dragging, then snaps to the vertex on release', () => {
-  const snap = { apply: jest.fn((c) => [c[0] + 5, c[1]]), hideIndicator: jest.fn() }
+  const snap = {
+    apply: jest.fn((c) => [c[0] + 5, c[1]]),
+    hideIndicator: jest.fn()
+  }
   const { container, handler, touch } = setup({}, { snap })
   handler.updateTargetPosition()
   touch('touchstart', 100, 0)
@@ -93,7 +128,10 @@ test('the offset target tracks the raw touch point while dragging, then snaps to
 // etc.) must resync the target exactly like touchend does — without this listener a
 // cancelled drag left the target stuck wherever the last touchmove put it.
 test('touchcancel resyncs the target the same way touchend does', () => {
-  const snap = { apply: jest.fn((c) => [c[0] + 5, c[1]]), hideIndicator: jest.fn() }
+  const snap = {
+    apply: jest.fn((c) => [c[0] + 5, c[1]]),
+    hideIndicator: jest.fn()
+  }
   const { container, handler, touch, grip } = setup({}, { snap })
   handler.updateTargetPosition()
   touch('touchstart', 100, 0)
@@ -101,13 +139,21 @@ test('touchcancel resyncs the target the same way touchend does', () => {
   const target = container.querySelector('[data-im-draw-touch-target]')
   expect(target.style.left).toBe('120px') // tracking the finger mid-drag
 
-  grip.dispatchEvent(domEvent('touchcancel', { touches: [{ clientX: 120, clientY: 10 }], changedTouches: [{ clientX: 120, clientY: 10 }] }))
+  grip.dispatchEvent(
+    domEvent('touchcancel', {
+      touches: [{ clientX: 120, clientY: 10 }],
+      changedTouches: [{ clientX: 120, clientY: 10 }]
+    })
+  )
   expect(target.style.left).toBe('125px') // re-synced to the vertex's actual final position
   handler.destroy()
 })
 
 test('a drag applies snapping to the moved coordinate when a snap manager is active', () => {
-  const snap = { apply: jest.fn((c) => [c[0] + 5, c[1]]), hideIndicator: jest.fn() }
+  const snap = {
+    apply: jest.fn((c) => [c[0] + 5, c[1]]),
+    hideIndicator: jest.fn()
+  }
   const { state, handler, touch } = setup({}, { snap })
   handler.updateTargetPosition()
   touch('touchstart', 100, 0)
@@ -129,8 +175,12 @@ test('a drag applies snapping to the moved coordinate when a snap manager is act
 
 test('a touch that drifts too far before lifting is not treated as a tap', () => {
   const { container, handler, onTap } = setup({ selectedVertexIndex: -1 })
-  container.dispatchEvent(domEvent('touchstart', { touches: [{ clientX: 10, clientY: 10 }] }))
-  container.dispatchEvent(domEvent('touchend', { changedTouches: [{ clientX: 60, clientY: 60 }] })) // moved past the tap threshold
+  container.dispatchEvent(
+    domEvent('touchstart', { touches: [{ clientX: 10, clientY: 10 }] })
+  )
+  container.dispatchEvent(
+    domEvent('touchend', { changedTouches: [{ clientX: 60, clientY: 60 }] })
+  ) // moved past the tap threshold
   expect(onTap).not.toHaveBeenCalled()
   handler.destroy()
 })
@@ -159,18 +209,45 @@ test('the CSS transform reflects a scaled viewport when element widths are measu
   const container = createContainer()
   const vp = map.getViewport()
   Object.defineProperty(vp, 'offsetWidth', { value: 200, configurable: true })
-  Object.defineProperty(container, 'offsetWidth', { value: 100, configurable: true })
-  vp.getBoundingClientRect = () => ({ width: 300, height: 300, left: 0, top: 0 })
-  container.getBoundingClientRect = () => ({ width: 100, height: 100, left: 0, top: 0 })
+  Object.defineProperty(container, 'offsetWidth', {
+    value: 100,
+    configurable: true
+  })
+  vp.getBoundingClientRect = () => ({
+    width: 300,
+    height: 300,
+    left: 0,
+    top: 0
+  })
+  container.getBoundingClientRect = () => ({
+    width: 100,
+    height: 100,
+    left: 0,
+    top: 0
+  })
   const state = {
     olFeature: polygonFeature(RING),
     selectedVertexIndex: 1,
     selectedVertexType: 'vertex',
-    vertices: [[0, 0], [100, 0], [100, 100], [0, 100]],
+    vertices: [
+      [0, 0],
+      [100, 0],
+      [100, 100],
+      [0, 100]
+    ],
     midpoints: [],
     interfaceType: 'touch'
   }
-  const handler = createTouchHandler({ map, container, getState: () => state, setState: jest.fn(), onVertexMoved: jest.fn(), onTap: jest.fn(), colors: {}, snap: null })
+  const handler = createTouchHandler({
+    map,
+    container,
+    getState: () => state,
+    setState: jest.fn(),
+    onVertexMoved: jest.fn(),
+    onTap: jest.fn(),
+    colors: {},
+    snap: null
+  })
   handler.updateTargetPosition() // vertex [100,0] -> pixel {100,0} -> scale 1.5 -> css left 150px
   const target = container.querySelector('[data-im-draw-touch-target]')
   expect(target.style.left).toBe('150px')

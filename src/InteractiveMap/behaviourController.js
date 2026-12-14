@@ -21,13 +21,15 @@ import { EVENTS } from '../config/events.js'
  *   mode ("buttonFirst", "mapOnly", "inline", "hybrid") and the `mapViewQueryParam`.
  * @returns {boolean} True if the component should be loaded.
  */
-function shouldLoadComponent (config) {
+function shouldLoadComponent(config) {
   const { id, behaviour } = config
   const hasViewParam = getQueryParam(config.mapViewQueryParam) === id // NOSONAR: not always false; the types are string | null and string | undefined, so both sides can be the same string
 
-  return ['mapOnly', 'inline'].includes(behaviour) ||
+  return (
+    ['mapOnly', 'inline'].includes(behaviour) ||
     (behaviour === 'hybrid' && !isHybridFullscreen(config)) ||
     hasViewParam
+  )
 }
 
 /**
@@ -40,12 +42,14 @@ function shouldLoadComponent (config) {
  *   methods that load, show, hide and remove the component.
  * @returns {(() => void) | null} Cleanup function for hybrid media query listener.
  */
-function setupBehavior (mapInstance) {
+function setupBehavior(mapInstance) {
   const { behaviour, hybridWidth, maxMobileWidth } = mapInstance.config
 
   if (behaviour === 'buttonFirst') {
     // The constructor creates the breakpoint detector before it sets up the behaviour
-    const breakpointDetector = /** @type {BreakpointDetector} */ (mapInstance._breakpointDetector)
+    const breakpointDetector = /** @type {BreakpointDetector} */ (
+      mapInstance._breakpointDetector
+    )
     breakpointDetector.subscribe(() => {
       if (shouldLoadComponent(mapInstance.config)) {
         mapInstance.loadApp() // NOSONAR: not handled here; loadApp reports the failure and rethrows it
@@ -68,7 +72,9 @@ function setupBehavior (mapInstance) {
         } else {
           // Map is showing - update DOM state for fullscreen/inline transition
           const { isFullscreen } = updateDOMState(mapInstance)
-          mapInstance.eventBus.emit(EVENTS.APP_FULLSCREEN_CHANGE, { isFullscreen })
+          mapInstance.eventBus.emit(EVENTS.APP_FULLSCREEN_CHANGE, {
+            isFullscreen
+          })
         }
       } else if (mapInstance._root) {
         mapInstance.hideApp()
@@ -86,7 +92,4 @@ function setupBehavior (mapInstance) {
   return null
 }
 
-export {
-  setupBehavior,
-  shouldLoadComponent
-}
+export { setupBehavior, shouldLoadComponent }

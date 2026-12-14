@@ -26,7 +26,7 @@ const MAX_MAPLIBRE_ZOOM = 24
 // ─── Zoom ─────────────────────────────────────────────────────────────────────
 
 /** @type {ZoomRangeConverter} */
-const unchanged = spec => spec
+const unchanged = (spec) => spec
 
 /**
  * Converts an API zoom, which datasets use, to MapLibre's own. They only differ on a map in EPSG:27700.
@@ -34,9 +34,14 @@ const unchanged = spec => spec
  * @param {MaplibreDatasetsProvider} mapProvider
  * @returns {ZoomConverter}
  */
-const createZoomConverter = (mapProvider) => mapProvider.zoomOffset
-  ? zoom => Math.min(Math.max(mapProvider.toMapLibreZoom(zoom), MIN_MAPLIBRE_ZOOM), MAX_MAPLIBRE_ZOOM)
-  : zoom => zoom
+const createZoomConverter = (mapProvider) =>
+  mapProvider.zoomOffset
+    ? (zoom) =>
+        Math.min(
+          Math.max(mapProvider.toMapLibreZoom(zoom), MIN_MAPLIBRE_ZOOM),
+          MAX_MAPLIBRE_ZOOM
+        )
+    : (zoom) => zoom
 
 /**
  * @template {ZoomRange} T
@@ -58,7 +63,7 @@ const convertZoomRange = (spec, convertZoom) => ({
  */
 const createSourceZoomRangeConverter = (mapProvider) => {
   const convertZoom = createZoomConverter(mapProvider)
-  return spec => convertZoomRange(spec, convertZoom)
+  return (spec) => convertZoomRange(spec, convertZoom)
 }
 
 /**
@@ -71,16 +76,21 @@ const createSourceZoomRangeConverter = (mapProvider) => {
  */
 const createLayerZoomRangeConverter = (mapProvider) => {
   const convertZoom = createZoomConverter(mapProvider)
-  return spec => {
+  return (spec) => {
     const { maxzoom, ...converted } = convertZoomRange(spec, convertZoom)
-    return /** @type {typeof spec} */ (maxzoom === undefined || maxzoom >= MAX_MAPLIBRE_ZOOM ? converted : { ...converted, maxzoom })
+    return /** @type {typeof spec} */ (
+      maxzoom === undefined || maxzoom >= MAX_MAPLIBRE_ZOOM
+        ? converted
+        : { ...converted, maxzoom }
+    )
   }
 }
 
 // ─── Source ───────────────────────────────────────────────────────────────────
 
 /** @param {{ crs?: string }} mapProvider */
-export const isLngLatMap = (mapProvider) => !mapProvider.crs || mapProvider.crs === 'EPSG:4326'
+export const isLngLatMap = (mapProvider) =>
+  !mapProvider.crs || mapProvider.crs === 'EPSG:4326'
 
 // Each source's pending GeoJSON URL fetch. Replacing the source, or its data, makes a fetch stale.
 /** @type {WeakMap<GeoJSONSource, object>} */
@@ -109,21 +119,31 @@ const populateFromUrl = (mapProvider, sourceId, url) => {
   const fetchToken = {}
   pendingFetches.set(source, fetchToken)
   const request = mapProvider.transformRequest?.(url, 'Source')
-  fetch(request?.url ?? url, { headers: request?.headers, credentials: request?.credentials })
-    .then(response => {
+  fetch(request?.url ?? url, {
+    headers: request?.headers,
+    credentials: request?.credentials
+  })
+    .then((response) => {
       if (!response.ok) {
         throw new Error(`${response.status} ${response.statusText}`)
       }
       return response.json()
     })
     .then((/** @type {FeatureCollection} */ geojson) => {
-      if (pendingFetches.get(source) !== fetchToken || map.getSource(sourceId) !== source) {
+      if (
+        pendingFetches.get(source) !== fetchToken ||
+        map.getSource(sourceId) !== source
+      ) {
         return
       }
       pendingFetches.delete(source)
       source.setData(mapProvider.geojsonToLngLat(geojson)) // NOSONAR: this promise only signals completion and cannot reject; MapLibre reports failures through the map's error event
     })
-    .catch((/** @type {Error} */ error) => logger.warn(`MapLibre datasets adapter: failed to fetch geojson for source "${sourceId}" — ${error.message}`))
+    .catch((/** @type {Error} */ error) =>
+      logger.warn(
+        `MapLibre datasets adapter: failed to fetch geojson for source "${sourceId}" — ${error.message}`
+      )
+    )
 }
 
 /**
@@ -150,7 +170,10 @@ const addSource = (mapProvider, sourceId, source) => {
     populateFromUrl(mapProvider, sourceId, source.data)
     return
   }
-  map.addSource(sourceId, { ...source, data: mapProvider.geojsonToLngLat(source.data) })
+  map.addSource(sourceId, {
+    ...source,
+    data: mapProvider.geojsonToLngLat(source.data)
+  })
 }
 
 // ─── Fill layer ───────────────────────────────────────────────────────────────
@@ -163,17 +186,38 @@ const addSource = (mapProvider, sourceId, source) => {
  * @param {number} [pixelRatio]
  * @param {ZoomRangeConverter} [toMapLibreZoomRange]
  */
-export const addFillLayer = (map, registryDataset, mapStyleId, patternRegistry, pixelRatio = 1, toMapLibreZoomRange = unchanged) => {
+export const addFillLayer = (
+  map,
+  registryDataset,
+  mapStyleId,
+  patternRegistry,
+  pixelRatio = 1,
+  toMapLibreZoomRange = unchanged
+) => {
   const { hasFill, fillLayerId } = registryDataset
   if (!(hasFill && fillLayerId) || map.getLayer(fillLayerId)) {
     return
   }
-  const patternImageId = patternRegistry.getPatternImageId(registryDataset.style, mapStyleId, pixelRatio)
+  const patternImageId = patternRegistry.getPatternImageId(
+    registryDataset.style,
+    mapStyleId,
+    pixelRatio
+  )
   const paint = patternImageId
-    ? { 'fill-pattern': patternImageId, 'fill-opacity': registryDataset.opacity }
-    : { 'fill-color': getValueForStyle(registryDataset.style.fill, mapStyleId), 'fill-opacity': registryDataset.opacity }
+    ? {
+        'fill-pattern': patternImageId,
+        'fill-opacity': registryDataset.opacity
+      }
+    : {
+        'fill-color': getValueForStyle(registryDataset.style.fill, mapStyleId),
+        'fill-opacity': registryDataset.opacity
+      }
   // The layer is in the style spec's form (the dataset's filter is a style spec expression)
-  map.addLayer(/** @type {AddLayerObject} */ (toMapLibreZoomRange(registryDataset.getFillSource(paint))))
+  map.addLayer(
+    /** @type {AddLayerObject} */ (
+      toMapLibreZoomRange(registryDataset.getFillSource(paint))
+    )
+  )
 }
 
 // ─── Stroke layer ─────────────────────────────────────────────────────────────
@@ -184,7 +228,12 @@ export const addFillLayer = (map, registryDataset, mapStyleId, patternRegistry, 
  * @param {string} mapStyleId
  * @param {ZoomRangeConverter} [toMapLibreZoomRange]
  */
-export const addStrokeLayer = (map, registryDataset, mapStyleId, toMapLibreZoomRange = unchanged) => {
+export const addStrokeLayer = (
+  map,
+  registryDataset,
+  mapStyleId,
+  toMapLibreZoomRange = unchanged
+) => {
   const { hasStroke, strokeLayerId } = registryDataset
 
   // A dataset with a stroke has a stroke layer id
@@ -195,11 +244,15 @@ export const addStrokeLayer = (map, registryDataset, mapStyleId, toMapLibreZoomR
     'line-color': getValueForStyle(registryDataset.style.stroke, mapStyleId),
     'line-width': registryDataset.style.strokeWidth,
     'line-opacity': registryDataset.opacity,
-    ...(registryDataset.style.strokeDashArray ? { 'line-dasharray': registryDataset.style.strokeDashArray } : {})
+    ...(registryDataset.style.strokeDashArray
+      ? { 'line-dasharray': registryDataset.style.strokeDashArray }
+      : {})
   }
   const strokeSource = registryDataset.getStrokeSource(paint)
   // The layer is in the style spec's form (the dataset's filter is a style spec expression)
-  map.addLayer(/** @type {AddLayerObject} */ (toMapLibreZoomRange(strokeSource)))
+  map.addLayer(
+    /** @type {AddLayerObject} */ (toMapLibreZoomRange(strokeSource))
+  )
 }
 
 // ─── Symbol layer ─────────────────────────────────────────────────────────────
@@ -211,17 +264,46 @@ export const addStrokeLayer = (map, registryDataset, mapStyleId, toMapLibreZoomR
  * @param {SymbolRegistry} symbolRegistry
  * @param {number} pixelRatio
  */
-export const addSymbolLayer = (mapProvider, registryDataset, mapStyle, symbolRegistry, pixelRatio) => {
+export const addSymbolLayer = (
+  mapProvider,
+  registryDataset,
+  mapStyle,
+  symbolRegistry,
+  pixelRatio
+) => {
   const { map } = mapProvider
   const { hasSymbol, symbolLayerId } = registryDataset
-  if (!hasSymbol || !symbolRegistry || !symbolLayerId || map.getLayer(symbolLayerId)) { return }
+  if (
+    !hasSymbol ||
+    !symbolRegistry ||
+    !symbolLayerId ||
+    map.getLayer(symbolLayerId)
+  ) {
+    return
+  }
   const symbolDef = symbolRegistry.getSymbolDef(registryDataset.style)
-  if (!symbolDef) { return }
-  const imageId = symbolRegistry.getSymbolImageId(registryDataset.style, mapStyle, 'normal', pixelRatio)
-  if (!imageId) { return }
-  const symbolSource = registryDataset.getSymbolSource(imageId, mapProvider.getSymbolIconLayout(symbolDef))
+  if (!symbolDef) {
+    return
+  }
+  const imageId = symbolRegistry.getSymbolImageId(
+    registryDataset.style,
+    mapStyle,
+    'normal',
+    pixelRatio
+  )
+  if (!imageId) {
+    return
+  }
+  const symbolSource = registryDataset.getSymbolSource(
+    imageId,
+    mapProvider.getSymbolIconLayout(symbolDef)
+  )
   // The layer is in the style spec's form (the dataset's filter is a style spec expression)
-  map.addLayer(/** @type {AddLayerObject} */ (createLayerZoomRangeConverter(mapProvider)(symbolSource)))
+  map.addLayer(
+    /** @type {AddLayerObject} */ (
+      createLayerZoomRangeConverter(mapProvider)(symbolSource)
+    )
+  )
 }
 
 // ─── Dataset layers ───────────────────────────────────────────────────────────
@@ -238,22 +320,53 @@ export const addSymbolLayer = (mapProvider, registryDataset, mapStyle, symbolReg
  * @param {number} pixelRatio - Device pixel ratio × map size scale factor
  * @returns {string | undefined} sourceId (undefined for a sublayer, whose dataset owns the source)
  */
-export const addDatasetLayers = (mapProvider, registryDataset, mapStyle, symbolRegistry, patternRegistry, pixelRatio) => {
+export const addDatasetLayers = (
+  mapProvider,
+  registryDataset,
+  mapStyle,
+  symbolRegistry,
+  patternRegistry,
+  pixelRatio
+) => {
   const { map } = mapProvider
   const { sourceId, source } = registryDataset
   if (source && !map.getSource(sourceId)) {
     // Known issue: a single `tiles` URL string is passed on as is, though MapLibre expects an array
-    addSource(mapProvider, sourceId, /** @type {SourceSpecification} */ (source))
+    addSource(
+      mapProvider,
+      sourceId,
+      /** @type {SourceSpecification} */ (source)
+    )
   }
   const mapStyleId = mapStyle.id
-  addSymbolLayer(mapProvider, registryDataset, mapStyle, symbolRegistry, pixelRatio)
+  addSymbolLayer(
+    mapProvider,
+    registryDataset,
+    mapStyle,
+    symbolRegistry,
+    pixelRatio
+  )
   const toMapLibreZoomRange = createLayerZoomRangeConverter(mapProvider)
-  addFillLayer(map, registryDataset, mapStyleId, patternRegistry, pixelRatio, toMapLibreZoomRange)
+  addFillLayer(
+    map,
+    registryDataset,
+    mapStyleId,
+    patternRegistry,
+    pixelRatio,
+    toMapLibreZoomRange
+  )
   addStrokeLayer(map, registryDataset, mapStyleId, toMapLibreZoomRange)
 
   if (registryDataset.sublayers?.length) {
-    registryDataset.sublayers.forEach(sublayer => {
-      addDatasetLayers(mapProvider, sublayer, mapStyle, symbolRegistry, patternRegistry, pixelRatio)
+    registryDataset.sublayers.forEach((sublayer) => {
+      addDatasetLayers(
+        mapProvider,
+        sublayer,
+        mapStyle,
+        symbolRegistry,
+        patternRegistry,
+        pixelRatio
+      )
     })
     return sourceId
   }

@@ -18,7 +18,7 @@ const HALF_SIZE = SIZES.touchTargetSize / 2
  * Generate SVG touch target HTML string based on configured size
  * @returns {string} SVG HTML
  */
-function generateSvgHtml () {
+function generateSvgHtml() {
   const size = SIZES.touchTargetSize
   return `
     <svg width='${size}' height='${size}' viewBox='0 0 48 48' fill-rule='evenodd'
@@ -37,10 +37,14 @@ function generateSvgHtml () {
 export const createTouchTarget = (container) => {
   // Casts: the element with this attribute is the touch target's svg element, and it exists once the
   // markup has been inserted
-  let element = /** @type {SVGElement | null} */ (container.querySelector('[data-im-draw-touch-target]'))
+  let element = /** @type {SVGElement | null} */ (
+    container.querySelector('[data-im-draw-touch-target]')
+  )
   if (!element) {
     container.insertAdjacentHTML('beforeend', generateSvgHtml())
-    element = /** @type {SVGElement} */ (container.querySelector('[data-im-draw-touch-target]'))
+    element = /** @type {SVGElement} */ (
+      container.querySelector('[data-im-draw-touch-target]')
+    )
     // Set through the element rather than a style attribute, which a Content Security Policy
     // without 'unsafe-inline' blocks
     Object.assign(element.style, {
@@ -104,8 +108,11 @@ export const isOnTouchTarget = (element) => {
     return false
   }
   // Cast: an event target inside the map is a node. ownerSVGElement is read from an element in an svg.
-  const parent = /** @type {(ParentNode & { ownerSVGElement?: SVGSVGElement | null }) | null} */ (
-    /** @type {Node} */ (element).parentNode
+  const parent =
+    /** @type {(ParentNode & { ownerSVGElement?: SVGSVGElement | null }) | null} */ (
+      /** @type {Node} */ (element).parentNode
+    )
+  return (
+    parent instanceof globalThis.SVGElement || parent?.ownerSVGElement != null
   )
-  return (parent instanceof globalThis.SVGElement) || (parent?.ownerSVGElement != null)
 }

@@ -2,8 +2,15 @@ import { createHarness } from './__helpers__/harness.js'
 import { MAPBOX_DRAW_EVENTS } from '../../drawEvents.js'
 
 describe('keyboardHandlers', () => {
-  const keydown = (ctx, state, key, extra = {}) => ctx.onKeydown(state, { key, preventDefault: jest.fn(), stopPropagation: jest.fn(), ...extra })
-  const keyup = (ctx, state, key) => ctx.onKeyup(state, { key, stopPropagation: jest.fn() })
+  const keydown = (ctx, state, key, extra = {}) =>
+    ctx.onKeydown(state, {
+      key,
+      preventDefault: jest.fn(),
+      stopPropagation: jest.fn(),
+      ...extra
+    })
+  const keyup = (ctx, state, key) =>
+    ctx.onKeyup(state, { key, stopPropagation: jest.fn() })
 
   // stopIfGlobalAltKey's own branches are covered by src/utils/globalAltShortcuts.test.js —
   // this just checks onKeyup only calls it once a vertex/midpoint is actually selected, same
@@ -11,7 +18,12 @@ describe('keyboardHandlers', () => {
   // no local meaning to protect, so the app-wide map-label shortcuts should keep working.
   test('shadows Alt+Enter/Alt+Arrow from the app-wide label shortcuts only while something is selected', () => {
     const { ctx, state } = createHarness()
-    const altEnter = (extra) => ({ key: 'Enter', altKey: true, stopPropagation: jest.fn(), ...extra })
+    const altEnter = (extra) => ({
+      key: 'Enter',
+      altKey: true,
+      stopPropagation: jest.fn(),
+      ...extra
+    })
 
     const whileSelected = altEnter()
     ctx.onKeyup({ ...state, selectedVertexIndex: 0 }, whileSelected)
@@ -37,7 +49,9 @@ describe('keyboardHandlers', () => {
   test('space selects the first vertex, or does nothing when a vertex is selected or there are none', () => {
     const { ctx, state, map } = createHarness()
     map._snapInstance = { status: true, snapStatus: true, snapCoords: [1, 1] }
-    const updateSpy = jest.spyOn(ctx, 'updateVertex').mockImplementation(() => {})
+    const updateSpy = jest
+      .spyOn(ctx, 'updateVertex')
+      .mockImplementation(() => {})
     keydown(ctx, state, ' ')
     expect(state.isPanEnabled).toBe(false)
     expect(updateSpy).toHaveBeenCalledTimes(1)
@@ -46,7 +60,13 @@ describe('keyboardHandlers', () => {
     expect(updateSpy).toHaveBeenCalledTimes(1)
 
     map._snapInstance = null // no snap indicator to clear
-    const s = { ...state, featureId: 'missing', vertices: [], selectedVertexIndex: -1, isPanEnabled: true }
+    const s = {
+      ...state,
+      featureId: 'missing',
+      vertices: [],
+      selectedVertexIndex: -1,
+      isPanEnabled: true
+    }
     keydown(ctx, s, ' ')
     expect(s.isPanEnabled).toBe(true)
   })
@@ -70,11 +90,25 @@ describe('keyboardHandlers', () => {
 
   test('an arrow key on a midpoint inserts a vertex; guards a missing feature or out-of-range vertex', () => {
     const { ctx, state } = createHarness()
-    const insertSpy = jest.spyOn(ctx, 'insertVertex').mockImplementation(() => {})
-    keydown(ctx, { ...state, selectedVertexIndex: state.vertices.length, selectedVertexType: 'midpoint' }, 'ArrowRight')
+    const insertSpy = jest
+      .spyOn(ctx, 'insertVertex')
+      .mockImplementation(() => {})
+    keydown(
+      ctx,
+      {
+        ...state,
+        selectedVertexIndex: state.vertices.length,
+        selectedVertexType: 'midpoint'
+      },
+      'ArrowRight'
+    )
     expect(insertSpy).toHaveBeenCalled()
 
-    keydown(ctx, { ...state, featureId: 'missing', selectedVertexIndex: 0 }, 'ArrowRight')
+    keydown(
+      ctx,
+      { ...state, featureId: 'missing', selectedVertexIndex: 0 },
+      'ArrowRight'
+    )
     keydown(ctx, { ...state, selectedVertexIndex: 99 }, 'ArrowRight')
     expect(ctx.map._undoStack.length).toBe(0)
   })
@@ -85,12 +119,17 @@ describe('keyboardHandlers', () => {
   test('alt+arrow steps the selection, Escape clears it, and Cmd/Ctrl+Z undoes', () => {
     const { ctx, state, api } = createHarness()
     state.selectedVertexIndex = 0
-    const updateSpy = jest.spyOn(ctx, 'updateVertex').mockImplementation(() => {})
+    const updateSpy = jest
+      .spyOn(ctx, 'updateVertex')
+      .mockImplementation(() => {})
     keydown(ctx, state, 'ArrowRight', { altKey: true })
     expect(updateSpy).toHaveBeenCalledWith(state, 'ArrowRight')
 
     keydown(ctx, state, 'Escape')
-    expect(api.changeMode).toHaveBeenCalledWith('edit_vertex', expect.objectContaining({ isPanEnabled: true }))
+    expect(api.changeMode).toHaveBeenCalledWith(
+      'edit_vertex',
+      expect.objectContaining({ isPanEnabled: true })
+    )
 
     // An unhandled key (not space/arrow/Escape/undo) falls all the way through harmlessly —
     // unlike editPointMode, Escape returns early here, so this is the only path that reaches
@@ -108,16 +147,27 @@ describe('keyboardHandlers', () => {
     state._keyboardMoveStartPosition = [10, 0]
     state._keyboardMoveStartIndex = 1
     keyup(ctx, state, 'ArrowRight')
-    expect(map._undoStack.pop()).toMatchObject({ type: 'move_vertex', vertexIndex: 1 })
+    expect(map._undoStack.pop()).toMatchObject({
+      type: 'move_vertex',
+      vertexIndex: 1
+    })
     // The committed move is announced, as a mouse drag's is (draw:updated)
-    expect(map.fire).toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.UPDATE, expect.objectContaining({ action: 'change_coordinates' }))
+    expect(map.fire).toHaveBeenCalledWith(
+      MAPBOX_DRAW_EVENTS.UPDATE,
+      expect.objectContaining({ action: 'change_coordinates' })
+    )
 
     map.fire.mockClear()
     keyup(ctx, { ...state, selectedVertexIndex: 1 }, 'ArrowRight') // no active sequence → no undo
     expect(map._undoStack.length).toBe(0)
-    expect(map.fire).not.toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.UPDATE, expect.anything())
+    expect(map.fire).not.toHaveBeenCalledWith(
+      MAPBOX_DRAW_EVENTS.UPDATE,
+      expect.anything()
+    )
 
-    const deleteSpy = jest.spyOn(ctx, 'deleteVertex').mockImplementation(() => {})
+    const deleteSpy = jest
+      .spyOn(ctx, 'deleteVertex')
+      .mockImplementation(() => {})
     keyup(ctx, state, 'Delete')
     expect(deleteSpy).toHaveBeenCalled()
 

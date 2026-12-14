@@ -12,7 +12,11 @@ const quoted = (text) => `'${text}'`
 // is stripped before passing tokens to the registry (e.g. symbolAccentColor → accentColor).
 const SYMBOL_PROP = /^symbol[A-Z]/
 const STRUCTURAL_SYMBOL_PROPS = new Set([
-  'symbolSvgContent', 'symbolViewBox', 'symbolAnchor', 'symbolSize', 'symbolDescription'
+  'symbolSvgContent',
+  'symbolViewBox',
+  'symbolAnchor',
+  'symbolSize',
+  'symbolDescription'
 ])
 
 /**
@@ -50,11 +54,17 @@ export const isStandaloneLabel = (marker) => {
  * @returns {Record<string, V>}
  */
 export const getSymbolStyleColors = (dataset) => {
-  if (!hasSymbol(dataset)) { return {} }
+  if (!hasSymbol(dataset)) {
+    return {}
+  }
   /** @type {Record<string, V>} */
   const tokens = {}
   Object.entries(dataset).forEach(([key, value]) => {
-    if (SYMBOL_PROP.test(key) && !STRUCTURAL_SYMBOL_PROPS.has(key) && value != null) {
+    if (
+      SYMBOL_PROP.test(key) &&
+      !STRUCTURAL_SYMBOL_PROPS.has(key) &&
+      value != null
+    ) {
       // Strip 'symbol' prefix: symbolBackgroundColor → backgroundColor
       const tokenKey = key.charAt(6).toLowerCase() + key.slice(7) // NOSONAR
       tokens[tokenKey] = value
@@ -74,12 +84,17 @@ export const getSymbolStyleColors = (dataset) => {
 export const getSymbolScale = (size) => {
   if (size == null || Object.keys(SYMBOL_SIZES).includes(size)) {
     // A known size here, or null or undefined, which reads undefined and falls back to medium
-    return SYMBOL_SIZES[/** @type {keyof typeof SYMBOL_SIZES} */ (size)] ?? SYMBOL_SIZES.medium
+    return (
+      SYMBOL_SIZES[/** @type {keyof typeof SYMBOL_SIZES} */ (size)] ??
+      SYMBOL_SIZES.medium
+    )
   }
   if (!reportedSizes.has(size)) {
     reportedSizes.add(size)
     const expected = Object.keys(SYMBOL_SIZES).map(quoted).join(', ')
-    logger.warn(`Unknown symbol size "${size}" — expected ${expected}. Using 'medium'.`)
+    logger.warn(
+      `Unknown symbol size "${size}" — expected ${expected}. Using 'medium'.`
+    )
   }
   return SYMBOL_SIZES.medium
 }

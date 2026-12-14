@@ -5,8 +5,16 @@ const MOCK_POINT = { x: 1, y: 2 }
 const MOCK_COORDS = [1, 2]
 
 const createParams = () => {
-  const appState = { layoutRefs: { viewportRef: { current: document.body } }, disabledButtons: new Set() }
-  const pluginState = { dispatch: jest.fn(), selectedFeatures: [], selectedMarkers: [], multiSelect: false }
+  const appState = {
+    layoutRefs: { viewportRef: { current: document.body } },
+    disabledButtons: new Set()
+  }
+  const pluginState = {
+    dispatch: jest.fn(),
+    selectedFeatures: [],
+    selectedMarkers: [],
+    multiSelect: false
+  }
   const clickReadyRef = { current: false }
   return {
     appState,
@@ -16,7 +24,9 @@ const createParams = () => {
     getPluginState: () => pluginState,
     mapState: {
       markers: { remove: jest.fn(), getMarker: jest.fn(() => null) },
-      crossHair: { getDetail: jest.fn(() => ({ point: { x: 0, y: 0 }, coords: [0, 0] })) }
+      crossHair: {
+        getDetail: jest.fn(() => ({ point: { x: 0, y: 0 }, coords: [0, 0] }))
+      }
     },
     buttonConfig: { selectAtTarget: {} },
     events: { MAP_CLICK: EVENTS.MAP_CLICK },
@@ -28,8 +38,13 @@ const createParams = () => {
 describe('attachEvents — keyboard', () => {
   let cleanup = null
 
-  beforeEach(() => { jest.useFakeTimers() })
-  afterEach(() => { cleanup?.(); jest.useRealTimers() })
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+  afterEach(() => {
+    cleanup?.()
+    jest.useRealTimers()
+  })
 
   it('Enter on viewport triggers interaction', () => {
     const params = createParams()
@@ -66,11 +81,17 @@ describe('attachEvents — keyboard', () => {
     cleanup = attachEvents(params)
 
     ;['ctrlKey', 'metaKey', 'shiftKey'].forEach((modifier) => {
-      const keydown = new KeyboardEvent('keydown', { key: 'Enter', [modifier]: true })
+      const keydown = new KeyboardEvent('keydown', {
+        key: 'Enter',
+        [modifier]: true
+      })
       Object.defineProperty(keydown, 'target', { value: document.body })
       document.dispatchEvent(keydown)
 
-      const keyup = new KeyboardEvent('keyup', { key: 'Enter', [modifier]: true })
+      const keyup = new KeyboardEvent('keyup', {
+        key: 'Enter',
+        [modifier]: true
+      })
       Object.defineProperty(keyup, 'target', { value: document.body })
       document.dispatchEvent(keyup)
     })
@@ -104,25 +125,37 @@ describe('attachEvents — keyboard', () => {
 describe('attachEvents — click handling', () => {
   let cleanup = null
 
-  beforeEach(() => { jest.useFakeTimers() })
-  afterEach(() => { cleanup?.(); jest.useRealTimers() })
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+  afterEach(() => {
+    cleanup?.()
+    jest.useRealTimers()
+  })
 
   it('map click triggers interaction when clickReadyRef is true', () => {
     const params = createParams()
     params.clickReadyRef.current = true
     cleanup = attachEvents(params)
 
-    const handler = params.eventBus.on.mock.calls.find(c => c[0] === EVENTS.MAP_CLICK)[1]
+    const handler = params.eventBus.on.mock.calls.find(
+      (c) => c[0] === EVENTS.MAP_CLICK
+    )[1]
     handler({ point: MOCK_POINT, coords: MOCK_COORDS })
 
-    expect(params.handleInteraction).toHaveBeenCalledWith({ point: MOCK_POINT, coords: MOCK_COORDS })
+    expect(params.handleInteraction).toHaveBeenCalledWith({
+      point: MOCK_POINT,
+      coords: MOCK_COORDS
+    })
   })
 
   it('map click is suppressed when clickReadyRef is false', () => {
     const params = createParams()
     cleanup = attachEvents(params)
 
-    const handler = params.eventBus.on.mock.calls.find(c => c[0] === EVENTS.MAP_CLICK)[1]
+    const handler = params.eventBus.on.mock.calls.find(
+      (c) => c[0] === EVENTS.MAP_CLICK
+    )[1]
     handler({ point: MOCK_POINT, coords: MOCK_COORDS })
 
     expect(params.handleInteraction).not.toHaveBeenCalled()
@@ -143,15 +176,24 @@ describe('attachEvents — click handling', () => {
 describe('attachEvents — programmatic selection', () => {
   let cleanup = null
 
-  beforeEach(() => { jest.useFakeTimers() })
-  afterEach(() => { cleanup?.(); jest.useRealTimers() })
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+  afterEach(() => {
+    cleanup?.()
+    jest.useRealTimers()
+  })
 
   it('selectFeature and unselectFeature dispatch and remove location marker', () => {
     const params = createParams()
     cleanup = attachEvents(params)
 
-    const selectHandler = params.eventBus.on.mock.calls.find(c => c[0] === 'interact:selectFeature')[1]
-    const unselectHandler = params.eventBus.on.mock.calls.find(c => c[0] === 'interact:unselectFeature')[1]
+    const selectHandler = params.eventBus.on.mock.calls.find(
+      (c) => c[0] === 'interact:selectFeature'
+    )[1]
+    const unselectHandler = params.eventBus.on.mock.calls.find(
+      (c) => c[0] === 'interact:unselectFeature'
+    )[1]
 
     selectHandler({ featureId: 'F1' })
     unselectHandler({ featureId: 'F2' })

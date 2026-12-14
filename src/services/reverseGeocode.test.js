@@ -1,5 +1,9 @@
 // reverseGeocode.test.js
-import { createReverseGeocode, reverseGeocode, hasReverseGeocode } from './reverseGeocode'
+import {
+  createReverseGeocode,
+  reverseGeocode,
+  hasReverseGeocode
+} from './reverseGeocode'
 
 describe('reverseGeocode module', () => {
   beforeEach(() => {
@@ -8,7 +12,9 @@ describe('reverseGeocode module', () => {
   })
 
   it('throws if reverseGeocodeFn is not initialised', () => {
-    expect(() => reverseGeocode(10, [0, 0])).toThrow('ReverseGeocode not initialised')
+    expect(() => reverseGeocode(10, [0, 0])).toThrow(
+      'ReverseGeocode not initialised'
+    )
   })
 
   it('hasReverseGeocode returns false before initialisation', () => {
@@ -49,7 +55,11 @@ describe('reverseGeocode module', () => {
   })
 
   it('hasReverseGeocode returns true after initialisation', () => {
-    const config = { url: 'x', transformRequest: jest.fn(), load: jest.fn().mockResolvedValue(jest.fn()) }
+    const config = {
+      url: 'x',
+      transformRequest: jest.fn(),
+      load: jest.fn().mockResolvedValue(jest.fn())
+    }
     createReverseGeocode(config, 'EPSG:4326')
     expect(hasReverseGeocode()).toBe(true)
   })

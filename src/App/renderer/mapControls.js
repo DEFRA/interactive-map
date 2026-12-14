@@ -20,11 +20,17 @@ import { stringToKebab } from '../../utils/stringToKebab.js'
  * @param {ApplicationModeFilter} [options.isHiddenByApplicationMode]
  * @returns {SlotItem[]}
  */
-export function mapControls ({ slot, appState, evaluateProp, isHiddenByApplicationMode = hidesNothing }) {
+export function mapControls({
+  slot,
+  appState,
+  evaluateProp,
+  isHiddenByApplicationMode = hidesNothing
+}) {
   const { breakpoint, pluginRegistry, controlConfig } = appState
 
   return Object.values(controlConfig)
-    .filter(control => { // NOSONAR, extracting to a helper wouldn't necessarily improve readability
+    .filter((control) => {
+      // NOSONAR, extracting to a helper wouldn't necessarily improve readability
       // Consumer HTML controls are managed by HtmlElementHost
       if (isConsumerHtml(control)) {
         return false
@@ -36,13 +42,18 @@ export function mapControls ({ slot, appState, evaluateProp, isHiddenByApplicati
       }
 
       // Dynamic exclusion
-      if (typeof control.excludeWhen === 'function' && evaluateProp(control.excludeWhen, control.pluginId)) {
+      if (
+        typeof control.excludeWhen === 'function' &&
+        evaluateProp(control.excludeWhen, control.pluginId)
+      ) {
         return false
       }
 
       // A control may also target a panel's body directly via the `<panelId>-panel`
       // slot convention (mirrors the `<buttonId>-button` convention panels already use).
-      const slotAllowed = allowedSlots.control.includes(bpConfig.slot) || bpConfig.slot?.endsWith('-panel')
+      const slotAllowed =
+        allowedSlots.control.includes(bpConfig.slot) ||
+        bpConfig.slot?.endsWith('-panel')
 
       // Skip controls marked as inline:false when not in fullscreen mode
       if (control.inline === false && !appState.isFullscreen) {
@@ -52,14 +63,17 @@ export function mapControls ({ slot, appState, evaluateProp, isHiddenByApplicati
       // Only include controls allowed in this slot
       return (slot === undefined || bpConfig.slot === slot) && slotAllowed
     })
-    .map(control => {
+    .map((control) => {
       // Detect plugin owning this control
-      const plugin = pluginRegistry.registeredPlugins.find(p =>
-        p.manifest?.controls?.some(c => c.id === control.id)
+      const plugin = pluginRegistry.registeredPlugins.find((p) =>
+        p.manifest?.controls?.some((c) => c.id === control.id)
       )
 
       const pluginId = plugin?.id
-      const isHidden = isHiddenByApplicationMode({ ids: [control.id], pluginId })
+      const isHidden = isHiddenByApplicationMode({
+        ids: [control.id],
+        pluginId
+      })
 
       let element
 
@@ -70,12 +84,16 @@ export function mapControls ({ slot, appState, evaluateProp, isHiddenByApplicati
             className={`im-c-control im-c-control--${stringToKebab(control.id)}`}
             key={control.id}
             hidden={isHidden}
-            dangerouslySetInnerHTML={{ __html: evaluateProp(control.html, pluginId) }}
+            dangerouslySetInnerHTML={{
+              __html: evaluateProp(control.html, pluginId)
+            }}
           />
         )
       } else {
         // Plugin control: wrap render with plugin context. A control without html has a render.
-        const Wrapped = withPluginContexts(/** @type {ComponentType} */ (control.render))
+        const Wrapped = withPluginContexts(
+          /** @type {ComponentType} */ (control.render)
+        )
         // Core's own element around the plugin's control, as MapButton's wrapper is for buttons and
         // Panel's root for panels — so hiding it (application mode) never remounts it: display:
         // contents leaves layout untouched while shown, hidden hides it with its state intact.

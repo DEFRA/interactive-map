@@ -36,12 +36,16 @@ describe('SpatialList — rendering', () => {
 
   it('defaults aria-label to "Map features" when no label prop is given', () => {
     const { container } = render(<SpatialList />)
-    expect(container.querySelector(LISTBOX).getAttribute('aria-label')).toBe('Map features')
+    expect(container.querySelector(LISTBOX).getAttribute('aria-label')).toBe(
+      'Map features'
+    )
   })
 
-  it('uses whatever label prop is given, e.g. for draw\'s edit-mode vertices', () => {
-    const { container } = render(<SpatialList label='Shape points' />)
-    expect(container.querySelector(LISTBOX).getAttribute('aria-label')).toBe('Shape points')
+  it("uses whatever label prop is given, e.g. for draw's edit-mode vertices", () => {
+    const { container } = render(<SpatialList label="Shape points" />)
+    expect(container.querySelector(LISTBOX).getAttribute('aria-label')).toBe(
+      'Shape points'
+    )
   })
 
   it('renders one option per item with correct id, data-id and label', () => {
@@ -57,7 +61,9 @@ describe('SpatialList — rendering', () => {
   })
 
   it('positions an option at its x/y when provided, for coordinate-based AT overlays (e.g. Voice Control)', () => {
-    const itemsWithPosition = [{ id: 'f1', label: 'Feature One', x: 120, y: 340 }]
+    const itemsWithPosition = [
+      { id: 'f1', label: 'Feature One', x: 120, y: 340 }
+    ]
     const { container } = render(<SpatialList items={itemsWithPosition} />)
     const option = container.querySelector(OPTION)
     expect(option.style.left).toBe('120px')
@@ -72,42 +78,52 @@ describe('SpatialList — rendering', () => {
   })
 
   it('sets aria-selected on items present in selectedIds', () => {
-    const { container } = render(<SpatialList items={ITEMS} selectedIds={['f1']} />)
+    const { container } = render(
+      <SpatialList items={ITEMS} selectedIds={['f1']} />
+    )
     const options = container.querySelectorAll(OPTION)
     expect(options[0]).toHaveAttribute(ARIA_SELECTED, 'true')
     expect(options[1]).toHaveAttribute(ARIA_SELECTED, 'false')
   })
 
   it('sets aria-selected on multiple items when selectedIds has multiple entries', () => {
-    const { container } = render(<SpatialList items={ITEMS} selectedIds={['f1', 'f2']} />)
+    const { container } = render(
+      <SpatialList items={ITEMS} selectedIds={['f1', 'f2']} />
+    )
     const options = container.querySelectorAll(OPTION)
     expect(options[0]).toHaveAttribute(ARIA_SELECTED, 'true')
     expect(options[1]).toHaveAttribute(ARIA_SELECTED, 'true')
   })
 
   it('does not set aria-selected from activeItemId alone', () => {
-    const { container } = render(<SpatialList items={ITEMS} activeItemId='f1' />)
+    const { container } = render(
+      <SpatialList items={ITEMS} activeItemId="f1" />
+    )
     const options = container.querySelectorAll(OPTION)
     expect(options[0]).toHaveAttribute(ARIA_SELECTED, 'false')
     expect(options[1]).toHaveAttribute(ARIA_SELECTED, 'false')
   })
 
   it('gives the active item tabIndex 0 and every other item tabIndex -1 (roving tabindex)', () => {
-    const { container } = render(<SpatialList items={ITEMS} activeItemId='f2' />)
+    const { container } = render(
+      <SpatialList items={ITEMS} activeItemId="f2" />
+    )
     const options = container.querySelectorAll(OPTION)
     expect(options[0].getAttribute('tabIndex')).toBe('-1')
     expect(options[1].getAttribute('tabIndex')).toBe('0')
   })
 
   it('falls back to tabbableId for roving tabindex when activeItemId is absent', () => {
-    const { container } = render(<SpatialList items={ITEMS} tabbableId='f1' />)
+    const { container } = render(<SpatialList items={ITEMS} tabbableId="f1" />)
     const options = container.querySelectorAll(OPTION)
     expect(options[0].getAttribute('tabIndex')).toBe('0')
     expect(options[1].getAttribute('tabIndex')).toBe('-1')
   })
 
   it('gives every item tabIndex -1 when focusable is false, even the active one — never a real Tab stop', () => {
-    const { container } = render(<SpatialList items={ITEMS} activeItemId='f2' focusable={false} />)
+    const { container } = render(
+      <SpatialList items={ITEMS} activeItemId="f2" focusable={false} />
+    )
     const options = container.querySelectorAll(OPTION)
     expect(options[0].getAttribute('tabIndex')).toBe('-1')
     expect(options[1].getAttribute('tabIndex')).toBe('-1')
@@ -115,12 +131,16 @@ describe('SpatialList — rendering', () => {
 
   it('sets aria-multiselectable when multiselectable is true', () => {
     const { container } = render(<SpatialList items={ITEMS} multiselectable />)
-    expect(container.querySelector(LISTBOX).getAttribute('aria-multiselectable')).toBe('true') // NOSONAR
+    expect(
+      container.querySelector(LISTBOX).getAttribute('aria-multiselectable')
+    ).toBe('true') // NOSONAR
   })
 
   it('omits aria-multiselectable when multiselectable is false', () => {
     const { container } = render(<SpatialList items={ITEMS} />)
-    expect(container.querySelector(LISTBOX).getAttribute('aria-multiselectable')).toBeNull() // NOSONAR
+    expect(
+      container.querySelector(LISTBOX).getAttribute('aria-multiselectable')
+    ).toBeNull() // NOSONAR
   })
 
   it('is not aria-hidden when items are present', () => {
@@ -138,7 +158,9 @@ describe('SpatialList — rendering', () => {
 
   it('sets aria-describedby to the shared hints container id', () => {
     const { container } = render(<SpatialList />)
-    expect(container.querySelector(LISTBOX).getAttribute('aria-describedby')).toBe(`${APP_ID}-keyboard-desc`) // NOSONAR
+    expect(
+      container.querySelector(LISTBOX).getAttribute('aria-describedby')
+    ).toBe(`${APP_ID}-keyboard-desc`) // NOSONAR
   })
 })
 
@@ -161,14 +183,18 @@ describe('SpatialList — interactions', () => {
 
   it('calls onSelectItem with the clicked item id', () => {
     const onSelectItem = jest.fn()
-    const { container } = render(<SpatialList items={ITEMS} onSelectItem={onSelectItem} />)
+    const { container } = render(
+      <SpatialList items={ITEMS} onSelectItem={onSelectItem} />
+    )
     fireEvent.click(container.querySelectorAll(OPTION)[1]) // NOSONAR
     expect(onSelectItem).toHaveBeenCalledWith('f2')
   })
 
   it('does not throw on click when onSelectItem is not provided', () => {
     const { container } = render(<SpatialList items={ITEMS} />)
-    expect(() => fireEvent.click(container.querySelectorAll(OPTION)[0])).not.toThrow() // NOSONAR
+    expect(() =>
+      fireEvent.click(container.querySelectorAll(OPTION)[0])
+    ).not.toThrow() // NOSONAR
   })
 })
 
@@ -184,13 +210,24 @@ describe('SpatialList — interactions', () => {
 const RovingHarness = ({ eventBus }) => {
   const viewportRef = useRef(document.createElement('div'))
   const spatialListRef = useRef(null)
-  const { activeItemId, tabbableId, selectedIds, onFocus, onBlur, selectItem } = useSpatialListFocus({
-    viewportRef, spatialListRef, items: ITEMS, eventBus, hints: { subscribe: () => () => {}, dismiss: () => {} }
-  })
+  const { activeItemId, tabbableId, selectedIds, onFocus, onBlur, selectItem } =
+    useSpatialListFocus({
+      viewportRef,
+      spatialListRef,
+      items: ITEMS,
+      eventBus,
+      hints: { subscribe: () => () => {}, dismiss: () => {} }
+    })
   return (
     <SpatialList
-      ref={spatialListRef} activeItemId={activeItemId} tabbableId={tabbableId} selectedIds={selectedIds}
-      items={ITEMS} onFocus={onFocus} onBlur={onBlur} onSelectItem={selectItem}
+      ref={spatialListRef}
+      activeItemId={activeItemId}
+      tabbableId={tabbableId}
+      selectedIds={selectedIds}
+      items={ITEMS}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      onSelectItem={selectItem}
     />
   )
 }
@@ -203,7 +240,9 @@ describe('SpatialList + useSpatialListFocus — roving tabindex real focus event
     eb.emit.mockClear()
     fireEvent.keyDown(container.querySelector(LISTBOX), { key: 'ArrowDown' }) // NOSONAR
     expect(eb.emit).toHaveBeenCalledTimes(1)
-    expect(eb.emit).toHaveBeenCalledWith(EVENTS.MAP_SET_ACTIVE_ITEM, { id: 'f2' })
+    expect(eb.emit).toHaveBeenCalledWith(EVENTS.MAP_SET_ACTIVE_ITEM, {
+      id: 'f2'
+    })
   })
 
   it('moves real DOM focus to the next option on ArrowDown', () => {
@@ -223,13 +262,23 @@ describe('SpatialList + useSpatialListFocus — roving tabindex real focus event
     const listeners = {}
     let lastActiveId = null
     const bus = {
-      on: (event, fn) => { (listeners[event] ??= []).push(fn) },
-      off: (event, fn) => { listeners[event] = (listeners[event] ?? []).filter(f => f !== fn) },
-      emit: (event, payload) => { (listeners[event] ?? []).forEach(fn => fn(payload)) }
+      on: (event, fn) => {
+        ;(listeners[event] ??= []).push(fn)
+      },
+      off: (event, fn) => {
+        listeners[event] = (listeners[event] ?? []).filter((f) => f !== fn)
+      },
+      emit: (event, payload) => {
+        ;(listeners[event] ?? []).forEach((fn) => fn(payload))
+      }
     }
-    bus.on(EVENTS.MAP_SET_ACTIVE_ITEM, ({ id }) => { lastActiveId = id })
+    bus.on(EVENTS.MAP_SET_ACTIVE_ITEM, ({ id }) => {
+      lastActiveId = id
+    })
     bus.on(EVENTS.MAP_SELECT_ITEM, () => {
-      bus.emit('interact:selectionchange', { selectedMarkers: lastActiveId ? [lastActiveId] : [] })
+      bus.emit('interact:selectionchange', {
+        selectedMarkers: lastActiveId ? [lastActiveId] : []
+      })
     })
     return bus
   }
@@ -262,8 +311,12 @@ describe('SpatialList + useSpatialListFocus — roving tabindex real focus event
     const eb = makeFakeInteractBus()
     const { container } = render(<RovingHarness eventBus={eb} />)
     // Simulates repeatedly clicking a single marker on the map — never touches the list at all.
-    act(() => { eb.emit('interact:selectionchange', { selectedMarkers: ['f1'] }) })
-    act(() => { eb.emit('interact:selectionchange', { selectedMarkers: ['f2'] }) })
+    act(() => {
+      eb.emit('interact:selectionchange', { selectedMarkers: ['f1'] })
+    })
+    act(() => {
+      eb.emit('interact:selectionchange', { selectedMarkers: ['f2'] })
+    })
     const options = container.querySelectorAll(OPTION)
     expect(options[0].tabIndex).toBe(0) // f1 — the structural first item, unmoved
     expect(options[1].tabIndex).toBe(-1)
@@ -276,7 +329,9 @@ describe('SpatialList + useSpatialListFocus — roving tabindex real focus event
     const { container } = render(<RovingHarness eventBus={eb} />)
     // f2 selected via a map click before any keyboard interaction — tabbableId stays on the
     // structural first item (f1), so Tab lands there first.
-    act(() => { eb.emit('interact:selectionchange', { selectedMarkers: ['f2'] }) })
+    act(() => {
+      eb.emit('interact:selectionchange', { selectedMarkers: ['f2'] })
+    })
     expect(container.querySelectorAll(OPTION)[0].tabIndex).toBe(0) // Tab will land on f1
     act(() => container.querySelector('[data-id="f1"]').focus()) // simulates the Tab press
     // onFocus resolves to the selected item (f2) and must move real focus there to match —

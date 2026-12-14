@@ -1,4 +1,8 @@
-import { registerControl, addControl, getControlConfig } from './controlRegistry.js'
+import {
+  registerControl,
+  addControl,
+  getControlConfig
+} from './controlRegistry.js'
 import { defaultControlConfig } from '../../config/appConfig.js'
 
 jest.mock('../../utils/deepMerge.js', () => ({
@@ -35,7 +39,11 @@ describe('controlRegistry', () => {
 
     const updatedConfig = addControl(currentConfig, id, config)
 
-    expect(updatedConfig[id]).toEqual({ id, ...defaultControlConfig, ...config })
+    expect(updatedConfig[id]).toEqual({
+      id,
+      ...defaultControlConfig,
+      ...config
+    })
     expect(updatedConfig).not.toBe(currentConfig) // Immutable
   })
 
@@ -45,8 +53,16 @@ describe('controlRegistry', () => {
     config = addControl(config, 'control2', { baz: 'qux' })
 
     expect(Object.keys(config)).toEqual(['control1', 'control2'])
-    expect(config.control1).toEqual({ id: 'control1', ...defaultControlConfig, foo: 'bar' })
-    expect(config.control2).toEqual({ id: 'control2', ...defaultControlConfig, baz: 'qux' })
+    expect(config.control1).toEqual({
+      id: 'control1',
+      ...defaultControlConfig,
+      foo: 'bar'
+    })
+    expect(config.control2).toEqual({
+      id: 'control2',
+      ...defaultControlConfig,
+      baz: 'qux'
+    })
   })
 })
 

@@ -11,18 +11,24 @@ import { DEFAULTS } from '../defaults.js'
  * @param {SearchDispatch} options.dispatch
  * @param {((value: string) => void) & { cancel: () => void }} options.debouncedFetchSuggestions
  */
-export const createInputHandlers = ({ dispatch, debouncedFetchSuggestions }) => ({
-  handleInputClick () {
+export const createInputHandlers = ({
+  dispatch,
+  debouncedFetchSuggestions
+}) => ({
+  handleInputClick() {
     dispatch({ type: 'SHOW_SUGGESTIONS' })
   },
 
   /** @param {InterfaceType} interfaceType */
-  handleInputFocus (interfaceType) {
-    dispatch({ type: 'SET_KEYBOARD_FOCUS_WITHIN', payload: interfaceType === 'keyboard' })
+  handleInputFocus(interfaceType) {
+    dispatch({
+      type: 'SET_KEYBOARD_FOCUS_WITHIN',
+      payload: interfaceType === 'keyboard'
+    })
   },
 
   /** @param {InterfaceType} interfaceType */
-  handleInputBlur (interfaceType) {
+  handleInputBlur(interfaceType) {
     dispatch({ type: 'INPUT_BLUR', payload: interfaceType })
   },
 
@@ -30,7 +36,7 @@ export const createInputHandlers = ({ dispatch, debouncedFetchSuggestions }) => 
    * @param {ChangeEvent<HTMLInputElement>} event
    * @param {SearchPluginStateValues} pluginState
    */
-  handleInputChange (event, pluginState) {
+  handleInputChange(event, pluginState) {
     const value = event.target.value
     dispatch({ type: 'SET_VALUE', payload: value })
 
@@ -42,7 +48,10 @@ export const createInputHandlers = ({ dispatch, debouncedFetchSuggestions }) => 
 
     if (value.length < DEFAULTS.minSearchLength) {
       debouncedFetchSuggestions.cancel()
-      dispatch({ type: 'UPDATE_SUGGESTIONS', payload: { results: [], hasError: false } })
+      dispatch({
+        type: 'UPDATE_SUGGESTIONS',
+        payload: { results: [], hasError: false }
+      })
       dispatch({ type: 'HIDE_SUGGESTIONS' })
       return
     }

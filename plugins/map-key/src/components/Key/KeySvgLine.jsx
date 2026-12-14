@@ -25,7 +25,7 @@ export const KeySvgLine = ({ mapStyle, keyDefinition }) => {
         y2={SVG_CENTER}
         stroke={stroke ?? undefined}
         strokeWidth={strokeWidth}
-        strokeLinecap='round'
+        strokeLinecap="round"
       />
     </svg>
   )

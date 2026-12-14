@@ -18,13 +18,19 @@ export const RadioGroupWrapper = ({ menuState, dispatch, menuGroup }) => {
   const value = menuState[id]
   /** @param {ChangeEvent<HTMLInputElement>} event */
   const handleChange = (event) => {
-    dispatch({ type: 'UPDATE_MENU_STATE', payload: { [id]: event.target.value } })
+    dispatch({
+      type: 'UPDATE_MENU_STATE',
+      payload: { [id]: event.target.value }
+    })
   }
 
   return (
     <GroupLegend menuGroup={menuGroup}>
-      <div className='govuk-radios govuk-radios--small' data-module='govuk-radios'>
-        {items.map((menuGroupItem) =>
+      <div
+        className="govuk-radios govuk-radios--small"
+        data-module="govuk-radios"
+      >
+        {items.map((menuGroupItem) => (
           <MenuRadio
             key={menuGroupItem.id}
             menuGroupItem={menuGroupItem}
@@ -32,7 +38,7 @@ export const RadioGroupWrapper = ({ menuState, dispatch, menuGroup }) => {
             checked={menuGroupItem.id === value}
             onChange={handleChange}
           />
-        )}
+        ))}
       </div>
     </GroupLegend>
   )

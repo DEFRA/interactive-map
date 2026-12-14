@@ -22,7 +22,12 @@ import { RAMP } from '../../utils/groupStyles.js'
  * @param {SymbolRegistry} symbolRegistry
  * @returns {{ symbolShape: string | null, keySymbol: { svg: string, viewBox: string } | null }}
  */
-const getSymbolShape = (keyDefinition, groupStyle, mapStyle, symbolRegistry) => {
+const getSymbolShape = (
+  keyDefinition,
+  groupStyle,
+  mapStyle,
+  symbolRegistry
+) => {
   if (!keyDefinition) {
     return { symbolShape: null, keySymbol: null }
   }
@@ -50,19 +55,42 @@ const getSymbolShape = (keyDefinition, groupStyle, mapStyle, symbolRegistry) => 
  *
  * @param {import('./KeyItem.jsx').KeyItemProps} props
  */
-export const KeySvg = ({ keyDefinition, groupStyle, mapStyle, symbolRegistry, patternRegistry }) => {
-  const { symbolShape, keySymbol } = getSymbolShape(keyDefinition, groupStyle, mapStyle, symbolRegistry)
+export const KeySvg = ({
+  keyDefinition,
+  groupStyle,
+  mapStyle,
+  symbolRegistry,
+  patternRegistry
+}) => {
+  const { symbolShape, keySymbol } = getSymbolShape(
+    keyDefinition,
+    groupStyle,
+    mapStyle,
+    symbolRegistry
+  )
 
   if (!symbolShape) {
     return null
   } else if (symbolShape === 'symbol') {
     return <KeySvgSymbol keySymbol={keySymbol} />
   } else if (symbolShape === 'pattern') {
-    return <KeySvgPattern mapStyle={mapStyle} keyDefinition={keyDefinition} patternRegistry={patternRegistry} />
+    return (
+      <KeySvgPattern
+        mapStyle={mapStyle}
+        keyDefinition={keyDefinition}
+        patternRegistry={patternRegistry}
+      />
+    )
   } else if (symbolShape === 'line') {
     return <KeySvgLine mapStyle={mapStyle} keyDefinition={keyDefinition} />
   } else if (symbolShape === RAMP) {
-    return <KeySvgRamp mapStyle={mapStyle} keyDefinition={keyDefinition} patternRegistry={patternRegistry} />
+    return (
+      <KeySvgRamp
+        mapStyle={mapStyle}
+        keyDefinition={keyDefinition}
+        patternRegistry={patternRegistry}
+      />
+    )
   } else {
     return <KeySvgRect mapStyle={mapStyle} keyDefinition={keyDefinition} />
   }

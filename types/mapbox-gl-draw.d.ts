@@ -5,13 +5,21 @@
 
 declare module '@mapbox/mapbox-gl-draw' {
   import type {
-    Feature, FeatureCollection, Geometry, LineString, MultiLineString, MultiPoint, MultiPolygon, Point,
+    Feature,
+    FeatureCollection,
+    Geometry,
+    LineString,
+    MultiLineString,
+    MultiPoint,
+    MultiPolygon,
+    Point,
     Polygon
   } from 'geojson'
   import type { Map as MaplibreMap, Point as ScreenPoint } from 'maplibre-gl'
 
   /** The geometry types a draw feature can hold */
-  export type DrawGeometry = Point | LineString | Polygon | MultiPoint | MultiLineString | MultiPolygon
+  export type DrawGeometry =
+    Point | LineString | Polygon | MultiPoint | MultiLineString | MultiPolygon
 
   /** A position held by a draw feature: always a `[lng, lat]` pair */
   export type DrawPosition = [number, number]
@@ -20,10 +28,16 @@ declare module '@mapbox/mapbox-gl-draw' {
   export type DrawCoordinates = DrawPosition | DrawPosition[] | DrawPosition[][]
 
   /** A GeoJSON feature as returned by `draw.get()` and `DrawFeature.toGeoJSON()` */
-  export type DrawGeoJSONFeature = Feature<DrawGeometry, Record<string, unknown>> & { id: string }
+  export type DrawGeoJSONFeature = Feature<
+    DrawGeometry,
+    Record<string, unknown>
+  > & { id: string }
 
   /** All of draw's features, as returned by `draw.getAll()` */
-  export interface DrawFeatureCollection extends FeatureCollection<DrawGeometry, Record<string, unknown>> {
+  export interface DrawFeatureCollection extends FeatureCollection<
+    DrawGeometry,
+    Record<string, unknown>
+  > {
     features: DrawGeoJSONFeature[]
   }
 
@@ -55,27 +69,30 @@ declare module '@mapbox/mapbox-gl-draw' {
     type: string
     properties: Record<string, unknown>
     coordinates: C
-    changed (): void
-    isValid (): boolean
-    incomingCoords (coords: C): void
-    setCoordinates (coords: C): void
-    getCoordinates (): C
-    getCoordinate (path: string): DrawPosition
-    updateCoordinate (path: string, lng: number, lat: number): void
-    removeCoordinate (path: string): void
-    addCoordinate (path: string, lng: number, lat: number): void
-    setProperty (property: string, value: unknown): void
-    toGeoJSON (): DrawGeoJSONFeature
+    changed(): void
+    isValid(): boolean
+    incomingCoords(coords: C): void
+    setCoordinates(coords: C): void
+    getCoordinates(): C
+    getCoordinate(path: string): DrawPosition
+    updateCoordinate(path: string, lng: number, lat: number): void
+    removeCoordinate(path: string): void
+    addCoordinate(path: string, lng: number, lat: number): void
+    setProperty(property: string, value: unknown): void
+    toGeoJSON(): DrawGeoJSONFeature
   }
 
   /** Draw's internal feature store (`ctx.store`) */
   export interface DrawStore {
-    render (): void
-    add (feature: DrawFeature, options?: { silent?: boolean }): DrawStore
-    delete (featureIds: string | string[], options?: { silent?: boolean }): DrawStore
-    get (id: string): DrawFeature | undefined
-    getAll (): DrawFeature[]
-    featureChanged (featureId: string, options?: { silent?: boolean }): DrawStore
+    render(): void
+    add(feature: DrawFeature, options?: { silent?: boolean }): DrawStore
+    delete(
+      featureIds: string | string[],
+      options?: { silent?: boolean }
+    ): DrawStore
+    get(id: string): DrawFeature | undefined
+    getAll(): DrawFeature[]
+    featureChanged(featureId: string, options?: { silent?: boolean }): DrawStore
   }
 
   /** Draw's shared context (`this._ctx` inside a mode) */
@@ -88,7 +105,7 @@ declare module '@mapbox/mapbox-gl-draw' {
 
   /** The point and coordinate data on a map event, as mapbox-gl-draw passes it to a mode */
   export interface DrawMapEventBase {
-    lngLat: { lng: number, lat: number }
+    lngLat: { lng: number; lat: number }
     /** The screen position, as MapLibre's map event gives it */
     point: ScreenPoint
     /** Set by mapbox-gl-draw on events over one of its own features */
@@ -119,25 +136,33 @@ declare module '@mapbox/mapbox-gl-draw' {
   export interface DrawModeInterface {
     map: MaplibreMap
     _ctx: DrawContext
-    setSelected (features: string | string[]): DrawStore
-    setSelectedCoordinates (coords: DrawSelectedCoordinate[]): void
-    getSelected (): DrawFeature[]
-    getSelectedIds (): string[]
-    isSelected (id: string): boolean
+    setSelected(features: string | string[]): DrawStore
+    setSelectedCoordinates(coords: DrawSelectedCoordinate[]): void
+    getSelected(): DrawFeature[]
+    getSelectedIds(): string[]
+    isSelected(id: string): boolean
     /** Returns undefined when the store holds no feature with this id */
-    getFeature (id: string): DrawFeature | undefined
-    deleteFeature (id: string | string[], opts?: { silent?: boolean }): DrawStore
-    addFeature (feature: DrawFeature, opts?: { silent?: boolean }): DrawStore
-    clearSelectedFeatures (): DrawStore
-    clearSelectedCoordinates (): void
-    setActionableState (
-      actions?: { trash?: boolean, combineFeatures?: boolean, uncombineFeatures?: boolean }
+    getFeature(id: string): DrawFeature | undefined
+    deleteFeature(id: string | string[], opts?: { silent?: boolean }): DrawStore
+    addFeature(feature: DrawFeature, opts?: { silent?: boolean }): DrawStore
+    clearSelectedFeatures(): DrawStore
+    clearSelectedCoordinates(): void
+    setActionableState(actions?: {
+      trash?: boolean
+      combineFeatures?: boolean
+      uncombineFeatures?: boolean
+    }): void
+    changeMode(
+      mode: string,
+      opts?: DrawModeOptions,
+      eventOpts?: { silent?: boolean }
     ): void
-    changeMode (mode: string, opts?: DrawModeOptions, eventOpts?: { silent?: boolean }): void
-    fire (eventName: string, eventData: unknown): void
-    updateUIClasses (opts: { mouse?: string }): void
-    newFeature (geojson: Feature<DrawGeometry, Record<string, unknown>>): DrawFeature
-    doRender (id: string): void
+    fire(eventName: string, eventData: unknown): void
+    updateUIClasses(opts: { mouse?: string }): void
+    newFeature(
+      geojson: Feature<DrawGeometry, Record<string, unknown>>
+    ): DrawFeature
+    doRender(id: string): void
   }
 
   /**
@@ -145,14 +170,14 @@ declare module '@mapbox/mapbox-gl-draw' {
    * as `this`. `S` is the state object the mode's `onSetup` returns.
    */
   export interface DrawModeObject<S> {
-    onSetup (this: DrawModeInterface, options: DrawModeOptions): S
-    onStop (this: DrawModeInterface, state: S): void
-    onClick (this: DrawModeInterface, state: S, e: DrawMouseEvent): void
-    onTap (this: DrawModeInterface, state: S, e: DrawTouchEvent): void
-    onMouseMove (this: DrawModeInterface, state: S, e: DrawMouseEvent): void
-    onKeyUp (this: DrawModeInterface, state: S, e: KeyboardEvent): void
-    onTrash (this: DrawModeInterface, state: S): void
-    toDisplayFeatures (
+    onSetup(this: DrawModeInterface, options: DrawModeOptions): S
+    onStop(this: DrawModeInterface, state: S): void
+    onClick(this: DrawModeInterface, state: S, e: DrawMouseEvent): void
+    onTap(this: DrawModeInterface, state: S, e: DrawTouchEvent): void
+    onMouseMove(this: DrawModeInterface, state: S, e: DrawMouseEvent): void
+    onKeyUp(this: DrawModeInterface, state: S, e: KeyboardEvent): void
+    onTrash(this: DrawModeInterface, state: S): void
+    toDisplayFeatures(
       this: DrawModeInterface,
       state: S,
       geojson: DrawDisplayFeature,
@@ -182,7 +207,7 @@ declare module '@mapbox/mapbox-gl-draw' {
   export interface DirectSelectState {
     featureId: string
     feature: DrawFeature
-    dragMoveLocation: { lng: number, lat: number } | null
+    dragMoveLocation: { lng: number; lat: number } | null
     dragMoving: boolean
     canDragMove: boolean
     selectedCoordPaths: string[]
@@ -192,17 +217,44 @@ declare module '@mapbox/mapbox-gl-draw' {
 
   /** The built-in direct_select mode, including the internal functions the adapter calls */
   export interface DirectSelectMode extends DrawModeObject<DirectSelectState> {
-    onMouseDown (this: DrawModeInterface, state: DirectSelectState, e: DrawMouseEvent): void
-    onTouchStart (this: DrawModeInterface, state: DirectSelectState, e: DrawTouchEvent): void
-    onMouseUp (this: DrawModeInterface, state: DirectSelectState, e?: DrawMouseEvent): void
-    onMouseOut (this: DrawModeInterface, state: DirectSelectState): boolean
-    startDragging (this: DrawModeInterface, state: DirectSelectState, e: DrawMapEventBase): void
-    stopDragging (this: DrawModeInterface, state: DirectSelectState): void
-    fireUpdate (this: DrawModeInterface): void
-    pathsToCoordinates (featureId: string, paths: string[]): DrawSelectedCoordinate[]
-    onDrag (this: DrawModeInterface, state: DirectSelectState, e: DrawMouseEvent | DrawTouchEvent): void
-    onFeature (this: DrawModeInterface, state: DirectSelectState, e: DrawMouseEvent | DrawTouchEvent): void
-    clickActiveFeature (this: DrawModeInterface, state: DirectSelectState): void
+    onMouseDown(
+      this: DrawModeInterface,
+      state: DirectSelectState,
+      e: DrawMouseEvent
+    ): void
+    onTouchStart(
+      this: DrawModeInterface,
+      state: DirectSelectState,
+      e: DrawTouchEvent
+    ): void
+    onMouseUp(
+      this: DrawModeInterface,
+      state: DirectSelectState,
+      e?: DrawMouseEvent
+    ): void
+    onMouseOut(this: DrawModeInterface, state: DirectSelectState): boolean
+    startDragging(
+      this: DrawModeInterface,
+      state: DirectSelectState,
+      e: DrawMapEventBase
+    ): void
+    stopDragging(this: DrawModeInterface, state: DirectSelectState): void
+    fireUpdate(this: DrawModeInterface): void
+    pathsToCoordinates(
+      featureId: string,
+      paths: string[]
+    ): DrawSelectedCoordinate[]
+    onDrag(
+      this: DrawModeInterface,
+      state: DirectSelectState,
+      e: DrawMouseEvent | DrawTouchEvent
+    ): void
+    onFeature(
+      this: DrawModeInterface,
+      state: DirectSelectState,
+      e: DrawMouseEvent | DrawTouchEvent
+    ): void
+    clickActiveFeature(this: DrawModeInterface, state: DirectSelectState): void
   }
 
   /** The built-in modes (`MapboxDraw.modes`) */
@@ -236,7 +288,7 @@ declare module '@mapbox/mapbox-gl-draw' {
 
   /** The draw control and its public API */
   export default class MapboxDraw {
-    constructor (options?: DrawOptions)
+    constructor(options?: DrawOptions)
 
     static modes: DrawModes
     static constants: {
@@ -248,23 +300,30 @@ declare module '@mapbox/mapbox-gl-draw' {
     /** Mode name constants (mapbox-gl-draw's `Constants.modes`), not the mode objects */
     modes: Record<string, string>
 
-    onAdd (map: MaplibreMap): HTMLElement
-    onRemove (map: MaplibreMap): void
+    onAdd(map: MaplibreMap): HTMLElement
+    onRemove(map: MaplibreMap): void
 
     /**
      * Adds features. mapbox-gl-draw 1.5 reads only the first argument; the second is declared
      * because the adapter passes `{ userProperties: true }`, which has no effect.
      */
-    add (geojson: Feature | FeatureCollection | Geometry, options?: { userProperties?: boolean }): string[]
-    get (featureId: string): DrawGeoJSONFeature | undefined
-    getAll (): DrawFeatureCollection
-    set (featureCollection: FeatureCollection): string[]
-    delete (featureIds: string | string[]): this
-    deleteAll (): this
-    trash (): this
-    getMode (): string
-    changeMode (mode: string, modeOptions?: DrawModeOptions): this
-    setFeatureProperty (featureId: string, property: string, value: unknown): this
+    add(
+      geojson: Feature | FeatureCollection | Geometry,
+      options?: { userProperties?: boolean }
+    ): string[]
+    get(featureId: string): DrawGeoJSONFeature | undefined
+    getAll(): DrawFeatureCollection
+    set(featureCollection: FeatureCollection): string[]
+    delete(featureIds: string | string[]): this
+    deleteAll(): this
+    trash(): this
+    getMode(): string
+    changeMode(mode: string, modeOptions?: DrawModeOptions): this
+    setFeatureProperty(
+      featureId: string,
+      property: string,
+      value: unknown
+    ): this
   }
 }
 
@@ -280,8 +339,8 @@ declare module '*/@mapbox/mapbox-gl-draw/src/lib/double_click_zoom.js' {
 
   /** Enables or disables the map's double-click zoom on behalf of a mode (deferred a tick) */
   const doubleClickZoom: {
-    enable (ctx: DrawModeInterface): void
-    disable (ctx: DrawModeInterface): void
+    enable(ctx: DrawModeInterface): void
+    disable(ctx: DrawModeInterface): void
   }
   export default doubleClickZoom
 }
@@ -290,5 +349,5 @@ declare module '*/@mapbox/mapbox-gl-draw/src/lib/common_selectors.js' {
   import type { DrawMapEventBase } from '@mapbox/mapbox-gl-draw'
 
   /** True when the event is over the active (selected) feature itself */
-  export function isActiveFeature (e: DrawMapEventBase): boolean
+  export function isActiveFeature(e: DrawMapEventBase): boolean
 }

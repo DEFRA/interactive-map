@@ -31,8 +31,8 @@ import { groupByKey } from './groupByKey.js'
  * @param {{ items: T[], fallbackLabel?: string }} options
  * @returns {Tab<T>[] | null}
  */
-export function groupIntoTabs ({ items, fallbackLabel }) {
-  const buckets = groupByKey({ items, keyFn: item => item.tab })
+export function groupIntoTabs({ items, fallbackLabel }) {
+  const buckets = groupByKey({ items, keyFn: (item) => item.tab })
 
   if (buckets.size <= 1) {
     return null

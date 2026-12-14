@@ -17,15 +17,25 @@ const createMap = () => {
     getCenter: () => ({ ...CENTER }),
     project: jest.fn(() => ({ x: 50, y: 50 })),
     unproject: jest.fn(() => ({ ...CENTER })),
-    fire: jest.fn(function (type, event) { (listeners[type] ?? []).forEach((handler) => handler(event)) }),
-    on: jest.fn((type, handler) => { (listeners[type] ??= []).push(handler) }),
-    off: jest.fn((type, handler) => { listeners[type] = (listeners[type] ?? []).filter((x) => x !== handler) })
+    fire: jest.fn(function (type, event) {
+      ;(listeners[type] ?? []).forEach((handler) => handler(event))
+    }),
+    on: jest.fn((type, handler) => {
+      ;(listeners[type] ??= []).push(handler)
+    }),
+    off: jest.fn((type, handler) => {
+      listeners[type] = (listeners[type] ?? []).filter((x) => x !== handler)
+    })
   }
 }
 
 const contexts = []
-const removeListeners = (ctx) => ctx._listeners?.forEach(([target, eventName, handler]) =>
-  target.removeEventListener ? target.removeEventListener(eventName, handler) : target.off(eventName, handler))
+const removeListeners = (ctx) =>
+  ctx._listeners?.forEach(([target, eventName, handler]) =>
+    target.removeEventListener
+      ? target.removeEventListener(eventName, handler)
+      : target.off(eventName, handler)
+  )
 
 const createModeContext = () => {
   const map = createMap()
@@ -91,7 +101,10 @@ const clickEvent = (ctx, lng, lat, overrides = {}) => ({
   originalEvent: { button: 0, target: ctx.map.getCanvas(), ...overrides }
 })
 
-const firedWith = (map, type) => map.fire.mock.calls.filter(([eventType]) => eventType === type).map(([, event]) => event)
+const firedWith = (map, type) =>
+  map.fire.mock.calls
+    .filter(([eventType]) => eventType === type)
+    .map(([, event]) => event)
 
 afterEach(() => {
   contexts.splice(0).forEach(removeListeners)
@@ -157,9 +170,14 @@ describe('DrawPointMode', () => {
 
     it('calls the adapter-injected resolvePointSymbol hook with the final featureId, after re-id', () => {
       const resolvePointSymbol = jest.fn()
-      const { ctx, state } = setup({ resolvePointSymbol, properties: { symbol: 'pin' } })
+      const { ctx, state } = setup({
+        resolvePointSymbol,
+        properties: { symbol: 'pin' }
+      })
       ctx.onClick(state, clickEvent(ctx, 1, 2))
-      expect(resolvePointSymbol).toHaveBeenCalledWith('point-1', { symbol: 'pin' })
+      expect(resolvePointSymbol).toHaveBeenCalledWith('point-1', {
+        symbol: 'pin'
+      })
     })
 
     it('does not throw when no resolvePointSymbol hook was supplied', () => {
@@ -176,18 +194,28 @@ describe('DrawPointMode', () => {
 
     it('ignores clicks whose target is not the map canvas', () => {
       const { ctx, state } = setup()
-      ctx.onClick(state, clickEvent(ctx, 1, 2, { target: document.createElement('div') }))
+      ctx.onClick(
+        state,
+        clickEvent(ctx, 1, 2, { target: document.createElement('div') })
+      )
       expect(state.point.coordinates).toEqual([])
     })
 
     it('vetoes placement via onGeometryPreview and never commits', () => {
       const { ctx, state } = setup()
-      ctx.map._drawPreviewValidator = () => ({ valid: false, reason: 'not allowed here' })
+      ctx.map._drawPreviewValidator = () => ({
+        valid: false,
+        reason: 'not allowed here'
+      })
       ctx.onClick(state, clickEvent(ctx, 1, 2))
       expect(state.point.coordinates).toEqual([])
       const blocked = firedWith(ctx.map, CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED)
       expect(blocked).toHaveLength(1)
-      expect(blocked[0]).toMatchObject({ reason: 'not allowed here', phase: 'place', mode: 'draw_point' })
+      expect(blocked[0]).toMatchObject({
+        reason: 'not allowed here',
+        phase: 'place',
+        mode: 'draw_point'
+      })
       expect(firedWith(ctx.map, MAPBOX_DRAW_EVENTS.CREATE)).toHaveLength(0)
     })
 
@@ -289,7 +317,7 @@ describe('DrawPointMode', () => {
     })
   })
 
-  describe('no-op handlers required by createLifecycle\'s bind contract', () => {
+  describe("no-op handlers required by createLifecycle's bind contract", () => {
     it('onUndo and onPointerup are harmless no-ops — nothing to undo/report before a single-click commit', () => {
       const { ctx, state } = setup()
       expect(() => ctx.onUndo(state)).not.toThrow()
@@ -301,7 +329,9 @@ describe('DrawPointMode', () => {
     it('deletes an uncommitted point', () => {
       const { ctx, state } = setup()
       ctx.onStop(state)
-      expect(ctx.deleteFeature).toHaveBeenCalledWith([state.point.id], { silent: true })
+      expect(ctx.deleteFeature).toHaveBeenCalledWith([state.point.id], {
+        silent: true
+      })
     })
 
     it('keeps a committed point', () => {
@@ -375,7 +405,9 @@ describe('DrawPointMode', () => {
     })
 
     it('blur landing on the container itself does not hide the crosshair', () => {
-      const { ctx, state, crossHair, container } = setup({ interfaceType: 'touch' })
+      const { ctx, state, crossHair, container } = setup({
+        interfaceType: 'touch'
+      })
       crossHair.hide.mockClear()
       ctx.onBlur(state, { target: container })
       expect(crossHair.hide).not.toHaveBeenCalled()
@@ -385,16 +417,30 @@ describe('DrawPointMode', () => {
   describe('snap', () => {
     it('onMouseMove triggers a snap check at the pointer when snapping is enabled', () => {
       const { ctx, state } = setup()
-      const snap = { status: true, snapStatus: false, snapCoords: null, snapToClosestPoint: jest.fn() }
+      const snap = {
+        status: true,
+        snapStatus: false,
+        snapCoords: null,
+        snapToClosestPoint: jest.fn()
+      }
       ctx.map._snapInstance = snap
       state.getSnapEnabled = () => true
       ctx.onMouseMove(state, { point: { x: 7, y: 8 } })
-      expect(snap.snapToClosestPoint).toHaveBeenCalledWith({ point: { x: 7, y: 8 }, lngLat: CENTER, _explicit: true })
+      expect(snap.snapToClosestPoint).toHaveBeenCalledWith({
+        point: { x: 7, y: 8 },
+        lngLat: CENTER,
+        _explicit: true
+      })
     })
 
     it('onMouseMove does nothing while snapping is disabled', () => {
       const { ctx, state } = setup()
-      const snap = { status: true, snapStatus: false, snapCoords: null, snapToClosestPoint: jest.fn() }
+      const snap = {
+        status: true,
+        snapStatus: false,
+        snapCoords: null,
+        snapToClosestPoint: jest.fn()
+      }
       ctx.map._snapInstance = snap
       state.getSnapEnabled = () => false
       ctx.onMouseMove(state, { point: { x: 7, y: 8 } })
@@ -403,7 +449,12 @@ describe('DrawPointMode', () => {
 
     it('a real click commits the snapped coordinate when a snap candidate is active', () => {
       const { ctx, state } = setup()
-      ctx.map._snapInstance = { status: true, snapStatus: true, snapCoords: [9, 9], snapToClosestPoint: jest.fn() }
+      ctx.map._snapInstance = {
+        status: true,
+        snapStatus: true,
+        snapCoords: [9, 9],
+        snapToClosestPoint: jest.fn()
+      }
       state.getSnapEnabled = () => true
       ctx.onClick(state, clickEvent(ctx, 1, 2))
       expect(state.point.coordinates).toEqual([9, 9])
@@ -411,7 +462,12 @@ describe('DrawPointMode', () => {
 
     it('crosshair placement snaps to a candidate found at the map centre', () => {
       const { ctx, state, button } = setup()
-      const snap = { status: true, snapStatus: true, snapCoords: [9, 9], snapToClosestPoint: jest.fn() }
+      const snap = {
+        status: true,
+        snapStatus: true,
+        snapCoords: [9, 9],
+        snapToClosestPoint: jest.fn()
+      }
       ctx.map._snapInstance = snap
       state.getSnapEnabled = () => true
       ctx.onVertexButtonClick(state, { target: button })
@@ -424,12 +480,21 @@ describe('DrawPointMode', () => {
     // commit, with nothing shown beforehand.
     it('onMove keeps the snap indicator live at the crosshair while panning, touch/keyboard only', () => {
       const { ctx, state } = setup({ interfaceType: 'touch' })
-      const snap = { status: true, snapStatus: false, snapCoords: null, snapToClosestPoint: jest.fn() }
+      const snap = {
+        status: true,
+        snapStatus: false,
+        snapCoords: null,
+        snapToClosestPoint: jest.fn()
+      }
       ctx.map._snapInstance = snap
       state.getSnapEnabled = () => true
 
       ctx.onMove(state)
-      expect(snap.snapToClosestPoint).toHaveBeenCalledWith({ point: expect.any(Object), lngLat: CENTER, _explicit: true })
+      expect(snap.snapToClosestPoint).toHaveBeenCalledWith({
+        point: expect.any(Object),
+        lngLat: CENTER,
+        _explicit: true
+      })
 
       snap.snapToClosestPoint.mockClear()
       state.interfaceType = 'mouse'
@@ -443,20 +508,37 @@ describe('DrawPointMode', () => {
     // live mouse drag/scroll) still refreshes the indicator even with interfaceType 'mouse'.
     it('a programmatic map move still refreshes the indicator while interfaceType is mouse', () => {
       const { ctx, state } = setup()
-      const snap = { status: true, snapStatus: false, snapCoords: null, snapToClosestPoint: jest.fn() }
+      const snap = {
+        status: true,
+        snapStatus: false,
+        snapCoords: null,
+        snapToClosestPoint: jest.fn()
+      }
       ctx.map._snapInstance = snap
       state.getSnapEnabled = () => true
 
       ctx.onMove(state, { type: 'move' })
-      expect(snap.snapToClosestPoint).toHaveBeenCalledWith({ point: expect.any(Object), lngLat: CENTER, _explicit: true })
+      expect(snap.snapToClosestPoint).toHaveBeenCalledWith({
+        point: expect.any(Object),
+        lngLat: CENTER,
+        _explicit: true
+      })
 
       snap.snapToClosestPoint.mockClear()
-      ctx.onMove(state, { type: 'move', originalEvent: new MouseEvent('mousemove') })
+      ctx.onMove(state, {
+        type: 'move',
+        originalEvent: new MouseEvent('mousemove')
+      })
       expect(snap.snapToClosestPoint).not.toHaveBeenCalled()
     })
 
     it('switching to touch or keyboard shows the snap indicator immediately, not just on the first pan', () => {
-      const snap = { status: true, snapStatus: false, snapCoords: null, snapToClosestPoint: jest.fn() }
+      const snap = {
+        status: true,
+        snapStatus: false,
+        snapCoords: null,
+        snapToClosestPoint: jest.fn()
+      }
 
       const touch = setup({ interfaceType: 'mouse' })
       touch.ctx.map._snapInstance = snap

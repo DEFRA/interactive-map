@@ -23,36 +23,58 @@ const MISSING_WORKER = {
 const BNG_CENTRE = [433000, 335000] // NOSONAR - fixed test coordinates
 
 // The test area, a square around each centre
-const LNG_LAT_TEST_AREA = [[-1.52, 52.99], [-1.48, 52.99], [-1.48, 53.01], [-1.52, 53.01], [-1.52, 52.99]] // NOSONAR - fixed test coordinates
-const BNG_TEST_AREA = [[431000, 333000], [435000, 333000], [435000, 337000], [431000, 337000], [431000, 333000]] // NOSONAR - fixed test coordinates
+const LNG_LAT_TEST_AREA = [
+  [-1.52, 52.99],
+  [-1.48, 52.99],
+  [-1.48, 53.01],
+  [-1.52, 53.01],
+  [-1.52, 52.99]
+] // NOSONAR - fixed test coordinates
+const BNG_TEST_AREA = [
+  [431000, 333000],
+  [435000, 333000],
+  [435000, 337000],
+  [431000, 337000],
+  [431000, 333000]
+] // NOSONAR - fixed test coordinates
 
 // A MapLibre map in British National Grid, which also needs the provider's bngTransform.mjs
-const BNG_VIEW = { center: BNG_CENTRE, zoom: 8, testArea: BNG_TEST_AREA, mapProviderOptions: { crs: 'EPSG:27700' } }
+const BNG_VIEW = {
+  center: BNG_CENTRE,
+  zoom: 8,
+  testArea: BNG_TEST_AREA,
+  mapProviderOptions: { crs: 'EPSG:27700' }
+}
 
 // Rollup and esbuild don't copy bngTransform.mjs either, so the service copies it and sets
 // crsWorkerUrl. Without it the provider fails to load, which InteractiveMap rethrows.
 const MISSING_BNG_SCRIPT = {
-  expectConsoleError: "The British National Grid projection script wasn't included in the build",
+  expectConsoleError:
+    "The British National Grid projection script wasn't included in the build",
   expectFailedRequest: 'bngTransform',
   expectPageError: true
 }
 
 const maplibreChecks = [
-  ...BUNDLERS.map(bundler => ({
+  ...BUNDLERS.map((bundler) => ({
     name: bundler,
     bundler,
     copyWorker: BUNDLERS_WITHOUT_WORKER.includes(bundler)
   })),
-  ...BUNDLERS_WITHOUT_WORKER.map(bundler => ({ name: `${bundler} without the worker`, bundler, ...MISSING_WORKER })),
+  ...BUNDLERS_WITHOUT_WORKER.map((bundler) => ({
+    name: `${bundler} without the worker`,
+    bundler,
+    ...MISSING_WORKER
+  })),
   { name: 'umd', bundler: 'umd' },
-  ...BUNDLERS.map(bundler => ({
+  ...BUNDLERS.map((bundler) => ({
     name: `${bundler} EPSG:27700`,
     bundler,
     view: BNG_VIEW,
     copyWorker: BUNDLERS_WITHOUT_WORKER.includes(bundler),
     copyBngScript: BUNDLERS_WITHOUT_WORKER.includes(bundler)
   })),
-  ...BUNDLERS_WITHOUT_WORKER.map(bundler => ({
+  ...BUNDLERS_WITHOUT_WORKER.map((bundler) => ({
     name: `${bundler} EPSG:27700 without the British National Grid script`,
     bundler,
     view: BNG_VIEW,
@@ -72,7 +94,11 @@ export const PROVIDER_NAMES = {
 
 // Served by the check's own server (see run.mjs), so no request leaves the machine
 const VECTOR_STYLE = { id: 'test', url: 'style.json' }
-const RASTER_STYLE = { id: 'test', type: 'raster', url: 'tiles/{z}/{x}/{y}.png' }
+const RASTER_STYLE = {
+  id: 'test',
+  type: 'raster',
+  url: 'tiles/{z}/{x}/{y}.png'
+}
 
 export const ENGINE_CHECKS = {
   maplibre: {
@@ -91,8 +117,13 @@ export const ENGINE_CHECKS = {
     center: BNG_CENTRE,
     zoom: 8,
     testArea: BNG_TEST_AREA,
-    checks: [...BUNDLERS.map(bundler => ({ name: bundler, bundler })), { name: 'umd', bundler: 'umd' }]
+    checks: [
+      ...BUNDLERS.map((bundler) => ({ name: bundler, bundler })),
+      { name: 'umd', bundler: 'umd' }
+    ]
   }
 }
 
-Object.values(ENGINE_CHECKS).forEach(engine => { engine.entry = entryFor(engine.packageName) })
+Object.values(ENGINE_CHECKS).forEach((engine) => {
+  engine.entry = entryFor(engine.packageName)
+})

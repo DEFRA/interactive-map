@@ -12,7 +12,9 @@ jest.mock('../store/configContext.js')
 const makeEventBus = () => {
   const handlers = {}
   return {
-    on: jest.fn((event, handler) => { handlers[event] = handler }),
+    on: jest.fn((event, handler) => {
+      handlers[event] = handler
+    }),
     off: jest.fn(),
     emit: (event, payload) => handlers[event]?.(payload),
     _handlers: handlers
@@ -42,7 +44,13 @@ describe('useInterfaceAPI', () => {
 
   it('sets a mode on app:setapplicationmode', () => {
     renderHook(() => useInterfaceAPI())
-    act(() => mockEventBus.emit(EVENTS.APP_SET_APPLICATION_MODE, { id: 'review', include: ['mapStyles'], exclude: null }))
+    act(() =>
+      mockEventBus.emit(EVENTS.APP_SET_APPLICATION_MODE, {
+        id: 'review',
+        include: ['mapStyles'],
+        exclude: null
+      })
+    )
     expect(mockDispatch).toHaveBeenCalledWith({
       type: 'SET_APPLICATION_MODE',
       payload: { id: 'review', include: ['mapStyles'], exclude: null }
@@ -52,88 +60,159 @@ describe('useInterfaceAPI', () => {
   it('clears a mode on app:clearapplicationmode', () => {
     renderHook(() => useInterfaceAPI())
     act(() => mockEventBus.emit(EVENTS.APP_CLEAR_APPLICATION_MODE, 'review'))
-    expect(mockDispatch).toHaveBeenCalledWith({ type: 'CLEAR_APPLICATION_MODE', payload: 'review' })
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: 'CLEAR_APPLICATION_MODE',
+      payload: 'review'
+    })
   })
 
   it('dispatches ADD_BUTTON on app:addbutton', () => {
     renderHook(() => useInterfaceAPI())
-    act(() => mockEventBus.emit(EVENTS.APP_ADD_BUTTON, { id: 'btn1', config: { label: 'Test' } }))
-    expect(mockDispatch).toHaveBeenCalledWith({ type: 'ADD_BUTTON', payload: { id: 'btn1', config: { label: 'Test' } } })
+    act(() =>
+      mockEventBus.emit(EVENTS.APP_ADD_BUTTON, {
+        id: 'btn1',
+        config: { label: 'Test' }
+      })
+    )
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: 'ADD_BUTTON',
+      payload: { id: 'btn1', config: { label: 'Test' } }
+    })
   })
 
   it('also dispatches ADD_BUTTON for each menuItem', () => {
     renderHook(() => useInterfaceAPI())
-    act(() => mockEventBus.emit(EVENTS.APP_ADD_BUTTON, {
-      id: 'btn1',
-      config: {
-        label: 'Parent',
-        menuItems: [
-          { id: 'item1', label: 'Item 1' },
-          { id: 'item2', label: 'Item 2' }
-        ]
+    act(() =>
+      mockEventBus.emit(EVENTS.APP_ADD_BUTTON, {
+        id: 'btn1',
+        config: {
+          label: 'Parent',
+          menuItems: [
+            { id: 'item1', label: 'Item 1' },
+            { id: 'item2', label: 'Item 2' }
+          ]
+        }
+      })
+    )
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: 'ADD_BUTTON',
+      payload: {
+        id: 'btn1',
+        config: expect.objectContaining({ label: 'Parent' })
       }
-    }))
-    expect(mockDispatch).toHaveBeenCalledWith({ type: 'ADD_BUTTON', payload: { id: 'btn1', config: expect.objectContaining({ label: 'Parent' }) } })
-    expect(mockDispatch).toHaveBeenCalledWith({ type: 'ADD_BUTTON', payload: { id: 'item1', config: { id: 'item1', label: 'Item 1', isMenuItem: true } } })
-    expect(mockDispatch).toHaveBeenCalledWith({ type: 'ADD_BUTTON', payload: { id: 'item2', config: { id: 'item2', label: 'Item 2', isMenuItem: true } } })
+    })
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: 'ADD_BUTTON',
+      payload: {
+        id: 'item1',
+        config: { id: 'item1', label: 'Item 1', isMenuItem: true }
+      }
+    })
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: 'ADD_BUTTON',
+      payload: {
+        id: 'item2',
+        config: { id: 'item2', label: 'Item 2', isMenuItem: true }
+      }
+    })
   })
 
   it('dispatches TOGGLE_APP_VISIBLE true on app:opened', () => {
     renderHook(() => useInterfaceAPI())
     act(() => mockEventBus.emit(EVENTS.APP_OPENED))
-    expect(mockDispatch).toHaveBeenCalledWith({ type: 'TOGGLE_APP_VISIBLE', payload: true })
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: 'TOGGLE_APP_VISIBLE',
+      payload: true
+    })
   })
 
   it('dispatches TOGGLE_APP_VISIBLE false on app:closed', () => {
     renderHook(() => useInterfaceAPI())
     act(() => mockEventBus.emit(EVENTS.APP_CLOSED))
-    expect(mockDispatch).toHaveBeenCalledWith({ type: 'TOGGLE_APP_VISIBLE', payload: false })
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: 'TOGGLE_APP_VISIBLE',
+      payload: false
+    })
   })
 
   it('dispatches ADD_PANEL on app:addpanel', () => {
     renderHook(() => useInterfaceAPI())
-    act(() => mockEventBus.emit(EVENTS.APP_ADD_PANEL, { id: 'panel1', config: { title: 'My Panel' } }))
-    expect(mockDispatch).toHaveBeenCalledWith({ type: 'ADD_PANEL', payload: { id: 'panel1', config: { title: 'My Panel' } } })
+    act(() =>
+      mockEventBus.emit(EVENTS.APP_ADD_PANEL, {
+        id: 'panel1',
+        config: { title: 'My Panel' }
+      })
+    )
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: 'ADD_PANEL',
+      payload: { id: 'panel1', config: { title: 'My Panel' } }
+    })
   })
 
   it('dispatches REMOVE_PANEL on app:removepanel', () => {
     renderHook(() => useInterfaceAPI())
     act(() => mockEventBus.emit(EVENTS.APP_REMOVE_PANEL, 'panel1'))
-    expect(mockDispatch).toHaveBeenCalledWith({ type: 'REMOVE_PANEL', payload: 'panel1' })
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: 'REMOVE_PANEL',
+      payload: 'panel1'
+    })
   })
 
   it('dispatches OPEN_PANEL with focusOnOpen:true on app:showpanel by default', () => {
     renderHook(() => useInterfaceAPI())
     act(() => mockEventBus.emit(EVENTS.APP_SHOW_PANEL, { id: 'panel1' }))
-    expect(mockDispatch).toHaveBeenCalledWith({ type: 'OPEN_PANEL', payload: { panelId: 'panel1', focusOnOpen: true } })
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: 'OPEN_PANEL',
+      payload: { panelId: 'panel1', focusOnOpen: true }
+    })
   })
 
   it('dispatches OPEN_PANEL with focusOnOpen:false when focus:false', () => {
     renderHook(() => useInterfaceAPI())
-    act(() => mockEventBus.emit(EVENTS.APP_SHOW_PANEL, { id: 'panel1', focus: false }))
-    expect(mockDispatch).toHaveBeenCalledWith({ type: 'OPEN_PANEL', payload: { panelId: 'panel1', focusOnOpen: false } })
+    act(() =>
+      mockEventBus.emit(EVENTS.APP_SHOW_PANEL, { id: 'panel1', focus: false })
+    )
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: 'OPEN_PANEL',
+      payload: { panelId: 'panel1', focusOnOpen: false }
+    })
   })
 
   it('dispatches OPEN_PANEL with props.triggeringElement when one is given, so Panel can return focus to it on close', () => {
     const triggeringElement = document.createElement('button')
     renderHook(() => useInterfaceAPI())
-    act(() => mockEventBus.emit(EVENTS.APP_SHOW_PANEL, { id: 'panel1', triggeringElement }))
+    act(() =>
+      mockEventBus.emit(EVENTS.APP_SHOW_PANEL, {
+        id: 'panel1',
+        triggeringElement
+      })
+    )
     expect(mockDispatch).toHaveBeenCalledWith({
-      type: 'OPEN_PANEL', payload: { panelId: 'panel1', focusOnOpen: true, props: { triggeringElement } }
+      type: 'OPEN_PANEL',
+      payload: {
+        panelId: 'panel1',
+        focusOnOpen: true,
+        props: { triggeringElement }
+      }
     })
   })
 
   it('dispatches CLOSE_PANEL on app:hidepanel', () => {
     renderHook(() => useInterfaceAPI())
     act(() => mockEventBus.emit(EVENTS.APP_HIDE_PANEL, 'panel1'))
-    expect(mockDispatch).toHaveBeenCalledWith({ type: 'CLOSE_PANEL', payload: 'panel1' })
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: 'CLOSE_PANEL',
+      payload: 'panel1'
+    })
   })
 
   describe('focus on app:hidepanel', () => {
     let panelEl, panelButton, triggeringElement, outsideButton
 
     beforeEach(() => {
-      jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => cb())
+      jest
+        .spyOn(window, 'requestAnimationFrame')
+        .mockImplementation((cb) => cb())
       panelEl = document.createElement('div')
       panelEl.id = 'map-panel-panel1'
       panelButton = panelEl.appendChild(document.createElement('button'))
@@ -149,7 +228,11 @@ describe('useInterfaceAPI', () => {
     })
 
     const renderWithOpenPanel = (props) => {
-      useApp.mockReturnValue({ dispatch: mockDispatch, ...mockState, openPanels: { panel1: { props } } })
+      useApp.mockReturnValue({
+        dispatch: mockDispatch,
+        ...mockState,
+        openPanels: { panel1: { props } }
+      })
       renderHook(() => useInterfaceAPI())
     }
 
@@ -157,8 +240,13 @@ describe('useInterfaceAPI', () => {
       renderWithOpenPanel({ triggeringElement })
       panelButton.focus()
       act(() => mockEventBus.emit(EVENTS.APP_HIDE_PANEL, 'panel1'))
-      expect(triggeringElement.focus).toHaveBeenCalledWith({ preventScroll: false })
-      expect(mockDispatch).toHaveBeenCalledWith({ type: 'CLOSE_PANEL', payload: 'panel1' })
+      expect(triggeringElement.focus).toHaveBeenCalledWith({
+        preventScroll: false
+      })
+      expect(mockDispatch).toHaveBeenCalledWith({
+        type: 'CLOSE_PANEL',
+        payload: 'panel1'
+      })
     })
 
     it('focuses the map when focus is inside the panel and the triggering element has gone', () => {
@@ -182,16 +270,29 @@ describe('useInterfaceAPI', () => {
       outsideButton.focus()
       act(() => mockEventBus.emit(EVENTS.APP_HIDE_PANEL, 'panel1'))
       expect(triggeringElement.focus).not.toHaveBeenCalled()
-      expect(mockState.layoutRefs.viewportRef.current.focus).not.toHaveBeenCalled()
+      expect(
+        mockState.layoutRefs.viewportRef.current.focus
+      ).not.toHaveBeenCalled()
       expect(document.activeElement).toBe(outsideButton)
-      expect(mockDispatch).toHaveBeenCalledWith({ type: 'CLOSE_PANEL', payload: 'panel1' })
+      expect(mockDispatch).toHaveBeenCalledWith({
+        type: 'CLOSE_PANEL',
+        payload: 'panel1'
+      })
     })
   })
 
   it('dispatches ADD_CONTROL on app:addcontrol', () => {
     renderHook(() => useInterfaceAPI())
-    act(() => mockEventBus.emit(EVENTS.APP_ADD_CONTROL, { id: 'ctrl1', config: { position: 'top-left' } }))
-    expect(mockDispatch).toHaveBeenCalledWith({ type: 'ADD_CONTROL', payload: { id: 'ctrl1', config: { position: 'top-left' } } })
+    act(() =>
+      mockEventBus.emit(EVENTS.APP_ADD_CONTROL, {
+        id: 'ctrl1',
+        config: { position: 'top-left' }
+      })
+    )
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: 'ADD_CONTROL',
+      payload: { id: 'ctrl1', config: { position: 'top-left' } }
+    })
   })
 
   describe('handleToggleButtonState', () => {
@@ -200,38 +301,84 @@ describe('useInterfaceAPI', () => {
       ['disabled', 'TOGGLE_BUTTON_DISABLED', 'isDisabled'],
       ['pressed', 'TOGGLE_BUTTON_PRESSED', 'isPressed'],
       ['expanded', 'TOGGLE_BUTTON_EXPANDED', 'isExpanded']
-    ])('sets %s to explicit boolean value when provided', (prop, actionType, payloadKey) => {
-      renderHook(() => useInterfaceAPI())
-      act(() => mockEventBus.emit(EVENTS.APP_TOGGLE_BUTTON_STATE, { id: 'btn1', prop, value: true }))
-      expect(mockDispatch).toHaveBeenCalledWith({ type: actionType, payload: { id: 'btn1', [payloadKey]: true } })
+    ])(
+      'sets %s to explicit boolean value when provided',
+      (prop, actionType, payloadKey) => {
+        renderHook(() => useInterfaceAPI())
+        act(() =>
+          mockEventBus.emit(EVENTS.APP_TOGGLE_BUTTON_STATE, {
+            id: 'btn1',
+            prop,
+            value: true
+          })
+        )
+        expect(mockDispatch).toHaveBeenCalledWith({
+          type: actionType,
+          payload: { id: 'btn1', [payloadKey]: true }
+        })
 
-      mockDispatch.mockClear()
-      act(() => mockEventBus.emit(EVENTS.APP_TOGGLE_BUTTON_STATE, { id: 'btn1', prop, value: false }))
-      expect(mockDispatch).toHaveBeenCalledWith({ type: actionType, payload: { id: 'btn1', [payloadKey]: false } })
-    })
+        mockDispatch.mockClear()
+        act(() =>
+          mockEventBus.emit(EVENTS.APP_TOGGLE_BUTTON_STATE, {
+            id: 'btn1',
+            prop,
+            value: false
+          })
+        )
+        expect(mockDispatch).toHaveBeenCalledWith({
+          type: actionType,
+          payload: { id: 'btn1', [payloadKey]: false }
+        })
+      }
+    )
 
     it.each([
       ['hidden', 'TOGGLE_BUTTON_HIDDEN', 'isHidden', 'hiddenButtons'],
       ['disabled', 'TOGGLE_BUTTON_DISABLED', 'isDisabled', 'disabledButtons'],
       ['pressed', 'TOGGLE_BUTTON_PRESSED', 'isPressed', 'pressedButtons'],
       ['expanded', 'TOGGLE_BUTTON_EXPANDED', 'isExpanded', 'expandedButtons']
-    ])('toggles %s when no boolean value provided', (prop, actionType, payloadKey, stateKey) => {
-      renderHook(() => useInterfaceAPI())
+    ])(
+      'toggles %s when no boolean value provided',
+      (prop, actionType, payloadKey, stateKey) => {
+        renderHook(() => useInterfaceAPI())
 
-      // Not in set → toggles to true
-      act(() => mockEventBus.emit(EVENTS.APP_TOGGLE_BUTTON_STATE, { id: 'btn1', prop }))
-      expect(mockDispatch).toHaveBeenCalledWith({ type: actionType, payload: { id: 'btn1', [payloadKey]: true } })
+        // Not in set → toggles to true
+        act(() =>
+          mockEventBus.emit(EVENTS.APP_TOGGLE_BUTTON_STATE, {
+            id: 'btn1',
+            prop
+          })
+        )
+        expect(mockDispatch).toHaveBeenCalledWith({
+          type: actionType,
+          payload: { id: 'btn1', [payloadKey]: true }
+        })
 
-      // Already in set → toggles to false
-      mockDispatch.mockClear()
-      mockState[stateKey].add('btn1')
-      act(() => mockEventBus.emit(EVENTS.APP_TOGGLE_BUTTON_STATE, { id: 'btn1', prop }))
-      expect(mockDispatch).toHaveBeenCalledWith({ type: actionType, payload: { id: 'btn1', [payloadKey]: false } })
-    })
+        // Already in set → toggles to false
+        mockDispatch.mockClear()
+        mockState[stateKey].add('btn1')
+        act(() =>
+          mockEventBus.emit(EVENTS.APP_TOGGLE_BUTTON_STATE, {
+            id: 'btn1',
+            prop
+          })
+        )
+        expect(mockDispatch).toHaveBeenCalledWith({
+          type: actionType,
+          payload: { id: 'btn1', [payloadKey]: false }
+        })
+      }
+    )
 
     it('does nothing for unknown prop', () => {
       renderHook(() => useInterfaceAPI())
-      act(() => mockEventBus.emit(EVENTS.APP_TOGGLE_BUTTON_STATE, { id: 'btn1', prop: 'unknown', value: true }))
+      act(() =>
+        mockEventBus.emit(EVENTS.APP_TOGGLE_BUTTON_STATE, {
+          id: 'btn1',
+          prop: 'unknown',
+          value: true
+        })
+      )
       expect(mockDispatch).not.toHaveBeenCalled()
     })
   })
@@ -239,14 +386,41 @@ describe('useInterfaceAPI', () => {
   it('removes all event listeners on unmount', () => {
     const { unmount } = renderHook(() => useInterfaceAPI())
     unmount()
-    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.APP_OPENED, expect.any(Function))
-    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.APP_CLOSED, expect.any(Function))
-    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.APP_ADD_BUTTON, expect.any(Function))
-    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.APP_TOGGLE_BUTTON_STATE, expect.any(Function))
-    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.APP_ADD_PANEL, expect.any(Function))
-    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.APP_REMOVE_PANEL, expect.any(Function))
-    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.APP_SHOW_PANEL, expect.any(Function))
-    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.APP_HIDE_PANEL, expect.any(Function))
-    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.APP_ADD_CONTROL, expect.any(Function))
+    expect(mockEventBus.off).toHaveBeenCalledWith(
+      EVENTS.APP_OPENED,
+      expect.any(Function)
+    )
+    expect(mockEventBus.off).toHaveBeenCalledWith(
+      EVENTS.APP_CLOSED,
+      expect.any(Function)
+    )
+    expect(mockEventBus.off).toHaveBeenCalledWith(
+      EVENTS.APP_ADD_BUTTON,
+      expect.any(Function)
+    )
+    expect(mockEventBus.off).toHaveBeenCalledWith(
+      EVENTS.APP_TOGGLE_BUTTON_STATE,
+      expect.any(Function)
+    )
+    expect(mockEventBus.off).toHaveBeenCalledWith(
+      EVENTS.APP_ADD_PANEL,
+      expect.any(Function)
+    )
+    expect(mockEventBus.off).toHaveBeenCalledWith(
+      EVENTS.APP_REMOVE_PANEL,
+      expect.any(Function)
+    )
+    expect(mockEventBus.off).toHaveBeenCalledWith(
+      EVENTS.APP_SHOW_PANEL,
+      expect.any(Function)
+    )
+    expect(mockEventBus.off).toHaveBeenCalledWith(
+      EVENTS.APP_HIDE_PANEL,
+      expect.any(Function)
+    )
+    expect(mockEventBus.off).toHaveBeenCalledWith(
+      EVENTS.APP_ADD_CONTROL,
+      expect.any(Function)
+    )
   })
 })

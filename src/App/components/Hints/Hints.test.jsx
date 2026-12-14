@@ -20,7 +20,10 @@ const setup = () => {
       return () => {}
     })
   }
-  useConfig.mockReturnValue({ id: 'test-map', keyboardHintText: '<kbd>Shift</kbd> + <kbd>?</kbd>' })
+  useConfig.mockReturnValue({
+    id: 'test-map',
+    keyboardHintText: '<kbd>Shift</kbd> + <kbd>?</kbd>'
+  })
   useService.mockReturnValue({ hints: mockHints })
 }
 

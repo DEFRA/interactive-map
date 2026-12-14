@@ -11,10 +11,22 @@ describe('actionsMap full coverage', () => {
 
   beforeEach(() => {
     const mockPanelConfig = {
-      panel1: { desktop: { exclusive: true, modal: false, open: true }, mobile: { exclusive: true, modal: false } },
-      panel2: { desktop: { exclusive: false, modal: true }, mobile: { exclusive: false, modal: true } },
-      panel3: { desktop: { exclusive: false, modal: false }, mobile: { exclusive: false, modal: false } },
-      panel4: { desktop: { open: true, dismissible: false }, mobile: { open: true, dismissible: true } }
+      panel1: {
+        desktop: { exclusive: true, modal: false, open: true },
+        mobile: { exclusive: true, modal: false }
+      },
+      panel2: {
+        desktop: { exclusive: false, modal: true },
+        mobile: { exclusive: false, modal: true }
+      },
+      panel3: {
+        desktop: { exclusive: false, modal: false },
+        mobile: { exclusive: false, modal: false }
+      },
+      panel4: {
+        desktop: { open: true, dismissible: false },
+        mobile: { open: true, dismissible: true }
+      }
     }
 
     state = {
@@ -32,27 +44,58 @@ describe('actionsMap full coverage', () => {
       pressedButtons: new Set(['btn5']),
       expandedButtons: new Set(['btn7']),
       panelConfig: mockPanelConfig,
-      panelRegistry: { addPanel: jest.fn(), removePanel: jest.fn(), getPanelConfig: jest.fn(() => mockPanelConfig) },
+      panelRegistry: {
+        addPanel: jest.fn(),
+        removePanel: jest.fn(),
+        getPanelConfig: jest.fn(() => mockPanelConfig)
+      },
       buttonConfig: {},
       buttonRegistry: { addButton: jest.fn() },
       controlConfig: {},
       controlRegistry: { addControl: jest.fn() }
     }
 
-    jest.spyOn(getInitialOpenPanelsModule, 'getInitialOpenPanels').mockImplementation(() => ({ panel1: { props: {} } }))
-    jest.spyOn(shallowEqualModule, 'shallowEqual').mockImplementation((a, b) => JSON.stringify(a) === JSON.stringify(b))
+    jest
+      .spyOn(getInitialOpenPanelsModule, 'getInitialOpenPanels')
+      .mockImplementation(() => ({ panel1: { props: {} } }))
+    jest
+      .spyOn(shallowEqualModule, 'shallowEqual')
+      .mockImplementation((a, b) => JSON.stringify(a) === JSON.stringify(b))
     jest.spyOn(getIsFullscreenModule, 'getIsFullscreen').mockReturnValue(false)
 
-    jest.spyOn(panelRegistryFn, 'registerPanel').mockImplementation((config, payload) => ({ ...config, [payload.id]: payload.config }))
-    jest.spyOn(controlRegistryFn, 'registerControl').mockImplementation((config, payload) => ({ ...config, [payload.id]: payload.config }))
-    jest.spyOn(buttonRegistryFn, 'registerButton').mockImplementation((config, payload) => ({ ...config, [payload.id]: payload.config }))
-    jest.spyOn(panelRegistryFn, 'addPanel').mockImplementation((config, id, cfg) => ({ ...config, [id]: cfg }))
-    jest.spyOn(buttonRegistryFn, 'addButton').mockImplementation((config, id, cfg) => ({ ...config, [id]: cfg }))
-    jest.spyOn(controlRegistryFn, 'addControl').mockImplementation((config, id, cfg) => ({ ...config, [id]: cfg }))
-    jest.spyOn(panelRegistryFn, 'removePanel').mockImplementation((config, id) => {
-      const { [id]: _, ...rest } = config
-      return rest
-    })
+    jest
+      .spyOn(panelRegistryFn, 'registerPanel')
+      .mockImplementation((config, payload) => ({
+        ...config,
+        [payload.id]: payload.config
+      }))
+    jest
+      .spyOn(controlRegistryFn, 'registerControl')
+      .mockImplementation((config, payload) => ({
+        ...config,
+        [payload.id]: payload.config
+      }))
+    jest
+      .spyOn(buttonRegistryFn, 'registerButton')
+      .mockImplementation((config, payload) => ({
+        ...config,
+        [payload.id]: payload.config
+      }))
+    jest
+      .spyOn(panelRegistryFn, 'addPanel')
+      .mockImplementation((config, id, cfg) => ({ ...config, [id]: cfg }))
+    jest
+      .spyOn(buttonRegistryFn, 'addButton')
+      .mockImplementation((config, id, cfg) => ({ ...config, [id]: cfg }))
+    jest
+      .spyOn(controlRegistryFn, 'addControl')
+      .mockImplementation((config, id, cfg) => ({ ...config, [id]: cfg }))
+    jest
+      .spyOn(panelRegistryFn, 'removePanel')
+      .mockImplementation((config, id) => {
+        const { [id]: _, ...rest } = config
+        return rest
+      })
   })
 
   afterEach(() => jest.restoreAllMocks())
@@ -75,7 +118,10 @@ describe('actionsMap full coverage', () => {
   })
 
   test('OPEN_PANEL adds a panel with props', () => {
-    const result = actionsMap.OPEN_PANEL(state, { panelId: 'panel2', props: { foo: 'bar' } })
+    const result = actionsMap.OPEN_PANEL(state, {
+      panelId: 'panel2',
+      props: { foo: 'bar' }
+    })
     expect(result.openPanels.panel2?.props).toEqual({ foo: 'bar' })
     expect(result.previousOpenPanels).toBe(state.openPanels)
   })
@@ -86,7 +132,10 @@ describe('actionsMap full coverage', () => {
   })
 
   test('OPEN_PANEL stores focusOnOpen when provided', () => {
-    const result = actionsMap.OPEN_PANEL(state, { panelId: 'panel2', focusOnOpen: true })
+    const result = actionsMap.OPEN_PANEL(state, {
+      panelId: 'panel2',
+      focusOnOpen: true
+    })
     expect(result.openPanels.panel2?.focusOnOpen).toBe(true)
   })
 
@@ -119,8 +168,16 @@ describe('actionsMap full coverage', () => {
   })
 
   describe('application modes', () => {
-    const mode = (id, lists = {}) => ({ id, include: null, exclude: null, ...lists })
-    const withModes = (entries) => ({ ...state, applicationModeEntries: entries })
+    const mode = (id, lists = {}) => ({
+      id,
+      include: null,
+      exclude: null,
+      ...lists
+    })
+    const withModes = (entries) => ({
+      ...state,
+      applicationModeEntries: entries
+    })
 
     test('SET_APPLICATION_MODE adds the mode, with null lists by default', () => {
       const result = actionsMap.SET_APPLICATION_MODE(state, { id: 'search' })
@@ -128,19 +185,37 @@ describe('actionsMap full coverage', () => {
     })
 
     test('SET_APPLICATION_MODE stores the include and exclude lists', () => {
-      const result = actionsMap.SET_APPLICATION_MODE(state, { id: 'draw', include: ['mapStyles'], exclude: ['search'] })
-      expect(result.applicationModeEntries).toEqual([mode('draw', { include: ['mapStyles'], exclude: ['search'] })])
+      const result = actionsMap.SET_APPLICATION_MODE(state, {
+        id: 'draw',
+        include: ['mapStyles'],
+        exclude: ['search']
+      })
+      expect(result.applicationModeEntries).toEqual([
+        mode('draw', { include: ['mapStyles'], exclude: ['search'] })
+      ])
     })
 
     test('SET_APPLICATION_MODE replaces an existing mode with the same id and moves it last', () => {
-      const localState = withModes([mode('draw', { include: ['mapStyles'] }), mode('search')])
-      const result = actionsMap.SET_APPLICATION_MODE(localState, { id: 'draw', include: ['scaleBar'] })
-      expect(result.applicationModeEntries).toEqual([mode('search'), mode('draw', { include: ['scaleBar'] })])
+      const localState = withModes([
+        mode('draw', { include: ['mapStyles'] }),
+        mode('search')
+      ])
+      const result = actionsMap.SET_APPLICATION_MODE(localState, {
+        id: 'draw',
+        include: ['scaleBar']
+      })
+      expect(result.applicationModeEntries).toEqual([
+        mode('search'),
+        mode('draw', { include: ['scaleBar'] })
+      ])
     })
 
     test('SET_APPLICATION_MODE returns the same state when the top mode is set again unchanged', () => {
       const localState = withModes([mode('draw', { include: ['mapStyles'] })])
-      const result = actionsMap.SET_APPLICATION_MODE(localState, { id: 'draw', include: ['mapStyles'] })
+      const result = actionsMap.SET_APPLICATION_MODE(localState, {
+        id: 'draw',
+        include: ['mapStyles']
+      })
       expect(result).toBe(localState)
     })
 
@@ -150,9 +225,11 @@ describe('actionsMap full coverage', () => {
       expect(result.applicationModeEntries).toEqual([mode('draw')])
     })
 
-    test('CLEAR_APPLICATION_MODE returns the same state when the mode isn\'t set', () => {
+    test("CLEAR_APPLICATION_MODE returns the same state when the mode isn't set", () => {
       const localState = withModes([mode('draw')])
-      expect(actionsMap.CLEAR_APPLICATION_MODE(localState, 'search')).toBe(localState)
+      expect(actionsMap.CLEAR_APPLICATION_MODE(localState, 'search')).toBe(
+        localState
+      )
     })
   })
 
@@ -179,7 +256,9 @@ describe('actionsMap full coverage', () => {
 
   test('CLEAR_PLUGINS_EVALUATED clears arePluginsEvaluated when true', () => {
     const s = { ...state, arePluginsEvaluated: true }
-    expect(actionsMap.CLEAR_PLUGINS_EVALUATED(s).arePluginsEvaluated).toBe(false)
+    expect(actionsMap.CLEAR_PLUGINS_EVALUATED(s).arePluginsEvaluated).toBe(
+      false
+    )
   })
 
   test('CLEAR_PLUGINS_EVALUATED is no-op when arePluginsEvaluated already false', () => {
@@ -189,25 +268,41 @@ describe('actionsMap full coverage', () => {
 
   test('SET_SAFE_ZONE_INSET branch true/false', () => {
     shallowEqualModule.shallowEqual.mockReturnValueOnce(false)
-    const res1 = actionsMap.SET_SAFE_ZONE_INSET(state, { safeZoneInset: { top: 10, bottom: 10 } })
+    const res1 = actionsMap.SET_SAFE_ZONE_INSET(state, {
+      safeZoneInset: { top: 10, bottom: 10 }
+    })
     expect(res1.isLayoutReady).toBe(true)
 
     shallowEqualModule.shallowEqual.mockReturnValueOnce(true)
-    const res2 = actionsMap.SET_SAFE_ZONE_INSET(state, { safeZoneInset: { top: 10, bottom: 10 } })
+    const res2 = actionsMap.SET_SAFE_ZONE_INSET(state, {
+      safeZoneInset: { top: 10, bottom: 10 }
+    })
     expect(res2).toBe(state)
   })
 
   test('TOGGLE_BUTTON_DISABLED adds/removes button', () => {
-    const r1 = actionsMap.TOGGLE_BUTTON_DISABLED(state, { id: 'btn2', isDisabled: true })
+    const r1 = actionsMap.TOGGLE_BUTTON_DISABLED(state, {
+      id: 'btn2',
+      isDisabled: true
+    })
     expect(r1.disabledButtons.has('btn2')).toBe(true)
-    const r2 = actionsMap.TOGGLE_BUTTON_DISABLED(state, { id: 'btn1', isDisabled: false })
+    const r2 = actionsMap.TOGGLE_BUTTON_DISABLED(state, {
+      id: 'btn1',
+      isDisabled: false
+    })
     expect(r2.disabledButtons.has('btn1')).toBe(false)
   })
 
   test('TOGGLE_BUTTON_HIDDEN adds/removes button', () => {
-    const r1 = actionsMap.TOGGLE_BUTTON_HIDDEN(state, { id: 'btn4', isHidden: true })
+    const r1 = actionsMap.TOGGLE_BUTTON_HIDDEN(state, {
+      id: 'btn4',
+      isHidden: true
+    })
     expect(r1.hiddenButtons.has('btn4')).toBe(true)
-    const r2 = actionsMap.TOGGLE_BUTTON_HIDDEN(state, { id: 'btn3', isHidden: false })
+    const r2 = actionsMap.TOGGLE_BUTTON_HIDDEN(state, {
+      id: 'btn3',
+      isHidden: false
+    })
     expect(r2.hiddenButtons.has('btn3')).toBe(false)
   })
 
@@ -219,16 +314,28 @@ describe('actionsMap full coverage', () => {
   })
 
   test('TOGGLE_BUTTON_PRESSED adds/removes button', () => {
-    const r1 = actionsMap.TOGGLE_BUTTON_PRESSED(state, { id: 'btn6', isPressed: true })
+    const r1 = actionsMap.TOGGLE_BUTTON_PRESSED(state, {
+      id: 'btn6',
+      isPressed: true
+    })
     expect(r1.pressedButtons.has('btn6')).toBe(true)
-    const r2 = actionsMap.TOGGLE_BUTTON_PRESSED(state, { id: 'btn5', isPressed: false })
+    const r2 = actionsMap.TOGGLE_BUTTON_PRESSED(state, {
+      id: 'btn5',
+      isPressed: false
+    })
     expect(r2.pressedButtons.has('btn5')).toBe(false)
   })
 
   test('TOGGLE_BUTTON_EXPANDED adds/removes button', () => {
-    const r1 = actionsMap.TOGGLE_BUTTON_EXPANDED(state, { id: 'btn8', isExpanded: true })
+    const r1 = actionsMap.TOGGLE_BUTTON_EXPANDED(state, {
+      id: 'btn8',
+      isExpanded: true
+    })
     expect(r1.expandedButtons.has('btn8')).toBe(true)
-    const r2 = actionsMap.TOGGLE_BUTTON_EXPANDED(state, { id: 'btn7', isExpanded: false })
+    const r2 = actionsMap.TOGGLE_BUTTON_EXPANDED(state, {
+      id: 'btn7',
+      isExpanded: false
+    })
     expect(r2.expandedButtons.has('btn7')).toBe(false)
   })
 
@@ -287,7 +394,12 @@ describe('actionsMap full coverage', () => {
   test('ADD_BUTTON sets hidden, disabled, pressed and expanded state when config flags are true', () => {
     const payload = {
       id: 'btnSpecial',
-      config: { isHidden: true, isDisabled: true, isPressed: true, isExpanded: true }
+      config: {
+        isHidden: true,
+        isDisabled: true,
+        isPressed: true,
+        isExpanded: true
+      }
     }
     const result = actionsMap.ADD_BUTTON(state, payload)
     expect(result.buttonConfig.btnSpecial).toBeDefined()
@@ -306,51 +418,91 @@ describe('actionsMap full coverage', () => {
 
   test('SET_BREAKPOINT uses empty openPanels when lastPanelId missing', () => {
     const tmp = { ...state, openPanels: {} }
-    const result = actionsMap.SET_BREAKPOINT(tmp, { breakpoint: 'mobile', behaviour: 'responsive', hybridWidth: null, maxMobileWidth: 640 })
+    const result = actionsMap.SET_BREAKPOINT(tmp, {
+      breakpoint: 'mobile',
+      behaviour: 'responsive',
+      hybridWidth: null,
+      maxMobileWidth: 640
+    })
     expect(result.openPanels).toEqual({})
   })
 
   test('SET_BREAKPOINT rebuilds openPanels with lastPanelId.props fallback', () => {
     const tmp = { ...state, openPanels: { panel3: {} } }
-    const result = actionsMap.SET_BREAKPOINT(tmp, { breakpoint: 'mobile', behaviour: 'responsive', hybridWidth: null, maxMobileWidth: 640 })
+    const result = actionsMap.SET_BREAKPOINT(tmp, {
+      breakpoint: 'mobile',
+      behaviour: 'responsive',
+      hybridWidth: null,
+      maxMobileWidth: 640
+    })
     expect(result.openPanels.panel3.props).toEqual({})
   })
 
   test('SET_BREAKPOINT preserves isFullscreen for hybrid behaviour', () => {
     const tmp = { ...state, isFullscreen: true }
-    const result = actionsMap.SET_BREAKPOINT(tmp, { breakpoint: 'mobile', behaviour: 'hybrid', hybridWidth: null, maxMobileWidth: 640 })
+    const result = actionsMap.SET_BREAKPOINT(tmp, {
+      breakpoint: 'mobile',
+      behaviour: 'hybrid',
+      hybridWidth: null,
+      maxMobileWidth: 640
+    })
     expect(result.isFullscreen).toBe(true)
   })
 
   test('SET_BREAKPOINT calculates isFullscreen for non-hybrid behaviours', () => {
     getIsFullscreenModule.getIsFullscreen.mockReturnValue(true)
     const tmp = { ...state, isFullscreen: false }
-    const result = actionsMap.SET_BREAKPOINT(tmp, { breakpoint: 'mobile', behaviour: 'buttonFirst', hybridWidth: null, maxMobileWidth: 640 })
+    const result = actionsMap.SET_BREAKPOINT(tmp, {
+      breakpoint: 'mobile',
+      behaviour: 'buttonFirst',
+      hybridWidth: null,
+      maxMobileWidth: 640
+    })
     expect(result.isFullscreen).toBe(true)
   })
 
   test('SET_BREAKPOINT restores non-dismissible open panel at new breakpoint', () => {
     const tmp = { ...state, openPanels: {} }
-    const result = actionsMap.SET_BREAKPOINT(tmp, { breakpoint: 'desktop', behaviour: 'responsive', hybridWidth: null, maxMobileWidth: 640 })
+    const result = actionsMap.SET_BREAKPOINT(tmp, {
+      breakpoint: 'desktop',
+      behaviour: 'responsive',
+      hybridWidth: null,
+      maxMobileWidth: 640
+    })
     expect(result.openPanels.panel4).toBeDefined()
   })
 
   test('SET_BREAKPOINT does not force-open a non-dismissible panel where it is dismissible', () => {
     const tmp = { ...state, openPanels: {} }
-    const result = actionsMap.SET_BREAKPOINT(tmp, { breakpoint: 'mobile', behaviour: 'responsive', hybridWidth: null, maxMobileWidth: 640 })
+    const result = actionsMap.SET_BREAKPOINT(tmp, {
+      breakpoint: 'mobile',
+      behaviour: 'responsive',
+      hybridWidth: null,
+      maxMobileWidth: 640
+    })
     expect(result.openPanels.panel4).toBeUndefined()
   })
 
   test('SET_BREAKPOINT preserves existing props when restoring a non-dismissible panel', () => {
     const props = { myProp: 'value' }
     const tmp = { ...state, openPanels: { panel4: { props } } }
-    const result = actionsMap.SET_BREAKPOINT(tmp, { breakpoint: 'desktop', behaviour: 'responsive', hybridWidth: null, maxMobileWidth: 640 })
+    const result = actionsMap.SET_BREAKPOINT(tmp, {
+      breakpoint: 'desktop',
+      behaviour: 'responsive',
+      hybridWidth: null,
+      maxMobileWidth: 640
+    })
     expect(result.openPanels.panel4.props).toEqual(props)
   })
 
   test('SET_BREAKPOINT uses panelRegistry.getPanelConfig() when panelConfig missing', () => {
     const tmp = { ...state, panelConfig: undefined, openPanels: {} }
-    const result = actionsMap.SET_BREAKPOINT(tmp, { breakpoint: 'desktop', behaviour: 'responsive', hybridWidth: null, maxMobileWidth: 640 })
+    const result = actionsMap.SET_BREAKPOINT(tmp, {
+      breakpoint: 'desktop',
+      behaviour: 'responsive',
+      hybridWidth: null,
+      maxMobileWidth: 640
+    })
     expect(result.openPanels.panel4).toBeDefined()
   })
 
@@ -402,7 +554,10 @@ describe('actionsMap full coverage', () => {
         openPanels: { p2: { props: {} } },
         breakpoint: 'desktop'
       }
-      const res = actionsMap.OPEN_PANEL(tmp, { panelId: 'p1', props: { foo: 1 } })
+      const res = actionsMap.OPEN_PANEL(tmp, {
+        panelId: 'p1',
+        props: { foo: 1 }
+      })
       expect(res.openPanels).toEqual({ p1: { props: { foo: 1 } } })
     })
 
@@ -413,7 +568,10 @@ describe('actionsMap full coverage', () => {
         openPanels: { p2: { props: {} } },
         breakpoint: 'desktop'
       }
-      const res = actionsMap.OPEN_PANEL(tmp, { panelId: 'p1', props: { foo: 2 } })
+      const res = actionsMap.OPEN_PANEL(tmp, {
+        panelId: 'p1',
+        props: { foo: 2 }
+      })
       expect(res.openPanels).toHaveProperty('p2')
       expect(res.openPanels).toHaveProperty('p1')
     })
@@ -425,7 +583,10 @@ describe('actionsMap full coverage', () => {
         openPanels: { p2: { props: {} } },
         breakpoint: 'desktop'
       }
-      const res = actionsMap.OPEN_PANEL(tmp, { panelId: 'p1', props: { foo: 3 } })
+      const res = actionsMap.OPEN_PANEL(tmp, {
+        panelId: 'p1',
+        props: { foo: 3 }
+      })
       expect(res.openPanels).toHaveProperty('p2')
       expect(res.openPanels).toHaveProperty('p1')
     })
@@ -437,7 +598,10 @@ describe('actionsMap full coverage', () => {
         openPanels: { p2: { props: {} } },
         breakpoint: 'desktop'
       }
-      const res = actionsMap.OPEN_PANEL(tmp, { panelId: 'p1', props: { foo: 4 } })
+      const res = actionsMap.OPEN_PANEL(tmp, {
+        panelId: 'p1',
+        props: { foo: 4 }
+      })
       expect(res.openPanels).toHaveProperty('p2')
       expect(res.openPanels).toHaveProperty('p1')
     })
@@ -445,7 +609,9 @@ describe('actionsMap full coverage', () => {
     test('missing panel is a no-op and does not throw', () => {
       const tmp = {
         ...state,
-        panelConfig: { keyboardHelp: { desktop: { exclusive: true, modal: false } } },
+        panelConfig: {
+          keyboardHelp: { desktop: { exclusive: true, modal: false } }
+        },
         openPanels: { keyboardHelp: { props: {} } }
       }
       const res = actionsMap.OPEN_PANEL(tmp, { panelId: 'datasetsLayers' })
@@ -466,7 +632,10 @@ describe('actionsMap full coverage', () => {
 
   describe('SET_LISTBOX_ACTIVE', () => {
     test('sets listboxIsActive to true when currently false', () => {
-      const res = actionsMap.SET_LISTBOX_ACTIVE({ ...state, listboxIsActive: false })
+      const res = actionsMap.SET_LISTBOX_ACTIVE({
+        ...state,
+        listboxIsActive: false
+      })
       expect(res.listboxIsActive).toBe(true)
     })
 

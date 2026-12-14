@@ -3,7 +3,10 @@ import { useConfig } from '../store/configContext.js'
 import { useApp } from '../store/appContext.js'
 import { useMap } from '../store/mapContext.js'
 import { EVENTS as events } from '../../config/events.js'
-import { getSafeZoneInset, getOpenPanelBoxes } from '../../utils/getSafeZoneInset.js'
+import {
+  getSafeZoneInset,
+  getOpenPanelBoxes
+} from '../../utils/getSafeZoneInset.js'
 import { calculateLayout } from './useLayoutMeasurements.js'
 import { scalePoints } from '../../utils/scalePoints.js'
 import { getMapSizeScale } from '../../config/mapSizeScales.js'
@@ -49,9 +52,11 @@ const FIT_WITHOUT_MARGIN = { type: 'fit' }
  * @param {OverrideFitOptions} [options]
  * @returns {Exclude<OverrideFitOptions, boolean>}
  */
-const toFitOptions = (options) => typeof options === 'boolean' ? { skipPaddingCalc: options } : (options ?? {})
+const toFitOptions = (options) =>
+  typeof options === 'boolean' ? { skipPaddingCalc: options } : (options ?? {})
 
-const hasMargin = (/** @type {Sides} */ margin) => Object.values(margin).some(value => value > 0)
+const hasMargin = (/** @type {Sides} */ margin) =>
+  Object.values(margin).some((value) => value > 0)
 
 // The open side panels, relative to the viewport. The safe zone leaves out small ones, so they
 // are checked separately. Drawer panels are always within the safe zone.
@@ -62,8 +67,12 @@ const hasMargin = (/** @type {Sides} */ margin) => Object.values(margin).some(va
  */
 const getPanelBoxes = (layoutRefs, viewport) => {
   const origin = viewport.getBoundingClientRect()
-  return SIDE_PANEL_SLOT_REFS.flatMap(refName =>
-    getOpenPanelBoxes(layoutRefs[/** @type {keyof LayoutRefs} */ (refName)], origin))
+  return SIDE_PANEL_SLOT_REFS.flatMap((refName) =>
+    getOpenPanelBoxes(
+      layoutRefs[/** @type {keyof LayoutRefs} */ (refName)],
+      origin
+    )
+  )
 }
 
 // Turns a move worked out in CSS pixels into one the map can make. A pan becomes the coordinate to
@@ -78,11 +87,16 @@ const toMapMove = (move, { safeZone, mapProvider, scale }) => {
   if (move.type === 'pan') {
     const [offsetX, offsetY] = move.offset
     const [safeZoneX, safeZoneY] = getBoxCenter(safeZone)
-    const center = mapProvider.screenToMap({ x: (safeZoneX + offsetX) / scale, y: (safeZoneY + offsetY) / scale })
+    const center = mapProvider.screenToMap({
+      x: (safeZoneX + offsetX) / scale,
+      y: (safeZoneY + offsetY) / scale
+    })
     return { type: 'pan', center }
   }
   if (move.type === 'fit') {
-    return hasMargin(move.margin) ? { type: 'fit', margin: scalePoints(move.margin, scale) } : FIT_WITHOUT_MARGIN
+    return hasMargin(move.margin)
+      ? { type: 'fit', margin: scalePoints(move.margin, scale) }
+      : FIT_WITHOUT_MARGIN
   }
   return move
 }
@@ -103,7 +117,15 @@ const toMapMove = (move, { safeZone, mapProvider, scale }) => {
  * @param {GetMoveOptions} options
  * @returns {MapMove}
  */
-const getMove = ({ bounds, safeZoneInset, mapProvider, layoutRefs, mapSize, preferPan, paddingPercent }) => {
+const getMove = ({
+  bounds,
+  safeZoneInset,
+  mapProvider,
+  layoutRefs,
+  mapSize,
+  preferPan,
+  paddingPercent
+}) => {
   const viewport = layoutRefs.viewportRef?.current
   if (!safeZoneInset || !viewport || (!preferPan && !paddingPercent)) {
     return FIT_WITHOUT_MARGIN
@@ -116,9 +138,14 @@ const getMove = ({ bounds, safeZoneInset, mapProvider, layoutRefs, mapSize, pref
     right: viewport.offsetWidth - safeZoneInset.right,
     bottom: viewport.offsetHeight - safeZoneInset.bottom
   }
-  const box = preferPan ? getScreenBox(bounds, (coords) => mapProvider.mapToScreen(coords), scale) : undefined
+  const box = preferPan
+    ? getScreenBox(bounds, (coords) => mapProvider.mapToScreen(coords), scale)
+    : undefined
   const panels = preferPan ? getPanelBoxes(layoutRefs, viewport) : []
-  return toMapMove(getFitMove({ box, safeZone, panels, preferPan, paddingPercent }), { safeZone, mapProvider, scale })
+  return toMapMove(
+    getFitMove({ box, safeZone, panels, preferPan, paddingPercent }),
+    { safeZone, mapProvider, scale }
+  )
 }
 
 // Forward public API events to the (overridden) mapProvider methods so that
@@ -140,7 +167,10 @@ const useForwardMapEvents = (mapProvider, eventBus, appConfig) => {
      * @param {OverrideFitOptions} [options]
      */
     const handleFitToBounds = (bounds, options) =>
-      /** @type {OverriddenFitToBounds} */ (mapProvider.fitToBounds)(bounds, options)
+      /** @type {OverriddenFitToBounds} */ (mapProvider.fitToBounds)(
+        bounds,
+        options
+      )
     /** @param {Parameters<MapProvider['setView']>[0]} opts */
     const handleSetView = (opts) => mapProvider.setView(opts)
     const handleResetView = () => resetView(mapProvider, appConfig)
@@ -191,7 +221,9 @@ export const useMapProviderOverrides = () => {
       })
     }
     if (typeof mapProvider.setPadding === 'function') {
-      mapProvider.setPadding(scalePoints(safeZoneInset, getMapSizeScale(latestMapSize.current)))
+      mapProvider.setPadding(
+        scalePoints(safeZoneInset, getMapSizeScale(latestMapSize.current))
+      )
     }
   }
 
@@ -212,7 +244,11 @@ export const useMapProviderOverrides = () => {
         return undefined
       }
 
-      const { skipPaddingCalc = false, preferPan = false, paddingPercent } = toFitOptions(options)
+      const {
+        skipPaddingCalc = false,
+        preferPan = false,
+        paddingPercent
+      } = toFitOptions(options)
 
       if (skipPaddingCalc) {
         return originalFitToBounds.call(mapProvider, bounds)
@@ -223,7 +259,15 @@ export const useMapProviderOverrides = () => {
       // the DOM mid-transition. Wait a frame so React has painted first.
       requestAnimationFrame(() => {
         const safeZoneInset = measureSafeZone()
-        const move = getMove({ bounds, safeZoneInset, mapProvider, layoutRefs, mapSize: latestMapSize.current, preferPan, paddingPercent })
+        const move = getMove({
+          bounds,
+          safeZoneInset,
+          mapProvider,
+          layoutRefs,
+          mapSize: latestMapSize.current,
+          preferPan,
+          paddingPercent
+        })
 
         // Nothing moves, so the stored safe zone and the padding are left as they are, together.
         // Changing the padding moves the map's centre, which would be announced as a move.
@@ -236,7 +280,9 @@ export const useMapProviderOverrides = () => {
         if (move.type === 'pan') {
           originalSetView.call(mapProvider, { center: move.center })
         } else if (move.margin) {
-          originalFitToBounds.call(mapProvider, bounds, { padding: move.margin })
+          originalFitToBounds.call(mapProvider, bounds, {
+            padding: move.margin
+          })
         } else {
           originalFitToBounds.call(mapProvider, bounds)
         }

@@ -1,9 +1,22 @@
 import { createLiveStroke, requestFrame, cancelFrame } from './liveStroke.js'
 
-const poly = (ring) => ({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] } })
+const poly = (ring) => ({
+  type: 'Feature',
+  geometry: { type: 'Polygon', coordinates: [ring] }
+})
 
-const square = poly([[0, 0], [10, 0], [10, 10], [0, 10]])
-const bowtie = poly([[0, 0], [10, 10], [10, 0], [0, 10]])
+const square = poly([
+  [0, 0],
+  [10, 0],
+  [10, 10],
+  [0, 10]
+])
+const bowtie = poly([
+  [0, 0],
+  [10, 10],
+  [10, 0],
+  [0, 10]
+])
 
 const setup = () => {
   const onChange = jest.fn()
@@ -18,7 +31,10 @@ describe('default rules (synchronous)', () => {
   test('a failing default rule flips dashed immediately with the reason', () => {
     const { onChange, stroke } = setup()
     stroke.update({ feature: bowtie, numVertices: 3 })
-    expect(onChange).toHaveBeenCalledWith(true, expect.stringMatching(/intersect/i))
+    expect(onChange).toHaveBeenCalledWith(
+      true,
+      expect.stringMatching(/intersect/i)
+    )
   })
 
   test('going valid again flips back solid', () => {
@@ -57,17 +73,28 @@ describe('user callback (throttled)', () => {
     const onGeometryPreview = jest.fn(() => true)
     stroke.update({ feature: square, numVertices: 3, onGeometryPreview })
     stroke.update({ feature: square, numVertices: 4, onGeometryPreview })
-    const latest = poly([[0, 0], [20, 0], [20, 20], [0, 20]])
+    const latest = poly([
+      [0, 0],
+      [20, 0],
+      [20, 20],
+      [0, 20]
+    ])
     stroke.update({ feature: latest, numVertices: 5, onGeometryPreview })
     expect(onGeometryPreview).not.toHaveBeenCalled() // nothing synchronous
     jest.runAllTimers()
     expect(onGeometryPreview).toHaveBeenCalledTimes(1)
-    expect(onGeometryPreview).toHaveBeenCalledWith(expect.objectContaining({ feature: latest, numVertices: 5 }))
+    expect(onGeometryPreview).toHaveBeenCalledWith(
+      expect.objectContaining({ feature: latest, numVertices: 5 })
+    )
   })
 
   test('a user-callback veto flips dashed with its reason', () => {
     const { onChange, stroke } = setup()
-    stroke.update({ feature: square, numVertices: 3, onGeometryPreview: () => ({ valid: false, reason: 'outside region' }) })
+    stroke.update({
+      feature: square,
+      numVertices: 3,
+      onGeometryPreview: () => ({ valid: false, reason: 'outside region' })
+    })
     jest.runAllTimers()
     expect(onChange).toHaveBeenCalledWith(true, 'outside region')
   })
@@ -95,11 +122,20 @@ describe('custom validate function', () => {
   test('drives both the synchronous default pass and the throttled user pass', () => {
     const onChange = jest.fn()
     const validate = jest.fn((feature, context, config) =>
-      config?.onGeometryPreview ? config.onGeometryPreview(feature, context) : { valid: true })
+      config?.onGeometryPreview
+        ? config.onGeometryPreview(feature, context)
+        : { valid: true }
+    )
     const stroke = createLiveStroke({ onChange, validate })
-    const onGeometryPreview = jest.fn(() => ({ valid: false, reason: 'vetoed' }))
+    const onGeometryPreview = jest.fn(() => ({
+      valid: false,
+      reason: 'vetoed'
+    }))
     stroke.update({ feature: square, numVertices: 3, onGeometryPreview })
-    expect(validate).toHaveBeenCalledWith(square, expect.objectContaining({ numVertices: 3 }))
+    expect(validate).toHaveBeenCalledWith(
+      square,
+      expect.objectContaining({ numVertices: 3 })
+    )
     jest.runAllTimers()
     expect(onChange).toHaveBeenCalledWith(true, 'vetoed')
   })
@@ -119,8 +155,14 @@ describe('requestFrame / cancelFrame (engine-agnostic frame scheduling)', () => 
   })
 
   test('falls back to setTimeout/clearTimeout when rAF is unavailable (e.g. SSR)', () => {
-    const rafDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'requestAnimationFrame')
-    const cafDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'cancelAnimationFrame')
+    const rafDescriptor = Object.getOwnPropertyDescriptor(
+      globalThis,
+      'requestAnimationFrame'
+    )
+    const cafDescriptor = Object.getOwnPropertyDescriptor(
+      globalThis,
+      'cancelAnimationFrame'
+    )
     // jsdom defines these as configurable globals — delete rather than assign undefined,
     // so `typeof requestAnimationFrame` genuinely reads 'undefined' inside the module.
     delete globalThis.requestAnimationFrame

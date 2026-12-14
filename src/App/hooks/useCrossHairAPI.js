@@ -28,12 +28,22 @@ import { EVENTS as events } from '../../config/events.js'
  * @param {UpdateCrossHairPosition} updatePosition
  * @param {CrossHairHideHold} crossHairHideHeldByMapControls
  */
-const assignCrossHairAPI = (crossHair, el, mapProvider, dispatch, updatePosition, crossHairHideHeldByMapControls) => {
+const assignCrossHairAPI = (
+  crossHair,
+  el,
+  mapProvider,
+  dispatch,
+  updatePosition,
+  crossHairHideHeldByMapControls
+) => {
   crossHair.pinToMap = (coords, state) => {
     const { x, y } = mapProvider.mapToScreen(coords)
     crossHairHideHeldByMapControls.isHideWaiting = false
     crossHair.coords = coords
-    dispatch({ type: 'UPDATE_CROSS_HAIR', payload: { isPinnedToMap: true, isVisible: true, coords, state } })
+    dispatch({
+      type: 'UPDATE_CROSS_HAIR',
+      payload: { isPinnedToMap: true, isVisible: true, coords, state }
+    })
     updatePosition(el, x, y)
   }
 
@@ -43,12 +53,18 @@ const assignCrossHairAPI = (crossHair, el, mapProvider, dispatch, updatePosition
     el.style.top = '50%'
     el.style.transform = 'translate(0,0)'
     el.style.display = 'block'
-    dispatch({ type: 'UPDATE_CROSS_HAIR', payload: { isPinnedToMap: false, isVisible: true } })
+    dispatch({
+      type: 'UPDATE_CROSS_HAIR',
+      payload: { isPinnedToMap: false, isVisible: true }
+    })
   }
 
   crossHair.remove = () => {
     el.style.display = 'none'
-    dispatch({ type: 'UPDATE_CROSS_HAIR', payload: { isPinnedToMap: false, isVisible: false } })
+    dispatch({
+      type: 'UPDATE_CROSS_HAIR',
+      payload: { isPinnedToMap: false, isVisible: false }
+    })
   }
 
   crossHair.show = () => {
@@ -95,7 +111,10 @@ export const useCrossHair = () => {
   const { safeZoneInset, expandedButtons } = useApp()
   const { eventBus } = useService()
   const { crossHair, dispatch, mapSize } = useMap()
-  const crossHairHideHeldByMapControlsRef = useRef({ isMapControlsOpen: false, isHideWaiting: false })
+  const crossHairHideHeldByMapControlsRef = useRef({
+    isMapControlsOpen: false,
+    isHideWaiting: false
+  })
 
   /** @type {UpdateCrossHairPosition} */
   const updatePosition = (el, x, y) => {
@@ -109,31 +128,43 @@ export const useCrossHair = () => {
     el.style.display = 'block'
   }
 
-  const crossHairRef = useCallback((/** @type {HTMLElement | null} */ el) => {
-    if (!el) {
-      return undefined
-    }
-
-    assignCrossHairAPI(crossHair, el, mapProvider, dispatch, updatePosition, crossHairHideHeldByMapControlsRef.current)
-
-    const handleRender = () => {
-      if (crossHair.coords && crossHair.isPinnedToMap) {
-        const { x, y } = mapProvider.mapToScreen(crossHair.coords)
-        updatePosition(el, x, y)
+  const crossHairRef = useCallback(
+    (/** @type {HTMLElement | null} */ el) => {
+      if (!el) {
+        return undefined
       }
-    }
 
-    eventBus.on(events.MAP_RENDER, handleRender)
+      assignCrossHairAPI(
+        crossHair,
+        el,
+        mapProvider,
+        dispatch,
+        updatePosition,
+        crossHairHideHeldByMapControlsRef.current
+      )
 
-    return () => {
-      eventBus.off(events.MAP_RENDER, handleRender)
-    }
-  }, [crossHair, mapProvider, mapSize, dispatch, safeZoneInset])
+      const handleRender = () => {
+        if (crossHair.coords && crossHair.isPinnedToMap) {
+          const { x, y } = mapProvider.mapToScreen(crossHair.coords)
+          updatePosition(el, x, y)
+        }
+      }
+
+      eventBus.on(events.MAP_RENDER, handleRender)
+
+      return () => {
+        eventBus.off(events.MAP_RENDER, handleRender)
+      }
+    },
+    [crossHair, mapProvider, mapSize, dispatch, safeZoneInset]
+  )
 
   useEffect(() => {
     if (crossHair.coords && crossHair.isPinnedToMap) {
       // Call again on size change. The methods are attached when the element mounts, before this runs.
-      /** @type {NonNullable<CrossHairState['pinToMap']>} */ (crossHair.pinToMap)(crossHair.coords, crossHair.state)
+      ;/** @type {NonNullable<CrossHairState['pinToMap']>} */ (
+        crossHair.pinToMap
+      )(crossHair.coords, crossHair.state)
     }
   }, [mapSize])
 
@@ -141,11 +172,15 @@ export const useCrossHair = () => {
   // as soon as possible, but a plugin can still call hide() before this component re-renders. So
   // when the controls close, carry out any hide that was held back.
   const isMapControlsOpen = !!expandedButtons?.has('mapControls')
-  crossHairHideHeldByMapControlsRef.current.isMapControlsOpen = isMapControlsOpen
+  crossHairHideHeldByMapControlsRef.current.isMapControlsOpen =
+    isMapControlsOpen
 
   useEffect(() => {
-    if (!isMapControlsOpen && crossHairHideHeldByMapControlsRef.current.isHideWaiting) {
-      /** @type {NonNullable<CrossHairState['hide']>} */ (crossHair.hide)()
+    if (
+      !isMapControlsOpen &&
+      crossHairHideHeldByMapControlsRef.current.isHideWaiting
+    ) {
+      ;/** @type {NonNullable<CrossHairState['hide']>} */ (crossHair.hide)()
     }
   }, [isMapControlsOpen])
 

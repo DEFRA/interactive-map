@@ -28,7 +28,10 @@ import { debounce } from '../utils/debounce.js'
  * @param {Object} [options]
  * @param {number} [options.startupGraceDelay] - extra delay, in ms, for announcements made soon after creation
  */
-export function createAnnouncer (mapStatusRef, { startupGraceDelay = 1000 } = {}) {
+export function createAnnouncer(
+  mapStatusRef,
+  { startupGraceDelay = 1000 } = {}
+) {
   const CLEAR_DELAY = 100
   const DEBOUNCE_DELAY = 500
   // How long an action result keeps priority over ambient messages. Covers the
@@ -67,7 +70,10 @@ export function createAnnouncer (mapStatusRef, { startupGraceDelay = 1000 } = {}
       return
     }
 
-    const startupDelay = Math.max(0, STARTUP_GRACE_DELAY - (Date.now() - startedAt))
+    const startupDelay = Math.max(
+      0,
+      STARTUP_GRACE_DELAY - (Date.now() - startedAt)
+    )
 
     // Clear first (for SR to re-announce)
     mapStatusRef.current.textContent = ''
@@ -77,7 +83,9 @@ export function createAnnouncer (mapStatusRef, { startupGraceDelay = 1000 } = {}
       }
       repeatMarkerOn = msg === lastAnnouncedMsg ? !repeatMarkerOn : false
       lastAnnouncedMsg = msg
-      mapStatusRef.current.textContent = repeatMarkerOn ? msg + REPEAT_MARKER : msg
+      mapStatusRef.current.textContent = repeatMarkerOn
+        ? msg + REPEAT_MARKER
+        : msg
     }, CLEAR_DELAY + startupDelay)
   }
 

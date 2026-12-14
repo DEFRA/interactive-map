@@ -18,7 +18,9 @@ describe('useMapURLSync', () => {
   beforeEach(() => {
     handleEvent = undefined
     mockEventBus = {
-      on: jest.fn((_, fn) => { handleEvent = fn }),
+      on: jest.fn((_, fn) => {
+        handleEvent = fn
+      }),
       off: jest.fn(),
       emit: jest.fn()
     }
@@ -29,10 +31,16 @@ describe('useMapURLSync', () => {
     useConfig.mockReturnValue({ id: 'map123', urlPosition: 'sync' })
 
     const { unmount } = renderHook(() => useMapURLSync())
-    expect(mockEventBus.on).toHaveBeenCalledWith(EVENTS.MAP_STATE_UPDATED, expect.any(Function))
+    expect(mockEventBus.on).toHaveBeenCalledWith(
+      EVENTS.MAP_STATE_UPDATED,
+      expect.any(Function)
+    )
 
     unmount()
-    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.MAP_STATE_UPDATED, handleEvent)
+    expect(mockEventBus.off).toHaveBeenCalledWith(
+      EVENTS.MAP_STATE_UPDATED,
+      handleEvent
+    )
   })
 
   it('calls setMapStateInURL on map:stateupdated', () => {

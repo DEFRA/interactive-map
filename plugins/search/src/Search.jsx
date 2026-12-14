@@ -15,11 +15,29 @@ import { APPLICATION_MODE_ID } from './defaults.js'
  * @param {SearchContext} props
  */
 
-export function Search ({ appConfig, iconRegistry, pluginState, pluginConfig, appState, mapState, services, mapProvider, setApplicationMode, clearApplicationMode }) {
+export function Search({
+  appConfig,
+  iconRegistry,
+  pluginState,
+  pluginConfig,
+  appState,
+  mapState,
+  services,
+  mapProvider,
+  setApplicationMode,
+  clearApplicationMode
+}) {
   const { id } = appConfig
   const { interfaceType } = appState
-  const { expanded: defaultExpanded, customDatasets, osNamesURL, regions, maxSuggestions } = pluginConfig
-  const { dispatch, isExpanded, areSuggestionsVisible, suggestions } = pluginState
+  const {
+    expanded: defaultExpanded,
+    customDatasets,
+    osNamesURL,
+    regions,
+    maxSuggestions
+  } = pluginConfig
+  const { dispatch, isExpanded, areSuggestionsVisible, suggestions } =
+    pluginState
   const closeIcon = iconRegistry.close
   const searchIcon = iconRegistry.search
   const searchContainerRef = useRef(/** @type {HTMLDivElement | null} */ (null))
@@ -52,7 +70,9 @@ export function Search ({ appConfig, iconRegistry, pluginState, pluginConfig, ap
   }
   const events = /** @type {SearchEvents} */ (eventsRef.current) // Set above on the first render
 
-  const searchOpen = isExpanded || !!(defaultExpanded && areSuggestionsVisible && suggestions.length)
+  const searchOpen =
+    isExpanded ||
+    !!(defaultExpanded && areSuggestionsVisible && suggestions.length)
 
   // Set initial focus
   useEffect(() => {

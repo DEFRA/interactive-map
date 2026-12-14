@@ -16,7 +16,7 @@ const mockMatchMedia = (query) => {
     }),
     removeEventListener: jest.fn((event, fn) => {
       if (event === 'change' && mediaListeners[query]) {
-        mediaListeners[query] = mediaListeners[query].filter(l => l !== fn)
+        mediaListeners[query] = mediaListeners[query].filter((l) => l !== fn)
       }
     })
   }
@@ -31,30 +31,42 @@ const mockAddEventListener = jest.fn((event, handler) => {
 
 const mockRemoveEventListener = jest.fn((event, handler) => {
   if (eventListeners[event]) {
-    eventListeners[event] = eventListeners[event].filter(h => h !== handler)
+    eventListeners[event] = eventListeners[event].filter((h) => h !== handler)
   }
 })
 
-Object.defineProperty(window, 'matchMedia', { writable: true, value: jest.fn(mockMatchMedia) })
-Object.defineProperty(window, 'addEventListener', { writable: true, value: mockAddEventListener })
-Object.defineProperty(window, 'removeEventListener', { writable: true, value: mockRemoveEventListener })
+Object.defineProperty(window, 'matchMedia', {
+  writable: true,
+  value: jest.fn(mockMatchMedia)
+})
+Object.defineProperty(window, 'addEventListener', {
+  writable: true,
+  value: mockAddEventListener
+})
+Object.defineProperty(window, 'removeEventListener', {
+  writable: true,
+  value: mockRemoveEventListener
+})
 
 // --- EVENT TRIGGER HELPERS ---
 
 const triggerMediaChange = (matches) => {
   if (mockedMediaQuery) mockedMediaQuery.matches = matches
   const queryListeners = mediaListeners['(pointer: coarse)']
-  if (queryListeners) queryListeners.forEach(fn => fn({ matches }))
+  if (queryListeners) queryListeners.forEach((fn) => fn({ matches }))
 }
 
 const triggerDomEvent = (event, payload) => {
   const handlers = eventListeners[event]
-  if (handlers) handlers.forEach(handler => handler(payload))
+  if (handlers) handlers.forEach((handler) => handler(payload))
 }
 
 // --- TEST SUITE ---
 describe('Interface Detector Utility Module', () => {
-  let createInterfaceDetector, getInterfaceType, subscribeToInterfaceChanges, subscribeToInterfaceChangesImmediate
+  let createInterfaceDetector,
+    getInterfaceType,
+    subscribeToInterfaceChanges,
+    subscribeToInterfaceChangesImmediate
   let cleanup
 
   beforeEach(async () => {
@@ -72,10 +84,11 @@ describe('Interface Detector Utility Module', () => {
     createInterfaceDetector = importedModule.createInterfaceDetector
     getInterfaceType = importedModule.getInterfaceType
     subscribeToInterfaceChanges = importedModule.subscribeToInterfaceChanges
-    subscribeToInterfaceChangesImmediate = importedModule.subscribeToInterfaceChangesImmediate
+    subscribeToInterfaceChangesImmediate =
+      importedModule.subscribeToInterfaceChangesImmediate
 
-    Object.keys(eventListeners).forEach(key => delete eventListeners[key])
-    Object.keys(mediaListeners).forEach(key => delete mediaListeners[key])
+    Object.keys(eventListeners).forEach((key) => delete eventListeners[key])
+    Object.keys(mediaListeners).forEach((key) => delete mediaListeners[key])
     window.matchMedia.mockClear()
     window.addEventListener.mockClear()
     window.removeEventListener.mockClear()
@@ -186,8 +199,8 @@ describe('Interface Detector Utility Module', () => {
     const textarea = document.createElement('textarea')
     const editable = { tagName: 'DIV', isContentEditable: true }
     const textFields = [input, textarea, editable]
-    textFields.forEach(target => {
-      ['Enter', 'ArrowDown', 'ArrowUp', 'Escape'].forEach(key => {
+    textFields.forEach((target) => {
+      ;['Enter', 'ArrowDown', 'ArrowUp', 'Escape'].forEach((key) => {
         triggerDomEvent('keydown', { key, target })
         expect(getInterfaceType()).toBe('mouse')
       })
@@ -203,7 +216,7 @@ describe('Interface Detector Utility Module', () => {
     checkbox.type = 'checkbox'
     const button = document.createElement('button')
     const targets = [checkbox, button, undefined]
-    targets.forEach(target => {
+    targets.forEach((target) => {
       triggerDomEvent('pointerdown', { pointerType: 'mouse' })
       triggerDomEvent('keydown', { key: 'Enter', target })
       expect(getInterfaceType()).toBe('keyboard')

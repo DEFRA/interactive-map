@@ -8,8 +8,8 @@ export const MapStatus = () => {
   return (
     <div // NOSONAR: div + status role is semantically correct here, <output> implies a calculation result
       ref={mapStatusRef}
-      role='status'
-      className='im-u-visually-hidden'
+      role="status"
+      className="im-u-visually-hidden"
     />
   )
 }

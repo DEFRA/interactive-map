@@ -22,7 +22,10 @@ export const App = (props) => {
   return (
     <AppProvider options={props}>
       <MapProvider options={props}>
-        <ServiceProvider eventBus={props.eventBus} pluginRegistry={props.pluginRegistry}>
+        <ServiceProvider
+          eventBus={props.eventBus}
+          pluginRegistry={props.pluginRegistry}
+        >
           <PluginProvider>
             <PluginInits />
             <SlotItemsProvider>

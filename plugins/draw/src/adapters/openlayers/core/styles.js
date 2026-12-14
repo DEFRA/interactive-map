@@ -32,8 +32,16 @@ import { getPlacedSketchCoords } from '../utils/sketchHelpers.js'
 
 const HALO_RADIUS_OFFSET = 3
 
-const selectedVertexRadii = { outer: SIZES.vertexHaloRadius + HALO_RADIUS_OFFSET, mid: SIZES.vertexHaloRadius, inner: SIZES.vertexRadius }
-const selectedMidpointRadii = { outer: SIZES.midpointHaloRadius + HALO_RADIUS_OFFSET, mid: SIZES.midpointHaloRadius, inner: SIZES.midpointRadius }
+const selectedVertexRadii = {
+  outer: SIZES.vertexHaloRadius + HALO_RADIUS_OFFSET,
+  mid: SIZES.vertexHaloRadius,
+  inner: SIZES.vertexRadius
+}
+const selectedMidpointRadii = {
+  outer: SIZES.midpointHaloRadius + HALO_RADIUS_OFFSET,
+  mid: SIZES.midpointHaloRadius,
+  inner: SIZES.midpointRadius
+}
 
 const FULL_CIRCLE = Math.PI + Math.PI // radians
 // Dashed outline for an invalid shape: dash and gap lengths
@@ -63,17 +71,19 @@ const fillArc = (ctx, cx, cy, radius, fillStyle) => {
  * @param {'editVertex' | 'editMidpoint'} innerKey - the colour of the inner circle
  * @returns {RenderFunction}
  */
-const makeRingRenderer = ({ outer, mid, inner }, colors, innerKey) => (pixelCoordinates, state) => {
-  // Style renderers draw on a 2D canvas context
-  const ctx = /** @type {CanvasRenderingContext2D} */ (state.context)
-  const pr = state.pixelRatio
-  const [cx, cy] = /** @type {number[]} */ (pixelCoordinates)
-  ctx.save()
-  fillArc(ctx, cx, cy, outer * pr, colors.editActive)
-  fillArc(ctx, cx, cy, mid * pr, colors.editHalo)
-  fillArc(ctx, cx, cy, inner * pr, colors[innerKey])
-  ctx.restore()
-}
+const makeRingRenderer =
+  ({ outer, mid, inner }, colors, innerKey) =>
+  (pixelCoordinates, state) => {
+    // Style renderers draw on a 2D canvas context
+    const ctx = /** @type {CanvasRenderingContext2D} */ (state.context)
+    const pr = state.pixelRatio
+    const [cx, cy] = /** @type {number[]} */ (pixelCoordinates)
+    ctx.save()
+    fillArc(ctx, cx, cy, outer * pr, colors.editActive)
+    fillArc(ctx, cx, cy, mid * pr, colors.editHalo)
+    fillArc(ctx, cx, cy, inner * pr, colors[innerKey])
+    ctx.restore()
+  }
 
 /** @param {string} s */
 const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1)
@@ -88,7 +98,9 @@ const createVertexStyles = (colors) => {
   return {
     vertexImage,
     vertexStyle: new Style({ image: vertexImage }),
-    selectedVertexStyle: new Style({ renderer: makeRingRenderer(selectedVertexRadii, colors, 'editVertex') })
+    selectedVertexStyle: new Style({
+      renderer: makeRingRenderer(selectedVertexRadii, colors, 'editVertex')
+    })
   }
 }
 
@@ -100,7 +112,9 @@ const createMidpointStyles = (colors) => ({
       fill: new Fill({ color: colors.editMidpoint })
     })
   }),
-  selectedMidpointStyle: new Style({ renderer: makeRingRenderer(selectedMidpointRadii, colors, 'editMidpoint') })
+  selectedMidpointStyle: new Style({
+    renderer: makeRingRenderer(selectedMidpointRadii, colors, 'editMidpoint')
+  })
 })
 
 // Split-line preview colours: valid is solid, invalid is dashed — matching
@@ -112,13 +126,21 @@ const createSketchLineStyles = (colors) => ({
     fill: new Fill({ color: colors.editFill })
   }),
   invalid: new Style({
-    stroke: new Stroke({ color: colors.invalidStroke, width: 2, lineDash: INVALID_LINE_DASH })
+    stroke: new Stroke({
+      color: colors.invalidStroke,
+      width: 2,
+      lineDash: INVALID_LINE_DASH
+    })
   }),
   splitValid: new Style({
     stroke: new Stroke({ color: colors.splitValid, width: 2 })
   }),
   splitInvalid: new Style({
-    stroke: new Stroke({ color: colors.splitInvalid, width: 2, lineDash: INVALID_LINE_DASH })
+    stroke: new Stroke({
+      color: colors.splitInvalid,
+      width: 2,
+      lineDash: INVALID_LINE_DASH
+    })
   })
 })
 
@@ -129,13 +151,14 @@ const createSketchLineStyles = (colors) => ({
 // have no effect on a Point geometry, so without this branch a committed point renders
 // invisibly.
 /** @param {DrawColors} colors */
-const createPointPlaceholderStyle = (colors) => new Style({
-  image: new CircleStyle({
-    radius: SIZES.vertexRadius + HALO_RADIUS_OFFSET,
-    fill: new Fill({ color: colors.shapeFill }),
-    stroke: new Stroke({ color: colors.shapeStroke, width: 2 })
+const createPointPlaceholderStyle = (colors) =>
+  new Style({
+    image: new CircleStyle({
+      radius: SIZES.vertexRadius + HALO_RADIUS_OFFSET,
+      fill: new Fill({ color: colors.shapeFill }),
+      stroke: new Stroke({ color: colors.shapeStroke, width: 2 })
+    })
   })
-})
 
 // ol/style/Icon defaults (anchorOrigin: 'top-left', anchorXUnits/anchorYUnits: 'fraction')
 // already match symbolAnchor's own [x,y]-fraction-from-top-left convention, so unlike the
@@ -180,11 +203,19 @@ const createPointStyles = (colors, getSymbolImage) => {
       iconStyleCache.set(canvas, new Map())
     }
     // Set just above when missing
-    const canvasStyles = /** @type {Map<string, Style>} */ (iconStyleCache.get(canvas))
+    const canvasStyles = /** @type {Map<string, Style>} */ (
+      iconStyleCache.get(canvas)
+    )
     const cacheKey = `${anchorX}|${anchorY}|${pixelRatio}`
     let iconStyle = canvasStyles.get(cacheKey)
     if (!iconStyle) {
-      iconStyle = new Style({ image: new Icon({ img: canvas, anchor: [anchorX, anchorY], scale: 1 / pixelRatio }) })
+      iconStyle = new Style({
+        image: new Icon({
+          img: canvas,
+          anchor: [anchorX, anchorY],
+          scale: 1 / pixelRatio
+        })
+      })
       canvasStyles.set(cacheKey, iconStyle)
     }
     return iconStyle
@@ -192,13 +223,18 @@ const createPointStyles = (colors, getSymbolImage) => {
 
   return {
     /** @param {FeatureLike} feature */
-    pointStyleFor: (feature) => getPointIconStyle(feature.getProperties()) ?? pointStyle,
+    pointStyleFor: (feature) =>
+      getPointIconStyle(feature.getProperties()) ?? pointStyle,
     // Falls back through selected → normal → placeholder, so edit_point still shows
     // something sensible before the selected variant has resolved.
     /** @param {FeatureLike} feature */
     selectedPointStyleFor: (feature) => {
       const properties = feature.getProperties()
-      return getPointIconStyle(properties, 'symbolSelectedImageId') ?? getPointIconStyle(properties) ?? pointStyle
+      return (
+        getPointIconStyle(properties, 'symbolSelectedImageId') ??
+        getPointIconStyle(properties) ??
+        pointStyle
+      )
     }
   }
 }
@@ -213,7 +249,8 @@ const createPointStyles = (colors, getSymbolImage) => {
  *   provider's getSymbolImage)
  */
 export const createStyles = (colors, getSymbolImage) => {
-  const { vertexImage, vertexStyle, selectedVertexStyle } = createVertexStyles(colors)
+  const { vertexImage, vertexStyle, selectedVertexStyle } =
+    createVertexStyles(colors)
   const { midpointStyle, selectedMidpointStyle } = createMidpointStyles(colors)
 
   const editFeatureStyle = new Style({
@@ -224,7 +261,11 @@ export const createStyles = (colors, getSymbolImage) => {
   // Dashed variant shown while the edited/drawn shape is invalid — no fill, so an
   // invalid shape reads as an outline only.
   const editFeatureStyleInvalid = new Style({
-    stroke: new Stroke({ color: colors.invalidStroke, width: 2, lineDash: INVALID_LINE_DASH })
+    stroke: new Stroke({
+      color: colors.invalidStroke,
+      width: 2,
+      lineDash: INVALID_LINE_DASH
+    })
   })
 
   const sketchLineStyles = createSketchLineStyles(colors)
@@ -237,7 +278,9 @@ export const createStyles = (colors, getSymbolImage) => {
   // or Polygon
   /** @param {FeatureLike} feature */
   const placedSketchVertices = (feature) => {
-    const coords = getPlacedSketchCoords(/** @type {LineString | Polygon} */ (feature.getGeometry()))
+    const coords = getPlacedSketchCoords(
+      /** @type {LineString | Polygon} */ (feature.getGeometry())
+    )
     if (!coords.length) {
       return null
     }
@@ -262,18 +305,33 @@ export const createStyles = (colors, getSymbolImage) => {
    * @param {boolean} [invalid]
    * @returns {(feature: FeatureLike) => Style[]}
    */
-  const createSketchStyle = (geometryType, invalid = false) => (feature) => {
-    // Sketch features always carry a geometry
-    const type = /** @type {Geometry} */ (feature.getGeometry()).getType()
-    if (type === 'Point') { return [] }
-    const splitter = feature.get('splitter')
-    let lineStyle = invalid ? sketchLineStyles.invalid : sketchLineStyles.valid
-    if (splitter === 'valid') { lineStyle = sketchLineStyles.splitValid }
-    if (splitter === 'invalid') { lineStyle = sketchLineStyles.splitInvalid }
-    return type === geometryType ? [lineStyle, sketchVertexStyle] : [lineStyle]
-  }
+  const createSketchStyle =
+    (geometryType, invalid = false) =>
+    (feature) => {
+      // Sketch features always carry a geometry
+      const type = /** @type {Geometry} */ (feature.getGeometry()).getType()
+      if (type === 'Point') {
+        return []
+      }
+      const splitter = feature.get('splitter')
+      let lineStyle = invalid
+        ? sketchLineStyles.invalid
+        : sketchLineStyles.valid
+      if (splitter === 'valid') {
+        lineStyle = sketchLineStyles.splitValid
+      }
+      if (splitter === 'invalid') {
+        lineStyle = sketchLineStyles.splitInvalid
+      }
+      return type === geometryType
+        ? [lineStyle, sketchVertexStyle]
+        : [lineStyle]
+    }
 
-  const { pointStyleFor, selectedPointStyleFor } = createPointStyles(colors, getSymbolImage)
+  const { pointStyleFor, selectedPointStyleFor } = createPointStyles(
+    colors,
+    getSymbolImage
+  )
 
   /** @returns {(feature: FeatureLike) => Style[]} */
   const createFeatureStyle = () => (feature) => {
@@ -283,13 +341,17 @@ export const createStyles = (colors, getSymbolImage) => {
     }
     const p = feature.getProperties()
     const id = colors.mapStyleId
-    const stroke = (id && p[`stroke${capitalize(id)}`]) || p.stroke || colors.shapeStroke
-    const fill = (id && p[`fill${capitalize(id)}`]) || p.fill || colors.shapeFill
+    const stroke =
+      (id && p[`stroke${capitalize(id)}`]) || p.stroke || colors.shapeStroke
+    const fill =
+      (id && p[`fill${capitalize(id)}`]) || p.fill || colors.shapeFill
     const strokeWidth = p.strokeWidth || colors.strokeWidth
-    return [new Style({
-      stroke: new Stroke({ color: stroke, width: strokeWidth }),
-      fill: new Fill({ color: fill })
-    })]
+    return [
+      new Style({
+        stroke: new Stroke({ color: stroke, width: strokeWidth }),
+        fill: new Fill({ color: fill })
+      })
+    ]
   }
 
   return {

@@ -66,15 +66,24 @@ export const RESET_VIEW_ZOOM_TOLERANCE = 0.01
  * @param {{ mapToScreen: (coords: [number, number]) => { x: number, y: number } }} mapProvider
  * @returns {boolean}
  */
-export const isAtResetViewTarget = ({ center, zoom, resetViewTarget }, mapProvider) => {
+export const isAtResetViewTarget = (
+  { center, zoom, resetViewTarget },
+  mapProvider
+) => {
   if (!resetViewTarget || !center || !mapProvider) {
     return false
   }
   // An unknown zoom gives NaN, which skips the zoom check
-  if (Math.abs(/** @type {number} */ (zoom) - resetViewTarget.zoom) > RESET_VIEW_ZOOM_TOLERANCE) {
+  if (
+    Math.abs(/** @type {number} */ (zoom) - resetViewTarget.zoom) >
+    RESET_VIEW_ZOOM_TOLERANCE
+  ) {
     return false
   }
   const current = mapProvider.mapToScreen(center)
   const target = mapProvider.mapToScreen(resetViewTarget.center)
-  return Math.hypot(current.x - target.x, current.y - target.y) <= RESET_VIEW_PIXEL_TOLERANCE
+  return (
+    Math.hypot(current.x - target.x, current.y - target.y) <=
+    RESET_VIEW_PIXEL_TOLERANCE
+  )
 }

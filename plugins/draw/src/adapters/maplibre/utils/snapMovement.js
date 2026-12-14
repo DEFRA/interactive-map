@@ -1,7 +1,12 @@
 import { KEYBOARD } from '../defaults.js'
 import {
-  getSnapInstance, isSnapActive, isSnapEnabled, getSnapLngLat,
-  getSnapRadius, triggerSnapAtPoint, clearSnapIndicator
+  getSnapInstance,
+  isSnapActive,
+  isSnapEnabled,
+  getSnapLngLat,
+  getSnapRadius,
+  triggerSnapAtPoint,
+  clearSnapIndicator
 } from './snapHelpers.js'
 import { ARROW_OFFSETS } from './keyboardShortcuts.js'
 
@@ -23,12 +28,14 @@ export const sharedSnapMovement = {
    * @param {KeyboardEvent} [e] - an arrow key; without one the coordinate does not move
    * @returns {LngLat}
    */
-  getOffset (coord, e) {
+  getOffset(coord, e) {
     const pt = this.map.project(coord)
     const offset = e?.shiftKey ? KEYBOARD.nudgeAmount : KEYBOARD.stepAmount
-    const [dx, dy] = e ? ARROW_OFFSETS[e.key].map(v => v * offset) : [0, 0]
+    const [dx, dy] = e ? ARROW_OFFSETS[e.key].map((v) => v * offset) : [0, 0]
     // MapLibre converts an { x, y } object with Point.convert
-    return this.map.unproject(/** @type {PointLike} */ ({ x: pt.x + dx, y: pt.y + dy }))
+    return this.map.unproject(
+      /** @type {PointLike} */ ({ x: pt.x + dx, y: pt.y + dy })
+    )
   },
 
   // Explicit-delta counterpart to getOffset, driven by a unit direction vector and
@@ -42,10 +49,15 @@ export const sharedSnapMovement = {
    * @param {boolean} isLargeStep
    * @returns {LngLat}
    */
-  getOffsetByDelta (coord, dx, dy, isLargeStep) {
+  getOffsetByDelta(coord, dx, dy, isLargeStep) {
     const pt = this.map.project(coord)
     const amount = isLargeStep ? KEYBOARD.stepAmount : KEYBOARD.nudgeAmount
-    return this.map.unproject(/** @type {PointLike} */ ({ x: pt.x + dx * amount, y: pt.y + dy * amount }))
+    return this.map.unproject(
+      /** @type {PointLike} */ ({
+        x: pt.x + dx * amount,
+        y: pt.y + dy * amount
+      })
+    )
   },
 
   // Resolves the destination coordinate for a nudge by (dx, dy) unit direction, applying
@@ -62,7 +74,7 @@ export const sharedSnapMovement = {
    * @param {() => LngLat} getCandidate
    * @returns {LngLat | LngLatPair}
    */
-  resolveSnapTarget (state, dx, dy, currentCoord, getCandidate) {
+  resolveSnapTarget(state, dx, dy, currentCoord, getCandidate) {
     const snap = getSnapInstance(this.map)
 
     // Break out of an active snap by moving beyond the snap radius
@@ -71,7 +83,12 @@ export const sharedSnapMovement = {
       const pt = this.map.project(currentCoord)
       state._isSnapped = false
       clearSnapIndicator(snap, this.map)
-      return this.map.unproject(/** @type {PointLike} */ ({ x: pt.x + dx * offset, y: pt.y + dy * offset }))
+      return this.map.unproject(
+        /** @type {PointLike} */ ({
+          x: pt.x + dx * offset,
+          y: pt.y + dy * offset
+        })
+      )
     }
 
     const newCoord = getCandidate()

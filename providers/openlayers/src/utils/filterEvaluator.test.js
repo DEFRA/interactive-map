@@ -2,7 +2,8 @@ import Feature from 'ol/Feature.js'
 import Point from 'ol/geom/Point.js'
 import { buildFilterEvaluator } from './filterEvaluator.js'
 
-const feature = (props) => new Feature({ geometry: new Point([0, 0]), ...props })
+const feature = (props) =>
+  new Feature({ geometry: new Point([0, 0]), ...props })
 
 describe('buildFilterEvaluator', () => {
   it('returns null for no filter', () => {

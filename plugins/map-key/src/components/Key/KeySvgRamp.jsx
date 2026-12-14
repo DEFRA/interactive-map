@@ -21,17 +21,29 @@ export const KeySvgRamp = ({ mapStyle, keyDefinition, patternRegistry }) => {
   const { style, hasPattern } = keyDefinition
   const patternId = 'im-c-map-key-ramp-' + useId().replace(/[^\w-]/g, '')
   // Cast: getKeyPatternPaths passes the id to getValueForStyle, which accepts a style without an id
-  const paths = hasPattern ? patternRegistry.getKeyPatternPaths(style, /** @type {string} */ (mapStyle.id)) : null
+  const paths = hasPattern
+    ? patternRegistry.getKeyPatternPaths(
+        style,
+        /** @type {string} */ (mapStyle.id)
+      )
+    : null
   const stroke = getValueForStyle(style.stroke, mapStyle.id)
-  const fill = paths ? `url(#${patternId})` : getValueForStyle(style.fill, mapStyle.id)
+  const fill = paths
+    ? `url(#${patternId})`
+    : getValueForStyle(style.fill, mapStyle.id)
 
   return (
-    <svg xmlns='http://www.w3.org/2000/svg' className='im-c-map-key-symbol' aria-hidden='true' focusable='false'>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      className="im-c-map-key-symbol"
+      aria-hidden="true"
+      focusable="false"
+    >
       {paths && (
         <defs>
           <pattern
             id={patternId}
-            patternUnits='userSpaceOnUse'
+            patternUnits="userSpaceOnUse"
             x={BORDER_WIDTH}
             y={BORDER_WIDTH}
             width={PATTERN_TILE_SIZE}
@@ -42,8 +54,8 @@ export const KeySvgRamp = ({ mapStyle, keyDefinition, patternRegistry }) => {
       )}
       {/* The stroke is drawn at double width on a flush rect; the svg clips the outer half */}
       <rect
-        width='100%'
-        height='100%'
+        width="100%"
+        height="100%"
         fill={fill || 'none'}
         stroke={stroke ?? undefined}
         strokeWidth={stroke ? BORDER_WIDTH * 2 : undefined}

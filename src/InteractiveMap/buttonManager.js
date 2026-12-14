@@ -13,7 +13,7 @@
  * @returns {HTMLAnchorElement} The newly created button element.
  */
 
-export function createButton (config, rootEl, handleClick) {
+export function createButton(config, rootEl, handleClick) {
   const { id, buttonText, buttonClass } = config
 
   const buttonHTML = `
@@ -29,7 +29,9 @@ export function createButton (config, rootEl, handleClick) {
 
   rootEl.insertAdjacentHTML('beforebegin', buttonHTML)
   // The anchor was inserted just before rootEl
-  const button = /** @type {HTMLAnchorElement} */ (rootEl.previousElementSibling)
+  const button = /** @type {HTMLAnchorElement} */ (
+    rootEl.previousElementSibling
+  )
 
   // Build URL keeping existing params
   const url = new URL(window.location.href)

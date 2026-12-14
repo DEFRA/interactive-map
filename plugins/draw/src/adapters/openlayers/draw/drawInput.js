@@ -42,7 +42,9 @@ const ARROW_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'])
  * @param {InterfaceType} type
  */
 export const applyCrossHairVisibility = (crossHair, type) => {
-  if (!crossHair) { return }
+  if (!crossHair) {
+    return
+  }
   if (['touch', 'keyboard'].includes(type)) {
     crossHair.fixAtCenter()
   } else {
@@ -60,9 +62,15 @@ export const applyCrossHairVisibility = (crossHair, type) => {
  * @returns {{ destroy: () => void }}
  */
 export const wireInputEvents = ({
-  container, addVertexButtonId, olView, onUndo,
-  getInterfaceType, setInterfaceType, clearLastCoord,
-  updateRubberbanding, placeVertex
+  container,
+  addVertexButtonId,
+  olView,
+  onUndo,
+  getInterfaceType,
+  setInterfaceType,
+  clearLastCoord,
+  updateRubberbanding,
+  placeVertex
 }) => {
   // Normally gated to touch/keyboard — a real mouse cursor drives the candidate via its own
   // pointermove instead. But Voice Control's simulated clicks report pointerType 'mouse' (so
@@ -101,7 +109,10 @@ export const wireInputEvents = ({
   /** @param {MouseEvent} event */
   const onButtonClick = (event) => {
     // A click event's target is an element
-    if (addVertexButtonId && /** @type {Element} */ (event.target).closest(`#${addVertexButtonId}`)) {
+    if (
+      addVertexButtonId &&
+      /** @type {Element} */ (event.target).closest(`#${addVertexButtonId}`)
+    ) {
       placeVertex()
     }
   }
@@ -135,14 +146,16 @@ export const wireInputEvents = ({
   globalThis.addEventListener('keyup', stopIfGlobalAltKey, { capture: true })
 
   return {
-    destroy () {
+    destroy() {
       olView?.un('change:center', onCenterChange)
       globalThis.removeEventListener('keydown', onKeydown)
       globalThis.removeEventListener('click', onButtonClick)
       container.removeEventListener('pointerdown', onPointerdown)
       container.removeEventListener('touchstart', onTouchstart)
       container.removeEventListener('pointermove', onPointerMove)
-      globalThis.removeEventListener('keyup', stopIfGlobalAltKey, { capture: true })
+      globalThis.removeEventListener('keyup', stopIfGlobalAltKey, {
+        capture: true
+      })
     }
   }
 }
@@ -157,7 +170,16 @@ export const wireInputEvents = ({
  *   destroy: () => void }}
  */
 export const createDrawInput = ({ drawInteraction, options }) => {
-  const { container, addVertexButtonId, mapProvider, snap, onUndo, canFinish, canPlace, crossHair } = options
+  const {
+    container,
+    addVertexButtonId,
+    mapProvider,
+    snap,
+    onUndo,
+    canFinish,
+    canPlace,
+    crossHair
+  } = options
   /** @type {InterfaceType} */
   let interfaceType = options.interfaceType ?? 'mouse'
   const getInterfaceType = () => interfaceType
@@ -179,7 +201,10 @@ export const createDrawInput = ({ drawInteraction, options }) => {
     olView,
     onUndo,
     getInterfaceType,
-    setInterfaceType: (type) => { interfaceType = type; applyCrossHairVisibility(crossHair, type) },
+    setInterfaceType: (type) => {
+      interfaceType = type
+      applyCrossHairVisibility(crossHair, type)
+    },
     clearLastCoord: placement.clearLastCoord,
     updateRubberbanding: placement.updateRubberbanding,
     placeVertex: placement.placeVertex
@@ -214,15 +239,17 @@ export const createDrawInput = ({ drawInteraction, options }) => {
     // switching to touch) — refresh the rubber band immediately rather than
     // waiting for the next incidental change:center/postrender event.
     /** @param {InterfaceType} type */
-    setInterfaceType (type) {
+    setInterfaceType(type) {
       interfaceType = type
       applyCrossHairVisibility(crossHair, type)
       if (type !== 'mouse') {
         placement.updateRubberbanding()
       }
     },
-    destroy () {
-      if (crossHair?.activate === placement.placeVertex) { crossHair.activate = null }
+    destroy() {
+      if (crossHair?.activate === placement.placeVertex) {
+        crossHair.activate = null
+      }
       events.destroy()
       map?.un('postrender', onMapRender)
     }

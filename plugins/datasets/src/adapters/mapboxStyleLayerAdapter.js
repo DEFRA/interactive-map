@@ -41,7 +41,7 @@ export class MapboxStyleLayerAdapter extends LayerAdapter {
    * @param {PatternRegistry} patternRegistry
    * @param {DatasetRegistry<D>} datasetRegistry - This plugin instance's dataset registry
    */
-  constructor (mapProvider, symbolRegistry, patternRegistry, datasetRegistry) {
+  constructor(mapProvider, symbolRegistry, patternRegistry, datasetRegistry) {
     super()
     /** @type {P} */
     this._mapProvider = mapProvider
@@ -54,18 +54,18 @@ export class MapboxStyleLayerAdapter extends LayerAdapter {
 
   // Live — reflects the map's current pixelRatio, which can change on resize.
   /** @returns {number} */
-  get _pixelRatio () {
+  get _pixelRatio() {
     return this._map.getPixelRatio()
   }
 
   // This adapter, typed with the hooks every subclass implements (see the class description)
   /** @returns {this & MapboxStyleLayerAdapterHooks<D>} */
-  get _hooks () {
+  get _hooks() {
     return /** @type {this & MapboxStyleLayerAdapterHooks<D>} */ (this)
   }
 
   /** @param {string} datasetId */
-  async addDataset (datasetId) {
+  async addDataset(datasetId) {
     const registryDataset = this._datasetRegistry.getDataset(datasetId)
     if (!registryDataset) {
       return
@@ -75,7 +75,7 @@ export class MapboxStyleLayerAdapter extends LayerAdapter {
   }
 
   /** @param {string} datasetId */
-  applyDatasetOpacity (datasetId) {
+  applyDatasetOpacity(datasetId) {
     const registryDataset = this._datasetRegistry.getDataset(datasetId)
     if (registryDataset) {
       this._applyRegistryDatasetOpacity(registryDataset)
@@ -83,18 +83,22 @@ export class MapboxStyleLayerAdapter extends LayerAdapter {
   }
 
   /** @param {D} registryDataset */
-  _applyRegistryDatasetOpacity (registryDataset) {
+  _applyRegistryDatasetOpacity(registryDataset) {
     registryDataset.getLayersWithOpacity().forEach(({ layerIds, opacity }) => {
-      layerIds.forEach(layerId => this._hooks._setLayerOpacity(layerId, opacity))
+      layerIds.forEach((layerId) =>
+        this._hooks._setLayerOpacity(layerId, opacity)
+      )
     })
   }
 
-  applyGlobalOpacity () {
-    this._datasetRegistry.forEachDataset(registryDataset => this._applyRegistryDatasetOpacity(registryDataset))
+  applyGlobalOpacity() {
+    this._datasetRegistry.forEachDataset((registryDataset) =>
+      this._applyRegistryDatasetOpacity(registryDataset)
+    )
   }
 
   /** @param {string} datasetId */
-  applyDatasetVisibility (datasetId) {
+  applyDatasetVisibility(datasetId) {
     const registryDataset = this._datasetRegistry.getDataset(datasetId)
     if (registryDataset) {
       this._applyRegistryDatasetVisibility(registryDataset)
@@ -102,13 +106,19 @@ export class MapboxStyleLayerAdapter extends LayerAdapter {
   }
 
   /** @param {D} registryDataset */
-  _applyRegistryDatasetVisibility (registryDataset) {
-    registryDataset.getLayersWithVisibility().forEach(({ layerIds, visibility }) => {
-      layerIds.forEach(layerId => this._hooks._setLayerVisibility(layerId, visibility))
-    })
+  _applyRegistryDatasetVisibility(registryDataset) {
+    registryDataset
+      .getLayersWithVisibility()
+      .forEach(({ layerIds, visibility }) => {
+        layerIds.forEach((layerId) =>
+          this._hooks._setLayerVisibility(layerId, visibility)
+        )
+      })
   }
 
-  applyGlobalVisibility () {
-    this._datasetRegistry.forEachDataset(registryDataset => this._applyRegistryDatasetVisibility(registryDataset))
+  applyGlobalVisibility() {
+    this._datasetRegistry.forEachDataset((registryDataset) =>
+      this._applyRegistryDatasetVisibility(registryDataset)
+    )
   }
 }

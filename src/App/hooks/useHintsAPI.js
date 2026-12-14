@@ -48,9 +48,11 @@ export const useHintsAPI = () => {
   // every instance that happened to have one showing — including maps the
   // user isn't even looking at.
   useEffect(() => {
-    return /** @type {() => void} */ (hints.subscribe((hint) => {
-      isHintActiveRef.current = Boolean(hint)
-    }))
+    return /** @type {() => void} */ (
+      hints.subscribe((hint) => {
+        isHintActiveRef.current = Boolean(hint)
+      })
+    )
   }, [hints])
 
   useEffect(() => {
@@ -60,7 +62,10 @@ export const useHintsAPI = () => {
         return
       }
       const container = layoutRefs.appContainerRef?.current
-      if (container && !container.contains(/** @type {Node | null} */ (event.target))) {
+      if (
+        container &&
+        !container.contains(/** @type {Node | null} */ (event.target))
+      ) {
         return
       }
       hints.dismiss()

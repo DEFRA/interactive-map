@@ -12,7 +12,7 @@ import { htmlToPlainText } from '../utils/htmlToPlainText.js'
  * the two calls manually.
  */
 /** @param {Announce} announce */
-export function createHints (announce) {
+export function createHints(announce) {
   /** @type {Set<(hint: Hint | null) => void>} */
   const subscribers = new Set()
   /** @type {Hint | null} */
@@ -20,7 +20,7 @@ export function createHints (announce) {
   /** @type {ReturnType<typeof setTimeout> | null} */
   let timer = null
 
-  const notify = () => subscribers.forEach(fn => fn(current))
+  const notify = () => subscribers.forEach((fn) => fn(current))
 
   const clearTimer = () => {
     if (timer) {

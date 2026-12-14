@@ -37,8 +37,8 @@ import {
  * @param {number} [fraction] - portion of the adjacent segment's length to extend by
  * @returns {Feature<LineString>}
  */
-function extendLine (line, fraction = 0.01) {
-  const coords = line.geometry.coordinates.map(c => [...c])
+function extendLine(line, fraction = 0.01) {
+  const coords = line.geometry.coordinates.map((c) => [...c])
   const last = coords.length - 1
 
   /**
@@ -92,10 +92,16 @@ const splitPolygon = (polygon, line) => {
       return null
     }
     // A line that grazes a vertex or an edge can leave a piece too small to be a polygon
-    if (result.geometry.coordinates.some(rings => rings.some(ring => ring.length < MIN_RING_POSITIONS))) {
+    if (
+      result.geometry.coordinates.some((rings) =>
+        rings.some((ring) => ring.length < MIN_RING_POSITIONS)
+      )
+    ) {
       return null
     }
-    polygons = result.geometry.coordinates.map(coords => turfPolygon(coords, polygon.properties))
+    polygons = result.geometry.coordinates.map((coords) =>
+      turfPolygon(coords, polygon.properties)
+    )
   } else {
     return null
   }
@@ -135,7 +141,11 @@ const mergePolygons = (polygons) => {
 
   // Assign ID & properties from the first feature, matching splitPolygon's convention.
   const baseId = polygons[0].id ?? polygons[0].properties?.id ?? 'poly'
-  return turfPolygon(result.geometry.coordinates, { ...polygons[0].properties, id: baseId }, { id: baseId })
+  return turfPolygon(
+    result.geometry.coordinates,
+    { ...polygons[0].properties, id: baseId },
+    { id: baseId }
+  )
 }
 
 /**
@@ -150,7 +160,9 @@ const mergePolygons = (polygons) => {
  */
 const toTurfGeometry = (featureOrGeom) => {
   // Cast: a geometry has no `geometry` member, so it is used itself
-  const geom = /** @type {Feature} */ (featureOrGeom).geometry || /** @type {Geometry} */ (featureOrGeom)
+  const geom =
+    /** @type {Feature} */ (featureOrGeom).geometry ||
+    /** @type {Geometry} */ (featureOrGeom)
 
   switch (geom.type) {
     case 'Polygon':
@@ -181,11 +193,13 @@ const DEGREES_PER_HALF_TURN = 180
  */
 const haversine = ([lon1, lat1], [lon2, lat2]) => {
   /** @param {number} deg */
-  const toRad = deg => deg * Math.PI / DEGREES_PER_HALF_TURN
+  const toRad = (deg) => (deg * Math.PI) / DEGREES_PER_HALF_TURN
   const R = 6371000 // meters
   const dLat = toRad(lat2 - lat1)
   const dLon = toRad(lon2 - lon1)
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2
   return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
@@ -245,7 +259,12 @@ const isValidLineClick = (coords, tolerance = 0.01) => {
   const last = coords[coords.length - 1]
   const secondLast = coords[coords.length - 2]
   // Casts: a line's coordinates are positions
-  return haversine(/** @type {Position} */ (last), /** @type {Position} */ (secondLast)) >= tolerance
+  return (
+    haversine(
+      /** @type {Position} */ (last),
+      /** @type {Position} */ (secondLast)
+    ) >= tolerance
+  )
 }
 
 /**
@@ -259,8 +278,10 @@ const isValidClick = (coords) => {
   // Callers only pass single-ring polygon coordinates while drawing, so no ring-closure /
   // self-intersection checks are needed here.
   // Casts: a polygon's coordinates are rings of positions
-  return /** @type {Position[][]} */ (coords)[0].length <= 1 ||
+  return (
+    /** @type {Position[][]} */ (coords)[0].length <= 1 ||
     isNewCoordinate(/** @type {Position[][]} */ (coords))
+  )
 }
 
 export {

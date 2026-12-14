@@ -19,11 +19,27 @@ const setup = (interfaceType = 'mouse', crossHair) => {
   const onUndo = jest.fn()
   const input = createDrawInput({
     drawInteraction: { getMap: () => map },
-    options: { container, addVertexButtonId: 'add-pt', interfaceType, mapProvider: {}, snap: null, onUndo, crossHair }
+    options: {
+      container,
+      addVertexButtonId: 'add-pt',
+      interfaceType,
+      mapProvider: {},
+      snap: null,
+      onUndo,
+      crossHair
+    }
   })
   const placement = createVertexPlacement.mock.results.at(-1).value
   liveInputs.push(input)
-  return { map, view: map.getView(), container, button, input, placement, onUndo }
+  return {
+    map,
+    view: map.getView(),
+    container,
+    button,
+    input,
+    placement,
+    onUndo
+  }
 }
 
 const fakeCrossHair = () => ({ fixAtCenter: jest.fn(), hide: jest.fn() })
@@ -35,7 +51,10 @@ afterEach(() => {
   jest.clearAllMocks()
 })
 
-const key = (props) => window.dispatchEvent(new KeyboardEvent('keydown', { cancelable: true, ...props }))
+const key = (props) =>
+  window.dispatchEvent(
+    new KeyboardEvent('keydown', { cancelable: true, ...props })
+  )
 
 test('Enter places a vertex and switches to keyboard — only while focus is inside the viewport', () => {
   const { container, input, placement } = setup()
@@ -59,7 +78,12 @@ test('arrow keys switch to the keyboard interface without placing', () => {
 describe('global Alt+<key> shortcut shadowing', () => {
   test('Alt+Enter keyup stops propagation while drawing — never reaches the app-wide "highlight label at center" shortcut', () => {
     setup()
-    const event = new KeyboardEvent('keyup', { key: 'Enter', altKey: true, cancelable: true, bubbles: true })
+    const event = new KeyboardEvent('keyup', {
+      key: 'Enter',
+      altKey: true,
+      cancelable: true,
+      bubbles: true
+    })
     const stopSpy = jest.spyOn(event, 'stopPropagation')
     window.dispatchEvent(event)
     expect(stopSpy).toHaveBeenCalled()
@@ -67,7 +91,12 @@ describe('global Alt+<key> shortcut shadowing', () => {
 
   test('Alt+Arrow keyup stops propagation too — never reaches the app-wide "highlight next label" shortcut', () => {
     setup()
-    const event = new KeyboardEvent('keyup', { key: 'ArrowRight', altKey: true, cancelable: true, bubbles: true })
+    const event = new KeyboardEvent('keyup', {
+      key: 'ArrowRight',
+      altKey: true,
+      cancelable: true,
+      bubbles: true
+    })
     const stopSpy = jest.spyOn(event, 'stopPropagation')
     window.dispatchEvent(event)
     expect(stopSpy).toHaveBeenCalled()
@@ -75,7 +104,12 @@ describe('global Alt+<key> shortcut shadowing', () => {
 
   test('a plain Enter keyup (no Alt) is left alone', () => {
     setup()
-    const event = new KeyboardEvent('keyup', { key: 'Enter', altKey: false, cancelable: true, bubbles: true })
+    const event = new KeyboardEvent('keyup', {
+      key: 'Enter',
+      altKey: false,
+      cancelable: true,
+      bubbles: true
+    })
     const stopSpy = jest.spyOn(event, 'stopPropagation')
     window.dispatchEvent(event)
     expect(stopSpy).not.toHaveBeenCalled()
@@ -84,7 +118,12 @@ describe('global Alt+<key> shortcut shadowing', () => {
   test('the shadow listener is removed on destroy — Alt+Enter bubbles normally again', () => {
     const { input } = setup()
     input.destroy()
-    const event = new KeyboardEvent('keyup', { key: 'Enter', altKey: true, cancelable: true, bubbles: true })
+    const event = new KeyboardEvent('keyup', {
+      key: 'Enter',
+      altKey: true,
+      cancelable: true,
+      bubbles: true
+    })
     const stopSpy = jest.spyOn(event, 'stopPropagation')
     window.dispatchEvent(event)
     expect(stopSpy).not.toHaveBeenCalled()
@@ -108,7 +147,9 @@ test('the add-vertex button places a vertex; other clicks do not', () => {
 
 test('pointer and touch input switch the interface type', () => {
   const { container, input, placement } = setup('keyboard')
-  container.dispatchEvent(Object.assign(new Event('pointerdown'), { pointerType: 'mouse' }))
+  container.dispatchEvent(
+    Object.assign(new Event('pointerdown'), { pointerType: 'mouse' })
+  )
   expect(input.getInterfaceType()).toBe('mouse')
   expect(placement.clearLastCoord).toHaveBeenCalled()
 
@@ -118,7 +159,9 @@ test('pointer and touch input switch the interface type', () => {
 
 test('a touch pointerdown is left for the touchstart handler to classify', () => {
   const { container, input, placement } = setup('keyboard')
-  container.dispatchEvent(Object.assign(new Event('pointerdown'), { pointerType: 'touch' }))
+  container.dispatchEvent(
+    Object.assign(new Event('pointerdown'), { pointerType: 'touch' })
+  )
   expect(input.getInterfaceType()).toBe('keyboard') // onPointerdown ignored the touch pointer
   expect(placement.clearLastCoord).not.toHaveBeenCalled()
 })
@@ -128,7 +171,13 @@ test('the interface type defaults to mouse when none is supplied', () => {
   const container = createContainer()
   const input = createDrawInput({
     drawInteraction: { getMap: () => map },
-    options: { container, addVertexButtonId: 'add-pt', mapProvider: {}, snap: null, onUndo: jest.fn() }
+    options: {
+      container,
+      addVertexButtonId: 'add-pt',
+      mapProvider: {},
+      snap: null,
+      onUndo: jest.fn()
+    }
   })
   liveInputs.push(input)
   expect(input.getInterfaceType()).toBe('mouse')
@@ -207,7 +256,9 @@ test('shows the crosshair when a key press switches to keyboard, hides it when a
   key({ key: 'ArrowUp' })
   expect(crossHair.fixAtCenter).toHaveBeenCalledTimes(1)
 
-  container.dispatchEvent(Object.assign(new Event('pointerdown'), { pointerType: 'mouse' }))
+  container.dispatchEvent(
+    Object.assign(new Event('pointerdown'), { pointerType: 'mouse' })
+  )
   expect(crossHair.hide).toHaveBeenCalledTimes(2)
 })
 

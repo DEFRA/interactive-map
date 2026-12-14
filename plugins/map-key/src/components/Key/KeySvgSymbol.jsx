@@ -1,4 +1,8 @@
-import { svgSymbolProps, SVG_SYMBOL_SIZE, KEY_SYMBOL_MAX_SIZE } from './svgProperties.js'
+import {
+  svgSymbolProps,
+  SVG_SYMBOL_SIZE,
+  KEY_SYMBOL_MAX_SIZE
+} from './svgProperties.js'
 
 const HALF = 0.5
 
@@ -18,7 +22,7 @@ export const KeySvgSymbol = ({ keySymbol }) => {
   // Symbols vary in size (pin's tail, triangle's width), so the square lets them overflow it
   // rather than shrinking the larger ones; only a symbol bigger than KEY_SYMBOL_MAX_SIZE is
   // scaled down. The nested svg clips to the symbol's own viewBox, the same as on the map.
-  const [,, width, height] = viewBox.split(' ').map(Number)
+  const [, , width, height] = viewBox.split(' ').map(Number)
   const scale = Math.min(1, KEY_SYMBOL_MAX_SIZE / Math.max(width, height))
   const drawnWidth = width * scale
   const drawnHeight = height * scale
@@ -27,15 +31,15 @@ export const KeySvgSymbol = ({ keySymbol }) => {
   // svgSymbolProps, which already hides the inner one; the inner one repeats aria-hidden so it
   // can't be exposed as a second, unnamed graphic.
   return (
-    <svg {...svgSymbolProps} overflow='visible'>
+    <svg {...svgSymbolProps} overflow="visible">
       <svg
-        aria-hidden='true'
+        aria-hidden="true"
         x={(SVG_SYMBOL_SIZE - drawnWidth) * HALF}
         y={(SVG_SYMBOL_SIZE - drawnHeight) * HALF}
         width={drawnWidth}
         height={drawnHeight}
         viewBox={viewBox}
-        overflow='hidden'
+        overflow="hidden"
       >
         <g dangerouslySetInnerHTML={{ __html: svg }} />
       </svg>

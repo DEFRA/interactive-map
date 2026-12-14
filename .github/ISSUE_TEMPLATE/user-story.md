@@ -1,10 +1,9 @@
 ---
 name: User Story
 about: Capture user stories consistently
-title: "[Story] <short description>"
+title: '[Story] <short description>'
 labels: ''
 assignees: ''
-
 ---
 
 ## User story

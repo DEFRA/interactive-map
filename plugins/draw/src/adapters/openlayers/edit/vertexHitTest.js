@@ -23,7 +23,12 @@ export const PIXEL_TOLERANCE = 12
  * @param {number} [tolerance]
  * @returns {{ index: number, type: 'vertex' } | null}
  */
-export const findNearestVertex = (map, vertices, pixel, tolerance = PIXEL_TOLERANCE) => {
+export const findNearestVertex = (
+  map,
+  vertices,
+  pixel,
+  tolerance = PIXEL_TOLERANCE
+) => {
   let bestIdx = -1
   let bestDist = tolerance
 
@@ -52,7 +57,13 @@ export const findNearestVertex = (map, vertices, pixel, tolerance = PIXEL_TOLERA
  * @param {number} [tolerance]
  * @returns {{ index: number, type: 'midpoint' } | null}
  */
-export const findNearestMidpoint = (map, midpoints, pixel, vertexCount, tolerance = PIXEL_TOLERANCE) => {
+export const findNearestMidpoint = (
+  map,
+  midpoints,
+  pixel,
+  vertexCount,
+  tolerance = PIXEL_TOLERANCE
+) => {
   let bestIdx = -1
   let bestDist = tolerance
 
@@ -68,7 +79,9 @@ export const findNearestMidpoint = (map, midpoints, pixel, vertexCount, toleranc
     }
   })
 
-  return bestIdx >= 0 ? { index: vertexCount + bestIdx, type: 'midpoint' } : null
+  return bestIdx >= 0
+    ? { index: vertexCount + bestIdx, type: 'midpoint' }
+    : null
 }
 
 /**
@@ -82,7 +95,15 @@ export const findNearestMidpoint = (map, midpoints, pixel, vertexCount, toleranc
  * @param {number} [tolerance]
  * @returns {VertexHit | null}
  */
-export const findNearest = (map, vertices, midpoints, pixel, tolerance = PIXEL_TOLERANCE) => {
-  return findNearestVertex(map, vertices, pixel, tolerance) ??
+export const findNearest = (
+  map,
+  vertices,
+  midpoints,
+  pixel,
+  tolerance = PIXEL_TOLERANCE
+) => {
+  return (
+    findNearestVertex(map, vertices, pixel, tolerance) ??
     findNearestMidpoint(map, midpoints, pixel, vertices.length, tolerance)
+  )
 }

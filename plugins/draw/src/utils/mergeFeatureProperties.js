@@ -20,12 +20,20 @@ import { isPlainObject } from './isPlainObject.js'
  * @param {string[]} [options.styleIds] - the known map style ids, see mapStyleIds
  * @returns {Record<string, unknown>} the properties that were applied
  */
-export const mergeFeatureProperties = (draw, featureId, properties, { caller, styleIds = [] }) => {
+export const mergeFeatureProperties = (
+  draw,
+  featureId,
+  properties,
+  { caller, styleIds = [] }
+) => {
   if (properties == null) {
     return {}
   }
   if (!isPlainObject(properties)) {
-    logger.warn(`${caller}: ignoring properties that aren't a plain object`, properties)
+    logger.warn(
+      `${caller}: ignoring properties that aren't a plain object`,
+      properties
+    )
     return {}
   }
   /** @type {Record<string, unknown>} */
@@ -43,7 +51,10 @@ export const mergeFeatureProperties = (draw, featureId, properties, { caller, st
     }
   }
   if (refused.length) {
-    logger.warn(`${caller}: ignoring internal and style properties — use setStyle for style`, refused)
+    logger.warn(
+      `${caller}: ignoring internal and style properties — use setStyle for style`,
+      refused
+    )
   }
   if (Object.keys(applied).length) {
     draw.setProperties(featureId, applied)

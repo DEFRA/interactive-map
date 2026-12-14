@@ -18,11 +18,15 @@ describe('SubmitButton', () => {
 
   it('shows the button when defaultExpanded is true', () => {
     render(<SubmitButton defaultExpanded />)
-    expect(screen.getByRole('button', { name: 'Search' })).not.toHaveStyle({ display: 'none' })
+    expect(screen.getByRole('button', { name: 'Search' })).not.toHaveStyle({
+      display: 'none'
+    })
   })
 
   it('renders an svg when submitIcon is provided', () => {
-    const { container } = render(<SubmitButton defaultExpanded submitIcon="<path d='M1 1'/>" />)
+    const { container } = render(
+      <SubmitButton defaultExpanded submitIcon="<path d='M1 1'/>" />
+    )
     expect(container.querySelector('svg')).toBeTruthy()
   })
 

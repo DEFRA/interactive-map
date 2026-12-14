@@ -7,7 +7,10 @@ import { useContext } from 'react'
 
 jest.mock('../store/appContext.js')
 jest.mock('../store/configContext.js')
-jest.mock('react', () => ({ ...jest.requireActual('react'), useContext: jest.fn() }))
+jest.mock('react', () => ({
+  ...jest.requireActual('react'),
+  useContext: jest.fn()
+}))
 jest.mock('../registry/pluginRegistry.js', () => ({ registeredPlugins: [] }))
 
 describe('useButtonStateEvaluator', () => {
@@ -53,10 +56,12 @@ describe('useButtonStateEvaluator', () => {
   })
 
   it('toggles button disabled state based on enableWhen', () => {
-    mockPluginRegistry.registeredPlugins = [{
-      id: 'p1',
-      manifest: { buttons: [{ id: 'btn1', enableWhen: () => false }] }
-    }]
+    mockPluginRegistry.registeredPlugins = [
+      {
+        id: 'p1',
+        manifest: { buttons: [{ id: 'btn1', enableWhen: () => false }] }
+      }
+    ]
 
     renderHook(() => useButtonStateEvaluator((fn) => fn()))
     expect(mockDispatch).toHaveBeenCalledWith({
@@ -66,10 +71,12 @@ describe('useButtonStateEvaluator', () => {
   })
 
   it('toggles button hidden state based on hiddenWhen', () => {
-    mockPluginRegistry.registeredPlugins = [{
-      id: 'p1',
-      manifest: { buttons: [{ id: 'btn1', hiddenWhen: () => true }] }
-    }]
+    mockPluginRegistry.registeredPlugins = [
+      {
+        id: 'p1',
+        manifest: { buttons: [{ id: 'btn1', hiddenWhen: () => true }] }
+      }
+    ]
 
     renderHook(() => useButtonStateEvaluator((fn) => fn()))
     expect(mockDispatch).toHaveBeenCalledWith({
@@ -79,10 +86,12 @@ describe('useButtonStateEvaluator', () => {
   })
 
   it('toggles button pressed state based on pressedWhen', () => {
-    mockPluginRegistry.registeredPlugins = [{
-      id: 'p1',
-      manifest: { buttons: [{ id: 'btn1', pressedWhen: () => true }] }
-    }]
+    mockPluginRegistry.registeredPlugins = [
+      {
+        id: 'p1',
+        manifest: { buttons: [{ id: 'btn1', pressedWhen: () => true }] }
+      }
+    ]
 
     renderHook(() => useButtonStateEvaluator((fn) => fn()))
     expect(mockDispatch).toHaveBeenCalledWith({
@@ -92,10 +101,12 @@ describe('useButtonStateEvaluator', () => {
   })
 
   it('toggles button expanded state based on expandedWhen', () => {
-    mockPluginRegistry.registeredPlugins = [{
-      id: 'p1',
-      manifest: { buttons: [{ id: 'btn1', expandedWhen: () => true }] }
-    }]
+    mockPluginRegistry.registeredPlugins = [
+      {
+        id: 'p1',
+        manifest: { buttons: [{ id: 'btn1', expandedWhen: () => true }] }
+      }
+    ]
 
     renderHook(() => useButtonStateEvaluator((fn) => fn()))
     expect(mockDispatch).toHaveBeenCalledWith({
@@ -111,10 +122,22 @@ describe('useButtonStateEvaluator', () => {
     mockAppState.expandedButtons.add('btn4')
 
     mockPluginRegistry.registeredPlugins = [
-      { id: 'p1', manifest: { buttons: [{ id: 'btn1', enableWhen: () => false }] } },
-      { id: 'p2', manifest: { buttons: [{ id: 'btn2', hiddenWhen: () => true }] } },
-      { id: 'p3', manifest: { buttons: [{ id: 'btn3', pressedWhen: () => true }] } },
-      { id: 'p4', manifest: { buttons: [{ id: 'btn4', expandedWhen: () => true }] } }
+      {
+        id: 'p1',
+        manifest: { buttons: [{ id: 'btn1', enableWhen: () => false }] }
+      },
+      {
+        id: 'p2',
+        manifest: { buttons: [{ id: 'btn2', hiddenWhen: () => true }] }
+      },
+      {
+        id: 'p3',
+        manifest: { buttons: [{ id: 'btn3', pressedWhen: () => true }] }
+      },
+      {
+        id: 'p4',
+        manifest: { buttons: [{ id: 'btn4', expandedWhen: () => true }] }
+      }
     ]
 
     renderHook(() => useButtonStateEvaluator((fn) => fn()))
@@ -122,18 +145,22 @@ describe('useButtonStateEvaluator', () => {
   })
 
   it('passes pluginId to evaluateProp and catches errors', () => {
-    const failingFn = () => { throw new Error('fail') }
-    mockPluginRegistry.registeredPlugins = [{
-      id: 'p1',
-      manifest: {
-        buttons: [
-          { id: 'btn1', enableWhen: failingFn },
-          { id: 'btn2', hiddenWhen: failingFn },
-          { id: 'btn3', pressedWhen: failingFn },
-          { id: 'btn4', expandedWhen: failingFn }
-        ]
+    const failingFn = () => {
+      throw new Error('fail')
+    }
+    mockPluginRegistry.registeredPlugins = [
+      {
+        id: 'p1',
+        manifest: {
+          buttons: [
+            { id: 'btn1', enableWhen: failingFn },
+            { id: 'btn2', hiddenWhen: failingFn },
+            { id: 'btn3', pressedWhen: failingFn },
+            { id: 'btn4', expandedWhen: failingFn }
+          ]
+        }
       }
-    }]
+    ]
 
     renderHook(() => useButtonStateEvaluator((fn, pluginId) => fn(pluginId)))
     expect(console.warn).toHaveBeenCalledTimes(4)
@@ -143,7 +170,9 @@ describe('useButtonStateEvaluator', () => {
   it('provides empty plugin state if context missing', () => {
     useContext.mockReturnValue({ state: {} })
     const enableWhen = jest.fn()
-    mockPluginRegistry.registeredPlugins = [{ id: 'p1', manifest: { buttons: [{ id: 'btn1', enableWhen }] } }]
+    mockPluginRegistry.registeredPlugins = [
+      { id: 'p1', manifest: { buttons: [{ id: 'btn1', enableWhen }] } }
+    ]
 
     renderHook(() => useButtonStateEvaluator((fn) => fn({ pluginState: {} })))
     expect(enableWhen).toHaveBeenCalled()
@@ -176,25 +205,36 @@ describe('useButtonStateEvaluator', () => {
 
   it('does not dispatch CLEAR_PLUGINS_EVALUATED or PLUGINS_EVALUATED when button states change', () => {
     mockAppState.arePluginsEvaluated = false
-    mockPluginRegistry.registeredPlugins = [{
-      id: 'p1',
-      manifest: { buttons: [{ id: 'btn1', hiddenWhen: () => true }] }
-    }]
+    mockPluginRegistry.registeredPlugins = [
+      {
+        id: 'p1',
+        manifest: { buttons: [{ id: 'btn1', hiddenWhen: () => true }] }
+      }
+    ]
 
     renderHook(() => useButtonStateEvaluator((fn) => fn()))
-    expect(mockDispatch).toHaveBeenCalledWith({ type: 'TOGGLE_BUTTON_HIDDEN', payload: { id: 'btn1', isHidden: true } })
-    expect(mockDispatch).not.toHaveBeenCalledWith({ type: 'CLEAR_PLUGINS_EVALUATED' })
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: 'TOGGLE_BUTTON_HIDDEN',
+      payload: { id: 'btn1', isHidden: true }
+    })
+    expect(mockDispatch).not.toHaveBeenCalledWith({
+      type: 'CLEAR_PLUGINS_EVALUATED'
+    })
     expect(mockDispatch).not.toHaveBeenCalledWith({ type: 'PLUGINS_EVALUATED' })
   })
 
   it('does not dispatch CLEAR_PLUGINS_EVALUATED when button states change and already evaluated', () => {
     mockAppState.arePluginsEvaluated = true
-    mockPluginRegistry.registeredPlugins = [{
-      id: 'p1',
-      manifest: { buttons: [{ id: 'btn1', hiddenWhen: () => true }] }
-    }]
+    mockPluginRegistry.registeredPlugins = [
+      {
+        id: 'p1',
+        manifest: { buttons: [{ id: 'btn1', hiddenWhen: () => true }] }
+      }
+    ]
 
     renderHook(() => useButtonStateEvaluator((fn) => fn()))
-    expect(mockDispatch).not.toHaveBeenCalledWith({ type: 'CLEAR_PLUGINS_EVALUATED' })
+    expect(mockDispatch).not.toHaveBeenCalledWith({
+      type: 'CLEAR_PLUGINS_EVALUATED'
+    })
   })
 })

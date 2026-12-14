@@ -10,7 +10,9 @@ jest.mock('../store/appContext.js')
 const makeEventBus = () => {
   const handlers = {}
   return {
-    on: jest.fn((event, handler) => { handlers[event] = handler }),
+    on: jest.fn((event, handler) => {
+      handlers[event] = handler
+    }),
     off: jest.fn(),
     emit: (event, payload) => handlers[event]?.(payload),
     _handlers: handlers
@@ -24,14 +26,18 @@ const makeHints = () => {
     dismiss: jest.fn(),
     subscribe: jest.fn((fn) => {
       subscriber = fn
-      return () => { subscriber = null }
+      return () => {
+        subscriber = null
+      }
     }),
     _emit: (hint) => subscriber?.(hint)
   }
 }
 
 const pressEscape = (target) => {
-  target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  target.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+  )
 }
 
 describe('useHintsAPI', () => {
@@ -53,7 +59,9 @@ describe('useHintsAPI', () => {
     outsideEl = document.createElement('button')
     document.body.appendChild(outsideEl)
 
-    useApp.mockReturnValue({ layoutRefs: { appContainerRef: { current: containerEl } } })
+    useApp.mockReturnValue({
+      layoutRefs: { appContainerRef: { current: containerEl } }
+    })
   })
 
   afterEach(() => {
@@ -63,8 +71,15 @@ describe('useHintsAPI', () => {
 
   it('calls hints.show with text and options on app:showhint', () => {
     renderHook(() => useHintsAPI())
-    act(() => mockEventBus.emit(EVENTS.APP_SHOW_HINT, { text: 'Press Enter to select', options: { duration: 2000 } }))
-    expect(mockHints.show).toHaveBeenCalledWith('Press Enter to select', { duration: 2000 })
+    act(() =>
+      mockEventBus.emit(EVENTS.APP_SHOW_HINT, {
+        text: 'Press Enter to select',
+        options: { duration: 2000 }
+      })
+    )
+    expect(mockHints.show).toHaveBeenCalledWith('Press Enter to select', {
+      duration: 2000
+    })
   })
 
   it('ignores app:showhint with no text', () => {
@@ -83,8 +98,14 @@ describe('useHintsAPI', () => {
   it('unsubscribes on unmount', () => {
     const { unmount } = renderHook(() => useHintsAPI())
     unmount()
-    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.APP_SHOW_HINT, expect.any(Function))
-    expect(mockEventBus.off).toHaveBeenCalledWith(EVENTS.APP_DISMISS_HINT, expect.any(Function))
+    expect(mockEventBus.off).toHaveBeenCalledWith(
+      EVENTS.APP_SHOW_HINT,
+      expect.any(Function)
+    )
+    expect(mockEventBus.off).toHaveBeenCalledWith(
+      EVENTS.APP_DISMISS_HINT,
+      expect.any(Function)
+    )
   })
 
   describe('Escape key', () => {
@@ -121,7 +142,9 @@ describe('useHintsAPI', () => {
     })
 
     it('falls back to dismissing when appContainerRef is not yet available', () => {
-      useApp.mockReturnValue({ layoutRefs: { appContainerRef: { current: null } } })
+      useApp.mockReturnValue({
+        layoutRefs: { appContainerRef: { current: null } }
+      })
       renderHook(() => useHintsAPI())
       act(() => mockHints._emit({ html: 'Press Enter to select' }))
 

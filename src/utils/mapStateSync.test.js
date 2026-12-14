@@ -8,7 +8,10 @@ describe('mapStateSync utilities', () => {
 
   describe('getInitialMapState', () => {
     it('returns state from a custom search string', () => {
-      const state = getInitialMapState({ id: 'map1' }, '?map1:center=10,20&map1:zoom=5')
+      const state = getInitialMapState(
+        { id: 'map1' },
+        '?map1:center=10,20&map1:zoom=5'
+      )
       expect(state.zoom).toBe(5)
       expect(state.center).toEqual([10, 20])
     })
@@ -21,12 +24,18 @@ describe('mapStateSync utilities', () => {
 
     it('returns null internal state if params are missing', () => {
       // Hits the "if (!centerStr || !zoomStr) return null" block
-      const state = getInitialMapState({ id: 'map1', center: [1, 1] }, '?foo=bar')
+      const state = getInitialMapState(
+        { id: 'map1', center: [1, 1] },
+        '?foo=bar'
+      )
       expect(state.center).toEqual([1, 1])
     })
 
     it('returns bounds if URL state is missing (Line 46)', () => {
-      const bounds = [[0, 0], [10, 10]]
+      const bounds = [
+        [0, 0],
+        [10, 10]
+      ]
       const state = getInitialMapState({ id: 'map1', bounds }, '')
       expect(state.bounds).toEqual(bounds)
     })
@@ -63,7 +72,11 @@ describe('mapStateSync utilities', () => {
     })
 
     it('replaces existing map params when already present in the URL', () => {
-      setMapStateInURL('map1', { center: [10, 20], zoom: 5 }, 'http://test.com?map1:center=1,2&map1:zoom=3')
+      setMapStateInURL(
+        'map1',
+        { center: [10, 20], zoom: 5 },
+        'http://test.com?map1:center=1,2&map1:zoom=3'
+      )
       const url = globalThis.history.replaceState.mock.calls[0][2]
       expect(url).toContain('map1:center=10,20')
       expect(url).toContain('map1:zoom=5')
@@ -71,7 +84,11 @@ describe('mapStateSync utilities', () => {
     })
 
     it('preserves unrelated existing params (e.g. mv)', () => {
-      setMapStateInURL('map1', { center: [10, 20], zoom: 5 }, 'http://test.com/path?mv=map1')
+      setMapStateInURL(
+        'map1',
+        { center: [10, 20], zoom: 5 },
+        'http://test.com/path?mv=map1'
+      )
       const url = globalThis.history.replaceState.mock.calls[0][2]
       expect(url).toContain('mv=map1')
       expect(url).toContain('map1:center=10,20')
@@ -84,7 +101,11 @@ describe('mapStateSync utilities', () => {
     })
 
     it('omits zoom when zoom is null', () => {
-      setMapStateInURL('map1', { center: [0, 0], zoom: null }, 'http://test.com')
+      setMapStateInURL(
+        'map1',
+        { center: [0, 0], zoom: null },
+        'http://test.com'
+      )
       const url = globalThis.history.replaceState.mock.calls[0][2]
       expect(url).not.toContain('zoom')
     })

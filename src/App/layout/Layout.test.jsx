@@ -11,16 +11,18 @@ import { useMapLoading } from '../hooks/useMapLoading.js'
 
 // Mock child components to simplify
 jest.mock('../components/Viewport/Viewport', () => ({
-  Viewport: jest.fn(() => <div data-testid='viewport' />)
+  Viewport: jest.fn(() => <div data-testid="viewport" />)
 }))
 jest.mock('../components/Logo/Logo', () => ({
-  Logo: jest.fn(() => <div data-testid='logo' />)
+  Logo: jest.fn(() => <div data-testid="logo" />)
 }))
 jest.mock('../components/Attributions/Attributions', () => ({
-  Attributions: jest.fn(() => <div data-testid='attributions' />)
+  Attributions: jest.fn(() => <div data-testid="attributions" />)
 }))
 jest.mock('../renderer/SlotRenderer', () => ({
-  SlotRenderer: jest.fn(({ slot }) => <div data-testid={`slot-${slot.toLowerCase()}`} />)
+  SlotRenderer: jest.fn(({ slot }) => (
+    <div data-testid={`slot-${slot.toLowerCase()}`} />
+  ))
 }))
 jest.mock('../components/Hints/Hints', () => ({
   Hints: jest.fn(() => null)
@@ -30,9 +32,13 @@ jest.mock('../components/Hints/Hints', () => ({
 jest.mock('../store/configContext', () => ({ useConfig: jest.fn() }))
 jest.mock('../store/appContext', () => ({ useApp: jest.fn() }))
 jest.mock('../store/mapContext', () => ({ useMap: jest.fn() }))
-jest.mock('../hooks/useLayoutMeasurements', () => ({ useLayoutMeasurements: jest.fn() }))
+jest.mock('../hooks/useLayoutMeasurements', () => ({
+  useLayoutMeasurements: jest.fn()
+}))
 jest.mock('../hooks/useFocusVisible', () => ({ useFocusVisible: jest.fn() }))
-jest.mock('../hooks/useApplicationModeFocus.js', () => ({ useApplicationModeFocus: jest.fn() }))
+jest.mock('../hooks/useApplicationModeFocus.js', () => ({
+  useApplicationModeFocus: jest.fn()
+}))
 jest.mock('../hooks/useMapLoading.js', () => ({ useMapLoading: jest.fn() }))
 
 describe('Layout', () => {
@@ -92,9 +98,15 @@ describe('Layout', () => {
     expect(root.className).toContain('im-o-app--light-app')
     expect(root.className).toContain('im-o-app--mode-search')
     expect(root.style.backgroundColor).toBe('pink')
-    expect(root.style.getPropertyValue('--map-overlay-halo-color')).toBe('#0b0c0c')
-    expect(root.style.getPropertyValue('--map-overlay-selected-color')).toBe('#ffffff')
-    expect(root.style.getPropertyValue('--map-overlay-foreground-color')).toBe('#ffffff')
+    expect(root.style.getPropertyValue('--map-overlay-halo-color')).toBe(
+      '#0b0c0c'
+    )
+    expect(root.style.getPropertyValue('--map-overlay-selected-color')).toBe(
+      '#ffffff'
+    )
+    expect(root.style.getPropertyValue('--map-overlay-foreground-color')).toBe(
+      '#ffffff'
+    )
 
     const overlay = root.querySelector('.im-o-app__overlay')
     expect(overlay.className).not.toContain('not-ready')
@@ -134,7 +146,7 @@ describe('Layout', () => {
     expect(root).not.toHaveClass('im-o-app--mode-draw')
   })
 
-  test('adds no class for a mode the consumer\'s config disables', () => {
+  test("adds no class for a mode the consumer's config disables", () => {
     useApp.mockReturnValueOnce({
       breakpoint: 'desktop',
       interfaceType: 'map',
@@ -144,9 +156,14 @@ describe('Layout', () => {
       applicationModeEntries: [{ id: 'draw', include: [], exclude: null }],
       isFullscreen: false
     })
-    useConfig.mockReturnValueOnce({ id: 'myApp', applicationModes: { draw: false } })
+    useConfig.mockReturnValueOnce({
+      id: 'myApp',
+      applicationModes: { draw: false }
+    })
     render(<Layout />)
-    expect(document.getElementById('myApp-im-app').className).not.toContain('im-o-app--mode-')
+    expect(document.getElementById('myApp-im-app').className).not.toContain(
+      'im-o-app--mode-'
+    )
   })
 
   test('shows the modal backdrop only while a modal-configured panel is open', () => {
@@ -163,7 +180,9 @@ describe('Layout', () => {
     })
     render(<Layout />)
     const root = document.getElementById('myApp-im-app')
-    expect(root.querySelector('.im-o-app__modal-backdrop')).toHaveClass('im-o-app__modal-backdrop--visible')
+    expect(root.querySelector('.im-o-app__modal-backdrop')).toHaveClass(
+      'im-o-app__modal-backdrop--visible'
+    )
   })
 
   test('applies "not-ready" class when layout is not ready', () => {

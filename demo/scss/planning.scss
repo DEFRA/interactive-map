@@ -55,11 +55,13 @@
   &:focus-visible {
     color: var(--foreground-color);
     background-color: var(--focus-outline-color);
-    box-shadow: 0 -2px var(--focus-outline-color), 0 4px var(--foreground-color);
+    box-shadow:
+      0 -2px var(--focus-outline-color),
+      0 4px var(--foreground-color);
     text-decoration: none;
   }
 
-  &[aria-disabled="true"] {
+  &[aria-disabled='true'] {
     opacity: 0.5;
   }
 }
@@ -124,7 +126,7 @@
 // GOVUK fieldset overrides
 .fmp-datasets .govuk-form-group {
   border-top: 1px solid var(--content-border-color);
-    padding-bottom: 10px;
+  padding-bottom: 10px;
 }
 
 .fmp-datasets .govuk-heading-s,

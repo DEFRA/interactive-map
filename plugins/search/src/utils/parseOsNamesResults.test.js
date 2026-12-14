@@ -35,13 +35,28 @@ describe('osNamesUtils', () => {
 
   test('returns empty array for null/invalid/error results', () => {
     expect(parseOsNamesResults(null, 'x', regions, 'EPSG:27700')).toEqual([])
-    expect(parseOsNamesResults({ error: true }, 'x', regions, 'EPSG:27700')).toEqual([])
-    expect(parseOsNamesResults({ header: { totalresults: 0 } }, 'x', regions, 'EPSG:27700')).toEqual([])
+    expect(
+      parseOsNamesResults({ error: true }, 'x', regions, 'EPSG:27700')
+    ).toEqual([])
+    expect(
+      parseOsNamesResults(
+        { header: { totalresults: 0 } },
+        'x',
+        regions,
+        'EPSG:27700'
+      )
+    ).toEqual([])
   })
 
   test('removes tenuous results when query does not match', () => {
     const results = [
-      { GAZETTEER_ENTRY: { ...sampleEntry.GAZETTEER_ENTRY, NAME1: 'Bristol', ID: 2 } }
+      {
+        GAZETTEER_ENTRY: {
+          ...sampleEntry.GAZETTEER_ENTRY,
+          NAME1: 'Bristol',
+          ID: 2
+        }
+      }
     ]
     const json = { results }
     const output = parseOsNamesResults(json, 'London', regions, 'EPSG:27700')
@@ -49,7 +64,10 @@ describe('osNamesUtils', () => {
   })
 
   test('removes duplicate IDs', () => {
-    const dup = { ...sampleEntry, GAZETTEER_ENTRY: { ...sampleEntry.GAZETTEER_ENTRY } }
+    const dup = {
+      ...sampleEntry,
+      GAZETTEER_ENTRY: { ...sampleEntry.GAZETTEER_ENTRY }
+    }
     const json = { results: [sampleEntry, dup] }
     const output = parseOsNamesResults(json, 'London', regions, 'EPSG:27700')
     expect(output).toHaveLength(1)
@@ -83,15 +101,15 @@ describe('osNamesUtils', () => {
     const json = { results: [sampleEntry] }
     const output = parseOsNamesResults(json, 'London', regions, 'EPSG:4326')
     const expectedBounds = [
-      Math.round(1000 / 1e5 * 1e6) / 1e6,
-      Math.round(2000 / 1e5 * 1e6) / 1e6,
-      Math.round(3000 / 1e5 * 1e6) / 1e6,
-      Math.round(4000 / 1e5 * 1e6) / 1e6
+      Math.round((1000 / 1e5) * 1e6) / 1e6,
+      Math.round((2000 / 1e5) * 1e6) / 1e6,
+      Math.round((3000 / 1e5) * 1e6) / 1e6,
+      Math.round((4000 / 1e5) * 1e6) / 1e6
     ]
     expect(output[0].bounds).toEqual(expectedBounds)
     const expectedPoint = [
-      Math.round(1500 / 1e5 * 1e6) / 1e6,
-      Math.round(2500 / 1e5 * 1e6) / 1e6
+      Math.round((1500 / 1e5) * 1e6) / 1e6,
+      Math.round((2500 / 1e5) * 1e6) / 1e6
     ]
     expect(output[0].point).toEqual(expectedPoint)
   })
@@ -105,7 +123,11 @@ describe('osNamesUtils', () => {
 
   test('treats regex characters in the query literally', () => {
     const entry = {
-      GAZETTEER_ENTRY: { ...sampleEntry.GAZETTEER_ENTRY, NAME1: 'St. Ives', NAME2: 'St. Ives' }
+      GAZETTEER_ENTRY: {
+        ...sampleEntry.GAZETTEER_ENTRY,
+        NAME1: 'St. Ives',
+        NAME2: 'St. Ives'
+      }
     }
     const json = { results: [entry] }
     const output = parseOsNamesResults(json, 'St.', regions, 'EPSG:27700')
@@ -114,7 +136,11 @@ describe('osNamesUtils', () => {
 
   test('does not throw on unbalanced regex characters in the query', () => {
     const entry = {
-      GAZETTEER_ENTRY: { ...sampleEntry.GAZETTEER_ENTRY, NAME1: 'Newport (Gwent)', NAME2: 'Newport (Gwent)' }
+      GAZETTEER_ENTRY: {
+        ...sampleEntry.GAZETTEER_ENTRY,
+        NAME1: 'Newport (Gwent)',
+        NAME2: 'Newport (Gwent)'
+      }
     }
     const json = { results: [entry] }
     const output = parseOsNamesResults(json, 'Newport (', regions, 'EPSG:27700')
@@ -123,7 +149,11 @@ describe('osNamesUtils', () => {
 
   test('handles MBR_XMIN null by using buffered GEOMETRY_X/Y', () => {
     const entry = {
-      GAZETTEER_ENTRY: { ...sampleEntry.GAZETTEER_ENTRY, MBR_XMIN: null, MBR_YMIN: null }
+      GAZETTEER_ENTRY: {
+        ...sampleEntry.GAZETTEER_ENTRY,
+        MBR_XMIN: null,
+        MBR_YMIN: null
+      }
     }
     const json = { results: [entry] }
     const output = parseOsNamesResults(json, 'London', regions, 'EPSG:27700')
@@ -136,14 +166,30 @@ describe('osNamesUtils', () => {
   })
 
   test('label falls back to DISTRICT_BOROUGH when COUNTY_UNITARY is absent', () => {
-    const entry = { GAZETTEER_ENTRY: { ...sampleEntry.GAZETTEER_ENTRY, COUNTY_UNITARY: null } }
-    const output = parseOsNamesResults({ results: [entry] }, 'London', regions, 'EPSG:27700')
-    expect(output[0].text).toContain(sampleEntry.GAZETTEER_ENTRY.DISTRICT_BOROUGH)
+    const entry = {
+      GAZETTEER_ENTRY: { ...sampleEntry.GAZETTEER_ENTRY, COUNTY_UNITARY: null }
+    }
+    const output = parseOsNamesResults(
+      { results: [entry] },
+      'London',
+      regions,
+      'EPSG:27700'
+    )
+    expect(output[0].text).toContain(
+      sampleEntry.GAZETTEER_ENTRY.DISTRICT_BOROUGH
+    )
   })
 
   test('label omits qualifier for City type', () => {
-    const entry = { GAZETTEER_ENTRY: { ...sampleEntry.GAZETTEER_ENTRY, LOCAL_TYPE: 'City' } }
-    const output = parseOsNamesResults({ results: [entry] }, 'London', regions, 'EPSG:27700')
+    const entry = {
+      GAZETTEER_ENTRY: { ...sampleEntry.GAZETTEER_ENTRY, LOCAL_TYPE: 'City' }
+    }
+    const output = parseOsNamesResults(
+      { results: [entry] },
+      'London',
+      regions,
+      'EPSG:27700'
+    )
     expect(output[0].text).toBe('London')
   })
 
@@ -152,25 +198,53 @@ describe('osNamesUtils', () => {
    */
 
   test('uses NAME2 when NAME2_LANG is eng', () => {
-    const entry = { GAZETTEER_ENTRY: { ...sampleEntry.GAZETTEER_ENTRY, NAME1: 'Caerdydd', NAME2: 'Cardiff', NAME2_LANG: 'eng' } }
-    const output = parseOsNamesResults({ results: [entry] }, 'Cardiff', regions, 'EPSG:27700')
+    const entry = {
+      GAZETTEER_ENTRY: {
+        ...sampleEntry.GAZETTEER_ENTRY,
+        NAME1: 'Caerdydd',
+        NAME2: 'Cardiff',
+        NAME2_LANG: 'eng'
+      }
+    }
+    const output = parseOsNamesResults(
+      { results: [entry] },
+      'Cardiff',
+      regions,
+      'EPSG:27700'
+    )
     expect(output[0].text).toContain('Cardiff')
   })
 
   test('falls back to NAME1 when NAME2_LANG is not eng', () => {
-    const entry = { GAZETTEER_ENTRY: { ...sampleEntry.GAZETTEER_ENTRY, NAME1: 'London', NAME2: 'Londres', NAME2_LANG: 'fra' } }
-    const output = parseOsNamesResults({ results: [entry] }, 'London', regions, 'EPSG:27700')
+    const entry = {
+      GAZETTEER_ENTRY: {
+        ...sampleEntry.GAZETTEER_ENTRY,
+        NAME1: 'London',
+        NAME2: 'Londres',
+        NAME2_LANG: 'fra'
+      }
+    }
+    const output = parseOsNamesResults(
+      { results: [entry] },
+      'London',
+      regions,
+      'EPSG:27700'
+    )
     expect(output[0].text).toContain('London')
   })
 
   test('throws error for unsupported CRS', () => {
     const entry = { GAZETTEER_ENTRY: { ...sampleEntry.GAZETTEER_ENTRY } }
     const json = { results: [entry] }
-    expect(() => parseOsNamesResults(json, 'London', regions, 'EPSG:9999')).toThrow('Unsupported CRS')
+    expect(() =>
+      parseOsNamesResults(json, 'London', regions, 'EPSG:9999')
+    ).toThrow('Unsupported CRS')
   })
 
   test('point function throws error for unsupported CRS', () => {
     const coords = { GEOMETRY_X: 1500, GEOMETRY_Y: 2500 }
-    expect(() => point('EPSG:9999', coords)).toThrow('Unsupported CRS: EPSG:9999')
+    expect(() => point('EPSG:9999', coords)).toThrow(
+      'Unsupported CRS: EPSG:9999'
+    )
   })
 })

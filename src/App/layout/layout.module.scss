@@ -66,14 +66,9 @@
 .im-o-app__side .im-c-panel {
   height: 100%;
 
-  @include tools.border-focus-base(
-    $is-inset: true,
-    $type: panel
-  );
+  @include tools.border-focus-base($is-inset: true, $type: panel);
 
-  @include tools.border-focus-corner-override(
-    $corners: 'none'
-  );
+  @include tools.border-focus-corner-override($corners: 'none');
 }
 
 // ---------------------------------------------------
@@ -125,7 +120,10 @@
 .im-o-app__top {
   z-index: 10;
   display: grid;
-  grid-template-columns: minmax(min-content, auto) auto minmax(min-content, auto);
+  grid-template-columns: minmax(min-content, auto) auto minmax(
+      min-content,
+      auto
+    );
   margin-bottom: auto;
   align-items: start;
   width: 100%;
@@ -140,8 +138,13 @@
 
 // Once the columns no longer fit on one line (set in useLayoutMeasurements), they can narrow and
 // wrap, and the middle wraps past a third of the row.
-.im-o-app__top--wrapped:has(> .im-o-app__top-col:nth-child(2) > :not([hidden])) {
-  grid-template-columns: minmax(min-content, 1fr) fit-content(34%) minmax(min-content, 1fr);
+.im-o-app__top--wrapped:has(
+  > .im-o-app__top-col:nth-child(2) > :not([hidden])
+) {
+  grid-template-columns: minmax(min-content, 1fr) fit-content(34%) minmax(
+      min-content,
+      1fr
+    );
 }
 
 .im-o-app__top-col {
@@ -199,7 +202,9 @@
 // a divider gap. Closed panels have the hidden attribute, or display: none for HTML panels
 $open-panel: '.im-c-panel:not([hidden]):not([style*="display: none"])';
 
-.im-o-app__main:has(> .im-o-app__left > * > #{$open-panel}):has(> .im-o-app__right > * > #{$open-panel}) {
+.im-o-app__main:has(> .im-o-app__left > * > #{$open-panel}):has(
+    > .im-o-app__right > * > #{$open-panel}
+  ) {
   > .im-o-app__left,
   > .im-o-app__right {
     max-width: calc(50% - var(--primary-gap) - (var(--divider-gap) / 2));
@@ -207,14 +212,20 @@ $open-panel: '.im-c-panel:not([hidden]):not([style*="display: none"])';
 }
 
 .im-o-app__left {
-  grid-template-rows: minmax(auto, max-content) minmax(var(--left-slot-gap, var(--divider-gap)), 1fr) minmax(auto, max-content);
+  grid-template-rows: minmax(auto, max-content) minmax(
+      var(--left-slot-gap, var(--divider-gap)),
+      1fr
+    ) minmax(auto, max-content);
   left: var(--primary-gap);
   top: var(--left-offset-top);
   bottom: var(--left-offset-bottom);
 }
 
 .im-o-app__right {
-  grid-template-rows: minmax(auto, max-content) minmax(var(--right-slot-gap, var(--divider-gap)), 1fr) minmax(auto, max-content);
+  grid-template-rows: minmax(auto, max-content) minmax(
+      var(--right-slot-gap, var(--divider-gap)),
+      1fr
+    ) minmax(auto, max-content);
   right: var(--primary-gap);
   top: var(--right-offset-top);
   bottom: var(--right-offset-bottom);
@@ -236,12 +247,23 @@ $open-panel: '.im-c-panel:not([hidden]):not([style*="display: none"])';
 
 // Only a sub-slot with an open panel can shrink, so the buttons and controls in the other keep their
 // size and the mobile drawer cap can reserve room for them
-:is(.im-o-app__left-top, .im-o-app__left-bottom, .im-o-app__right-top, .im-o-app__right-bottom):has(> #{$open-panel}) {
+:is(
+  .im-o-app__left-top,
+  .im-o-app__left-bottom,
+  .im-o-app__right-top,
+  .im-o-app__right-bottom
+):has(> #{$open-panel}) {
   min-height: 0;
 }
 
 // A panel's set and minimum widths give way to its column's (a panel beside a button sits inside the button)
-:is(.im-o-app__left-top, .im-o-app__left-bottom, .im-o-app__right-top, .im-o-app__right-bottom) > .im-c-panel {
+:is(
+    .im-o-app__left-top,
+    .im-o-app__left-bottom,
+    .im-o-app__right-top,
+    .im-o-app__right-bottom
+  )
+  > .im-c-panel {
   min-width: min(var(--min-panel-width), 100%);
   max-width: 100%;
 }
@@ -389,9 +411,7 @@ $open-panel: '.im-c-panel:not([hidden]):not([style*="display: none"])';
   min-height: 0;
   max-height: 100%;
 
-  @include tools.border-focus-corner-override(
-    $corners: 'top'
-  );
+  @include tools.border-focus-corner-override($corners: 'top');
 }
 
 // ---------------------------------------------------
@@ -413,7 +433,8 @@ $open-panel: '.im-c-panel:not([hidden]):not([style*="display: none"])';
 // Modal:
 // ---------------------------------------------------
 
-.im-o-app .im-o-app__modal { // Extra specificity required to force absolute position
+.im-o-app .im-o-app__modal {
+  // Extra specificity required to force absolute position
   display: flex;
   position: absolute;
   top: 0;
@@ -454,13 +475,8 @@ $open-panel: '.im-c-panel:not([hidden]):not([style*="display: none"])';
     max-width: 80%;
     bottom: 0;
 
-    @include tools.border-focus-base(
-      $is-inset: true,
-      $type: panel
-    );
-    @include tools.border-focus-corner-override(
-      $corners: 'none'
-    );
+    @include tools.border-focus-base($is-inset: true, $type: panel);
+    @include tools.border-focus-corner-override($corners: 'none');
   }
 
   .im-c-panel--inset {
@@ -506,16 +522,14 @@ $open-panel: '.im-c-panel:not([hidden]):not([style*="display: none"])';
     bottom: 0;
     max-height: 85%;
 
-    @include tools.border-focus-corner-override(
-      $corners: 'top'
-    );
+    @include tools.border-focus-corner-override($corners: 'top');
   }
 
-  [class*="im-c-panel--"][class*="-button"] { // Adjacent to button
+  [class*='im-c-panel--'][class*='-button'] {
+    // Adjacent to button
     inset: var(--modal-inset);
     max-height: var(--modal-max-height);
   }
-
 }
 
 // Leaves a gap above and below, so a long banner scrolls instead of running off the map
@@ -524,7 +538,8 @@ $open-panel: '.im-c-panel:not([hidden]):not([style*="display: none"])';
 }
 
 // Mobile and tablet
-.im-o-app--mobile, .im-o-app--tablet {
+.im-o-app--mobile,
+.im-o-app--tablet {
   .im-o-app__modal .im-c-panel--banner {
     margin: var(--primary-gap);
   }
@@ -543,7 +558,6 @@ $open-panel: '.im-c-panel:not([hidden]):not([style*="display: none"])';
   box-sizing: border-box;
 }
 
-
 // Avoid refresh jump if layout clacs are not ready
 .im-o-app__overlay--not-ready {
   visibility: hidden;
@@ -551,7 +565,8 @@ $open-panel: '.im-c-panel:not([hidden]):not([style*="display: none"])';
 }
 
 // Actions inset when width is greater
-.im-o-app--tablet, .im-o-app--desktop {
+.im-o-app--tablet,
+.im-o-app--desktop {
   // As wide as the bar, so its size changes when the bar's does and the layout is measured again
   .im-o-app__actions {
     position: absolute;
@@ -578,25 +593,27 @@ $open-panel: '.im-c-panel:not([hidden]):not([style*="display: none"])';
 // Drawer panels corners removed on mobile
 .im-o-app--mobile .im-o-app__drawer,
 .im-o-app--mobile .im-o-app__actions {
-  margin: var(--primary-gap) calc(var(--primary-gap) * -1) calc(var(--primary-gap) * -1) calc(var(--primary-gap) * -1);
+  margin: var(--primary-gap) calc(var(--primary-gap) * -1)
+    calc(var(--primary-gap) * -1) calc(var(--primary-gap) * -1);
 
   .im-c-panel {
     width: 100%;
     min-width: 0;
 
-    @include tools.border-focus-corner-override(
-      $corners: 'none'
-    );
+    @include tools.border-focus-corner-override($corners: 'none');
   }
 }
 
 .im-o-app--mobile .im-o-app__drawer .im-c-panel {
-    clip-path: inset(-20px 0 0 0);
+  clip-path: inset(-20px 0 0 0);
 }
 
 // Only the top panel in the drawer casts a shadow over the map. Panels below it are separated by a
 // border instead, as the actions bar is (see Actions.jsx)
-.im-o-app--mobile .im-o-app__drawer .im-c-panel:not([hidden]):not([style*="display: none"]) ~ .im-c-panel {
+.im-o-app--mobile
+  .im-o-app__drawer
+  .im-c-panel:not([hidden]):not([style*='display: none'])
+  ~ .im-c-panel {
   clip-path: inset(0);
   border-top: 1px solid var(--app-border-color);
 }

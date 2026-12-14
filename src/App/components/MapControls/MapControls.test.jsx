@@ -50,12 +50,16 @@ describe('MapControls', () => {
 
   it('renders with the id matching the trigger button aria-controls value', () => {
     const { container } = render(<MapControls />)
-    expect(container.querySelector('#im-map-controls-content')).toBeInTheDocument()
+    expect(
+      container.querySelector('#im-map-controls-content')
+    ).toBeInTheDocument()
   })
 
   it('is not visually collapsed when mapControls is expanded', () => {
     const { container } = render(<MapControls />)
-    expect(container.querySelector('.im-c-map-controls--collapsed')).not.toBeInTheDocument()
+    expect(
+      container.querySelector('.im-c-map-controls--collapsed')
+    ).not.toBeInTheDocument()
   })
 
   it('moves focus to the first direction button when the control opens', () => {
@@ -63,13 +67,15 @@ describe('MapControls', () => {
     useApp.mockReturnValue(buildAppState({ expandedButtons: new Set() }))
     rerender(<MapControls />)
 
-    useApp.mockReturnValue(buildAppState({ expandedButtons: new Set(['mapControls']) }))
+    useApp.mockReturnValue(
+      buildAppState({ expandedButtons: new Set(['mapControls']) })
+    )
     rerender(<MapControls />)
     expect(screen.getByRole('button', { name: 'Move up' })).toHaveFocus()
   })
 
   it('renders the directions group before the zoom group at every breakpoint', () => {
-    ['mobile', 'tablet', 'desktop'].forEach(breakpoint => {
+    ;['mobile', 'tablet', 'desktop'].forEach((breakpoint) => {
       useApp.mockReturnValue(buildAppState({ breakpoint }))
       const { container, unmount } = render(<MapControls />)
       const groups = container.querySelectorAll('[role="group"]')
@@ -82,7 +88,9 @@ describe('MapControls', () => {
   it('is collapsed when mapControls is not expanded', () => {
     useApp.mockReturnValue(buildAppState({ expandedButtons: new Set() }))
     const { container } = render(<MapControls />)
-    expect(container.querySelector('.im-c-map-controls--collapsed')).toBeInTheDocument()
+    expect(
+      container.querySelector('.im-c-map-controls--collapsed')
+    ).toBeInTheDocument()
   })
 
   it('labels direction buttons "Move" and pans by the large delta by default', () => {
@@ -146,13 +154,23 @@ describe('MapControls', () => {
   it('disables the zoom in button at max zoom, and zoom out at min zoom', () => {
     useMap.mockReturnValue({ isAtMaxZoom: true, isAtMinZoom: false })
     const { rerender } = render(<MapControls />)
-    expect(screen.getByRole('button', { name: 'Zoom in' })).toHaveAttribute('aria-disabled', 'true')
-    expect(screen.getByRole('button', { name: 'Zoom out' })).not.toHaveAttribute('aria-disabled')
+    expect(screen.getByRole('button', { name: 'Zoom in' })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    )
+    expect(
+      screen.getByRole('button', { name: 'Zoom out' })
+    ).not.toHaveAttribute('aria-disabled')
 
     useMap.mockReturnValue({ isAtMaxZoom: false, isAtMinZoom: true })
     rerender(<MapControls />)
-    expect(screen.getByRole('button', { name: 'Zoom in' })).not.toHaveAttribute('aria-disabled')
-    expect(screen.getByRole('button', { name: 'Zoom out' })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('button', { name: 'Zoom in' })).not.toHaveAttribute(
+      'aria-disabled'
+    )
+    expect(screen.getByRole('button', { name: 'Zoom out' })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    )
   })
 
   it('does not zoom when the relevant button is disabled at max/min zoom', () => {
@@ -168,7 +186,12 @@ describe('MapControls', () => {
     let rafSpy
 
     beforeEach(() => {
-      rafSpy = jest.spyOn(global, 'requestAnimationFrame').mockImplementation(cb => { cb(); return 1 })
+      rafSpy = jest
+        .spyOn(global, 'requestAnimationFrame')
+        .mockImplementation((cb) => {
+          cb()
+          return 1
+        })
     })
 
     afterEach(() => rafSpy.mockRestore())
@@ -179,7 +202,9 @@ describe('MapControls', () => {
       render(<MapControls />)
 
       fireEvent.click(screen.getByRole('button', { name: 'Move right' }))
-      expect(appState.layoutRefs.viewportRef.current.focus).toHaveBeenCalledWith({ preventScroll: true })
+      expect(
+        appState.layoutRefs.viewportRef.current.focus
+      ).toHaveBeenCalledWith({ preventScroll: true })
     })
 
     it('keeps focus on the button when driven by keyboard, so repeated Enter/Space presses do not require re-tabbing', () => {
@@ -220,7 +245,9 @@ describe('MapControls', () => {
       // Focus a button unrelated to the direction being pressed, to prove this
       // isn't just reading the focused button's own handler.
       fireEvent.focus(screen.getByRole('button', { name: 'Zoom in' }))
-      fireEvent.keyDown(screen.getByRole('button', { name: 'Zoom in' }), { key: 'ArrowRight' })
+      fireEvent.keyDown(screen.getByRole('button', { name: 'Zoom in' }), {
+        key: 'ArrowRight'
+      })
       expect(mapProvider.panBy).toHaveBeenCalledWith([100, 0])
       expect(announce).toHaveBeenCalledWith('Moved right')
     })
@@ -229,46 +256,77 @@ describe('MapControls', () => {
       mapProvider.activeMoveTarget = { move: jest.fn(), label: 'vertex' }
       useApp.mockReturnValue(buildAppState({ interfaceType: 'keyboard' }))
       render(<MapControls />)
-      fireEvent.keyDown(screen.getByRole('button', { name: 'Move up' }), { key: 'ArrowUp' })
-      expect(mapProvider.activeMoveTarget.move).toHaveBeenCalledWith(0, -1, true)
+      fireEvent.keyDown(screen.getByRole('button', { name: 'Move up' }), {
+        key: 'ArrowUp'
+      })
+      expect(mapProvider.activeMoveTarget.move).toHaveBeenCalledWith(
+        0,
+        -1,
+        true
+      )
       expect(mapProvider.panBy).not.toHaveBeenCalled()
     })
 
     it('ignores non-arrow keys, leaving default behaviour (e.g. Enter/Space activating the focused button) untouched', () => {
       useApp.mockReturnValue(buildAppState({ interfaceType: 'keyboard' }))
       render(<MapControls />)
-      fireEvent.keyDown(screen.getByRole('button', { name: 'Move up' }), { key: 'Enter' })
+      fireEvent.keyDown(screen.getByRole('button', { name: 'Move up' }), {
+        key: 'Enter'
+      })
       expect(mapProvider.panBy).not.toHaveBeenCalled()
     })
 
-    it('shift+arrow overrides the Precision toggle to the small step, matching the map\'s own native keyboard shortcuts', () => {
-      useApp.mockReturnValue(buildAppState({ interfaceType: 'keyboard', nudgeStepSize: 'large' }))
+    it("shift+arrow overrides the Precision toggle to the small step, matching the map's own native keyboard shortcuts", () => {
+      useApp.mockReturnValue(
+        buildAppState({ interfaceType: 'keyboard', nudgeStepSize: 'large' })
+      )
       render(<MapControls />)
-      fireEvent.keyDown(screen.getByRole('button', { name: 'Move right' }), { key: 'ArrowRight', shiftKey: true })
+      fireEvent.keyDown(screen.getByRole('button', { name: 'Move right' }), {
+        key: 'ArrowRight',
+        shiftKey: true
+      })
       expect(mapProvider.panBy).toHaveBeenCalledWith([5, 0])
       expect(announce).toHaveBeenCalledWith('Nudged right')
     })
 
     it('shift+arrow still resolves to the small step when Precision is already on (idempotent, not a toggle-relative flip)', () => {
-      useApp.mockReturnValue(buildAppState({ interfaceType: 'keyboard', nudgeStepSize: 'small' }))
+      useApp.mockReturnValue(
+        buildAppState({ interfaceType: 'keyboard', nudgeStepSize: 'small' })
+      )
       render(<MapControls />)
-      fireEvent.keyDown(screen.getByRole('button', { name: 'Nudge right' }), { key: 'ArrowRight', shiftKey: true })
+      fireEvent.keyDown(screen.getByRole('button', { name: 'Nudge right' }), {
+        key: 'ArrowRight',
+        shiftKey: true
+      })
       expect(mapProvider.panBy).toHaveBeenCalledWith([5, 0])
       expect(announce).toHaveBeenCalledWith('Nudged right')
     })
 
     it('shift+arrow overrides activeMoveTarget.move to the small step too', () => {
       mapProvider.activeMoveTarget = { move: jest.fn(), label: 'vertex' }
-      useApp.mockReturnValue(buildAppState({ interfaceType: 'keyboard', nudgeStepSize: 'large' }))
+      useApp.mockReturnValue(
+        buildAppState({ interfaceType: 'keyboard', nudgeStepSize: 'large' })
+      )
       render(<MapControls />)
-      fireEvent.keyDown(screen.getByRole('button', { name: 'Move up' }), { key: 'ArrowUp', shiftKey: true })
-      expect(mapProvider.activeMoveTarget.move).toHaveBeenCalledWith(0, -1, false)
+      fireEvent.keyDown(screen.getByRole('button', { name: 'Move up' }), {
+        key: 'ArrowUp',
+        shiftKey: true
+      })
+      expect(mapProvider.activeMoveTarget.move).toHaveBeenCalledWith(
+        0,
+        -1,
+        false
+      )
     })
 
     it('arrow key without shift still follows the Precision toggle as before', () => {
-      useApp.mockReturnValue(buildAppState({ interfaceType: 'keyboard', nudgeStepSize: 'large' }))
+      useApp.mockReturnValue(
+        buildAppState({ interfaceType: 'keyboard', nudgeStepSize: 'large' })
+      )
       render(<MapControls />)
-      fireEvent.keyDown(screen.getByRole('button', { name: 'Move right' }), { key: 'ArrowRight' })
+      fireEvent.keyDown(screen.getByRole('button', { name: 'Move right' }), {
+        key: 'ArrowRight'
+      })
       expect(mapProvider.panBy).toHaveBeenCalledWith([100, 0])
       expect(announce).toHaveBeenCalledWith('Moved right')
     })
@@ -276,11 +334,15 @@ describe('MapControls', () => {
 
   it('has a stable "Precision" label regardless of state', () => {
     const { rerender } = render(<MapControls />)
-    expect(screen.getByRole('button', { name: 'Precision' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Precision' })
+    ).toBeInTheDocument()
 
     useApp.mockReturnValue(buildAppState({ nudgeStepSize: 'small' }))
     rerender(<MapControls />)
-    expect(screen.getByRole('button', { name: 'Precision' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Precision' })
+    ).toBeInTheDocument()
   })
 
   it('shows an aria-hidden (On)/(Off) suffix in the tooltip without affecting the accessible name', () => {
@@ -295,23 +357,33 @@ describe('MapControls', () => {
 
     const { rerender } = render(<MapControls />)
     let tooltip = getOwnTooltip()
-    expect(tooltip.querySelector('[aria-hidden="true"]')).toHaveTextContent('(Off)')
+    expect(tooltip.querySelector('[aria-hidden="true"]')).toHaveTextContent(
+      '(Off)'
+    )
     expect(tooltip).toHaveTextContent('Precision (Off)')
 
     useApp.mockReturnValue(buildAppState({ nudgeStepSize: 'small' }))
     rerender(<MapControls />)
     tooltip = getOwnTooltip()
-    expect(tooltip.querySelector('[aria-hidden="true"]')).toHaveTextContent('(On)')
+    expect(tooltip.querySelector('[aria-hidden="true"]')).toHaveTextContent(
+      '(On)'
+    )
     expect(tooltip).toHaveTextContent('Precision (On)')
   })
 
   it('reflects precision mode via aria-pressed, not via label changes', () => {
     const { rerender } = render(<MapControls />)
-    expect(screen.getByRole('button', { name: 'Precision' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'Precision' })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    )
 
     useApp.mockReturnValue(buildAppState({ nudgeStepSize: 'small' }))
     rerender(<MapControls />)
-    expect(screen.getByRole('button', { name: 'Precision' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Precision' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
   })
 
   it('toggles precision on and announces it when currently in large-step mode', () => {

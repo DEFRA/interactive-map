@@ -7,7 +7,7 @@ import { createDatasets } from './datasets.js'
 // Mock sub-components
 jest.mock('./components/CloseButton/CloseButton', () => ({
   CloseButton: ({ defaultExpanded, onClick }) => (
-    <button data-testid='close-button' onClick={onClick}>
+    <button data-testid="close-button" onClick={onClick}>
       CloseButton-{defaultExpanded ? 'defaultExpanded' : 'collapsed'}
     </button>
   )
@@ -15,14 +15,14 @@ jest.mock('./components/CloseButton/CloseButton', () => ({
 
 jest.mock('./components/SubmitButton/SubmitButton', () => ({
   SubmitButton: ({ defaultExpanded, submitIcon, onClick }) => (
-    <button data-testid='submit-button' type='submit' onClick={onClick}>
+    <button data-testid="submit-button" type="submit" onClick={onClick}>
       SubmitButton-{defaultExpanded ? 'defaultExpanded' : 'collapsed'}
     </button>
   )
 }))
 
 jest.mock('./components/Form/Form', () => ({
-  Form: ({ children }) => <div data-testid='form'>{children}</div>
+  Form: ({ children }) => <div data-testid="form">{children}</div>
 }))
 
 // Mock external logic
@@ -96,13 +96,17 @@ describe('Search component', () => {
 
   it('marks the wrapper collapsed so it takes no layout space when the form is hidden', () => {
     const { container } = render(<Search {...props} />)
-    expect(container.querySelector('.im-c-search')).toHaveClass('im-c-search--collapsed')
+    expect(container.querySelector('.im-c-search')).toHaveClass(
+      'im-c-search--collapsed'
+    )
   })
 
   it('does not collapse the wrapper when expanded', () => {
     props.pluginState.isExpanded = true
     const { container } = render(<Search {...props} />)
-    expect(container.querySelector('.im-c-search')).not.toHaveClass('im-c-search--collapsed')
+    expect(container.querySelector('.im-c-search')).not.toHaveClass(
+      'im-c-search--collapsed'
+    )
   })
 
   it('enters the search application mode while expanded', () => {
@@ -119,7 +123,12 @@ describe('Search component', () => {
   it('leaves the search application mode on collapse and on unmount', () => {
     props.pluginState.isExpanded = true
     const { rerender, unmount } = render(<Search {...props} />)
-    rerender(<Search {...props} pluginState={{ ...props.pluginState, isExpanded: false }} />)
+    rerender(
+      <Search
+        {...props}
+        pluginState={{ ...props.pluginState, isExpanded: false }}
+      />
+    )
     expect(props.clearApplicationMode).toHaveBeenCalledWith('search')
 
     props.clearApplicationMode.mockClear()
@@ -131,7 +140,9 @@ describe('Search component', () => {
   it('does not collapse the wrapper in default-expanded mode', () => {
     props.pluginConfig.expanded = true
     const { container } = render(<Search {...props} />)
-    expect(container.querySelector('.im-c-search')).not.toHaveClass('im-c-search--collapsed')
+    expect(container.querySelector('.im-c-search')).not.toHaveClass(
+      'im-c-search--collapsed'
+    )
   })
 
   it('calls attachEvents once and persists it across re-renders (useRef coverage)', () => {
@@ -144,7 +155,12 @@ describe('Search component', () => {
     })
 
     // Trigger a re-render with a prop change
-    rerender(<Search {...props} appState={{ ...props.appState, interfaceType: 'touch' }} />)
+    rerender(
+      <Search
+        {...props}
+        appState={{ ...props.appState, interfaceType: 'touch' }}
+      />
+    )
 
     // attachEvents should still only have been called once due to the useRef check
     expect(attachEvents).toHaveBeenCalledTimes(1)
@@ -160,7 +176,10 @@ describe('Search component', () => {
     const { container } = render(<Search {...props} />)
     fireEvent.keyDown(container.querySelector('.im-c-search'), { key: 'Tab' })
     const { handleTabOut } = attachEvents.mock.results[0].value
-    expect(handleTabOut).toHaveBeenCalledWith(expect.objectContaining({ key: 'Tab' }), props.appState.buttonRefs)
+    expect(handleTabOut).toHaveBeenCalledWith(
+      expect.objectContaining({ key: 'Tab' }),
+      props.appState.buttonRefs
+    )
   })
 
   it('CloseButton click triggers handleCloseClick', () => {

@@ -9,7 +9,7 @@ import { EVENTS } from '../../../src/config/events.js'
  *
  * @param {MapStylesContext} props
  */
-export function MapStylesInit ({ pluginConfig, services }) {
+export function MapStylesInit({ pluginConfig, services }) {
   const { eventBus } = services
 
   const handler = () => {

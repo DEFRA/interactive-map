@@ -7,10 +7,18 @@ import createMapKeyPlugin from '/plugins/map-key/src/index.js'
 import createMenuPlugin from '/plugins/menu/src/index.js'
 // Setup
 import { vtsMapStyles27700 } from './mapStyles.js'
-import { drawPlugin, framePlugin, attachDrawPlugin } from './planning/drawPlugin.js'
+import {
+  drawPlugin,
+  framePlugin,
+  attachDrawPlugin
+} from './planning/drawPlugin.js'
 import scaleBarPlugin from '/plugins/scale-bar/src/index.js'
 import searchPlugin from '/plugins/search/src/index.js'
-import { transformGeocodeRequest, transformVtsRequest3857, setupEsriConfig } from './auth.js'
+import {
+  transformGeocodeRequest,
+  transformVtsRequest3857,
+  setupEsriConfig
+} from './auth.js'
 import createInteractPlugin from '/plugins/interact/src/index.js'
 import { siteBoundary } from './planning/siteBoundary.js'
 
@@ -35,17 +43,33 @@ const COLOURS = {
   floodZoneClimateChange: { default: '#F4A582', dark: '#BF3D4A' },
   // floodZoneClimateChangeNoData: { default: darkTeal, dark: white },
 
-  floodDefences: { default: '#f47738', dark: '#f47738' },
+  floodDefences: { default: '#f47738', dark: '#f47738' }
   // waterStorageAreas: { default: darkTeal, dark: white },
   // mainRivers: { default: darkTeal, dark: white }
 }
 
 // light tones > 2300 to < 150
-const nonFloodZoneDepthBandsLight = [COLOURS.depthOver2300.default, COLOURS.depth2300.default, COLOURS.depth1200.default, COLOURS.depth900.default, COLOURS.depth600.default, COLOURS.depth300.default, COLOURS.depth150.default]
+const nonFloodZoneDepthBandsLight = [
+  COLOURS.depthOver2300.default,
+  COLOURS.depth2300.default,
+  COLOURS.depth1200.default,
+  COLOURS.depth900.default,
+  COLOURS.depth600.default,
+  COLOURS.depth300.default,
+  COLOURS.depth150.default
+]
 // GREENS dark tones > 2300 to < 150
-const nonFloodZoneDepthBandsDark = [COLOURS.depthOver2300.dark, COLOURS.depth2300.dark, COLOURS.depth1200.dark, COLOURS.depth900.dark, COLOURS.depth600.dark, COLOURS.depth300.dark, COLOURS.depth150.dark]
+const nonFloodZoneDepthBandsDark = [
+  COLOURS.depthOver2300.dark,
+  COLOURS.depth2300.dark,
+  COLOURS.depth1200.dark,
+  COLOURS.depth900.dark,
+  COLOURS.depth600.dark,
+  COLOURS.depth300.dark,
+  COLOURS.depth150.dark
+]
 
-const datasetFloodZonesCC =   {
+const datasetFloodZonesCC = {
   id: 'floodzonescc',
   label: 'Flood zones',
   groupLabel: 'Flood zones',
@@ -54,22 +78,26 @@ const datasetFloodZonesCC =   {
   showInKey: true,
   visible: true,
   sourceLayer: 'Flood Zones 2 and 3 Rivers and Sea CCP1',
-  visibleWhen: { menu: { dataset: ['floodzones'], timeframe: ['climatechange'] } },
+  visibleWhen: {
+    menu: { dataset: ['floodzones'], timeframe: ['climatechange'] }
+  },
   sublayers: [
     {
       id: 'climate-change',
       label: 'Climate change (2070 to 2125)',
-      esriStyleLayerId: 'Flood Zones 2 and 3 Rivers and Sea CCP1/Flood Zones plus climate change/1',
+      esriStyleLayerId:
+        'Flood Zones 2 and 3 Rivers and Sea CCP1/Flood Zones plus climate change/1',
       showInKey: true,
       visibleWhen: {
         menu: {
-          dataset: ['floodzones'], timeframe: ['climatechange']
+          dataset: ['floodzones'],
+          timeframe: ['climatechange']
         }
       },
       style: {
         fill: { outdoor: '#F4A582', dark: '#BF3D4A' },
         stroke: 'none'
-      },
+      }
     },
     {
       id: 'data-unavailable',
@@ -77,13 +105,15 @@ const datasetFloodZonesCC =   {
       showInKey: true,
       visibleWhen: {
         menu: {
-          dataset: ['floodzones'], timeframe: ['climatechange']
+          dataset: ['floodzones'],
+          timeframe: ['climatechange']
         }
       },
-      style: { // This is used just for the key - so that it renders the pattern correctly.
+      style: {
+        // This is used just for the key - so that it renders the pattern correctly.
         fillPattern: 'dot',
         fillPatternForegroundColor: { outdoor: '#000000', dark: '#ffffff' },
-        stroke: { outdoor: '#000000', dark: '#FFFFFF' },
+        stroke: { outdoor: '#000000', dark: '#FFFFFF' }
       }
     },
     {
@@ -93,7 +123,7 @@ const datasetFloodZonesCC =   {
         menu: { dataset: ['floodzones'], timeframe: ['climatechange'] }
       },
       style: {
-        stroke: { outdoor: '#000000', dark: '#FFFFFF' },
+        stroke: { outdoor: '#000000', dark: '#FFFFFF' }
       },
       esriStyleLayerId: 'Flood Zones 2 and 3 Rivers and Sea CCP1/Unavailable/0'
     },
@@ -105,7 +135,7 @@ const datasetFloodZonesCC =   {
       },
       esriStyleLayerId: 'Flood Zones 2 and 3 Rivers and Sea CCP1/Unavailable/1',
       esriUseServerStyle: true,
-      showInKey: false,
+      showInKey: false
     },
     {
       id: 'data-unavailable-dark',
@@ -115,7 +145,7 @@ const datasetFloodZonesCC =   {
       },
       esriStyleLayerId: 'Flood Zones 2 and 3 Rivers and Sea CCP1/Unavailable/2',
       esriUseServerStyle: true,
-      showInKey: false,
+      showInKey: false
     }
   ]
 }
@@ -139,7 +169,7 @@ const datasetFloodZones = {
       style: {
         fill: { outdoor: '#1d70b8', dark: '#7fcdbb' },
         stroke: 'none'
-      },
+      }
     },
     {
       id: 'flood-zone-3',
@@ -148,7 +178,7 @@ const datasetFloodZones = {
       style: {
         fill: { outdoor: '#003078', dark: '#e5f5e0' },
         stroke: 'none'
-      },
+      }
     }
   ]
 }
@@ -156,10 +186,16 @@ const datasetFloodZones = {
 let graduatedDepthsKey = null
 const flatExtentsStyle = {
   fill: { outdoor: nonFloodZoneLight, dark: nonFloodZoneDark },
-  stroke: { outdoor: nonFloodZoneLight, dark: nonFloodZoneDark },
+  stroke: { outdoor: nonFloodZoneLight, dark: nonFloodZoneDark }
 }
 
-const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep}) => {
+const surfaceWaterDatasetGenerator = ({
+  id,
+  tileName,
+  sourceLayer,
+  timeframe,
+  aep
+}) => {
   const visibleWhenMenu = { dataset: ['surfacewater'], timeframe, aep }
 
   const flatExtentsSublayers = [{
@@ -218,11 +254,119 @@ const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep
       {
         id: 'depthOver2300',
         esriStyleLayerId: `${sourceLayer}/>2300mm/1`,
-        label: 'Extent over 2300mm',
-        visibleWhen: graduatedDepthsVisibleWhen,
+        showInKey: false,
+        style: extentsStyle,
+        visibleWhen: {
+          menu: {
+            ...visibleWhenMenu,
+            depth: [
+              'depth150',
+              'depth300',
+              'depth600',
+              'depth900',
+              'depth1200',
+              'depth2300',
+              'depthOver2300'
+            ]
+          }
+        }
+      },
+      {
+        id: 'depth2300',
+        esriStyleLayerId: `${sourceLayer}/1200-2300mm/1`,
+        showInKey: false,
+        style: extentsStyle,
+        visibleWhen: {
+          menu: {
+            ...visibleWhenMenu,
+            depth: [
+              'depth150',
+              'depth300',
+              'depth600',
+              'depth900',
+              'depth1200',
+              'depth2300'
+            ]
+          }
+        }
+      },
+      {
+        id: 'depth1200',
+        esriStyleLayerId: `${sourceLayer}/900-1200mm/1`,
+        showInKey: false,
+        style: extentsStyle,
+        visibleWhen: {
+          menu: {
+            ...visibleWhenMenu,
+            depth: ['depth150', 'depth300', 'depth600', 'depth900', 'depth1200']
+          }
+        }
+      },
+      {
+        id: 'depth900',
+        esriStyleLayerId: `${sourceLayer}/600-900mm/1`,
+        showInKey: false,
+        style: extentsStyle,
+        visibleWhen: {
+          menu: {
+            ...visibleWhenMenu,
+            depth: ['depth150', 'depth300', 'depth600', 'depth900']
+          }
+        }
+      },
+      {
+        id: 'depth600',
+        esriStyleLayerId: `${sourceLayer}/300-600mm/1`,
+        showInKey: false,
+        style: extentsStyle,
+        visibleWhen: {
+          menu: {
+            ...visibleWhenMenu,
+            depth: ['depth150', 'depth300', 'depth600']
+          }
+        }
+      },
+      {
+        id: 'depth300',
+        esriStyleLayerId: `${sourceLayer}/150-300mm/1`,
+        showInKey: false,
+        style: extentsStyle,
+        visibleWhen: {
+          menu: { ...visibleWhenMenu, depth: ['depth150', 'depth300'] }
+        }
+      },
+      {
+        id: 'depth150',
+        esriStyleLayerId: `${sourceLayer}/<150mm/1`,
+        showInKey: false,
+        style: extentsStyle,
+        visibleWhen: { menu: { ...visibleWhenMenu, depth: ['depth150'] } }
+      }
+    ]
+  }
+
+  const depthDataset = {
+    id: `${id}-depths`,
+    label: 'Surface Water Depth All',
+    groupLabel: 'Surface Water',
+    tiles: `https://tiles.arcgis.com/tiles/JZM7qJpmv7vJ0Hzx/arcgis/rest/services/${tileName}/VectorTileServer`,
+    showInKey: false,
+    sourceLayer,
+    visibleWhen: { menu: { ...visibleWhenMenu, depth: ['depthAll'] } },
+    sublayers: [
+      {
+        id: 'depthOver2300',
+        esriStyleLayerId: `${sourceLayer}/>2300mm/1`,
+        label: 'Extent over 2300mm X',
         style: {
-          fill: { outdoor: nonFloodZoneDepthBandsLight[0], dark: nonFloodZoneDepthBandsDark[0] },
-          stroke: { outdoor: nonFloodZoneDepthBandsLight[0], dark: nonFloodZoneDepthBandsDark[0] },
+          fill: {
+            outdoor: nonFloodZoneDepthBandsLight[0],
+            dark: nonFloodZoneDepthBandsDark[0]
+          },
+          stroke: {
+            outdoor: nonFloodZoneDepthBandsLight[0],
+            dark: nonFloodZoneDepthBandsDark[0]
+          }
         }
       },
       {
@@ -231,8 +375,14 @@ const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep
         label: 'Extent over 1200mm',
         visibleWhen: graduatedDepthsVisibleWhen,
         style: {
-          fill: { outdoor: nonFloodZoneDepthBandsLight[1], dark: nonFloodZoneDepthBandsDark[1] },
-          stroke: { outdoor: nonFloodZoneDepthBandsLight[1], dark: nonFloodZoneDepthBandsDark[1] },
+          fill: {
+            outdoor: nonFloodZoneDepthBandsLight[1],
+            dark: nonFloodZoneDepthBandsDark[1]
+          },
+          stroke: {
+            outdoor: nonFloodZoneDepthBandsLight[1],
+            dark: nonFloodZoneDepthBandsDark[1]
+          }
         }
       },
       {
@@ -241,8 +391,14 @@ const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep
         label: 'Extent over 900mm',
         visibleWhen: graduatedDepthsVisibleWhen,
         style: {
-          fill: { outdoor: nonFloodZoneDepthBandsLight[2], dark: nonFloodZoneDepthBandsDark[2] },
-          stroke: { outdoor: nonFloodZoneDepthBandsLight[2], dark: nonFloodZoneDepthBandsDark[2] },
+          fill: {
+            outdoor: nonFloodZoneDepthBandsLight[2],
+            dark: nonFloodZoneDepthBandsDark[2]
+          },
+          stroke: {
+            outdoor: nonFloodZoneDepthBandsLight[2],
+            dark: nonFloodZoneDepthBandsDark[2]
+          }
         }
       },
       {
@@ -251,8 +407,14 @@ const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep
         label: 'Extent over 600mm',
         visibleWhen: graduatedDepthsVisibleWhen,
         style: {
-          fill: { outdoor: nonFloodZoneDepthBandsLight[3], dark: nonFloodZoneDepthBandsDark[3] },
-          stroke: { outdoor: nonFloodZoneDepthBandsLight[3], dark: nonFloodZoneDepthBandsDark[3] },
+          fill: {
+            outdoor: nonFloodZoneDepthBandsLight[3],
+            dark: nonFloodZoneDepthBandsDark[3]
+          },
+          stroke: {
+            outdoor: nonFloodZoneDepthBandsLight[3],
+            dark: nonFloodZoneDepthBandsDark[3]
+          }
         }
       },
       {
@@ -261,8 +423,14 @@ const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep
         label: 'Extent over 300mm',
         visibleWhen: graduatedDepthsVisibleWhen,
         style: {
-          fill: { outdoor: nonFloodZoneDepthBandsLight[4], dark: nonFloodZoneDepthBandsDark[4] },
-          stroke: { outdoor: nonFloodZoneDepthBandsLight[4], dark: nonFloodZoneDepthBandsDark[4] },
+          fill: {
+            outdoor: nonFloodZoneDepthBandsLight[4],
+            dark: nonFloodZoneDepthBandsDark[4]
+          },
+          stroke: {
+            outdoor: nonFloodZoneDepthBandsLight[4],
+            dark: nonFloodZoneDepthBandsDark[4]
+          }
         }
       },
       {
@@ -271,8 +439,14 @@ const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep
         label: 'Extent over 150mm',
         visibleWhen: graduatedDepthsVisibleWhen,
         style: {
-          fill: { outdoor: nonFloodZoneDepthBandsLight[5], dark: nonFloodZoneDepthBandsDark[5] },
-          stroke: { outdoor: nonFloodZoneDepthBandsLight[5], dark: nonFloodZoneDepthBandsDark[5] },
+          fill: {
+            outdoor: nonFloodZoneDepthBandsLight[5],
+            dark: nonFloodZoneDepthBandsDark[5]
+          },
+          stroke: {
+            outdoor: nonFloodZoneDepthBandsLight[5],
+            dark: nonFloodZoneDepthBandsDark[5]
+          }
         }
       },
       {
@@ -281,10 +455,16 @@ const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep
         label: 'Extent up to 150mm',
         visibleWhen: graduatedDepthsVisibleWhen,
         style: {
-          fill: { outdoor: nonFloodZoneDepthBandsLight[6], dark: nonFloodZoneDepthBandsDark[6] },
-          stroke: { outdoor: nonFloodZoneDepthBandsLight[6], dark: nonFloodZoneDepthBandsDark[6] },
+          fill: {
+            outdoor: nonFloodZoneDepthBandsLight[6],
+            dark: nonFloodZoneDepthBandsDark[6]
+          },
+          stroke: {
+            outdoor: nonFloodZoneDepthBandsLight[6],
+            dark: nonFloodZoneDepthBandsDark[6]
+          }
         }
-      },
+      }
     ]
 
   // const depthDataset = {
@@ -322,7 +502,7 @@ const surfaceWaterDatasetGenerator = ({id, tileName, sourceLayer, timeframe, aep
         ...sublayer,
         visibleWhen: { menu: { dataset: ['surfacewater'], depth: ['depthAll'] } },
         esriStyleLayerId: null,
-        label: sublayer.label.match(/[0-9]+/)[0],
+        label: sublayer.label.match(/[0-9]+/)[0]
       }
     })]
   }
@@ -383,8 +563,10 @@ const surfaceWaterFlatExtentsKey = {
       id: 'key-over-2300',
       label: 'Extent over 2300mm',
       showInKey: true,
-      style: flatExtentsStyle,
-      visibleWhen: { menu: { dataset: ['surfacewater'], depth: ['extentsOver2300'] } }
+      style: extentsStyle,
+      visibleWhen: {
+        menu: { dataset: ['surfacewater'], depth: ['depthOver2300'] }
+      }
     }
   ]
 }
@@ -394,17 +576,18 @@ const datasetMainRivers = {
   label: 'Main Rivers',
   groupLabel: 'Map features',
   type: 'FeatureService',
-  tiles: 'https://services1.arcgis.com/JZM7qJpmv7vJ0Hzx/arcgis/rest/services/Statutory_Main_River_Map/FeatureServer',
+  tiles:
+    'https://services1.arcgis.com/JZM7qJpmv7vJ0Hzx/arcgis/rest/services/Statutory_Main_River_Map/FeatureServer',
   showInKey: true,
   sourceLayer: 'Statutory_Main_River_Map',
-  visibleWhen: {menu: { mainrivers: [true] }},
+  visibleWhen: { menu: { mainrivers: [true] } },
   style: {
     renderer: {
       type: 'simple',
       symbol: {
         type: 'simple-line',
         width: '3px',
-        color: { outdoor: darkTeal, dark: white },
+        color: { outdoor: darkTeal, dark: white }
       }
     },
     stroke: { outdoor: darkTeal, dark: white },
@@ -413,16 +596,16 @@ const datasetMainRivers = {
   }
 }
 
-
 const datasetWaterStorageAreas = {
   id: 'waterstorage',
   label: 'Water Storage',
   groupLabel: 'Map features',
   type: 'FeatureService',
-  tiles: 'https://services1.arcgis.com/JZM7qJpmv7vJ0Hzx/arcgis/rest/services/Flood_Storage_Areas_NON_PRODUCTION/FeatureServer',
+  tiles:
+    'https://services1.arcgis.com/JZM7qJpmv7vJ0Hzx/arcgis/rest/services/Flood_Storage_Areas_NON_PRODUCTION/FeatureServer',
   showInKey: true,
   sourceLayer: 'Flood_Storage_Areas',
-  visibleWhen: {menu: { waterstorage: [true] }},
+  visibleWhen: { menu: { waterstorage: [true] } },
   style: {
     renderer: {
       type: 'simple',
@@ -449,17 +632,18 @@ const datasetFloodDefences = {
   label: 'Flood Defence',
   groupLabel: 'Map features',
   type: 'FeatureService',
-  tiles: 'https://services1.arcgis.com/JZM7qJpmv7vJ0Hzx/arcgis/rest/services/Defences_NON_PRODUCTION/FeatureServer',
+  tiles:
+    'https://services1.arcgis.com/JZM7qJpmv7vJ0Hzx/arcgis/rest/services/Defences_NON_PRODUCTION/FeatureServer',
   showInKey: true,
   sourceLayer: 'Defences',
-  visibleWhen: {menu: { flooddefence: [true] }},
+  visibleWhen: { menu: { flooddefence: [true] } },
   style: {
     renderer: {
       type: 'simple',
       symbol: {
         type: 'simple-line',
         width: '3px',
-        color: '#f47738',
+        color: '#f47738'
       }
     },
     stroke: '#f47738',
@@ -478,46 +662,51 @@ const datasets = [
     tileName: 'Surface_Water_Spatial_Planning_1_in_1000_Depths_NON_PRODUCTION',
     sourceLayer: 'Surface Water Spatial Planning 1 in 1000 Depths',
     timeframe: ['presentday'],
-    aep: ['low'],
+    aep: ['low']
   }),
   ...surfaceWaterDatasetGenerator({
     id: 'surfacewater-presentday-medium',
     tileName: 'Surface_Water_Spatial_Planning_1_in_100_Depths_NON_PRODUCTION',
     sourceLayer: 'Surface Water Spatial Planning 1 in 100 Depths',
     timeframe: ['presentday'],
-    aep: ['medium'],
+    aep: ['medium']
   }),
   ...surfaceWaterDatasetGenerator({
     id: 'surfacewater-presentday-high',
     tileName: 'Surface_Water_Spatial_Planning_1_in_30_Depths_NON_PRODUCTION',
     sourceLayer: 'Surface Water Spatial Planning 1 in 30 Depths',
     timeframe: ['presentday'],
-    aep: ['high'],
+    aep: ['high']
   }),
   // Surface Water Climate Change
   ...surfaceWaterDatasetGenerator({
     id: 'surfacewater-climatechange-low',
-    tileName: 'Surface_Water_Spatial_Planning_1_in_1000_CCP1_Depths_NON_PRODUCTION',
+    tileName:
+      'Surface_Water_Spatial_Planning_1_in_1000_CCP1_Depths_NON_PRODUCTION',
     sourceLayer: 'Surface Water Spatial Planning 1 in 1000 CCP1 Depths',
     timeframe: ['climatechange'],
-    aep: ['low'],
+    aep: ['low']
   }),
   ...surfaceWaterDatasetGenerator({
     id: 'surfacewater-climatechange-medium',
-    tileName: 'Surface_Water_Spatial_Planning_1_in_100_CCP1_Depths_NON_PRODUCTION',
+    tileName:
+      'Surface_Water_Spatial_Planning_1_in_100_CCP1_Depths_NON_PRODUCTION',
     sourceLayer: 'Surface Water Spatial Planning 1 in 100 CCP1 Depths',
     timeframe: ['climatechange'],
-    aep: ['medium'],
+    aep: ['medium']
   }),
   ...surfaceWaterDatasetGenerator({
     id: 'surfacewater-climatechange-high',
-    tileName: 'Surface_Water_Spatial_Planning_1_in_30_CCP1_Depths_NON_PRODUCTION',
+    tileName:
+      'Surface_Water_Spatial_Planning_1_in_30_CCP1_Depths_NON_PRODUCTION',
     sourceLayer: 'Surface Water Spatial Planning 1 in 30 CCP1 Depths',
     timeframe: ['climatechange'],
-    aep: ['high'],
+    aep: ['high']
   }),
 
-  datasetWaterStorageAreas, datasetFloodDefences, datasetMainRivers
+  datasetWaterStorageAreas,
+  datasetFloodDefences,
+  datasetMainRivers
 ]
 
 const menu = [
@@ -531,8 +720,8 @@ const menu = [
     items: [
       { id: 'floodzones', label: 'Flood zones' },
       { id: 'surfacewater', label: 'Surface water' },
-      { id: 'none', label: 'None', },
-    ],
+      { id: 'none', label: 'None' }
+    ]
   },
   {
     id: 'timeframe',
@@ -544,10 +733,19 @@ const menu = [
     value: 'presentday',
     items: [
       { id: 'presentday', label: 'Present day' },
-      { id: 'climatechange', label: '2070 to 2125', visibleWhen: { menu: { dataset: ['floodzones'] } } },
-      { id: 'climatechange', label: '2061 to 2125', visibleWhen: { menu: { dataset: ['surfacewater'] } } },
+      {
+        id: 'climatechange',
+        label: '2070 to 2125',
+        visibleWhen: { menu: { dataset: ['floodzones'] } }
+      },
+      {
+        id: 'climatechange',
+        label: '2061 to 2125',
+        visibleWhen: { menu: { dataset: ['surfacewater'] } }
+      }
     ]
-  }, {
+  },
+  {
     id: 'aep',
     label: 'Annual likelihood of flooding',
     urlKey: 'dataset',
@@ -558,9 +756,10 @@ const menu = [
     items: [
       { id: 'high', label: '1 in 30' },
       { id: 'medium', label: '1 in 100' },
-      { id: 'low', label: '1 in 1000' },
+      { id: 'low', label: '1 in 1000' }
     ]
-  }, {
+  },
+  {
     id: 'depth',
     label: 'Depth',
     urlKey: 'dataset',
@@ -570,16 +769,17 @@ const menu = [
     subMenu: true,
     value: 'depthAll',
     items: [
-      { id: 'depthAll', label: 'All depths', },
-      { id: 'extentsFull', label: 'Full extent of flooding', },
-      { id: 'extentsOver150', label: 'Extent over 150mm', },
-      { id: 'extentsOver300', label: 'Extent over 300mm', },
-      { id: 'extentsOver600', label: 'Extent over 600mm', },
-      { id: 'extentsOver900', label: 'Extent over 900mm', },
-      { id: 'extentsOver1200', label: 'Extent over 1200mm', },
-      { id: 'extentsOver2300', label: 'Extent over 2300mm', },
+      { id: 'depthAll', label: 'All depths' },
+      { id: 'depth150', label: 'Full extent of flooding' },
+      { id: 'depth300', label: 'Extent over 150mm' },
+      { id: 'depth600', label: 'Extent over 300mm' },
+      { id: 'depth900', label: 'Extent over 600mm' },
+      { id: 'depth1200', label: 'Extent over 900mm' },
+      { id: 'depth2300', label: 'Extent over 1200mm' },
+      { id: 'depthOver2300', label: 'Extent over 2300mm' }
     ]
-  }, {
+  },
+  {
     id: 'features',
     groupLabel: 'Map features',
     urlKey: 'features',
@@ -588,11 +788,10 @@ const menu = [
     items: [
       { id: 'waterstorage', label: 'Water storage' },
       { id: 'flooddefence', label: 'Flood defence' },
-      { id: 'mainrivers', label: 'Main rivers', checked: false },
+      { id: 'mainrivers', label: 'Main rivers', checked: false }
     ]
   }
 ]
-
 
 const datasetsPlugin = createDatasetsPlugin({
   globals: {
@@ -611,7 +810,7 @@ const interactPlugin = createInteractPlugin({
     backgroundColor: { outdoor: '#0b0c0c', dark: '#ffffff' },
     foregroundColor: { outdoor: '#ffff', dark: '#0b0c0c' }
   },
-  interactionModes: ['placeMarker'],
+  interactionModes: ['placeMarker']
 })
 
 const mapKeyPlugin = createMapKeyPlugin({
@@ -625,13 +824,15 @@ const mapKeyPlugin = createMapKeyPlugin({
     }
   },
   manifest: {
-    panels: [{
-      id: 'mapKey',
-      mobile: { slot: 'drawer', modal: false },
-      tablet: { slot: 'left-top', width: '360px' },
-      desktop: { slot: 'left-top', width: '360px' },
-    }]
-  },
+    panels: [
+      {
+        id: 'mapKey',
+        mobile: { slot: 'drawer', modal: false },
+        tablet: { slot: 'left-top', width: '360px' },
+        desktop: { slot: 'left-top', width: '360px' }
+      }
+    ]
+  }
 })
 
 const interactiveMap = new InteractiveMap('map', {
@@ -640,7 +841,7 @@ const interactiveMap = new InteractiveMap('map', {
   minZoom: 6,
   maxZoom: 20,
   autoColorScheme: true,
-  center: [481146,484971],
+  center: [481146, 484971],
   zoom: 13,
   maxMobileWidth: 795,
   minDesktopWidth: 796,
@@ -652,16 +853,18 @@ const interactiveMap = new InteractiveMap('map', {
       transformRequest: transformGeocodeRequest,
       placeholder: 'Search for a place in England',
       manifest: {
-        buttons: [{
-          id: 'search',
-          tablet: { slot: 'top-left', showLabel: true },
-          desktop: { slot: 'top-left', showLabel: true }
-        }]
+        buttons: [
+          {
+            id: 'search',
+            tablet: { slot: 'top-left', showLabel: true },
+            desktop: { slot: 'top-left', showLabel: true }
+          }
+        ]
       },
       osNamesURL: process.env.OS_NAMES_URL,
       regions: ['england'],
       width: '300px',
-      showMarker: true,
+      showMarker: true
     }),
     scaleBarPlugin({ units: 'metric' }),
     drawPlugin,
@@ -669,16 +872,35 @@ const interactiveMap = new InteractiveMap('map', {
     mapKeyPlugin,
     createMenuPlugin({
       manifest: {
-        panels: [{
-          id: 'menu',
-          desktop: { open: true, slot: 'side', width: '280px', dismissible: false, exclusive: false, },
-          tablet: { open: false, slot: 'side', width: '280px', dismissible: true, exclusive: true },
-          mobile: { open: false, slot: 'drawer', modal: false, dismissible: true },
-        }],
+        panels: [
+          {
+            id: 'menu',
+            desktop: {
+              open: true,
+              slot: 'side',
+              width: '280px',
+              dismissible: false,
+              exclusive: false
+            },
+            tablet: {
+              open: false,
+              slot: 'side',
+              width: '280px',
+              dismissible: true,
+              exclusive: true
+            },
+            mobile: {
+              open: false,
+              slot: 'drawer',
+              modal: false,
+              dismissible: true
+            }
+          }
+        ],
         buttons: [
           {
             id: 'menuButton',
-            excludeWhen: ({ appState }) => (appState?.breakpoint === 'desktop'),
+            excludeWhen: ({ appState }) => appState?.breakpoint === 'desktop'
           }
         ]
       },
@@ -688,10 +910,12 @@ const interactiveMap = new InteractiveMap('map', {
     mapStylesPlugin({
       mapStyles: vtsMapStyles27700,
       manifest: {
-        buttons: [{
-          id: 'mapStyles',
-          desktop: { slot: 'right-top', showLabel: true }
-        }],
+        buttons: [
+          {
+            id: 'mapStyles',
+            desktop: { slot: 'right-top', showLabel: true }
+          }
+        ],
         panels: [
           {
             id: 'mapStyles',
@@ -707,19 +931,22 @@ interactiveMap.on('interact:markerchange', function (e) {
   interactiveMap.addPanel('info', {
     label: 'Info',
     html: '<p>Some info</p>',
-    visibleGeometry: {type: 'Feature', geometry: {type: 'Point', coordinates: e.coords}}
+    visibleGeometry: {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: e.coords }
+    }
   })
 })
 
 const siteBoundaryKeyDefinition = {
-    id: 'site-boundary',
-    label: 'Location boundary',
-    // groupLabel: 'Other features',
-    style: {
-      strokeWidth: 2,
-      fill: 'none',
-      stroke: { outdoor: '#D4351D', dark: '#ffffff' }
-    },
+  id: 'site-boundary',
+  label: 'Location boundary',
+  // groupLabel: 'Other features',
+  style: {
+    strokeWidth: 2,
+    fill: 'none',
+    stroke: { outdoor: '#D4351D', dark: '#ffffff' }
+  }
 }
 
 siteBoundary.onSetFeature = (feature) => {
@@ -730,37 +957,37 @@ siteBoundary.onSetFeature = (feature) => {
   }
 }
 
-  interactiveMap.on('map-key:ready', function () {
-    siteBoundary.onSetFeature(true)
-  })
+interactiveMap.on('map-key:ready', function () {
+  siteBoundary.onSetFeature(true)
+})
 
-  const getBreakpoint = () => {
-    const mapElement = document.getElementById('map')
-    return mapElement?.getAttribute('data-breakpoint') || 'desktop'
-  }
-
+const getBreakpoint = () => {
+  const mapElement = document.getElementById('map')
+  return mapElement?.getAttribute('data-breakpoint') || 'desktop'
+}
 
 const onEditPolygon = (isEditing) => {
-    // toggleKeyWhenEditing(isEditing)
-    if (isEditing) {
-      // interactiveMap.removePanel(interactPlugin.panelId)
-      interactiveMap.removeMarker('search')
-      interactiveMap.hidePanel('menu')
-      // Disable the selectAtTarget (infoPanel) button
-      interactiveMap.toggleButtonState('selectAtTarget', 'disabled', true)
-      if (datasetsPlugin.ready) { // hide layers
-        datasetsPlugin.setDatasetVisibility(false)
-      }
-    } else {
-      if (getBreakpoint() === 'desktop') {
-        interactiveMap.showPanel('menu')
-      }
-      if (datasetsPlugin.ready) {
-        datasetsPlugin.setDatasetVisibility(true)
-      }
-      // interactPlugin.triggerHitTest()
+  // toggleKeyWhenEditing(isEditing)
+  if (isEditing) {
+    // interactiveMap.removePanel(interactPlugin.panelId)
+    interactiveMap.removeMarker('search')
+    interactiveMap.hidePanel('menu')
+    // Disable the selectAtTarget (infoPanel) button
+    interactiveMap.toggleButtonState('selectAtTarget', 'disabled', true)
+    if (datasetsPlugin.ready) {
+      // hide layers
+      datasetsPlugin.setDatasetVisibility(false)
     }
+  } else {
+    if (getBreakpoint() === 'desktop') {
+      interactiveMap.showPanel('menu')
+    }
+    if (datasetsPlugin.ready) {
+      datasetsPlugin.setDatasetVisibility(true)
+    }
+    // interactPlugin.triggerHitTest()
   }
+}
 attachDrawPlugin(interactiveMap, onEditPolygon)
 
 const testGlobalVisibility = () => {
@@ -784,19 +1011,27 @@ interactiveMap.on('datasets:ready', function () {
 
 const mapState = {}
 
-interactiveMap.on('map:ready', function ({ map, view, mapStyleId, mapSize, crs }) {
-  // console.log('map:ready', { map, view, mapStyleId, mapSize, crs })
-  mapState.map = map
-  mapState.view = view
-  interactPlugin.enable()
-})
+interactiveMap.on(
+  'map:ready',
+  function ({ map, view, mapStyleId, mapSize, crs }) {
+    // console.log('map:ready', { map, view, mapStyleId, mapSize, crs })
+    mapState.map = map
+    mapState.view = view
+    interactPlugin.enable()
+  }
+)
 
 let visibleLayers = null
 
 const updateVisibleLayers = () => {
   // Ensure the visibleLayers array is updated whenever the user hovers over the map,
   // so that we can use them in the hitTest to determine which layers to test against.
-  visibleLayers = mapState.map.allLayers.items.filter((item) => item.type === 'vector-tile' && item.visible === true && item.id !== 'baselayer')
+  visibleLayers = mapState.map.allLayers.items.filter(
+    (item) =>
+      item.type === 'vector-tile' &&
+      item.visible === true &&
+      item.id !== 'baselayer'
+  )
 }
 
 const initPointerMove = (view) => {
@@ -805,39 +1040,46 @@ const initPointerMove = (view) => {
   const minScale = 250000 // vector tile layers use minScale value from arcgis online config for visibility
 
   view.on('pointer-enter', updateVisibleLayers)
-  view.on('pointer-move', e => {
+  view.on('pointer-move', (e) => {
     const now = Date.now()
     if (!visibleLayers || now - lastHit < throttleMs || view.scale > minScale) {
       return
     }
     lastHit = now
     const layersToTest = visibleLayers
-    view.hitTest(e, { include: layersToTest, pixelRadius: 0, tolerance: 0 }).then((response) => {
-      let topVisibleStyleLayerId = null
-      if (response?.results?.length > 0) {
-        // const { layerId } = response?.results?.[0]?.graphic?.origin || {}
-        const visibleStyleLayerIds = response?.results.reduce((layerIds, result) => {
-          const { layerId } = result.graphic?.origin || {}
-          if (!layerId) {
-            return layerIds
-          }
-          const vtLayer = result.layer
-          const styleLayer = vtLayer?.getStyleLayer(layerId)
-          if (styleLayer?.layout?.visibility === 'visible') {
-            layerIds.push(layerId)
-          }
-          return layerIds
-        }, [])
-        topVisibleStyleLayerId = visibleStyleLayerIds?.[0] || null
-      }
-      if (mapState.cursorStyleLayer !== topVisibleStyleLayerId) {
-        mapState.cursorStyleLayer = topVisibleStyleLayerId
-      }
-      document.body.style.cursor = topVisibleStyleLayerId ? 'pointer' : 'default'
-    })
+    view
+      .hitTest(e, { include: layersToTest, pixelRadius: 0, tolerance: 0 })
+      .then((response) => {
+        let topVisibleStyleLayerId = null
+        if (response?.results?.length > 0) {
+          // const { layerId } = response?.results?.[0]?.graphic?.origin || {}
+          const visibleStyleLayerIds = response?.results.reduce(
+            (layerIds, result) => {
+              const { layerId } = result.graphic?.origin || {}
+              if (!layerId) {
+                return layerIds
+              }
+              const vtLayer = result.layer
+              const styleLayer = vtLayer?.getStyleLayer(layerId)
+              if (styleLayer?.layout?.visibility === 'visible') {
+                layerIds.push(layerId)
+              }
+              return layerIds
+            },
+            []
+          )
+          topVisibleStyleLayerId = visibleStyleLayerIds?.[0] || null
+        }
+        if (mapState.cursorStyleLayer !== topVisibleStyleLayerId) {
+          mapState.cursorStyleLayer = topVisibleStyleLayerId
+        }
+        document.body.style.cursor = topVisibleStyleLayerId
+          ? 'pointer'
+          : 'default'
+      })
   })
 
-  view.on('pointer-leave', _e => {
+  view.on('pointer-leave', (_e) => {
     document.body.style.cursor = 'default'
     visibleLayers = null
   })

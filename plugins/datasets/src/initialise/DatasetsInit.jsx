@@ -13,7 +13,12 @@ const LAYERS_PANEL_ID = 'datasetsLayers'
 
 // Closes the Layers panel if its menu empties while it's open
 /** @param {Pick<DatasetsContext, 'appState' | 'pluginConfig' | 'pluginState' | 'services'>} context */
-function useCloseEmptyLayersPanel ({ appState, pluginConfig, pluginState, services }) {
+function useCloseEmptyLayersPanel({
+  appState,
+  pluginConfig,
+  pluginState,
+  services
+}) {
   const { eventBus } = services
   const hasMenu = hasLayersMenu({ pluginConfig, pluginState })
   const isLayersPanelOpen = Boolean(appState.openPanels[LAYERS_PANEL_ID])
@@ -32,7 +37,14 @@ function useCloseEmptyLayersPanel ({ appState, pluginConfig, pluginState, servic
  * @param {DatasetsContext} props
  * @returns {null}
  */
-export function DatasetsInit ({ appState, pluginConfig, pluginState, mapState, mapProvider, services }) {
+export function DatasetsInit({
+  appState,
+  pluginConfig,
+  pluginState,
+  mapState,
+  mapProvider,
+  services
+}) {
   const { dispatch, datasetRegistry } = pluginState
   const { eventBus, symbolRegistry, patternRegistry } = services
   const isBaseMapReady = Boolean(mapProvider?.isBaseMapReady())
@@ -44,16 +56,25 @@ export function DatasetsInit ({ appState, pluginConfig, pluginState, mapState, m
   pluginStateRef.current = pluginState
 
   // Track initialisation and store cleanup function
-  const datasetsInstanceRef = useRef(/** @type {ReturnType<typeof initialiseDatasets> | null} */ (null))
+  const datasetsInstanceRef = useRef(
+    /** @type {ReturnType<typeof initialiseDatasets> | null} */ (null)
+  )
 
   // Call layerAdapter methods queued from state updates. They wait until the adapter has loaded.
   /** @param {AdapterAction[]} actionsArray */
   const runQueuedActions = (actionsArray) => {
     const layerAdapter = mapProvider?.datasets
-    if (!actionsArray.length || !layerAdapter) { return }
+    if (!actionsArray.length || !layerAdapter) {
+      return
+    }
     // Each action's parameters were queued for its method (see reducers/pluginState.js)
-    const adapterMethods = /** @type {Record<AdapterMethodName, (...args: unknown[]) => unknown>} */ (layerAdapter)
-    actionsArray.forEach(({ method, parameters }) => adapterMethods[method](...parameters))
+    const adapterMethods =
+      /** @type {Record<AdapterMethodName, (...args: unknown[]) => unknown>} */ (
+        layerAdapter
+      )
+    actionsArray.forEach(({ method, parameters }) =>
+      adapterMethods[method](...parameters)
+    )
     dispatch({ type: 'REMOVE_ADAPTER_ACTIONS', payload: actionsArray })
   }
 
@@ -68,7 +89,12 @@ export function DatasetsInit ({ appState, pluginConfig, pluginState, mapState, m
     }
 
     const initDatasets = async () => {
-      const adapter = await loadLayerAdapter(mapProvider, symbolRegistry, patternRegistry, datasetRegistry)
+      const adapter = await loadLayerAdapter(
+        mapProvider,
+        symbolRegistry,
+        patternRegistry,
+        datasetRegistry
+      )
 
       datasetsInstanceRef.current = initialiseDatasets({
         adapter,
@@ -90,10 +116,12 @@ export function DatasetsInit ({ appState, pluginConfig, pluginState, mapState, m
   }, [isBaseMapReady])
 
   useEffect(() => {
-    datasetRegistry.attach(pluginState.mappedDatasets, pluginState.orderedDatasets)
+    datasetRegistry.attach(
+      pluginState.mappedDatasets,
+      pluginState.orderedDatasets
+    )
     eventBus.emit('datasets:changed')
-  },
-  [pluginState.mappedDatasets, pluginState.orderedDatasets])
+  }, [pluginState.mappedDatasets, pluginState.orderedDatasets])
 
   useEffect(() => {
     datasetRegistry.attachMapStyle(mapState.mapStyle)
@@ -109,16 +137,22 @@ export function DatasetsInit ({ appState, pluginConfig, pluginState, mapState, m
       // MAP_STYLE_CHANGE, see useHighlightSync.js) pick up the new theme's selected/active
       // symbol images, instead of a highlight staying stuck on whatever was cached moments
       // before the switch.
-      Promise.resolve(layerAdapter.onMapStyleChange()).then(() => { // NOSONAR: Not changing for now as used in production
+      Promise.resolve(layerAdapter.onMapStyleChange()).then(() => {
+        // NOSONAR: Not changing for now as used in production
         eventBus.emit(EVENTS.MAP_DATA_CHANGE)
       })
     }
-  },
-  [mapState.mapStyle])
+  }, [mapState.mapStyle])
 
-  useEffect(() => datasetRegistry.attachGlobals(pluginState.globals), [pluginState.globals])
+  useEffect(
+    () => datasetRegistry.attachGlobals(pluginState.globals),
+    [pluginState.globals]
+  )
 
-  useEffect(() => runQueuedActions(pluginState.actionsArray), [pluginState.actionsArray])
+  useEffect(
+    () => runQueuedActions(pluginState.actionsArray),
+    [pluginState.actionsArray]
+  )
 
   // Cleanup only on unmount
   useEffect(() => {

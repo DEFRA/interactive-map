@@ -6,7 +6,11 @@ describe('setStyle', () => {
     const mapStyle = { version: 8, layers: [] }
     const styleChanges = { fill: 'blue' }
 
-    setStyle({ pluginState: { dispatch }, mapState: { mapStyle } }, styleChanges, { datasetId: 'my-dataset' })
+    setStyle(
+      { pluginState: { dispatch }, mapState: { mapStyle } },
+      styleChanges,
+      { datasetId: 'my-dataset' }
+    )
 
     expect(dispatch).toHaveBeenCalledWith({
       type: 'SET_DATASET_STYLE',
@@ -19,7 +23,11 @@ describe('setStyle', () => {
     const mapStyle = { version: 8, layers: [] }
     const styleChanges = { stroke: 'red' }
 
-    setStyle({ pluginState: { dispatch }, mapState: { mapStyle } }, styleChanges, { datasetId: 'parent', sublayerId: 'child' })
+    setStyle(
+      { pluginState: { dispatch }, mapState: { mapStyle } },
+      styleChanges,
+      { datasetId: 'parent', sublayerId: 'child' }
+    )
 
     expect(dispatch).toHaveBeenCalledWith({
       type: 'SET_DATASET_STYLE',
@@ -29,12 +37,22 @@ describe('setStyle', () => {
 
   it('passes mapState.mapStyle in the payload', () => {
     const dispatch = jest.fn()
-    const mapStyle = { version: 8, sources: { s: {} }, layers: [{ id: 'base' }] }
+    const mapStyle = {
+      version: 8,
+      sources: { s: {} },
+      layers: [{ id: 'base' }]
+    }
 
-    setStyle({ pluginState: { dispatch }, mapState: { mapStyle } }, {}, { datasetId: 'ds' })
+    setStyle(
+      { pluginState: { dispatch }, mapState: { mapStyle } },
+      {},
+      { datasetId: 'ds' }
+    )
 
     expect(dispatch).toHaveBeenCalledWith(
-      expect.objectContaining({ payload: expect.objectContaining({ mapStyle }) })
+      expect.objectContaining({
+        payload: expect.objectContaining({ mapStyle })
+      })
     )
   })
 
@@ -43,7 +61,10 @@ describe('setStyle', () => {
     const mapStyle = { version: 8, layers: [] }
     const styleChanges = { fill: 'green' }
 
-    setStyle({ pluginState: { dispatch }, mapState: { mapStyle } }, styleChanges)
+    setStyle(
+      { pluginState: { dispatch }, mapState: { mapStyle } },
+      styleChanges
+    )
 
     expect(dispatch).toHaveBeenCalledWith({
       type: 'SET_DATASET_STYLE',

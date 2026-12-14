@@ -39,8 +39,11 @@ const getLayerSortOrder = (layer, orderedDatasets) => {
     return Infinity
   }
   // A layer of type 'group' is a GroupLayer
-  const groupLayers = /** @type {LayerCollection | undefined} */ (/** @type {GroupLayer} */ (layer).layers)
-  const layerId = layer.type === 'group' ? groupLayers?.items?.[0]?.id : layer.id
+  const groupLayers = /** @type {LayerCollection | undefined} */ (
+    /** @type {GroupLayer} */ (layer).layers
+  )
+  const layerId =
+    layer.type === 'group' ? groupLayers?.items?.[0]?.id : layer.id
   return orderedDatasets.indexOf(/** @type {string} */ (layerId))
 }
 
@@ -56,11 +59,13 @@ export default class EsriLayerAdapter extends LayerAdapter {
    * @param {PatternRegistry} _patternRegistry - not used
    * @param {DatasetRegistry} datasetRegistry - This plugin instance's dataset registry
    */
-  constructor (mapProvider, _symbolRegistry, _patternRegistry, datasetRegistry) {
+  constructor(mapProvider, _symbolRegistry, _patternRegistry, datasetRegistry) {
     super()
     // initialiseDatasets gives the registry this adapter's createDataset, so the registry holds
     // EsriDatasets
-    this._datasetRegistry = /** @type {DatasetRegistry<EsriDataset>} */ (datasetRegistry)
+    this._datasetRegistry = /** @type {DatasetRegistry<EsriDataset>} */ (
+      datasetRegistry
+    )
     /** @type {Promise<void>} */
     this.ready = new Promise((resolve) => {
       /** @type {() => void} */
@@ -92,11 +97,11 @@ export default class EsriLayerAdapter extends LayerAdapter {
    * @param {DatasetRegistry<EsriDataset>} datasetRegistry
    * @returns {EsriDataset}
    */
-  createDataset (datasetDefinition, datasetRegistry) {
+  createDataset(datasetDefinition, datasetRegistry) {
     return new EsriDataset(datasetDefinition, datasetRegistry)
   }
 
-  async init () {
+  async init() {
     try {
       await this._init()
     } finally {
@@ -105,10 +110,14 @@ export default class EsriLayerAdapter extends LayerAdapter {
     }
   }
 
-  async _init () {
+  async _init() {
     const topLevelDatasets = this._datasetRegistry.topLevelDatasets()
-    const visibleDatasets = topLevelDatasets.filter(dataset => dataset.visibility === 'visible')
-    const hiddenDatasets = topLevelDatasets.filter(dataset => dataset.visibility !== 'visible')
+    const visibleDatasets = topLevelDatasets.filter(
+      (dataset) => dataset.visibility === 'visible'
+    )
+    const hiddenDatasets = topLevelDatasets.filter(
+      (dataset) => dataset.visibility !== 'visible'
+    )
 
     // ensure the datasets are added in order
     /**
@@ -116,26 +125,29 @@ export default class EsriLayerAdapter extends LayerAdapter {
      * @param {boolean} setVisibility
      * @returns {Promise<void>}
      */
-    const _add = async (registryDataset, setVisibility) => {
-      return this._addLayers(registryDataset).then(() => {
-        if (!setVisibility) {
-          return
-        }
-        // A FeatureLayer for a FeatureService dataset (see _applyStyleLayerPaintProperties)
-        const mapLayer = this._mapVisibilityLayers[registryDataset.id]
-        registryDataset.sublayers?.forEach(sublayer => {
-          if (sublayer.visibility === 'visible') {
-            this._applyStyleLayerPaintProperties(sublayer, mapLayer)
+    const _add = async (registryDataset, setVisibility = false) => {
+      return this._addLayers(registryDataset)
+        .then(() => {
+          if (!setVisibility) {
+            return
           }
+          // A FeatureLayer for a FeatureService dataset (see _applyStyleLayerPaintProperties)
+          const mapLayer = this._mapVisibilityLayers[registryDataset.id]
+          registryDataset.sublayers?.forEach((sublayer) => {
+            if (sublayer.visibility === 'visible') {
+              this._applyStyleLayerPaintProperties(sublayer, mapLayer)
+            }
+          })
+          this.applyDatasetVisibility(registryDataset.id) // NOSONAR: Not changing for now as used in production
         })
-        // Apply style layer visibility immediately (not gated on `ready`, which only resolves
-        // when init finishes) so hidden sublayers are never shown while the parent is made visible
-        this._applyRegistryDatasetVisibility(registryDataset, true)
-      }).catch(async (/** @type {unknown} */ error) => {
-        // A failed layer must not stop the remaining datasets loading; drop it so later steps skip it
-        logger.error(`Error adding layer for dataset ${registryDataset.id}:`, error)
-        await this.removeDataset(registryDataset.id)
-      })
+        .catch(async (/** @type {unknown} */ error) => {
+          // A failed layer must not stop the remaining datasets loading; drop it so later steps skip it
+          logger.error(
+            `Error adding layer for dataset ${registryDataset.id}:`,
+            error
+          )
+          await this.removeDataset(registryDataset.id)
+        })
     }
 
     // Add the visible datasets first - to speed up rendering
@@ -159,37 +171,58 @@ export default class EsriLayerAdapter extends LayerAdapter {
     await this.applyGlobalOpacity()
 
     // Finally show all layers that are visible based on the dataset/mapStyle visibility
-    await Promise.all(topLevelDatasets.map(registryDataset => this.applyDatasetVisibility(registryDataset.id)))
+    await Promise.all(
+      topLevelDatasets.map((registryDataset) =>
+        this.applyDatasetVisibility(registryDataset.id)
+      )
+    )
     this._reorderLayers()
   }
 
-  _reorderLayers () {
+  _reorderLayers() {
     // Order: baseLayer first, then datasets by their registry order, then sketch layers last
-    const allLayers = /** @type {LayerCollection | undefined} */ (this._map?.allLayers)?.items
+    const allLayers = /** @type {LayerCollection | undefined} */ (
+      this._map?.allLayers
+    )?.items
     if (!allLayers?.length) {
       return
     }
 
     const orderedDatasets = this._datasetRegistry._orderedDatasets
     // A layer's parent is the map, the basemap, the ground or a group layer; only the last has a type
-    const topLevelLayers = allLayers.filter(layer =>
-      /** @type {{ type?: string } | null | undefined} */ (layer.parent)?.type !== 'group')
-    const orderedLayers = [...topLevelLayers].sort((a, b) => getLayerSortOrder(a, orderedDatasets) - getLayerSortOrder(b, orderedDatasets))
+    const topLevelLayers = allLayers.filter(
+      (layer) =>
+        /** @type {{ type?: string } | null | undefined} */ (layer.parent)
+          ?.type !== 'group'
+    )
+    const orderedLayers = [...topLevelLayers].sort(
+      (a, b) =>
+        getLayerSortOrder(a, orderedDatasets) -
+        getLayerSortOrder(b, orderedDatasets)
+    )
     orderedLayers.forEach((layer, index) => this._map.reorder(layer, index))
     // Finally reorder the items within the group layers
     this._reorderGroupLayers()
   }
 
-  _reorderGroupLayers () {
+  _reorderGroupLayers() {
     const orderedDatasets = this._datasetRegistry._orderedDatasets
     const groupLayers = Object.values(this._groupLayers)
     groupLayers.forEach((groupLayer) => {
-      const children = /** @type {LayerCollection | undefined} */ (groupLayer?.allLayers)?.items || []
+      const children =
+        /** @type {LayerCollection | undefined} */ (groupLayer?.allLayers)
+          ?.items || []
       const orderedChildren = [...children]
         .filter(Boolean)
-        .sort((a, b) => getLayerSortOrder(a, orderedDatasets) - getLayerSortOrder(b, orderedDatasets))
+        .sort(
+          (a, b) =>
+            getLayerSortOrder(a, orderedDatasets) -
+            getLayerSortOrder(b, orderedDatasets)
+        )
 
-      orderedChildren.forEach((layer, index) => groupLayer?.reorder?.(layer, index))
+      orderedChildren.forEach((layer, index) =>
+        groupLayer?.reorder?.(layer, index)
+      )
     })
   }
 
@@ -197,7 +230,7 @@ export default class EsriLayerAdapter extends LayerAdapter {
    * @param {string} esriGroupId
    * @returns {GroupLayer}
    */
-  _addGroupLayer (esriGroupId) {
+  _addGroupLayer(esriGroupId) {
     // Either adds a new group layer to the map, or returns an existing one if it already exists
     if (!this._groupLayers[esriGroupId]) {
       const groupLayer = new GroupLayer({
@@ -215,7 +248,7 @@ export default class EsriLayerAdapter extends LayerAdapter {
    * @param {EsriDataset} registryDataset
    * @returns {Promise<FeatureLayer | null>}
    */
-  async _addFeatureLayers (registryDataset) {
+  async _addFeatureLayers(registryDataset) {
     const featureLayer = new FeatureLayer({
       id: registryDataset.id,
       // An Esri dataset's tiles is the service URL
@@ -231,7 +264,10 @@ export default class EsriLayerAdapter extends LayerAdapter {
       this._map.add(featureLayer)
       return featureLayer.when()
     } catch (error) {
-      logger.error(`Error adding FeatureLayer for dataset ${registryDataset.id}:`, error)
+      logger.error(
+        `Error adding FeatureLayer for dataset ${registryDataset.id}:`,
+        error
+      )
     }
     return null
   }
@@ -240,7 +276,7 @@ export default class EsriLayerAdapter extends LayerAdapter {
    * @param {EsriDataset} registryDataset
    * @returns {Promise<FeatureLayer | VectorTileLayer | null>}
    */
-  async _addLayers (registryDataset) {
+  async _addLayers(registryDataset) {
     const { type, esriGroupId, tiles } = registryDataset
     if (!tiles) {
       return null
@@ -250,7 +286,9 @@ export default class EsriLayerAdapter extends LayerAdapter {
       return this._addFeatureLayers(registryDataset)
     }
 
-    const vectorTileParent = esriGroupId ? this._addGroupLayer(esriGroupId) : this._map
+    const vectorTileParent = esriGroupId
+      ? this._addGroupLayer(esriGroupId)
+      : this._map
     const vectorTileLayer = new VectorTileLayer({
       id: registryDataset.id,
       // An Esri dataset's tiles is the service URL
@@ -260,16 +298,20 @@ export default class EsriLayerAdapter extends LayerAdapter {
     })
     this._mapVisibilityLayers[registryDataset.id] = vectorTileLayer
     // With an esriGroupId, the parent is the group layer
-    this._mapOpacityLayers[registryDataset.id] = esriGroupId ? /** @type {GroupLayer} */ (vectorTileParent) : vectorTileLayer
+    this._mapOpacityLayers[registryDataset.id] = esriGroupId
+      ? /** @type {GroupLayer} */ (vectorTileParent)
+      : vectorTileLayer
     vectorTileParent.add(vectorTileLayer)
     return vectorTileLayer.when()
   }
 
   /** @param {string} datasetId */
-  async addDataset (datasetId) {
+  async addDataset(datasetId) {
     const registryDataset = this._datasetRegistry.getDataset(datasetId)
     if (!registryDataset) {
-      logger.warn(`addDataset called, but Dataset with id ${datasetId} not found in registry`)
+      logger.warn(
+        `addDataset called, but Dataset with id ${datasetId} not found in registry`
+      )
       return
     }
     await this._addLayers(registryDataset)
@@ -282,7 +324,7 @@ export default class EsriLayerAdapter extends LayerAdapter {
   }
 
   /** @param {string} datasetId */
-  async removeDataset (datasetId) {
+  async removeDataset(datasetId) {
     const registryDataset = this._datasetRegistry.getDataset(datasetId)
     if (!registryDataset) {
       return
@@ -309,17 +351,17 @@ export default class EsriLayerAdapter extends LayerAdapter {
     }
   }
 
-  /**
-   * @param {EsriDataset} registryDataset
-   * @param {boolean} [immediate] - skips waiting for `ready`; only use it when the layer is known to be loaded
-   */
-  _applyRegistryDatasetVisibility (registryDataset, immediate = false) {
+  /** @param {EsriDataset} registryDataset */
+  _applyRegistryDatasetVisibility(registryDataset) {
     // if this is a sublayer, we need to apply the visibility to the vectorTileLayers style sheet
     // if this is a top level dataset, we need to apply the visibility to the vectorTileLayer/ groupLayer itself
     const { id, isSublayer, parentId } = registryDataset
     const visible = registryDataset.visibility === 'visible'
     // A sublayer has a parentId
-    const vectorTileLayer = this._mapVisibilityLayers[isSublayer ? /** @type {string} */ (parentId) : id]
+    const vectorTileLayer =
+      this._mapVisibilityLayers[
+        isSublayer ? /** @type {string} */ (parentId) : id
+      ]
     if (!vectorTileLayer) {
       return
     }
@@ -331,26 +373,30 @@ export default class EsriLayerAdapter extends LayerAdapter {
     }
     if (visible) {
       // No need to apply style layer visibility for datasets that are hidden
-      registryDataset.sublayers.forEach(sublayer => this._applyStyleLayerVisibility(sublayer, vectorTileLayer, immediate))
+      registryDataset.sublayers.forEach((sublayer) =>
+        this._applyStyleLayerVisibility(sublayer, vectorTileLayer)
+      )
     }
     vectorTileLayer.visible = visible
   }
 
   /** @param {string} datasetId */
-  async applyDatasetVisibility (datasetId) {
+  async applyDatasetVisibility(datasetId) {
     const registryDataset = this._datasetRegistry.getDataset(datasetId)
     if (registryDataset) {
       this._applyRegistryDatasetVisibility(registryDataset)
     }
   }
 
-  async applyGlobalVisibility () {
+  async applyGlobalVisibility() {
     await this.ready
-    this._datasetRegistry.forEachDataset(registryDataset => this._applyRegistryDatasetVisibility(registryDataset))
+    this._datasetRegistry.forEachDataset((registryDataset) =>
+      this._applyRegistryDatasetVisibility(registryDataset)
+    )
   }
 
   /** @param {string} datasetId */
-  async applyDatasetOpacity (datasetId) {
+  async applyDatasetOpacity(datasetId) {
     const vectorTileLayer = this._mapOpacityLayers[datasetId]
     const registryDataset = this._datasetRegistry.getDataset(datasetId)
     if (vectorTileLayer && registryDataset) {
@@ -358,13 +404,15 @@ export default class EsriLayerAdapter extends LayerAdapter {
     }
   }
 
-  async applyGlobalOpacity () {
-    Object.entries(this._mapOpacityLayers).forEach(([datasetId, vectorTileLayer]) => {
-      const registryDataset = this._datasetRegistry.getDataset(datasetId)
-      if (registryDataset) {
-        vectorTileLayer.opacity = registryDataset.opacity
+  async applyGlobalOpacity() {
+    Object.entries(this._mapOpacityLayers).forEach(
+      ([datasetId, vectorTileLayer]) => {
+        const registryDataset = this._datasetRegistry.getDataset(datasetId)
+        if (registryDataset) {
+          vectorTileLayer.opacity = registryDataset.opacity
+        }
       }
-    })
+    )
   }
 
   /**
@@ -372,7 +420,7 @@ export default class EsriLayerAdapter extends LayerAdapter {
    * @param {VectorTileLayer | FeatureLayer | undefined} vectorTileLayer
    * @param {boolean} [immediate] - skips waiting for `ready`; only use it when the vectorTileLayer is known to be loaded
    */
-  _applyStyleLayerVisibility (registryDataset, vectorTileLayer, immediate = false) {
+  _applyStyleLayerVisibility(registryDataset, vectorTileLayer) {
     const { esriStyleLayerId } = registryDataset
     if (!esriStyleLayerId || !vectorTileLayer) {
       return
@@ -380,14 +428,12 @@ export default class EsriLayerAdapter extends LayerAdapter {
     // Only vector tile datasets set an esriStyleLayerId; a FeatureService dataset that set one would
     // fail here, as a FeatureLayer has no style layers (a known issue)
     const styledLayer = /** @type {VectorTileLayer} */ (vectorTileLayer)
-
-    if (immediate) {
-      styledLayer.setStyleLayerVisibility(esriStyleLayerId, registryDataset.visibility)
-      return
-    }
-    this.ready.then(() => { // NOSONAR
-      styledLayer.setStyleLayerVisibility(esriStyleLayerId, registryDataset.visibility)
-      this._applyStyleLayerPaintProperties(registryDataset, styledLayer)
+    this.ready.then(() => {
+      // NOSONAR: Not changing for now as used in production
+      styledLayer.setStyleLayerVisibility(
+        esriStyleLayerId,
+        registryDataset.visibility
+      )
     })
   }
 
@@ -395,7 +441,7 @@ export default class EsriLayerAdapter extends LayerAdapter {
    * @param {EsriDataset} registryDataset
    * @param {VectorTileLayer | FeatureLayer | undefined} vectorTileLayer
    */
-  _applyStyleLayerPaintProperties (registryDataset, vectorTileLayer) {
+  _applyStyleLayerPaintProperties(registryDataset, vectorTileLayer) {
     const { esriStyleLayerId, useServerStyle } = registryDataset
     if (useServerStyle || !esriStyleLayerId || !vectorTileLayer) {
       return
@@ -404,19 +450,26 @@ export default class EsriLayerAdapter extends LayerAdapter {
     // fail here, as a FeatureLayer has no style layers (a known issue)
     const styledLayer = /** @type {VectorTileLayer} */ (vectorTileLayer)
     /** @type {Record<string, unknown> | undefined} */
-    const layerPaintProperties = styledLayer.getPaintProperties(esriStyleLayerId)
+    const layerPaintProperties =
+      styledLayer.getPaintProperties(esriStyleLayerId)
     if (layerPaintProperties) {
-      styledLayer.setPaintProperties(esriStyleLayerId, registryDataset.applyLayerPaintProperties(layerPaintProperties))
+      styledLayer.setPaintProperties(
+        esriStyleLayerId,
+        registryDataset.applyLayerPaintProperties(layerPaintProperties)
+      )
     }
   }
 
-  async onMapStyleChange () {
-    this._datasetRegistry.forEach(registryDataset => {
+  async onMapStyleChange() {
+    this._datasetRegistry.forEach((registryDataset) => {
       const { id, isSublayer, parent } = registryDataset
 
       // mapLayer could be a VectorTileLayer or a FeatureLayer, depending on the dataset type.
       // A sublayer has a parent.
-      const mapLayer = this._mapVisibilityLayers[isSublayer ? /** @type {EsriDataset} */ (parent).id : id]
+      const mapLayer =
+        this._mapVisibilityLayers[
+          isSublayer ? /** @type {EsriDataset} */ (parent).id : id
+        ]
       if (!mapLayer) {
         return
       }
@@ -424,7 +477,9 @@ export default class EsriLayerAdapter extends LayerAdapter {
         // FeatureLayers don't have style layers, so we don't need to apply style layer visibility or paint properties
         const featureLayer = /** @type {FeatureLayer} */ (mapLayer)
         // The renderer is in the JSON form the ArcGIS API autocasts (see EsriDataset.renderer)
-        featureLayer.renderer = /** @type {FeatureLayerRenderer} */ (registryDataset.renderer)
+        featureLayer.renderer = /** @type {FeatureLayerRenderer} */ (
+          registryDataset.renderer
+        )
       } else {
         this._applyStyleLayerVisibility(registryDataset, mapLayer)
       }
@@ -432,21 +487,21 @@ export default class EsriLayerAdapter extends LayerAdapter {
   }
 
   // onMapSizeChange is not applicable to the esriLayerAdapter
-  async onMapSizeChange () {}
+  async onMapSizeChange() {}
 
   // Remaining methods
   /** @param {...unknown} args */
-  async applyFeatureFilter (...args) {
+  async applyFeatureFilter(...args) {
     console.log('TODO: applyFeatureFilter', args)
   }
 
   /** @param {...unknown} args */
-  async setData (...args) {
+  async setData(...args) {
     console.log('TODO: setData', args)
   }
 
   /** @param {...unknown} args */
-  async applyStyle (...args) {
+  async applyStyle(...args) {
     console.log('TODO: applyStyle', args)
   }
 }

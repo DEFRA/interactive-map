@@ -9,7 +9,14 @@ import { attachEvents } from './events.js'
  *
  * @param {UseLocationInitProps} props
  */
-export function UseLocationInit ({ appConfig, appState, pluginState, mapState, mapProvider, buttonConfig }) {
+export function UseLocationInit({
+  appConfig,
+  appState,
+  pluginState,
+  mapState,
+  mapProvider,
+  buttonConfig
+}) {
   /** @type {UseLocationButton} */
   const useLocationButton = buttonConfig.useLocation
 

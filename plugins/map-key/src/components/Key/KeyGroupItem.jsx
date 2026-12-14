@@ -26,7 +26,9 @@ const getListClassName = (groupStyle, orientation, hasStroke) => {
   }
   // Stroked ramp bands are separated by a gap; unstroked bands butt up to each other
   const rampClassName = `${className} im-c-map-key-list--ramp-${orientation}`
-  return hasStroke ? `${rampClassName} im-c-map-key-list--has-stroke` : rampClassName
+  return hasStroke
+    ? `${rampClassName} im-c-map-key-list--has-stroke`
+    : rampClassName
 }
 
 // A ramp's bands stretch to fill their row or column, which point symbols can't, so a ramp
@@ -37,7 +39,8 @@ const getListClassName = (groupStyle, orientation, hasStroke) => {
  * @returns {'ramp' | undefined}
  */
 const getGroupStyle = (groupStyle, keyDefinitions) =>
-  groupStyle === RAMP && keyDefinitions.some(keyDefinition => hasSymbol(keyDefinition.style))
+  groupStyle === RAMP &&
+  keyDefinitions.some((keyDefinition) => hasSymbol(keyDefinition.style))
     ? undefined
     : groupStyle
 
@@ -57,19 +60,37 @@ const getGroupStyle = (groupStyle, keyDefinitions) =>
  *
  * @param {KeyGroupItemProps} props
  */
-export const KeyGroupItem = ({ headingId, label, groupStyle: configuredGroupStyle, keyDefinitions, mapStyle, symbolRegistry, patternRegistry }) => {
+export const KeyGroupItem = ({
+  headingId,
+  label,
+  groupStyle: configuredGroupStyle,
+  keyDefinitions,
+  mapStyle,
+  symbolRegistry,
+  patternRegistry
+}) => {
   const listRef = useRef(/** @type {HTMLDListElement | null} */ (null))
   const groupStyle = getGroupStyle(configuredGroupStyle, keyDefinitions)
   const isRamp = groupStyle === RAMP
-  const hasStroke = isRamp &&
-    keyDefinitions.some(keyDefinition => getValueForStyle(keyDefinition.style?.stroke, mapStyle.id))
-  const orientation = useRampOrientation(listRef, keyDefinitions.map(keyDefinition => keyDefinition.label ?? ''), isRamp, hasStroke)
+  const hasStroke =
+    isRamp &&
+    keyDefinitions.some((keyDefinition) =>
+      getValueForStyle(keyDefinition.style?.stroke, mapStyle.id)
+    )
+  const orientation = useRampOrientation(
+    listRef,
+    keyDefinitions.map((keyDefinition) => keyDefinition.label ?? ''),
+    isRamp,
+    hasStroke
+  )
   const className = getListClassName(groupStyle, orientation, hasStroke)
   return (
-    <section className='im-c-map-key__group' aria-labelledby={headingId}>
-      <h3 id={headingId} className='im-c-map-key__group-heading'>{label}</h3>
+    <section className="im-c-map-key__group" aria-labelledby={headingId}>
+      <h3 id={headingId} className="im-c-map-key__group-heading">
+        {label}
+      </h3>
       <dl ref={listRef} className={className}>
-        {keyDefinitions.map(keyDefinition =>
+        {keyDefinitions.map((keyDefinition) => (
           <KeyItem
             key={`${keyDefinition.id}`}
             keyDefinition={keyDefinition}
@@ -78,7 +99,7 @@ export const KeyGroupItem = ({ headingId, label, groupStyle: configuredGroupStyl
             patternRegistry={patternRegistry}
             groupStyle={groupStyle}
           />
-        )}
+        ))}
       </dl>
     </section>
   )

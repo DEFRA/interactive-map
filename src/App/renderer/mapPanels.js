@@ -1,7 +1,12 @@
 // src/core/renderers/mapPanels.js
 import { withPluginContexts } from './pluginWrapper.js'
 import { Panel } from '../components/Panel/Panel.jsx'
-import { resolveTargetSlot, isConsumerHtml, isPanelSlotEligible, getAllowedModalPanelId } from './slotHelpers.js'
+import {
+  resolveTargetSlot,
+  isConsumerHtml,
+  isPanelSlotEligible,
+  getAllowedModalPanelId
+} from './slotHelpers.js'
 import { hidesNothing } from './applicationModes.js'
 import { mapControls } from './mapControls.js'
 import { orderItems } from './orderItems.js'
@@ -31,7 +36,12 @@ import { logger } from '../../services/logger.js'
  * @param {{ slot?: string, isFullscreen: boolean }} options
  * @returns {{ config: RegisteredPanel, bpConfig: RegisteredPanelBreakpointConfig, targetSlot: string } | null}
  */
-const getEligiblePanelConfig = (panelId, panelConfig, breakpoint, { slot, isFullscreen }) => {
+const getEligiblePanelConfig = (
+  panelId,
+  panelConfig,
+  breakpoint,
+  { slot, isFullscreen }
+) => {
   const config = panelConfig[panelId]
   if (!config || isConsumerHtml(config)) {
     return null
@@ -71,54 +81,100 @@ const resolveIsOpen = (openEntry, bpConfig, panelId, allowedModalPanelId) =>
  * @param {Map<string | undefined, SlotItem[]>} [options.controlsBySlot]
  * @returns {SlotItem[]}
  */
-export function mapPanels ({ slot, appState, evaluateProp, isHiddenByApplicationMode = hidesNothing, controlsBySlot }) {
+export function mapPanels({
+  slot,
+  appState,
+  evaluateProp,
+  isHiddenByApplicationMode = hidesNothing,
+  controlsBySlot
+}) {
   const { breakpoint, pluginRegistry, panelConfig, openPanels } = appState
 
   // Only the most-recently-opened modal panel is ever actually shown — see isOpen below.
-  const allowedModalPanelId = getAllowedModalPanelId(openPanels, panelConfig, breakpoint)
+  const allowedModalPanelId = getAllowedModalPanelId(
+    openPanels,
+    panelConfig,
+    breakpoint
+  )
 
   // filter(Boolean) drops the panels skipped with null
-  return /** @type {SlotItem[]} */ (Object.keys(panelConfig).map((panelId) => {
-    const eligible = getEligiblePanelConfig(panelId, panelConfig, breakpoint, { slot, isFullscreen: appState.isFullscreen })
-    if (!eligible) {
-      return null
-    }
-    const { config, bpConfig, targetSlot } = eligible
+  return /** @type {SlotItem[]} */ (
+    Object.keys(panelConfig)
+      .map((panelId) => {
+        const eligible = getEligiblePanelConfig(
+          panelId,
+          panelConfig,
+          breakpoint,
+          { slot, isFullscreen: appState.isFullscreen }
+        )
+        if (!eligible) {
+          return null
+        }
+        const { config, bpConfig, targetSlot } = eligible
 
-    const openEntry = openPanels[panelId]
-    const isOpen = resolveIsOpen(openEntry, bpConfig, panelId, allowedModalPanelId)
-    const { props = {}, focusOnOpen } = openEntry ?? {}
+        const openEntry = openPanels[panelId]
+        const isOpen = resolveIsOpen(
+          openEntry,
+          bpConfig,
+          panelId,
+          allowedModalPanelId
+        )
+        const { props = {}, focusOnOpen } = openEntry ?? {}
 
-    const plugin = pluginRegistry.registeredPlugins.find(p => p.id === config.pluginId)
-    const pluginId = plugin?.id
+        const plugin = pluginRegistry.registeredPlugins.find(
+          (p) => p.id === config.pluginId
+        )
+        const pluginId = plugin?.id
 
-    const isHidden = isHiddenByApplicationMode({ ids: [panelId], pluginId, isModal: !!bpConfig.modal })
+        const isHidden = isHiddenByApplicationMode({
+          ids: [panelId],
+          pluginId,
+          isModal: !!bpConfig.modal
+        })
 
-    const html = pluginId ? evaluateProp(config.html, pluginId) : config.html
-    const label = evaluateProp(config.label, pluginId)
+        const html = pluginId
+          ? evaluateProp(config.html, pluginId)
+          : config.html
+        const label = evaluateProp(config.label, pluginId)
 
-    return {
-      id: panelId,
-      type: 'panel',
-      slot: targetSlot,
-      order: bpConfig.order ?? 0,
-      element: (
-        <Panel
-          key={panelId}
-          panelId={panelId}
-          panelConfig={config}
-          props={props}
-          focusOnOpen={focusOnOpen}
-          isOpen={isOpen}
-          isHidden={isHidden}
-          {...(isOpen ? buildPanelBody({ panelId, config, bpConfig, props, plugin, pluginId, html, label, appState, evaluateProp, isHiddenByApplicationMode, controlsBySlot }) : {})}
-          label={label}
-          html={html}
-        />
-      )
-    }
-  })
-    .filter(Boolean))
+        return {
+          id: panelId,
+          type: 'panel',
+          slot: targetSlot,
+          order: bpConfig.order ?? 0,
+          element: (
+            <Panel
+              key={panelId}
+              panelId={panelId}
+              panelConfig={config}
+              props={props}
+              focusOnOpen={focusOnOpen}
+              isOpen={isOpen}
+              isHidden={isHidden}
+              {...(isOpen
+                ? buildPanelBody({
+                    panelId,
+                    config,
+                    bpConfig,
+                    props,
+                    plugin,
+                    pluginId,
+                    html,
+                    label,
+                    appState,
+                    evaluateProp,
+                    isHiddenByApplicationMode,
+                    controlsBySlot
+                  })
+                : {})}
+              label={label}
+              html={html}
+            />
+          )
+        }
+      })
+      .filter(Boolean)
+  )
 }
 
 /**
@@ -144,16 +200,36 @@ export function mapPanels ({ slot, appState, evaluateProp, isHiddenByApplication
  * @returns {{ items?: SlotItem[], tabs?: Tab<SlotItem>[] }} spread directly onto `<Panel>` — exactly one
  *   of `items`/`tabs` is set (or neither, for a static-html panel).
  */
-function buildPanelBody ({ panelId, config, bpConfig, props, plugin, pluginId, html, label, appState, evaluateProp, isHiddenByApplicationMode, controlsBySlot }) {
+function buildPanelBody({
+  panelId,
+  config,
+  bpConfig,
+  props,
+  plugin,
+  pluginId,
+  html,
+  label,
+  appState,
+  evaluateProp,
+  isHiddenByApplicationMode,
+  controlsBySlot
+}) {
   const panelSlot = `${stringToKebab(panelId)}-panel`
   const injectedItems = controlsBySlot
-    ? controlsBySlot.get(panelSlot) ?? []
-    : mapControls({ slot: panelSlot, appState, evaluateProp, isHiddenByApplicationMode })
+    ? (controlsBySlot.get(panelSlot) ?? [])
+    : mapControls({
+        slot: panelSlot,
+        appState,
+        evaluateProp,
+        isHiddenByApplicationMode
+      })
 
   if (html) {
     /* istanbul ignore next */
     if (process.env.NODE_ENV !== 'production' && injectedItems.length > 0) {
-      logger.warn(`Panel "${panelId}" uses static html — controls targeting its slot are not rendered.`)
+      logger.warn(
+        `Panel "${panelId}" uses static html — controls targeting its slot are not rendered.`
+      )
     }
     return {}
   }
@@ -162,7 +238,18 @@ function buildPanelBody ({ panelId, config, bpConfig, props, plugin, pluginId, h
   let ownItem = null
   if (config.render) {
     const WrappedChild = withPluginContexts(config.render)
-    ownItem = { id: panelId, order: 0, tab: bpConfig.tab, element: <WrappedChild {...props} pluginId={pluginId} pluginConfig={plugin?.config} /> }
+    ownItem = {
+      id: panelId,
+      order: 0,
+      tab: bpConfig.tab,
+      element: (
+        <WrappedChild
+          {...props}
+          pluginId={pluginId}
+          pluginConfig={plugin?.config}
+        />
+      )
+    }
   }
 
   const allItems = ownItem ? [ownItem, ...injectedItems] : injectedItems

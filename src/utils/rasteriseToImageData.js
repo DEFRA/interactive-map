@@ -17,12 +17,18 @@ export const rasteriseToImageData = (svgString, width, height) =>
       canvas.width = width
       canvas.height = height
       // A 2D context is always available for a new canvas element
-      const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'))
+      const ctx = /** @type {CanvasRenderingContext2D} */ (
+        canvas.getContext('2d')
+      )
       ctx.drawImage(img, 0, 0, width, height)
       resolve(ctx.getImageData(0, 0, width, height))
     }
     img.onerror = () => {
-      reject(new Error(`Failed to rasterise SVG: ${svgString.slice(0, SVG_ERROR_PREVIEW_LENGTH)}`))
+      reject(
+        new Error(
+          `Failed to rasterise SVG: ${svgString.slice(0, SVG_ERROR_PREVIEW_LENGTH)}`
+        )
+      )
     }
     img.src = url
   })

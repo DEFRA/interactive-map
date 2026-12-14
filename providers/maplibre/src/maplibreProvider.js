@@ -3,12 +3,21 @@ import { DEFAULTS, supportedShortcuts } from './defaults.js'
 import { cleanCanvas, applyPreventDefaultFix } from './utils/maplibreFixes.js'
 import { attachMapEvents } from './mapEvents.js'
 import { attachAppEvents } from './appEvents.js'
-import { getAreaDimensions, getCardinalMove, getBboxFromGeoJSON, getResolution, getPaddedBounds } from './utils/spatial.js'
+import {
+  getAreaDimensions,
+  getCardinalMove,
+  getBboxFromGeoJSON,
+  getResolution,
+  getPaddedBounds
+} from './utils/spatial.js'
 import { createMapLabelNavigator } from './utils/labels.js'
 import { updateHighlightedFeatures } from './utils/highlightFeatures.js'
 import { queryFeatures } from './utils/queryFeatures.js'
 import { setupHoverCursor } from './utils/hoverCursor.js'
-import { SymbolImageVariants, getSymbolIconLayout } from './utils/symbolImages.js'
+import {
+  SymbolImageVariants,
+  getSymbolIconLayout
+} from './utils/symbolImages.js'
 import { PatternImages } from './utils/patternImages.js'
 import { BNG_CRS, BNG_RESOLUTION_AT_ZOOM_0 } from './utils/bngProjection.js'
 import { createCoordinateConverter } from './utils/coordinates.js'
@@ -49,7 +58,7 @@ export default class MapLibreProvider extends MapProvider {
    *   (`mapFramework`), provider configuration (`mapProviderConfig`), event name constants (`events`)
    *   and the event emitter for publishing map events (`eventBus`).
    */
-  constructor ({ mapFramework, mapProviderConfig = {}, events, eventBus }) {
+  constructor({ mapFramework, mapProviderConfig = {}, events, eventBus }) {
     super()
     // The provider's load() (index.js) returns the maplibre-gl module as mapFramework
     this.maplibreModule = /** @type {MaplibreModule} */ (mapFramework)
@@ -73,7 +82,7 @@ export default class MapLibreProvider extends MapProvider {
     this.zoomOffset = getZoomOffset(this.crs, this.zoomAlignment)
   }
 
-  get name () {
+  get name() {
     return 'MapLibreProvider'
   }
 
@@ -83,8 +92,20 @@ export default class MapLibreProvider extends MapProvider {
    * @param {MapInitConfig} config - Map initialization configuration.
    * @returns {Promise<void>}
    */
-  async initMap (config) {
-    const { container, padding, mapStyle, mapSize, center, zoom, bounds, pixelRatio, minZoom, maxZoom, ...initConfig } = config
+  async initMap(config) {
+    const {
+      container,
+      padding,
+      mapStyle,
+      mapSize,
+      center,
+      zoom,
+      bounds,
+      pixelRatio,
+      minZoom,
+      maxZoom,
+      ...initConfig
+    } = config
     /** @type {string | undefined} */
     this.mapStyleId = mapStyle?.id
     // Kept for the GeoJSON URLs fetched outside MapLibre on a map in another CRS (see the
@@ -98,25 +119,30 @@ export default class MapLibreProvider extends MapProvider {
 
     // `padding` isn't a MapLibre map option: setPadding() below applies it. The app only
     // initialises the map once its container is mounted, so `container` is not null.
-    const map = new MaplibreMap(/** @type {MapOptions} */ ({
-      ...initConfig,
-      container,
-      style: mapStyle?.url,
-      // Kept by MapLibre for later setStyle calls, so switched styles render in the same projection
-      ...(this.crs === BNG_CRS && {
-        transformStyle: (_previousStyle, nextStyle) => ({ ...nextStyle, projection: { type: 'EPSG:27700' } })
-      }),
-      pixelRatio,
-      padding,
-      center: center && this.coordinates.toLngLat(center),
-      zoom: this.toMapLibreZoom(zoom),
-      ...(minZoom !== undefined && { minZoom: this.toMapLibreZoom(minZoom) }),
-      ...(maxZoom !== undefined && { maxZoom: this.toMapLibreZoom(maxZoom) }),
-      fadeDuration: 0,
-      attributionControl: false,
-      dragRotate: false,
-      doubleClickZoom: false
-    }))
+    const map = new MaplibreMap(
+      /** @type {MapOptions} */ ({
+        ...initConfig,
+        container,
+        style: mapStyle?.url,
+        // Kept by MapLibre for later setStyle calls, so switched styles render in the same projection
+        ...(this.crs === BNG_CRS && {
+          transformStyle: (_previousStyle, nextStyle) => ({
+            ...nextStyle,
+            projection: { type: 'EPSG:27700' }
+          })
+        }),
+        pixelRatio,
+        padding,
+        center: center && this.coordinates.toLngLat(center),
+        zoom: this.toMapLibreZoom(zoom),
+        ...(minZoom !== undefined && { minZoom: this.toMapLibreZoom(minZoom) }),
+        ...(maxZoom !== undefined && { maxZoom: this.toMapLibreZoom(maxZoom) }),
+        fadeDuration: 0,
+        attributionControl: false,
+        dragRotate: false,
+        doubleClickZoom: false
+      })
+    )
 
     // Disable rotation
     map.touchZoomRotate.disableRotation()
@@ -135,7 +161,8 @@ export default class MapLibreProvider extends MapProvider {
     // Set bounds after padding. A registered projection only applies once the style has loaded, so
     // fitting the bounds before then would choose a Web Mercator zoom.
     if (bounds) {
-      const fitInitialBounds = () => map.fitBounds(this.coordinates.bboxToLngLat(bounds), { duration: 0 })
+      const fitInitialBounds = () =>
+        map.fitBounds(this.coordinates.bboxToLngLat(bounds), { duration: 0 })
       if (this.crs === BNG_CRS) {
         map.once('style.load', fitInitialBounds)
       } else {
@@ -167,7 +194,12 @@ export default class MapLibreProvider extends MapProvider {
 
     // Add highlight layer after map load
     map.on('load', () => {
-      this.labelNavigator = createMapLabelNavigator(map, mapStyle?.mapColorScheme, events, eventBus)
+      this.labelNavigator = createMapLabelNavigator(
+        map,
+        mapStyle?.mapColorScheme,
+        events,
+        eventBus
+      )
     })
 
     this.eventBus.emit(events.MAP_READY, {
@@ -179,12 +211,12 @@ export default class MapLibreProvider extends MapProvider {
   }
 
   /** @returns {boolean} */
-  isBaseMapReady () {
+  isBaseMapReady() {
     return Boolean(this.map?.getStyle())
   }
 
   /** Destroy the map and clean up resources. */
-  destroyMap () {
+  destroyMap() {
     this.setHoverCursor([])
     this.mapEvents?.remove()
     this.appEvents?.remove()
@@ -203,7 +235,7 @@ export default class MapLibreProvider extends MapProvider {
    *
    * @param {string[]} layerIds
    */
-  setHoverCursor (layerIds) {
+  setHoverCursor(layerIds) {
     if (!this.map) {
       return
     }
@@ -220,7 +252,7 @@ export default class MapLibreProvider extends MapProvider {
    * @param {{ center?: [number, number], zoom?: number }} options - View options: center coordinates
    *   in the map's CRS and zoom level.
    */
-  setView ({ center, zoom }) {
+  setView({ center, zoom }) {
     this.map.flyTo({
       center: this.coordinates.toLngLat(center || this.getCenter()),
       zoom: this.toMapLibreZoom(zoom || this.getZoom()),
@@ -233,7 +265,7 @@ export default class MapLibreProvider extends MapProvider {
    *
    * @param {number} zoomDelta - Amount to zoom in.
    */
-  zoomIn (zoomDelta) {
+  zoomIn(zoomDelta) {
     this.map.easeTo({
       zoom: this.toMapLibreZoom(this.getZoom() + zoomDelta),
       duration: DEFAULTS.animationDuration
@@ -245,7 +277,7 @@ export default class MapLibreProvider extends MapProvider {
    *
    * @param {number} zoomDelta - Amount to zoom out.
    */
-  zoomOut (zoomDelta) {
+  zoomOut(zoomDelta) {
     this.map.easeTo({
       zoom: this.toMapLibreZoom(this.getZoom() - zoomDelta),
       duration: DEFAULTS.animationDuration
@@ -257,7 +289,7 @@ export default class MapLibreProvider extends MapProvider {
    *
    * @param {[number, number]} offset - Pixel offset [x, y].
    */
-  panBy (offset) {
+  panBy(offset) {
     this.map.panBy(offset, { duration: DEFAULTS.animationDuration })
   }
 
@@ -268,7 +300,7 @@ export default class MapLibreProvider extends MapProvider {
    * @param {{ padding?: { top: number, right: number, bottom: number, left: number } }} [options] - `padding` is
    *   extra space in pixels kept around the bounds, inside the map's padding.
    */
-  fitToBounds (bounds, { padding } = {}) {
+  fitToBounds(bounds, { padding } = {}) {
     const bbox = Array.isArray(bounds)
       ? this.coordinates.bboxToLngLat(bounds)
       : getBboxFromGeoJSON(this.coordinates.geojsonToLngLat(bounds))
@@ -281,7 +313,7 @@ export default class MapLibreProvider extends MapProvider {
    *
    * @param {{ top?: number, bottom?: number, left?: number, right?: number }} padding - Padding in pixels.
    */
-  setPadding (padding) {
+  setPadding(padding) {
     // MapLibre's type requires at least one side; it accepts any of them being left out
     this.map.setPadding(/** @type {PaddingOptions} */ (padding))
   }
@@ -298,9 +330,16 @@ export default class MapLibreProvider extends MapProvider {
    * @param {Record<string, HighlightStyle> | null} stylesMap - Style configuration for highlighting.
    * @returns {[number, number, number, number] | null}
    */
-  updateHighlightedFeatures (selectedFeatures, activeFeatures, stylesMap) {
+  updateHighlightedFeatures(selectedFeatures, activeFeatures, stylesMap) {
     const { LngLatBounds } = this.maplibreModule
-    const bounds = updateHighlightedFeatures({ LngLatBounds, map: /** @type {HighlightMap} */ (this.map), selectedFeatures, activeFeatures, stylesMap, symbolImages: this.symbolImages })
+    const bounds = updateHighlightedFeatures({
+      LngLatBounds,
+      map: /** @type {HighlightMap} */ (this.map),
+      selectedFeatures,
+      activeFeatures,
+      stylesMap,
+      symbolImages: this.symbolImages
+    })
     return bounds && this.coordinates.bboxFromLngLat(bounds)
   }
 
@@ -314,7 +353,7 @@ export default class MapLibreProvider extends MapProvider {
    * @param {string} direction - Direction to navigate (e.g., 'up', 'down', 'left', 'right').
    * @returns {string | null}
    */
-  highlightNextLabel (direction) {
+  highlightNextLabel(direction) {
     return this.labelNavigator?.highlightNextLabel(direction) || null
   }
 
@@ -323,7 +362,7 @@ export default class MapLibreProvider extends MapProvider {
    *
    * @returns {string | null}
    */
-  highlightLabelAtCenter () {
+  highlightLabelAtCenter() {
     return this.labelNavigator?.highlightLabelAtCenter() || null
   }
 
@@ -332,7 +371,7 @@ export default class MapLibreProvider extends MapProvider {
    *
    * @returns {null}
    */
-  clearHighlightedLabel () {
+  clearHighlightedLabel() {
     return this.labelNavigator?.clearHighlightedLabel() || null
   }
 
@@ -345,10 +384,13 @@ export default class MapLibreProvider extends MapProvider {
    *
    * @returns {[number, number]}
    */
-  getCenter () {
+  getCenter() {
     const { lng, lat } = this.map.getCenter()
     const [centerX, centerY] = this.coordinates.fromLngLat([lng, lat])
-    return [Number(centerX.toFixed(DEFAULTS.coordinatePrecision)), Number(centerY.toFixed(DEFAULTS.coordinatePrecision))]
+    return [
+      Number(centerX.toFixed(DEFAULTS.coordinatePrecision)),
+      Number(centerY.toFixed(DEFAULTS.coordinatePrecision))
+    ]
   }
 
   /**
@@ -356,8 +398,12 @@ export default class MapLibreProvider extends MapProvider {
    *
    * @returns {number}
    */
-  getZoom () {
-    return Number((this.map.getZoom() - this.zoomOffset).toFixed(DEFAULTS.coordinatePrecision))
+  getZoom() {
+    return Number(
+      (this.map.getZoom() - this.zoomOffset).toFixed(
+        DEFAULTS.coordinatePrecision
+      )
+    )
   }
 
   /**
@@ -367,7 +413,7 @@ export default class MapLibreProvider extends MapProvider {
    * @param {number} [zoom]
    * @returns {number|undefined}
    */
-  toMapLibreZoom (zoom) {
+  toMapLibreZoom(zoom) {
     return zoom === undefined ? zoom : zoom + this.zoomOffset
   }
 
@@ -376,7 +422,7 @@ export default class MapLibreProvider extends MapProvider {
    *
    * @returns {[number, number, number, number]}
    */
-  getBounds () {
+  getBounds() {
     if (this.crs === BNG_CRS) {
       // The view is a rectangle of eastings and northings, so its corners are exact
       const { clientWidth, clientHeight } = this.map.getCanvas()
@@ -384,7 +430,9 @@ export default class MapLibreProvider extends MapProvider {
       const [maxX, maxY] = this.screenToMap({ x: clientWidth, y: 0 })
       return [minX, minY, maxX, maxY]
     }
-    return /** @type {[number, number, number, number]} */ (this.map.getBounds().toArray().flat(1))
+    return /** @type {[number, number, number, number]} */ (
+      this.map.getBounds().toArray().flat(1)
+    )
   }
 
   /**
@@ -395,7 +443,7 @@ export default class MapLibreProvider extends MapProvider {
    *   are sorted closest-first.
    * @returns {MapFeature[]}
    */
-  getFeaturesAtPoint (point, options) {
+  getFeaturesAtPoint(point, options) {
     return this._toMapCrsFeatures(queryFeatures(this.map, point, options))
   }
 
@@ -405,12 +453,14 @@ export default class MapLibreProvider extends MapProvider {
    * @param {string[]} layerIds
    * @returns {MapFeature[]}
    */
-  getVisibleFeatures (layerIds) {
-    const presentLayers = layerIds.filter(id => this.map.getLayer(id))
+  getVisibleFeatures(layerIds) {
+    const presentLayers = layerIds.filter((id) => this.map.getLayer(id))
     if (!presentLayers.length) {
       return []
     }
-    return this._toMapCrsFeatures(this.map.queryRenderedFeatures(undefined, { layers: presentLayers }))
+    return this._toMapCrsFeatures(
+      this.map.queryRenderedFeatures(undefined, { layers: presentLayers })
+    )
   }
 
   // MapLibre returns feature geometry in lng/lat; callers get it in the map's CRS. Each query
@@ -421,11 +471,11 @@ export default class MapLibreProvider extends MapProvider {
    * @param {TFeature[]} features
    * @returns {TFeature[]}
    */
-  _toMapCrsFeatures (features) {
+  _toMapCrsFeatures(features) {
     if (!this.crsProjection) {
       return features
     }
-    features.forEach(feature => {
+    features.forEach((feature) => {
       feature.geometry = this.coordinates.geojsonFromLngLat(feature.geometry)
     })
     return features
@@ -445,8 +495,18 @@ export default class MapLibreProvider extends MapProvider {
    * @param {number} [pixelRatio] - defaults to the map's current pixel ratio
    * @returns {Promise<void>}
    */
-  async addSymbolsToMap (symbolConfigs, mapStyle, symbolRegistry, pixelRatio = this.map.getPixelRatio() || 1) {
-    return this.symbolImages.registerSymbols(symbolConfigs, mapStyle, symbolRegistry, pixelRatio)
+  async addSymbolsToMap(
+    symbolConfigs,
+    mapStyle,
+    symbolRegistry,
+    pixelRatio = this.map.getPixelRatio() || 1
+  ) {
+    return this.symbolImages.registerSymbols(
+      symbolConfigs,
+      mapStyle,
+      symbolRegistry,
+      pixelRatio
+    )
   }
 
   /**
@@ -457,7 +517,7 @@ export default class MapLibreProvider extends MapProvider {
    * @param {SizedSymbolDef} symbolDef - a sized symbol definition (symbolRegistry.getSymbolDef)
    * @returns {{ 'icon-anchor': string, 'icon-offset': number[] }}
    */
-  getSymbolIconLayout (symbolDef) {
+  getSymbolIconLayout(symbolDef) {
     return getSymbolIconLayout(symbolDef)
   }
 
@@ -467,7 +527,7 @@ export default class MapLibreProvider extends MapProvider {
    * @param {string} normalImageId
    * @returns {string|null}
    */
-  getActiveSymbolImageId (normalImageId) {
+  getActiveSymbolImageId(normalImageId) {
     return this.symbolImages?.getActiveImageId(normalImageId) ?? null
   }
 
@@ -477,7 +537,7 @@ export default class MapLibreProvider extends MapProvider {
    * @param {string} normalImageId
    * @returns {string|null}
    */
-  getSelectedSymbolImageId (normalImageId) {
+  getSelectedSymbolImageId(normalImageId) {
     return this.symbolImages?.getSelectedImageId(normalImageId) ?? null
   }
 
@@ -491,8 +551,18 @@ export default class MapLibreProvider extends MapProvider {
    * @param {number} [pixelRatio] - defaults to the map's current pixel ratio
    * @returns {Promise<void>}
    */
-  async addPatternsToMap (patternConfigs, mapStyleId, patternRegistry, pixelRatio = this.map.getPixelRatio() || 1) {
-    return this.patternImages.registerPatterns(patternConfigs, mapStyleId, patternRegistry, pixelRatio)
+  async addPatternsToMap(
+    patternConfigs,
+    mapStyleId,
+    patternRegistry,
+    pixelRatio = this.map.getPixelRatio() || 1
+  ) {
+    return this.patternImages.registerPatterns(
+      patternConfigs,
+      mapStyleId,
+      patternRegistry,
+      pixelRatio
+    )
   }
 
   // ==========================
@@ -504,7 +574,7 @@ export default class MapLibreProvider extends MapProvider {
    *
    * @returns {string}
    */
-  getAreaDimensions () {
+  getAreaDimensions() {
     const { LngLatBounds } = this.maplibreModule
     return getAreaDimensions(getPaddedBounds(LngLatBounds, this.map)) // Use padded bounds
   }
@@ -516,8 +586,11 @@ export default class MapLibreProvider extends MapProvider {
    * @param {[number, number]} to - End coordinates in the map's CRS.
    * @returns {string}
    */
-  getCardinalMove (from, to) {
-    return getCardinalMove(this.coordinates.toLngLat(from), this.coordinates.toLngLat(to))
+  getCardinalMove(from, to) {
+    return getCardinalMove(
+      this.coordinates.toLngLat(from),
+      this.coordinates.toLngLat(to)
+    )
   }
 
   /**
@@ -525,7 +598,7 @@ export default class MapLibreProvider extends MapProvider {
    *
    * @returns {number}
    */
-  getResolution () {
+  getResolution() {
     if (this.crs === BNG_CRS) {
       return BNG_RESOLUTION_AT_ZOOM_0 / 2 ** this.map.getZoom()
     }
@@ -538,7 +611,7 @@ export default class MapLibreProvider extends MapProvider {
    * @param {[number, number]} coords - Map coordinates in the map's CRS.
    * @returns {{ x: number, y: number }} Screen pixel position.
    */
-  mapToScreen (coords) {
+  mapToScreen(coords) {
     return this.map.project(this.coordinates.toLngLat(coords))
   }
 
@@ -548,7 +621,7 @@ export default class MapLibreProvider extends MapProvider {
    * @param {{ x: number, y: number }} point - Screen pixel position.
    * @returns {[number, number]} Map coordinates in the map's CRS.
    */
-  screenToMap (point) {
+  screenToMap(point) {
     const { lng, lat } = this.map.unproject([point.x, point.y])
     return this.coordinates.fromLngLat([lng, lat])
   }
@@ -560,7 +633,7 @@ export default class MapLibreProvider extends MapProvider {
    * @param {T} geojson - A GeoJSON FeatureCollection, Feature or geometry.
    * @returns {T}
    */
-  geojsonToLngLat (geojson) {
+  geojsonToLngLat(geojson) {
     return this.coordinates.geojsonToLngLat(geojson)
   }
 
@@ -571,7 +644,7 @@ export default class MapLibreProvider extends MapProvider {
    * @param {T} geojson - A GeoJSON FeatureCollection, Feature or geometry.
    * @returns {T}
    */
-  geojsonFromLngLat (geojson) {
+  geojsonFromLngLat(geojson) {
     return this.coordinates.geojsonFromLngLat(geojson)
   }
 }

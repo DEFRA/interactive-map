@@ -6,7 +6,7 @@
  */
 
 class EventBus {
-  constructor () {
+  constructor() {
     /** @type {Record<string, EventHandler[]>} */
     this.events = {}
     /** @type {Record<string, unknown[]>} */
@@ -22,7 +22,7 @@ class EventBus {
    * @param {EventHandler} handler
    * @returns {this}
    */
-  on (eventName, handler) {
+  on(eventName, handler) {
     if (!this.events[eventName]) {
       this.events[eventName] = []
     }
@@ -47,7 +47,7 @@ class EventBus {
    * @param {EventHandler} handler
    * @returns {this}
    */
-  once (eventName, handler) {
+  once(eventName, handler) {
     /** @param {...unknown} args */
     const wrapper = (...args) => {
       this.off(eventName, wrapper)
@@ -63,12 +63,14 @@ class EventBus {
    * @param {EventHandler} [handler]
    * @returns {this}
    */
-  off (eventName, handler) {
+  off(eventName, handler) {
     if (!this.events[eventName]) {
       return this
     }
     if (handler) {
-      this.events[eventName] = this.events[eventName].filter(h => h !== handler)
+      this.events[eventName] = this.events[eventName].filter(
+        (h) => h !== handler
+      )
     } else {
       this.events[eventName] = []
     }
@@ -82,12 +84,12 @@ class EventBus {
    * @param {...unknown} args
    * @returns {this}
    */
-  emit (eventName, ...args) {
+  emit(eventName, ...args) {
     if (!this.events[eventName]) {
       return this
     }
 
-    this.events[eventName].forEach(handler => {
+    this.events[eventName].forEach((handler) => {
       try {
         handler(...args)
       } catch (error) {
@@ -110,7 +112,7 @@ class EventBus {
    * @param {...unknown} args
    * @returns {this}
    */
-  emitWhenReady (eventName, ...args) {
+  emitWhenReady(eventName, ...args) {
     if (!this.events[eventName] || this.events[eventName].length === 0) {
       this._queued[eventName] = args
       return this
@@ -129,7 +131,7 @@ class EventBus {
    * @param {...unknown} args
    * @returns {() => EventBus} A function to remove the listener for the `Required` event.
    */
-  emitWhenRequested (eventName, ...args) {
+  emitWhenRequested(eventName, ...args) {
     const eventRequestedName = `${eventName}Requested`
     const eventReadyName = `${eventName}Ready`
     const handleOnRequired = () => this.emit(eventReadyName, ...args)
@@ -152,7 +154,7 @@ class EventBus {
    * @param {EventHandler} eventHandler
    * @returns {this}
    */
-  requestOnce (eventName, eventHandler) {
+  requestOnce(eventName, eventHandler) {
     const eventRequestedName = `${eventName}Requested`
     const eventReadyName = `${eventName}Ready`
     // Note - must register the once listener before emitting the requested event,
@@ -165,7 +167,7 @@ class EventBus {
   /**
    * Remove all handlers and clear any queued events.
    */
-  destroy () {
+  destroy() {
     this.events = {}
     this._queued = {}
   }
@@ -176,7 +178,7 @@ class EventBus {
  *
  * @returns {EventBus}
  */
-export function createEventBus () {
+export function createEventBus() {
   return new EventBus()
 }
 

@@ -135,14 +135,18 @@
  * @param {InteractPluginOptions} [options]
  * @returns {InteractPlugin}
  */
-export default function createPlugin (options = {}) {
+export default function createPlugin(options = {}) {
   // Cast: the methods are added when the map is ready (see PluginInits.jsx)
   return /** @type {InteractPlugin} */ ({
     ...options,
     // Fixed props
     id: 'interact',
     load: async () => {
-      const module = (await import(/* webpackChunkName: "im-interact-plugin" */ './manifest.js')).manifest
+      const module = (
+        await import(
+          /* webpackChunkName: "im-interact-plugin" */ './manifest.js'
+        )
+      ).manifest
       return module
     }
   })

@@ -7,18 +7,28 @@ jest.mock('../../../utils/stringToKebab', () => ({
 
 jest.mock('../Tooltip/Tooltip', () => ({
   Tooltip: ({ label, description, children }) => (
-    <div data-testid='tooltip' data-label={label} data-description={description}>{children}</div>
+    <div
+      data-testid="tooltip"
+      data-label={label}
+      data-description={description}
+    >
+      {children}
+    </div>
   )
 }))
 
 jest.mock('../Icon/Icon', () => ({
   Icon: ({ id, svgContent }) => (
-    <svg data-testid={id || 'custom-icon'} data-svg={svgContent} aria-hidden='true' />
+    <svg
+      data-testid={id || 'custom-icon'}
+      data-svg={svgContent}
+      aria-hidden="true"
+    />
   )
 }))
 
 jest.mock('../../renderer/SlotRenderer', () => ({
-  SlotRenderer: ({ slot }) => <div data-testid='slot' data-slot={slot} />
+  SlotRenderer: ({ slot }) => <div data-testid="slot" data-slot={slot} />
 }))
 
 jest.mock('../PopupMenu/PopupMenu', () => ({
@@ -32,46 +42,85 @@ jest.mock('../PopupMenu/PopupMenu', () => ({
       selectedIndex = items.length - 1
     }
     return (
-      <div id={popupMenuId} hidden={!isOpen} data-testid='popup-menu' data-start-pos={String(startPos)} data-selected-index={String(selectedIndex)} data-has-rect={String(!!buttonRect)}>
-        {isOpen && items?.map((item, i) => <div key={i} data-testid={`menu-item-${i}`}>{item.label}</div>)}
+      <div
+        id={popupMenuId}
+        hidden={!isOpen}
+        data-testid="popup-menu"
+        data-start-pos={String(startPos)}
+        data-selected-index={String(selectedIndex)}
+        data-has-rect={String(!!buttonRect)}
+      >
+        {isOpen &&
+          items?.map((item, i) => (
+            <div key={i} data-testid={`menu-item-${i}`}>
+              {item.label}
+            </div>
+          ))}
       </div>
     )
   }
 }))
 
-jest.mock('../../store/configContext', () => ({ useConfig: () => ({ id: 'app' }) }))
+jest.mock('../../store/configContext', () => ({
+  useConfig: () => ({ id: 'app' })
+}))
 
 const mockButtonRefs = { current: {} }
-jest.mock('../../store/appContext', () => ({ useApp: () => ({ buttonRefs: mockButtonRefs }) }))
+jest.mock('../../store/appContext', () => ({
+  useApp: () => ({ buttonRefs: mockButtonRefs })
+}))
 
 describe('MapButton', () => {
   beforeEach(() => {
     mockButtonRefs.current = {}
     Element.prototype.getBoundingClientRect = jest.fn(() => ({
-      toJSON: () => ({ top: 0, left: 0, bottom: 0, right: 0, width: 0, height: 0 })
+      toJSON: () => ({
+        top: 0,
+        left: 0,
+        bottom: 0,
+        right: 0,
+        width: 0,
+        height: 0
+      })
     }))
   })
 
-  const renderButton = (props = {}) => render(<MapButton buttonId='Test' iconId='icon' label='Label' {...props} />)
+  const renderButton = (props = {}) =>
+    render(<MapButton buttonId="Test" iconId="icon" label="Label" {...props} />)
   const getButton = () => screen.getByRole('button')
 
   it.each([
-    [{ buttonId: 'My Button', variant: 'primary', showLabel: true }, ['im-c-map-button', 'im-c-map-button--my-button', 'im-c-map-button--primary', 'im-c-map-button--with-label']],
+    [
+      { buttonId: 'My Button', variant: 'primary', showLabel: true },
+      [
+        'im-c-map-button',
+        'im-c-map-button--my-button',
+        'im-c-map-button--primary',
+        'im-c-map-button--with-label'
+      ]
+    ],
     [{ iconId: null, iconSvgContent: '<circle />' }, []]
   ])('renders button variations and classes', (props, expectedClasses) => {
     renderButton(props)
     const button = getButton()
-    expectedClasses.forEach(cls => expect(button).toHaveClass(cls))
-    if (props.iconSvgContent) expect(screen.getByTestId('custom-icon')).toHaveAttribute('data-svg', props.iconSvgContent)
+    expectedClasses.forEach((cls) => expect(button).toHaveClass(cls))
+    if (props.iconSvgContent) {
+      expect(screen.getByTestId('custom-icon')).toHaveAttribute(
+        'data-svg',
+        props.iconSvgContent
+      )
+    }
   })
 
   it('wraps in Tooltip when showLabel is false', () => {
     renderButton({ showLabel: false })
     expect(screen.getByTestId('tooltip')).toHaveAttribute('data-label', 'Label')
-    expect(screen.getByTestId('tooltip')).not.toHaveAttribute('data-description')
+    expect(screen.getByTestId('tooltip')).not.toHaveAttribute(
+      'data-description'
+    )
   })
 
-  it('has no Tooltip when the label is shown and there\'s no description', () => {
+  it("has no Tooltip when the label is shown and there's no description", () => {
     renderButton({ showLabel: true })
     expect(screen.queryByTestId('tooltip')).toBeNull()
   })
@@ -82,25 +131,40 @@ describe('MapButton', () => {
   })
 
   it('handles panelId aria attributes', () => {
-    renderButton({ panelId: 'Settings', idPrefix: 'prefix', isDisabled: true, isPanelOpen: false })
+    renderButton({
+      panelId: 'Settings',
+      idPrefix: 'prefix',
+      isDisabled: true,
+      isPanelOpen: false
+    })
     const button = getButton()
     expect(button).toHaveAttribute('aria-disabled', 'true')
     expect(button).toHaveAttribute('aria-expanded', 'false')
     expect(button).not.toHaveAttribute('aria-pressed')
     expect(button).toHaveAttribute('aria-controls', 'prefix-panel-settings')
     expect(button).not.toHaveAttribute('aria-haspopup')
-    expect(screen.getByTestId('slot')).toHaveAttribute('data-slot', 'test-button')
+    expect(screen.getByTestId('slot')).toHaveAttribute(
+      'data-slot',
+      'test-button'
+    )
   })
 
   it('sets aria-haspopup="dialog" when the controlled panel is a dialog', () => {
-    renderButton({ panelId: 'Settings', idPrefix: 'prefix', panelRole: 'dialog' })
+    renderButton({
+      panelId: 'Settings',
+      idPrefix: 'prefix',
+      panelRole: 'dialog'
+    })
     expect(getButton()).toHaveAttribute('aria-haspopup', 'dialog')
   })
 
-  it.each(['complementary', 'region'])('sets no aria-haspopup when the controlled panel role is %s', (panelRole) => {
-    renderButton({ panelId: 'Settings', idPrefix: 'prefix', panelRole })
-    expect(getButton()).not.toHaveAttribute('aria-haspopup')
-  })
+  it.each(['complementary', 'region'])(
+    'sets no aria-haspopup when the controlled panel role is %s',
+    (panelRole) => {
+      renderButton({ panelId: 'Settings', idPrefix: 'prefix', panelRole })
+      expect(getButton()).not.toHaveAttribute('aria-haspopup')
+    }
+  )
 
   it.each([
     [{ isPressed: true }, 'true'],
@@ -133,8 +197,15 @@ describe('MapButton', () => {
   })
 
   it('prefers a controlled panel/popup id over ariaControls', () => {
-    renderButton({ panelId: 'Settings', idPrefix: 'prefix', ariaControls: 'ignored' })
-    expect(getButton()).toHaveAttribute('aria-controls', 'prefix-panel-settings')
+    renderButton({
+      panelId: 'Settings',
+      idPrefix: 'prefix',
+      ariaControls: 'ignored'
+    })
+    expect(getButton()).toHaveAttribute(
+      'aria-controls',
+      'prefix-panel-settings'
+    )
   })
 
   it('handles click events', () => {
@@ -158,7 +229,7 @@ describe('MapButton', () => {
   })
 
   it('does not store ref if buttonId falsy', () => {
-    render(<MapButton buttonId={null} iconId='icon' label='Label' />)
+    render(<MapButton buttonId={null} iconId="icon" label="Label" />)
     expect(mockButtonRefs.current).toEqual({})
   })
 
@@ -199,7 +270,10 @@ describe('MapButton', () => {
 
     fireEvent.click(button)
     expect(button).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByTestId('popup-menu')).toHaveAttribute('data-start-pos', 'null')
+    expect(screen.getByTestId('popup-menu')).toHaveAttribute(
+      'data-start-pos',
+      'null'
+    )
 
     fireEvent.click(button)
     expect(button).toHaveAttribute('aria-expanded', 'false')
@@ -228,20 +302,20 @@ describe('MapButton', () => {
     preventDefaultSpy.mockRestore()
   })
 
-  it.each([
-    ['Enter'],
-    ['Escape']
-  ])('does not prevent default on keyDown for key %s', (key) => {
-    renderButton({ menuItems: [{ label: 'Item' }] })
-    const button = getButton()
+  it.each([['Enter'], ['Escape']])(
+    'does not prevent default on keyDown for key %s',
+    (key) => {
+      renderButton({ menuItems: [{ label: 'Item' }] })
+      const button = getButton()
 
-    const event = createEvent.keyDown(button, { key })
-    const preventDefaultSpy = jest.spyOn(event, 'preventDefault')
+      const event = createEvent.keyDown(button, { key })
+      const preventDefaultSpy = jest.spyOn(event, 'preventDefault')
 
-    fireEvent(button, event)
-    expect(preventDefaultSpy).not.toHaveBeenCalled()
-    preventDefaultSpy.mockRestore()
-  })
+      fireEvent(button, event)
+      expect(preventDefaultSpy).not.toHaveBeenCalled()
+      preventDefaultSpy.mockRestore()
+    }
+  )
 
   it('does not prevent default on keyDown for arrow keys without menu', () => {
     renderButton()
@@ -258,14 +332,20 @@ describe('MapButton', () => {
   it('passes buttonRect to popup menu on open', () => {
     renderButton({ menuItems: [{ label: 'Item' }] })
     fireEvent.click(getButton())
-    expect(screen.getByTestId('popup-menu')).toHaveAttribute('data-has-rect', 'true')
+    expect(screen.getByTestId('popup-menu')).toHaveAttribute(
+      'data-has-rect',
+      'true'
+    )
   })
 
   it('captureMenuRect returns early when buttonRef is not stored', () => {
     renderButton({ menuItems: [{ label: 'Item' }] })
     mockButtonRefs.current = {}
     fireEvent.click(getButton())
-    expect(screen.getByTestId('popup-menu')).toHaveAttribute('data-has-rect', 'false')
+    expect(screen.getByTestId('popup-menu')).toHaveAttribute(
+      'data-has-rect',
+      'false'
+    )
   })
 
   it('does nothing for arrow keys when no menu', () => {
@@ -310,20 +390,26 @@ describe('MapButton', () => {
   })
 
   it('renders no Icon when iconId, iconSvgContent and menuItems are all absent', () => {
-    render(<MapButton buttonId='Test' label='Label' />)
+    render(<MapButton buttonId="Test" label="Label" />)
     expect(screen.queryByRole('img', { hidden: true })).toBeNull()
     expect(screen.queryByTestId('icon')).toBeNull()
   })
 
-  it('shows the label and description as the tooltip when the label isn\'t shown', () => {
+  it("shows the label and description as the tooltip when the label isn't shown", () => {
     renderButton({ showLabel: false, description: 'Zoom in to use snap' })
     expect(screen.getByTestId('tooltip')).toHaveAttribute('data-label', 'Label')
-    expect(screen.getByTestId('tooltip')).toHaveAttribute('data-description', 'Zoom in to use snap')
+    expect(screen.getByTestId('tooltip')).toHaveAttribute(
+      'data-description',
+      'Zoom in to use snap'
+    )
   })
 
   it('shows only the description as the tooltip when the label is shown', () => {
     renderButton({ showLabel: true, description: 'Zoom in to use snap' })
     expect(screen.getByTestId('tooltip')).not.toHaveAttribute('data-label')
-    expect(screen.getByTestId('tooltip')).toHaveAttribute('data-description', 'Zoom in to use snap')
+    expect(screen.getByTestId('tooltip')).toHaveAttribute(
+      'data-description',
+      'Zoom in to use snap'
+    )
   })
 })

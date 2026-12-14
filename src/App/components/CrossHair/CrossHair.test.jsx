@@ -4,7 +4,9 @@ import { CrossHair } from './CrossHair.jsx'
 import { useCrossHair } from '../../hooks/useCrossHairAPI.js'
 
 jest.mock('../../hooks/useCrossHairAPI', () => ({ useCrossHair: jest.fn() }))
-jest.mock('../../store/configContext', () => ({ useConfig: jest.fn(() => ({ id: 'testApp' })) }))
+jest.mock('../../store/configContext', () => ({
+  useConfig: jest.fn(() => ({ id: 'testApp' }))
+}))
 
 describe('CrossHair', () => {
   const crossHairRef = React.createRef()
@@ -22,7 +24,10 @@ describe('CrossHair', () => {
       }
     })
     const { container } = render(<CrossHair />)
-    return { button: container.querySelector('button'), svg: container.querySelector('svg') }
+    return {
+      button: container.querySelector('button'),
+      svg: container.querySelector('svg')
+    }
   }
 
   it('renders visible active marker when pinned', () => {

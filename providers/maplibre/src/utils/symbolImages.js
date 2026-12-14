@@ -49,7 +49,7 @@ const yAnchor = (ay) => {
 export const anchorToMaplibre = ([ax, ay]) => {
   const x = xAnchor(ax)
   const y = yAnchor(ay)
-  return (y + (x && y ? '-' : '') + x) || 'center'
+  return y + (x && y ? '-' : '') + x || 'center'
 }
 
 // The discrete fraction (0, 0.5 or 1) icon-anchor actually renders a given axis at — the
@@ -60,8 +60,12 @@ export const anchorToMaplibre = ([ax, ay]) => {
  * @returns {number}
  */
 const discreteFraction = (fraction) => {
-  if (fraction <= ANCHOR_LOW) { return 0 }
-  if (fraction >= ANCHOR_HIGH) { return 1 }
+  if (fraction <= ANCHOR_LOW) {
+    return 0
+  }
+  if (fraction >= ANCHOR_HIGH) {
+    return 1
+  }
   return ANCHOR_CENTRE
 }
 
@@ -85,7 +89,7 @@ const round2dp = (value) => Math.round(value * HUNDREDTHS) / HUNDREDTHS
  * @returns {number[]} [offsetX, offsetY] in pixels, for the icon-offset layout property
  */
 export const anchorToMaplibreOffset = ([ax, ay], viewBox) => {
-  const [,, width, height] = viewBox.split(' ').map(Number)
+  const [, , width, height] = viewBox.split(' ').map(Number)
   return [
     round2dp((discreteFraction(ax) - ax) * width),
     round2dp((discreteFraction(ay) - ay) * height)
@@ -120,7 +124,7 @@ export class SymbolImageVariants {
   recentImageSets = new RecentImageSets()
 
   /** @param {MaplibreMap} map - MapLibre map instance */
-  constructor (map) {
+  constructor(map) {
     this.map = map
   }
 
@@ -130,7 +134,7 @@ export class SymbolImageVariants {
    * @param {string} normalId
    * @returns {string | null}
    */
-  getActiveImageId (normalId) {
+  getActiveImageId(normalId) {
     return this.activeImageIds.get(normalId) ?? null
   }
 
@@ -140,12 +144,12 @@ export class SymbolImageVariants {
    * @param {string} normalId
    * @returns {string | null}
    */
-  getSelectedImageId (normalId) {
+  getSelectedImageId(normalId) {
     return this.selectedImageIds.get(normalId) ?? null
   }
 
   /** @param {string} imageId */
-  removeImage (imageId) {
+  removeImage(imageId) {
     if (this.map.hasImage(imageId)) {
       this.map.removeImage(imageId)
     }
@@ -164,28 +168,45 @@ export class SymbolImageVariants {
    * @param {number} pixelRatio - Device pixel ratio × map size scale factor
    * @returns {Promise<void>}
    */
-  async registerSymbols (styleArray, mapStyle, symbolRegistry, pixelRatio) {
+  async registerSymbols(styleArray, mapStyle, symbolRegistry, pixelRatio) {
     const { map } = this
-    const imageIds = await Promise.all(styleArray.map(async (config) => {
-      const variantIds = symbolRegistry.getSymbolImageIds(config, mapStyle, pixelRatio)
-      if (!variantIds) {
-        return []
-      }
-      this.activeImageIds.set(variantIds.normal, variantIds.active)
-      this.selectedImageIds.set(variantIds.normal, variantIds.selected)
-      const variants = /** @type {['normal' | 'active' | 'selected', string][]} */ (Object.entries(variantIds))
-      await Promise.all(variants.map(async ([variant, imageId]) => {
-        if (map.hasImage(imageId)) {
-          return
+    const imageIds = await Promise.all(
+      styleArray.map(async (config) => {
+        const variantIds = symbolRegistry.getSymbolImageIds(
+          config,
+          mapStyle,
+          pixelRatio
+        )
+        if (!variantIds) {
+          return []
         }
-        const result = await symbolRegistry.rasteriseSymbolImage(config, mapStyle, variant, pixelRatio)
-        if (result && !map.hasImage(result.imageId)) {
-          map.addImage(result.imageId, result.imageData, { pixelRatio })
-        }
-      }))
-      return Object.values(variantIds)
-    }))
-    this.recentImageSets.add(`${mapStyle?.id}|${pixelRatio}`, imageIds.flat())
+        this.activeImageIds.set(variantIds.normal, variantIds.active)
+        this.selectedImageIds.set(variantIds.normal, variantIds.selected)
+        const variants =
+          /** @type {['normal' | 'active' | 'selected', string][]} */ (
+            Object.entries(variantIds)
+          )
+        await Promise.all(
+          variants.map(async ([variant, imageId]) => {
+            if (map.hasImage(imageId)) {
+              return
+            }
+            const result = await symbolRegistry.rasteriseSymbolImage(
+              config,
+              mapStyle,
+              variant,
+              pixelRatio
+            )
+            if (result && !map.hasImage(result.imageId)) {
+              map.addImage(result.imageId, result.imageData, { pixelRatio })
+            }
+          })
+        )
+        return Object.values(variantIds)
+      })
+    )
+    this.recentImageSets
+      .add(`${mapStyle?.id}|${pixelRatio}`, imageIds.flat())
       .forEach((imageId) => this.removeImage(imageId))
   }
 }

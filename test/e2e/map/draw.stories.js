@@ -2,7 +2,12 @@
 // the keyboard, where Enter places a vertex at the crosshair in the map's centre and the arrow keys
 // pan the map under it, and with the Add point button that opening the map controls shows.
 import createDrawPlugin from '../../../plugins/draw/src/index.js'
-import { getMap, mountMap, once as onceWithoutTimeout, nextMoveEnd } from '../support/mountMap.js'
+import {
+  getMap,
+  mountMap,
+  once as onceWithoutTimeout,
+  nextMoveEnd
+} from '../support/mountMap.js'
 // Last import: eslint-plugin-storybook's await-interactions rule only checks a file whose last
 // import is from storybook/test
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
@@ -16,17 +21,25 @@ export default {
     const container = mountMap({ plugins: [drawPlugin] })
     container.drawPlugin = drawPlugin
     // Listened for as soon as the map exists, so it can't be missed
-    container.drawReady = container.mapCreated.then(map => onceWithoutTimeout(map, 'draw:ready'))
+    container.drawReady = container.mapCreated.then((map) =>
+      onceWithoutTimeout(map, 'draw:ready')
+    )
     return container
   }
 }
 
 // Resolves with the payload of the next `eventName` the map emits. Rejects, naming the event, if it
 // doesn't come, rather than leaving the story to time out without saying what it was waiting for.
-const once = (map, eventName, timeout = 10000) => Promise.race([
-  onceWithoutTimeout(map, eventName),
-  new Promise((resolve, reject) => setTimeout(() => reject(new Error(`No ${eventName} event in ${timeout}ms`)), timeout))
-])
+const once = (map, eventName, timeout = 10000) =>
+  Promise.race([
+    onceWithoutTimeout(map, eventName),
+    new Promise((resolve, reject) =>
+      setTimeout(
+        () => reject(new Error(`No ${eventName} event in ${timeout}ms`)),
+        timeout
+      )
+    )
+  ])
 
 // The map, once the draw plugin is ready, and the plugin
 const getDraw = async (canvasElement) => {
@@ -41,14 +54,22 @@ const CENTER = [-2.464, 54.558] // The map's centre, from mountMap
 // vertex or midpoint nearest the centre, but not one exactly on it.
 const SQUARE = {
   type: 'Polygon',
-  coordinates: [[
-    [-2.4641, 54.5579], [-2.4621, 54.5579], [-2.4621, 54.5589], [-2.4641, 54.5589], [-2.4641, 54.5579]
-  ]]
+  coordinates: [
+    [
+      [-2.4641, 54.5579],
+      [-2.4621, 54.5579],
+      [-2.4621, 54.5589],
+      [-2.4641, 54.5589],
+      [-2.4641, 54.5579]
+    ]
+  ]
 }
 const SOUTH_WEST = SQUARE.coordinates[0][0]
 
 const focusMap = async (canvas) => {
-  const viewport = canvas.getByRole('application', { name: 'Interactive map application' })
+  const viewport = canvas.getByRole('application', {
+    name: 'Interactive map application'
+  })
   viewport.focus()
   await expect(viewport).toHaveFocus()
   return viewport
@@ -66,14 +87,21 @@ const button = (canvas, name) => canvas.queryByRole('button', { name })
 
 // The ids of the features the draw plugin is showing on the map, not counting its editing
 // handles. A feature crossing tiles is found once per tile.
-const drawnIds = (engineMap) => [...new Set(['mapbox-gl-draw-cold', 'mapbox-gl-draw-hot']
-  .flatMap(source => engineMap.querySourceFeatures(source))
-  .filter(feature => feature.properties.meta === 'feature')
-  .map(feature => feature.properties.id))].sort()
+const drawnIds = (engineMap) =>
+  [
+    ...new Set(
+      ['mapbox-gl-draw-cold', 'mapbox-gl-draw-hot']
+        .flatMap((source) => engineMap.querySourceFeatures(source))
+        .filter((feature) => feature.properties.meta === 'feature')
+        .map((feature) => feature.properties.id)
+    )
+  ].sort()
 
 // The draw buttons are disabled with aria-disabled, so they stay focusable
-const expectEnabled = (element) => expect(element).not.toHaveAttribute('aria-disabled', 'true')
-const expectDisabled = (element) => expect(element).toHaveAttribute('aria-disabled', 'true')
+const expectEnabled = (element) =>
+  expect(element).not.toHaveAttribute('aria-disabled', 'true')
+const expectDisabled = (element) =>
+  expect(element).toHaveAttribute('aria-disabled', 'true')
 
 const appRoot = (canvasElement) => canvasElement.querySelector('.im-o-app')
 
@@ -85,7 +113,10 @@ export const DrawPolygonWithKeyboard = {
     await step('newPolygon starts a draw session', async () => {
       const started = once(map, 'draw:started')
       draw.newPolygon('field-1')
-      await expect(await started).toEqual({ mode: 'draw_polygon', featureId: 'field-1' })
+      await expect(await started).toEqual({
+        mode: 'draw_polygon',
+        featureId: 'field-1'
+      })
       await waitFor(() => expect(button(canvas, 'Done')).toBeVisible())
       await expectDisabled(button(canvas, 'Done'))
       await expect(button(canvas, 'Cancel')).toBeVisible()
@@ -93,19 +124,22 @@ export const DrawPolygonWithKeyboard = {
       await expect(appRoot(canvasElement)).toHaveClass('im-o-app--mode-draw')
     })
 
-    await step('Enter places a vertex at the crosshair, and Undo takes it away', async () => {
-      await focusMap(canvas)
-      await userEvent.keyboard('{Enter}')
-      await waitFor(() => expectEnabled(button(canvas, 'Undo')))
-      await userEvent.click(button(canvas, 'Undo'))
-      // Nothing left to undo
-      await waitFor(() => expectDisabled(button(canvas, 'Undo')))
-      await focusMap(canvas)
-      // A placement straight after Undo is ignored, so its click can't also count on the map
-      await pan(map, 'ArrowUp')
-      await userEvent.keyboard('{Enter}')
-      await waitFor(() => expectEnabled(button(canvas, 'Undo')))
-    })
+    await step(
+      'Enter places a vertex at the crosshair, and Undo takes it away',
+      async () => {
+        await focusMap(canvas)
+        await userEvent.keyboard('{Enter}')
+        await waitFor(() => expectEnabled(button(canvas, 'Undo')))
+        await userEvent.click(button(canvas, 'Undo'))
+        // Nothing left to undo
+        await waitFor(() => expectDisabled(button(canvas, 'Undo')))
+        await focusMap(canvas)
+        // A placement straight after Undo is ignored, so its click can't also count on the map
+        await pan(map, 'ArrowUp')
+        await userEvent.keyboard('{Enter}')
+        await waitFor(() => expectEnabled(button(canvas, 'Undo')))
+      }
+    )
 
     await step('Undo takes away the last vertex', async () => {
       await pan(map, 'ArrowRight')
@@ -113,18 +147,23 @@ export const DrawPolygonWithKeyboard = {
       const invalid = once(map, 'draw:geometryinvalid')
       await userEvent.click(button(canvas, 'Undo'))
       // Back to one vertex, short of a polygon's three
-      await expect((await invalid).feature.geometry.coordinates[0]).toHaveLength(1)
+      await expect(
+        (await invalid).feature.geometry.coordinates[0]
+      ).toHaveLength(1)
     })
 
-    await step('Three vertices make a polygon that can be finished', async () => {
-      await focusMap(canvas)
-      await pan(map, 'ArrowDown')
-      await userEvent.keyboard('{Enter}')
-      await expectDisabled(button(canvas, 'Done'))
-      await pan(map, 'ArrowLeft')
-      await userEvent.keyboard('{Enter}')
-      await waitFor(() => expectEnabled(button(canvas, 'Done')))
-    })
+    await step(
+      'Three vertices make a polygon that can be finished',
+      async () => {
+        await focusMap(canvas)
+        await pan(map, 'ArrowDown')
+        await userEvent.keyboard('{Enter}')
+        await expectDisabled(button(canvas, 'Done'))
+        await pan(map, 'ArrowLeft')
+        await userEvent.keyboard('{Enter}')
+        await waitFor(() => expectEnabled(button(canvas, 'Done')))
+      }
+    )
 
     await step('Done creates the polygon and ends the session', async () => {
       const created = once(map, 'draw:created')
@@ -134,9 +173,15 @@ export const DrawPolygonWithKeyboard = {
       await expect(feature.geometry.type).toBe('Polygon')
       // Three vertices, without the undone one, and the first again to close the ring
       await expect(feature.geometry.coordinates[0]).toHaveLength(4)
-      await expect(feature.geometry.coordinates[0][0]).toEqual(feature.geometry.coordinates[0][3])
-      await waitFor(() => expect(button(canvas, 'Done')).not.toBeInTheDocument())
-      await expect(appRoot(canvasElement)).not.toHaveClass('im-o-app--mode-draw')
+      await expect(feature.geometry.coordinates[0][0]).toEqual(
+        feature.geometry.coordinates[0][3]
+      )
+      await waitFor(() =>
+        expect(button(canvas, 'Done')).not.toBeInTheDocument()
+      )
+      await expect(appRoot(canvasElement)).not.toHaveClass(
+        'im-o-app--mode-draw'
+      )
       await waitFor(() => expect(drawnIds(map.engineMap)).toEqual(['field-1']))
     })
   }
@@ -150,11 +195,16 @@ export const DrawLineWithAddPointButton = {
     draw.newLine('path-1')
     await waitFor(() => expect(button(canvas, 'Cancel')).toBeVisible())
 
-    await step('Opening the map controls shows the Add point button', async () => {
-      await expect(button(canvas, 'Add point')).not.toBeInTheDocument()
-      await userEvent.click(canvas.getByRole('button', { name: 'Map controls' }))
-      await waitFor(() => expect(button(canvas, 'Add point')).toBeVisible())
-    })
+    await step(
+      'Opening the map controls shows the Add point button',
+      async () => {
+        await expect(button(canvas, 'Add point')).not.toBeInTheDocument()
+        await userEvent.click(
+          canvas.getByRole('button', { name: 'Map controls' })
+        )
+        await waitFor(() => expect(button(canvas, 'Add point')).toBeVisible())
+      }
+    )
 
     await step('Add point places vertices, panning between them', async () => {
       await userEvent.click(button(canvas, 'Add point'))
@@ -172,7 +222,9 @@ export const DrawLineWithAddPointButton = {
       await expect(feature.geometry.type).toBe('LineString')
       await expect(feature.geometry.coordinates).toHaveLength(2)
       // The first vertex is west of the second
-      await expect(feature.geometry.coordinates[0][0]).toBeLessThan(feature.geometry.coordinates[1][0])
+      await expect(feature.geometry.coordinates[0][0]).toBeLessThan(
+        feature.geometry.coordinates[1][0]
+      )
     })
   }
 }
@@ -215,7 +267,9 @@ export const Cancel = {
     const cancelled = once(map, 'draw:cancelled')
     await userEvent.click(button(canvas, 'Cancel'))
     await cancelled
-    await waitFor(() => expect(button(canvas, 'Cancel')).not.toBeInTheDocument())
+    await waitFor(() =>
+      expect(button(canvas, 'Cancel')).not.toBeInTheDocument()
+    )
     await expect(appRoot(canvasElement)).not.toHaveClass('im-o-app--mode-draw')
     await expect(onCreated).not.toHaveBeenCalled()
     await waitFor(() => expect(drawnIds(map.engineMap)).toEqual([]))
@@ -226,7 +280,9 @@ export const Validation = {
   args: {
     // Only shapes east of the map's centre are allowed
     onGeometryChange: ({ feature }) => ({
-      valid: feature.geometry.coordinates[0].every(([lng]) => lng >= CENTER[0] - 0.00001),
+      valid: feature.geometry.coordinates[0].every(
+        ([lng]) => lng >= CENTER[0] - 0.00001
+      ),
       reason: 'Keep the shape east of the centre'
     })
   },
@@ -241,26 +297,37 @@ export const Validation = {
     await pan(map, 'ArrowRight')
     await userEvent.keyboard('{Enter}')
 
-    await step('A shape that fails the check can\'t be finished, and the reason is shown', async () => {
-      const invalid = once(map, 'draw:geometryinvalid')
-      await pan(map, 'ArrowLeft')
-      await pan(map, 'ArrowLeft')
-      await pan(map, 'ArrowDown')
-      await userEvent.keyboard('{Enter}')
-      const payload = await invalid
-      await expect(payload).toMatchObject({ reason: 'Keep the shape east of the centre', source: 'callback' })
-      await expect(await canvas.findByText('Keep the shape east of the centre')).toBeVisible()
-      await expectDisabled(button(canvas, 'Done'))
-    })
+    await step(
+      "A shape that fails the check can't be finished, and the reason is shown",
+      async () => {
+        const invalid = once(map, 'draw:geometryinvalid')
+        await pan(map, 'ArrowLeft')
+        await pan(map, 'ArrowLeft')
+        await pan(map, 'ArrowDown')
+        await userEvent.keyboard('{Enter}')
+        const payload = await invalid
+        await expect(payload).toMatchObject({
+          reason: 'Keep the shape east of the centre',
+          source: 'callback'
+        })
+        await expect(
+          await canvas.findByText('Keep the shape east of the centre')
+        ).toBeVisible()
+        await expectDisabled(button(canvas, 'Done'))
+      }
+    )
 
-    await step('Undoing it and placing the vertex further east passes', async () => {
-      await userEvent.click(button(canvas, 'Undo'))
-      await focusMap(canvas)
-      await pan(map, 'ArrowRight')
-      await pan(map, 'ArrowRight')
-      await userEvent.keyboard('{Enter}')
-      await waitFor(() => expectEnabled(button(canvas, 'Done')))
-    })
+    await step(
+      'Undoing it and placing the vertex further east passes',
+      async () => {
+        await userEvent.click(button(canvas, 'Undo'))
+        await focusMap(canvas)
+        await pan(map, 'ArrowRight')
+        await pan(map, 'ArrowRight')
+        await userEvent.keyboard('{Enter}')
+        await waitFor(() => expectEnabled(button(canvas, 'Done')))
+      }
+    )
   }
 }
 
@@ -280,17 +347,25 @@ export const RejectsSelfIntersection = {
     await pan(map, 'ArrowDown')
     await userEvent.keyboard('{Enter}')
 
-    await step('A vertex whose edge would cross the first edge is rejected', async () => {
-      await pan(map, 'ArrowRight')
-      await pan(map, 'ArrowUp')
-      await pan(map, 'ArrowUp')
-      const invalid = once(map, 'draw:geometryinvalid')
-      await userEvent.keyboard('{Enter}')
-      await expect(await invalid).toMatchObject({ reason: 'Shape must not intersect itself', source: 'rules' })
-      await expect(await canvas.findByText('Shape must not intersect itself')).toBeVisible()
-    })
+    await step(
+      'A vertex whose edge would cross the first edge is rejected',
+      async () => {
+        await pan(map, 'ArrowRight')
+        await pan(map, 'ArrowUp')
+        await pan(map, 'ArrowUp')
+        const invalid = once(map, 'draw:geometryinvalid')
+        await userEvent.keyboard('{Enter}')
+        await expect(await invalid).toMatchObject({
+          reason: 'Shape must not intersect itself',
+          source: 'rules'
+        })
+        await expect(
+          await canvas.findByText('Shape must not intersect itself')
+        ).toBeVisible()
+      }
+    )
 
-    await step('It isn\'t placed: finishing gives the triangle', async () => {
+    await step("It isn't placed: finishing gives the triangle", async () => {
       await waitFor(() => expectEnabled(button(canvas, 'Done')))
       const created = once(map, 'draw:created')
       await userEvent.click(button(canvas, 'Done'))
@@ -308,7 +383,10 @@ export const EditPolygon = {
     await step('editFeature opens the polygon for editing', async () => {
       const started = once(map, 'draw:editstart')
       await expect(draw.editFeature('field-1')).toBe(true)
-      await expect(await started).toEqual({ mode: 'edit_polygon', featureId: 'field-1' })
+      await expect(await started).toEqual({
+        mode: 'edit_polygon',
+        featureId: 'field-1'
+      })
       await waitFor(() => expect(button(canvas, 'Done')).toBeVisible())
       await expect(appRoot(canvasElement)).toHaveClass('im-o-app--mode-draw')
       await expectDisabled(button(canvas, 'Delete point'))
@@ -359,8 +437,12 @@ export const EditPolygon = {
       await expect(ring[0][0]).toBeCloseTo(SOUTH_WEST[0], 6)
       await expect(ring[0][1]).toBeGreaterThan(SOUTH_WEST[1])
       await expect(ring[4]).toEqual(ring[0])
-      await waitFor(() => expect(button(canvas, 'Done')).not.toBeInTheDocument())
-      await expect(appRoot(canvasElement)).not.toHaveClass('im-o-app--mode-draw')
+      await waitFor(() =>
+        expect(button(canvas, 'Done')).not.toBeInTheDocument()
+      )
+      await expect(appRoot(canvasElement)).not.toHaveClass(
+        'im-o-app--mode-draw'
+      )
     })
   }
 }
@@ -383,7 +465,9 @@ export const CancelEdit = {
     const cancelled = once(map, 'draw:cancelled')
     await userEvent.click(button(canvas, 'Cancel'))
     await cancelled
-    await waitFor(() => expect(button(canvas, 'Cancel')).not.toBeInTheDocument())
+    await waitFor(() =>
+      expect(button(canvas, 'Cancel')).not.toBeInTheDocument()
+    )
 
     // The polygon is put back as it was: finishing an edit of it, unchanged, gives the square
     draw.editFeature('field-1')
@@ -403,27 +487,47 @@ export const ManageFeatures = {
       const added = once(map, 'draw:add')
       draw.addFeature({ id: 'field-1', geometry: SQUARE, stroke: '#d4351c' })
       await expect((await added).id).toBe('field-1')
-      draw.addFeature({ id: 'gate-1', geometry: { type: 'Point', coordinates: CENTER } })
+      draw.addFeature({
+        id: 'gate-1',
+        geometry: { type: 'Point', coordinates: CENTER }
+      })
       await waitFor(() => expect(ids()).toEqual(['field-1', 'gate-1']))
     })
 
-    await step('setStyle changes a feature\'s style', async () => {
+    await step("setStyle changes a feature's style", async () => {
       const changed = once(map, 'draw:stylechange')
       await expect(draw.setStyle('field-1', { stroke: '#00703c' })).toBe(true)
-      await expect(await changed).toMatchObject({ featureId: 'field-1', properties: { stroke: '#00703c' } })
-      await expect(draw.setStyle('no-such-feature', { stroke: '#00703c' })).toBe(false)
+      await expect(await changed).toMatchObject({
+        featureId: 'field-1',
+        properties: { stroke: '#00703c' }
+      })
+      await expect(
+        draw.setStyle('no-such-feature', { stroke: '#00703c' })
+      ).toBe(false)
     })
 
-    await step('setProperties adds properties, kept through an edit', async () => {
-      const changed = once(map, 'draw:propertieschange')
-      await expect(draw.setProperties('field-1', { name: 'North field' })).toBe(true)
-      await expect(await changed).toEqual({ featureId: 'field-1', properties: { name: 'North field' } })
+    await step(
+      'setProperties adds properties, kept through an edit',
+      async () => {
+        const changed = once(map, 'draw:propertieschange')
+        await expect(
+          draw.setProperties('field-1', { name: 'North field' })
+        ).toBe(true)
+        await expect(await changed).toEqual({
+          featureId: 'field-1',
+          properties: { name: 'North field' }
+        })
 
-      const edited = once(map, 'draw:edited')
-      draw.editFeature('field-1')
-      await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Done' }))
-      await expect((await edited).properties).toMatchObject({ name: 'North field' })
-    })
+        const edited = once(map, 'draw:edited')
+        draw.editFeature('field-1')
+        await userEvent.click(
+          await within(canvasElement).findByRole('button', { name: 'Done' })
+        )
+        await expect((await edited).properties).toMatchObject({
+          name: 'North field'
+        })
+      }
+    )
 
     await step('deleteFeature removes features', async () => {
       const deleted = once(map, 'draw:delete')
@@ -439,21 +543,60 @@ export const Merge = {
   play: async ({ canvasElement }) => {
     const { map, draw } = await getDraw(canvasElement)
     // Two squares side by side, sharing an edge
-    const west = [[[-2.466, 54.557], [-2.464, 54.557], [-2.464, 54.559], [-2.466, 54.559], [-2.466, 54.557]]]
-    const east = [[[-2.464, 54.557], [-2.462, 54.557], [-2.462, 54.559], [-2.464, 54.559], [-2.464, 54.557]]]
-    draw.addFeature({ id: 'west', geometry: { type: 'Polygon', coordinates: west } })
-    draw.addFeature({ id: 'east', geometry: { type: 'Polygon', coordinates: east } })
-    await waitFor(() => expect(drawnIds(map.engineMap)).toEqual(['east', 'west']))
+    const west = [
+      [
+        [-2.466, 54.557],
+        [-2.464, 54.557],
+        [-2.464, 54.559],
+        [-2.466, 54.559],
+        [-2.466, 54.557]
+      ]
+    ]
+    const east = [
+      [
+        [-2.464, 54.557],
+        [-2.462, 54.557],
+        [-2.462, 54.559],
+        [-2.464, 54.559],
+        [-2.464, 54.557]
+      ]
+    ]
+    draw.addFeature({
+      id: 'west',
+      geometry: { type: 'Polygon', coordinates: west }
+    })
+    draw.addFeature({
+      id: 'east',
+      geometry: { type: 'Polygon', coordinates: east }
+    })
+    await waitFor(() =>
+      expect(drawnIds(map.engineMap)).toEqual(['east', 'west'])
+    )
 
     const merged = once(map, 'draw:merge')
     const feature = draw.merge(['west', 'east'])
     await expect(feature.geometry.type).toBe('Polygon')
-    await expect(await merged).toMatchObject({ originalFeatureIds: ['west', 'east'] })
+    await expect(await merged).toMatchObject({
+      originalFeatureIds: ['west', 'east']
+    })
     // Merging doesn't change the map: that's up to the caller
     await expect(drawnIds(map.engineMap)).toEqual(['east', 'west'])
 
     // Squares apart can't be merged
-    draw.addFeature({ id: 'far', geometry: { type: 'Polygon', coordinates: [[[-2.47, 54.55], [-2.469, 54.55], [-2.469, 54.551], [-2.47, 54.55]]] } })
+    draw.addFeature({
+      id: 'far',
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [-2.47, 54.55],
+            [-2.469, 54.55],
+            [-2.469, 54.551],
+            [-2.47, 54.55]
+          ]
+        ]
+      }
+    })
     await expect(draw.merge(['west', 'far'])).toBeNull()
   }
 }

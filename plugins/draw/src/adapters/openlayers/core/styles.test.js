@@ -4,7 +4,11 @@ import Feature from 'ol/Feature.js'
 import Icon from 'ol/style/Icon.js'
 import { createStyles } from './styles.js'
 import { SIZES } from '../defaults.js'
-import { polygonFeature, lineFeature, pointFeature } from '../__helpers__/harness.js'
+import {
+  polygonFeature,
+  lineFeature,
+  pointFeature
+} from '../__helpers__/harness.js'
 import { SymbolImageCache } from '../../../../../../providers/openlayers/src/utils/symbolImages.js'
 
 const colors = {
@@ -39,8 +43,12 @@ const fakeCanvas = () => {
     save: jest.fn(),
     restore: jest.fn(),
     beginPath: jest.fn(),
-    arc: jest.fn((cx, cy, radius) => { ctx.lastArc = { cx, cy, radius } }),
-    fill: jest.fn(() => fills.push({ ...ctx.lastArc, fillStyle: ctx.fillStyle }))
+    arc: jest.fn((cx, cy, radius) => {
+      ctx.lastArc = { cx, cy, radius }
+    }),
+    fill: jest.fn(() =>
+      fills.push({ ...ctx.lastArc, fillStyle: ctx.fillStyle })
+    )
   }
   return { ctx, fills }
 }
@@ -48,35 +56,71 @@ const fakeCanvas = () => {
 describe('handle styles', () => {
   test('vertex and midpoint handles use the configured radii and colours', () => {
     expect(styles.vertexStyle.getImage().getRadius()).toBe(SIZES.vertexRadius)
-    expect(styles.vertexStyle.getImage().getFill().getColor()).toBe(colors.editVertex)
-    expect(styles.midpointStyle.getImage().getRadius()).toBe(SIZES.midpointRadius)
-    expect(styles.midpointStyle.getImage().getFill().getColor()).toBe(colors.editMidpoint)
+    expect(styles.vertexStyle.getImage().getFill().getColor()).toBe(
+      colors.editVertex
+    )
+    expect(styles.midpointStyle.getImage().getRadius()).toBe(
+      SIZES.midpointRadius
+    )
+    expect(styles.midpointStyle.getImage().getFill().getColor()).toBe(
+      colors.editMidpoint
+    )
   })
 
   test('selected handles render three concentric rings in one canvas pass, scaled by pixelRatio', () => {
     const { ctx, fills } = fakeCanvas()
-    styles.selectedVertexStyle.getRenderer()([10, 20], { context: ctx, pixelRatio: 2 })
+    styles.selectedVertexStyle.getRenderer()([10, 20], {
+      context: ctx,
+      pixelRatio: 2
+    })
     expect(fills).toEqual([
-      { cx: 10, cy: 20, radius: (SIZES.vertexHaloRadius + 3) * 2, fillStyle: colors.editActive },
-      { cx: 10, cy: 20, radius: SIZES.vertexHaloRadius * 2, fillStyle: colors.editHalo },
-      { cx: 10, cy: 20, radius: SIZES.vertexRadius * 2, fillStyle: colors.editVertex }
+      {
+        cx: 10,
+        cy: 20,
+        radius: (SIZES.vertexHaloRadius + 3) * 2,
+        fillStyle: colors.editActive
+      },
+      {
+        cx: 10,
+        cy: 20,
+        radius: SIZES.vertexHaloRadius * 2,
+        fillStyle: colors.editHalo
+      },
+      {
+        cx: 10,
+        cy: 20,
+        radius: SIZES.vertexRadius * 2,
+        fillStyle: colors.editVertex
+      }
     ])
 
     const midpoint = fakeCanvas()
-    styles.selectedMidpointStyle.getRenderer()([0, 0], { context: midpoint.ctx, pixelRatio: 1 })
-    expect(midpoint.fills.map(f => f.radius)).toEqual(
-      [SIZES.midpointHaloRadius + 3, SIZES.midpointHaloRadius, SIZES.midpointRadius])
+    styles.selectedMidpointStyle.getRenderer()([0, 0], {
+      context: midpoint.ctx,
+      pixelRatio: 1
+    })
+    expect(midpoint.fills.map((f) => f.radius)).toEqual([
+      SIZES.midpointHaloRadius + 3,
+      SIZES.midpointHaloRadius,
+      SIZES.midpointRadius
+    ])
     expect(midpoint.fills[2].fillStyle).toBe(colors.editMidpoint)
   })
 
   test('the edited feature gets the edit stroke and fill', () => {
-    expect(styles.editFeatureStyle.getStroke().getColor()).toBe(colors.editStroke)
+    expect(styles.editFeatureStyle.getStroke().getColor()).toBe(
+      colors.editStroke
+    )
     expect(styles.editFeatureStyle.getFill().getColor()).toBe(colors.editFill)
   })
 
   test('the invalid edited feature gets a dashed stroke and no fill', () => {
-    expect(styles.editFeatureStyleInvalid.getStroke().getColor()).toBe(colors.invalidStroke)
-    expect(styles.editFeatureStyleInvalid.getStroke().getLineDash()).toEqual([2, 4])
+    expect(styles.editFeatureStyleInvalid.getStroke().getColor()).toBe(
+      colors.invalidStroke
+    )
+    expect(styles.editFeatureStyleInvalid.getStroke().getLineDash()).toEqual([
+      2, 4
+    ])
     expect(styles.editFeatureStyleInvalid.getFill()).toBeNull()
   })
 })
@@ -86,25 +130,47 @@ describe('sketch styles while drawing', () => {
 
   test('the cursor-follow point renders nothing; the companion line gets stroke only', () => {
     expect(polygonStyleFn(new Feature(new Point([0, 0])))).toEqual([])
-    expect(polygonStyleFn(new Feature(new LineString([[0, 0], [1, 1]])))).toHaveLength(1)
+    expect(
+      polygonStyleFn(
+        new Feature(
+          new LineString([
+            [0, 0],
+            [1, 1]
+          ])
+        )
+      )
+    ).toHaveLength(1)
   })
 
   test('the invalid sketch renders a dashed line in the invalid colour with no fill', () => {
     const invalidStyleFn = styles.createSketchStyle('Polygon', true)
-    const [lineStyle] = invalidStyleFn(new Feature(new LineString([[0, 0], [1, 1]])))
+    const [lineStyle] = invalidStyleFn(
+      new Feature(
+        new LineString([
+          [0, 0],
+          [1, 1]
+        ])
+      )
+    )
     expect(lineStyle.getStroke().getColor()).toBe(colors.invalidStroke)
     expect(lineStyle.getStroke().getLineDash()).toEqual([2, 4])
     expect(lineStyle.getFill()).toBeNull()
   })
 
   test('a splitter-tagged sketch renders the split colours (valid solid, invalid dashed), overriding invalid', () => {
-    const valid = lineFeature([[0, 0], [1, 1]])
+    const valid = lineFeature([
+      [0, 0],
+      [1, 1]
+    ])
     valid.set('splitter', 'valid')
     const [validStyle] = styles.createSketchStyle('LineString')(valid)
     expect(validStyle.getStroke().getColor()).toBe(colors.splitValid)
     expect(validStyle.getStroke().getLineDash()).toBeNull()
 
-    const invalid = lineFeature([[0, 0], [1, 1]])
+    const invalid = lineFeature([
+      [0, 0],
+      [1, 1]
+    ])
     invalid.set('splitter', 'invalid')
     const [invalidStyle] = styles.createSketchStyle('LineString', true)(invalid)
     expect(invalidStyle.getStroke().getColor()).toBe(colors.splitInvalid)
@@ -112,21 +178,36 @@ describe('sketch styles while drawing', () => {
   })
 
   test('placed vertices render with the shared vertex image on a reused MultiPoint', () => {
-    const sketch = polygonFeature([[0, 0], [10, 0], [5, 5], [0, 0]]) // 2 placed + rubber + closing
+    const sketch = polygonFeature([
+      [0, 0],
+      [10, 0],
+      [5, 5],
+      [0, 0]
+    ]) // 2 placed + rubber + closing
     const [, vertexStyle] = polygonStyleFn(sketch)
     expect(vertexStyle.getImage()).toBe(styles.vertexStyle.getImage())
     const geometry = vertexStyle.getGeometry()(sketch)
-    expect(geometry.getCoordinates()).toEqual([[0, 0], [10, 0]])
+    expect(geometry.getCoordinates()).toEqual([
+      [0, 0],
+      [10, 0]
+    ])
     expect(vertexStyle.getGeometry()(sketch)).toBe(geometry) // instance reused per render
 
     const empty = lineFeature([[9, 9]]) // rubber band only — nothing placed
-    expect(styles.createSketchStyle('LineString')(empty)[1].getGeometry()(empty)).toBeNull()
+    expect(
+      styles.createSketchStyle('LineString')(empty)[1].getGeometry()(empty)
+    ).toBeNull()
   })
 })
 
 describe('createFeatureStyle (inactive shapes)', () => {
   const styleFor = (properties) => {
-    const feature = polygonFeature([[0, 0], [1, 0], [1, 1], [0, 0]])
+    const feature = polygonFeature([
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 0]
+    ])
     feature.setProperties(properties)
     return styles.createFeatureStyle()(feature)[0]
   }
@@ -139,7 +220,13 @@ describe('createFeatureStyle (inactive shapes)', () => {
   })
 
   test('per-feature properties override, and map-style-specific properties win overall', () => {
-    const style = styleFor({ stroke: '#f1', fill: '#f2', strokeWidth: 7, strokeRoad: '#r1', fillRoad: '#r2' })
+    const style = styleFor({
+      stroke: '#f1',
+      fill: '#f2',
+      strokeWidth: 7,
+      strokeRoad: '#r1',
+      fillRoad: '#r2'
+    })
     expect(style.getStroke().getColor()).toBe('#r1')
     expect(style.getFill().getColor()).toBe('#r2')
     expect(style.getStroke().getWidth()).toBe(7)
@@ -149,7 +236,12 @@ describe('createFeatureStyle (inactive shapes)', () => {
 
   test('without a map style id only the generic properties apply', () => {
     const plain = createStyles({ ...colors, mapStyleId: null })
-    const feature = polygonFeature([[0, 0], [1, 0], [1, 1], [0, 0]])
+    const feature = polygonFeature([
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 0]
+    ])
     feature.setProperties({ strokeRoad: '#r1' })
     const style = plain.createFeatureStyle()(feature)[0]
     expect(style.getStroke().getColor()).toBe(colors.shapeStroke)
@@ -170,7 +262,11 @@ describe('createFeatureStyle (inactive shapes)', () => {
     const canvas = addImage('symbol-pin-1x', { width: 10, height: 10 })
 
     const feature = pointFeature([5, 5])
-    feature.setProperties({ symbol: 'pin', symbolImageAnchor: [0.5, 1], symbolImageId: 'symbol-pin-1x' })
+    feature.setProperties({
+      symbol: 'pin',
+      symbolImageAnchor: [0.5, 1],
+      symbolImageId: 'symbol-pin-1x'
+    })
 
     const style = styles.createFeatureStyle()(feature)[0]
     expect(style.getImage()).toBeInstanceOf(Icon)
@@ -185,7 +281,11 @@ describe('createFeatureStyle (inactive shapes)', () => {
     addImage('symbol-pin-cache', { width: 10, height: 10 })
 
     const feature = pointFeature([5, 5])
-    feature.setProperties({ symbol: 'pin', symbolImageAnchor: [0.5, 1], symbolImageId: 'symbol-pin-cache' })
+    feature.setProperties({
+      symbol: 'pin',
+      symbolImageAnchor: [0.5, 1],
+      symbolImageId: 'symbol-pin-cache'
+    })
 
     const styleFn = styles.createFeatureStyle()
     const first = styleFn(feature)[0]
@@ -201,7 +301,12 @@ describe('createFeatureStyle (inactive shapes)', () => {
     addImage('symbol-pin-4x', { width: 176, height: 176 }) // 44 viewBox × pixelRatio 4
 
     const feature = pointFeature([5, 5])
-    feature.setProperties({ symbol: 'pin', symbolImageAnchor: [0.5, 1], symbolImageId: 'symbol-pin-4x', symbolPixelRatio: 4 })
+    feature.setProperties({
+      symbol: 'pin',
+      symbolImageAnchor: [0.5, 1],
+      symbolImageId: 'symbol-pin-4x',
+      symbolPixelRatio: 4
+    })
 
     const style = styles.createFeatureStyle()(feature)[0]
     expect(style.getImage().getScale()).toBe(0.25)
@@ -215,7 +320,11 @@ describe('createFeatureStyle (inactive shapes)', () => {
     addImage('symbol-pin-no-ratio', { width: 44, height: 44 })
 
     const feature = pointFeature([5, 5])
-    feature.setProperties({ symbol: 'pin', symbolImageAnchor: [0.5, 1], symbolImageId: 'symbol-pin-no-ratio' })
+    feature.setProperties({
+      symbol: 'pin',
+      symbolImageAnchor: [0.5, 1],
+      symbolImageId: 'symbol-pin-no-ratio'
+    })
 
     const style = styles.createFeatureStyle()(feature)[0]
     expect(style.getImage().getScale()).toBe(1)
@@ -229,18 +338,33 @@ describe('createFeatureStyle (inactive shapes)', () => {
       this._ctx ??= { putImageData: jest.fn() }
       return this._ctx
     })
-    const selectedCanvas = addImage('symbol-pin-selected', { width: 10, height: 10 })
+    const selectedCanvas = addImage('symbol-pin-selected', {
+      width: 10,
+      height: 10
+    })
 
     const selected = pointFeature([5, 5])
-    selected.setProperties({ symbol: 'pin', symbolImageAnchor: [0.5, 1], symbolImageId: 'symbol-pin-normal', symbolSelectedImageId: 'symbol-pin-selected' })
+    selected.setProperties({
+      symbol: 'pin',
+      symbolImageAnchor: [0.5, 1],
+      symbolImageId: 'symbol-pin-normal',
+      symbolSelectedImageId: 'symbol-pin-selected'
+    })
     const selectedStyle = styles.selectedPointStyleFor(selected)
     expect(selectedStyle.getImage()).toBeInstanceOf(Icon)
     expect(selectedStyle.getImage().getImage(1)).toBe(selectedCanvas)
 
     // No selected variant resolved yet → falls back to the normal icon
-    const normalCanvas = addImage('symbol-pin-normal-only', { width: 10, height: 10 })
+    const normalCanvas = addImage('symbol-pin-normal-only', {
+      width: 10,
+      height: 10
+    })
     const normalOnly = pointFeature([5, 5])
-    normalOnly.setProperties({ symbol: 'pin', symbolImageAnchor: [0.5, 1], symbolImageId: 'symbol-pin-normal-only' })
+    normalOnly.setProperties({
+      symbol: 'pin',
+      symbolImageAnchor: [0.5, 1],
+      symbolImageId: 'symbol-pin-normal-only'
+    })
     const fallbackStyle = styles.selectedPointStyleFor(normalOnly)
     expect(fallbackStyle.getImage().getImage(1)).toBe(normalCanvas)
 
@@ -257,7 +381,11 @@ describe('createFeatureStyle (inactive shapes)', () => {
     })
     addImage('symbol-anchor', { width: 40, height: 40 })
     const feature = pointFeature([5, 5])
-    feature.setProperties({ symbol: 'pin', symbolImageAnchor: [0.25, 0.75], symbolImageId: 'symbol-anchor' })
+    feature.setProperties({
+      symbol: 'pin',
+      symbolImageAnchor: [0.25, 0.75],
+      symbolImageId: 'symbol-anchor'
+    })
 
     const style = styles.createFeatureStyle()(feature)[0]
     expect(style.getImage().getAnchor()).toEqual([10, 30])
@@ -278,7 +406,11 @@ describe('createFeatureStyle (inactive shapes)', () => {
 
   test('a Point feature whose symbolImageId has not been rasterised/cached yet falls back to the placeholder', () => {
     const feature = pointFeature([5, 5])
-    feature.setProperties({ symbol: 'pin', symbolImageAnchor: [0.5, 1], symbolImageId: 'symbol-not-cached' })
+    feature.setProperties({
+      symbol: 'pin',
+      symbolImageAnchor: [0.5, 1],
+      symbolImageId: 'symbol-not-cached'
+    })
 
     const style = styles.createFeatureStyle()(feature)[0]
     expect(style.getImage()).not.toBeInstanceOf(Icon)

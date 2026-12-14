@@ -9,22 +9,28 @@ import { useEffect, useRef } from 'react'
  * @param {(entry: ResizeObserverEntry) => void} callback
  * @returns {{ frameRef: RefObject<number | undefined> }}
  */
-export function useResizeObserver (targetRefs, callback) {
+export function useResizeObserver(targetRefs, callback) {
   const frameRef = useRef(/** @type {number | undefined} */ (undefined))
   // track sizes per element
-  const prevSizes = useRef(/** @type {WeakMap<Element, { width: number, height: number }>} */ (new WeakMap()))
+  const prevSizes = useRef(
+    /** @type {WeakMap<Element, { width: number, height: number }>} */ (
+      new WeakMap()
+    )
+  )
   const callbackRef = useRef(callback)
   callbackRef.current = callback
 
   useEffect(() => {
     const refs = Array.isArray(targetRefs) ? targetRefs : [targetRefs]
-    const elements = /** @type {Element[]} */ (refs.map(r => r?.current).filter(Boolean))
+    const elements = /** @type {Element[]} */ (
+      refs.map((r) => r?.current).filter(Boolean)
+    )
 
     if (!elements.length || !callback) {
       return undefined
     }
 
-    const observer = new window.ResizeObserver(entries => {
+    const observer = new window.ResizeObserver((entries) => {
       /** @type {ResizeObserverEntry[]} */
       const changedEntries = []
 
@@ -48,12 +54,14 @@ export function useResizeObserver (targetRefs, callback) {
         // cancelAnimationFrame() ignores undefined, before the first frame is requested
         cancelAnimationFrame(/** @type {number} */ (frameRef.current))
         frameRef.current = requestAnimationFrame(() => {
-          for (const entry of changedEntries) { callbackRef.current(entry) }
+          for (const entry of changedEntries) {
+            callbackRef.current(entry)
+          }
         })
       }
     })
 
-    elements.forEach(el => observer.observe(el))
+    elements.forEach((el) => observer.observe(el))
 
     return () => {
       observer.disconnect()

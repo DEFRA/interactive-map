@@ -19,12 +19,18 @@ describe('createMapFocus', () => {
   it.each([
     ['pointer', true],
     ['keyboard', false]
-  ])('focuses the viewport with preventScroll for %s users', (interfaceType, preventScroll) => {
-    const focusSpy = jest.spyOn(viewport, 'focus')
-    mapFocus = createMapFocus({ viewportRef: { current: viewport }, getInterfaceType: () => interfaceType })
-    mapFocus.focus()
-    expect(focusSpy).toHaveBeenCalledWith({ preventScroll })
-  })
+  ])(
+    'focuses the viewport with preventScroll for %s users',
+    (interfaceType, preventScroll) => {
+      const focusSpy = jest.spyOn(viewport, 'focus')
+      mapFocus = createMapFocus({
+        viewportRef: { current: viewport },
+        getInterfaceType: () => interfaceType
+      })
+      mapFocus.focus()
+      expect(focusSpy).toHaveBeenCalledWith({ preventScroll })
+    }
+  )
 
   it('sets the name from the label', () => {
     mapFocus.setLabel('Flood map. Loading map')
@@ -45,7 +51,9 @@ describe('createMapFocus', () => {
   it('adds the message to the name before focusing and holds announcements', () => {
     mapFocus.setLabel('Flood map')
     let nameOnFocus
-    viewport.addEventListener('focus', () => { nameOnFocus = viewport.getAttribute('aria-label') })
+    viewport.addEventListener('focus', () => {
+      nameOnFocus = viewport.getAttribute('aria-label')
+    })
 
     mapFocus.focus({ message: 'Map moved to Carlisle' })
 
@@ -59,7 +67,9 @@ describe('createMapFocus', () => {
     mapFocus.focus({ message: 'Map moved to Carlisle' })
     mapFocus.releaseAnnouncements()
     expect(mapFocus.isHoldingAnnouncements()).toBe(false)
-    expect(viewport.getAttribute('aria-label')).toBe('Flood map. Map moved to Carlisle')
+    expect(viewport.getAttribute('aria-label')).toBe(
+      'Flood map. Map moved to Carlisle'
+    )
   })
 
   it('clear removes the message and ends the hold', () => {
@@ -76,7 +86,9 @@ describe('createMapFocus', () => {
     mapFocus.focus({ message: 'Map moved to Carlisle' })
 
     mapFocus.setLabel('Flood map')
-    expect(viewport.getAttribute('aria-label')).toBe('Flood map. Map moved to Carlisle')
+    expect(viewport.getAttribute('aria-label')).toBe(
+      'Flood map. Map moved to Carlisle'
+    )
 
     mapFocus.clear()
     expect(viewport.getAttribute('aria-label')).toBe('Flood map')
@@ -91,7 +103,9 @@ describe('createMapFocus', () => {
     const viewportRef = { current: null }
     mapFocus = createMapFocus({ viewportRef })
     expect(() => mapFocus.setLabel('Flood map')).not.toThrow()
-    expect(() => mapFocus.focus({ message: 'Map moved to Carlisle' })).not.toThrow()
+    expect(() =>
+      mapFocus.focus({ message: 'Map moved to Carlisle' })
+    ).not.toThrow()
     expect(mapFocus.isHoldingAnnouncements()).toBe(false)
     expect(() => mapFocus.clear()).not.toThrow()
 

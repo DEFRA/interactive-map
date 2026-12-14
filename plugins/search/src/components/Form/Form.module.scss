@@ -61,7 +61,9 @@
 }
 
 // Tap-to-open mobile search reflows the header otherwise, inflating the safe zone while suggestions are open.
-.im-o-app--mobile .im-c-search-form:not(.im-c-search-form--default-expanded) .im-c-search-suggestions {
+.im-o-app--mobile
+  .im-c-search-form:not(.im-c-search-form--default-expanded)
+  .im-c-search-suggestions {
   position: absolute;
   top: 100%;
   width: 100%;

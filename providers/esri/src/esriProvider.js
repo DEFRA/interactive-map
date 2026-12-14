@@ -10,9 +10,18 @@ import Point from '@arcgis/core/geometry/Point.js'
 import { defaults, supportedShortcuts } from './defaults.js'
 import { attachAppEvents } from './appEvents.js'
 import { attachMapEvents } from './mapEvents.js'
-import { getAreaDimensions, getCardinalMove, getPaddedExtent } from './utils/spatial.js'
+import {
+  getAreaDimensions,
+  getCardinalMove,
+  getPaddedExtent
+} from './utils/spatial.js'
 import { queryVectorTileFeatures } from './utils/query.js'
-import { getExtentFromFlatCoords, getPointFromFlatCoords, getBboxFromGeoJSON, padExtent } from './utils/coords.js'
+import {
+  getExtentFromFlatCoords,
+  getPointFromFlatCoords,
+  getBboxFromGeoJSON,
+  padExtent
+} from './utils/coords.js'
 import { cleanDOM } from './utils/esriFixes.js'
 
 /**
@@ -45,7 +54,7 @@ export default class EsriProvider extends MapProvider {
    *   mapProviderConfig?: Partial<MapProviderOptions['mapProviderConfig']> & EsriProviderConfig
    * }} options
    */
-  constructor ({ mapProviderConfig = {}, events, eventBus }) {
+  constructor({ mapProviderConfig = {}, events, eventBus }) {
     super()
     this.events = events
     this.eventBus = eventBus
@@ -62,7 +71,7 @@ export default class EsriProvider extends MapProvider {
     this.appEventHandles = []
   }
 
-  get name () {
+  get name() {
     return 'EsriProvider'
   }
 
@@ -72,7 +81,7 @@ export default class EsriProvider extends MapProvider {
    * @param {MapInitConfig} config
    * @returns {Promise<void>}
    */
-  async initMap (config) {
+  async initMap(config) {
     const { container, padding, mapStyle, mapSize, maxExtent } = config
     this.mapStyleId = mapStyle?.id
     this.mapSize = mapSize
@@ -82,41 +91,56 @@ export default class EsriProvider extends MapProvider {
       await this.setupConfig(esriConfig)
     }
 
-    const baseTileLayer = new VectorTileLayer({ id: 'baselayer', url: mapStyle.url, visible: true })
+    const baseTileLayer = new VectorTileLayer({
+      id: 'baselayer',
+      url: mapStyle.url,
+      visible: true
+    })
     const map = new EsriMap({ layers: [baseTileLayer] })
     const geometry = maxExtent ? getExtentFromFlatCoords(maxExtent) : null
 
     // maxExtent is not a MapView property; the constraints geometry limits the extent
-    const view = new MapView(/** @type {MapViewProperties & { maxExtent?: [number, number, number, number] }} */ ({
-      // The SDK's types expect a SpatialReference or its properties, not a WKID number
-      spatialReference: /** @type {SpatialReferenceProperties} */ (/** @type {unknown} */ (27700)),
-      container,
-      map,
-      zoom: config.zoom,
-      center: getPointFromFlatCoords(config.center),
-      maxExtent,
-      constraints: {
-        // The SDK autocasts the spatial reference properties to a SpatialReference
-        lods: TileInfo.create({
-          spatialReference: /** @type {SpatialReference} */ (/** @type {unknown} */ ({ wkid: 27700 }))
-        }).lods,
-        snapToZoom: false,
-        minZoom: config.minZoom,
-        maxZoom: config.maxZoom,
-        maxScale: 0,
-        geometry,
-        rotationEnabled: false
-      },
-      ui: { components: [] },
-      popupEnabled: false
-    }))
+    const view = new MapView(
+      /** @type {MapViewProperties & { maxExtent?: [number, number, number, number] }} */ ({
+        // The SDK's types expect a SpatialReference or its properties, not a WKID number
+        spatialReference: /** @type {SpatialReferenceProperties} */ (
+          /** @type {unknown} */ (27700)
+        ),
+        container,
+        map,
+        zoom: config.zoom,
+        center: getPointFromFlatCoords(config.center),
+        maxExtent,
+        constraints: {
+          // The SDK autocasts the spatial reference properties to a SpatialReference
+          lods: TileInfo.create({
+            spatialReference: /** @type {SpatialReference} */ (
+              /** @type {unknown} */ ({ wkid: 27700 })
+            )
+          }).lods,
+          snapToZoom: false,
+          minZoom: config.minZoom,
+          maxZoom: config.maxZoom,
+          maxScale: 0,
+          geometry,
+          rotationEnabled: false
+        },
+        ui: { components: [] },
+        popupEnabled: false
+      })
+    )
 
     cleanDOM(view.container)
     view.padding = /** @type {ViewPadding} */ (padding)
 
     // Uses bounds internally
     if (config.bounds) {
-      view.when(() => view.goTo(/** @type {Extent} */ (getExtentFromFlatCoords(config.bounds)), { duration: 0 })) // NOSONAR: goTo rejects when a newer move interrupts it
+      view.when(() =>
+        view.goTo(
+          /** @type {Extent} */ (getExtentFromFlatCoords(config.bounds)),
+          { duration: 0 }
+        )
+      ) // NOSONAR: goTo rejects when a newer move interrupts it
     }
 
     // Attach map events and store handles
@@ -134,11 +158,12 @@ export default class EsriProvider extends MapProvider {
     })
 
     // Attach app events and store handles
-    this.appEventHandles = attachAppEvents({
-      baseTileLayer,
-      events,
-      eventBus
-    }) || []
+    this.appEventHandles =
+      attachAppEvents({
+        baseTileLayer,
+        events,
+        eventBus
+      }) || []
 
     // Save references
     /** @type {EsriMap | null} */
@@ -158,15 +183,15 @@ export default class EsriProvider extends MapProvider {
   appEvents
 
   /** @param {boolean} ready */
-  setBaseMapReady (ready) {
+  setBaseMapReady(ready) {
     this._isBaseMapReady = ready
   }
 
-  isBaseMapReady () {
+  isBaseMapReady() {
     return this._isBaseMapReady
   }
 
-  destroyMap () {
+  destroyMap() {
     this.mapEvents?.remove()
     this.appEvents?.remove()
 
@@ -192,56 +217,87 @@ export default class EsriProvider extends MapProvider {
   /**
    * @param {{ center?: [number, number], zoom?: number }} options
    */
-  setView ({ center, zoom }) {
+  setView({ center, zoom }) {
     const view = /** @type {MapView} */ (this.view)
     view.animation?.destroy()
-    const point = center ? new Point({ x: center[0], y: center[1], spatialReference: { wkid: 27700 } }) : view.center
+    const point = center
+      ? new Point({
+          x: center[0],
+          y: center[1],
+          spatialReference: { wkid: 27700 }
+        })
+      : view.center
     const target = { center: point, zoom: zoom ?? view.zoom }
     // The SDK's types put duration in goTo's options, not the target
-    view.goTo(/** @type {GoToTarget2D} */ ({ ...target, duration: defaults.animationDuration })) // NOSONAR: goTo rejects when a newer move interrupts it
+    view.goTo(
+      /** @type {GoToTarget2D} */ ({
+        ...target,
+        duration: defaults.animationDuration
+      })
+    ) // NOSONAR: goTo rejects when a newer move interrupts it
   }
 
   /** @param {number} zoomDelta */
-  zoomIn (zoomDelta) {
+  zoomIn(zoomDelta) {
     const view = /** @type {MapView} */ (this.view)
     view.animation?.destroy()
-    view.goTo(/** @type {GoToTarget2D} */ ({ zoom: view.zoom + zoomDelta, duration: defaults.animationDuration })) // NOSONAR: goTo rejects when a newer move interrupts it
+    view.goTo(
+      /** @type {GoToTarget2D} */ ({
+        zoom: view.zoom + zoomDelta,
+        duration: defaults.animationDuration
+      })
+    ) // NOSONAR: goTo rejects when a newer move interrupts it
   }
 
   /** @param {number} zoomDelta */
-  zoomOut (zoomDelta) {
+  zoomOut(zoomDelta) {
     const view = /** @type {MapView} */ (this.view)
     view.animation?.destroy()
-    view.goTo(/** @type {GoToTarget2D} */ ({ zoom: view.zoom - zoomDelta, duration: defaults.animationDuration })) // NOSONAR: goTo rejects when a newer move interrupts it
+    view.goTo(
+      /** @type {GoToTarget2D} */ ({
+        zoom: view.zoom - zoomDelta,
+        duration: defaults.animationDuration
+      })
+    ) // NOSONAR: goTo rejects when a newer move interrupts it
   }
 
   /** @param {[number, number]} offset */
-  panBy (offset) {
+  panBy(offset) {
     const view = /** @type {MapView} */ (this.view)
     const { x, y } = /** @type {ScreenPoint} */ (view.toScreen(view.center))
     const newPixel = { x: x + offset[0], y: y + offset[1] }
     const newCentre = view.toMap(newPixel)
-    view.goTo(/** @type {GoToTarget2D} */ ({ center: newCentre, duration: defaults.animationDuration })) // NOSONAR: goTo rejects when a newer move interrupts it
+    view.goTo(
+      /** @type {GoToTarget2D} */ ({
+        center: newCentre,
+        duration: defaults.animationDuration
+      })
+    ) // NOSONAR: goTo rejects when a newer move interrupts it
   }
 
   /**
    * @param {[number, number, number, number] | Feature | FeatureCollection | Geometry} bounds
    * @param {{ padding?: { top: number, right: number, bottom: number, left: number } }} [options]
    */
-  fitToBounds (bounds, { padding } = {}) {
+  fitToBounds(bounds, { padding } = {}) {
     const view = /** @type {MapView} */ (this.view)
     const extent = /** @type {Extent} */ (
-      Array.isArray(bounds) ? getExtentFromFlatCoords(bounds) : getBboxFromGeoJSON(bounds)
+      Array.isArray(bounds)
+        ? getExtentFromFlatCoords(bounds)
+        : getBboxFromGeoJSON(bounds)
     )
     // defaults has no DELAY, so the duration is undefined and the SDK's default is used
     view.goTo(padding ? padExtent(extent, padding, view) : extent, {
-      duration: /** @type {typeof defaults & { DELAY?: number }} */ (defaults).DELAY
+      duration: /** @type {typeof defaults & { DELAY?: number }} */ (defaults)
+        .DELAY
     }) // NOSONAR: goTo rejects when a newer move interrupts it
   }
 
   /** @param {{ top?: number, bottom?: number, left?: number, right?: number }} padding */
-  setPadding (padding) {
-    /** @type {MapView} */ (this.view).padding = /** @type {ViewPadding} */ (padding)
+  setPadding(padding) {
+    ;/** @type {MapView} */ (this.view).padding = /** @type {ViewPadding} */ (
+      padding
+    )
   }
 
   // ==========================
@@ -255,21 +311,23 @@ export default class EsriProvider extends MapProvider {
   // ==========================
 
   /** @returns {[number, number]} */
-  getCenter () {
+  getCenter() {
     const center = /** @type {MapView} */ (this.view).center
-    return /** @type {[number, number]} */ ([center.x, center.y].map(n => Math.round(n * 100) / 100))
+    return /** @type {[number, number]} */ (
+      [center.x, center.y].map((n) => Math.round(n * 100) / 100)
+    )
   }
 
   /** @returns {number} */
-  getZoom () {
+  getZoom() {
     return /** @type {MapView} */ (this.view).zoom
   }
 
   /** @returns {[number, number, number, number]} */
-  getBounds () {
+  getBounds() {
     const { xmin, ymin, xmax, ymax } = /** @type {MapView} */ (this.view).extent
     return /** @type {[number, number, number, number]} */ (
-      [xmin, ymin, xmax, ymax].map(n => Math.round(n * 100) / 100)
+      [xmin, ymin, xmax, ymax].map((n) => Math.round(n * 100) / 100)
     )
   }
 
@@ -283,17 +341,19 @@ export default class EsriProvider extends MapProvider {
    * @param {ScreenPoint} point
    * @returns {MapFeature[]}
    */
-  getFeaturesAtPoint (point) {
-    return /** @type {MapFeature[]} */ (/** @type {unknown} */ (
-      queryVectorTileFeatures(/** @type {MapView} */ (this.view), point)
-    ))
+  getFeaturesAtPoint(point) {
+    return /** @type {MapFeature[]} */ (
+      /** @type {unknown} */ (
+        queryVectorTileFeatures(/** @type {MapView} */ (this.view), point)
+      )
+    )
   }
 
   /**
    * @param {string[]} _layerIds
    * @returns {MapFeature[]}
    */
-  getVisibleFeatures (_layerIds) {
+  getVisibleFeatures(_layerIds) {
     return []
   }
 
@@ -302,8 +362,10 @@ export default class EsriProvider extends MapProvider {
   // ==========================
 
   /** @returns {string} */
-  getAreaDimensions () {
-    return getAreaDimensions(getPaddedExtent(/** @type {MapView} */ (this.view)))
+  getAreaDimensions() {
+    return getAreaDimensions(
+      getPaddedExtent(/** @type {MapView} */ (this.view))
+    )
   }
 
   /**
@@ -311,12 +373,12 @@ export default class EsriProvider extends MapProvider {
    * @param {[number, number]} to
    * @returns {string}
    */
-  getCardinalMove (from, to) {
+  getCardinalMove(from, to) {
     return getCardinalMove(from, to)
   }
 
   /** @returns {number} */
-  getResolution () {
+  getResolution() {
     return /** @type {MapView} */ (this.view).resolution
   }
 
@@ -324,9 +386,11 @@ export default class EsriProvider extends MapProvider {
    * @param {[number, number]} coords
    * @returns {ScreenPoint}
    */
-  mapToScreen (coords) {
+  mapToScreen(coords) {
     const point = /** @type {Point} */ (getPointFromFlatCoords(coords))
-    const screenPoint = /** @type {ScreenPoint} */ (/** @type {MapView} */ (this.view).toScreen(point))
+    const screenPoint = /** @type {ScreenPoint} */ (
+      /** @type {MapView} */ (this.view).toScreen(point)
+    )
     return { x: screenPoint.x, y: screenPoint.y }
   }
 
@@ -334,7 +398,7 @@ export default class EsriProvider extends MapProvider {
    * @param {ScreenPoint} point
    * @returns {[number, number]}
    */
-  screenToMap (point) {
+  screenToMap(point) {
     const mapPoint = /** @type {MapView} */ (this.view).toMap(point)
     return [mapPoint.x, mapPoint.y]
   }

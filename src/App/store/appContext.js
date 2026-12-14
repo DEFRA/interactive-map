@@ -9,7 +9,7 @@ import { AppContext } from './AppProvider.jsx'
  *
  * @returns {AppState}
  */
-export function useApp () {
+export function useApp() {
   // AppProvider always provides the state to the components that call this hook
   return /** @type {AppState} */ (useContext(AppContext))
 }

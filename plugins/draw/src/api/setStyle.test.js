@@ -7,7 +7,14 @@ jest.mock('../../../../src/services/logger.js', () => ({
 
 const setup = (draw, mapStyles = []) => {
   const eventBus = { emit: jest.fn() }
-  return { context: { mapState: { mapStyles }, mapProvider: { draw }, services: { eventBus } }, eventBus }
+  return {
+    context: {
+      mapState: { mapStyles },
+      mapProvider: { draw },
+      services: { eventBus }
+    },
+    eventBus
+  }
 }
 
 beforeEach(() => jest.clearAllMocks())
@@ -25,7 +32,10 @@ describe('setStyle', () => {
     expect(setStyle(context, 'missing', { stroke: 'red' })).toBe(false)
     expect(draw.setStyle).not.toHaveBeenCalled()
     expect(eventBus.emit).not.toHaveBeenCalled()
-    expect(logger.warn).toHaveBeenCalledWith('setStyle: no feature found for id', 'missing')
+    expect(logger.warn).toHaveBeenCalledWith(
+      'setStyle: no feature found for id',
+      'missing'
+    )
   })
 
   test('flattens stroke/fill/strokeWidth and forwards symbol keys as-is', () => {
@@ -46,7 +56,10 @@ describe('setStyle', () => {
       symbolBackgroundColor: { outdoor: '#ca3535', dark: '#ffffff' }
     }
     expect(draw.setStyle).toHaveBeenCalledWith('a', expected)
-    expect(eventBus.emit).toHaveBeenCalledWith('draw:stylechange', { featureId: 'a', properties: expected })
+    expect(eventBus.emit).toHaveBeenCalledWith('draw:stylechange', {
+      featureId: 'a',
+      properties: expected
+    })
     expect(result).toBe(true)
   })
 
@@ -62,19 +75,42 @@ describe('setStyle', () => {
   test('drops keys explicitly passed as undefined, from both style and symbol props', () => {
     const draw = { get: jest.fn(() => ({ id: 'a' })), setStyle: jest.fn() }
     const { context } = setup(draw)
-    setStyle(context, 'a', { stroke: 'red', fill: undefined, symbol: 'pin', symbolBackgroundColor: undefined })
-    expect(draw.setStyle).toHaveBeenCalledWith('a', { stroke: 'red', symbol: 'pin' })
+    setStyle(context, 'a', {
+      stroke: 'red',
+      fill: undefined,
+      symbol: 'pin',
+      symbolBackgroundColor: undefined
+    })
+    expect(draw.setStyle).toHaveBeenCalledWith('a', {
+      stroke: 'red',
+      symbol: 'pin'
+    })
   })
 
   // Otherwise the renderers would keep reading the old strokeOutdoor over the new stroke
   test('setting a style prop removes its values for each map style, and the event reports them as null', () => {
     const draw = {
-      get: jest.fn(() => ({ id: 'a', properties: { stroke: 'brown', strokeOutdoor: 'brown', strokeDark: 'tan', fillType: 'arable' } })),
+      get: jest.fn(() => ({
+        id: 'a',
+        properties: {
+          stroke: 'brown',
+          strokeOutdoor: 'brown',
+          strokeDark: 'tan',
+          fillType: 'arable'
+        }
+      })),
       setStyle: jest.fn()
     }
-    const { context, eventBus } = setup(draw, [{ id: 'outdoor' }, { id: 'dark' }])
+    const { context, eventBus } = setup(draw, [
+      { id: 'outdoor' },
+      { id: 'dark' }
+    ])
     setStyle(context, 'a', { stroke: 'red' })
-    expect(draw.setStyle).toHaveBeenCalledWith('a', { strokeOutdoor: undefined, strokeDark: undefined, stroke: 'red' })
+    expect(draw.setStyle).toHaveBeenCalledWith('a', {
+      strokeOutdoor: undefined,
+      strokeDark: undefined,
+      stroke: 'red'
+    })
     expect(eventBus.emit).toHaveBeenCalledWith('draw:stylechange', {
       featureId: 'a',
       properties: { strokeOutdoor: null, strokeDark: null, stroke: 'red' }

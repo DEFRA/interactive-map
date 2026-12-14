@@ -55,6 +55,9 @@ jobs:
       - name: Linter
         run: npm run lint
 
+      - name: Prettier
+        run: npm run format:check
+
       - name: Docs match the JSDoc
         run: npm run docs:check
 

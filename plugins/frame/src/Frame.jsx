@@ -11,7 +11,13 @@ import { computeInset, convertFrameToFeature } from './utils.js'
  *
  * @param {FrameContext} props
  */
-export function Frame ({ appState, mapState, pluginState, mapProvider, services }) {
+export function Frame({
+  appState,
+  mapState,
+  pluginState,
+  mapProvider,
+  services
+}) {
   const { actionsRef, mainRef, bottomRef, viewportRef } = appState.layoutRefs
   const { dispatch } = pluginState
   const elRef = useRef(/** @type {HTMLDivElement | null} */ (null))
@@ -19,7 +25,9 @@ export function Frame ({ appState, mapState, pluginState, mapProvider, services 
   const fittedBoundsRef = useRef(null)
   const [parentInset, setParentInset] = useState('65px')
   const [childStyle, setChildStyle] = useState(
-    /** @type {{ top: string, left: string, width: string, height: string } | null} */ (null)
+    /** @type {{ top: string, left: string, width: string, height: string } | null} */ (
+      null
+    )
   )
   const { eventBus } = services
 
@@ -55,7 +63,10 @@ export function Frame ({ appState, mapState, pluginState, mapProvider, services 
       const { offsetWidth: parentWidth, offsetHeight: parentHeight } = parent
 
       // Flicker prevention
-      if (mainHeight - offsetBottom - parent.offsetTop !== parent.offsetHeight) {
+      if (
+        mainHeight - offsetBottom - parent.offsetTop !==
+        parent.offsetHeight
+      ) {
         return
       }
 
@@ -88,7 +99,12 @@ export function Frame ({ appState, mapState, pluginState, mapProvider, services 
 
   // Fit bounds after frame is rendered (for editFeature)
   useEffect(() => {
-    if (!pluginState.frame?.bounds || !displayRef.current || !viewportRef.current || !childStyle) {
+    if (
+      !pluginState.frame?.bounds ||
+      !displayRef.current ||
+      !viewportRef.current ||
+      !childStyle
+    ) {
       return
     }
 
@@ -112,13 +128,19 @@ export function Frame ({ appState, mapState, pluginState, mapProvider, services 
     // Set padding first, then fit bounds (skip override's safe zone padding calc)
     mapProvider.setPadding(padding)
     mapProvider.fitToBounds(pluginState.frame.bounds, true)
-  }, [pluginState.frame?.bounds, childStyle, mapProvider, displayRef, viewportRef])
+  }, [
+    pluginState.frame?.bounds,
+    childStyle,
+    mapProvider,
+    displayRef,
+    viewportRef
+  ])
 
   // Emits 'frame:updated' whenever the frame geometry changes (map zoom/pan/resize),
   // tracking the last emitted coordinates so re-renders with unchanged geometry don't re-emit
   const lastCoordinatesRef = useRef(/** @type {string | null} */ (null))
   useEffect(() => {
-    if (!pluginState.frame || !(displayRef.current)) {
+    if (!pluginState.frame || !displayRef.current) {
       return
     }
 
@@ -138,7 +160,13 @@ export function Frame ({ appState, mapState, pluginState, mapProvider, services 
     lastCoordinatesRef.current = coordinates
 
     eventBus.emit('frame:updated', feature)
-  }, [pluginState.frame, childStyle, mapState.center, mapState.mapSize, mapState.zoom])
+  }, [
+    pluginState.frame,
+    childStyle,
+    mapState.center,
+    mapState.mapSize,
+    mapState.zoom
+  ])
 
   if (!pluginState.frame) {
     return null
@@ -147,11 +175,19 @@ export function Frame ({ appState, mapState, pluginState, mapProvider, services 
   return (
     <>
       {/* Spacer */}
-      <div className='im-c-frame-spacer' style={{ inset: parentInset }} ref={elRef} />
+      <div
+        className="im-c-frame-spacer"
+        style={{ inset: parentInset }}
+        ref={elRef}
+      />
 
       {/* Child */}
       {childStyle && (
-        <div ref={displayRef} className='im-c-frame-display' style={{ ...childStyle }} />
+        <div
+          ref={displayRef}
+          className="im-c-frame-display"
+          style={{ ...childStyle }}
+        />
       )}
     </>
   )

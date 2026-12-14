@@ -6,7 +6,7 @@ const mapStyle = {
   url: process.env.VTS_OUTDOOR_URL,
   logo: '/assets/images/os-logo.svg',
   logoAltText: 'Ordnance Survey logo',
-  attribution: `Contains OS data © Crown copyright and database rights ${(new Date()).getFullYear()}`,
+  attribution: `Contains OS data © Crown copyright and database rights ${new Date().getFullYear()}`,
   backgroundColor: '#f5f5f0'
 }
 

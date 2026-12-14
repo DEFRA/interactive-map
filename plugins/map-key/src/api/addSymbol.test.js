@@ -4,7 +4,10 @@ describe('addSymbol', () => {
   it('dispatches an ADD_KEY_SYMBOL action with the key definition', () => {
     const dispatch = jest.fn()
 
-    addSymbol({ pluginState: { dispatch } }, { id: 'map-key', groupLabel: 'Map key' })
+    addSymbol(
+      { pluginState: { dispatch } },
+      { id: 'map-key', groupLabel: 'Map key' }
+    )
 
     expect(dispatch).toHaveBeenCalledWith({
       type: 'ADD_KEY_SYMBOL',

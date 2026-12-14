@@ -82,8 +82,12 @@ const setMapStateInURL = (id, state, currentHref = window.location.href) => {
  * @param {string} [search] - URL search string. Defaults to `window.location.search`.
  * @returns {{ center: [number, number], zoom: number } | { bounds: Bounds }}
  */
-const getInitialMapState = ({ id, center, zoom, bounds, urlPosition = 'sync' }, search = window.location.search) => {
-  const savedState = urlPosition === 'none' ? null : getMapStateFromURL(id, search)
+const getInitialMapState = (
+  { id, center, zoom, bounds, urlPosition = 'sync' },
+  search = window.location.search
+) => {
+  const savedState =
+    urlPosition === 'none' ? null : getMapStateFromURL(id, search)
   if (savedState) {
     return {
       center: savedState.center,
@@ -101,8 +105,4 @@ const getInitialMapState = ({ id, center, zoom, bounds, urlPosition = 'sync' }, 
   }
 }
 
-export {
-  getMapStateFromURL,
-  setMapStateInURL,
-  getInitialMapState
-}
+export { getMapStateFromURL, setMapStateInURL, getInitialMapState }

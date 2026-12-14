@@ -40,7 +40,10 @@ const closestPointOnSegment = (p, a, b) => {
   if (lenSq === 0) {
     return [a[0], a[1]]
   }
-  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / lenSq))
+  const t = Math.max(
+    0,
+    Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / lenSq)
+  )
   return [a[0] + t * dx, a[1] + t * dy]
 }
 
@@ -50,7 +53,8 @@ const closestPointOnSegment = (p, a, b) => {
  * @param {SnapCandidate | null} candidate
  * @returns {SnapCandidate | null}
  */
-export const bestOf = (current, candidate) => better(current, candidate) ? candidate : current
+export const bestOf = (current, candidate) =>
+  better(current, candidate) ? candidate : current
 
 /**
  * @param {SnapCandidate | null} a
@@ -86,7 +90,8 @@ const better = (a, b) => {
 const testCoords = (coords, query, toleranceSq, isClosedRing) => {
   /** @type {SnapCandidate | null} */
   let best = null
-  const n = isClosedRing && coords.length > 1 ? coords.length - 1 : coords.length
+  const n =
+    isClosedRing && coords.length > 1 ? coords.length - 1 : coords.length
   const edgeCount = isClosedRing ? n : n - 1
 
   for (let i = 0; i < n; i++) {
@@ -151,10 +156,7 @@ const getBestEdge = (flat, start, numPairs, edgeCount, query, toleranceSq) => {
 const adjacentIndices = (i, numPairs, wraps) => {
   const prev = i > 0 ? i - 1 : numPairs - 1
   const next = i < numPairs - 1 ? i + 1 : 0
-  return [
-    (i > 0 || wraps) ? prev : null,
-    (i < numPairs - 1 || wraps) ? next : null
-  ]
+  return [i > 0 || wraps ? prev : null, i < numPairs - 1 || wraps ? next : null]
 }
 
 /**
@@ -166,13 +168,21 @@ const adjacentIndices = (i, numPairs, wraps) => {
  * @param {number} toleranceSq
  * @returns {SnapCandidate | null}
  */
-const getBestVertex = (flat, start, numPairs, edgeCount, query, toleranceSq) => {
+const getBestVertex = (
+  flat,
+  start,
+  numPairs,
+  edgeCount,
+  query,
+  toleranceSq
+) => {
   const wraps = edgeCount === numPairs
   /**
    * @param {number | null} i
    * @returns {Coordinate | null}
    */
-  const coordAt = (i) => i === null ? null : [flat[start + i * 2], flat[start + i * 2 + 1]]
+  const coordAt = (i) =>
+    i === null ? null : [flat[start + i * 2], flat[start + i * 2 + 1]]
   /** @type {SnapCandidate | null} */
   let best = null
   for (let i = 0; i < numPairs; i++) {
@@ -214,13 +224,25 @@ const olGeomHandlers = {
   point: (geom, query, toleranceSq) => {
     const c = /** @type {Point} */ (geom).getCoordinates()
     const dSq = dist2(query, c)
-    return dSq <= toleranceSq ? { type: 'vertex', coord: [c[0], c[1]], distSq: dSq } : null
+    return dSq <= toleranceSq
+      ? { type: 'vertex', coord: [c[0], c[1]], distSq: dSq }
+      : null
   },
   lineString: (geom, query, toleranceSq) => {
-    return testCoords(/** @type {LineString} */ (geom).getCoordinates(), query, toleranceSq, false)
+    return testCoords(
+      /** @type {LineString} */ (geom).getCoordinates(),
+      query,
+      toleranceSq,
+      false
+    )
   },
   linearRing: (geom, query, toleranceSq) => {
-    return testCoords(/** @type {LinearRing} */ (geom).getCoordinates(), query, toleranceSq, true)
+    return testCoords(
+      /** @type {LinearRing} */ (geom).getCoordinates(),
+      query,
+      toleranceSq,
+      true
+    )
   },
   polygon: (geom, query, toleranceSq) => {
     /** @type {SnapCandidate | null} */
@@ -258,7 +280,9 @@ const olGeomHandlers = {
  */
 export const testOLFeature = (feature, query, toleranceSq) => {
   const geom = feature.getGeometry()
-  if (!geom) { return null }
+  if (!geom) {
+    return null
+  }
   const rawType = geom.getType()
   const handler = olGeomHandlers[rawType[0].toLowerCase() + rawType.slice(1)]
   return handler ? handler(geom, query, toleranceSq) : null
@@ -287,14 +311,28 @@ export const testRenderFeature = (feature, query, toleranceSq) => {
       bestVertex = { type: 'vertex', coord: [flat[0], flat[1]], distSq: dSq }
     }
   } else if (type === 'LineString') {
-    ({ vertex: bestVertex, edge: bestEdge } = testFlatCoords(flat, 0, flat.length, query, toleranceSq, false))
+    ;({ vertex: bestVertex, edge: bestEdge } = testFlatCoords(
+      flat,
+      0,
+      flat.length,
+      query,
+      toleranceSq,
+      false
+    ))
   } else if (type === 'Polygon' || type === 'MultiLineString') {
     // Polygon and MultiLineString render features always have ends
     const ends = /** @type {number[]} */ (feature.getEnds())
     let start = 0
     const isClosedRing = type === 'Polygon'
     for (const end of ends) {
-      const pair = testFlatCoords(flat, start, end, query, toleranceSq, isClosedRing)
+      const pair = testFlatCoords(
+        flat,
+        start,
+        end,
+        query,
+        toleranceSq,
+        isClosedRing
+      )
       bestVertex = bestOf(bestVertex, pair.vertex)
       bestEdge = bestOf(bestEdge, pair.edge)
       start = end

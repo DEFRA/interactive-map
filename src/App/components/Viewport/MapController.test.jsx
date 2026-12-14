@@ -17,50 +17,83 @@ jest.mock('../../store/configContext', () => ({ useConfig: jest.fn() }))
 jest.mock('../../store/appContext', () => ({ useApp: jest.fn() }))
 jest.mock('../../store/mapContext', () => ({ useMap: jest.fn() }))
 jest.mock('../../hooks/useMapStateSync', () => ({ useMapStateSync: jest.fn() }))
-jest.mock('../../hooks/useUserMoveTracking', () => ({ useUserMoveTracking: jest.fn() }))
-jest.mock('../../hooks/useResetViewTarget', () => ({ useResetViewTarget: jest.fn() }))
-jest.mock('../../hooks/useMapURLSync', () => ({ useMapURLSync: jest.fn() }))
-jest.mock('../../hooks/useMapAnnouncements', () => ({ useMapAnnouncements: jest.fn() }))
-jest.mock('../../hooks/useMapProviderOverrides', () => ({ useMapProviderOverrides: jest.fn() }))
-jest.mock('../../../utils/mapStateSync', () => ({
-  getInitialMapState: jest.fn(() => ({ center: [0, 0], zoom: 5, bounds: [0, 0, 10, 10] }))
+jest.mock('../../hooks/useUserMoveTracking', () => ({
+  useUserMoveTracking: jest.fn()
 }))
-jest.mock('../../../utils/scalePoints', () => ({ scalePoints: jest.fn(obj => obj) }))
+jest.mock('../../hooks/useResetViewTarget', () => ({
+  useResetViewTarget: jest.fn()
+}))
+jest.mock('../../hooks/useMapURLSync', () => ({ useMapURLSync: jest.fn() }))
+jest.mock('../../hooks/useMapAnnouncements', () => ({
+  useMapAnnouncements: jest.fn()
+}))
+jest.mock('../../hooks/useMapProviderOverrides', () => ({
+  useMapProviderOverrides: jest.fn()
+}))
+jest.mock('../../../utils/mapStateSync', () => ({
+  getInitialMapState: jest.fn(() => ({
+    center: [0, 0],
+    zoom: 5,
+    bounds: [0, 0, 10, 10]
+  }))
+}))
+jest.mock('../../../utils/scalePoints', () => ({
+  scalePoints: jest.fn((obj) => obj)
+}))
 jest.mock('../../../services/logger.js')
 
 describe('MapController', () => {
   let containerRef, mapProviderMock
 
-  const defaultApp = { isLayoutReady: true, safeZoneInset: { top: 0, right: 0, bottom: 0, left: 0 }, breakpoint: 'desktop', syncMapPadding: true }
-  const defaultMap = { mapStyle: { url: 'mock-style-url' }, mapSize: 'small', center: [0, 0], zoom: 5, bounds: [0, 0, 10, 10], isMapReady: true }
+  const defaultApp = {
+    isLayoutReady: true,
+    safeZoneInset: { top: 0, right: 0, bottom: 0, left: 0 },
+    breakpoint: 'desktop',
+    syncMapPadding: true
+  }
+  const defaultMap = {
+    mapStyle: { url: 'mock-style-url' },
+    mapSize: 'small',
+    center: [0, 0],
+    zoom: 5,
+    bounds: [0, 0, 10, 10],
+    isMapReady: true
+  }
 
   beforeEach(() => {
     jest.clearAllMocks()
-    global.requestAnimationFrame = cb => cb()
+    global.requestAnimationFrame = (cb) => cb()
     containerRef = { current: {} }
-    mapProviderMock = { initMap: jest.fn().mockResolvedValue(undefined), setPadding: jest.fn() }
+    mapProviderMock = {
+      initMap: jest.fn().mockResolvedValue(undefined),
+      setPadding: jest.fn()
+    }
     useConfig.mockReturnValue({ id: 'test-map', mapProvider: mapProviderMock })
     useApp.mockReturnValue(defaultApp)
     useMap.mockReturnValue(defaultMap)
   })
 
   it('renders without crashing', () => {
-    const { container } = render(<MapController mapContainerRef={containerRef} />)
+    const { container } = render(
+      <MapController mapContainerRef={containerRef} />
+    )
     expect(container).toBeDefined()
   })
 
   it('initializes map provider when all required props are present', () => {
     render(<MapController mapContainerRef={containerRef} />)
     expect(mapProviderMock.initMap).toHaveBeenCalledTimes(1)
-    expect(mapProviderMock.initMap).toHaveBeenCalledWith(expect.objectContaining({
-      container: containerRef.current,
-      padding: defaultApp.safeZoneInset,
-      center: [0, 0],
-      zoom: 5,
-      bounds: [0, 0, 10, 10],
-      mapStyle: defaultMap.mapStyle,
-      pixelRatio: window.devicePixelRatio * scaleFactor.small
-    }))
+    expect(mapProviderMock.initMap).toHaveBeenCalledWith(
+      expect.objectContaining({
+        container: containerRef.current,
+        padding: defaultApp.safeZoneInset,
+        center: [0, 0],
+        zoom: 5,
+        bounds: [0, 0, 10, 10],
+        mapStyle: defaultMap.mapStyle,
+        pixelRatio: window.devicePixelRatio * scaleFactor.small
+      })
+    )
   })
 
   it('logs an error when the map provider fails to initialise the map', async () => {
@@ -70,7 +103,10 @@ describe('MapController', () => {
     render(<MapController mapContainerRef={containerRef} />)
     await Promise.resolve()
 
-    expect(logger.error).toHaveBeenCalledWith('failed to initialise the map', error)
+    expect(logger.error).toHaveBeenCalledWith(
+      'failed to initialise the map',
+      error
+    )
   })
 
   it('does not initialize map if any required prop is missing', () => {
@@ -93,8 +129,13 @@ describe('MapController', () => {
 
   it('updates map padding when isMapReady and syncMapPadding are true', () => {
     render(<MapController mapContainerRef={containerRef} />)
-    expect(scalePoints).toHaveBeenCalledWith(defaultApp.safeZoneInset, scaleFactor.small)
-    expect(mapProviderMock.setPadding).toHaveBeenCalledWith(defaultApp.safeZoneInset)
+    expect(scalePoints).toHaveBeenCalledWith(
+      defaultApp.safeZoneInset,
+      scaleFactor.small
+    )
+    expect(mapProviderMock.setPadding).toHaveBeenCalledWith(
+      defaultApp.safeZoneInset
+    )
   })
 
   it('does not update padding if syncMapPadding is false', () => {

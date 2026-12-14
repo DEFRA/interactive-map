@@ -61,12 +61,15 @@ import { useApp } from '../../store/appContext'
  * @param {boolean} [showLabel] - Whether the button label is displayed
  * @returns {string} Space-separated CSS class names
  */
-const buildButtonClassNames = (buttonId, variant, showLabel) => [
-  'im-c-map-button',
-  buttonId && `im-c-map-button--${stringToKebab(buttonId)}`,
-  variant && `im-c-map-button--${variant}`,
-  showLabel && 'im-c-map-button--with-label'
-].filter(Boolean).join(' ')
+const buildButtonClassNames = (buttonId, variant, showLabel) =>
+  [
+    'im-c-map-button',
+    buttonId && `im-c-map-button--${stringToKebab(buttonId)}`,
+    variant && `im-c-map-button--${variant}`,
+    showLabel && 'im-c-map-button--with-label'
+  ]
+    .filter(Boolean)
+    .join(' ')
 
 /**
  * Builds CSS class names for the wrapper div that contains the button.
@@ -74,11 +77,14 @@ const buildButtonClassNames = (buttonId, variant, showLabel) => [
  * @param {boolean} [showLabel] - Whether the button label is displayed
  * @returns {string} Space-separated CSS class names for the wrapper
  */
-const buildWrapperClassNames = (buttonId, showLabel) => [
-  'im-c-button-wrapper',
-  buttonId && `im-c-button-wrapper--${stringToKebab(buttonId)}`,
-  showLabel && 'im-c-button-wrapper--wide'
-].filter(Boolean).join(' ')
+const buildWrapperClassNames = (buttonId, showLabel) =>
+  [
+    'im-c-button-wrapper',
+    buttonId && `im-c-button-wrapper--${stringToKebab(buttonId)}`,
+    showLabel && 'im-c-button-wrapper--wide'
+  ]
+    .filter(Boolean)
+    .join(' ')
 
 /**
  * Handles spacebar key presses on anchor links by triggering a click event.
@@ -129,13 +135,22 @@ const makePopupKeyDownHandler = (hasMenu) => (e) => {
  * @param {(isOpen: boolean) => void} setIsPopupOpen - State setter for popup open state
  * @returns {ButtonKeyboardHandler} Keyboard event handler
  */
-const makePopupKeyUpHandler = (hasMenu, buttonRefs, buttonId, setMenuStartPos, setMenuRect, setIsPopupOpen) => (e) => {
-  if (hasMenu && ['ArrowDown', 'ArrowUp'].includes(e.key)) {
-    setMenuStartPos(e.key === 'ArrowUp' ? 'last' : 'first')
-    captureMenuRect(buttonRefs, buttonId, setMenuRect)
-    setIsPopupOpen(true)
+const makePopupKeyUpHandler =
+  (
+    hasMenu,
+    buttonRefs,
+    buttonId,
+    setMenuStartPos,
+    setMenuRect,
+    setIsPopupOpen
+  ) =>
+  (e) => {
+    if (hasMenu && ['ArrowDown', 'ArrowUp'].includes(e.key)) {
+      setMenuStartPos(e.key === 'ArrowUp' ? 'last' : 'first')
+      captureMenuRect(buttonRefs, buttonId, setMenuRect)
+      setIsPopupOpen(true)
+    }
   }
-}
 
 /**
  * @param {string | undefined} panelId
@@ -162,13 +177,27 @@ const HASPOPUP_ROLES = new Set(['menu', 'listbox', 'tree', 'grid', 'dialog'])
  * @returns {ControlledElement|null} Object with id, type ('panel' or 'popup') and role, or null if no
  *   controlled element
  */
-const getControlledElement = ({ idPrefix, panelId, buttonId, hasMenu, panelRole }) => {
+const getControlledElement = ({
+  idPrefix,
+  panelId,
+  buttonId,
+  hasMenu,
+  panelRole
+}) => {
   if (panelId) {
     // Buttons that control a panel come from mapButtons.js, which always sets idPrefix
-    return { id: getPanelElementId(/** @type {string} */ (idPrefix), panelId), type: 'panel', role: panelRole }
+    return {
+      id: getPanelElementId(/** @type {string} */ (idPrefix), panelId),
+      type: 'panel',
+      role: panelRole
+    }
   }
   if (hasMenu) {
-    return { id: `${idPrefix}-popup-${stringToKebab(buttonId)}`, type: 'popup', role: 'menu' }
+    return {
+      id: `${idPrefix}-popup-${stringToKebab(buttonId)}`,
+      type: 'popup',
+      role: 'menu'
+    }
   }
   return null
 }
@@ -257,7 +286,9 @@ const buildButtonProps = ({
     'aria-controls': controlledElement?.id ?? ariaControls,
     // A role in HASPOPUP_ROLES means controlledElement is set and its role is a HasPopupRole
     'aria-haspopup': HASPOPUP_ROLES.has(controlledElement?.role)
-      ? /** @type {HasPopupRole} */ (/** @type {ControlledElement} */ (controlledElement).role)
+      ? /** @type {HasPopupRole} */ (
+          /** @type {ControlledElement} */ (controlledElement).role
+        )
       : undefined,
     ...(href
       ? { href, target: '_blank', onKeyUp: handleKeyUp, role: 'button' }
@@ -298,24 +329,37 @@ export const MapButton = ({
   const { id: appId } = useConfig()
   const { buttonRefs } = useApp()
   const [isPopupOpen, setIsPopupOpen] = useState(false)
-  const [menuStartPos, setMenuStartPos] = useState(/** @type {MenuStartPos} */ (null))
-  const [menuRect, setMenuRect] = useState(/** @type {ButtonRect | null} */ (null))
+  const [menuStartPos, setMenuStartPos] = useState(
+    /** @type {MenuStartPos} */ (null)
+  )
+  const [menuRect, setMenuRect] = useState(
+    /** @type {ButtonRect | null} */ (null)
+  )
   const menuRef = useRef(/** @type {HTMLUListElement | null} */ (null))
 
   // Stable across renders so Preact doesn't detach/reattach it (and transiently
   // null out buttonRefs.current[buttonId]) on every unrelated re-render of this button.
-  const setButtonRef = useCallback((/** @type {HTMLElement | null} */ el) => {
-    if (buttonRefs.current && buttonId) {
-      buttonRefs.current[buttonId] = el
-    }
-  }, [buttonRefs, buttonId])
+  const setButtonRef = useCallback(
+    (/** @type {HTMLElement | null} */ el) => {
+      if (buttonRefs.current && buttonId) {
+        buttonRefs.current[buttonId] = el
+      }
+    },
+    [buttonRefs, buttonId]
+  )
 
   const Element = href ? 'a' : 'button'
   // undefined >= 1 is false, so a button without menu items has no menu
   const hasMenu = /** @type {number} */ (menuItems?.length) >= 1
   const showIcon = iconId || iconSvgContent || hasMenu
   const buttonSlot = getButtonSlot(panelId, buttonId)
-  const controlledElement = getControlledElement({ idPrefix, panelId, buttonId, hasMenu, panelRole })
+  const controlledElement = getControlledElement({
+    idPrefix,
+    panelId,
+    buttonId,
+    hasMenu,
+    panelRole
+  })
   const tooltip = getTooltip({ label, description, showLabel })
 
   /**
@@ -330,7 +374,8 @@ export const MapButton = ({
     }
     if (controlledElement?.type === 'popup') {
       // Browsers fire click as a PointerEvent, with no pointerType when it comes from the keyboard
-      const isKeyboard = /** @type {PointerEvent} */ (e.nativeEvent).pointerType === ''
+      const isKeyboard =
+        /** @type {PointerEvent} */ (e.nativeEvent).pointerType === ''
       /* istanbul ignore next as pointerType can't be tested in jest */
       setMenuStartPos(isKeyboard ? 'first' : null)
       if (!isPopupOpen) {
@@ -343,7 +388,14 @@ export const MapButton = ({
     }
   }
 
-  const handleButtonKeyUp = makePopupKeyUpHandler(hasMenu, buttonRefs, buttonId, setMenuStartPos, setMenuRect, setIsPopupOpen)
+  const handleButtonKeyUp = makePopupKeyUpHandler(
+    hasMenu,
+    buttonRefs,
+    buttonId,
+    setMenuStartPos,
+    setMenuRect,
+    setIsPopupOpen
+  )
   const handleButtonKeyDown = makePopupKeyDownHandler(hasMenu)
 
   const buttonProps = buildButtonProps({
@@ -367,7 +419,9 @@ export const MapButton = ({
 
   const buttonEl = (
     <Element {...buttonProps}>
-      {showIcon && <Icon id={iconId} svgContent={iconSvgContent} isMenu={hasMenu} />}
+      {showIcon && (
+        <Icon id={iconId} svgContent={iconSvgContent} isMenu={hasMenu} />
+      )}
       {showLabel && <span>{label}</span>}
     </Element>
   )
@@ -378,14 +432,25 @@ export const MapButton = ({
       data-button-slot={buttonSlot}
       hidden={isHidden}
     >
-      {tooltip ? <Tooltip label={tooltip.label} description={tooltip.description}>{buttonEl}</Tooltip> : buttonEl}
+      {tooltip ? (
+        <Tooltip label={tooltip.label} description={tooltip.description}>
+          {buttonEl}
+        </Tooltip>
+      ) : (
+        buttonEl
+      )}
       {buttonSlot && <SlotRenderer slot={buttonSlot} />}
       {/* Mounted permanently, not just while open, so its aria-controls id stays a stable node. */}
       {controlledElement?.type === 'popup' && (
         // A popup is only controlled when there are menu items
         <PopupMenu
-          popupMenuId={controlledElement.id} buttonId={buttonId} startPos={menuStartPos} menuRef={menuRef}
-          items={/** @type {MenuItemDefinition[]} */ (menuItems)} setIsOpen={setIsPopupOpen} buttonRect={menuRect}
+          popupMenuId={controlledElement.id}
+          buttonId={buttonId}
+          startPos={menuStartPos}
+          menuRef={menuRef}
+          items={/** @type {MenuItemDefinition[]} */ (menuItems)}
+          setIsOpen={setIsPopupOpen}
+          buttonRect={menuRect}
           isOpen={isPopupOpen}
         />
       )}

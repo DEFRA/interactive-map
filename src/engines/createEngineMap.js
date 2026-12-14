@@ -26,13 +26,14 @@ import CoreInteractiveMap from '../InteractiveMap/InteractiveMap.js'
  * @param {(options?: O) => MapProviderDescriptor} createProvider - The engine's provider factory.
  * @returns {EngineMapClass<O>} The engine's InteractiveMap class.
  */
-export const createEngineMap = (createProvider) => class InteractiveMap extends CoreInteractiveMap {
-  /**
-   * @param {string} id - The DOM element ID to mount the map into.
-   * @param {EngineMapOptions<O>} [options={}] - InteractiveMap options, plus `mapProviderOptions` for
-   *   the engine.
-   */
-  constructor (id, { mapProviderOptions, ...options } = {}) {
-    super(id, { ...options, mapProvider: createProvider(mapProviderOptions) })
+export const createEngineMap = (createProvider) =>
+  class InteractiveMap extends CoreInteractiveMap {
+    /**
+     * @param {string} id - The DOM element ID to mount the map into.
+     * @param {EngineMapOptions<O>} [options={}] - InteractiveMap options, plus `mapProviderOptions` for
+     *   the engine.
+     */
+    constructor(id, { mapProviderOptions, ...options } = {}) {
+      super(id, { ...options, mapProvider: createProvider(mapProviderOptions) })
+    }
   }
-}

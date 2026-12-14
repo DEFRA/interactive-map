@@ -14,6 +14,6 @@
  * @param {string | null | undefined} str
  * @returns {string | undefined}
  */
-export function stringToKebab (str) {
+export function stringToKebab(str) {
   return str?.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
 }

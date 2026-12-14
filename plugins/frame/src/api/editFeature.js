@@ -15,7 +15,11 @@ import { convertFeatureToBounds, getFeatureAspectRatio } from '../utils.js'
  * @param {Feature} feature - The polygon feature to frame. Its ID is `feature.id`, or else `feature.properties.id`.
  * @param {FrameConfig} [config] - The frame's size, overriding the plugin options. Its `aspectRatio` is ignored.
  */
-export const editFeature = ({ pluginConfig, pluginState, mapProvider, services }, feature, config = {}) => {
+export const editFeature = (
+  { pluginConfig, pluginState, mapProvider, services },
+  feature,
+  config = {}
+) => {
   const { dispatch } = pluginState
   const { eventBus } = services
 
@@ -32,7 +36,9 @@ export const editFeature = ({ pluginConfig, pluginState, mapProvider, services }
     ...config,
     aspectRatio,
     // Cast: a feature without an `id` is expected to have `properties.id`
-    featureId: feature?.id || /** @type {{ id?: string | number }} */ (feature.properties).id
+    featureId:
+      feature?.id ||
+      /** @type {{ id?: string | number }} */ (feature.properties).id
   }
 
   // Store frame with bounds in plugin state

@@ -13,7 +13,10 @@ describe('createImageDataCache', () => {
   it('shares one rasterisation between callers asking for the same image at once', async () => {
     const cache = createImageDataCache(2)
     const rasterise = jest.fn(async () => imageData(10))
-    const [first, second] = await Promise.all([cache.rasteriseOnce('a', rasterise), cache.rasteriseOnce('a', rasterise)])
+    const [first, second] = await Promise.all([
+      cache.rasteriseOnce('a', rasterise),
+      cache.rasteriseOnce('a', rasterise)
+    ])
     expect(rasterise).toHaveBeenCalledTimes(1)
     expect(second).toBe(first)
   })
@@ -21,8 +24,15 @@ describe('createImageDataCache', () => {
   it('tries again after a failed rasterisation, rather than sharing the failure', async () => {
     const cache = createImageDataCache(2)
     const failure = new Error('image failed to load')
-    await expect(cache.rasteriseOnce('a', jest.fn().mockRejectedValue(failure))).rejects.toBe(failure)
-    await expect(cache.rasteriseOnce('a', jest.fn(async () => imageData(10)))).resolves.toEqual(imageData(10))
+    await expect(
+      cache.rasteriseOnce('a', jest.fn().mockRejectedValue(failure))
+    ).rejects.toBe(failure)
+    await expect(
+      cache.rasteriseOnce(
+        'a',
+        jest.fn(async () => imageData(10))
+      )
+    ).resolves.toEqual(imageData(10))
   })
 
   it('drops the least recently used image once full', async () => {

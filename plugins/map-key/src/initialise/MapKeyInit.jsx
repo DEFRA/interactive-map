@@ -9,7 +9,7 @@ import { useEffect } from 'react'
  * @param {MapKeyContext} props
  * @returns {undefined}
  */
-export function MapKeyInit ({ pluginConfig, pluginState, mapState, services }) {
+export function MapKeyInit({ pluginConfig, pluginState, mapState, services }) {
   const { dispatch } = pluginState
   const { eventBus } = services
 
@@ -18,9 +18,14 @@ export function MapKeyInit ({ pluginConfig, pluginState, mapState, services }) {
       return
     }
     // Request this map's datasets registry, which arrives straight away if the datasets plugin is ready
-    eventBus.requestOnce('datasets:registry', /** @param {MapKeyDatasetRegistry} datasetRegistry */ (datasetRegistry) => {
-      dispatch({ type: 'SET_DATASET_REGISTRY', payload: datasetRegistry })
-    })
+    eventBus.requestOnce(
+      'datasets:registry',
+      /** @param {MapKeyDatasetRegistry} datasetRegistry */ (
+        datasetRegistry
+      ) => {
+        dispatch({ type: 'SET_DATASET_REGISTRY', payload: datasetRegistry })
+      }
+    )
     eventBus.emit('map-key:ready')
   }, [mapState.isMapReady])
 
@@ -29,7 +34,11 @@ export function MapKeyInit ({ pluginConfig, pluginState, mapState, services }) {
       return
     }
     /** @type {MapKeyStateGroup[]} */
-    const groups = Object.entries(pluginConfig.groups).map(([id, group]) => ({ ...group, id, label: group.groupLabel }))
+    const groups = Object.entries(pluginConfig.groups).map(([id, group]) => ({
+      ...group,
+      id,
+      label: group.groupLabel
+    }))
 
     dispatch({ type: 'ADD_KEY_GROUPS', payload: groups })
   }, [pluginConfig.groups])

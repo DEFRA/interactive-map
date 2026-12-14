@@ -15,7 +15,7 @@ import { logger } from '../../../src/services/logger.js'
  */
 
 // Resolves in a later task, after any effects Preact is still running
-const nextTask = () => new Promise(resolve => setTimeout(resolve, 0))
+const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 // Loads the draw adapter once per mount, once the map is ready; tears it down (and releases
 // MapControls' D-pad) on unmount.
@@ -33,7 +33,14 @@ const nextTask = () => new Promise(resolve => setTimeout(resolve, 0))
  * @param {EventBus} params.eventBus
  * @param {SymbolRegistry} params.symbolRegistry
  */
-function useLoadDrawAdapter ({ mapState, pluginConfig, pluginState, mapProvider, eventBus, symbolRegistry }) {
+function useLoadDrawAdapter({
+  mapState,
+  pluginConfig,
+  pluginState,
+  mapProvider,
+  eventBus,
+  symbolRegistry
+}) {
   const isMountedRef = useRef(true)
   const isLoadStartedRef = useRef(false)
 
@@ -64,21 +71,27 @@ function useLoadDrawAdapter ({ mapState, pluginConfig, pluginState, mapProvider,
       mapProvider.draw = adapter
       // Cast: with no snap layers, the comparison is with undefined, which gives false
       pluginState.dispatch({
-        type: 'SET_HAS_SNAP_LAYERS', payload: /** @type {number} */ (pluginConfig.snapLayers?.length) > 0
+        type: 'SET_HAS_SNAP_LAYERS',
+        payload: /** @type {number} */ (pluginConfig.snapLayers?.length) > 0
       })
       eventBus.emit('draw:ready')
     }
 
-    load().catch((error) => logger.error('[draw] failed to load the draw adapter', error))
+    load().catch((error) =>
+      logger.error('[draw] failed to load the draw adapter', error)
+    )
   }, [mapState.isMapReady])
 
-  useEffect(() => () => {
-    isMountedRef.current = false
-    mapProvider.draw?.remove()
-    mapProvider.draw = null
-    // Release MapControls' D-pad if this plugin instance still held it.
-    mapProvider.activeMoveTarget = null
-  }, [])
+  useEffect(
+    () => () => {
+      isMountedRef.current = false
+      mapProvider.draw?.remove()
+      mapProvider.draw = null
+      // Release MapControls' D-pad if this plugin instance still held it.
+      mapProvider.activeMoveTarget = null
+    },
+    []
+  )
 }
 
 /**
@@ -87,21 +100,50 @@ function useLoadDrawAdapter ({ mapState, pluginConfig, pluginState, mapProvider,
  * @param {DrawInitProps} props
  * @returns {undefined}
  */
-export const DrawInit = ({ appState, appConfig, mapState, pluginConfig, pluginState, services, mapProvider, buttonConfig, setApplicationMode, clearApplicationMode }) => {
+export const DrawInit = ({
+  appState,
+  appConfig,
+  mapState,
+  pluginConfig,
+  pluginState,
+  services,
+  mapProvider,
+  buttonConfig,
+  setApplicationMode,
+  clearApplicationMode
+}) => {
   const { eventBus, hints, symbolRegistry } = services
   // Cast: the cross hair methods are attached once the map is ready, before a draw or edit mode can start
-  const { crossHair } = /** @type {MapState & { crossHair: Required<CrossHairState> }} */ (mapState)
+  const { crossHair } =
+    /** @type {MapState & { crossHair: Required<CrossHairState> }} */ (mapState)
 
-  useSpatialList({ mapState, pluginState, services, mapProvider, spatialListRegistry: appState.spatialListRegistry, viewportRef: appState.layoutRefs.viewportRef })
+  useSpatialList({
+    mapState,
+    pluginState,
+    services,
+    mapProvider,
+    spatialListRegistry: appState.spatialListRegistry,
+    viewportRef: appState.layoutRefs.viewportRef
+  })
 
   // Mirrored in the render body so the crosshair effect's cleanup below can read the CURRENT
   // shouldShowCrosshair decision, not the stale one its closure captured when it last ran.
   const shouldShowCrosshairRef = useRef(false)
   // Not while a finished shape is held waiting on its check — there's nothing left to place.
-  shouldShowCrosshairRef.current = !pluginState.holding && (needsDrawTarget({ appState, pluginState }) ||
-    (isDrawingMode(pluginState.mode) && appState.interfaceType === 'keyboard'))
+  shouldShowCrosshairRef.current =
+    !pluginState.holding &&
+    (needsDrawTarget({ appState, pluginState }) ||
+      (isDrawingMode(pluginState.mode) &&
+        appState.interfaceType === 'keyboard'))
 
-  useLoadDrawAdapter({ mapState, pluginConfig, pluginState, mapProvider, eventBus, symbolRegistry })
+  useLoadDrawAdapter({
+    mapState,
+    pluginConfig,
+    pluginState,
+    mapProvider,
+    eventBus,
+    symbolRegistry
+  })
 
   useSnapMinZoom({ mapState, pluginConfig, pluginState, mapProvider, hints })
 
@@ -120,10 +162,13 @@ export const DrawInit = ({ appState, appConfig, mapState, pluginConfig, pluginSt
   // supplies its own list instead (useSpatialList.js above, claimed exclusively via the
   // registry) — every other mode still has nothing meaningful to show.
   useEffect(() => {
-    const suppressed = pluginState.mode !== null && pluginState.mode !== 'edit_vertex'
+    const suppressed =
+      pluginState.mode !== null && pluginState.mode !== 'edit_vertex'
     eventBus.emit(EVENTS.MAP_SET_SPATIAL_LIST_SUPPRESSED, { suppressed })
     return () => {
-      eventBus.emit(EVENTS.MAP_SET_SPATIAL_LIST_SUPPRESSED, { suppressed: false })
+      eventBus.emit(EVENTS.MAP_SET_SPATIAL_LIST_SUPPRESSED, {
+        suppressed: false
+      })
     }
   }, [pluginState.mode, eventBus])
 
@@ -140,7 +185,12 @@ export const DrawInit = ({ appState, appConfig, mapState, pluginConfig, pluginSt
         crossHair.hide()
       }
     }
-  }, [pluginState.mode, pluginState.holding, appState.interfaceType, appState.expandedButtons])
+  }, [
+    pluginState.mode,
+    pluginState.holding,
+    appState.interfaceType,
+    appState.expandedButtons
+  ])
 
   // Keep the active draw/edit session's interface type in sync so the touch offset target and
   // rubber band update immediately if the input device changes mid-session.

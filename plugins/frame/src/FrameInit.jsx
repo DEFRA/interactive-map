@@ -39,8 +39,12 @@ export const FrameInit = ({
     frameDone.onClick = () => {
       // Casts: Done is only shown while a frame is shown, by which time the frame and viewport are rendered
       const feature = convertFrameToFeature({
-        frameEl: /** @type {HTMLDivElement} */ (/** @type {FrameRefs} */ (frameRefs).displayRef.current),
-        viewportEl: /** @type {HTMLDivElement} */ (layoutRefs.viewportRef.current),
+        frameEl: /** @type {HTMLDivElement} */ (
+          /** @type {FrameRefs} */ (frameRefs).displayRef.current
+        ),
+        viewportEl: /** @type {HTMLDivElement} */ (
+          layoutRefs.viewportRef.current
+        ),
         featureId: frame?.featureId,
         scale: { small: 1, medium: 1.5, large: 2 }[mapState.mapSize],
         mapProvider
@@ -60,5 +64,16 @@ export const FrameInit = ({
       frameDone.onClick = null
       frameCancel.onClick = null
     }
-  }, [mapState.isMapReady, breakpoint, frame, frameRefs, layoutRefs, mapProvider, dispatch, eventBus, frameDone, frameCancel])
+  }, [
+    mapState.isMapReady,
+    breakpoint,
+    frame,
+    frameRefs,
+    layoutRefs,
+    mapProvider,
+    dispatch,
+    eventBus,
+    frameDone,
+    frameCancel
+  ])
 }

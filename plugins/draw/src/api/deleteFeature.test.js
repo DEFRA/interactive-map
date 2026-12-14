@@ -2,7 +2,10 @@ import { deleteFeature } from './deleteFeature.js'
 
 const setup = (draw) => {
   const eventBus = { emit: jest.fn() }
-  return { context: { mapProvider: { draw }, services: { eventBus } }, eventBus }
+  return {
+    context: { mapProvider: { draw }, services: { eventBus } },
+    eventBus
+  }
 }
 
 describe('deleteFeature', () => {
@@ -19,6 +22,8 @@ describe('deleteFeature', () => {
     deleteFeature(context, 'id1')
 
     expect(draw.delete).toHaveBeenCalledWith('id1')
-    expect(eventBus.emit).toHaveBeenCalledWith('draw:delete', { featureId: 'id1' })
+    expect(eventBus.emit).toHaveBeenCalledWith('draw:delete', {
+      featureId: 'id1'
+    })
   })
 })

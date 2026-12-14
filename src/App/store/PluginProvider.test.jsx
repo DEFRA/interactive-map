@@ -1,6 +1,11 @@
 import React from 'react'
 import { renderHook, act } from '@testing-library/react'
-import { PluginProvider, usePlugin, PluginContext, makeReducer } from './PluginProvider.jsx'
+import {
+  PluginProvider,
+  usePlugin,
+  PluginContext,
+  makeReducer
+} from './PluginProvider.jsx'
 import { registeredPlugins } from '../registry/pluginRegistry.js'
 import { useConfig } from './configContext.js'
 
@@ -15,7 +20,9 @@ describe('makeReducer', () => {
 
   test('handles default state, actions, and edge cases', () => {
     expect(reducer()).toEqual({})
-    expect(reducer(undefined, { type: 'SET', payload: 'new' })).toEqual({ val: 'new' })
+    expect(reducer(undefined, { type: 'SET', payload: 'new' })).toEqual({
+      val: 'new'
+    })
     expect(reducer({ val: 'old' }, { type: 'UNKNOWN' })).toEqual({ val: 'old' })
     expect(makeReducer(null)({ x: 1 }, { type: 'ANY' })).toEqual({ x: 1 })
   })
@@ -40,7 +47,9 @@ describe('usePlugin', () => {
   })
 
   test('throws error outside provider', () => {
-    expect(() => renderHook(() => usePlugin('any'))).toThrow('usePlugin must be used within PluginProvider')
+    expect(() => renderHook(() => usePlugin('any'))).toThrow(
+      'usePlugin must be used within PluginProvider'
+    )
   })
 
   test('handles plugin without reducer', () => {
@@ -78,7 +87,9 @@ describe('usePlugin', () => {
 
   test('initializes missing refs in getPluginRef', () => {
     registeredPlugins.push({ id: 'test', manifest: {} })
-    const { result } = renderHook(() => React.useContext(PluginContext), { wrapper })
+    const { result } = renderHook(() => React.useContext(PluginContext), {
+      wrapper
+    })
 
     delete result.current.refs.current.test
     const ref = result.current.getPluginRef('test', 'key')

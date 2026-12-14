@@ -48,13 +48,13 @@ describe('Dataset class', () => {
     it('returns a Dataset instance for each sublayer', () => {
       const dataset = datasetRegistry.getDataset('land-covers')
       expect(dataset.sublayers).toHaveLength(5)
-      dataset.sublayers.forEach(s => expect(s).toBeInstanceOf(Dataset))
+      dataset.sublayers.forEach((s) => expect(s).toBeInstanceOf(Dataset))
     })
 
     it('returns sublayers for historic-monuments', () => {
       const dataset = datasetRegistry.getDataset('historic-monuments')
       expect(dataset.sublayers).toHaveLength(3)
-      dataset.sublayers.forEach(s => expect(s).toBeInstanceOf(Dataset))
+      dataset.sublayers.forEach((s) => expect(s).toBeInstanceOf(Dataset))
     })
   })
 
@@ -81,7 +81,10 @@ describe('Dataset class', () => {
     })
 
     it('returns the style object when one are provided', () => {
-      const dataset = new Dataset({ id: 'dataset', style: { stroke: '#0000ff' } }, datasetRegistry)
+      const dataset = new Dataset(
+        { id: 'dataset', style: { stroke: '#0000ff' } },
+        datasetRegistry
+      )
       expect(dataset.style).toEqual({
         stroke: '#0000ff',
         strokeWidth: 2
@@ -89,21 +92,43 @@ describe('Dataset class', () => {
     })
 
     it('returns the dataset style, with the default strokeWidth, when there is no parent', () => {
-      const dataset = new Dataset({ style: { stroke: '#ff0000', fill: 'transparent' } }, datasetRegistry)
-      expect(dataset.style).toEqual({ stroke: '#ff0000', fill: 'transparent', strokeWidth: 2 })
+      const dataset = new Dataset(
+        { style: { stroke: '#ff0000', fill: 'transparent' } },
+        datasetRegistry
+      )
+      expect(dataset.style).toEqual({
+        stroke: '#ff0000',
+        fill: 'transparent',
+        strokeWidth: 2
+      })
     })
 
     it('merges parent style with the sublayer style', () => {
-      const parentDef = { id: 'parent', style: { stroke: '#ff0000', strokeWidth: 2 } }
-      const childDef = { id: 'child', parentId: 'parent', style: { fill: 'blue' } }
+      const parentDef = {
+        id: 'parent',
+        style: { stroke: '#ff0000', strokeWidth: 2 }
+      }
+      const childDef = {
+        id: 'child',
+        parentId: 'parent',
+        style: { fill: 'blue' }
+      }
       datasetRegistry.attach({ parent: parentDef, child: childDef })
       const dataset = datasetRegistry.getDataset('child')
-      expect(dataset.style).toEqual({ stroke: '#ff0000', strokeWidth: 2, fill: 'blue' })
+      expect(dataset.style).toEqual({
+        stroke: '#ff0000',
+        strokeWidth: 2,
+        fill: 'blue'
+      })
     })
 
     it('overrides parent style properties with the sublayer own style', () => {
       const parentDef = { id: 'parent', style: { stroke: '#ff0000' } }
-      const childDef = { id: 'child', parentId: 'parent', style: { stroke: '#00ff00' } }
+      const childDef = {
+        id: 'child',
+        parentId: 'parent',
+        style: { stroke: '#00ff00' }
+      }
       datasetRegistry.attach({ parent: parentDef, child: childDef })
 
       const dataset = datasetRegistry.getDataset('child')
@@ -115,7 +140,11 @@ describe('Dataset class', () => {
 
     it('includes symbolDescription in the merged sublayer style', () => {
       const parentDef = { id: 'parent', style: { stroke: '#ff0000' } }
-      const childDef = { id: 'child', parentId: 'parent', style: { symbolDescription: 'custom' } }
+      const childDef = {
+        id: 'child',
+        parentId: 'parent',
+        style: { symbolDescription: 'custom' }
+      }
       datasetRegistry.attach({ parent: parentDef, child: childDef })
 
       const dataset = datasetRegistry.getDataset('child')
@@ -137,7 +166,9 @@ describe('Dataset class', () => {
     })
 
     it('is not a symbol dataset with neither', () => {
-      expect(new Dataset({ style: { fill: '#ff0000' } }, datasetRegistry).hasSymbol).toBe(false)
+      expect(
+        new Dataset({ style: { fill: '#ff0000' } }, datasetRegistry).hasSymbol
+      ).toBe(false)
     })
   })
 
@@ -150,11 +181,16 @@ describe('Dataset class', () => {
       ['symbol', { symbol: 'square' }],
       ['symbolSvgContent', { symbolSvgContent: '<svg/>' }]
     ])('returns true when style contains %s', (_, style) => {
-      expect(new Dataset({ style }, datasetRegistry).hasCustomVisualStyle).toBe(true)
+      expect(new Dataset({ style }, datasetRegistry).hasCustomVisualStyle).toBe(
+        true
+      )
     })
 
     it('returns false when style contains no visual style properties', () => {
-      const dataset = new Dataset({ style: { symbolBackgroundColor: '#ff0000', strokeWidth: 3 } }, datasetRegistry)
+      const dataset = new Dataset(
+        { style: { symbolBackgroundColor: '#ff0000', strokeWidth: 3 } },
+        datasetRegistry
+      )
       expect(dataset.hasCustomVisualStyle).toBe(false)
     })
 
@@ -166,26 +202,47 @@ describe('Dataset class', () => {
 
   describe('style', () => {
     it('passes custom symbol tokens to sublayers, which can override them', () => {
-      const parentStyle = { symbol: 'pin', symbolAccentColor: '#ffdd00', symbolBandColor: '#123456' }
-      const registry = { getDataset: () => new Dataset({ style: parentStyle }, datasetRegistry) }
-      const sublayer = new Dataset({ parentId: 'parent', style: { symbolAccentColor: '#f47738' } }, registry)
-      expect(sublayer.style).toMatchObject({ symbolAccentColor: '#f47738', symbolBandColor: '#123456' })
+      const parentStyle = {
+        symbol: 'pin',
+        symbolAccentColor: '#ffdd00',
+        symbolBandColor: '#123456'
+      }
+      const registry = {
+        getDataset: () => new Dataset({ style: parentStyle }, datasetRegistry)
+      }
+      const sublayer = new Dataset(
+        { parentId: 'parent', style: { symbolAccentColor: '#f47738' } },
+        registry
+      )
+      expect(sublayer.style).toMatchObject({
+        symbolAccentColor: '#f47738',
+        symbolBandColor: '#123456'
+      })
     })
   })
 
   describe('symbolDescription', () => {
     it("returns the dataset's own symbolDescription", () => {
-      const dataset = new Dataset({ style: { symbolDescription: 'a circle' } }, datasetRegistry)
+      const dataset = new Dataset(
+        { style: { symbolDescription: 'a circle' } },
+        datasetRegistry
+      )
       expect(dataset.symbolDescription).toBe('a circle')
     })
 
     it("returns the dataset's own symbolDescription alongside a custom visual style", () => {
-      const dataset = new Dataset({ style: { stroke: '#0000ff', symbolDescription: 'blue outline' } }, datasetRegistry)
+      const dataset = new Dataset(
+        { style: { stroke: '#0000ff', symbolDescription: 'blue outline' } },
+        datasetRegistry
+      )
       expect(dataset.symbolDescription).toBe('blue outline')
     })
 
     it('returns undefined when the dataset has a custom visual style but no symbolDescription', () => {
-      const dataset = new Dataset({ style: { stroke: '#ff0000' } }, datasetRegistry)
+      const dataset = new Dataset(
+        { style: { stroke: '#ff0000' } },
+        datasetRegistry
+      )
       expect(dataset.symbolDescription).toBeUndefined()
     })
 
@@ -195,7 +252,10 @@ describe('Dataset class', () => {
     })
 
     it("inherits the parent's symbolDescription when the sublayer has no custom visual style", () => {
-      const parentDef = { id: 'parent', style: { symbolDescription: 'parent symbol' } }
+      const parentDef = {
+        id: 'parent',
+        style: { symbolDescription: 'parent symbol' }
+      }
       const childDef = { id: 'child', parentId: 'parent', style: {} }
       datasetRegistry.attach({ parent: parentDef, child: childDef })
 
@@ -217,18 +277,28 @@ describe('Dataset class', () => {
 
   describe('style defaults', () => {
     const attachChild = (parentStyle, childStyle) => {
-      const parentDef = { id: 'parent', sublayerIds: ['child'], style: parentStyle }
+      const parentDef = {
+        id: 'parent',
+        sublayerIds: ['child'],
+        style: parentStyle
+      }
       const childDef = { id: 'child', parentId: 'parent', style: childStyle }
       datasetRegistry.attach({ parent: parentDef, child: childDef })
       return new Dataset(childDef, datasetRegistry)
     }
 
     it('applies the default stroke when there is no style', () => {
-      expect(new Dataset({}, datasetRegistry).style).toMatchObject({ stroke: '#d4351c', strokeWidth: 2, symbolDescription: 'red outline' })
+      expect(new Dataset({}, datasetRegistry).style).toMatchObject({
+        stroke: '#d4351c',
+        strokeWidth: 2,
+        symbolDescription: 'red outline'
+      })
     })
 
     it('applies the whole default style when the style only sets opacity', () => {
-      expect(new Dataset({ style: { opacity: 0.5 } }, datasetRegistry).style).toEqual({
+      expect(
+        new Dataset({ style: { opacity: 0.5 } }, datasetRegistry).style
+      ).toEqual({
         opacity: 0.5,
         stroke: '#d4351c',
         strokeWidth: 2,
@@ -237,7 +307,12 @@ describe('Dataset class', () => {
     })
 
     it('applies the default stroke when the style only adjusts it', () => {
-      expect(new Dataset({ style: { strokeWidth: 4, opacity: 0.5 } }, datasetRegistry).style).toMatchObject({ stroke: '#d4351c', strokeWidth: 4, opacity: 0.5 })
+      expect(
+        new Dataset(
+          { style: { strokeWidth: 4, opacity: 0.5 } },
+          datasetRegistry
+        ).style
+      ).toMatchObject({ stroke: '#d4351c', strokeWidth: 4, opacity: 0.5 })
     })
 
     it.each([
@@ -255,7 +330,10 @@ describe('Dataset class', () => {
     })
 
     it('applies the default strokeWidth to a custom stroke', () => {
-      expect(new Dataset({ style: { stroke: '#0000ff' } }, datasetRegistry).style.strokeWidth).toBe(2)
+      expect(
+        new Dataset({ style: { stroke: '#0000ff' } }, datasetRegistry).style
+          .strokeWidth
+      ).toBe(2)
     })
 
     it('does not apply the default stroke to a sublayer with a fill when the parent has no style', () => {
@@ -265,8 +343,15 @@ describe('Dataset class', () => {
     })
 
     it("lets a sublayer inherit the parent's stroke and strokeWidth", () => {
-      const dataset = attachChild({ stroke: '#0000ff', strokeWidth: 4 }, { fill: '#00ff00' })
-      expect(dataset.style).toMatchObject({ stroke: '#0000ff', strokeWidth: 4, fill: '#00ff00' })
+      const dataset = attachChild(
+        { stroke: '#0000ff', strokeWidth: 4 },
+        { fill: '#00ff00' }
+      )
+      expect(dataset.style).toMatchObject({
+        stroke: '#0000ff',
+        strokeWidth: 4,
+        fill: '#00ff00'
+      })
     })
 
     it('applies the default stroke to a sublayer when neither it nor its parent has a visual style', () => {
@@ -315,14 +400,24 @@ describe('Dataset class', () => {
 
     it('allows a sublayer to opt out with showInKey: false even when parent has showInKey: true', () => {
       const parentDef = { id: 'parent', showInKey: true, style: {} }
-      const childDef = { id: 'child', parentId: 'parent', showInKey: false, style: {} }
+      const childDef = {
+        id: 'child',
+        parentId: 'parent',
+        showInKey: false,
+        style: {}
+      }
       datasetRegistry.attach({ parent: parentDef, child: childDef })
       expect(new Dataset(childDef, datasetRegistry).showInKey).toBe(false)
     })
 
     it('allows a sublayer to opt in with showInKey: true even when parent has showInKey: false', () => {
       const parentDef = { id: 'parent', showInKey: false, style: {} }
-      const childDef = { id: 'child', parentId: 'parent', showInKey: true, style: {} }
+      const childDef = {
+        id: 'child',
+        parentId: 'parent',
+        showInKey: true,
+        style: {}
+      }
       datasetRegistry.attach({ parent: parentDef, child: childDef })
       expect(new Dataset(childDef, datasetRegistry).showInKey).toBe(true)
     })
@@ -438,7 +533,9 @@ describe('Dataset class', () => {
       })
 
       it('returns the specified opacity when opacity is set in parent only', () => {
-        expect(datasetRegistry.getDataset('opacity8ChildNoOpacity').opacity).toBe(0.8)
+        expect(
+          datasetRegistry.getDataset('opacity8ChildNoOpacity').opacity
+        ).toBe(0.8)
       })
 
       it('returns the specified opacity for a child Dataset', () => {
@@ -519,11 +616,15 @@ describe('Dataset class', () => {
 
   describe('hasDynamicGeoJSON', () => {
     it('returns true when definition has a dynamicGeoJSON object', () => {
-      expect(datasetRegistry.getDataset('land-covers').hasDynamicGeoJSON).toBe(true)
+      expect(datasetRegistry.getDataset('land-covers').hasDynamicGeoJSON).toBe(
+        true
+      )
     })
 
     it('returns false  when definition does not have a dynamicGeoJSON object', () => {
-      expect(datasetRegistry.getDataset('historic-monuments').hasDynamicGeoJSON).toBe(false)
+      expect(
+        datasetRegistry.getDataset('historic-monuments').hasDynamicGeoJSON
+      ).toBe(false)
     })
   })
 
@@ -557,20 +658,28 @@ describe('Dataset class', () => {
       const parentDef = { id: 'parent', hiddenFeatures: [7], style: {} }
       const childDef = { id: 'child', parentId: 'parent', style: {} }
       datasetRegistry.attach({ parent: parentDef, child: childDef })
-      expect(new Dataset(childDef, datasetRegistry).hasHiddenFeatures).toBe(true)
+      expect(new Dataset(childDef, datasetRegistry).hasHiddenFeatures).toBe(
+        true
+      )
     })
   })
 
   describe('filter', () => {
     it('returns null', () => {
-      const dataset = new Dataset({ filter: ['==', ['get', 'type'], 'foo'] }, datasetRegistry)
+      const dataset = new Dataset(
+        { filter: ['==', ['get', 'type'], 'foo'] },
+        datasetRegistry
+      )
       expect(dataset.filter).toBeNull()
     })
   })
 
   describe('symbolAnchor', () => {
     it('returns symbolAnchor from its own style', () => {
-      const dataset = new Dataset({ style: { symbolAnchor: [0.5, 1] } }, datasetRegistry)
+      const dataset = new Dataset(
+        { style: { symbolAnchor: [0.5, 1] } },
+        datasetRegistry
+      )
       expect(dataset.symbolAnchor).toEqual([0.5, 1])
     })
 
@@ -583,46 +692,78 @@ describe('Dataset class', () => {
       const parentDef = { id: 'parent', style: { symbolAnchor: [0.1, 0.9] } }
       const childDef = { id: 'child', parentId: 'parent', style: {} }
       datasetRegistry.attach({ parent: parentDef, child: childDef })
-      expect(new Dataset(childDef, datasetRegistry).symbolAnchor).toEqual([0.1, 0.9])
+      expect(new Dataset(childDef, datasetRegistry).symbolAnchor).toEqual([
+        0.1, 0.9
+      ])
     })
   })
 
   describe('sourceLayer', () => {
     it('returns the sourceLayer from a tile-based top-level dataset', () => {
-      const dataset = new Dataset({ tiles: ['https://example.com/{z}/{x}/{y}'], sourceLayer: 'my_layer' }, datasetRegistry)
+      const dataset = new Dataset(
+        { tiles: ['https://example.com/{z}/{x}/{y}'], sourceLayer: 'my_layer' },
+        datasetRegistry
+      )
       expect(dataset.sourceLayer).toBe('my_layer')
     })
 
     it('returns undefined for a geojson dataset with no tiles', () => {
-      const dataset = new Dataset({ geojson: { type: 'FeatureCollection', features: [] } }, datasetRegistry)
+      const dataset = new Dataset(
+        { geojson: { type: 'FeatureCollection', features: [] } },
+        datasetRegistry
+      )
       expect(dataset.sourceLayer).toBeUndefined()
     })
 
     it("returns the parent's sourceLayer for a sublayer", () => {
-      const parentDef = { id: 'parent', tiles: ['https://example.com/{z}/{x}/{y}'], sourceLayer: 'parent_layer', style: {} }
+      const parentDef = {
+        id: 'parent',
+        tiles: ['https://example.com/{z}/{x}/{y}'],
+        sourceLayer: 'parent_layer',
+        style: {}
+      }
       const childDef = { id: 'child', parentId: 'parent', style: {} }
       datasetRegistry.attach({ parent: parentDef, child: childDef })
-      expect(new Dataset(childDef, datasetRegistry).sourceLayer).toBe('parent_layer')
+      expect(new Dataset(childDef, datasetRegistry).sourceLayer).toBe(
+        'parent_layer'
+      )
     })
   })
 
   describe('isHiddenByInheritance', () => {
     it('returns true for a sublayer whose parent is not visible', () => {
       const parentDef = { id: 'parent', visible: false, style: {} }
-      const childDef = { id: 'child', parentId: 'parent', visible: true, style: {} }
+      const childDef = {
+        id: 'child',
+        parentId: 'parent',
+        visible: true,
+        style: {}
+      }
       datasetRegistry.attach({ parent: parentDef, child: childDef })
-      expect(new Dataset(childDef, datasetRegistry).isHiddenByInheritance).toBe(true)
+      expect(new Dataset(childDef, datasetRegistry).isHiddenByInheritance).toBe(
+        true
+      )
     })
 
     it('returns false for a sublayer whose parent is visible', () => {
       const parentDef = { id: 'parent', visible: true, style: {} }
-      const childDef = { id: 'child', parentId: 'parent', visible: true, style: {} }
+      const childDef = {
+        id: 'child',
+        parentId: 'parent',
+        visible: true,
+        style: {}
+      }
       datasetRegistry.attach({ parent: parentDef, child: childDef })
-      expect(new Dataset(childDef, datasetRegistry).isHiddenByInheritance).toBe(false)
+      expect(new Dataset(childDef, datasetRegistry).isHiddenByInheritance).toBe(
+        false
+      )
     })
 
     it('returns false for a top-level dataset when global visibility is true', () => {
-      const dataset = new Dataset({ id: 'top', visible: true, style: {} }, datasetRegistry)
+      const dataset = new Dataset(
+        { id: 'top', visible: true, style: {} },
+        datasetRegistry
+      )
       expect(dataset.isHiddenByInheritance).toBe(false)
     })
   })
@@ -640,27 +781,36 @@ describe('Dataset class', () => {
 
     it('returns true when isVisible is truthy (subclass override scenario)', () => {
       const dataset = new Dataset({ visible: false }, datasetRegistry)
-      Object.defineProperty(dataset, 'isVisible', { get: () => true, configurable: true })
+      Object.defineProperty(dataset, 'isVisible', {
+        get: () => true,
+        configurable: true
+      })
       expect(dataset.isLocallyVisible).toBe(true)
     })
   })
 
   describe('dynamicGeoJSON getter', () => {
     it('returns a DynamicGeoJson with idProperty set', () => {
-      const dataset = new Dataset({
-        id: 'parcels',
-        dynamicGeoJSON: { url: 'http://example.com', idProperty: 'parcel_id' }
-      }, datasetRegistry)
+      const dataset = new Dataset(
+        {
+          id: 'parcels',
+          dynamicGeoJSON: { url: 'http://example.com', idProperty: 'parcel_id' }
+        },
+        datasetRegistry
+      )
       const dg = dataset.dynamicGeoJSON
       expect(dg.source.promoteId).toBe('parcel_id')
       expect(dg.source.generateId).toBeUndefined()
     })
 
     it('returns a DynamicGeoJson with generateId when no idProperty', () => {
-      const dataset = new Dataset({
-        id: 'parcels',
-        dynamicGeoJSON: { url: 'http://example.com' }
-      }, datasetRegistry)
+      const dataset = new Dataset(
+        {
+          id: 'parcels',
+          dynamicGeoJSON: { url: 'http://example.com' }
+        },
+        datasetRegistry
+      )
       const dg = dataset.dynamicGeoJSON
       expect(dg.source.generateId).toBe(true)
       expect(dg.source.promoteId).toBeUndefined()
@@ -669,12 +819,18 @@ describe('Dataset class', () => {
 
   describe('groupId', () => {
     it('returns the groupId from the dataset definition', () => {
-      const dataset = new Dataset({ id: 'dataset', groupId: 'group-1' }, datasetRegistry)
+      const dataset = new Dataset(
+        { id: 'dataset', groupId: 'group-1' },
+        datasetRegistry
+      )
       expect(dataset.groupId).toBe('group-1')
     })
 
     it('builds a groupId from the dataset definitions groupLabel', () => {
-      const dataset = new Dataset({ id: 'dataset', groupLabel: 'Roast Potatoes' }, datasetRegistry)
+      const dataset = new Dataset(
+        { id: 'dataset', groupLabel: 'Roast Potatoes' },
+        datasetRegistry
+      )
       expect(dataset.groupId).toBe('roast-potatoes')
     })
 

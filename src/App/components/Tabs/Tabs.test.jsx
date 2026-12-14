@@ -28,15 +28,21 @@ describe('Tabs — rendering', () => {
   })
 
   it('uses defaultTab to set the initial active tab', () => {
-    render(<Tabs tabs={[TAB_A, TAB_B]} defaultTab='Beta' />)
-    expect(screen.getByRole('tab', { name: 'Beta' })).toHaveAttribute('aria-selected', 'true')
+    render(<Tabs tabs={[TAB_A, TAB_B]} defaultTab="Beta" />)
+    expect(screen.getByRole('tab', { name: 'Beta' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
     expect(screen.getByText('Beta content')).toBeVisible()
     expect(screen.getByText('Alpha content')).not.toBeVisible()
   })
 
   it('falls back to first tab when defaultTab is not provided', () => {
     render(<Tabs tabs={[TAB_A, TAB_B]} />)
-    expect(screen.getByRole('tab', { name: 'Alpha' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Alpha' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
   })
 })
 
@@ -46,7 +52,10 @@ describe('Tabs — click behaviour', () => {
   it('switches to the clicked tab', () => {
     render(<Tabs tabs={[TAB_A, TAB_B]} />)
     fireEvent.click(screen.getByRole('tab', { name: 'Beta' }))
-    expect(screen.getByRole('tab', { name: 'Beta' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Beta' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
     expect(screen.getByText('Beta content')).toBeVisible()
     expect(screen.getByText('Alpha content')).not.toBeVisible()
   })
@@ -57,36 +66,52 @@ describe('Tabs — click behaviour', () => {
 describe('Tabs — WCAG attributes', () => {
   it('active tab has tabIndex 0, inactive tabs have tabIndex -1', () => {
     render(<Tabs tabs={[TAB_A, TAB_B]} />)
-    expect(screen.getByRole('tab', { name: 'Alpha' })).toHaveAttribute('tabindex', '0')
-    expect(screen.getByRole('tab', { name: 'Beta' })).toHaveAttribute('tabindex', '-1')
+    expect(screen.getByRole('tab', { name: 'Alpha' })).toHaveAttribute(
+      'tabindex',
+      '0'
+    )
+    expect(screen.getByRole('tab', { name: 'Beta' })).toHaveAttribute(
+      'tabindex',
+      '-1'
+    )
   })
 
   it('every tab has aria-controls pointing to a real element — including inactive tabs, since their panel stays in the DOM (hidden) rather than being unmounted', () => {
     render(<Tabs tabs={[TAB_A, TAB_B]} />)
     const activeTab = screen.getByRole('tab', { name: 'Alpha' })
     const inactiveTab = screen.getByRole('tab', { name: 'Beta' })
-    expect(document.getElementById(activeTab.getAttribute('aria-controls'))).toBeInTheDocument()
-    expect(document.getElementById(inactiveTab.getAttribute('aria-controls'))).toBeInTheDocument()
+    expect(
+      document.getElementById(activeTab.getAttribute('aria-controls'))
+    ).toBeInTheDocument()
+    expect(
+      document.getElementById(inactiveTab.getAttribute('aria-controls'))
+    ).toBeInTheDocument()
   })
 
   it('gives every tabpanel its own stable id, distinct per tab, not just the active one', () => {
     render(<Tabs tabs={[TAB_A, TAB_B]} />)
     const activeTab = screen.getByRole('tab', { name: 'Alpha' })
     const inactiveTab = screen.getByRole('tab', { name: 'Beta' })
-    expect(activeTab.getAttribute('aria-controls')).not.toBe(inactiveTab.getAttribute('aria-controls'))
+    expect(activeTab.getAttribute('aria-controls')).not.toBe(
+      inactiveTab.getAttribute('aria-controls')
+    )
   })
 
   it('hides the inactive tabpanel via the hidden attribute rather than unmounting it', () => {
     render(<Tabs tabs={[TAB_A, TAB_B]} />)
     const inactiveTab = screen.getByRole('tab', { name: 'Beta' })
-    const inactivePanel = document.getElementById(inactiveTab.getAttribute('aria-controls'))
+    const inactivePanel = document.getElementById(
+      inactiveTab.getAttribute('aria-controls')
+    )
     expect(inactivePanel).toHaveAttribute('hidden')
   })
 
   it("labels every tabpanel with its own tab, not just the active one's", () => {
     render(<Tabs tabs={[TAB_A, TAB_B]} />)
     const inactiveTab = screen.getByRole('tab', { name: 'Beta' })
-    const inactivePanel = document.getElementById(inactiveTab.getAttribute('aria-controls'))
+    const inactivePanel = document.getElementById(
+      inactiveTab.getAttribute('aria-controls')
+    )
     expect(inactivePanel.getAttribute('aria-labelledby')).toBe(inactiveTab.id)
   })
 
@@ -94,7 +119,10 @@ describe('Tabs — WCAG attributes', () => {
     render(<Tabs tabs={[TAB_A, TAB_B]} />)
     const panel = screen.getByRole('tabpanel')
     const tabId = panel.getAttribute('aria-labelledby')
-    expect(document.getElementById(tabId)).toHaveAttribute('aria-selected', 'true')
+    expect(document.getElementById(tabId)).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
   })
 
   it('panel has tabIndex -1 per ARIA tabs pattern', () => {
@@ -109,19 +137,39 @@ describe('Tabs — WCAG keyboard navigation', () => {
   it.each([
     ['ArrowRight moves to next tab', undefined, 'Alpha', 'ArrowRight', 'Beta'],
     ['ArrowLeft moves to previous tab', 'Beta', 'Beta', 'ArrowLeft', 'Alpha'],
-    ['ArrowRight wraps from last tab to first', 'Gamma', 'Gamma', 'ArrowRight', 'Alpha'],
-    ['ArrowLeft wraps from first tab to last', undefined, 'Alpha', 'ArrowLeft', 'Gamma'],
+    [
+      'ArrowRight wraps from last tab to first',
+      'Gamma',
+      'Gamma',
+      'ArrowRight',
+      'Alpha'
+    ],
+    [
+      'ArrowLeft wraps from first tab to last',
+      undefined,
+      'Alpha',
+      'ArrowLeft',
+      'Gamma'
+    ],
     ['Home moves to first tab', 'Gamma', 'Gamma', 'Home', 'Alpha'],
     ['End moves to last tab', undefined, 'Alpha', 'End', 'Gamma']
   ])('%s', (_description, defaultTab, focusedTab, key, expectedTab) => {
     render(<Tabs tabs={[TAB_A, TAB_B, TAB_C]} defaultTab={defaultTab} />)
     fireEvent.keyDown(screen.getByRole('tab', { name: focusedTab }), { key })
-    expect(screen.getByRole('tab', { name: expectedTab })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: expectedTab })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
   })
 
   it('unhandled keys do not change the active tab', () => {
     render(<Tabs tabs={[TAB_A, TAB_B]} />)
-    fireEvent.keyDown(screen.getByRole('tab', { name: 'Alpha' }), { key: 'Enter' })
-    expect(screen.getByRole('tab', { name: 'Alpha' })).toHaveAttribute('aria-selected', 'true')
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Alpha' }), {
+      key: 'Enter'
+    })
+    expect(screen.getByRole('tab', { name: 'Alpha' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
   })
 })

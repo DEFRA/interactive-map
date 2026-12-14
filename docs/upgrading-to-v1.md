@@ -10,11 +10,11 @@ In v1, each map engine has its own package, and the package sets up the map engi
 
 `@defra/interactive-map` now uses MapLibre only. If you use another engine, install its package instead:
 
-| You used | Install |
-|---|---|
-| `maplibreProvider` | `@defra/interactive-map` |
+| You used             | Install                             |
+| -------------------- | ----------------------------------- |
+| `maplibreProvider`   | `@defra/interactive-map`            |
 | `openLayersProvider` | `@defra/interactive-map-openlayers` |
-| `esriProvider` | `@defra/interactive-map-esri` |
+| `esriProvider`       | `@defra/interactive-map-esri`       |
 
 Each package installs its own map engine, so you no longer need to install `ol`, `proj4` or `@arcgis/core` yourself. The Esri package can only be used with a bundler.
 
@@ -44,7 +44,9 @@ import InteractiveMap from '@defra/interactive-map'
 import maplibreProvider from '@defra/interactive-map/providers/maplibre'
 
 const interactiveMap = new InteractiveMap('map', {
-  mapProvider: maplibreProvider({ workerUrl: '/your-assets-path/maplibre-gl-worker.mjs' })
+  mapProvider: maplibreProvider({
+    workerUrl: '/your-assets-path/maplibre-gl-worker.mjs'
+  })
 })
 
 // After
@@ -78,7 +80,7 @@ Remove the provider's `<script>` tag, and its folder from your assets. Then remo
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     const interactiveMap = new defra.InteractiveMap('map', {
-      mapProvider: defra.maplibreProvider(),
+      mapProvider: defra.maplibreProvider()
       // ...your other options
     })
   })
@@ -102,5 +104,7 @@ If you passed settings to the provider, such as `zoomAlignment` with OpenLayers,
 mapProvider: defra.openLayersProvider({ zoomAlignment: 'world' })
 
 // After
-mapProviderOptions: { zoomAlignment: 'world' }
+mapProviderOptions: {
+  zoomAlignment: 'world'
+}
 ```

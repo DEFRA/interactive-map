@@ -20,7 +20,7 @@ import { isHybridFullscreen } from '../utils/getIsFullscreen.js'
 /**
  * @param {{ pageTitle: string, isFullscreen: boolean }} options
  */
-function updatePageTitle ({ pageTitle, isFullscreen }) {
+function updatePageTitle({ pageTitle, isFullscreen }) {
   const parts = document.title.split(': ')
   const title = parts[parts.length - 1]
   document.title = isFullscreen ? `${pageTitle}: ${title}` : title
@@ -36,7 +36,7 @@ function updatePageTitle ({ pageTitle, isFullscreen }) {
  * @param {ResolvedConfig} config - App configuration.
  * @returns {boolean} True if the app opens fullscreen.
  */
-function getIsFullscreen (config) {
+function getIsFullscreen(config) {
   const { id, behaviour, manageHistoryState } = config
 
   if (behaviour === 'mapOnly') {
@@ -51,7 +51,9 @@ function getIsFullscreen (config) {
     return getQueryParam(config.mapViewQueryParam) === id // NOSONAR: not always false; the types are string | null and string | undefined, so both sides can be the same string
   }
 
-  return isHybridFullscreen(config) && getQueryParam(config.mapViewQueryParam) === id // NOSONAR: not always false; the types are string | null and string | undefined, so both sides can be the same string
+  return (
+    isHybridFullscreen(config) && getQueryParam(config.mapViewQueryParam) === id
+  ) // NOSONAR: not always false; the types are string | null and string | undefined, so both sides can be the same string
 }
 
 /**
@@ -64,7 +66,10 @@ function getIsFullscreen (config) {
  * @param {boolean} [options.isFullscreen] - Override the computed fullscreen state.
  * @returns {{ isFullscreen: boolean }}
  */
-function updateDOMState (mapInstance, { isFullscreen: isFullscreenOverride } = {}) {
+function updateDOMState(
+  mapInstance,
+  { isFullscreen: isFullscreenOverride } = {}
+) {
   const { config, rootEl } = mapInstance
   const { pageTitle, behaviour, containerHeight } = config
   const isFullscreen = isFullscreenOverride ?? getIsFullscreen(config)
@@ -80,10 +85,10 @@ function updateDOMState (mapInstance, { isFullscreen: isFullscreenOverride } = {
   }
 
   // Set container height
-  const height = !isFullscreen &&
-    (behaviour === 'buttonFirst' || isHybridFullscreen(config))
-    ? 'auto'
-    : containerHeight
+  const height =
+    !isFullscreen && (behaviour === 'buttonFirst' || isHybridFullscreen(config))
+      ? 'auto'
+      : containerHeight
   rootEl.style.height = isFullscreen ? '100%' : height
 
   return { isFullscreen }
@@ -96,7 +101,7 @@ function updateDOMState (mapInstance, { isFullscreen: isFullscreenOverride } = {
  *
  * @returns {void}
  */
-function removeLoadingState () {
+function removeLoadingState() {
   document.body.classList.remove('im-is-loading')
 }
 
@@ -111,7 +116,7 @@ function removeLoadingState () {
  * @param {DomStateTarget} mapInstance - Map instance containing config and root element.
  * @returns {void}
  */
-function showPageIfMapInline (mapInstance) {
+function showPageIfMapInline(mapInstance) {
   if (getIsFullscreen(mapInstance.config)) {
     return
   }

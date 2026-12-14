@@ -15,7 +15,9 @@ import { createPatternRegistry } from '../../services/patternRegistry.js'
  * @import { EventBus, PluginRegistry, PluginServices } from '../../types.js'
  */
 
-export const ServiceContext = createContext(/** @type {PluginServices | null} */ (null))
+export const ServiceContext = createContext(
+  /** @type {PluginServices | null} */ (null)
+)
 
 /**
  * @typedef {Object} ServiceProviderProps
@@ -26,7 +28,11 @@ export const ServiceContext = createContext(/** @type {PluginServices | null} */
 
 /** @param {ServiceProviderProps} props */
 export const ServiceProvider = ({ eventBus, pluginRegistry, children }) => {
-  const { id, handleExitClick, symbolDefaults: constructorSymbolDefaults } = useConfig()
+  const {
+    id,
+    handleExitClick,
+    symbolDefaults: constructorSymbolDefaults
+  } = useConfig()
   const mapStatusRef = useRef(/** @type {HTMLDivElement | null} */ (null))
   const announce = useMemo(() => createAnnouncer(mapStatusRef), [])
   const hints = useMemo(() => createHints(announce), [announce])
@@ -34,10 +40,14 @@ export const ServiceProvider = ({ eventBus, pluginRegistry, children }) => {
   // Read through a ref so the memoised mapFocus always sees the current interface type
   const interfaceTypeRef = useRef(interfaceType)
   interfaceTypeRef.current = interfaceType
-  const mapFocus = useMemo(() => createMapFocus({
-    viewportRef: layoutRefs.viewportRef,
-    getInterfaceType: () => interfaceTypeRef.current
-  }), [])
+  const mapFocus = useMemo(
+    () =>
+      createMapFocus({
+        viewportRef: layoutRefs.viewportRef,
+        getInterfaceType: () => interfaceTypeRef.current
+      }),
+    []
+  )
   // One of each per map, so maps on the same page keep their own symbols, symbolDefaults and patterns
   const symbolRegistry = useMemo(() => createSymbolRegistry(), [])
   const patternRegistry = useMemo(() => createPatternRegistry(), [])
@@ -45,25 +55,28 @@ export const ServiceProvider = ({ eventBus, pluginRegistry, children }) => {
   symbolRegistry.setDefaults(constructorSymbolDefaults || {})
 
   /** @type {PluginServices} */
-  const services = useMemo(() => ({
-    announce,
-    hints,
-    /**
-     * @param {number} zoom
-     * @param {[number, number]} center
-     */
-    reverseGeocode: (zoom, center) => reverseGeocode(zoom, center),
-    eventBus,
-    mapStatusRef,
-    focusMap: mapFocus.focus,
-    mapFocus,
-    closeApp: () => closeApp(id, handleExitClick, eventBus),
-    symbolRegistry,
-    patternRegistry,
-    // See pluginRegistry.js's getPlugin() for what this does and doesn't guarantee.
-    /** @param {string} pluginId */
-    getPlugin: (pluginId) => pluginRegistry?.getPlugin(pluginId)
-  }), [announce, hints, mapFocus, pluginRegistry, symbolRegistry, patternRegistry])
+  const services = useMemo(
+    () => ({
+      announce,
+      hints,
+      /**
+       * @param {number} zoom
+       * @param {[number, number]} center
+       */
+      reverseGeocode: (zoom, center) => reverseGeocode(zoom, center),
+      eventBus,
+      mapStatusRef,
+      focusMap: mapFocus.focus,
+      mapFocus,
+      closeApp: () => closeApp(id, handleExitClick, eventBus),
+      symbolRegistry,
+      patternRegistry,
+      // See pluginRegistry.js's getPlugin() for what this does and doesn't guarantee.
+      /** @param {string} pluginId */
+      getPlugin: (pluginId) => pluginRegistry?.getPlugin(pluginId)
+    }),
+    [announce, hints, mapFocus, pluginRegistry, symbolRegistry, patternRegistry]
+  )
 
   return (
     <ServiceContext.Provider value={services}>

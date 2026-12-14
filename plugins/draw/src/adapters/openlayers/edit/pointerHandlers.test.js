@@ -1,5 +1,9 @@
 import { createPointerHandlers } from './pointerHandlers.js'
-import { createFakeMap, createContainer, domEvent } from '../__helpers__/harness.js'
+import {
+  createFakeMap,
+  createContainer,
+  domEvent
+} from '../__helpers__/harness.js'
 
 const setup = (interfaceType = 'mouse') => {
   const map = createFakeMap()
@@ -12,14 +16,31 @@ const setup = (interfaceType = 'mouse') => {
   const touchHandler = { updateTargetPosition: jest.fn(), hide: jest.fn() }
   const onDeleteVertex = jest.fn()
   const handlers = createPointerHandlers({
-    map, container, getState: () => state, setState, touchHandler, deleteVertexButtonId: 'delete-vertex', onDeleteVertex
+    map,
+    container,
+    getState: () => state,
+    setState,
+    touchHandler,
+    deleteVertexButtonId: 'delete-vertex',
+    onDeleteVertex
   })
-  return { container, button, state, setState, touchHandler, onDeleteVertex, handlers }
+  return {
+    container,
+    button,
+    state,
+    setState,
+    touchHandler,
+    onDeleteVertex,
+    handlers
+  }
 }
 
-afterEach(() => { document.body.innerHTML = '' })
+afterEach(() => {
+  document.body.innerHTML = ''
+})
 
-const pointer = (type, pointerType, x = 0, y = 0) => domEvent(type, { pointerType, clientX: x, clientY: y })
+const pointer = (type, pointerType, x = 0, y = 0) =>
+  domEvent(type, { pointerType, clientX: x, clientY: y })
 
 test('touch pointerdown switches to touch interface and repositions the touch target', () => {
   const { container, state, touchHandler, setState } = setup()
@@ -33,7 +54,10 @@ test('mouse pointerdown selects a vertex under the pointer, but nothing elsewher
   const { container, state, setState } = setup('touch')
   container.dispatchEvent(pointer('pointerdown', 'mouse', 11, 11))
   expect(state.interfaceType).toBe('mouse')
-  expect(setState).toHaveBeenCalledWith({ selectedVertexIndex: 0, selectedVertexType: 'vertex' })
+  expect(setState).toHaveBeenCalledWith({
+    selectedVertexIndex: 0,
+    selectedVertexType: 'vertex'
+  })
   setState.mockClear()
   container.dispatchEvent(pointer('pointerdown', 'mouse', 200, 200))
   expect(setState).not.toHaveBeenCalled()
@@ -42,11 +66,17 @@ test('mouse pointerdown selects a vertex under the pointer, but nothing elsewher
 test('click selects a vertex, deselects on empty map, leaves midpoints to Modify, and ignores touch', () => {
   const { container, state, setState } = setup()
   container.dispatchEvent(pointer('click', 'mouse', 11, 11))
-  expect(setState).toHaveBeenCalledWith({ selectedVertexIndex: 0, selectedVertexType: 'vertex' })
+  expect(setState).toHaveBeenCalledWith({
+    selectedVertexIndex: 0,
+    selectedVertexType: 'vertex'
+  })
   container.dispatchEvent(pointer('click', 'mouse', 51, 49))
   expect(setState).toHaveBeenCalledTimes(1) // midpoint click: modifyend already handled selection
   container.dispatchEvent(pointer('click', 'mouse', 200, 200))
-  expect(setState).toHaveBeenLastCalledWith({ selectedVertexIndex: -1, selectedVertexType: null })
+  expect(setState).toHaveBeenLastCalledWith({
+    selectedVertexIndex: -1,
+    selectedVertexType: null
+  })
 
   state.interfaceType = 'touch'
   setState.mockClear()

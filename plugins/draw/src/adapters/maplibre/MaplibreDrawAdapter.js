@@ -1,14 +1,25 @@
 import { createMapboxDraw } from './mapboxDraw.js'
-import { getSnapInstance, clearSnapState, clearSnapIndicator } from './utils/snapHelpers.js'
+import {
+  getSnapInstance,
+  clearSnapState,
+  clearSnapIndicator
+} from './utils/snapHelpers.js'
 import { createEventBus } from '../../utils/eventBus.js'
-import { MAPBOX_DRAW_EVENTS, CUSTOM_DRAW_EVENTS, STYLE_DATA_EVENT } from './drawEvents.js'
+import {
+  MAPBOX_DRAW_EVENTS,
+  CUSTOM_DRAW_EVENTS,
+  STYLE_DATA_EVENT
+} from './drawEvents.js'
 import { ADAPTER_EVENTS } from '../../adapterEvents.js'
 import { createLiveStroke } from '../../validation/liveStroke.js'
 import { createLiveDrawChecks } from '../../validation/liveDrawChecks.js'
 import { resolvePointSymbol } from './pointSymbolImages.js'
 import { hasSymbol } from '../../../../../src/utils/symbolUtils.js'
 import { definedOnly } from '../../utils/flattenStyleProperties.js'
-import { getCoords, getMidpointCoords } from './modes/editVertexMode/geometryHelpers.js'
+import {
+  getCoords,
+  getMidpointCoords
+} from './modes/editVertexMode/geometryHelpers.js'
 import { logger } from '../../../../../src/services/logger.js'
 
 /** @import { Feature, Geometry, MultiPoint } from 'geojson' */
@@ -25,11 +36,20 @@ import { logger } from '../../../../../src/services/logger.js'
 /** @typedef {ReturnType<typeof createLiveStroke> & { refresh: () => void }} LiveStroke */
 
 /** @param {DrawCoordinates} coordinates */
-const polygonFeature = (coordinates) => ({ type: 'Feature', geometry: { type: 'Polygon', coordinates } })
+const polygonFeature = (coordinates) => ({
+  type: 'Feature',
+  geometry: { type: 'Polygon', coordinates }
+})
 /** @param {DrawCoordinates} coordinates */
-const lineFeature = (coordinates) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates } })
+const lineFeature = (coordinates) => ({
+  type: 'Feature',
+  geometry: { type: 'LineString', coordinates }
+})
 /** @param {DrawCoordinates} coordinates */
-const pointFeature = (coordinates) => ({ type: 'Feature', geometry: { type: 'Point', coordinates } })
+const pointFeature = (coordinates) => ({
+  type: 'Feature',
+  geometry: { type: 'Point', coordinates }
+})
 
 // mapbox-gl-draw's public get() returns closed rings (first coord repeated as last), but the
 // running mode's own internal indexing has that duplicate stripped — getVertexItems() below
@@ -40,10 +60,18 @@ const pointFeature = (coordinates) => ({ type: 'Feature', geometry: { type: 'Poi
  */
 const dedupeClosedRings = (geometry) => {
   if (geometry.type === 'Polygon') {
-    return { ...geometry, coordinates: geometry.coordinates.map(ring => ring.slice(0, -1)) }
+    return {
+      ...geometry,
+      coordinates: geometry.coordinates.map((ring) => ring.slice(0, -1))
+    }
   }
   if (geometry.type === 'MultiPolygon') {
-    return { ...geometry, coordinates: geometry.coordinates.map(poly => poly.map(ring => ring.slice(0, -1))) }
+    return {
+      ...geometry,
+      coordinates: geometry.coordinates.map((poly) =>
+        poly.map((ring) => ring.slice(0, -1))
+      )
+    }
   }
   return geometry
 }
@@ -58,13 +86,17 @@ const dedupeClosedRings = (geometry) => {
 export const displayedShape = (mode, coordinates) => {
   if (mode === 'draw_polygon') {
     // draw_polygon's feature is a Polygon
+    const rings = /** @type {Coord[][]} */ (coordinates)
     return {
       feature: polygonFeature(coordinates),
-      numVertices: (/** @type {Coord[][]} */ (coordinates)[0]?.length ?? 1) - 1
+      numVertices: (rings[0]?.length ?? 1) - 1
     }
   }
   if (mode === 'draw_line') {
-    return { feature: lineFeature(coordinates), numVertices: (coordinates?.length ?? 1) - 1 }
+    return {
+      feature: lineFeature(coordinates),
+      numVertices: (coordinates?.length ?? 1) - 1
+    }
   }
   if (mode === 'edit_vertex') {
     // Array.isArray(ring?.[0]) already proves ring is non-nullish, so the polygon branch below reuses it directly.
@@ -72,7 +104,10 @@ export const displayedShape = (mode, coordinates) => {
     const ring = /** @type {Coord[] | Coord[][]} */ (coordinates)[0]
     return Array.isArray(ring?.[0])
       ? { feature: polygonFeature(coordinates), numVertices: ring.length }
-      : { feature: lineFeature(coordinates), numVertices: coordinates?.length ?? 0 }
+      : {
+          feature: lineFeature(coordinates),
+          numVertices: coordinates?.length ?? 0
+        }
   }
   if (mode === 'edit_point') {
     // A Point's coordinates are already flat ([lng, lat]) — no ring/segment shape to read.
@@ -107,15 +142,17 @@ export class MaplibreDrawAdapter {
    * @param {MaplibreMapProvider} mapProvider
    * @param {MaplibreDrawAdapterOptions} options
    */
-  constructor (mapProvider, options) {
+  constructor(mapProvider, options) {
     this._mapProvider = mapProvider
     this._map = mapProvider.map
     // mapbox-gl-draw works in lng/lat; everything on the adapter interface is in the map's CRS.
     // Both are the same on a lng/lat map, where these return what they're given.
     /** @type {CoordinateConverter['geojsonToLngLat']} */
-    this._toDraw = (geojson) => mapProvider.geojsonToLngLat?.(geojson) ?? geojson
+    this._toDraw = (geojson) =>
+      mapProvider.geojsonToLngLat?.(geojson) ?? geojson
     /** @type {CoordinateConverter['geojsonFromLngLat']} */
-    this._fromDraw = (geojson) => mapProvider.geojsonFromLngLat?.(geojson) ?? geojson
+    this._fromDraw = (geojson) =>
+      mapProvider.geojsonFromLngLat?.(geojson) ?? geojson
     this._symbolRegistry = options.symbolRegistry
     this._bus = createEventBus()
     /** @type {string | null} */
@@ -143,23 +180,33 @@ export class MaplibreDrawAdapter {
     // land via setInvalid(). onChange does the actual layer toggle, and in edit mode also
     // gates the Done button (the displayed shape is exactly what Done finishes).
     // createLiveStroke also returns refresh(), which its JSDoc's @returns leaves out
-    this._liveStroke = /** @type {LiveStroke} */ (createLiveStroke({
-      onChange: (invalid, reason) => {
-        this._applyStrokeInvalid(invalid)
-        const mode = this._draw.getMode()
-        if (mode === 'edit_vertex' || mode === 'edit_point') {
-          this._bus.emit(ADAPTER_EVENTS.VALIDITY_CHANGE, { valid: !invalid, reason })
+    this._liveStroke = /** @type {LiveStroke} */ (
+      createLiveStroke({
+        onChange: (invalid, reason) => {
+          this._applyStrokeInvalid(invalid)
+          const mode = this._draw.getMode()
+          if (mode === 'edit_vertex' || mode === 'edit_point') {
+            this._bus.emit(ADAPTER_EVENTS.VALIDITY_CHANGE, {
+              valid: !invalid,
+              reason
+            })
+          }
         }
-      }
-    }))
+      })
+    )
 
     // Draw-mode-only: computes both the stroke/Done verdict and the Add-point verdict from one
     // throttled user callback (see liveDrawChecks.js). The stroke verdict still routes through
     // _liveStroke.set() to stay the single source of truth across mode switches; Add-point has
     // no such shared instance, so it emits directly.
     this._liveDrawChecks = createLiveDrawChecks({
-      onStrokeChange: (invalid, reason) => this._liveStroke.set(invalid, reason),
-      onPlaceChange: (vetoed, reason) => this._bus.emit(ADAPTER_EVENTS.CAN_PLACE_CHANGE, { canPlace: !vetoed, reason })
+      onStrokeChange: (invalid, reason) =>
+        this._liveStroke.set(invalid, reason),
+      onPlaceChange: (vetoed, reason) =>
+        this._bus.emit(ADAPTER_EVENTS.CAN_PLACE_CHANGE, {
+          canPlace: !vetoed,
+          reason
+        })
     })
 
     // Normalise ML map events → the shared adapter event contract (adapterEvents.js).
@@ -171,19 +218,37 @@ export class MaplibreDrawAdapter {
         // Deferred a tick so the mode's own re-id (delete+re-add to the caller-requested id —
         // see drawPointMode.js's onCreate) finishes first, or this targets a stale feature id.
         setTimeout(() => {
-          this._draw.setFeatureProperty(feature.id, 'sortKey', this._nextSortKey())
+          this._draw.setFeatureProperty(
+            feature.id,
+            'sortKey',
+            this._nextSortKey()
+          )
           this._bus.emit(ADAPTER_EVENTS.CREATE, this.get(feature.id))
         }, 0)
       },
-      editfinish: (event) => this._bus.emit(ADAPTER_EVENTS.EDIT_FINISH, this._fromDraw(event.features[0])),
+      editfinish: (event) =>
+        this._bus.emit(
+          ADAPTER_EVENTS.EDIT_FINISH,
+          this._fromDraw(event.features[0])
+        ),
       cancel: () => this._bus.emit(ADAPTER_EVENTS.CANCEL),
-      vertexselection: (event) => this._bus.emit(ADAPTER_EVENTS.VERTEX_SELECTION, event),
-      vertexchange: (event) => this._bus.emit(ADAPTER_EVENTS.VERTEX_CHANGE, event),
-      undochange: (event) => this._bus.emit(ADAPTER_EVENTS.UNDO_CHANGE, event.length),
-      update: (event) => this._bus.emit(ADAPTER_EVENTS.UPDATE, this._fromDraw(event.features[0])),
+      vertexselection: (event) =>
+        this._bus.emit(ADAPTER_EVENTS.VERTEX_SELECTION, event),
+      vertexchange: (event) =>
+        this._bus.emit(ADAPTER_EVENTS.VERTEX_CHANGE, event),
+      undochange: (event) =>
+        this._bus.emit(ADAPTER_EVENTS.UNDO_CHANGE, event.length),
+      update: (event) =>
+        this._bus.emit(
+          ADAPTER_EVENTS.UPDATE,
+          this._fromDraw(event.features[0])
+        ),
       geometrychange: (event) => this._handleGeometryChange(event),
       placementblocked: (event) => this._handlePlacementBlocked(event),
-      interfacetypechange: (event) => this._bus.emit(ADAPTER_EVENTS.INTERFACE_TYPE_CHANGE, { interfaceType: event.interfaceType }),
+      interfacetypechange: (event) =>
+        this._bus.emit(ADAPTER_EVENTS.INTERFACE_TYPE_CHANGE, {
+          interfaceType: event.interfaceType
+        }),
       modechange: (event) => this._handleModeChange(event),
       styledata: () => this._handleStyleData()
     }
@@ -191,13 +256,28 @@ export class MaplibreDrawAdapter {
     this._map.on(MAPBOX_DRAW_EVENTS.CREATE, this._mapHandlers.create)
     this._map.on(CUSTOM_DRAW_EVENTS.EDIT_FINISH, this._mapHandlers.editfinish)
     this._map.on(CUSTOM_DRAW_EVENTS.CANCEL, this._mapHandlers.cancel)
-    this._map.on(CUSTOM_DRAW_EVENTS.VERTEX_SELECTION, this._mapHandlers.vertexselection)
-    this._map.on(CUSTOM_DRAW_EVENTS.VERTEX_CHANGE, this._mapHandlers.vertexchange)
+    this._map.on(
+      CUSTOM_DRAW_EVENTS.VERTEX_SELECTION,
+      this._mapHandlers.vertexselection
+    )
+    this._map.on(
+      CUSTOM_DRAW_EVENTS.VERTEX_CHANGE,
+      this._mapHandlers.vertexchange
+    )
     this._map.on(CUSTOM_DRAW_EVENTS.UNDO_CHANGE, this._mapHandlers.undochange)
     this._map.on(MAPBOX_DRAW_EVENTS.UPDATE, this._mapHandlers.update)
-    this._map.on(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, this._mapHandlers.geometrychange)
-    this._map.on(CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED, this._mapHandlers.placementblocked)
-    this._map.on(CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE, this._mapHandlers.interfacetypechange)
+    this._map.on(
+      CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE,
+      this._mapHandlers.geometrychange
+    )
+    this._map.on(
+      CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED,
+      this._mapHandlers.placementblocked
+    )
+    this._map.on(
+      CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE,
+      this._mapHandlers.interfacetypechange
+    )
     this._map.on(MAPBOX_DRAW_EVENTS.MODE_CHANGE, this._mapHandlers.modechange)
     this._map.on(STYLE_DATA_EVENT, this._mapHandlers.styledata)
   }
@@ -206,7 +286,7 @@ export class MaplibreDrawAdapter {
    * @param {string} name - the mode
    * @param {DrawModeOptions & { featureId?: string }} [options] - passed to the mode
    */
-  changeMode (name, options = {}) {
+  changeMode(name, options = {}) {
     if (name === 'edit_vertex' || name === 'edit_point') {
       this._editingFeatureId = options.featureId ?? null
     }
@@ -225,7 +305,8 @@ export class MaplibreDrawAdapter {
          * @param {string} featureId
          * @param {Record<string, unknown>} properties
          */
-        resolvePointSymbol: (featureId, properties) => this._resolvePointSymbol(featureId, properties)
+        resolvePointSymbol: (featureId, properties) =>
+          this._resolvePointSymbol(featureId, properties)
       }
     }
     this._draw.changeMode(name, options)
@@ -241,43 +322,73 @@ export class MaplibreDrawAdapter {
    * @param {string} featureId
    * @param {Record<string, unknown>} properties
    */
-  _resolvePointSymbol (featureId, properties) {
-    resolvePointSymbol({ draw: this._draw, mapProvider: this._mapProvider, map: this._map, symbolRegistry: this._symbolRegistry, featureId, properties })
-      .catch((error) => logger.error('[draw] failed to resolve point symbol', featureId, error))
+  _resolvePointSymbol(featureId, properties) {
+    resolvePointSymbol({
+      draw: this._draw,
+      mapProvider: this._mapProvider,
+      map: this._map,
+      symbolRegistry: this._symbolRegistry,
+      featureId,
+      properties
+    }).catch((error) =>
+      logger.error('[draw] failed to resolve point symbol', featureId, error)
+    )
   }
 
   // Live invalid-stroke driver, called on every rubber-band move (draw) and vertex drag/nudge
   // (edit). Draw mode routes through _liveDrawChecks (also computes the Add-point verdict);
   // edit mode goes straight through the live-stroke controller.
   /** @param {GeometryChangeMapEvent} event */
-  _updateLiveStroke (event) {
-    if (!event?.coordinates) { return }
+  _updateLiveStroke(event) {
+    if (!event?.coordinates) {
+      return
+    }
     const mode = this._draw.getMode()
     const shape = displayedShape(mode, event.coordinates)
-    if (!shape) { return }
+    if (!shape) {
+      return
+    }
     const onGeometryPreview = this._map._drawPreviewValidator
     if (mode === 'draw_polygon' || mode === 'draw_line') {
-      this._liveDrawChecks.update({ feature: shape.feature, numVertices: shape.numVertices, context: { mode }, onGeometryPreview })
+      this._liveDrawChecks.update({
+        feature: shape.feature,
+        numVertices: shape.numVertices,
+        context: { mode },
+        onGeometryPreview
+      })
     } else {
-      this._liveStroke.update({ ...shape, context: { mode }, onGeometryPreview })
+      this._liveStroke.update({
+        ...shape,
+        context: { mode },
+        onGeometryPreview
+      })
     }
   }
 
-  getMode () { return this._draw.getMode() }
-
-  /** @param {InterfaceType} type */
-  setInterfaceType (type) {
-    this._map.fire(CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE, { interfaceType: type })
+  getMode() {
+    return this._draw.getMode()
   }
 
-  done () {
+  /** @param {InterfaceType} type */
+  setInterfaceType(type) {
+    this._map.fire(CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE, {
+      interfaceType: type
+    })
+  }
+
+  done() {
     this._mapProvider.undoStack?.clear()
     const mode = this._draw.getMode()
-    if ((mode === 'edit_vertex' || mode === 'edit_point') && this._editingFeatureId) {
+    if (
+      (mode === 'edit_vertex' || mode === 'edit_point') &&
+      this._editingFeatureId
+    ) {
       // Leaving edit_vertex/edit_point here — hide immediately rather than waiting on the
       // async disable() the EDIT_FINISH handler fires later (see changeMode()).
       this._handleModeChange({ mode: 'disabled' })
-      this._map.fire(CUSTOM_DRAW_EVENTS.EDIT_FINISH, { features: [this._draw.get(this._editingFeatureId)] })
+      this._map.fire(CUSTOM_DRAW_EVENTS.EDIT_FINISH, {
+        features: [this._draw.get(this._editingFeatureId)]
+      })
       return
     }
     if (mode === 'draw_polygon' || mode === 'draw_line') {
@@ -286,7 +397,7 @@ export class MaplibreDrawAdapter {
     }
   }
 
-  cancel () {
+  cancel() {
     this._mapProvider.undoStack?.clear()
     const mode = this._draw.getMode()
     // trash() only belongs to an in-progress, uncommitted draw. For edit_vertex, events.js has
@@ -299,12 +410,16 @@ export class MaplibreDrawAdapter {
     this._handleModeChange({ mode: 'disabled' })
     // An abandoned draw is a cancel, as when the mode cancels itself on Escape, so a session
     // waiting on its create (e.g. split) stops listening
-    if (mode === 'draw_polygon' || mode === 'draw_line' || mode === 'draw_point') {
+    if (
+      mode === 'draw_polygon' ||
+      mode === 'draw_line' ||
+      mode === 'draw_point'
+    ) {
       this._bus.emit(ADAPTER_EVENTS.CANCEL)
     }
   }
 
-  undo () {
+  undo() {
     this._map.fire(CUSTOM_DRAW_EVENTS.UNDO)
   }
 
@@ -315,7 +430,7 @@ export class MaplibreDrawAdapter {
    * @param {number} dy
    * @param {boolean} isLargeStep
    */
-  nudgeSelectedVertex (dx, dy, isLargeStep) {
+  nudgeSelectedVertex(dx, dy, isLargeStep) {
     this._map.fire(CUSTOM_DRAW_EVENTS.NUDGE_VERTEX, { dx, dy, isLargeStep })
   }
 
@@ -323,7 +438,7 @@ export class MaplibreDrawAdapter {
   // Reads the committed feature via the public get() — the adapter has no reference into the
   // live mode (see selectVertex below) — flat across all rings/parts, matching the mode's own
   // selectedVertexIndex convention.
-  getVertexItems () {
+  getVertexItems() {
     const empty = { vertices: [], midpoints: [] }
     if (this._draw.getMode() !== 'edit_vertex' || !this._editingFeatureId) {
       return empty
@@ -334,35 +449,43 @@ export class MaplibreDrawAdapter {
     }
     const geometry = dedupeClosedRings(feature.geometry)
     /** @param {number[][]} coordinates */
-    const toMapCoords = (coordinates) => this._fromDraw(/** @type {MultiPoint} */ ({ type: 'MultiPoint', coordinates })).coordinates
-    return { vertices: toMapCoords(getCoords(geometry)), midpoints: toMapCoords(getMidpointCoords(geometry)) }
+    const toMapCoords = (coordinates) =>
+      this._fromDraw(
+        /** @type {MultiPoint} */ ({ type: 'MultiPoint', coordinates })
+      ).coordinates
+    return {
+      vertices: toMapCoords(getCoords(geometry)),
+      midpoints: toMapCoords(getMidpointCoords(geometry))
+    }
   }
 
   // Moves the live vertex/midpoint cursor to `index` — preview only, no geometry change.
   // Bridged into the mode via a custom event, same pattern as nudgeSelectedVertex.
   /** @param {number} index */
-  selectVertex (index) {
+  selectVertex(index) {
     this._map.fire(CUSTOM_DRAW_EVENTS.SELECT_VERTEX, { index })
   }
 
   // Commits a new vertex exactly at midpoint `index` (no directional offset, unlike the
   // keyboard/D-pad path) — the destructive counterpart to selectVertex's preview-only move.
   /** @param {number} index */
-  insertVertexAtMidpoint (index) {
+  insertVertexAtMidpoint(index) {
     this._map.fire(CUSTOM_DRAW_EVENTS.INSERT_VERTEX_AT_MIDPOINT, { index })
   }
 
   // Replaces the edited shape as a single undoable change. Bridged into
   // the mode via a custom event, same pattern as insertVertexAtMidpoint.
   /** @param {SetGeometryEvent['geometry']} geometry */
-  setGeometry (geometry) {
-    this._map.fire(CUSTOM_DRAW_EVENTS.SET_GEOMETRY, { geometry: this._toDraw(geometry) })
+  setGeometry(geometry) {
+    this._map.fire(CUSTOM_DRAW_EVENTS.SET_GEOMETRY, {
+      geometry: this._toDraw(geometry)
+    })
   }
 
   // Record whether the in-progress shape can be finished, so the draw mode can block finish
   // gestures (double-click / click-to-close) while its latest check has failed.
   /** @param {boolean} canFinish */
-  setCanFinish (canFinish) {
+  setCanFinish(canFinish) {
     this._map._drawCanFinish = canFinish
   }
 
@@ -371,27 +494,30 @@ export class MaplibreDrawAdapter {
   // _drawCanFinish) so modes can veto placements synchronously. The modes check lng/lat
   // shapes, so the map's copy gets the shape in the map's CRS, as the callback expects.
   /** @param {PreviewValidator | null | undefined} fn */
-  set _previewValidator (fn) {
+  set _previewValidator(fn) {
     this._previewValidatorFn = fn
-    this._map._drawPreviewValidator = typeof fn === 'function'
-      ? (event) => fn({ ...event, feature: this._fromDraw(event.feature) })
-      : fn
+    this._map._drawPreviewValidator =
+      typeof fn === 'function'
+        ? (event) => fn({ ...event, feature: this._fromDraw(event.feature) })
+        : fn
   }
 
   /** @returns {PreviewValidator | null | undefined} */
-  get _previewValidator () { return this._previewValidatorFn }
+  get _previewValidator() {
+    return this._previewValidatorFn
+  }
 
   // Committed-verdict write (events.js, edit mode): routed through the live-stroke
   // controller so its cached state stays in sync with the rendered layers.
   /** @param {boolean} invalid */
-  setInvalid (invalid) {
+  setInvalid(invalid) {
     this._liveStroke.set(invalid)
   }
 
   // Swaps which overlaid stroke layer is visible (solid vs dashed); fill is hidden while
   // invalid. Only the live-stroke controller calls this — everything else goes through setInvalid.
   /** @param {boolean} invalid */
-  _applyStrokeInvalid (invalid) {
+  _applyStrokeInvalid(invalid) {
     this._setLayerVisibility('stroke-active', !invalid)
     this._setLayerVisibility('stroke-active-invalid', invalid)
     this._setLayerVisibility('fill-active', !invalid)
@@ -401,25 +527,31 @@ export class MaplibreDrawAdapter {
    * @param {string} id - the layer id, without the `.hot` or `.cold` suffix
    * @param {boolean} visible
    */
-  _setLayerVisibility (id, visible) {
-    ['hot', 'cold'].forEach((suffix) => {
+  _setLayerVisibility(id, visible) {
+    ;['hot', 'cold'].forEach((suffix) => {
       const layerId = `${id}.${suffix}`
       if (this._map.getLayer(layerId)) {
-        this._map.setLayoutProperty(layerId, 'visibility', visible ? 'visible' : 'none')
+        this._map.setLayoutProperty(
+          layerId,
+          'visibility',
+          visible ? 'visible' : 'none'
+        )
       }
     })
   }
 
-  deleteVertex () {
+  deleteVertex() {
     // Intentionally a no-op on MapLibre — the ML edit mode already handles vertex deletion
     // itself (keyboard + its own click listener); deleting here too would double-delete.
     // The OL adapter implements this for real; here it only satisfies the shared interface.
   }
 
   /** @param {string} id */
-  get (id) { return this._fromDraw(this._draw.get(id)) }
+  get(id) {
+    return this._fromDraw(this._draw.get(id))
+  }
 
-  _nextSortKey () {
+  _nextSortKey() {
     this._sortKeyCounter += 1
     return this._sortKeyCounter
   }
@@ -430,7 +562,7 @@ export class MaplibreDrawAdapter {
    * @param {Feature<Geometry, Record<string, unknown>>} feature
    * @returns {string[]} the ids of the added features
    */
-  add (feature) {
+  add(feature) {
     return this._addToDraw(this._toDraw(feature))
   }
 
@@ -440,12 +572,13 @@ export class MaplibreDrawAdapter {
    * @param {Feature<Geometry, Record<string, unknown>>} feature
    * @returns {string[]} the ids of the added features
    */
-  _addToDraw (feature) {
+  _addToDraw(feature) {
     // Only a genuinely new feature gets a fresh sort key — setStyle() re-adds an existing one
     // (via a shallow properties spread) to re-render it, and must not bump it back to the front.
-    const properties = feature.properties?.sortKey == null
-      ? { ...feature.properties, sortKey: this._nextSortKey() }
-      : feature.properties
+    const properties =
+      feature.properties?.sortKey == null
+        ? { ...feature.properties, sortKey: this._nextSortKey() }
+        : feature.properties
     const withSortKey = { ...feature, properties }
     const ids = this._draw.add(withSortKey)
     if (withSortKey.geometry?.type === 'Point' && hasSymbol(properties)) {
@@ -461,27 +594,35 @@ export class MaplibreDrawAdapter {
    * @param {string} id
    * @param {Record<string, unknown>} properties
    */
-  setStyle (id, properties) {
+  setStyle(id, properties) {
     const feature = this._draw.get(id)
     if (!feature) {
       return
     }
-    this._addToDraw({ ...feature, properties: definedOnly({ ...feature.properties, ...properties }) })
+    this._addToDraw({
+      ...feature,
+      properties: definedOnly({ ...feature.properties, ...properties })
+    })
   }
 
   /** @param {string | string[]} id */
-  delete (id) { this._draw.delete(id) }
-  deleteAll () { this._draw.deleteAll() }
+  delete(id) {
+    this._draw.delete(id)
+  }
+
+  deleteAll() {
+    this._draw.deleteAll()
+  }
 
   /** @param {boolean} bool */
-  setSnapEnabled (bool) {
+  setSnapEnabled(bool) {
     this._mapProvider.snapEnabled = bool
     this._applySnapStatus()
   }
 
   // Snaps only while the user has snap on and it's available
   /** @param {boolean} bool */
-  setSnapAvailable (bool) {
+  setSnapAvailable(bool) {
     if (bool === this._snapAvailable) {
       return
     }
@@ -489,10 +630,12 @@ export class MaplibreDrawAdapter {
     this._applySnapStatus()
   }
 
-  _applySnapStatus () {
+  _applySnapStatus() {
     const isActive = this.isSnapEnabled()
     const snap = getSnapInstance(this._map)
-    if (snap?.setSnapStatus) { snap.setSnapStatus(isActive) }
+    if (snap?.setSnapStatus) {
+      snap.setSnapStatus(isActive)
+    }
     if (!isActive && snap) {
       clearSnapState(snap)
       if (this._map.getLayer('snap-helper-circle')) {
@@ -502,7 +645,7 @@ export class MaplibreDrawAdapter {
   }
 
   /** @param {string[] | null} [layers] - null or undefined restores the default snap layers */
-  setSnapLayers (layers) {
+  setSnapLayers(layers) {
     const snap = getSnapInstance(this._map)
     if (snap?.setSnapLayers) {
       snap.setSnapLayers(layers)
@@ -513,7 +656,7 @@ export class MaplibreDrawAdapter {
     }
   }
 
-  isSnapEnabled () {
+  isSnapEnabled() {
     return this._mapProvider.snapEnabled === true && this._snapAvailable
   }
 
@@ -522,7 +665,7 @@ export class MaplibreDrawAdapter {
    * @param {string} property
    * @param {unknown} value
    */
-  setFeatureProperty (id, property, value) {
+  setFeatureProperty(id, property, value) {
     this._draw.setFeatureProperty(id, property, value)
   }
 
@@ -533,8 +676,10 @@ export class MaplibreDrawAdapter {
    * @param {string} id
    * @param {Record<string, unknown>} properties
    */
-  setProperties (id, properties) {
-    if (!this._draw.get(id)) { return }
+  setProperties(id, properties) {
+    if (!this._draw.get(id)) {
+      return
+    }
     for (const [key, value] of Object.entries(properties)) {
       this._draw.setFeatureProperty(id, key, value)
     }
@@ -546,7 +691,7 @@ export class MaplibreDrawAdapter {
    * @param {string} property
    * @param {unknown} value
    */
-  setDrawingPreviewProperty (property, value) {
+  setDrawingPreviewProperty(property, value) {
     const event = this._currentDrawEvent
     if (event?.properties) {
       event.properties[property] = value
@@ -559,7 +704,7 @@ export class MaplibreDrawAdapter {
    * @param {string} type
    * @param {(detail: T) => void} handler
    */
-  on (type, handler) {
+  on(type, handler) {
     this._bus.on(type, handler)
   }
 
@@ -568,12 +713,12 @@ export class MaplibreDrawAdapter {
    * @param {string} type
    * @param {(detail: T) => void} handler
    */
-  off (type, handler) {
+  off(type, handler) {
     this._bus.off(type, handler)
   }
 
   /** @param {GeometryChangeMapEvent & { feature?: Feature }} event */
-  _handleGeometryChange (event) {
+  _handleGeometryChange(event) {
     // Phase-less events are rubber-band moves carrying the in-progress feature — they
     // drive the live invalid stroke, and are cached for setDrawingPreviewProperty (which
     // has no stable id yet to target via setFeatureProperty). They're emitted as they are,
@@ -584,13 +729,16 @@ export class MaplibreDrawAdapter {
       this._bus.emit(ADAPTER_EVENTS.GEOMETRY_CHANGE, event)
       return
     }
-    this._bus.emit(ADAPTER_EVENTS.GEOMETRY_CHANGE, { ...event, feature: this._fromDraw(event.feature) })
+    this._bus.emit(ADAPTER_EVENTS.GEOMETRY_CHANGE, {
+      ...event,
+      feature: this._fromDraw(event.feature)
+    })
   }
 
   // The payload goes on to the public draw:geometryinvalid event, so it leaves out the type and
   // target (the map) MapLibre's fire() adds
   /** @param {PlacementBlockedMapEvent} event */
-  _handlePlacementBlocked (event) {
+  _handlePlacementBlocked(event) {
     const payload = { ...event, feature: this._fromDraw(event.feature) }
     delete payload.type
     delete payload.target
@@ -598,43 +746,72 @@ export class MaplibreDrawAdapter {
   }
 
   /** @param {{ mode: string }} event */
-  _handleModeChange (event) {
-    const DRAW_MODES = new Set(['draw_polygon', 'draw_line', 'draw_point', 'edit_vertex', 'edit_point'])
+  _handleModeChange(event) {
+    const DRAW_MODES = new Set([
+      'draw_polygon',
+      'draw_line',
+      'draw_point',
+      'edit_vertex',
+      'edit_point'
+    ])
     if (!DRAW_MODES.has(event.mode)) {
       clearSnapIndicator(getSnapInstance(this._map), this._map)
     }
   }
 
   // Keeps draw layers on top after MapLibre style reloads
-  _handleStyleData () {
+  _handleStyleData() {
     // A pending point-symbol resolution's map.addImage() call (pointSymbolImages.js) can fire
     // 'styledata' after the map's been torn down — getStyle() returns undefined then; no-op.
     const style = this._map.getStyle()
-    if (!style) { return }
+    if (!style) {
+      return
+    }
     // A style reload resets layers to spec-default visibility — re-assert the cached stroke
     // state so an invalid shape stays dashed.
     this._liveStroke.refresh()
     // Only a background layer has no `source`; reading it there gives undefined
-    const layers = /** @type {Array<LayerSpecification & { source?: string }>} */ (style.layers || [])
-    if (!layers.length || layers[layers.length - 1].source?.startsWith('mapbox-gl-draw')) {
+    const layers =
+      /** @type {Array<LayerSpecification & { source?: string }>} */ (
+        style.layers || []
+      )
+    if (
+      !layers.length ||
+      layers[layers.length - 1].source?.startsWith('mapbox-gl-draw')
+    ) {
       return
     }
     layers
-      .filter(l => l.source?.startsWith('mapbox-gl-draw'))
-      .forEach(l => this._map.moveLayer(l.id))
+      .filter((l) => l.source?.startsWith('mapbox-gl-draw'))
+      .forEach((l) => this._map.moveLayer(l.id))
   }
 
-  remove () {
+  remove() {
     this._map.off(MAPBOX_DRAW_EVENTS.CREATE, this._mapHandlers.create)
     this._map.off(CUSTOM_DRAW_EVENTS.EDIT_FINISH, this._mapHandlers.editfinish)
     this._map.off(CUSTOM_DRAW_EVENTS.CANCEL, this._mapHandlers.cancel)
-    this._map.off(CUSTOM_DRAW_EVENTS.VERTEX_SELECTION, this._mapHandlers.vertexselection)
-    this._map.off(CUSTOM_DRAW_EVENTS.VERTEX_CHANGE, this._mapHandlers.vertexchange)
+    this._map.off(
+      CUSTOM_DRAW_EVENTS.VERTEX_SELECTION,
+      this._mapHandlers.vertexselection
+    )
+    this._map.off(
+      CUSTOM_DRAW_EVENTS.VERTEX_CHANGE,
+      this._mapHandlers.vertexchange
+    )
     this._map.off(CUSTOM_DRAW_EVENTS.UNDO_CHANGE, this._mapHandlers.undochange)
     this._map.off(MAPBOX_DRAW_EVENTS.UPDATE, this._mapHandlers.update)
-    this._map.off(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, this._mapHandlers.geometrychange)
-    this._map.off(CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED, this._mapHandlers.placementblocked)
-    this._map.off(CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE, this._mapHandlers.interfacetypechange)
+    this._map.off(
+      CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE,
+      this._mapHandlers.geometrychange
+    )
+    this._map.off(
+      CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED,
+      this._mapHandlers.placementblocked
+    )
+    this._map.off(
+      CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE,
+      this._mapHandlers.interfacetypechange
+    )
     this._map.off(MAPBOX_DRAW_EVENTS.MODE_CHANGE, this._mapHandlers.modechange)
     this._map.off(STYLE_DATA_EVENT, this._mapHandlers.styledata)
     this._liveStroke.destroy()

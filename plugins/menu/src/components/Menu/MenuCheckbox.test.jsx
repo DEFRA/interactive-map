@@ -11,7 +11,15 @@ beforeEach(() => {
 })
 
 const renderCheckbox = (props = {}) =>
-  render(<MenuCheckbox menuGroupItem={menuGroupItem} onChange={onChange} dispatch={dispatch} checked {...props} />)
+  render(
+    <MenuCheckbox
+      menuGroupItem={menuGroupItem}
+      onChange={onChange}
+      dispatch={dispatch}
+      checked
+      {...props}
+    />
+  )
 
 describe('MenuCheckbox', () => {
   describe('rendered output', () => {
@@ -48,20 +56,28 @@ describe('MenuCheckbox', () => {
   describe('item class', () => {
     it('does not include the --checked modifier when checked is true', () => {
       const { container } = renderCheckbox({ checked: true })
-      expect(container.firstChild.className).not.toContain('im-c-menu__item--checked')
+      expect(container.firstChild.className).not.toContain(
+        'im-c-menu__item--checked'
+      )
     })
 
     it('includes the --checked modifier when checked is false', () => {
       const { container } = renderCheckbox({ checked: false })
-      expect(container.firstChild.className).toContain('im-c-menu__item--checked')
+      expect(container.firstChild.className).toContain(
+        'im-c-menu__item--checked'
+      )
     })
   })
 
   describe('handleOnChange', () => {
     const triggerChange = (container, checked) => {
       const input = container.querySelector('input')
-      const propsKey = Object.keys(input).find(k => k.startsWith('__reactProps'))
-      act(() => { input[propsKey].onChange({ target: { checked, value: input.value } }) })
+      const propsKey = Object.keys(input).find((k) =>
+        k.startsWith('__reactProps')
+      )
+      act(() => {
+        input[propsKey].onChange({ target: { checked, value: input.value } })
+      })
     }
 
     it('calls onChange with true when the checkbox is checked', () => {

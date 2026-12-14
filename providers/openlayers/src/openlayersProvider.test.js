@@ -47,9 +47,18 @@ const mockMapEventHandlesRemove = jest.fn()
 const mockSetSource = jest.fn()
 const mockAppEventHandlesRemove = jest.fn()
 
-jest.mock('ol/Map.js', () => ({ __esModule: true, default: jest.fn(() => mockMapInstance) }))
-jest.mock('ol/View.js', () => ({ __esModule: true, default: jest.fn(() => mockViewInstance) }))
-jest.mock('ol/interaction/defaults.js', () => ({ __esModule: true, defaults: jest.fn(() => []) }))
+jest.mock('ol/Map.js', () => ({
+  __esModule: true,
+  default: jest.fn(() => mockMapInstance)
+}))
+jest.mock('ol/View.js', () => ({
+  __esModule: true,
+  default: jest.fn(() => mockViewInstance)
+}))
+jest.mock('ol/interaction/defaults.js', () => ({
+  __esModule: true,
+  defaults: jest.fn(() => [])
+}))
 jest.mock('proj4', () => {
   const fn = jest.fn()
   fn.defs = jest.fn()
@@ -58,14 +67,23 @@ jest.mock('proj4', () => {
 jest.mock('ol/proj/proj4.js', () => ({ __esModule: true, register: jest.fn() }))
 jest.mock('./mapEvents.js', () => ({
   __esModule: true,
-  attachMapEvents: jest.fn(() => ({ remove: mockMapEventHandlesRemove, setSource: mockSetSource }))
+  attachMapEvents: jest.fn(() => ({
+    remove: mockMapEventHandlesRemove,
+    setSource: mockSetSource
+  }))
 }))
 jest.mock('./appEvents.js', () => ({
   __esModule: true,
-  createMapStyleLayer: jest.fn(async () => ({ layer: mockVectorTileLayer, source: mockSource })),
+  createMapStyleLayer: jest.fn(async () => ({
+    layer: mockVectorTileLayer,
+    source: mockSource
+  })),
   attachAppEvents: jest.fn(() => ({ remove: mockAppEventHandlesRemove }))
 }))
-jest.mock('./utils/highlightFeatures.js', () => ({ __esModule: true, updateHighlightedFeatures: jest.fn() }))
+jest.mock('./utils/highlightFeatures.js', () => ({
+  __esModule: true,
+  updateHighlightedFeatures: jest.fn()
+}))
 jest.mock('./utils/spatial.js', () => ({
   __esModule: true,
   getAreaDimensions: jest.fn(() => '1 mile by 2 miles'),
@@ -93,9 +111,13 @@ const defaultInitConfig = {
   transformRequest: null
 }
 
-function makeProvider (mapProviderConfig = {}) {
+function makeProvider(mapProviderConfig = {}) {
   const eventBus = { emit: jest.fn(), on: jest.fn(), off: jest.fn() }
-  const provider = new OpenLayersProvider({ events, eventBus, mapProviderConfig })
+  const provider = new OpenLayersProvider({
+    events,
+    eventBus,
+    mapProviderConfig
+  })
   return { provider, eventBus }
 }
 
@@ -108,7 +130,11 @@ describe('OpenLayersProvider', () => {
   describe('constructor', () => {
     it('sets events and eventBus on the instance', () => {
       const eventBus = { emit: jest.fn() }
-      const provider = new OpenLayersProvider({ events, eventBus, mapProviderConfig: {} })
+      const provider = new OpenLayersProvider({
+        events,
+        eventBus,
+        mapProviderConfig: {}
+      })
       expect(provider.events).toBe(events)
       expect(provider.eventBus).toBe(eventBus)
     })
@@ -120,7 +146,10 @@ describe('OpenLayersProvider', () => {
     })
 
     it('spreads mapProviderConfig properties onto instance', () => {
-      const { provider } = makeProvider({ zoomAlignment: 'world', customProp: 'hello' })
+      const { provider } = makeProvider({
+        zoomAlignment: 'world',
+        customProp: 'hello'
+      })
       expect(provider.zoomAlignment).toBe('world')
       expect(provider.customProp).toBe('hello')
     })
@@ -148,22 +177,33 @@ describe('OpenLayersProvider', () => {
     it('creates vector tile layer, OL objects, and emits MAP_READY by default', async () => {
       const { provider, eventBus } = makeProvider()
       await provider.initMap(defaultInitConfig)
-      expect(createMapStyleLayer).toHaveBeenCalledWith(defaultInitConfig.mapStyle, null)
+      expect(createMapStyleLayer).toHaveBeenCalledWith(
+        defaultInitConfig.mapStyle,
+        null
+      )
       expect(attachMapEvents).toHaveBeenCalled()
       expect(attachAppEvents).toHaveBeenCalled()
-      expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_READY, expect.objectContaining({
-        map: mockMapInstance,
-        mapStyleId: 'myStyle'
-      }))
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        events.MAP_READY,
+        expect.objectContaining({
+          map: mockMapInstance,
+          mapStyleId: 'myStyle'
+        })
+      )
     })
 
     it('calls map.once rendercomplete when bounds are provided', async () => {
       const { provider } = makeProvider()
       let renderCallback
-      mockMapOnce.mockImplementation((event, cb) => { renderCallback = cb })
+      mockMapOnce.mockImplementation((event, cb) => {
+        renderCallback = cb
+      })
       const bounds = [100, 200, 300, 400]
       await provider.initMap({ ...defaultInitConfig, bounds })
-      expect(mockMapOnce).toHaveBeenCalledWith('rendercomplete', expect.any(Function))
+      expect(mockMapOnce).toHaveBeenCalledWith(
+        'rendercomplete',
+        expect.any(Function)
+      )
       renderCallback()
       expect(mockViewFit).toHaveBeenCalledWith(bounds, { duration: 0 })
     })
@@ -180,21 +220,35 @@ describe('OpenLayersProvider', () => {
     it('derives an initial center from bounds when no explicit center is given, so the map can render at all', async () => {
       const { provider } = makeProvider()
       const bounds = [100, 200, 300, 400]
-      await provider.initMap({ ...defaultInitConfig, center: undefined, bounds })
-      expect(View).toHaveBeenCalledWith(expect.objectContaining({ center: [200, 300] }))
+      await provider.initMap({
+        ...defaultInitConfig,
+        center: undefined,
+        bounds
+      })
+      expect(View).toHaveBeenCalledWith(
+        expect.objectContaining({ center: [200, 300] })
+      )
     })
 
     it('prefers an explicit center over one derived from bounds', async () => {
       const { provider } = makeProvider()
       const bounds = [100, 200, 300, 400]
-      await provider.initMap({ ...defaultInitConfig, center: [400000, 300000], bounds })
-      expect(View).toHaveBeenCalledWith(expect.objectContaining({ center: [400000, 300000] }))
+      await provider.initMap({
+        ...defaultInitConfig,
+        center: [400000, 300000],
+        bounds
+      })
+      expect(View).toHaveBeenCalledWith(
+        expect.objectContaining({ center: [400000, 300000] })
+      )
     })
 
     it('passes minZoom and maxZoom through to the View unchanged', async () => {
       const { provider } = makeProvider({ zoomAlignment: 'world' })
       await provider.initMap({ ...defaultInitConfig, minZoom: 8, maxZoom: 12 })
-      expect(View).toHaveBeenCalledWith(expect.objectContaining({ minZoom: 8, maxZoom: 12 }))
+      expect(View).toHaveBeenCalledWith(
+        expect.objectContaining({ minZoom: 8, maxZoom: 12 })
+      )
     })
 
     // Regression: minZoom used to be floored at the zoom alignment's default via Math.max(),
@@ -209,47 +263,72 @@ describe('OpenLayersProvider', () => {
 
     it('falls back to the zoom alignment defaults when minZoom/maxZoom are not provided', async () => {
       const { provider } = makeProvider({ zoomAlignment: 'world' })
-      await provider.initMap({ ...defaultInitConfig, minZoom: null, maxZoom: null })
-      expect(View).toHaveBeenCalledWith(expect.objectContaining({ minZoom: 6, maxZoom: 20 }))
+      await provider.initMap({
+        ...defaultInitConfig,
+        minZoom: null,
+        maxZoom: null
+      })
+      expect(View).toHaveBeenCalledWith(
+        expect.objectContaining({ minZoom: 6, maxZoom: 20 })
+      )
     })
 
     it('creates the initial layer from the map style', async () => {
       const { provider } = makeProvider()
       await provider.initMap(defaultInitConfig)
-      expect(createMapStyleLayer).toHaveBeenCalledWith(defaultInitConfig.mapStyle, null)
+      expect(createMapStyleLayer).toHaveBeenCalledWith(
+        defaultInitConfig.mapStyle,
+        null
+      )
     })
 
     it('creates the initial layer from raster map styles', async () => {
       const { provider, eventBus } = makeProvider()
       const rasterConfig = {
         ...defaultInitConfig,
-        mapStyle: { id: 'myStyle', url: 'https://tiles.example.com/{z}/{x}/{y}', type: 'raster' }
+        mapStyle: {
+          id: 'myStyle',
+          url: 'https://tiles.example.com/{z}/{x}/{y}',
+          type: 'raster'
+        }
       }
       await provider.initMap(rasterConfig)
-      expect(createMapStyleLayer).toHaveBeenCalledWith(rasterConfig.mapStyle, null)
-      expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_READY, expect.objectContaining({ mapStyleId: 'myStyle' }))
+      expect(createMapStyleLayer).toHaveBeenCalledWith(
+        rasterConfig.mapStyle,
+        null
+      )
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        events.MAP_READY,
+        expect.objectContaining({ mapStyleId: 'myStyle' })
+      )
     })
 
     it('passes map and source change handler to attachAppEvents', async () => {
       const { provider } = makeProvider()
       await provider.initMap(defaultInitConfig)
-      expect(attachAppEvents).toHaveBeenCalledWith(expect.objectContaining({
-        map: mockMapInstance,
-        onBaseSourceChange: mockSetSource
-      }))
+      expect(attachAppEvents).toHaveBeenCalledWith(
+        expect.objectContaining({
+          map: mockMapInstance,
+          onBaseSourceChange: mockSetSource
+        })
+      )
     })
 
     it('passes pixelRatio to OlMap constructor', async () => {
       const OlMap = require('ol/Map.js').default
       const { provider } = makeProvider()
       await provider.initMap({ ...defaultInitConfig, pixelRatio: 2 })
-      expect(OlMap).toHaveBeenCalledWith(expect.objectContaining({ pixelRatio: 2 }))
+      expect(OlMap).toHaveBeenCalledWith(
+        expect.objectContaining({ pixelRatio: 2 })
+      )
     })
 
     it('passes mapProvider to attachAppEvents', async () => {
       const { provider } = makeProvider()
       await provider.initMap(defaultInitConfig)
-      expect(attachAppEvents).toHaveBeenCalledWith(expect.objectContaining({ mapProvider: provider }))
+      expect(attachAppEvents).toHaveBeenCalledWith(
+        expect.objectContaining({ mapProvider: provider })
+      )
     })
   })
 
@@ -286,35 +365,45 @@ describe('OpenLayersProvider', () => {
 
     it('setView animates to given center and zoom', () => {
       provider.setView({ center: [500000, 400000], zoom: 8 })
-      expect(mockAnimate).toHaveBeenCalledWith(expect.objectContaining({ center: [500000, 400000], zoom: 8 }))
+      expect(mockAnimate).toHaveBeenCalledWith(
+        expect.objectContaining({ center: [500000, 400000], zoom: 8 })
+      )
     })
 
     it('setView falls back to current center and zoom when not supplied', () => {
       mockGetCenter.mockReturnValue([400000, 300000])
       mockGetZoom.mockReturnValue(7)
       provider.setView({})
-      expect(mockAnimate).toHaveBeenCalledWith(expect.objectContaining({ center: [400000, 300000], zoom: 7 }))
+      expect(mockAnimate).toHaveBeenCalledWith(
+        expect.objectContaining({ center: [400000, 300000], zoom: 7 })
+      )
     })
 
     it('zoomIn increments zoom by delta', () => {
       mockGetZoom.mockReturnValue(5)
       provider.zoomIn(2)
-      expect(mockAnimate).toHaveBeenCalledWith(expect.objectContaining({ zoom: 7 }))
+      expect(mockAnimate).toHaveBeenCalledWith(
+        expect.objectContaining({ zoom: 7 })
+      )
     })
 
     it('zoomOut decrements zoom by delta', () => {
       mockGetZoom.mockReturnValue(9)
       provider.zoomOut(3)
-      expect(mockAnimate).toHaveBeenCalledWith(expect.objectContaining({ zoom: 6 }))
+      expect(mockAnimate).toHaveBeenCalledWith(
+        expect.objectContaining({ zoom: 6 })
+      )
     })
 
     it('panBy animates center offset scaled by resolution', () => {
       mockGetCenter.mockReturnValue([400000, 300000])
       mockGetResolution.mockReturnValue(56)
       provider.panBy([10, 20])
-      expect(mockAnimate).toHaveBeenCalledWith(expect.objectContaining({
-        center: [400000 + 10 * 56, 300000 - 20 * 56]
-      }))
+      expect(mockAnimate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          center: [400000 + 10 * 56, 300000 - 20 * 56]
+        })
+      )
     })
 
     it('fitToBounds passes an array extent directly to view.fit', () => {
@@ -327,12 +416,20 @@ describe('OpenLayersProvider', () => {
       const geojson = { type: 'Point', coordinates: [0, 51] }
       provider.fitToBounds(geojson)
       expect(getExtentFromGeoJSON).toHaveBeenCalledWith(geojson)
-      expect(mockViewFit).toHaveBeenCalledWith([10, 20, 30, 40], expect.any(Object))
+      expect(mockViewFit).toHaveBeenCalledWith(
+        [10, 20, 30, 40],
+        expect.any(Object)
+      )
     })
 
     it('fitToBounds passes extra padding to view.fit as an OL [top, right, bottom, left] array', () => {
-      provider.fitToBounds([1, 2, 3, 4], { padding: { top: 10, right: 20, bottom: 30, left: 40 } })
-      expect(mockViewFit).toHaveBeenCalledWith([1, 2, 3, 4], expect.objectContaining({ padding: [10, 20, 30, 40] }))
+      provider.fitToBounds([1, 2, 3, 4], {
+        padding: { top: 10, right: 20, bottom: 30, left: 40 }
+      })
+      expect(mockViewFit).toHaveBeenCalledWith(
+        [1, 2, 3, 4],
+        expect.objectContaining({ padding: [10, 20, 30, 40] })
+      )
     })
 
     it('fitToBounds passes no padding to view.fit without the option', () => {
@@ -440,19 +537,36 @@ describe('OpenLayersProvider', () => {
       expect(first.patternImages).not.toBe(second.patternImages)
     })
 
-    it('addPatternsToMap registers at the map\'s pixel ratio unless given one, and getPatternFill reads its cache', async () => {
+    it("addPatternsToMap registers at the map's pixel ratio unless given one, and getPatternFill reads its cache", async () => {
       const { provider } = makeProvider()
       provider.map = { getPixelRatio: () => 2 }
-      const register = jest.spyOn(provider.patternImages, 'registerPatterns').mockResolvedValue()
+      const register = jest
+        .spyOn(provider.patternImages, 'registerPatterns')
+        .mockResolvedValue()
       const configs = [{ fillPattern: 'dot' }]
 
       await provider.addPatternsToMap(configs, 'outdoor', patternRegistry)
-      expect(register).toHaveBeenLastCalledWith(configs, 'outdoor', patternRegistry, 2)
+      expect(register).toHaveBeenLastCalledWith(
+        configs,
+        'outdoor',
+        patternRegistry,
+        2
+      )
       await provider.addPatternsToMap(configs, 'outdoor', patternRegistry, 3)
-      expect(register).toHaveBeenLastCalledWith(configs, 'outdoor', patternRegistry, 3)
+      expect(register).toHaveBeenLastCalledWith(
+        configs,
+        'outdoor',
+        patternRegistry,
+        3
+      )
       provider.map = { getPixelRatio: () => 0 }
       await provider.addPatternsToMap(configs, 'outdoor', patternRegistry)
-      expect(register).toHaveBeenLastCalledWith(configs, 'outdoor', patternRegistry, 1)
+      expect(register).toHaveBeenLastCalledWith(
+        configs,
+        'outdoor',
+        patternRegistry,
+        1
+      )
 
       jest.spyOn(provider.patternImages, 'getFill').mockReturnValue('fill')
       expect(provider.getPatternFill('pattern-id')).toBe('fill')
@@ -469,21 +583,43 @@ describe('OpenLayersProvider', () => {
       expect(first.symbolImages).not.toBe(second.symbolImages)
     })
 
-    it('addSymbolsToMap registers at the map\'s pixel ratio unless given one', async () => {
+    it("addSymbolsToMap registers at the map's pixel ratio unless given one", async () => {
       const { provider } = makeProvider()
       provider.map = { getPixelRatio: () => 2 }
-      const register = jest.spyOn(provider.symbolImages, 'registerSymbols').mockResolvedValue()
+      const register = jest
+        .spyOn(provider.symbolImages, 'registerSymbols')
+        .mockResolvedValue()
       const configs = [{ symbol: 'pin' }]
 
       await provider.addSymbolsToMap(configs, { id: 'outdoor' }, symbolRegistry)
-      expect(register).toHaveBeenLastCalledWith(configs, { id: 'outdoor' }, symbolRegistry, 2)
+      expect(register).toHaveBeenLastCalledWith(
+        configs,
+        { id: 'outdoor' },
+        symbolRegistry,
+        2
+      )
 
-      await provider.addSymbolsToMap(configs, { id: 'outdoor' }, symbolRegistry, 3)
-      expect(register).toHaveBeenLastCalledWith(configs, { id: 'outdoor' }, symbolRegistry, 3)
+      await provider.addSymbolsToMap(
+        configs,
+        { id: 'outdoor' },
+        symbolRegistry,
+        3
+      )
+      expect(register).toHaveBeenLastCalledWith(
+        configs,
+        { id: 'outdoor' },
+        symbolRegistry,
+        3
+      )
 
       provider.map = { getPixelRatio: () => 0 }
       await provider.addSymbolsToMap(configs, { id: 'outdoor' }, symbolRegistry)
-      expect(register).toHaveBeenLastCalledWith(configs, { id: 'outdoor' }, symbolRegistry, 1)
+      expect(register).toHaveBeenLastCalledWith(
+        configs,
+        { id: 'outdoor' },
+        symbolRegistry,
+        1
+      )
     })
 
     it('looks up registered images, data URIs and active/selected variants in its own cache', () => {
@@ -503,9 +639,25 @@ describe('OpenLayersProvider', () => {
 
     it('compiles a dataset filter into a per-feature predicate', () => {
       const { provider } = makeProvider()
-      const matches = provider.buildFilterEvaluator(['==', ['get', 'kind'], 'field'])
-      expect(matches({ getProperties: () => ({ kind: 'field' }), getId: () => 1, getGeometry: () => null })).toBe(true)
-      expect(matches({ getProperties: () => ({ kind: 'hedge' }), getId: () => 2, getGeometry: () => null })).toBe(false)
+      const matches = provider.buildFilterEvaluator([
+        '==',
+        ['get', 'kind'],
+        'field'
+      ])
+      expect(
+        matches({
+          getProperties: () => ({ kind: 'field' }),
+          getId: () => 1,
+          getGeometry: () => null
+        })
+      ).toBe(true)
+      expect(
+        matches({
+          getProperties: () => ({ kind: 'hedge' }),
+          getId: () => 2,
+          getGeometry: () => null
+        })
+      ).toBe(false)
       expect(provider.buildFilterEvaluator(null)).toBeNull()
     })
 
@@ -513,11 +665,25 @@ describe('OpenLayersProvider', () => {
       const { provider } = makeProvider()
       provider.map = { id: 'map' }
       updateHighlightedFeatures.mockClear()
-      provider.updateHighlightedFeatures(['selected'], ['active'], { styles: true })
-      expect(updateHighlightedFeatures).toHaveBeenLastCalledWith(provider.map, ['selected'], ['active'], { styles: true }, provider.symbolImages)
+      provider.updateHighlightedFeatures(['selected'], ['active'], {
+        styles: true
+      })
+      expect(updateHighlightedFeatures).toHaveBeenLastCalledWith(
+        provider.map,
+        ['selected'],
+        ['active'],
+        { styles: true },
+        provider.symbolImages
+      )
       provider.reapplyHighlights()
       expect(updateHighlightedFeatures).toHaveBeenCalledTimes(2)
-      expect(updateHighlightedFeatures).toHaveBeenLastCalledWith(provider.map, ['selected'], ['active'], { styles: true }, provider.symbolImages)
+      expect(updateHighlightedFeatures).toHaveBeenLastCalledWith(
+        provider.map,
+        ['selected'],
+        ['active'],
+        { styles: true },
+        provider.symbolImages
+      )
     })
   })
 })

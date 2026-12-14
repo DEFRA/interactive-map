@@ -1,0 +1,9 @@
+# Ignore
+node_modules
+coverage
+dist
+public
+client/src/assets/nunjucks/govuk-components.js
+
+# Ignore all HTML files:
+*.html

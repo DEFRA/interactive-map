@@ -31,7 +31,8 @@ export const MapProvider = ({ options, children }) => {
   /** @param {MapStyleConfig[]} mapStyles */
   const handleInitMapStyles = (mapStyles) => {
     const savedMapStyleId = localStorage.getItem(`${options.id}:mapStyleId`)
-    const mapStyle = mapStyles.find(s => s.id === savedMapStyleId) || mapStyles[0] // NOSONAR: not always false; the types are string | undefined and string | null, so both sides can be the same string
+    const mapStyle =
+      mapStyles.find((s) => s.id === savedMapStyleId) || mapStyles[0] // NOSONAR: not always false; the types are string | undefined and string | null, so both sides can be the same string
     const savedMapSize = localStorage.getItem(`${options.id}:mapSize`)
     const mapSize = savedMapSize || options.mapSize
     dispatch({ type: 'SET_MAP_STYLES', payload: mapStyles })
@@ -87,15 +88,14 @@ export const MapProvider = ({ options, children }) => {
   }, [state.mapStyle, state.mapSize])
 
   // mapSizeScale is worked out from mapSize here rather than stored, so the two can't drift apart
-  const mapStore = useMemo(() => ({
-    ...state,
-    mapSizeScale: getMapSizeScale(state.mapSize),
-    dispatch
-  }), [state])
-
-  return (
-    <MapContext.Provider value={mapStore}>
-      {children}
-    </MapContext.Provider>
+  const mapStore = useMemo(
+    () => ({
+      ...state,
+      mapSizeScale: getMapSizeScale(state.mapSize),
+      dispatch
+    }),
+    [state]
   )
+
+  return <MapContext.Provider value={mapStore}>{children}</MapContext.Provider>
 }

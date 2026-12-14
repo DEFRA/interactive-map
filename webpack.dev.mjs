@@ -45,14 +45,23 @@ export default {
       // Without this, the ESM dist chunks run on preact while the rest of the app
       // runs on React — two incompatible reconcilers sharing one component tree.
       react: path.resolve(__dirname, 'node_modules/preact/compat'),
-      'react-dom/client': path.resolve(__dirname, 'node_modules/preact/compat/client'),
+      'react-dom/client': path.resolve(
+        __dirname,
+        'node_modules/preact/compat/client'
+      ),
       'react-dom': path.resolve(__dirname, 'node_modules/preact/compat'),
-      'react/jsx-runtime': path.resolve(__dirname, 'node_modules/preact/jsx-runtime'),
+      'react/jsx-runtime': path.resolve(
+        __dirname,
+        'node_modules/preact/jsx-runtime'
+      ),
       // Force these to resolve from root node_modules, preventing nested copies
       // inside geojson-rbush and mapbox-gl-snap from being bundled separately.
       '@turf/meta': path.resolve(__dirname, 'node_modules/@turf/meta'),
       '@turf/helpers': path.resolve(__dirname, 'node_modules/@turf/helpers'),
-      'robust-predicates': path.resolve(__dirname, 'node_modules/robust-predicates')
+      'robust-predicates': path.resolve(
+        __dirname,
+        'node_modules/robust-predicates'
+      )
     }
   },
   plugins: [
@@ -81,14 +90,24 @@ export default {
         // OS Vector Tile API (3857)
         VTS_OUTDOOR_URL: JSON.stringify(process.env.VTS_OUTDOOR_URL),
         VTS_DARK_URL: JSON.stringify(process.env.VTS_DARK_URL),
-        VTS_BLACK_AND_WHITE_URL: JSON.stringify(process.env.VTS_BLACK_AND_WHITE_URL),
+        VTS_BLACK_AND_WHITE_URL: JSON.stringify(
+          process.env.VTS_BLACK_AND_WHITE_URL
+        ),
         // OS Vector Tile API (27700)
-        VTS_OUTDOOR_URL_27700: JSON.stringify(process.env.VTS_OUTDOOR_URL_27700),
+        VTS_OUTDOOR_URL_27700: JSON.stringify(
+          process.env.VTS_OUTDOOR_URL_27700
+        ),
         VTS_DARK_URL_27700: JSON.stringify(process.env.VTS_DARK_URL_27700),
-        VTS_BLACK_AND_WHITE_URL_27700: JSON.stringify(process.env.VTS_BLACK_AND_WHITE_URL_27700),
+        VTS_BLACK_AND_WHITE_URL_27700: JSON.stringify(
+          process.env.VTS_BLACK_AND_WHITE_URL_27700
+        ),
         // OS NGD Tiles API (OGC, 27700)
-        NGD_OUTDOOR_URL_27700: JSON.stringify(process.env.NGD_OUTDOOR_URL_27700),
-        NGD_BLACK_AND_WHITE_URL_27700: JSON.stringify(process.env.NGD_BLACK_AND_WHITE_URL_27700),
+        NGD_OUTDOOR_URL_27700: JSON.stringify(
+          process.env.NGD_OUTDOOR_URL_27700
+        ),
+        NGD_BLACK_AND_WHITE_URL_27700: JSON.stringify(
+          process.env.NGD_BLACK_AND_WHITE_URL_27700
+        ),
         // Aerial photography
         AERIAL_URL: JSON.stringify(process.env.AERIAL_URL),
         APGB_WMS_URL: JSON.stringify(process.env.APGB_WMS_URL),
@@ -103,7 +122,9 @@ export default {
         OS_NAMES_URL: JSON.stringify(process.env.OS_NAMES_URL),
         OS_NEAREST_URL: JSON.stringify(process.env.OS_NEAREST_URL),
         // Data services
-        FARMING_TILE_SERVICE_URL: JSON.stringify(process.env.FARMING_TILE_SERVICE_URL),
+        FARMING_TILE_SERVICE_URL: JSON.stringify(
+          process.env.FARMING_TILE_SERVICE_URL
+        ),
         FARMING_API_URL: JSON.stringify(process.env.FARMING_API_URL)
       }
     })
@@ -116,13 +137,16 @@ export default {
         test: /\.jsx?$/,
         loader: 'babel-loader',
         exclude: /node_modules/
-      }, {
+      },
+      {
         test: /\.s[ac]ss$/i,
         use: [MiniCssExtractPlugin.loader, 'css-loader', 'sass-loader']
-      }, {
+      },
+      {
         test: /\.css$/i,
         use: [MiniCssExtractPlugin.loader, 'css-loader']
-      }, {
+      },
+      {
         // Keeps the esm demo's chunks separate from the other demos' chunks
         test: /[\\/]dist[\\/]esm[\\/].+\.js$/,
         exclude: /node_modules/,
@@ -157,7 +181,7 @@ export default {
   optimization: {
     chunkIds: 'named',
     splitChunks: {
-      chunks () {
+      chunks() {
         return false
       }
     }

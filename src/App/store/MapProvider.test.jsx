@@ -13,10 +13,22 @@ jest.mock('./mapReducer.js', () => {
   }))
 
   const setMapReady = jest.fn((state) => ({ ...state, isMapReady: true }))
-  const setMapStyle = jest.fn((state, payload) => ({ ...state, mapStyle: payload }))
-  const setMapStyles = jest.fn((state, payload) => ({ ...state, mapStyles: payload }))
-  const setMapSize = jest.fn((state, payload) => ({ ...state, mapSize: payload }))
-  const updateCrossHair = jest.fn((state, payload) => ({ ...state, crossHair: payload }))
+  const setMapStyle = jest.fn((state, payload) => ({
+    ...state,
+    mapStyle: payload
+  }))
+  const setMapStyles = jest.fn((state, payload) => ({
+    ...state,
+    mapStyles: payload
+  }))
+  const setMapSize = jest.fn((state, payload) => ({
+    ...state,
+    mapSize: payload
+  }))
+  const updateCrossHair = jest.fn((state, payload) => ({
+    ...state,
+    crossHair: payload
+  }))
 
   const actionsMap = {
     SET_MAP_READY: setMapReady,
@@ -61,7 +73,9 @@ describe('MapProvider', () => {
     }
 
     const { getByText } = render(
-      <MapProvider options={{ id: 'map1', mapSize: '100x100', eventBus: mockEventBus }}>
+      <MapProvider
+        options={{ id: 'map1', mapSize: '100x100', eventBus: mockEventBus }}
+      >
         <Child />
       </MapProvider>
     )
@@ -76,26 +90,48 @@ describe('MapProvider', () => {
 
   test('subscribes to MAP_READY (not MAP_PROVIDER_READY)', () => {
     render(
-      <MapProvider options={{ id: 'map1', mapSize: '100x100', eventBus: mockEventBus }}>
+      <MapProvider
+        options={{ id: 'map1', mapSize: '100x100', eventBus: mockEventBus }}
+      >
         <div>Child</div>
       </MapProvider>
     )
 
-    expect(mockEventBus.on).toHaveBeenCalledWith(EVENTS.MAP_READY, expect.any(Function))
-    expect(mockEventBus.on).not.toHaveBeenCalledWith('map:providerready', expect.any(Function))
+    expect(mockEventBus.on).toHaveBeenCalledWith(
+      EVENTS.MAP_READY,
+      expect.any(Function)
+    )
+    expect(mockEventBus.on).not.toHaveBeenCalledWith(
+      'map:providerready',
+      expect.any(Function)
+    )
   })
 
   test('subscribes and unsubscribes to eventBus', () => {
     render(
-      <MapProvider options={{ id: 'map1', mapSize: '100x100', eventBus: mockEventBus }}>
+      <MapProvider
+        options={{ id: 'map1', mapSize: '100x100', eventBus: mockEventBus }}
+      >
         <div>Child</div>
       </MapProvider>
     )
 
-    expect(mockEventBus.on).toHaveBeenCalledWith(EVENTS.MAP_READY, expect.any(Function))
-    expect(mockEventBus.on).toHaveBeenCalledWith(EVENTS.MAP_INIT_MAP_STYLES, expect.any(Function))
-    expect(mockEventBus.on).toHaveBeenCalledWith(EVENTS.MAP_SET_STYLE, expect.any(Function))
-    expect(mockEventBus.on).toHaveBeenCalledWith(EVENTS.MAP_SET_SIZE, expect.any(Function))
+    expect(mockEventBus.on).toHaveBeenCalledWith(
+      EVENTS.MAP_READY,
+      expect.any(Function)
+    )
+    expect(mockEventBus.on).toHaveBeenCalledWith(
+      EVENTS.MAP_INIT_MAP_STYLES,
+      expect.any(Function)
+    )
+    expect(mockEventBus.on).toHaveBeenCalledWith(
+      EVENTS.MAP_SET_STYLE,
+      expect.any(Function)
+    )
+    expect(mockEventBus.on).toHaveBeenCalledWith(
+      EVENTS.MAP_SET_SIZE,
+      expect.any(Function)
+    )
 
     // Trigger handlers → covers reducer calls
     act(() => {
@@ -115,7 +151,9 @@ describe('MapProvider', () => {
     localStorage.setItem('map1:mapStyleId', 'dark')
 
     render(
-      <MapProvider options={{ id: 'map1', mapSize: '100x100', eventBus: mockEventBus }}>
+      <MapProvider
+        options={{ id: 'map1', mapSize: '100x100', eventBus: mockEventBus }}
+      >
         <Child />
       </MapProvider>
     )
@@ -137,7 +175,9 @@ describe('MapProvider', () => {
     }
 
     render(
-      <MapProvider options={{ id: 'map1', mapSize: '100x100', eventBus: mockEventBus }}>
+      <MapProvider
+        options={{ id: 'map1', mapSize: '100x100', eventBus: mockEventBus }}
+      >
         <Child />
       </MapProvider>
     )
@@ -163,7 +203,9 @@ describe('MapProvider', () => {
       return null
     }
     render(
-      <MapProvider options={{ id: 'map1', mapSize: 'small', eventBus: mockEventBus }}>
+      <MapProvider
+        options={{ id: 'map1', mapSize: 'small', eventBus: mockEventBus }}
+      >
         <Child />
       </MapProvider>
     )
@@ -177,7 +219,9 @@ describe('MapProvider', () => {
 
   test('emits map:sizechange when mapSize changes after initial value', () => {
     render(
-      <MapProvider options={{ id: 'map1', mapSize: '100x100', eventBus: mockEventBus }}>
+      <MapProvider
+        options={{ id: 'map1', mapSize: '100x100', eventBus: mockEventBus }}
+      >
         <div>Child</div>
       </MapProvider>
     )
@@ -187,7 +231,9 @@ describe('MapProvider', () => {
       capturedHandlers[EVENTS.MAP_INIT_MAP_STYLES]([{ id: 'style1' }])
     })
 
-    const afterInitCalls = mockEventBus.emit.mock.calls.filter(([event]) => event === EVENTS.MAP_SIZE_CHANGE)
+    const afterInitCalls = mockEventBus.emit.mock.calls.filter(
+      ([event]) => event === EVENTS.MAP_SIZE_CHANGE
+    )
     expect(afterInitCalls).toHaveLength(0)
 
     // Subsequent size change — SHOULD emit sizechange
@@ -195,7 +241,9 @@ describe('MapProvider', () => {
       capturedHandlers[EVENTS.MAP_SET_SIZE]('large')
     })
 
-    expect(mockEventBus.emit).toHaveBeenCalledWith(EVENTS.MAP_SIZE_CHANGE, { mapSize: 'large' })
+    expect(mockEventBus.emit).toHaveBeenCalledWith(EVENTS.MAP_SIZE_CHANGE, {
+      mapSize: 'large'
+    })
   })
 
   test('initMapStyles uses options.mapSize if localStorage has no saved mapSize', () => {
@@ -242,7 +290,9 @@ describe('MapProvider', () => {
       return null
     }
     render(
-      <MapProvider options={{ id: 'map1', mapSize: '100x100', eventBus: mockEventBus }}>
+      <MapProvider
+        options={{ id: 'map1', mapSize: '100x100', eventBus: mockEventBus }}
+      >
         <Child />
       </MapProvider>
     )

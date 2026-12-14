@@ -11,7 +11,14 @@ import { showResult } from '../utils/showResult.js'
  * @param {Pick<SearchEventOptions, 'dispatch' | 'services' | 'mapProvider' | 'markers' | 'showMarker'
  *   | 'markerOptions'>} options
  */
-export const createSuggestionHandlers = ({ dispatch, services, mapProvider, markers, showMarker, markerOptions }) => {
+export const createSuggestionHandlers = ({
+  dispatch,
+  services,
+  mapProvider,
+  markers,
+  showMarker,
+  markerOptions
+}) => {
   /**
    * @param {SearchSuggestion[]} suggestions
    * @param {number} index - the highlighted suggestion's index, or -1 for none
@@ -27,7 +34,7 @@ export const createSuggestionHandlers = ({ dispatch, services, mapProvider, mark
      * @param {SearchSuggestion} suggestion
      * @param {AppState} appState
      */
-    handleSuggestionClick (suggestion, appState) {
+    handleSuggestionClick(suggestion, appState) {
       dispatch({ type: 'SET_VALUE', payload: suggestion.text })
       dispatch({ type: 'HIDE_SUGGESTIONS' })
       dispatch({ type: 'SET_SELECTED', payload: -1 })
@@ -37,14 +44,22 @@ export const createSuggestionHandlers = ({ dispatch, services, mapProvider, mark
         services.eventBus.emit('search:close')
       }
 
-      showResult({ suggestion, query: suggestion.text, services, mapProvider, markers, showMarker, markerOptions })
+      showResult({
+        suggestion,
+        query: suggestion.text,
+        services,
+        mapProvider,
+        markers,
+        showMarker,
+        markerOptions
+      })
     },
 
     /**
      * @param {KeyboardEvent<HTMLInputElement>} e
      * @param {SearchPluginStateValues} pluginState
      */
-    handleInputKeyDown (e, pluginState) {
+    handleInputKeyDown(e, pluginState) {
       const { suggestions, selectedIndex } = pluginState
 
       switch (e.key) {

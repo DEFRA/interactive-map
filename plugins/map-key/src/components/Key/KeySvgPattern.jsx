@@ -14,7 +14,10 @@ const PATTERN_INSET = 2
 export const KeySvgPattern = ({ keyDefinition, mapStyle, patternRegistry }) => {
   const { style } = keyDefinition
   // Cast: getKeyPatternPaths passes the id to getValueForStyle, which accepts a style without an id
-  const paths = patternRegistry.getKeyPatternPaths(style, /** @type {string} */ (mapStyle.id))
+  const paths = patternRegistry.getKeyPatternPaths(
+    style,
+    /** @type {string} */ (mapStyle.id)
+  )
 
   if (!paths) {
     return null
@@ -22,7 +25,10 @@ export const KeySvgPattern = ({ keyDefinition, mapStyle, patternRegistry }) => {
   return (
     <svg {...svgProps}>
       <g dangerouslySetInnerHTML={{ __html: paths.border }} />
-      <g transform={`translate(${PATTERN_INSET}, ${PATTERN_INSET})`} dangerouslySetInnerHTML={{ __html: paths.content }} />
+      <g
+        transform={`translate(${PATTERN_INSET}, ${PATTERN_INSET})`}
+        dangerouslySetInnerHTML={{ __html: paths.content }}
+      />
     </svg>
   )
 }

@@ -7,7 +7,8 @@
 @use './components/Suggestions/Suggestions.module';
 
 :root {
-  --search-drop-shadow: drop-shadow(0 -2px 20px rgba(0,0,0,.1)) drop-shadow(0 0 12px rgba(0,0,0,.1));
+  --search-drop-shadow: drop-shadow(0 -2px 20px rgba(0, 0, 0, 0.1))
+    drop-shadow(0 0 12px rgba(0, 0, 0, 0.1));
 }
 
 // ===================================================
@@ -26,7 +27,9 @@
 }
 
 // Prevents a phantom trailing gap when the only header content is a collapsed (but still present) search form.
-.im-o-app__header:has(> .im-c-control-wrapper:only-child > .im-c-search--collapsed) {
+.im-o-app__header:has(
+  > .im-c-control-wrapper:only-child > .im-c-search--collapsed
+) {
   margin-bottom: 0;
 }
 
@@ -50,14 +53,14 @@
     border: 2px solid var(--foreground-color);
     pointer-events: none;
 
-    @media (-ms-high-contrast:active), screen and (forced-colors: active) {
+    @media (-ms-high-contrast: active), screen and (forced-colors: active) {
       border-color: ButtonText;
     }
   }
 
   // Excludes the close button so its own hover indicator doesn't also light up this ring.
   &:hover:not(:has(.im-c-search-close-button:hover)):before {
-    @media (-ms-high-contrast:active), screen and (forced-colors: active) {
+    @media (-ms-high-contrast: active), screen and (forced-colors: active) {
       border-color: Highlight;
     }
   }
@@ -87,7 +90,7 @@
     box-shadow: none;
 
     // The container's own :before is the only focus indicator we want.
-    @media (-ms-high-contrast:active), screen and (forced-colors: active) {
+    @media (-ms-high-contrast: active), screen and (forced-colors: active) {
       outline: none;
     }
   }
@@ -119,7 +122,9 @@
   // out of flow so nothing offsets the form within its column, but kept focusable: Tab from the form
   // still reaches the next item, and focus can return to the trigger on close.
   .im-o-app__top-col > :not(.im-c-control-wrapper),
-  .im-o-app__top-col > .im-c-control-wrapper:not(.im-c-control-wrapper--search) > * {
+  .im-o-app__top-col
+    > .im-c-control-wrapper:not(.im-c-control-wrapper--search)
+    > * {
     position: absolute;
     opacity: 0;
     z-index: -1;
@@ -152,7 +157,7 @@
 }
 
 .im-c-search__input-container--keyboard-focus-within:before {
-  @media (-ms-high-contrast:active), screen and (forced-colors: active) {
+  @media (-ms-high-contrast: active), screen and (forced-colors: active) {
     border-color: Highlight;
   }
 }
@@ -161,14 +166,14 @@
   opacity: 1;
 
   // Hidden in forced-colors mode to avoid a double ring with the container's own Highlight outline below.
-  @media (-ms-high-contrast:active), screen and (forced-colors: active) {
+  @media (-ms-high-contrast: active), screen and (forced-colors: active) {
     opacity: 0;
   }
 }
 
 // A real outline, not the :before border, so it sits flush and grows outward like the close button's ring.
 .im-c-search__input-container--keyboard-focus-within {
-  @media (-ms-high-contrast:active), screen and (forced-colors: active) {
+  @media (-ms-high-contrast: active), screen and (forced-colors: active) {
     outline: var(--focus-highlight-width) solid Highlight;
   }
 }

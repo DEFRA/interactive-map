@@ -26,8 +26,9 @@ import { getGeometryCenter } from '../utils/spatial.js'
 // Casts: without an idProperty the lookup finds nothing and the feature's own id is used, and
 // identifier property values are strings or numbers
 const getFeatureId = (feature, config) =>
-  /** @type {string | number | undefined} */ (feature.properties?.[/** @type {string} */ (config.idProperty)]) ??
-  feature.id
+  /** @type {string | number | undefined} */ (
+    feature.properties?.[/** @type {string} */ (config.idProperty)]
+  ) ?? feature.id
 
 /**
  * @param {HTMLElement} el
@@ -40,8 +41,12 @@ const isInViewport = (el) => {
   }
   const containerRect = container.getBoundingClientRect()
   const { left, right, top, bottom } = el.getBoundingClientRect()
-  return right > containerRect.left && left < containerRect.right &&
-    bottom > containerRect.top && top < containerRect.bottom
+  return (
+    right > containerRect.left &&
+    left < containerRect.right &&
+    bottom > containerRect.top &&
+    top < containerRect.bottom
+  )
 }
 
 // Screen position for a [lng, lat] point, scaled for the current map size — same correction
@@ -75,13 +80,18 @@ const collectVisibleMarkers = (markers, mapProvider, mapSizeScale) => {
   /** @type {InteractMarkerItem[]} */
   const items = []
   for (const marker of markers.items) {
-    if (!marker.label) { continue }
+    if (!marker.label) {
+      continue
+    }
     const el = markers.markerRefs?.get(marker.id)
     if (!isStandaloneLabel(marker) && el && isInViewport(el)) {
       /** @type {InteractMarkerItem} */
       const item = { id: marker.id, label: marker.label, isMarker: true }
       if (marker.coords) {
-        Object.assign(item, projectToScreen(mapProvider, mapSizeScale, marker.coords))
+        Object.assign(
+          item,
+          projectToScreen(mapProvider, mapSizeScale, marker.coords)
+        )
       }
       items.push(item)
     }
@@ -97,7 +107,13 @@ const collectVisibleMarkers = (markers, mapProvider, mapSizeScale) => {
  * @param {number} mapSizeScale
  * @returns {InteractFeatureItem | null}
  */
-const toFeatureItem = (feature, layerConfigMap, seenIds, mapProvider, mapSizeScale) => {
+const toFeatureItem = (
+  feature,
+  layerConfigMap,
+  seenIds,
+  mapProvider,
+  mapSizeScale
+) => {
   const config = layerConfigMap[feature.layer?.id]
   if (!config?.labelProperty) {
     return null
@@ -109,7 +125,9 @@ const toFeatureItem = (feature, layerConfigMap, seenIds, mapProvider, mapSizeSca
   }
   seenIds.add(stringId)
   // Cast: label property values are shown as text
-  const label = /** @type {string} */ (feature.properties?.[config.labelProperty] ?? stringId)
+  const label = /** @type {string} */ (
+    feature.properties?.[config.labelProperty] ?? stringId
+  )
   // Keeps the full resolved shape (raw id, layer config, geometry, properties) alongside the
   // listbox-facing id/label — not just for building the item, but so useActiveItemHandler below
   // can resolve "what is this" from this same object later, without re-querying the map engine.
@@ -148,11 +166,17 @@ const collectVisibleFeatures = (mapProvider, layers, mapSizeScale) => {
   const items = []
   /** @type {Set<string>} */
   const seenIds = new Set()
-  const layerIds = layers.map(layer => layer.layerId)
+  const layerIds = layers.map((layer) => layer.layerId)
   const layerConfigMap = buildLayerConfigMap(layers)
   const features = mapProvider.getVisibleFeatures(layerIds)
   for (const feature of features) {
-    const item = toFeatureItem(feature, layerConfigMap, seenIds, mapProvider, mapSizeScale)
+    const item = toFeatureItem(
+      feature,
+      layerConfigMap,
+      seenIds,
+      mapProvider,
+      mapSizeScale
+    )
     if (item) {
       items.push(item)
     }
@@ -185,7 +209,17 @@ const collectVisibleFeatures = (mapProvider, layers, mapSizeScale) => {
  * @param {EventBus} options.eventBus
  * @param {RefObject<InteractListItem[]>} options.itemsRef - the items, kept for the other handlers
  */
-function useItemListSync ({ markers, mapSizeScale, interactionModes, layers, mapProvider, multiSelect, spatialListRegistry, eventBus, itemsRef }) {
+function useItemListSync({
+  markers,
+  mapSizeScale,
+  interactionModes,
+  layers,
+  mapProvider,
+  multiSelect,
+  spatialListRegistry,
+  eventBus,
+  itemsRef
+}) {
   const multiSelectRef = useRef(multiSelect)
   multiSelectRef.current = multiSelect // always-current for the provider's getItems below, same convention as itemsRef
 
@@ -209,7 +243,17 @@ function useItemListSync ({ markers, mapSizeScale, interactionModes, layers, map
       eventBus.off(EVENTS.MAP_MOVE_END, handleMoveEnd)
       eventBus.off(EVENTS.MAP_DATA_CHANGE, handleMoveEnd)
     }
-  }, [markers, mapSizeScale, interactionModes, layers, mapProvider, multiSelect, spatialListRegistry, eventBus, itemsRef])
+  }, [
+    markers,
+    mapSizeScale,
+    interactionModes,
+    layers,
+    mapProvider,
+    multiSelect,
+    spatialListRegistry,
+    eventBus,
+    itemsRef
+  ])
 
   // Registers once, for the lifetime of the hook — getItems reads itemsRef/multiSelectRef
   // fresh on every call, so there's never a need to re-register just because a prop changed;
@@ -219,9 +263,15 @@ function useItemListSync ({ markers, mapSizeScale, interactionModes, layers, map
   // registering with empty items and correcting a moment later.
   useEffect(() => {
     spatialListRegistry.registerItemProvider('interact', {
-      getItems: () => ({ items: itemsRef.current, multiselectable: multiSelectRef.current, label: 'Map features' })
+      getItems: () => ({
+        items: itemsRef.current,
+        multiselectable: multiSelectRef.current,
+        label: 'Map features'
+      })
     })
-    return () => { spatialListRegistry.unregisterItemProvider('interact') }
+    return () => {
+      spatialListRegistry.unregisterItemProvider('interact')
+    }
   }, [spatialListRegistry, itemsRef])
 }
 
@@ -245,7 +295,12 @@ function useItemListSync ({ markers, mapSizeScale, interactionModes, layers, map
  * @param {(action: PluginAction) => void} options.dispatch
  * @param {ListboxActiveItemRef} options.listboxActiveItemRef
  */
-function useActiveItemHandler ({ itemsRef, eventBus, dispatch, listboxActiveItemRef }) {
+function useActiveItemHandler({
+  itemsRef,
+  eventBus,
+  dispatch,
+  listboxActiveItemRef
+}) {
   useEffect(() => {
     /** @param {{ id: string | null }} event */
     const handle = ({ id }) => {
@@ -254,7 +309,7 @@ function useActiveItemHandler ({ itemsRef, eventBus, dispatch, listboxActiveItem
         dispatch({ type: 'SET_LISTBOX_ACTIVE', payload: null })
         return
       }
-      const item = itemsRef.current.find(i => i.id === id)
+      const item = itemsRef.current.find((i) => i.id === id)
       if (!item) {
         return
       }
@@ -270,11 +325,18 @@ function useActiveItemHandler ({ itemsRef, eventBus, dispatch, listboxActiveItem
         idProperty: item.idProperty,
         geometry: item.geometry
       }
-      listboxActiveItemRef.current = { id, isMarker: false, ...payload, properties: item.properties }
+      listboxActiveItemRef.current = {
+        id,
+        isMarker: false,
+        ...payload,
+        properties: item.properties
+      }
       dispatch({ type: 'SET_LISTBOX_ACTIVE', payload })
     }
     eventBus.on(EVENTS.MAP_SET_ACTIVE_ITEM, handle)
-    return () => { eventBus.off(EVENTS.MAP_SET_ACTIVE_ITEM, handle) }
+    return () => {
+      eventBus.off(EVENTS.MAP_SET_ACTIVE_ITEM, handle)
+    }
   }, [itemsRef, eventBus, dispatch, listboxActiveItemRef])
 }
 
@@ -289,7 +351,12 @@ function useActiveItemHandler ({ itemsRef, eventBus, dispatch, listboxActiveItem
  * @param {ListboxActiveItemRef} options.listboxActiveItemRef
  * @param {boolean} options.multiSelect
  */
-function useSelectItemHandler ({ eventBus, dispatch, listboxActiveItemRef, multiSelect }) {
+function useSelectItemHandler({
+  eventBus,
+  dispatch,
+  listboxActiveItemRef,
+  multiSelect
+}) {
   useEffect(() => {
     const handleConfirm = () => {
       const item = listboxActiveItemRef.current
@@ -297,17 +364,30 @@ function useSelectItemHandler ({ eventBus, dispatch, listboxActiveItemRef, multi
         return
       }
       if (item.isMarker) {
-        dispatch({ type: 'TOGGLE_SELECTED_MARKERS', payload: { markerId: item.id, multiSelect } })
+        dispatch({
+          type: 'TOGGLE_SELECTED_MARKERS',
+          payload: { markerId: item.id, multiSelect }
+        })
       } else {
         const { featureId, layerId, idProperty, geometry, properties } = item
         dispatch({
           type: 'TOGGLE_SELECTED_FEATURES',
-          payload: { featureId, layerId, idProperty, geometry, properties, multiSelect, replaceAll: !multiSelect }
+          payload: {
+            featureId,
+            layerId,
+            idProperty,
+            geometry,
+            properties,
+            multiSelect,
+            replaceAll: !multiSelect
+          }
         })
       }
     }
     eventBus.on(EVENTS.MAP_SELECT_ITEM, handleConfirm)
-    return () => { eventBus.off(EVENTS.MAP_SELECT_ITEM, handleConfirm) }
+    return () => {
+      eventBus.off(EVENTS.MAP_SELECT_ITEM, handleConfirm)
+    }
   }, [eventBus, dispatch, listboxActiveItemRef, multiSelect])
 }
 
@@ -326,7 +406,13 @@ function useSelectItemHandler ({ eventBus, dispatch, listboxActiveItemRef, multi
  * @param {InteractMapProvider} params.mapProvider
  * @param {SpatialListRegistry} params.spatialListRegistry
  */
-export function useSpatialList ({ mapState, pluginState, services, mapProvider, spatialListRegistry }) {
+export function useSpatialList({
+  mapState,
+  pluginState,
+  services,
+  mapProvider,
+  spatialListRegistry
+}) {
   const { markers, mapSizeScale } = mapState
   const { dispatch, interactionModes, layers, multiSelect } = pluginState
   const { eventBus } = services
@@ -334,7 +420,22 @@ export function useSpatialList ({ mapState, pluginState, services, mapProvider, 
   const listboxActiveItemRef = useRef(null)
   /** @type {RefObject<InteractListItem[]>} */
   const itemsRef = useRef([])
-  useItemListSync({ markers, mapSizeScale, interactionModes, layers, mapProvider, multiSelect, spatialListRegistry, eventBus, itemsRef })
+  useItemListSync({
+    markers,
+    mapSizeScale,
+    interactionModes,
+    layers,
+    mapProvider,
+    multiSelect,
+    spatialListRegistry,
+    eventBus,
+    itemsRef
+  })
   useActiveItemHandler({ itemsRef, eventBus, dispatch, listboxActiveItemRef })
-  useSelectItemHandler({ eventBus, dispatch, listboxActiveItemRef, multiSelect })
+  useSelectItemHandler({
+    eventBus,
+    dispatch,
+    listboxActiveItemRef,
+    multiSelect
+  })
 }

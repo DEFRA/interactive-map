@@ -7,7 +7,7 @@ import { Form } from './Form'
 jest.mock('../Suggestions/Suggestions', () => ({
   Suggestions: ({ handleSuggestionClick, id }) => (
     <button
-      data-testid='suggestion'
+      data-testid="suggestion"
       onClick={() => handleSuggestionClick('clicked-suggestion')}
       id={`${id}-search-suggestions`}
     >
@@ -16,7 +16,12 @@ jest.mock('../Suggestions/Suggestions', () => ({
   )
 }))
 
-const suggestionsOf = (count) => Array.from({ length: count }, (_, i) => ({ id: `${i}`, text: `Place ${i}`, marked: `Place ${i}` }))
+const suggestionsOf = (count) =>
+  Array.from({ length: count }, (_, i) => ({
+    id: `${i}`,
+    text: `Place ${i}`,
+    marked: `Place ${i}`
+  }))
 
 describe('Form', () => {
   const baseProps = {
@@ -60,7 +65,8 @@ describe('Form', () => {
   })
 
   it('renders without error when suggestions is undefined (uses default empty array)', () => {
-    const { suggestions: _omit, ...pluginStateWithoutSuggestions } = baseProps.pluginState
+    const { suggestions: _omit, ...pluginStateWithoutSuggestions } =
+      baseProps.pluginState
     render(<Form {...baseProps} pluginState={pluginStateWithoutSuggestions} />)
     expect(screen.getByRole('search')).toBeInTheDocument()
   })
@@ -90,8 +96,12 @@ describe('Form', () => {
     const form = screen.getByRole('search')
     fireEvent.submit(form)
     expect(baseProps.events.handleSubmit).toHaveBeenCalledTimes(1)
-    expect(baseProps.events.handleSubmit.mock.calls[0][1]).toBe(baseProps.appState)
-    expect(baseProps.events.handleSubmit.mock.calls[0][2]).toBe(baseProps.pluginState)
+    expect(baseProps.events.handleSubmit.mock.calls[0][1]).toBe(
+      baseProps.appState
+    )
+    expect(baseProps.events.handleSubmit.mock.calls[0][2]).toBe(
+      baseProps.pluginState
+    )
   })
 
   it('renders the search input with correct ARIA attributes when suggestions are visible and an item is selected', () => {
@@ -108,17 +118,34 @@ describe('Form', () => {
     )
     const input = screen.getByRole('combobox')
     expect(input).toHaveAttribute('aria-expanded', 'true')
-    expect(input).toHaveAttribute('aria-activedescendant', 'test-search-suggestion-2')
+    expect(input).toHaveAttribute(
+      'aria-activedescendant',
+      'test-search-suggestion-2'
+    )
     expect(input).toHaveAttribute('aria-controls', 'test-search-suggestions')
   })
 
   // aria-expanded is required on a combobox, and says whether its list of suggestions is shown
   it.each([
-    ['suggestions are hidden', { areSuggestionsVisible: false, suggestions: suggestionsOf(3) }],
-    ['there are no suggestions to show', { areSuggestionsVisible: true, suggestions: [] }]
+    [
+      'suggestions are hidden',
+      { areSuggestionsVisible: false, suggestions: suggestionsOf(3) }
+    ],
+    [
+      'there are no suggestions to show',
+      { areSuggestionsVisible: true, suggestions: [] }
+    ]
   ])('sets aria-expanded to false when %s', (_, state) => {
-    render(<Form {...baseProps} pluginState={{ ...baseProps.pluginState, ...state }} />)
-    expect(screen.getByRole('combobox')).toHaveAttribute('aria-expanded', 'false')
+    render(
+      <Form
+        {...baseProps}
+        pluginState={{ ...baseProps.pluginState, ...state }}
+      />
+    )
+    expect(screen.getByRole('combobox')).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    )
   })
 
   it('adds keyboard focus class when the input container has focus within', () => {
@@ -128,8 +155,12 @@ describe('Form', () => {
         pluginState={{ ...baseProps.pluginState, hasKeyboardFocusWithin: true }}
       />
     )
-    const container = screen.getByRole('search').querySelector('.im-c-search__input-container')
-    expect(container.className).toContain('im-c-search__input-container--keyboard-focus-within')
+    const container = screen
+      .getByRole('search')
+      .querySelector('.im-c-search__input-container')
+    expect(container.className).toContain(
+      'im-c-search__input-container--keyboard-focus-within'
+    )
   })
 
   it('does not set aria-describedby when the search input has a value', () => {
@@ -161,7 +192,7 @@ describe('Form', () => {
   it('renders children passed into the input container (e.g., CloseButton)', () => {
     render(
       <Form {...baseProps}>
-        <div data-testid='close-button' />
+        <div data-testid="close-button" />
       </Form>
     )
     expect(screen.getByTestId('close-button')).toBeInTheDocument()
@@ -183,7 +214,10 @@ describe('Form', () => {
 
   describe('status element and announce', () => {
     // Helper: pluginState representing a completed fetch (hasFetchedSuggestions: true)
-    const searchedState = { areSuggestionsVisible: true, hasFetchedSuggestions: true }
+    const searchedState = {
+      areSuggestionsVisible: true,
+      hasFetchedSuggestions: true
+    }
 
     it('hides the status element when suggestions are not visible', () => {
       const { container } = render(<Form {...baseProps} />)
@@ -194,7 +228,11 @@ describe('Form', () => {
       render(
         <Form
           {...baseProps}
-          pluginState={{ ...baseProps.pluginState, ...searchedState, suggestions: [] }}
+          pluginState={{
+            ...baseProps.pluginState,
+            ...searchedState,
+            suggestions: []
+          }}
         />
       )
       expect(screen.getByText('No results available')).toBeInTheDocument()
@@ -204,7 +242,11 @@ describe('Form', () => {
       const { container } = render(
         <Form
           {...baseProps}
-          pluginState={{ ...baseProps.pluginState, ...searchedState, suggestions: [{ text: 'London' }] }}
+          pluginState={{
+            ...baseProps.pluginState,
+            ...searchedState,
+            suggestions: [{ text: 'London' }]
+          }}
         />
       )
       expect(container.querySelector('.im-c-search__status')).toBeNull()
@@ -214,7 +256,12 @@ describe('Form', () => {
       const { container } = render(
         <Form
           {...baseProps}
-          pluginState={{ ...baseProps.pluginState, areSuggestionsVisible: true, hasFetchedSuggestions: false, suggestions: [] }}
+          pluginState={{
+            ...baseProps.pluginState,
+            areSuggestionsVisible: true,
+            hasFetchedSuggestions: false,
+            suggestions: []
+          }}
         />
       )
       expect(container.querySelector('.im-c-search__status')).toBeNull()
@@ -224,30 +271,48 @@ describe('Form', () => {
       render(
         <Form
           {...baseProps}
-          pluginState={{ ...baseProps.pluginState, ...searchedState, suggestions: [] }}
+          pluginState={{
+            ...baseProps.pluginState,
+            ...searchedState,
+            suggestions: []
+          }}
         />
       )
-      expect(baseProps.services.announce).toHaveBeenCalledWith('No results available')
+      expect(baseProps.services.announce).toHaveBeenCalledWith(
+        'No results available'
+      )
     })
 
     it('announces result count when suggestions are visible and populated', () => {
       render(
         <Form
           {...baseProps}
-          pluginState={{ ...baseProps.pluginState, ...searchedState, suggestions: [{ text: 'A' }, { text: 'B' }] }}
+          pluginState={{
+            ...baseProps.pluginState,
+            ...searchedState,
+            suggestions: [{ text: 'A' }, { text: 'B' }]
+          }}
         />
       )
-      expect(baseProps.services.announce).toHaveBeenCalledWith('2 results available')
+      expect(baseProps.services.announce).toHaveBeenCalledWith(
+        '2 results available'
+      )
     })
 
     it('uses singular "result" for a single result', () => {
       render(
         <Form
           {...baseProps}
-          pluginState={{ ...baseProps.pluginState, ...searchedState, suggestions: [{ text: 'A' }] }}
+          pluginState={{
+            ...baseProps.pluginState,
+            ...searchedState,
+            suggestions: [{ text: 'A' }]
+          }}
         />
       )
-      expect(baseProps.services.announce).toHaveBeenCalledWith('1 result available')
+      expect(baseProps.services.announce).toHaveBeenCalledWith(
+        '1 result available'
+      )
     })
 
     it('does not announce when suggestions are not visible', () => {
@@ -259,7 +324,12 @@ describe('Form', () => {
       render(
         <Form
           {...baseProps}
-          pluginState={{ ...baseProps.pluginState, areSuggestionsVisible: true, hasFetchedSuggestions: false, suggestions: [] }}
+          pluginState={{
+            ...baseProps.pluginState,
+            areSuggestionsVisible: true,
+            hasFetchedSuggestions: false,
+            suggestions: []
+          }}
         />
       )
       expect(baseProps.services.announce).not.toHaveBeenCalled()
@@ -269,20 +339,34 @@ describe('Form', () => {
       render(
         <Form
           {...baseProps}
-          pluginState={{ ...baseProps.pluginState, ...searchedState, suggestions: [], hasSearchError: true }}
+          pluginState={{
+            ...baseProps.pluginState,
+            ...searchedState,
+            suggestions: [],
+            hasSearchError: true
+          }}
         />
       )
-      expect(screen.getByText('Sorry, there was a problem with search')).toBeInTheDocument()
+      expect(
+        screen.getByText('Sorry, there was a problem with search')
+      ).toBeInTheDocument()
     })
 
     it('announces the error message when hasSearchError is true', () => {
       render(
         <Form
           {...baseProps}
-          pluginState={{ ...baseProps.pluginState, ...searchedState, suggestions: [], hasSearchError: true }}
+          pluginState={{
+            ...baseProps.pluginState,
+            ...searchedState,
+            suggestions: [],
+            hasSearchError: true
+          }}
         />
       )
-      expect(baseProps.services.announce).toHaveBeenCalledWith('Sorry, there was a problem with search')
+      expect(baseProps.services.announce).toHaveBeenCalledWith(
+        'Sorry, there was a problem with search'
+      )
     })
   })
 })

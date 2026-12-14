@@ -15,12 +15,16 @@ export const debounce = (fn, delay) => {
   /** @param {A} args */
   const debounced = (...args) => {
     // clearTimeout ignores null, though its typings do not allow it
-    clearTimeout(/** @type {ReturnType<typeof setTimeout> | undefined} */ (timeout))
+    clearTimeout(
+      /** @type {ReturnType<typeof setTimeout> | undefined} */ (timeout)
+    )
     timeout = setTimeout(() => fn(...args), delay)
   }
 
   debounced.cancel = () => {
-    clearTimeout(/** @type {ReturnType<typeof setTimeout> | undefined} */ (timeout))
+    clearTimeout(
+      /** @type {ReturnType<typeof setTimeout> | undefined} */ (timeout)
+    )
     timeout = null
   }
 

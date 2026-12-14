@@ -253,16 +253,22 @@ import './datasets.scss'
  * @param {DatasetsPluginOptions} [options]
  * @returns {DatasetsPlugin}
  */
-export default function createPlugin (options = /** @type {DatasetsPluginOptions} */ ({})) {
+export default function createPlugin(
+  options = /** @type {DatasetsPluginOptions} */ ({})
+) {
   // Cast: the methods are added when the map is ready (see PluginInits.jsx)
-  const plugin = /** @type {DatasetsPlugin} */ (/** @type {PluginDescriptor & Partial<DatasetsPluginMethods>} */ ({
-    ...options,
-    id: 'datasets',
-    load: async () => {
-      const { createManifest } = await import(/* webpackChunkName: "im-datasets-plugin" */ './manifest.js')
-      return createManifest(options)
-    }
-  }))
+  const plugin = /** @type {DatasetsPlugin} */ (
+    /** @type {PluginDescriptor & Partial<DatasetsPluginMethods>} */ ({
+      ...options,
+      id: 'datasets',
+      load: async () => {
+        const { createManifest } = await import(
+          /* webpackChunkName: "im-datasets-plugin" */ './manifest.js'
+        )
+        return createManifest(options)
+      }
+    })
+  )
 
   return plugin
 }

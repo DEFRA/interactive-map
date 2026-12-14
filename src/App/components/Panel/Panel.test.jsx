@@ -7,10 +7,18 @@ import { useIsScrollable } from '../../hooks/useIsScrollable.js'
 
 jest.mock('../../store/configContext', () => ({ useConfig: jest.fn() }))
 jest.mock('../../store/appContext', () => ({ useApp: jest.fn() }))
-jest.mock('../../../utils/stringToKebab', () => ({ stringToKebab: (str) => str.toLowerCase().replace(/\s+/g, '-') }))
-jest.mock('../../hooks/useModalPanelBehaviour.js', () => ({ useModalPanelBehaviour: jest.fn() }))
-jest.mock('../../hooks/useIsScrollable.js', () => ({ useIsScrollable: jest.fn(() => false) }))
-jest.mock('../../components/Icon/Icon', () => ({ Icon: ({ id }) => <svg data-testid={id} /> }))
+jest.mock('../../../utils/stringToKebab', () => ({
+  stringToKebab: (str) => str.toLowerCase().replace(/\s+/g, '-')
+}))
+jest.mock('../../hooks/useModalPanelBehaviour.js', () => ({
+  useModalPanelBehaviour: jest.fn()
+}))
+jest.mock('../../hooks/useIsScrollable.js', () => ({
+  useIsScrollable: jest.fn(() => false)
+}))
+jest.mock('../../components/Icon/Icon', () => ({
+  Icon: ({ id }) => <svg data-testid={id} />
+}))
 
 describe('Panel', () => {
   const dispatch = jest.fn()
@@ -31,10 +39,23 @@ describe('Panel', () => {
 
   const renderPanel = (config = {}, props = {}) => {
     const panelConfig = {
-      desktop: { slot: 'side', open: true, dismissible: false, modal: false, showLabel: true },
+      desktop: {
+        slot: 'side',
+        open: true,
+        dismissible: false,
+        modal: false,
+        showLabel: true
+      },
       ...config
     }
-    return render(<Panel panelId='Settings' panelConfig={panelConfig} label='Settings' {...props} />)
+    return render(
+      <Panel
+        panelId="Settings"
+        panelConfig={panelConfig}
+        label="Settings"
+        {...props}
+      />
+    )
   }
 
   describe('rendering and accessibility', () => {
@@ -43,21 +64,43 @@ describe('Panel', () => {
       const panel = screen.getByRole('region')
       expect(panel).toHaveAttribute('id', 'app-panel-settings')
       expect(panel).toHaveClass('im-c-panel')
-      expect(screen.getByText('Settings')).toHaveClass('im-c-panel__heading', 'im-e-heading-m')
+      expect(screen.getByText('Settings')).toHaveClass(
+        'im-c-panel__heading',
+        'im-e-heading-m'
+      )
     })
 
     it('renders visually hidden label when showLabel=false', () => {
-      renderPanel({ desktop: { slot: 'side', open: true, dismissible: false, modal: false, showLabel: false } })
+      renderPanel({
+        desktop: {
+          slot: 'side',
+          open: true,
+          dismissible: false,
+          modal: false,
+          showLabel: false
+        }
+      })
       expect(screen.getByText('Settings')).toHaveClass('im-u-visually-hidden')
     })
 
     it('applies offset class to body when showLabel=false and dismissible', () => {
-      renderPanel({ desktop: { slot: 'side', dismissible: true, open: false, showLabel: false } })
-      expect(screen.getByRole('dialog').querySelector('.im-c-panel__body')).toHaveClass('im-c-panel__body--offset')
+      renderPanel({
+        desktop: {
+          slot: 'side',
+          dismissible: true,
+          open: false,
+          showLabel: false
+        }
+      })
+      expect(
+        screen.getByRole('dialog').querySelector('.im-c-panel__body')
+      ).toHaveClass('im-c-panel__body--offset')
     })
 
     it('applies width style if provided', () => {
-      renderPanel({ desktop: { slot: 'side', dismissible: true, open: true, width: '300px' } })
+      renderPanel({
+        desktop: { slot: 'side', dismissible: true, open: true, width: '300px' }
+      })
       expect(screen.getByRole('complementary')).toHaveStyle({ width: '300px' })
     })
 
@@ -72,7 +115,10 @@ describe('Panel', () => {
 
       expect(body).toHaveAttribute('tabIndex', '0')
       expect(body).toHaveAttribute('role', 'region')
-      expect(body).toHaveAttribute('aria-labelledby', 'app-panel-settings-label')
+      expect(body).toHaveAttribute(
+        'aria-labelledby',
+        'app-panel-settings-label'
+      )
 
       // 3. IMPORTANT: Reset to false so other tests don't see two regions
       useIsScrollable.mockReturnValue(false)
@@ -96,7 +142,9 @@ describe('Panel', () => {
     })
 
     it('sets aria-modal and tabIndex for modal dialogs', () => {
-      renderPanel({ desktop: { slot: 'overlay', dismissible: true, modal: true } })
+      renderPanel({
+        desktop: { slot: 'overlay', dismissible: true, modal: true }
+      })
       const dialog = screen.getByRole('dialog')
       expect(dialog).toHaveAttribute('aria-modal', 'true')
       expect(dialog).toHaveAttribute('tabIndex', '-1')
@@ -106,14 +154,20 @@ describe('Panel', () => {
       renderPanel({ desktop: { slot: 'overlay', modal: true } })
       const dialog = screen.getByRole('dialog')
       expect(dialog).toHaveAttribute('aria-modal', 'true')
-      expect(screen.getByRole('button', { name: 'Close Settings' })).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: 'Close Settings' })
+      ).toBeInTheDocument()
     })
 
     it('renders dialog role and aria-modal for a modal panel even when dismissible: false is set (a non-dismissible modal would trap keyboard/AT users)', () => {
-      renderPanel({ desktop: { slot: 'overlay', modal: true, dismissible: false } })
+      renderPanel({
+        desktop: { slot: 'overlay', modal: true, dismissible: false }
+      })
       const dialog = screen.getByRole('dialog')
       expect(dialog).toHaveAttribute('aria-modal', 'true')
-      expect(screen.getByRole('button', { name: 'Close Settings' })).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: 'Close Settings' })
+      ).toBeInTheDocument()
     })
   })
 
@@ -133,7 +187,10 @@ describe('Panel', () => {
     })
 
     it('focuses panel on mount when modal even if focus: false', () => {
-      const { container } = renderPanel({ focus: false, desktop: { slot: 'overlay', dismissible: true, modal: true } })
+      const { container } = renderPanel({
+        focus: false,
+        desktop: { slot: 'overlay', dismissible: true, modal: true }
+      })
       const panel = container.firstChild
       expect(panel).toHaveAttribute('tabIndex', '-1')
       expect(document.activeElement).toBe(panel)
@@ -169,8 +226,15 @@ describe('Panel', () => {
       })
 
       const openPanel = (interfaceType, top) => {
-        useApp.mockReturnValue({ dispatch, breakpoint: 'desktop', layoutRefs, interfaceType })
-        jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ top })
+        useApp.mockReturnValue({
+          dispatch,
+          breakpoint: 'desktop',
+          layoutRefs,
+          interfaceType
+        })
+        jest
+          .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+          .mockReturnValue({ top })
         renderPanel({ focus: true })
         HTMLElement.prototype.getBoundingClientRect.mockRestore()
       }
@@ -181,20 +245,26 @@ describe('Panel', () => {
         expect(scrollSpy).not.toHaveBeenCalled()
       })
 
-      it.each(['mouse', 'touch'])('doesn\'t scroll for %s users when the top of the panel is on screen', (interfaceType) => {
-        openPanel(interfaceType, 100)
-        expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true })
-        expect(scrollSpy).not.toHaveBeenCalled()
-      })
+      it.each(['mouse', 'touch'])(
+        "doesn't scroll for %s users when the top of the panel is on screen",
+        (interfaceType) => {
+          openPanel(interfaceType, 100)
+          expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true })
+          expect(scrollSpy).not.toHaveBeenCalled()
+        }
+      )
 
       it.each([
         ['below the screen', 2000],
         ['above the screen', -50]
-      ])('scrolls only as far as needed for mouse users when the top of the panel is %s', (_name, top) => {
-        openPanel('mouse', top)
-        expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true })
-        expect(scrollSpy).toHaveBeenCalledWith({ block: 'nearest' })
-      })
+      ])(
+        'scrolls only as far as needed for mouse users when the top of the panel is %s',
+        (_name, top) => {
+          openPanel('mouse', top)
+          expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true })
+          expect(scrollSpy).toHaveBeenCalledWith({ block: 'nearest' })
+        }
+      )
     })
   })
 
@@ -210,7 +280,8 @@ describe('Panel', () => {
     }
 
     it('focuses triggeringElement on close for button slots', () => {
-      const { el: triggeringElement, focusMock } = makeAttachedTriggeringElement()
+      const { el: triggeringElement, focusMock } =
+        makeAttachedTriggeringElement()
 
       renderPanel(
         { desktop: { slot: 'top-button', dismissible: true, open: false } },
@@ -219,11 +290,15 @@ describe('Panel', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Close Settings' }))
       expect(focusMock).toHaveBeenCalled()
-      expect(dispatch).toHaveBeenCalledWith({ type: 'CLOSE_PANEL', payload: 'Settings' })
+      expect(dispatch).toHaveBeenCalledWith({
+        type: 'CLOSE_PANEL',
+        payload: 'Settings'
+      })
     })
 
     it('handles close for non-button slots', () => {
-      const { el: triggeringElement, focusMock } = makeAttachedTriggeringElement()
+      const { el: triggeringElement, focusMock } =
+        makeAttachedTriggeringElement()
 
       renderPanel(
         { desktop: { slot: 'overlay', dismissible: true, modal: true } },
@@ -239,7 +314,10 @@ describe('Panel', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Close Settings' }))
       expect(layoutRefs.viewportRef.current.focus).toHaveBeenCalled()
-      expect(dispatch).toHaveBeenCalledWith({ type: 'CLOSE_PANEL', payload: 'Settings' })
+      expect(dispatch).toHaveBeenCalledWith({
+        type: 'CLOSE_PANEL',
+        payload: 'Settings'
+      })
     })
 
     it('falls back to viewportRef focus when triggeringElement has been removed from the DOM', () => {
@@ -286,18 +364,24 @@ describe('Panel', () => {
 
     it('prefers items over WrappedChild/children when provided', () => {
       const Wrapped = () => <p>Wrapped</p>
-      renderPanel({}, {
-        items: [{ id: 'a', element: <p>Item</p> }],
-        WrappedChild: Wrapped,
-        children: <p>Child content</p>
-      })
+      renderPanel(
+        {},
+        {
+          items: [{ id: 'a', element: <p>Item</p> }],
+          WrappedChild: Wrapped,
+          children: <p>Child content</p>
+        }
+      )
       expect(screen.getByText('Item')).toBeInTheDocument()
       expect(screen.queryByText('Wrapped')).not.toBeInTheDocument()
       expect(screen.queryByText('Child content')).not.toBeInTheDocument()
     })
 
     it('stamps data-panel-slot on the items-capable body, for controls DOM-projected via the JS API', () => {
-      const { container } = renderPanel({}, { items: [{ id: 'a', element: <p>Item</p> }] })
+      const { container } = renderPanel(
+        {},
+        { items: [{ id: 'a', element: <p>Item</p> }] }
+      )
       const body = container.querySelector('[data-panel-slot]')
       expect(body).toHaveAttribute('data-panel-slot', 'settings-panel')
     })
@@ -330,12 +414,15 @@ describe('Panel', () => {
       })
 
       it('prefers tabs over items/WrappedChild/children when provided', () => {
-        renderPanel({}, {
-          tabs,
-          items: [{ id: 'x', element: <p>Flat item</p> }],
-          WrappedChild: () => <p>Wrapped</p>,
-          children: <p>Child content</p>
-        })
+        renderPanel(
+          {},
+          {
+            tabs,
+            items: [{ id: 'x', element: <p>Flat item</p> }],
+            WrappedChild: () => <p>Wrapped</p>,
+            children: <p>Child content</p>
+          }
+        )
         expect(screen.getByText('First content')).toBeInTheDocument()
         expect(screen.queryByText('Flat item')).not.toBeInTheDocument()
         expect(screen.queryByText('Wrapped')).not.toBeInTheDocument()
@@ -368,7 +455,10 @@ describe('Panel', () => {
         const tabpanel = container.querySelector('[role="tabpanel"]')
         // DOCUMENT_POSITION_FOLLOWING (4) means `tabpanel` comes after `tablist`
 
-        expect(tablist.compareDocumentPosition(tabpanel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+        expect(
+          tablist.compareDocumentPosition(tabpanel) &
+            Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBeTruthy()
       })
 
       it('moves the scrollable-region treatment onto the tabpanel itself, not the outer wrapper', () => {
@@ -398,22 +488,50 @@ describe('Panel', () => {
 
     it('renders hidden while open when isHidden (e.g. by exclusive control), staying mounted', () => {
       renderPanel({}, { isOpen: true, isHidden: true })
-      expect(document.getElementById('app-panel-settings')).toHaveAttribute('hidden')
+      expect(document.getElementById('app-panel-settings')).toHaveAttribute(
+        'hidden'
+      )
     })
 
     it('does not focus a closed panel, even one that would otherwise auto-focus (modal)', () => {
-      renderPanel({ desktop: { slot: 'overlay', dismissible: true, modal: true } }, { isOpen: false })
+      renderPanel(
+        { desktop: { slot: 'overlay', dismissible: true, modal: true } },
+        { isOpen: false }
+      )
       const panel = document.getElementById('app-panel-settings')
       expect(document.activeElement).not.toBe(panel)
     })
 
     it('keeps the same DOM node (no swap/remount) across an isOpen transition, and un-hides it once open', () => {
-      const panelConfig = { desktop: { slot: 'side', open: true, dismissible: false, modal: false, showLabel: true } }
-      const { rerender } = render(<Panel panelId='Settings' panelConfig={panelConfig} label='Settings' isOpen={false} />)
+      const panelConfig = {
+        desktop: {
+          slot: 'side',
+          open: true,
+          dismissible: false,
+          modal: false,
+          showLabel: true
+        }
+      }
+      const { rerender } = render(
+        <Panel
+          panelId="Settings"
+          panelConfig={panelConfig}
+          label="Settings"
+          isOpen={false}
+        />
+      )
       const panelWhileClosed = document.getElementById('app-panel-settings')
       expect(panelWhileClosed).toHaveAttribute('hidden')
 
-      rerender(<Panel panelId='Settings' panelConfig={panelConfig} label='Settings' isOpen items={[{ id: 'a', element: <p>Item</p> }]} />)
+      rerender(
+        <Panel
+          panelId="Settings"
+          panelConfig={panelConfig}
+          label="Settings"
+          isOpen
+          items={[{ id: 'a', element: <p>Item</p> }]}
+        />
+      )
 
       const panelWhileOpen = document.getElementById('app-panel-settings')
       expect(panelWhileOpen).toBe(panelWhileClosed)

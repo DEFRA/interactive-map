@@ -23,34 +23,37 @@ export function setupMiddlewares(middlewares, { app }) {
       enableBrotli: true,
       orderPreference: ['br', 'gz'],
       serveStatic: {
-        cacheControl: false, // Disable cache control for dev purposes
-      },
+        cacheControl: false // Disable cache control for dev purposes
+      }
     })
   )
 
-  app.get([
-    '/styles/OS_VTS_3857_Outdoor.json',
-    '/styles/OS_VTS_3857_Dark.json',
-    '/styles/OS_VTS_3857_Black_and_White.json',
-    '/styles/apgb-esri-imagery.json',
-    '/styles/apgb-imagery.json'
-  ], async (req, res, next) => {
-    const filePath = path.resolve(
-      __dirname,
-      req.originalUrl.substring(1).split('?')[0]
-    )
-    fs.readFile(filePath, (err, result) => {
-      if (err) throw err
-      const jsonData = JSON.parse(result)
-      res.setHeader('Content-Type', 'application/json')
-      res.json(jsonData)
-    })
-  })
+  app.get(
+    [
+      '/styles/OS_VTS_3857_Outdoor.json',
+      '/styles/OS_VTS_3857_Dark.json',
+      '/styles/OS_VTS_3857_Black_and_White.json',
+      '/styles/apgb-esri-imagery.json',
+      '/styles/apgb-imagery.json'
+    ],
+    async (req, res, next) => {
+      const filePath = path.resolve(
+        __dirname,
+        req.originalUrl.substring(1).split('?')[0]
+      )
+      fs.readFile(filePath, (err, result) => {
+        if (err) throw err
+        const jsonData = JSON.parse(result)
+        res.setHeader('Content-Type', 'application/json')
+        res.json(jsonData)
+      })
+    }
+  )
 
   app.get('/os-token', async (req, res, next) => {
     const response = await getOsAuthToken({
       clientId: process.env.OS_CLIENT_ID,
-      clientSecret: process.env.OS_CLIENT_SECRET,
+      clientSecret: process.env.OS_CLIENT_SECRET
     })
     res.json(response)
   })
@@ -58,7 +61,7 @@ export function setupMiddlewares(middlewares, { app }) {
   app.get('/esri-token', async (req, res, next) => {
     const response = await getEsriAuthToken({
       clientId: process.env.AGOL_CLIENT_ID,
-      clientSecret: process.env.AGOL_CLIENT_SECRET,
+      clientSecret: process.env.AGOL_CLIENT_SECRET
     })
     res.json(response)
   })

@@ -66,13 +66,19 @@ const findNearestToCenter = (items, centerScreenPoint) => {
   if (!centerScreenPoint) {
     return null
   }
-  const positioned = items.filter(item => item.x != null && item.y != null)
+  const positioned = items.filter((item) => item.x != null && item.y != null)
   if (!positioned.length) {
     return null
   }
   // The filter above guarantees x and y
-  const pixels = positioned.map(item => /** @type {[number, number]} */ ([item.x, item.y]))
-  const idx = spatialNavigate([centerScreenPoint.x, centerScreenPoint.y], pixels, undefined)
+  const pixels = positioned.map(
+    (item) => /** @type {[number, number]} */ ([item.x, item.y])
+  )
+  const idx = spatialNavigate(
+    [centerScreenPoint.x, centerScreenPoint.y],
+    pixels,
+    undefined
+  )
   return positioned[idx].id
 }
 
@@ -92,11 +98,15 @@ const getNavigatedId = (id, key, items) => {
   if (key === 'End') {
     return items[items.length - 1].id
   }
-  const idx = items.findIndex(item => item.id === id)
+  const idx = items.findIndex((item) => item.id === id)
   if (key === 'ArrowDown') {
-    return idx === -1 ? items[0].id : items[Math.min(idx + 1, items.length - 1)].id
+    return idx === -1
+      ? items[0].id
+      : items[Math.min(idx + 1, items.length - 1)].id
   }
-  return idx === -1 ? items[items.length - 1].id : items[Math.max(idx - 1, 0)].id
+  return idx === -1
+    ? items[items.length - 1].id
+    : items[Math.max(idx - 1, 0)].id
 }
 
 // ARIA listbox entry priority: first selected → last active (if still in list) → nearest the
@@ -108,12 +118,17 @@ const getNavigatedId = (id, key, items) => {
  * @param {ScreenPoint | null | undefined} centerScreenPoint
  * @returns {string}
  */
-const resolveEntryId = (items, lastActiveId, selectedIds, centerScreenPoint) => {
-  const firstSelected = items.find(item => selectedIds.includes(item.id))
+const resolveEntryId = (
+  items,
+  lastActiveId,
+  selectedIds,
+  centerScreenPoint
+) => {
+  const firstSelected = items.find((item) => selectedIds.includes(item.id))
   if (firstSelected) {
     return firstSelected.id
   }
-  if (lastActiveId && items.some(item => item.id === lastActiveId)) {
+  if (lastActiveId && items.some((item) => item.id === lastActiveId)) {
     return lastActiveId
   }
   return findNearestToCenter(items, centerScreenPoint) ?? items[0].id
@@ -129,8 +144,10 @@ const resolveEntryId = (items, lastActiveId, selectedIds, centerScreenPoint) => 
  */
 const focusOption = (listboxEl, id, isInternalFocusMoveRef) => {
   // The listbox's children are the option <li> elements
-  const options = /** @type {HTMLElement[]} */ (Array.from(listboxEl?.children ?? []))
-  const el = options.find(li => li.dataset.id === String(id))
+  const options = /** @type {HTMLElement[]} */ (
+    Array.from(listboxEl?.children ?? [])
+  )
+  const el = options.find((li) => li.dataset.id === String(id))
   if (!el) {
     return
   }
@@ -146,7 +163,12 @@ const focusOption = (listboxEl, id, isInternalFocusMoveRef) => {
  * @param {Pick<SpatialListFocusState, 'eventBus' | 'lastActiveIdRef' | 'setActiveItemId' | 'setSelectedIds'>}
  *   options
  */
-function useEventBusListeners ({ eventBus, lastActiveIdRef, setActiveItemId, setSelectedIds }) {
+function useEventBusListeners({
+  eventBus,
+  lastActiveIdRef,
+  setActiveItemId,
+  setSelectedIds
+}) {
   useEffect(() => {
     if (!eventBus) {
       return undefined
@@ -159,8 +181,14 @@ function useEventBusListeners ({ eventBus, lastActiveIdRef, setActiveItemId, set
       setActiveItemId(id)
     }
     /** @param {{ selectedFeatures?: Array<{ featureId: string | number }>, selectedMarkers?: string[] }} event */
-    const handleSelectionChange = ({ selectedFeatures = [], selectedMarkers = [] }) => {
-      setSelectedIds([...selectedFeatures.map(f => String(f.featureId)), ...selectedMarkers])
+    const handleSelectionChange = ({
+      selectedFeatures = [],
+      selectedMarkers = []
+    }) => {
+      setSelectedIds([
+        ...selectedFeatures.map((f) => String(f.featureId)),
+        ...selectedMarkers
+      ])
     }
     eventBus.on(EVENTS.MAP_SET_ACTIVE_ITEM, handleSetActive)
     eventBus.on('interact:selectionchange', handleSelectionChange)
@@ -177,7 +205,18 @@ function useEventBusListeners ({ eventBus, lastActiveIdRef, setActiveItemId, set
  *
  * @param {Omit<SpatialListFocusState, 'viewportRef' | 'hints' | 'currentHintRef' | 'setSelectedIds'>} options
  */
-function useItemsRevalidation ({ items, eventBus, isFocusedRef, spatialListRef, isInternalFocusMoveRef, lastActiveIdRef, activeItemIdRef, selectedIdsRef, setActiveItemId, centerScreenPoint }) {
+function useItemsRevalidation({
+  items,
+  eventBus,
+  isFocusedRef,
+  spatialListRef,
+  isInternalFocusMoveRef,
+  lastActiveIdRef,
+  activeItemIdRef,
+  selectedIdsRef,
+  setActiveItemId,
+  centerScreenPoint
+}) {
   useEffect(() => {
     if (!isFocusedRef.current) {
       return
@@ -187,10 +226,15 @@ function useItemsRevalidation ({ items, eventBus, isFocusedRef, spatialListRef, 
       eventBus?.emit(EVENTS.MAP_SET_ACTIVE_ITEM, { id: null })
       return
     }
-    if (items.some(item => item.id === activeItemIdRef.current)) {
+    if (items.some((item) => item.id === activeItemIdRef.current)) {
       return
     }
-    const nextId = resolveEntryId(items, lastActiveIdRef.current, selectedIdsRef.current, centerScreenPoint)
+    const nextId = resolveEntryId(
+      items,
+      lastActiveIdRef.current,
+      selectedIdsRef.current,
+      centerScreenPoint
+    )
     lastActiveIdRef.current = nextId
     setActiveItemId(nextId)
     eventBus?.emit(EVENTS.MAP_SET_ACTIVE_ITEM, { id: nextId })
@@ -210,7 +254,18 @@ function useItemsRevalidation ({ items, eventBus, isFocusedRef, spatialListRef, 
  * @param {Omit<SpatialListFocusState,
  *   'isFocusedRef' | 'selectedIdsRef' | 'setSelectedIds' | 'centerScreenPoint'>} options
  */
-function useKeyboardNavigation ({ spatialListRef, viewportRef, items, eventBus, activeItemIdRef, lastActiveIdRef, setActiveItemId, isInternalFocusMoveRef, hints, currentHintRef }) {
+function useKeyboardNavigation({
+  spatialListRef,
+  viewportRef,
+  items,
+  eventBus,
+  activeItemIdRef,
+  lastActiveIdRef,
+  setActiveItemId,
+  isInternalFocusMoveRef,
+  hints,
+  currentHintRef
+}) {
   useEffect(() => {
     const listboxEl = spatialListRef.current
     if (!listboxEl) {
@@ -234,7 +289,13 @@ function useKeyboardNavigation ({ spatialListRef, viewportRef, items, eventBus, 
     // while this listbox has focus — the keyup listener below stops it bubbling to that binding.
     /** @param {KeyboardEvent} event - only called for an arrow key */
     const handleSpatialMove = (event) => {
-      moveTo(findNearestItemInDirection(items, activeItemIdRef.current, /** @type {ArrowKey} */ (event.key)))
+      moveTo(
+        findNearestItemInDirection(
+          items,
+          activeItemIdRef.current,
+          /** @type {ArrowKey} */ (event.key)
+        )
+      )
     }
     /** @param {KeyboardEvent} event */
     const handleKeyDown = (event) => {
@@ -248,7 +309,12 @@ function useKeyboardNavigation ({ spatialListRef, viewportRef, items, eventBus, 
         event.preventDefault()
         event.stopPropagation()
         handleSpatialMove(event)
-      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
+      } else if (
+        event.key === 'ArrowDown' ||
+        event.key === 'ArrowUp' ||
+        event.key === 'Home' ||
+        event.key === 'End'
+      ) {
         event.preventDefault()
         event.stopPropagation()
         moveTo(getNavigatedId(activeItemIdRef.current, event.key, items))
@@ -281,7 +347,7 @@ function useKeyboardNavigation ({ spatialListRef, viewportRef, items, eventBus, 
  *
  * @param {Pick<SpatialListFocusState, 'viewportRef' | 'spatialListRef' | 'isFocusedRef'>} options
  */
-function useMapInteractionBlur ({ viewportRef, spatialListRef, isFocusedRef }) {
+function useMapInteractionBlur({ viewportRef, spatialListRef, isFocusedRef }) {
   useEffect(() => {
     const el = viewportRef.current
     if (!el) {
@@ -289,12 +355,19 @@ function useMapInteractionBlur ({ viewportRef, spatialListRef, isFocusedRef }) {
     }
     /** @param {PointerEvent} event */
     const handlePointerDown = (event) => {
-      if (isFocusedRef.current && !spatialListRef.current?.contains(/** @type {Node | null} */ (event.target))) {
+      if (
+        isFocusedRef.current &&
+        !spatialListRef.current?.contains(
+          /** @type {Node | null} */ (event.target)
+        )
+      ) {
         viewportRef.current?.focus()
       }
     }
     el.addEventListener('pointerdown', handlePointerDown)
-    return () => { el.removeEventListener('pointerdown', handlePointerDown) }
+    return () => {
+      el.removeEventListener('pointerdown', handlePointerDown)
+    }
   }, [viewportRef, spatialListRef])
 }
 
@@ -306,8 +379,17 @@ function useMapInteractionBlur ({ viewportRef, spatialListRef, isFocusedRef }) {
  * @param {SpatialListFocusOptions} params
  * @returns {SpatialListFocus}
  */
-export function useSpatialListFocus ({ viewportRef, spatialListRef, items = [], eventBus, hints, centerScreenPoint }) {
-  const [activeItemId, setActiveItemId] = useState(/** @type {string | null} */ (null))
+export function useSpatialListFocus({
+  viewportRef,
+  spatialListRef,
+  items = [],
+  eventBus,
+  hints,
+  centerScreenPoint
+}) {
+  const [activeItemId, setActiveItemId] = useState(
+    /** @type {string | null} */ (null)
+  )
   const [selectedIds, setSelectedIds] = useState(/** @type {string[]} */ ([]))
 
   const isFocusedRef = useRef(false)
@@ -320,9 +402,11 @@ export function useSpatialListFocus ({ viewportRef, spatialListRef, items = [], 
 
   useEffect(() => {
     // The unsubscribe function's return value is ignored
-    return /** @type {() => void} */ (hints.subscribe((hint) => {
-      currentHintRef.current = hint
-    }))
+    return /** @type {() => void} */ (
+      hints.subscribe((hint) => {
+        currentHintRef.current = hint
+      })
+    )
   }, [hints])
 
   // Always-current mirrors for values read from event-listener closures (not React re-renders) —
@@ -330,9 +414,36 @@ export function useSpatialListFocus ({ viewportRef, spatialListRef, items = [], 
   activeItemIdRef.current = activeItemId
   selectedIdsRef.current = selectedIds
 
-  useEventBusListeners({ eventBus, lastActiveIdRef, setActiveItemId, setSelectedIds })
-  useItemsRevalidation({ items, eventBus, isFocusedRef, spatialListRef, isInternalFocusMoveRef, lastActiveIdRef, activeItemIdRef, selectedIdsRef, setActiveItemId, centerScreenPoint })
-  useKeyboardNavigation({ spatialListRef, viewportRef, items, eventBus, activeItemIdRef, lastActiveIdRef, setActiveItemId, isInternalFocusMoveRef, hints, currentHintRef })
+  useEventBusListeners({
+    eventBus,
+    lastActiveIdRef,
+    setActiveItemId,
+    setSelectedIds
+  })
+  useItemsRevalidation({
+    items,
+    eventBus,
+    isFocusedRef,
+    spatialListRef,
+    isInternalFocusMoveRef,
+    lastActiveIdRef,
+    activeItemIdRef,
+    selectedIdsRef,
+    setActiveItemId,
+    centerScreenPoint
+  })
+  useKeyboardNavigation({
+    spatialListRef,
+    viewportRef,
+    items,
+    eventBus,
+    activeItemIdRef,
+    lastActiveIdRef,
+    setActiveItemId,
+    isInternalFocusMoveRef,
+    hints,
+    currentHintRef
+  })
   useMapInteractionBlur({ viewportRef, spatialListRef, isFocusedRef })
 
   // Resting roving-tabindex position — where Tab lands before the list has ever had real focus.
@@ -342,8 +453,12 @@ export function useSpatialListFocus ({ viewportRef, spatialListRef, items = [], 
   /** @type {string | null} */
   let tabbableId = null
   if (items.length) {
-    const hasEstablishedPosition = lastActiveIdRef.current && items.some(item => item.id === lastActiveIdRef.current)
-    tabbableId = hasEstablishedPosition ? lastActiveIdRef.current : (findNearestToCenter(items, centerScreenPoint) ?? items[0].id)
+    const hasEstablishedPosition =
+      lastActiveIdRef.current &&
+      items.some((item) => item.id === lastActiveIdRef.current)
+    tabbableId = hasEstablishedPosition
+      ? lastActiveIdRef.current
+      : (findNearestToCenter(items, centerScreenPoint) ?? items[0].id)
   }
 
   const onFocus = () => {
@@ -359,7 +474,12 @@ export function useSpatialListFocus ({ viewportRef, spatialListRef, items = [], 
     }
     // A real Tab-in prefers a selected item over the remembered position (native listbox
     // behaviour) — unlike tabbableId, which deliberately ignores selection.
-    const id = resolveEntryId(items, lastActiveIdRef.current, selectedIds, centerScreenPoint)
+    const id = resolveEntryId(
+      items,
+      lastActiveIdRef.current,
+      selectedIds,
+      centerScreenPoint
+    )
     lastActiveIdRef.current = id
     setActiveItemId(id)
     eventBus?.emit(EVENTS.MAP_SET_ACTIVE_ITEM, { id })

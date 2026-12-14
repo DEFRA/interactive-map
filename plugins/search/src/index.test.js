@@ -34,9 +34,13 @@ describe('createPlugin', () => {
   it('load function dynamically imports the manifest and returns it', async () => {
     // Mock the dynamic import for './manifest.js'
     const manifestMock = { data: 'test-manifest' }
-    jest.mock('./manifest.js', () => ({
-      manifest: manifestMock
-    }), { virtual: true })
+    jest.mock(
+      './manifest.js',
+      () => ({
+        manifest: manifestMock
+      }),
+      { virtual: true }
+    )
 
     const plugin = createPlugin()
     const result = await plugin.load()

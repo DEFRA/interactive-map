@@ -11,18 +11,22 @@ import { GroupLegend } from './GroupLegend.jsx'
 
 export const CheckboxGroupWrapper = ({ dispatch, menuGroup, menuState }) => {
   return (
-    <GroupLegend menuGroup={menuGroup}> {
-      // Each menuGroupItem
-      menuGroup.items.map(menuGroupItem => (
-        <MenuCheckbox
-          key={menuGroupItem.id}
-          dispatch={dispatch}
-          menuGroupItem={menuGroupItem}
-          checked={/** @type {boolean | undefined} */ (menuState[menuGroupItem.id])}
-          onChange={menuGroupItem.handleOnChange}
-        />)
-      )
-    }
+    <GroupLegend menuGroup={menuGroup}>
+      {' '}
+      {
+        // Each menuGroupItem
+        menuGroup.items.map((menuGroupItem) => (
+          <MenuCheckbox
+            key={menuGroupItem.id}
+            dispatch={dispatch}
+            menuGroupItem={menuGroupItem}
+            checked={
+              /** @type {boolean | undefined} */ (menuState[menuGroupItem.id])
+            }
+            onChange={menuGroupItem.handleOnChange}
+          />
+        ))
+      }
     </GroupLegend>
   )
 }

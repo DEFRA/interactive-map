@@ -37,7 +37,17 @@ import { Markers } from '../Markers/Markers'
 // sonarjs/disable-next-line function-name
 /** @param {ViewportProps} props */
 export const Viewport = ({ isMapLoading = false }) => {
-  const { id, mapProvider, mapLabel, mapLoading, mapLoadingText, mapLoadedText, mapLoadingTimeoutText, keyboardHintText, focusOnMount } = useConfig()
+  const {
+    id,
+    mapProvider,
+    mapLabel,
+    mapLoading,
+    mapLoadingText,
+    mapLoadedText,
+    mapLoadingTimeoutText,
+    keyboardHintText,
+    focusOnMount
+  } = useConfig()
   const { layoutRefs, safeZoneInset, dispatch } = useApp()
   const { mapSize, isMapReady } = useMap()
   const { eventBus, hints, mapFocus, announce } = useService()
@@ -45,7 +55,12 @@ export const Viewport = ({ isMapLoading = false }) => {
   const mapContainerRef = useRef(/** @type {HTMLDivElement | null} */ (null))
   const spatialListRef = useRef(/** @type {HTMLUListElement | null} */ (null))
 
-  const { items: spatialListItems, multiselectable, label: spatialListLabel, focusable: spatialListFocusable } = useSpatialListItems(eventBus)
+  const {
+    items: spatialListItems,
+    multiselectable,
+    label: spatialListLabel,
+    focusable: spatialListFocusable
+  } = useSpatialListItems(eventBus)
   // Same reference point as Alt+Enter's highlightLabelAtCenter — lets the listbox's entry
   // fallback prefer whichever item is nearest the middle of the view. Guarded on isMapReady:
   // the map engine doesn't exist yet on Viewport's first render, so mapToScreen()/getCenter()
@@ -53,18 +68,43 @@ export const Viewport = ({ isMapLoading = false }) => {
   let centerScreenPoint = null
   if (isMapReady) {
     const centerPixel = mapProvider.mapToScreen(mapProvider.getCenter())
-    centerScreenPoint = { x: centerPixel.x * scaleFactor[mapSize], y: centerPixel.y * scaleFactor[mapSize] }
+    centerScreenPoint = {
+      x: centerPixel.x * scaleFactor[mapSize],
+      y: centerPixel.y * scaleFactor[mapSize]
+    }
   }
-  const { activeItemId, tabbableId, selectedIds, onFocus: handleSpatialListFocus, onBlur: handleSpatialListBlur, selectItem } = useSpatialListFocus({ viewportRef: layoutRefs.viewportRef, spatialListRef, items: spatialListItems, eventBus, hints, centerScreenPoint })
+  const {
+    activeItemId,
+    tabbableId,
+    selectedIds,
+    onFocus: handleSpatialListFocus,
+    onBlur: handleSpatialListBlur,
+    selectItem
+  } = useSpatialListFocus({
+    viewportRef: layoutRefs.viewportRef,
+    spatialListRef,
+    items: spatialListItems,
+    eventBus,
+    hints,
+    centerScreenPoint
+  })
 
   useEffect(() => {
     const handler = () => dispatch({ type: 'SET_LISTBOX_ACTIVE' })
     eventBus.on('interact:listboxcapable', handler)
-    return () => { eventBus.off('interact:listboxcapable', handler) }
+    return () => {
+      eventBus.off('interact:listboxcapable', handler)
+    }
   }, [eventBus])
 
-  const onSpatialListFocus = () => { handleSpatialListFocus(); hints.show(keyboardHintText, { duration: 0 }) }
-  const onSpatialListBlur = () => { handleSpatialListBlur(); hints.dismiss() }
+  const onSpatialListFocus = () => {
+    handleSpatialListFocus()
+    hints.show(keyboardHintText, { duration: 0 })
+  }
+  const onSpatialListBlur = () => {
+    handleSpatialListBlur()
+    hints.dismiss()
+  }
 
   // Nothing on the map can be used until it has loaded
   useKeyboardShortcuts(layoutRefs.viewportRef, { isEnabled: !isMapLoading })
@@ -94,12 +134,21 @@ export const Viewport = ({ isMapLoading = false }) => {
   useEffect(() => {
     const wasMapLoading = wasMapLoadingRef.current
     wasMapLoadingRef.current = isMapLoading
-    if (!wasMapLoading || isMapLoading || document.activeElement !== layoutRefs.viewportRef.current) {
+    if (
+      !wasMapLoading ||
+      isMapLoading ||
+      document.activeElement !== layoutRefs.viewportRef.current
+    ) {
       return
     }
-    const message = mapLoading?.hasTimedOut() ? mapLoadingTimeoutText : mapLoadedText
+    const message = mapLoading?.hasTimedOut()
+      ? mapLoadingTimeoutText
+      : mapLoadedText
     if (getInterfaceType() === 'keyboard') {
-      hints.show(keyboardHintText, { duration: 0, announce: `${message}. ${htmlToPlainText(keyboardHintText)}` })
+      hints.show(keyboardHintText, {
+        duration: 0,
+        announce: `${message}. ${htmlToPlainText(keyboardHintText)}`
+      })
     } else {
       announce(message)
     }
@@ -107,7 +156,9 @@ export const Viewport = ({ isMapLoading = false }) => {
 
   // Set before the mount focus below, so the first focus reads the full name
   useLayoutEffect(() => {
-    mapFocus.setLabel(isMapLoading ? `${mapLabel}. ${mapLoadingText}` : mapLabel)
+    mapFocus.setLabel(
+      isMapLoading ? `${mapLabel}. ${mapLoadingText}` : mapLabel
+    )
   }, [mapLabel, mapLoadingText, isMapLoading])
 
   // Focus the viewport on mount when opened by a genuine launcher click (see InteractiveMap.js's _handleButtonClick), never on an auto-load or resize.
@@ -123,32 +174,52 @@ export const Viewport = ({ isMapLoading = false }) => {
       <div // NOSONAR - role="application" is interactive: the map handles its own keyboard and pointer input
         id={`${id}-viewport`}
         className={`im-c-viewport im-c-viewport--${mapSize}`}
-        role='application'
+        role="application"
         tabIndex={0} // nosonar
         data-map-keyboard-scope
         onFocus={handleFocus}
-        onBlur={(event) => { handleBlur(event); mapFocus.clear() }}
+        onBlur={(event) => {
+          handleBlur(event)
+          mapFocus.clear()
+        }}
         onKeyDown={() => mapFocus.releaseAnnouncements()}
         onPointerDown={() => mapFocus.releaseAnnouncements()}
         ref={layoutRefs.viewportRef}
         aria-describedby={`${id}-keyboard-desc`}
         aria-controls={`${id}-spatial-list`}
       >
-        <div className='im-c-viewport__map-container' ref={mapContainerRef} aria-hidden='true' />
+        <div
+          className="im-c-viewport__map-container"
+          ref={mapContainerRef}
+          aria-hidden="true"
+        />
         <MapStatus />
         <div
-          className='im-c-viewport__safezone'
+          className="im-c-viewport__safezone"
           // Sides are valid style properties, and a null style renders none
           style={/** @type {CSSProperties | undefined} */ (safeZoneInset)}
           ref={/** @type {ViewportLayoutRefs} */ (layoutRefs).safeZoneRef}
         >
           <CrossHair />
         </div>
-        <div className='im-c-viewport__markers' aria-hidden='true'>
+        <div className="im-c-viewport__markers" aria-hidden="true">
           <Markers />
         </div>
       </div>
-      <SpatialList ref={spatialListRef} activeItemId={activeItemId} tabbableId={tabbableId} selectedIds={selectedIds} multiselectable={multiselectable} items={spatialListItems} label={spatialListLabel} focusable={spatialListFocusable} isInert={isMapLoading} onFocus={onSpatialListFocus} onBlur={onSpatialListBlur} onSelectItem={selectItem} />
+      <SpatialList
+        ref={spatialListRef}
+        activeItemId={activeItemId}
+        tabbableId={tabbableId}
+        selectedIds={selectedIds}
+        multiselectable={multiselectable}
+        items={spatialListItems}
+        label={spatialListLabel}
+        focusable={spatialListFocusable}
+        isInert={isMapLoading}
+        onFocus={onSpatialListFocus}
+        onBlur={onSpatialListBlur}
+        onSelectItem={selectItem}
+      />
     </>
   )
 }
