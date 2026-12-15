@@ -132,13 +132,15 @@ import { DEFAULTS } from './defaults.js'
  * @param {SearchPluginOptions} [options]
  * @returns {PluginDescriptor & SearchPluginOptions}
  */
-export default function createPlugin (options = {}) {
+export default function createPlugin(options = {}) {
   return {
     ...DEFAULTS,
     ...options,
     id: 'search',
     load: async () => {
-      const module = (await import(/* webpackChunkName: "im-search-plugin" */ './manifest.js')).manifest
+      const module = (
+        await import(/* webpackChunkName: "im-search-plugin" */ './manifest.js')
+      ).manifest
       return module
     }
   }

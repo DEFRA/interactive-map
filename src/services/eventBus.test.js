@@ -63,7 +63,9 @@ describe('EventBus singleton', () => {
 
   it('catches and logs errors from handlers', () => {
     const error = new Error('boom')
-    const badHandler = jest.fn(() => { throw error })
+    const badHandler = jest.fn(() => {
+      throw error
+    })
     const goodHandler = jest.fn()
 
     jest.spyOn(console, 'error').mockImplementation(() => {})
@@ -154,13 +156,18 @@ describe('emitWhenReady', () => {
 
   it('catches and logs errors thrown by a handler during queued replay', () => {
     const error = new Error('boom')
-    const handler = jest.fn(() => { throw error })
+    const handler = jest.fn(() => {
+      throw error
+    })
     jest.spyOn(console, 'error').mockImplementation(() => {})
 
     eventBus.emitWhenReady('ready', 'value')
     eventBus.on('ready', handler)
 
-    expect(console.error).toHaveBeenCalledWith("Error in event handler for 'ready':", error)
+    expect(console.error).toHaveBeenCalledWith(
+      "Error in event handler for 'ready':",
+      error
+    )
     console.error.mockRestore()
   })
 
@@ -177,7 +184,9 @@ describe('emitWhenReady', () => {
 
 describe('emitWhenRequested', () => {
   let bus
-  beforeEach(() => { bus = createEventBus() })
+  beforeEach(() => {
+    bus = createEventBus()
+  })
 
   it('immediately emits eventNameReady so an already-waiting listener receives the args', () => {
     const handler = jest.fn()
@@ -215,7 +224,9 @@ describe('emitWhenRequested', () => {
 
 describe('requestOnce', () => {
   let bus
-  beforeEach(() => { bus = createEventBus() })
+  beforeEach(() => {
+    bus = createEventBus()
+  })
 
   it('calls the handler when eventNameReady fires', () => {
     const handler = jest.fn()

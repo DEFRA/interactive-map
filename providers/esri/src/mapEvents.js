@@ -39,7 +39,7 @@ const ZOOM_TOLERANCE = 0.01
  * @param {AttachMapEventsOptions} options
  * @returns {EventHandles}
  */
-export function attachMapEvents ({
+export function attachMapEvents({
   mapProvider,
   view,
   baseTileLayer,
@@ -105,43 +105,57 @@ export function attachMapEvents ({
   once(() => view.stationary).then(() => emit(events.MAP_FIRST_IDLE))
 
   // movestart + moveend
-  const emitMoveEnd = debounce(() => emit(events.MAP_MOVE_END), DEBOUNCE_IDLE_TIME)
+  const emitMoveEnd = debounce(
+    () => emit(events.MAP_MOVE_END),
+    DEBOUNCE_IDLE_TIME
+  )
   debouncers.push(emitMoveEnd)
 
-  handlers.push(watch(
-    () => [view.interacting, view.animation],
-    ([interacting, animation]) => {
-      if (interacting || animation) {
-        eventBus.emit(events.MAP_MOVE_START)
+  handlers.push(
+    watch(
+      () => [view.interacting, view.animation],
+      ([interacting, animation]) => {
+        if (interacting || animation) {
+          eventBus.emit(events.MAP_MOVE_START)
+        }
+        if (!interacting && !animation) {
+          emitMoveEnd()
+        }
       }
-      if (!interacting && !animation) {
-        emitMoveEnd()
-      }
-    }
-  ))
+    )
+  )
 
   // move
   const emitMove = throttle(() => emit(events.MAP_MOVE), MOVE_THROTTLE_TIME)
   // throttle() returns no cancel(), so remove() throws when it reaches this entry
-  debouncers.push(/** @type {typeof emitMove & { cancel: () => void }} */ (emitMove))
+  debouncers.push(
+    /** @type {typeof emitMove & { cancel: () => void }} */ (emitMove)
+  )
 
   handlers.push(watch(() => view.zoom, emitMove))
 
   // render
-  handlers.push(watch(
-    () => view.extent,
-    () => eventBus.emit(events.MAP_RENDER),
-    { initial: false }
-  ))
+  handlers.push(
+    watch(
+      () => view.extent,
+      () => eventBus.emit(events.MAP_RENDER),
+      { initial: false }
+    )
+  )
 
   // datachange
-  const emitDataChange = debounce(() => emit(events.MAP_DATA_CHANGE), DEBOUNCE_IDLE_TIME)
+  const emitDataChange = debounce(
+    () => emit(events.MAP_DATA_CHANGE),
+    DEBOUNCE_IDLE_TIME
+  )
   debouncers.push(emitDataChange)
 
-  handlers.push(watch(
-    () => view.updating,
-    updating => !updating && emitDataChange()
-  ))
+  handlers.push(
+    watch(
+      () => view.updating,
+      (updating) => !updating && emitDataChange()
+    )
+  )
 
   // Click
   // handlers.push(view.on('click', e => {
@@ -160,39 +174,48 @@ export function attachMapEvents ({
   /** @type {number | null} */
   let pointerDownY = null
 
-  handlers.push(view.on('pointer-down', e => {
-    pointerDownX = e.x
-    pointerDownY = e.y
-  }))
+  handlers.push(
+    view.on('pointer-down', (e) => {
+      pointerDownX = e.x
+      pointerDownY = e.y
+    })
+  )
 
-  handlers.push(view.on('pointer-up', e => {
-    if (e.button !== 0) {
-      return
-    }
-    // Before any pointer-down the positions are null, which subtract as 0
-    if (Math.hypot(
-      e.x - /** @type {number} */ (pointerDownX),
-      e.y - /** @type {number} */ (pointerDownY)
-    ) > DRAG_TOLERANCE) {
-      return
-    }
-    if (mapProvider.sketchViewModel?.state === 'active') {
-      return
-    }
-    const screenPoint = { x: e.x, y: e.y }
-    const mapPoint = view.toMap(screenPoint)
-    if (!mapPoint) {
-      return
-    }
-    eventBus.emit(events.MAP_CLICK, { point: screenPoint, coords: [mapPoint.x, mapPoint.y] })
-  }))
+  handlers.push(
+    view.on('pointer-up', (e) => {
+      if (e.button !== 0) {
+        return
+      }
+      // Before any pointer-down the positions are null, which subtract as 0
+      if (
+        Math.hypot(
+          e.x - /** @type {number} */ (pointerDownX),
+          e.y - /** @type {number} */ (pointerDownY)
+        ) > DRAG_TOLERANCE
+      ) {
+        return
+      }
+      if (mapProvider.sketchViewModel?.state === 'active') {
+        return
+      }
+      const screenPoint = { x: e.x, y: e.y }
+      const mapPoint = view.toMap(screenPoint)
+      if (!mapPoint) {
+        return
+      }
+      eventBus.emit(events.MAP_CLICK, {
+        point: screenPoint,
+        coords: [mapPoint.x, mapPoint.y]
+      })
+    })
+  )
 
   // Cleanup
   return {
-    remove () {
+    remove() {
       destroyed = true
-      debouncers.forEach(d => d.cancel())
-      handlers.forEach(h => h.remove())
+      debouncers.forEach((d) => d.cancel())
+      handlers.forEach((h) => h.remove())
     }
   }
 }

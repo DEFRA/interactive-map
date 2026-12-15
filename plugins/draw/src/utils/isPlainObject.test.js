@@ -9,7 +9,14 @@ describe('isPlainObject', () => {
 
   test('is false for other objects', () => {
     class Properties {}
-    const others = [[], new Map(), new Set(), new Date(), new URL('http://localhost'), new Properties()]
+    const others = [
+      [],
+      new Map(),
+      new Set(),
+      new Date(),
+      new URL('http://localhost'),
+      new Properties()
+    ]
     for (const other of others) {
       expect(isPlainObject(other)).toBe(false)
     }

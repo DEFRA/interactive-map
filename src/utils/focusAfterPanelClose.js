@@ -11,9 +11,16 @@ import { getFocusOptions } from './getFocusOptions.js'
  * @param {RefObject<HTMLElement | null>} options.viewportRef - the map viewport, the fallback focus target
  * @param {string} options.interfaceType - the current interface type, e.g. 'keyboard'
  */
-export const focusAfterPanelClose = ({ triggeringElement, viewportRef, interfaceType }) => {
+export const focusAfterPanelClose = ({
+  triggeringElement,
+  viewportRef,
+  interfaceType
+}) => {
   requestAnimationFrame(() => {
-    const focusTarget = triggeringElement && document.contains(triggeringElement) ? triggeringElement : viewportRef.current
+    const focusTarget =
+      triggeringElement && document.contains(triggeringElement)
+        ? triggeringElement
+        : viewportRef.current
     focusTarget?.focus?.(getFocusOptions(interfaceType))
   })
 }

@@ -4,8 +4,11 @@ if (typeof crypto !== 'undefined' && !crypto.randomUUID) {
   const randomUUID = () => {
     last = Math.max(Date.now(), last + 1)
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c, i) => {
-      const v = i < 12 ? Number.parseInt(last.toString(16).padStart(12, '0')[i], 16) : Math.random() * 16 | 0 // NOSONAR
-      return (c === 'x' ? v : (v & 0x3 | 0x8)).toString(16)
+      const v =
+        i < 12
+          ? Number.parseInt(last.toString(16).padStart(12, '0')[i], 16)
+          : (Math.random() * 16) | 0 // NOSONAR
+      return (c === 'x' ? v : (v & 0x3) | 0x8).toString(16)
     })
   }
   // The template keeps the dashes, so the result has the UUID format the type describes
@@ -19,7 +22,8 @@ if (needsHasOwn) {
 }
 
 // AbortSignal.throwIfAborted
-const needsThrowIfAborted = typeof AbortController !== 'undefined' &&
+const needsThrowIfAborted =
+  typeof AbortController !== 'undefined' &&
   !Object.getPrototypeOf(new AbortController().signal).throwIfAborted
 
 if (needsThrowIfAborted) {
@@ -37,13 +41,18 @@ if (needsThrowIfAborted) {
 // main thread polyfills don't apply. Two cases:
 //   1. Blob URL workers (MapLibre, when its worker is cross-origin): intercept URL.createObjectURL
 //   2. String URL classic workers: intercept Worker constructor
-const needsWorkerPolyfills = (needsThrowIfAborted || needsHasOwn) && typeof URL !== 'undefined' && URL.createObjectURL
+const needsWorkerPolyfills =
+  (needsThrowIfAborted || needsHasOwn) &&
+  typeof URL !== 'undefined' &&
+  URL.createObjectURL
 
 if (needsWorkerPolyfills) {
   const JS_MIME = 'text/javascript'
   const workerPolyfillCode = [
     'if(!Object.hasOwn){Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)}}\n',
-    needsThrowIfAborted ? 'if(typeof AbortController!=="undefined"){var _p=Object.getPrototypeOf(new AbortController().signal);if(!_p.throwIfAborted){_p.throwIfAborted=function(){if(this.aborted){var e=new Error("The operation was aborted.");e.name="AbortError";throw e}}}}\n' : ''
+    needsThrowIfAborted
+      ? 'if(typeof AbortController!=="undefined"){var _p=Object.getPrototypeOf(new AbortController().signal);if(!_p.throwIfAborted){_p.throwIfAborted=function(){if(this.aborted){var e=new Error("The operation was aborted.");e.name="AbortError";throw e}}}}\n'
+      : ''
   ].join('')
 
   // Save original before overriding, so the Worker override below can use it directly
@@ -65,8 +74,15 @@ if (needsWorkerPolyfills) {
      */
     const PolyfilledWorker = function (url, options) {
       // Module workers can't call importScripts, so they are left unwrapped
-      if (typeof url === 'string' && !url.startsWith('blob:') && options?.type !== 'module') {
-        const blob = new Blob([`${workerPolyfillCode}importScripts(${JSON.stringify(url)})`], { type: JS_MIME })
+      if (
+        typeof url === 'string' &&
+        !url.startsWith('blob:') &&
+        options?.type !== 'module'
+      ) {
+        const blob = new Blob(
+          [`${workerPolyfillCode}importScripts(${JSON.stringify(url)})`],
+          { type: JS_MIME }
+        )
         url = _createObjectURL(blob)
       }
       return new NativeWorker(url, options)
@@ -74,7 +90,9 @@ if (needsWorkerPolyfills) {
     // Called with `new`, a function that returns an object gives that object, so this function stands in
     // for the Worker constructor. TS can't see that, so it is cast through unknown.
     // eslint-disable-next-line no-global-assign
-    Worker = /** @type {typeof Worker} */ (/** @type {unknown} */ (PolyfilledWorker))
+    Worker = /** @type {typeof Worker} */ (
+      /** @type {unknown} */ (PolyfilledWorker)
+    )
     Worker.prototype = NativeWorker.prototype
   }
 }

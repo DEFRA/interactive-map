@@ -20,5 +20,7 @@ export const hashString = (str) => {
     multiplied = Math.imul(multiplied, HASH_MULTIPLIER) + code
     fnv = Math.imul(fnv ^ code, FNV_PRIME)
   }
-  return (multiplied >>> 0).toString(HASH_BASE) + (fnv >>> 0).toString(HASH_BASE)
+  return (
+    (multiplied >>> 0).toString(HASH_BASE) + (fnv >>> 0).toString(HASH_BASE)
+  )
 }

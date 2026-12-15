@@ -7,14 +7,30 @@ const COLORS = { vertex: 'colour-v', midpoint: 'colour-m', edge: 'colour-e' }
 
 jest.mock('mapbox-gl-snap/dist/esm/MapboxSnap.js', () => {
   const orig = {
-    setMapData: jest.fn(function () { return 'orig-setMapData' }),
-    drawingSnapCheck: jest.fn(function () { return 'orig-drawingSnapCheck' }),
-    getLines: jest.fn(function () { return 'orig-getLines' }),
-    getCloseFeatures: jest.fn(function () { return 'orig-getCloseFeatures' }),
-    searchInVertex: jest.fn(function () { return { id: 'v' } }),
-    searchInMidPoint: jest.fn(function () { return { id: 'm' } }),
-    searchInEdge: jest.fn(function () { return { id: 'e' } }),
-    snapToClosestPoint: jest.fn(function () { return 'orig-snap' })
+    setMapData: jest.fn(function () {
+      return 'orig-setMapData'
+    }),
+    drawingSnapCheck: jest.fn(function () {
+      return 'orig-drawingSnapCheck'
+    }),
+    getLines: jest.fn(function () {
+      return 'orig-getLines'
+    }),
+    getCloseFeatures: jest.fn(function () {
+      return 'orig-getCloseFeatures'
+    }),
+    searchInVertex: jest.fn(function () {
+      return { id: 'v' }
+    }),
+    searchInMidPoint: jest.fn(function () {
+      return { id: 'm' }
+    }),
+    searchInEdge: jest.fn(function () {
+      return { id: 'e' }
+    }),
+    snapToClosestPoint: jest.fn(function () {
+      return 'orig-snap'
+    })
   }
   const MockSnap = jest.fn()
   Object.assign(MockSnap.prototype, orig)
@@ -51,7 +67,9 @@ describe('applyMapboxSnapPatches', () => {
 
 describe('setMapData', () => {
   test('returns undefined and skips the original when disabled', () => {
-    expect(MapboxSnap.prototype.setMapData.call({ status: false }, {})).toBeUndefined()
+    expect(
+      MapboxSnap.prototype.setMapData.call({ status: false }, {})
+    ).toBeUndefined()
     expect(MapboxSnap.__orig.setMapData).not.toHaveBeenCalled()
   })
 
@@ -59,44 +77,66 @@ describe('setMapData', () => {
     const map = { getLayer: jest.fn(() => ({})), setLayoutProperty: jest.fn() }
     const data = { features: [{}] }
 
-    const result = MapboxSnap.prototype.setMapData.call({ status: true, map }, data)
+    const result = MapboxSnap.prototype.setMapData.call(
+      { status: true, map },
+      data
+    )
 
     expect(MapboxSnap.__orig.setMapData).toHaveBeenCalledWith(data)
     expect(result).toBe('orig-setMapData')
-    expect(map.setLayoutProperty).toHaveBeenCalledWith(SNAP_LAYER, 'visibility', 'visible')
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(
+      SNAP_LAYER,
+      'visibility',
+      'visible'
+    )
   })
 
   test('does not show the layer when there are no features', () => {
     const map = { getLayer: jest.fn(() => ({})), setLayoutProperty: jest.fn() }
-    MapboxSnap.prototype.setMapData.call({ status: true, map }, { features: [] })
+    MapboxSnap.prototype.setMapData.call(
+      { status: true, map },
+      { features: [] }
+    )
     expect(map.setLayoutProperty).not.toHaveBeenCalled()
   })
 
   test('does not show the layer when it is absent', () => {
     const map = { getLayer: jest.fn(() => null), setLayoutProperty: jest.fn() }
-    MapboxSnap.prototype.setMapData.call({ status: true, map }, { features: [{}] })
+    MapboxSnap.prototype.setMapData.call(
+      { status: true, map },
+      { features: [{}] }
+    )
     expect(map.setLayoutProperty).not.toHaveBeenCalled()
   })
 
   test('tolerates a missing map and missing data', () => {
-    expect(MapboxSnap.prototype.setMapData.call({ status: true }, { features: [{}] })).toBe('orig-setMapData')
-    expect(MapboxSnap.prototype.setMapData.call({ status: true }, undefined)).toBe('orig-setMapData')
+    expect(
+      MapboxSnap.prototype.setMapData.call({ status: true }, { features: [{}] })
+    ).toBe('orig-setMapData')
+    expect(
+      MapboxSnap.prototype.setMapData.call({ status: true }, undefined)
+    ).toBe('orig-setMapData')
   })
 })
 
 describe('drawingSnapCheck', () => {
   test('returns undefined when disabled', () => {
-    expect(MapboxSnap.prototype.drawingSnapCheck.call({ status: false })).toBeUndefined()
+    expect(
+      MapboxSnap.prototype.drawingSnapCheck.call({ status: false })
+    ).toBeUndefined()
   })
 
   test('delegates to the original when enabled', () => {
-    expect(MapboxSnap.prototype.drawingSnapCheck.call({ status: true })).toBe('orig-drawingSnapCheck')
+    expect(MapboxSnap.prototype.drawingSnapCheck.call({ status: true })).toBe(
+      'orig-drawingSnapCheck'
+    )
     expect(MapboxSnap.__orig.drawingSnapCheck).toHaveBeenCalled()
   })
 })
 
 describe('getLines', () => {
-  const call = (self, feature) => MapboxSnap.prototype.getLines.call(self, feature, 'mouse', 5)
+  const call = (self, feature) =>
+    MapboxSnap.prototype.getLines.call(self, feature, 'mouse', 5)
 
   test('returns [] when geometry or coordinates are missing', () => {
     expect(call({}, { geometry: null })).toEqual([])
@@ -109,15 +149,37 @@ describe('getLines', () => {
   })
 
   test('maps MultiPolygon coordinates via turf polygon, filtering empties', () => {
-    const feature = { geometry: { type: 'MultiPolygon', coordinates: [[[[0, 0]]], []] } }
+    const feature = {
+      geometry: { type: 'MultiPolygon', coordinates: [[[[0, 0]]], []] }
+    }
     expect(call({}, feature)).toEqual([{ poly: [[[0, 0]]] }])
     expect(polygon).toHaveBeenCalledWith([[[0, 0]]])
   })
 
   test('maps MultiLineString coordinates via turf lineString', () => {
-    const feature = { geometry: { type: 'MultiLineString', coordinates: [[[0, 0], [1, 1]]] } }
-    expect(call({}, feature)).toEqual([{ line: [[0, 0], [1, 1]] }])
-    expect(lineString).toHaveBeenCalledWith([[0, 0], [1, 1]])
+    const feature = {
+      geometry: {
+        type: 'MultiLineString',
+        coordinates: [
+          [
+            [0, 0],
+            [1, 1]
+          ]
+        ]
+      }
+    }
+    expect(call({}, feature)).toEqual([
+      {
+        line: [
+          [0, 0],
+          [1, 1]
+        ]
+      }
+    ])
+    expect(lineString).toHaveBeenCalledWith([
+      [0, 0],
+      [1, 1]
+    ])
   })
 
   test('delegates other geometry types to the original', () => {
@@ -127,24 +189,38 @@ describe('getLines', () => {
   })
 
   test('returns [] when turf throws on invalid geometry', () => {
-    polygon.mockImplementationOnce(() => { throw new Error('bad') })
-    const feature = { geometry: { type: 'MultiPolygon', coordinates: [[[[0, 0]]]] } }
+    polygon.mockImplementationOnce(() => {
+      throw new Error('bad')
+    })
+    const feature = {
+      geometry: { type: 'MultiPolygon', coordinates: [[[[0, 0]]]] }
+    }
     expect(call({}, feature)).toEqual([])
   })
 })
 
 describe('getCloseFeatures', () => {
   test('returns [] when disabled', () => {
-    expect(MapboxSnap.prototype.getCloseFeatures.call({ status: false }, {}, 1)).toEqual([])
+    expect(
+      MapboxSnap.prototype.getCloseFeatures.call({ status: false }, {}, 1)
+    ).toEqual([])
   })
 
   test('expands the query to a radius bbox and restores the point', () => {
     const map = { getLayer: jest.fn((l) => l === 'layerA') }
-    const self = { status: true, map, _activeLayers: ['layerA', 'missing'], options: { radius: 10 } }
+    const self = {
+      status: true,
+      map,
+      _activeLayers: ['layerA', 'missing'],
+      options: { radius: 10 }
+    }
     const e = { point: { x: 100, y: 200 } }
 
     MapboxSnap.__orig.getCloseFeatures.mockImplementationOnce(function (ev) {
-      expect(ev.point).toEqual([[90, 190], [110, 210]])
+      expect(ev.point).toEqual([
+        [90, 190],
+        [110, 210]
+      ])
       return 'orig-getCloseFeatures'
     })
 
@@ -157,11 +233,20 @@ describe('getCloseFeatures', () => {
 
   test('falls back to default layers and the configured radius', () => {
     const map = { getLayer: jest.fn(() => true) }
-    const self = { status: true, map, _activeLayers: null, _defaultLayers: ['b'], options: {} }
+    const self = {
+      status: true,
+      map,
+      _activeLayers: null,
+      _defaultLayers: ['b'],
+      options: {}
+    }
     const e = { point: { x: 0, y: 0 } }
 
     MapboxSnap.__orig.getCloseFeatures.mockImplementationOnce(function (ev) {
-      expect(ev.point).toEqual([[-12, -12], [12, 12]])
+      expect(ev.point).toEqual([
+        [-12, -12],
+        [12, 12]
+      ])
       return []
     })
 
@@ -181,13 +266,17 @@ describe('getCloseFeatures', () => {
 
 describe('colour methods', () => {
   test('searchInVertex tints the result and passes through falsy results', () => {
-    expect(MapboxSnap.prototype.searchInVertex.call({}).color).toBe(COLORS.vertex)
+    expect(MapboxSnap.prototype.searchInVertex.call({}).color).toBe(
+      COLORS.vertex
+    )
     MapboxSnap.__orig.searchInVertex.mockReturnValueOnce(null)
     expect(MapboxSnap.prototype.searchInVertex.call({})).toBeNull()
   })
 
   test('searchInMidPoint tints the result and passes through falsy results', () => {
-    expect(MapboxSnap.prototype.searchInMidPoint.call({}).color).toBe(COLORS.midpoint)
+    expect(MapboxSnap.prototype.searchInMidPoint.call({}).color).toBe(
+      COLORS.midpoint
+    )
     MapboxSnap.__orig.searchInMidPoint.mockReturnValueOnce(null)
     expect(MapboxSnap.prototype.searchInMidPoint.call({})).toBeNull()
   })
@@ -201,17 +290,31 @@ describe('colour methods', () => {
 
 describe('snapToClosestPoint', () => {
   test('skips and returns undefined when disabled', () => {
-    expect(MapboxSnap.prototype.snapToClosestPoint.call({ status: false })).toBeUndefined()
+    expect(
+      MapboxSnap.prototype.snapToClosestPoint.call({ status: false })
+    ).toBeUndefined()
     expect(MapboxSnap.__orig.snapToClosestPoint).not.toHaveBeenCalled()
   })
 
   test('skips while the map is zooming', () => {
-    expect(MapboxSnap.prototype.snapToClosestPoint.call({ status: true, map: { _isZooming: true } }, {})).toBeUndefined()
+    expect(
+      MapboxSnap.prototype.snapToClosestPoint.call(
+        { status: true, map: { _isZooming: true } },
+        {}
+      )
+    ).toBeUndefined()
   })
 
   test('delegates and trims oversized caches', () => {
-    const self = { status: true, map: {}, closeFeatures: new Array(101), lines: new Array(101) }
-    expect(MapboxSnap.prototype.snapToClosestPoint.call(self, {})).toBe('orig-snap')
+    const self = {
+      status: true,
+      map: {},
+      closeFeatures: new Array(101),
+      lines: new Array(101)
+    }
+    expect(MapboxSnap.prototype.snapToClosestPoint.call(self, {})).toBe(
+      'orig-snap'
+    )
     expect(self.closeFeatures).toHaveLength(0)
     expect(self.lines).toHaveLength(0)
   })
@@ -224,14 +327,20 @@ describe('snapToClosestPoint', () => {
   })
 
   test('tolerates absent caches and a missing map', () => {
-    expect(MapboxSnap.prototype.snapToClosestPoint.call({ status: true }, {})).toBe('orig-snap')
+    expect(
+      MapboxSnap.prototype.snapToClosestPoint.call({ status: true }, {})
+    ).toBe('orig-snap')
   })
 
   test('clears snap state when the original throws', () => {
-    MapboxSnap.__orig.snapToClosestPoint.mockImplementationOnce(() => { throw new Error('x') })
+    MapboxSnap.__orig.snapToClosestPoint.mockImplementationOnce(() => {
+      throw new Error('x')
+    })
     const self = { status: true, map: {}, snapStatus: true, snapCoords: [1, 2] }
 
-    expect(MapboxSnap.prototype.snapToClosestPoint.call(self, {})).toBeUndefined()
+    expect(
+      MapboxSnap.prototype.snapToClosestPoint.call(self, {})
+    ).toBeUndefined()
     expect(self.snapStatus).toBe(false)
     expect(self.snapCoords).toBeNull()
   })
@@ -243,17 +352,23 @@ describe('snapToClosestPoint', () => {
   // the dragged feature snapped to a different, offset-corrected result).
   test('skips an unmarked call while auto-snap is suspended', () => {
     const self = { status: true, map: {}, _autoSnapSuspended: true }
-    expect(MapboxSnap.prototype.snapToClosestPoint.call(self, {})).toBeUndefined()
+    expect(
+      MapboxSnap.prototype.snapToClosestPoint.call(self, {})
+    ).toBeUndefined()
     expect(MapboxSnap.__orig.snapToClosestPoint).not.toHaveBeenCalled()
   })
 
   test('still runs an explicit call while auto-snap is suspended', () => {
     const self = { status: true, map: {}, _autoSnapSuspended: true }
-    expect(MapboxSnap.prototype.snapToClosestPoint.call(self, { _explicit: true })).toBe('orig-snap')
+    expect(
+      MapboxSnap.prototype.snapToClosestPoint.call(self, { _explicit: true })
+    ).toBe('orig-snap')
   })
 
   test('runs unmarked calls normally once auto-snap is no longer suspended', () => {
     const self = { status: true, map: {}, _autoSnapSuspended: false }
-    expect(MapboxSnap.prototype.snapToClosestPoint.call(self, {})).toBe('orig-snap')
+    expect(MapboxSnap.prototype.snapToClosestPoint.call(self, {})).toBe(
+      'orig-snap'
+    )
   })
 })

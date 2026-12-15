@@ -18,7 +18,9 @@ const distToSegmentSquared = (p, v, w) => {
   }
   let t = ((p.x - v.x) * (w.x - v.x) + (p.y - v.y) * (w.y - v.y)) / l2
   t = Math.max(0, Math.min(1, t))
-  return (p.x - (v.x + t * (w.x - v.x))) ** 2 + (p.y - (v.y + t * (w.y - v.y))) ** 2
+  return (
+    (p.x - (v.x + t * (w.x - v.x))) ** 2 + (p.y - (v.y + t * (w.y - v.y))) ** 2
+  )
 }
 
 /**
@@ -61,12 +63,17 @@ const isPointInPolygon = (point, ring) => {
 const getMinDistToGeometry = (map, point, geometry) => {
   let minSqDist = Infinity
   /** @param {Position} lngLat */
-  const getScreenPt = (lngLat) => map.project(/** @type {[number, number]} */ (lngLat))
+  const getScreenPt = (lngLat) =>
+    map.project(/** @type {[number, number]} */ (lngLat))
 
   /** @param {Position[]} lineCoords */
   const processLine = (lineCoords) => {
     for (let i = 0; i < lineCoords.length - 1; i++) {
-      const d2 = distToSegmentSquared(point, getScreenPt(lineCoords[i]), getScreenPt(lineCoords[i + 1]))
+      const d2 = distToSegmentSquared(
+        point,
+        getScreenPt(lineCoords[i]),
+        getScreenPt(lineCoords[i + 1])
+      )
       if (d2 < minSqDist) {
         minSqDist = d2
       }
@@ -88,7 +95,10 @@ const getMinDistToGeometry = (map, point, geometry) => {
         }
       })
     }
-  } else if (geometry.type === 'Polygon' || geometry.type === 'MultiLineString') {
+  } else if (
+    geometry.type === 'Polygon' ||
+    geometry.type === 'MultiLineString'
+  ) {
     geometry.coordinates.forEach(processLine)
   } else if (geometry.type === 'MultiPolygon') {
     geometry.coordinates.forEach((poly) => poly.forEach(processLine))
@@ -110,7 +120,10 @@ export const queryFeatures = (map, point, options = {}) => {
   const { radius = 10 } = options
 
   /** @type {[PointLike, PointLike]} */
-  const bbox = [[point.x - radius, point.y - radius], [point.x + radius, point.y + radius]]
+  const bbox = [
+    [point.x - radius, point.y - radius],
+    [point.x + radius, point.y + radius]
+  ]
   const rawFeatures = map.queryRenderedFeatures(bbox)
   if (rawFeatures.length === 0) {
     return []
@@ -120,7 +133,7 @@ export const queryFeatures = (map, point, options = {}) => {
   // fire when the click lands within the rendered icon bounds. An exact point
   // query uses MapLibre's own icon hit-testing, mirroring the hover cursor behaviour.
   const exactFeatureKeys = new Set(
-    map.queryRenderedFeatures([point.x, point.y]).map(f => {
+    map.queryRenderedFeatures([point.x, point.y]).map((f) => {
       const rawId = f.id === undefined ? JSON.stringify(f.properties) : f.id
       return `${f.layer?.source}:${rawId}`
     })
@@ -129,7 +142,7 @@ export const queryFeatures = (map, point, options = {}) => {
   // Identify layer visual hierarchy
   /** @type {string[]} */
   const layerStack = []
-  rawFeatures.forEach(f => {
+  rawFeatures.forEach((f) => {
     if (layerStack.includes(f.layer.id) === false) {
       layerStack.push(f.layer.id)
     }
@@ -162,7 +175,10 @@ export const queryFeatures = (map, point, options = {}) => {
   const candidates = uniqueFeatures.filter((f) => {
     const type = f.geometry.type
     if (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon') {
-      const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates
+      const polys =
+        f.geometry.type === 'Polygon'
+          ? [f.geometry.coordinates]
+          : f.geometry.coordinates
       return polys.some((ring) => isPointInPolygon(clickPt, ring[0]))
     }
     if (type === 'Point' || type === 'MultiPoint') {
@@ -180,7 +196,7 @@ export const queryFeatures = (map, point, options = {}) => {
 
       // PRIORITY 1: LAYER ORDER
       const layerRank = layerStack.indexOf(f.layer.id)
-      score += (layerRank * 1000000)
+      score += layerRank * 1000000
 
       // PRIORITY 2: POLYGON BOOST (already filtered to inside-only)
       if (type.includes('Polygon')) {

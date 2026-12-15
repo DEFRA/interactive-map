@@ -12,13 +12,14 @@ export class EsriDataset extends Dataset {
   /**
    * @returns {EsriDataset[]} the sibling sublayers that share the same esriStyleLayerId
    */
-  get _siblingsWithSameEsriStyleLayerId () {
+  get _siblingsWithSameEsriStyleLayerId() {
     if (!this.esriStyleLayerId) {
       return []
     }
     const siblings = this.parent?.sublayers || []
     return siblings.filter(
-      (sibling) => sibling !== this && sibling.esriStyleLayerId === this.esriStyleLayerId
+      (sibling) =>
+        sibling !== this && sibling.esriStyleLayerId === this.esriStyleLayerId
     )
   }
 
@@ -29,23 +30,32 @@ export class EsriDataset extends Dataset {
    * @param {Record<string, unknown>} layerPaintProperties - the style layer's paint properties
    * @returns {Record<string, unknown>} the same object
    */
-  applyLayerPaintProperties (layerPaintProperties) {
+  applyLayerPaintProperties(layerPaintProperties) {
     const { mapStyle } = this._datasetRegistry
     // The style layer is shared, so apply the paint of whichever dataset is visible
-    const source = this.ownVisibility === 'visible'
-      ? this
-      : this._siblingsWithSameEsriStyleLayerId.find(sibling => sibling.ownVisibility === 'visible') || this
+    const source =
+      this.ownVisibility === 'visible'
+        ? this
+        : this._siblingsWithSameEsriStyleLayerId.find(
+            (sibling) => sibling.ownVisibility === 'visible'
+          ) || this
     if (source.hasStroke) {
-      layerPaintProperties['line-color'] = getValueForStyle(source.style.stroke, mapStyle.id)
+      layerPaintProperties['line-color'] = getValueForStyle(
+        source.style.stroke,
+        mapStyle.id
+      )
     }
     if (source.hasFill) {
-      layerPaintProperties['fill-color'] = getValueForStyle(source.style.fill, mapStyle.id)
+      layerPaintProperties['fill-color'] = getValueForStyle(
+        source.style.fill,
+        mapStyle.id
+      )
     }
     return layerPaintProperties
   }
 
   /** @returns {string | undefined} */
-  get esriGroupId () {
+  get esriGroupId() {
     if (this._datasetDefinition.esriGroupId === undefined) {
       return this.parent?.esriGroupId
     }
@@ -53,7 +63,7 @@ export class EsriDataset extends Dataset {
   }
 
   /** @returns {boolean} */
-  get useServerStyle () {
+  get useServerStyle() {
     return Boolean(this._datasetDefinition.esriUseServerStyle)
   }
 
@@ -65,15 +75,20 @@ export class EsriDataset extends Dataset {
    *
    * @returns {'visible' | 'none'} the visibility of the style layer, taking into account sibling sublayers with the same esriStyleLayerId
    */
-  get visibility () {
+  get visibility() {
     const thisVisibility = super.visibility
     if (thisVisibility === 'visible' || !this.esriStyleLayerId) {
       return thisVisibility
     }
-    const siblingsWithSameEsriStyleLayerId = this._siblingsWithSameEsriStyleLayerId
+    const siblingsWithSameEsriStyleLayerId =
+      this._siblingsWithSameEsriStyleLayerId
 
     if (siblingsWithSameEsriStyleLayerId.length > 0) {
-      return siblingsWithSameEsriStyleLayerId.some(sibling => sibling.ownVisibility === 'visible') ? 'visible' : 'none'
+      return siblingsWithSameEsriStyleLayerId.some(
+        (sibling) => sibling.ownVisibility === 'visible'
+      )
+        ? 'visible'
+        : 'none'
     }
     return thisVisibility
   }
@@ -82,26 +97,33 @@ export class EsriDataset extends Dataset {
    * Determines if the dataset should be shown in the map key.
    * @returns {boolean}
    */
-  get keyVisibility () {
+  get keyVisibility() {
     return this.showInKey && this.ownVisibility === 'visible'
   }
 
   /** @returns {EsriRendererDefinition | undefined} */
-  get renderer () {
+  get renderer() {
     if (this.type !== 'FeatureService') {
       return undefined
     }
-    const rendererDefinition = this._datasetDefinition.style?.renderer || this.parent?.renderer
+    const rendererDefinition =
+      this._datasetDefinition.style?.renderer || this.parent?.renderer
     if (!rendererDefinition) {
       return undefined
     }
     const { mapStyle } = this._datasetRegistry
     const renderer = structuredClone(rendererDefinition)
     if (renderer.symbol?.color) {
-      renderer.symbol.color = getValueForStyle(renderer.symbol.color, mapStyle.id)
+      renderer.symbol.color = getValueForStyle(
+        renderer.symbol.color,
+        mapStyle.id
+      )
     }
     if (renderer.symbol?.outline?.color) {
-      renderer.symbol.outline.color = getValueForStyle(renderer.symbol.outline.color, mapStyle.id)
+      renderer.symbol.outline.color = getValueForStyle(
+        renderer.symbol.outline.color,
+        mapStyle.id
+      )
     }
     return renderer
   }

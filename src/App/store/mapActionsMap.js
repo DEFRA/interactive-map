@@ -98,7 +98,7 @@ const updateCrossHair = (state, payload) => {
  * @returns {MapStateValues}
  */
 const upsertMarker = (state, payload) => {
-  const map = new Map(state.markers.items.map(item => [item.id, item]))
+  const map = new Map(state.markers.items.map((item) => [item.id, item]))
   const existing = map.get(payload.id) || {}
   map.set(payload.id, { ...existing, ...payload })
   const newItems = Array.from(map.values())
@@ -118,7 +118,7 @@ const upsertMarker = (state, payload) => {
  * @returns {MapStateValues}
  */
 const removeMarker = (state, payload) => {
-  const newItems = state.markers.items.filter(item => item.id !== payload)
+  const newItems = state.markers.items.filter((item) => item.id !== payload)
 
   return {
     ...state,

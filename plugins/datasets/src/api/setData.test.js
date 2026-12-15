@@ -16,7 +16,14 @@ describe('setData', () => {
   it('calls layerAdapter.setData with datasetId and geojson', () => {
     datasetRegistry.getDataset.mockReturnValue({ id: 'my-dataset' })
 
-    setData({ pluginState: { datasetRegistry }, mapProvider: { datasets: layerAdapter } }, geojson, { datasetId: 'my-dataset' })
+    setData(
+      {
+        pluginState: { datasetRegistry },
+        mapProvider: { datasets: layerAdapter }
+      },
+      geojson,
+      { datasetId: 'my-dataset' }
+    )
 
     expect(layerAdapter.setData).toHaveBeenCalledWith('my-dataset', geojson)
   })
@@ -24,7 +31,14 @@ describe('setData', () => {
   it('does nothing when the dataset is not found in the registry', () => {
     datasetRegistry.getDataset.mockReturnValue(undefined)
 
-    setData({ pluginState: { datasetRegistry }, mapProvider: { datasets: layerAdapter } }, geojson, { datasetId: 'missing' })
+    setData(
+      {
+        pluginState: { datasetRegistry },
+        mapProvider: { datasets: layerAdapter }
+      },
+      geojson,
+      { datasetId: 'missing' }
+    )
 
     expect(layerAdapter.setData).not.toHaveBeenCalled()
     expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('missing'))
@@ -36,26 +50,54 @@ describe('setData', () => {
       tiles: ['https://example.com/{z}/{x}/{y}']
     })
 
-    setData({ pluginState: { datasetRegistry }, mapProvider: { datasets: layerAdapter } }, geojson, { datasetId: 'tiles-dataset' })
+    setData(
+      {
+        pluginState: { datasetRegistry },
+        mapProvider: { datasets: layerAdapter }
+      },
+      geojson,
+      { datasetId: 'tiles-dataset' }
+    )
 
     expect(layerAdapter.setData).not.toHaveBeenCalled()
-    expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('tiles-dataset'))
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.stringContaining('tiles-dataset')
+    )
   })
 
   it('warns and does nothing when dataset is a dynamic GeoJSON dataset', () => {
-    datasetRegistry.getDataset.mockReturnValue({ id: 'dynamic-dataset', hasDynamicGeoJSON: true })
+    datasetRegistry.getDataset.mockReturnValue({
+      id: 'dynamic-dataset',
+      hasDynamicGeoJSON: true
+    })
 
-    setData({ pluginState: { datasetRegistry }, mapProvider: { datasets: layerAdapter } }, geojson, { datasetId: 'dynamic-dataset' })
+    setData(
+      {
+        pluginState: { datasetRegistry },
+        mapProvider: { datasets: layerAdapter }
+      },
+      geojson,
+      { datasetId: 'dynamic-dataset' }
+    )
 
     expect(layerAdapter.setData).not.toHaveBeenCalled()
-    expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('refreshDataset'))
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.stringContaining('refreshDataset')
+    )
   })
 
   it("doesn't throw when layerAdapter is undefined", () => {
     datasetRegistry.getDataset.mockReturnValue({ id: 'my-dataset' })
     // Should not throw even if layerAdapter is undefined
     expect(() =>
-      setData({ pluginState: { datasetRegistry }, mapProvider: { datasets: undefined } }, geojson, { datasetId: 'my-dataset' })
+      setData(
+        {
+          pluginState: { datasetRegistry },
+          mapProvider: { datasets: undefined }
+        },
+        geojson,
+        { datasetId: 'my-dataset' }
+      )
     ).not.toThrow()
   })
 })

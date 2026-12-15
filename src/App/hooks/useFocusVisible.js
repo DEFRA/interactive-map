@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useApp } from '../store/appContext.js'
 import { getInterfaceType } from '../../utils/detectInterfaceType.js'
 
-export function useFocusVisible () {
+export function useFocusVisible() {
   const { layoutRefs } = useApp()
 
   useEffect(() => {
@@ -12,17 +12,21 @@ export function useFocusVisible () {
     }
 
     /** @param {FocusEvent} e */
-    function handleFocusIn (e) {
-      /** @type {HTMLElement} */ (e.target).dataset.focusVisible = String(getInterfaceType() === 'keyboard')
+    function handleFocusIn(e) {
+      ;/** @type {HTMLElement} */ (e.target).dataset.focusVisible = String(
+        getInterfaceType() === 'keyboard'
+      )
     }
 
     /** @param {FocusEvent} e */
-    function handleFocusOut (e) {
-      delete /** @type {HTMLElement} */ (e.target).dataset.focusVisible
+    function handleFocusOut(e) {
+      delete (/** @type {HTMLElement} */ (e.target).dataset.focusVisible)
     }
 
-    function handlePointerdown () {
-      delete /** @type {HTMLElement} */ (document.activeElement).dataset.focusVisible
+    function handlePointerdown() {
+      delete (
+        /** @type {HTMLElement} */ (document.activeElement).dataset.focusVisible
+      )
     }
 
     document.addEventListener('focusin', handleFocusIn)

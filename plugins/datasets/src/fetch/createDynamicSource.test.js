@@ -19,15 +19,24 @@ const makeMapProvider = ({ bbox = [-1, -1, 1, 1], zoom = 10 } = {}) => {
     getZoom: jest.fn(() => state.zoom),
     getBounds: jest.fn(() => state.bbox),
     map: {
-      on: jest.fn((event, handler) => { handlers[event] = handler }),
+      on: jest.fn((event, handler) => {
+        handlers[event] = handler
+      }),
       off: jest.fn()
     },
-    pan (bbox) { state.bbox = bbox },
-    fireMoveEnd () { handlers.moveend?.() }
+    pan(bbox) {
+      state.bbox = bbox
+    },
+    fireMoveEnd() {
+      handlers.moveend?.()
+    }
   }
 }
 
-const featureCollection = (features) => ({ type: 'FeatureCollection', features })
+const featureCollection = (features) => ({
+  type: 'FeatureCollection',
+  features
+})
 
 // Without an idProperty, every fetch passes onUpdate every feature held
 const heldCount = (onUpdate) => onUpdate.mock.calls.at(-1)[1].features.length
@@ -53,7 +62,9 @@ const advanceDebounce = async () => {
 const makeDynamicGeoJSON = (overrides = {}) => ({
   id: 'test-source',
   url: 'https://api.example.com/features',
-  transformRequest: jest.fn((url, context) => ({ url: `${url}?bbox=${context.bbox.join(',')}` })),
+  transformRequest: jest.fn((url, context) => ({
+    url: `${url}?bbox=${context.bbox.join(',')}`
+  })),
   ...overrides
 })
 
@@ -80,9 +91,16 @@ describe('createDynamicSource', () => {
     const feature = makePointFeature('ignored', [0, 0], { featureId: 'abc' })
     // No featureId in properties - falls back to feature.id despite idProperty being configured
     const featureWithoutIdProperty = makePointFeature('fallback-id', [0, 0])
-    fetchGeoJSON.mockResolvedValueOnce(featureCollection([feature, featureWithoutIdProperty]))
+    fetchGeoJSON.mockResolvedValueOnce(
+      featureCollection([feature, featureWithoutIdProperty])
+    )
 
-    createDynamicSource({ dynamicGeoJSON, mapProvider, onUpdate: jest.fn(), onChange })
+    createDynamicSource({
+      dynamicGeoJSON,
+      mapProvider,
+      onUpdate: jest.fn(),
+      onChange
+    })
     await flushMicrotasks()
 
     expect(fetchGeoJSON).toHaveBeenCalledWith(
@@ -91,18 +109,29 @@ describe('createDynamicSource', () => {
       dynamicGeoJSON.transformRequest,
       expect.anything()
     )
-    expect(onChange).toHaveBeenCalledWith('test-source', { add: [feature, featureWithoutIdProperty], remove: [] })
+    expect(onChange).toHaveBeenCalledWith('test-source', {
+      add: [feature, featureWithoutIdProperty],
+      remove: []
+    })
   })
 
-  it('passes onUpdate the whole cache when there\'s no idProperty to remove features by', async () => {
+  it("passes onUpdate the whole cache when there's no idProperty to remove features by", async () => {
     const onUpdate = jest.fn()
     const feature = makePointFeature('a', [0, 0])
     fetchGeoJSON.mockResolvedValueOnce(featureCollection([feature]))
 
-    createDynamicSource({ dynamicGeoJSON: makeDynamicGeoJSON(), mapProvider: makeMapProvider(), onUpdate, onChange: jest.fn() })
+    createDynamicSource({
+      dynamicGeoJSON: makeDynamicGeoJSON(),
+      mapProvider: makeMapProvider(),
+      onUpdate,
+      onChange: jest.fn()
+    })
     await flushMicrotasks()
 
-    expect(onUpdate).toHaveBeenCalledWith('test-source', featureCollection([feature]))
+    expect(onUpdate).toHaveBeenCalledWith(
+      'test-source',
+      featureCollection([feature])
+    )
   })
 
   it('falls back to feature.id when no idProperty is configured, and skips features with no resolvable id', async () => {
@@ -110,26 +139,40 @@ describe('createDynamicSource', () => {
     const onUpdate = jest.fn()
     const dynamicGeoJSON = makeDynamicGeoJSON()
     const withId = makePointFeature('has-id', [0, 0])
-    const withoutId = { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [0, 0] } }
+    const withoutId = {
+      type: 'Feature',
+      properties: {},
+      geometry: { type: 'Point', coordinates: [0, 0] }
+    }
     fetchGeoJSON.mockResolvedValueOnce(featureCollection([withId, withoutId]))
 
     createDynamicSource({ dynamicGeoJSON, mapProvider, onUpdate })
     await flushMicrotasks()
 
     expect(heldCount(onUpdate)).toBe(1)
-    expect(console.warn).toHaveBeenCalledWith('Feature missing ID, skipping:', withoutId)
+    expect(console.warn).toHaveBeenCalledWith(
+      'Feature missing ID, skipping:',
+      withoutId
+    )
   })
 
   it('skips fetching below minZoom, and destroy() is a no-op with no in-flight request', async () => {
     const mapProvider = makeMapProvider({ zoom: 2 })
     const dynamicGeoJSON = makeDynamicGeoJSON({ minZoom: 5 })
 
-    const instance = createDynamicSource({ dynamicGeoJSON, mapProvider, onUpdate: jest.fn() })
+    const instance = createDynamicSource({
+      dynamicGeoJSON,
+      mapProvider,
+      onUpdate: jest.fn()
+    })
     await flushMicrotasks()
 
     expect(fetchGeoJSON).not.toHaveBeenCalled()
     expect(() => instance.destroy()).not.toThrow()
-    expect(mapProvider.map.off).toHaveBeenCalledWith('moveend', expect.any(Function))
+    expect(mapProvider.map.off).toHaveBeenCalledWith(
+      'moveend',
+      expect.any(Function)
+    )
   })
 
   it('skips re-fetching when the new viewport is already covered by the last fetch', async () => {
@@ -168,10 +211,19 @@ describe('createDynamicSource', () => {
 
   it('aborts the previous in-flight request when a new viewport is fetched before it resolves', async () => {
     let resolveFirst
-    fetchGeoJSON.mockImplementationOnce(() => new Promise((resolve) => { resolveFirst = resolve }))
+    fetchGeoJSON.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveFirst = resolve
+        })
+    )
     const mapProvider = makeMapProvider({ bbox: [-1, -1, 1, 1] })
 
-    createDynamicSource({ dynamicGeoJSON: makeDynamicGeoJSON(), mapProvider, onUpdate: jest.fn() })
+    createDynamicSource({
+      dynamicGeoJSON: makeDynamicGeoJSON(),
+      mapProvider,
+      onUpdate: jest.fn()
+    })
     await flushMicrotasks()
     const firstSignal = fetchGeoJSON.mock.calls[0][3]
     expect(firstSignal.aborted).toBe(false)
@@ -189,7 +241,9 @@ describe('createDynamicSource', () => {
     const mapProvider = makeMapProvider({ bbox: [-1, -1, 1, 1] })
     const dynamicGeoJSON = makeDynamicGeoJSON({ maxFeatures: 1 })
     const onUpdate = jest.fn()
-    fetchGeoJSON.mockResolvedValueOnce(featureCollection([makePointFeature('a', [0, 0])]))
+    fetchGeoJSON.mockResolvedValueOnce(
+      featureCollection([makePointFeature('a', [0, 0])])
+    )
 
     createDynamicSource({ dynamicGeoJSON, mapProvider, onUpdate })
     await flushMicrotasks()
@@ -198,7 +252,9 @@ describe('createDynamicSource', () => {
     // New viewport, far from 'a': one in-view feature pushes total to 2 (> 1 * 1.2).
     // Evicting the single out-of-view feature ('a') alone reaches the target, so the
     // in-view eviction pass is skipped.
-    fetchGeoJSON.mockResolvedValueOnce(featureCollection([makePointFeature('b', [10, 10])]))
+    fetchGeoJSON.mockResolvedValueOnce(
+      featureCollection([makePointFeature('b', [10, 10])])
+    )
     mapProvider.pan([10, 10, 12, 12])
     mapProvider.fireMoveEnd()
     await advanceDebounce()
@@ -207,10 +263,12 @@ describe('createDynamicSource', () => {
     // New viewport again, far from 'b': two in-view features push total to 3 (> 1 * 1.2).
     // 'b' is out-of-view and evicted first; still over target, so the least-recently-seen
     // in-view feature ('c') is evicted next, leaving only 'd'.
-    fetchGeoJSON.mockResolvedValueOnce(featureCollection([
-      makePointFeature('c', [20, 20]),
-      makePointFeature('d', [21, 21])
-    ]))
+    fetchGeoJSON.mockResolvedValueOnce(
+      featureCollection([
+        makePointFeature('c', [20, 20]),
+        makePointFeature('d', [21, 21])
+      ])
+    )
     mapProvider.pan([20, 20, 22, 22])
     mapProvider.fireMoveEnd()
     await advanceDebounce()
@@ -221,10 +279,12 @@ describe('createDynamicSource', () => {
     const mapProvider = makeMapProvider({ bbox: [-1, -1, 1, 1] })
     const dynamicGeoJSON = makeDynamicGeoJSON({ maxFeatures: 2 })
     const onUpdate = jest.fn()
-    fetchGeoJSON.mockResolvedValueOnce(featureCollection([
-      makePointFeature('a', [0, 0]),
-      makePointFeature('b', [0.5, 0.5])
-    ]))
+    fetchGeoJSON.mockResolvedValueOnce(
+      featureCollection([
+        makePointFeature('a', [0, 0]),
+        makePointFeature('b', [0.5, 0.5])
+      ])
+    )
 
     createDynamicSource({ dynamicGeoJSON, mapProvider, onUpdate })
     await flushMicrotasks()
@@ -232,7 +292,9 @@ describe('createDynamicSource', () => {
 
     // New viewport, far from 'a' and 'b': both become out-of-view at once, exercising the
     // out-of-view sort-by-lastSeenAt comparator (a no-op array has nothing to compare)
-    fetchGeoJSON.mockResolvedValueOnce(featureCollection([makePointFeature('c', [10, 10])]))
+    fetchGeoJSON.mockResolvedValueOnce(
+      featureCollection([makePointFeature('c', [10, 10])])
+    )
     mapProvider.pan([10, 10, 12, 12])
     mapProvider.fireMoveEnd()
     await advanceDebounce()
@@ -245,7 +307,11 @@ describe('createDynamicSource', () => {
     fetchGeoJSON.mockRejectedValueOnce(error)
     const onUpdate = jest.fn()
 
-    createDynamicSource({ dynamicGeoJSON: makeDynamicGeoJSON(), mapProvider: makeMapProvider(), onUpdate })
+    createDynamicSource({
+      dynamicGeoJSON: makeDynamicGeoJSON(),
+      mapProvider: makeMapProvider(),
+      onUpdate
+    })
     await flushMicrotasks()
 
     expect(console.error).not.toHaveBeenCalled()
@@ -256,11 +322,17 @@ describe('createDynamicSource', () => {
     const error = new Error('network down')
     fetchGeoJSON.mockRejectedValueOnce(error)
 
-    createDynamicSource({ dynamicGeoJSON: makeDynamicGeoJSON(), mapProvider: makeMapProvider(), onUpdate: jest.fn() })
+    createDynamicSource({
+      dynamicGeoJSON: makeDynamicGeoJSON(),
+      mapProvider: makeMapProvider(),
+      onUpdate: jest.fn()
+    })
     await flushMicrotasks()
 
     expect(console.error).toHaveBeenCalledWith(
-      expect.stringContaining('Failed to fetch dynamic GeoJSON for test-source'),
+      expect.stringContaining(
+        'Failed to fetch dynamic GeoJSON for test-source'
+      ),
       error
     )
   })
@@ -269,14 +341,21 @@ describe('createDynamicSource', () => {
     fetchGeoJSON.mockImplementationOnce(() => new Promise(() => {})) // never resolves
     const mapProvider = makeMapProvider()
 
-    const instance = createDynamicSource({ dynamicGeoJSON: makeDynamicGeoJSON(), mapProvider, onUpdate: jest.fn() })
+    const instance = createDynamicSource({
+      dynamicGeoJSON: makeDynamicGeoJSON(),
+      mapProvider,
+      onUpdate: jest.fn()
+    })
     await flushMicrotasks()
     const signal = fetchGeoJSON.mock.calls[0][3]
 
     mapProvider.fireMoveEnd() // schedule a debounced re-fetch
     instance.destroy()
 
-    expect(mapProvider.map.off).toHaveBeenCalledWith('moveend', expect.any(Function))
+    expect(mapProvider.map.off).toHaveBeenCalledWith(
+      'moveend',
+      expect.any(Function)
+    )
     expect(signal.aborted).toBe(true)
 
     await advanceDebounce()
@@ -288,17 +367,30 @@ describe('createDynamicSource', () => {
     mapProvider.map.un = jest.fn()
     delete mapProvider.map.off
 
-    const instance = createDynamicSource({ dynamicGeoJSON: makeDynamicGeoJSON(), mapProvider, onUpdate: jest.fn() })
+    const instance = createDynamicSource({
+      dynamicGeoJSON: makeDynamicGeoJSON(),
+      mapProvider,
+      onUpdate: jest.fn()
+    })
     await flushMicrotasks()
     instance.destroy()
 
-    expect(mapProvider.map.un).toHaveBeenCalledWith('moveend', expect.any(Function))
+    expect(mapProvider.map.un).toHaveBeenCalledWith(
+      'moveend',
+      expect.any(Function)
+    )
   })
 
   it('refresh() clears the cache and re-fetches the current viewport', async () => {
     const onUpdate = jest.fn()
-    fetchGeoJSON.mockResolvedValueOnce(featureCollection([makePointFeature('a', [0, 0])]))
-    const instance = createDynamicSource({ dynamicGeoJSON: makeDynamicGeoJSON(), mapProvider: makeMapProvider(), onUpdate })
+    fetchGeoJSON.mockResolvedValueOnce(
+      featureCollection([makePointFeature('a', [0, 0])])
+    )
+    const instance = createDynamicSource({
+      dynamicGeoJSON: makeDynamicGeoJSON(),
+      mapProvider: makeMapProvider(),
+      onUpdate
+    })
     await flushMicrotasks()
 
     const b = makePointFeature('b', [0, 0])
@@ -307,35 +399,60 @@ describe('createDynamicSource', () => {
     await flushMicrotasks()
 
     expect(fetchGeoJSON).toHaveBeenCalledTimes(2)
-    expect(onUpdate).toHaveBeenLastCalledWith('test-source', featureCollection([b]))
+    expect(onUpdate).toHaveBeenLastCalledWith(
+      'test-source',
+      featureCollection([b])
+    )
   })
 
   it('reapply() re-pushes cached features, and does nothing when the cache is empty', async () => {
     const onUpdate = jest.fn()
     const onEmptyUpdate = jest.fn()
     const feature = makePointFeature('a', [0, 0])
-    fetchGeoJSON.mockResolvedValueOnce(featureCollection([feature])).mockResolvedValueOnce(featureCollection([]))
+    fetchGeoJSON
+      .mockResolvedValueOnce(featureCollection([feature]))
+      .mockResolvedValueOnce(featureCollection([]))
 
-    const instance = createDynamicSource({ dynamicGeoJSON: makeDynamicGeoJSON(), mapProvider: makeMapProvider(), onUpdate })
-    const emptyInstance = createDynamicSource({ dynamicGeoJSON: makeDynamicGeoJSON(), mapProvider: makeMapProvider(), onUpdate: onEmptyUpdate })
+    const instance = createDynamicSource({
+      dynamicGeoJSON: makeDynamicGeoJSON(),
+      mapProvider: makeMapProvider(),
+      onUpdate
+    })
+    const emptyInstance = createDynamicSource({
+      dynamicGeoJSON: makeDynamicGeoJSON(),
+      mapProvider: makeMapProvider(),
+      onUpdate: onEmptyUpdate
+    })
     await flushMicrotasks()
     onUpdate.mockClear()
     onEmptyUpdate.mockClear()
 
     instance.reapply()
     emptyInstance.reapply()
-    expect(onUpdate).toHaveBeenCalledWith('test-source', featureCollection([feature]))
+    expect(onUpdate).toHaveBeenCalledWith(
+      'test-source',
+      featureCollection([feature])
+    )
     expect(onEmptyUpdate).not.toHaveBeenCalled()
   })
 
   describe('with an idProperty, passing only what changed', () => {
-    const parcel = (ref, position) => makePointFeature(undefined, position, { ref })
+    const parcel = (ref, position) =>
+      makePointFeature(undefined, position, { ref })
     const setup = (overrides = {}) => {
       const mapProvider = makeMapProvider({ bbox: [-1, -1, 1, 1] })
       const onUpdate = jest.fn()
       const onChange = jest.fn()
-      const dynamicGeoJSON = makeDynamicGeoJSON({ idProperty: 'ref', ...overrides })
-      const instance = createDynamicSource({ dynamicGeoJSON, mapProvider, onUpdate, onChange })
+      const dynamicGeoJSON = makeDynamicGeoJSON({
+        idProperty: 'ref',
+        ...overrides
+      })
+      const instance = createDynamicSource({
+        dynamicGeoJSON,
+        mapProvider,
+        onUpdate,
+        onChange
+      })
       const moveTo = async (bbox) => {
         mapProvider.pan(bbox)
         mapProvider.fireMoveEnd()
@@ -345,15 +462,22 @@ describe('createDynamicSource', () => {
     }
 
     it('passes only new features, keeping the held copy of a feature fetched again', async () => {
-      fetchGeoJSON.mockResolvedValueOnce(featureCollection([parcel('a', [0, 0])]))
+      fetchGeoJSON.mockResolvedValueOnce(
+        featureCollection([parcel('a', [0, 0])])
+      )
       const { onChange, moveTo } = setup()
       await flushMicrotasks()
 
       const b = parcel('b', [10, 10])
-      fetchGeoJSON.mockResolvedValueOnce(featureCollection([parcel('a', [0, 0]), b]))
+      fetchGeoJSON.mockResolvedValueOnce(
+        featureCollection([parcel('a', [0, 0]), b])
+      )
       await moveTo([-1, -1, 12, 12])
 
-      expect(onChange).toHaveBeenLastCalledWith('test-source', { add: [b], remove: [] })
+      expect(onChange).toHaveBeenLastCalledWith('test-source', {
+        add: [b],
+        remove: []
+      })
     })
 
     it('passes nothing when a fetch brings no new features', async () => {
@@ -368,24 +492,36 @@ describe('createDynamicSource', () => {
     })
 
     it('passes the IDs of evicted features to remove, leaving out features added and evicted together', async () => {
-      fetchGeoJSON.mockResolvedValueOnce(featureCollection([parcel('a', [0, 0])]))
+      fetchGeoJSON.mockResolvedValueOnce(
+        featureCollection([parcel('a', [0, 0])])
+      )
       const { onChange, moveTo } = setup({ maxFeatures: 1 })
       await flushMicrotasks()
 
       const b = parcel('b', [10, 10])
       fetchGeoJSON.mockResolvedValueOnce(featureCollection([b]))
       await moveTo([10, 10, 12, 12])
-      expect(onChange).toHaveBeenLastCalledWith('test-source', { add: [b], remove: ['a'] })
+      expect(onChange).toHaveBeenLastCalledWith('test-source', {
+        add: [b],
+        remove: ['a']
+      })
 
       // 'b' is evicted, then 'c', the least recently seen of the two new features
       const d = parcel('d', [21, 21])
-      fetchGeoJSON.mockResolvedValueOnce(featureCollection([parcel('c', [20, 20]), d]))
+      fetchGeoJSON.mockResolvedValueOnce(
+        featureCollection([parcel('c', [20, 20]), d])
+      )
       await moveTo([20, 20, 22, 22])
-      expect(onChange).toHaveBeenLastCalledWith('test-source', { add: [d], remove: ['b'] })
+      expect(onChange).toHaveBeenLastCalledWith('test-source', {
+        add: [d],
+        remove: ['b']
+      })
     })
 
-    it('replaces the map\'s data on the first fetch after refresh(), then passes changes again', async () => {
-      fetchGeoJSON.mockResolvedValueOnce(featureCollection([parcel('a', [0, 0])]))
+    it("replaces the map's data on the first fetch after refresh(), then passes changes again", async () => {
+      fetchGeoJSON.mockResolvedValueOnce(
+        featureCollection([parcel('a', [0, 0])])
+      )
       const { instance, onUpdate, onChange, moveTo } = setup()
       await flushMicrotasks()
 
@@ -393,12 +529,18 @@ describe('createDynamicSource', () => {
       fetchGeoJSON.mockResolvedValueOnce(featureCollection([reloaded]))
       instance.refresh()
       await flushMicrotasks()
-      expect(onUpdate).toHaveBeenCalledWith('test-source', featureCollection([reloaded]))
+      expect(onUpdate).toHaveBeenCalledWith(
+        'test-source',
+        featureCollection([reloaded])
+      )
 
       const b = parcel('b', [10, 10])
       fetchGeoJSON.mockResolvedValueOnce(featureCollection([b]))
       await moveTo([-1, -1, 12, 12])
-      expect(onChange).toHaveBeenLastCalledWith('test-source', { add: [b], remove: [] })
+      expect(onChange).toHaveBeenLastCalledWith('test-source', {
+        add: [b],
+        remove: []
+      })
     })
   })
 })

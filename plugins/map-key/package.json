@@ -14,8 +14,12 @@
     "preact": "^10.27.0"
   },
   "peerDependenciesMeta": {
-    "react": { "optional": true },
-    "react-dom": { "optional": true }
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   },
   "scripts": {
     "build:umd": "webpack --config ../../../webpack.umd.js --mode production",

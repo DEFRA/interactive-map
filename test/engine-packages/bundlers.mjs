@@ -46,8 +46,10 @@ const vite = async ({ projectDir, entry, outDir }) => {
       rollupOptions: { input: entry }
     }
   })
-  const manifest = JSON.parse(fs.readFileSync(path.join(outDir, 'manifest.json'), 'utf8'))
-  const { file } = Object.values(manifest).find(chunk => chunk.isEntry)
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(outDir, 'manifest.json'), 'utf8')
+  )
+  const { file } = Object.values(manifest).find((chunk) => chunk.isEntry)
   return { scripts: [{ src: file, module: true }] }
 }
 
@@ -60,9 +62,22 @@ const rollup = async ({ projectDir, entry, outDir }) => {
     plugins: [nodeResolve({ browser: true, rootDir: projectDir }), commonjs()],
     onwarn: () => {}
   })
-  const { output } = await bundle.write({ dir: outDir, format: 'es', entryFileNames: '[name]-[hash].js', chunkFileNames: '[name]-[hash].js' })
+  const { output } = await bundle.write({
+    dir: outDir,
+    format: 'es',
+    entryFileNames: '[name]-[hash].js',
+    chunkFileNames: '[name]-[hash].js'
+  })
   await bundle.close()
-  return { scripts: [{ src: output.find(chunk => chunk.type === 'chunk' && chunk.isEntry).fileName, module: true }] }
+  return {
+    scripts: [
+      {
+        src: output.find((chunk) => chunk.type === 'chunk' && chunk.isEntry)
+          .fileName,
+        module: true
+      }
+    ]
+  }
 }
 
 const esbuild = async ({ entry, outDir }) => {
@@ -80,8 +95,12 @@ const esbuild = async ({ entry, outDir }) => {
     logLevel: 'silent'
   })
   // Dynamically imported files are entry points too, so match the app's own
-  const [file] = Object.entries(result.metafile.outputs).find(([, output]) => output.entryPoint?.endsWith('src/main.js'))
-  return { scripts: [{ src: path.relative(outDir, path.resolve(file)), module: true }] }
+  const [file] = Object.entries(result.metafile.outputs).find(([, output]) =>
+    output.entryPoint?.endsWith('src/main.js')
+  )
+  return {
+    scripts: [{ src: path.relative(outDir, path.resolve(file)), module: true }]
+  }
 }
 
 export const bundlers = { webpack, vite, rollup, esbuild }

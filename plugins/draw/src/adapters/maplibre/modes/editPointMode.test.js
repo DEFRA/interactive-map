@@ -36,8 +36,14 @@ describe('onSetup / onStop lifecycle', () => {
     const { map } = createHarness()
     // numVertices (misspelled) — MaplibreDrawAdapter.js's vertexselection handler only reads
     // that exact key when normalising to the adapter contract's numVertices.
-    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.VERTEX_SELECTION, { index: 0, numVertices: 1 })
-    expect(map.fire).not.toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.VERTEX_CHANGE, expect.anything())
+    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.VERTEX_SELECTION, {
+      index: 0,
+      numVertices: 1
+    })
+    expect(map.fire).not.toHaveBeenCalledWith(
+      CUSTOM_DRAW_EVENTS.VERTEX_CHANGE,
+      expect.anything()
+    )
   })
 
   // Shared listener wiring (scalechange, nudge, pointer/touch/keyboard) is covered by
@@ -45,8 +51,14 @@ describe('onSetup / onStop lifecycle', () => {
   // vertex/update events.
   test("does not register the ring-only vertex/update events — those are edit_vertex's alone", () => {
     const { map } = createHarness()
-    expect(map.on).not.toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.SELECTION_CHANGE, expect.any(Function))
-    expect(map.on).not.toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.UPDATE, expect.any(Function))
+    expect(map.on).not.toHaveBeenCalledWith(
+      MAPBOX_DRAW_EVENTS.SELECTION_CHANGE,
+      expect.any(Function)
+    )
+    expect(map.on).not.toHaveBeenCalledWith(
+      MAPBOX_DRAW_EVENTS.UPDATE,
+      expect.any(Function)
+    )
   })
 
   test('does not clear the undo stack when re-entering the same feature', () => {
@@ -60,7 +72,11 @@ describe('onSetup / onStop lifecycle', () => {
   // Listener teardown itself is covered by editModeEvents.test.js.
   test('onStop clears the editing container; DirectSelect touch stubs are inert', () => {
     const { ctx, state, map } = createHarness()
-    expect(() => { ctx.onTouchStart(); ctx.onTouchMove(); ctx.onTouchEnd() }).not.toThrow()
+    expect(() => {
+      ctx.onTouchStart()
+      ctx.onTouchMove()
+      ctx.onTouchEnd()
+    }).not.toThrow()
     ctx.onStop(state)
     expect(map._drawEditContainer).toBeNull()
   })
@@ -80,7 +96,7 @@ describe('onSetup / onStop lifecycle', () => {
 })
 
 describe('toDisplayFeatures', () => {
-  test('flags the edited feature active (isActiveFeature() depends on it — see the mode\'s own comment) and pushes every feature, without supplementary points', () => {
+  test("flags the edited feature active (isActiveFeature() depends on it — see the mode's own comment) and pushes every feature, without supplementary points", () => {
     const { ctx, state } = createHarness()
     const pushed = []
     const push = (f) => pushed.push(f)
@@ -104,7 +120,11 @@ describe('toDisplayFeatures', () => {
     const pushed = []
     // meta: 'feature' mirrors what mapbox-gl-draw's own Feature.prototype.internal() sets on
     // every stored feature's rendered GeoJSON — toDisplayFeatures only ever adds `active`.
-    ctx.toDisplayFeatures(state, { properties: { id: state.featureId, meta: 'feature' } }, (f) => pushed.push(f))
+    ctx.toDisplayFeatures(
+      state,
+      { properties: { id: state.featureId, meta: 'feature' } },
+      (f) => pushed.push(f)
+    )
     expect(isActiveFeature({ featureTarget: pushed[0] })).toBe(true)
   })
 })
@@ -130,10 +150,20 @@ describe('scale, move and interface-type events', () => {
     const { state, map } = createHarness(undefined, { interfaceType: 'touch' })
     jest.runAllTimers() // flush onSetup's deferred initial touch-target positioning
     const before = [...state.feature.coordinates]
-    const targetBefore = { top: state.touchPointTarget.style.top, left: state.touchPointTarget.style.left }
-    map.fire(CUSTOM_DRAW_EVENTS.NUDGE_VERTEX, { dx: 1, dy: 0, isLargeStep: true })
+    const targetBefore = {
+      top: state.touchPointTarget.style.top,
+      left: state.touchPointTarget.style.left
+    }
+    map.fire(CUSTOM_DRAW_EVENTS.NUDGE_VERTEX, {
+      dx: 1,
+      dy: 0,
+      isLargeStep: true
+    })
     expect(state.feature.coordinates).not.toEqual(before)
-    expect({ top: state.touchPointTarget.style.top, left: state.touchPointTarget.style.left }).not.toEqual(targetBefore)
+    expect({
+      top: state.touchPointTarget.style.top,
+      left: state.touchPointTarget.style.left
+    }).not.toEqual(targetBefore)
     jest.useRealTimers()
   })
 })

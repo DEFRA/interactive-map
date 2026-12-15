@@ -4,9 +4,17 @@ import { attachAppEvents } from './appEvents.js'
 import { createMapLabelNavigator } from './utils/labels.js'
 import { updateHighlightedFeatures } from './utils/highlightFeatures.js'
 import { queryFeatures } from './utils/queryFeatures.js'
-import { SymbolImageVariants, getSymbolIconLayout } from './utils/symbolImages.js'
+import {
+  SymbolImageVariants,
+  getSymbolIconLayout
+} from './utils/symbolImages.js'
 import { PatternImages } from './utils/patternImages.js'
-import { getAreaDimensions, getCardinalMove, getResolution, getPaddedBounds } from './utils/spatial.js'
+import {
+  getAreaDimensions,
+  getCardinalMove,
+  getResolution,
+  getPaddedBounds
+} from './utils/spatial.js'
 import { createSymbolRegistry } from '../../../src/services/symbolRegistry.js'
 import { EVENTS } from '../../../src/config/events.js'
 
@@ -27,7 +35,10 @@ jest.mock('./utils/spatial.js', () => ({
   getCardinalMove: jest.fn(() => 'north'),
   getBboxFromGeoJSON: jest.fn(() => [-1, 50, 1, 52]),
   getResolution: jest.fn(() => 10),
-  getPaddedBounds: jest.fn(() => [[0, 0], [1, 1]])
+  getPaddedBounds: jest.fn(() => [
+    [0, 0],
+    [1, 1]
+  ])
 }))
 jest.mock('./utils/labels.js', () => ({
   createMapLabelNavigator: jest.fn(() => ({
@@ -36,11 +47,18 @@ jest.mock('./utils/labels.js', () => ({
     clearHighlightedLabel: jest.fn(() => 'cleared')
   }))
 }))
-jest.mock('./utils/highlightFeatures.js', () => ({ updateHighlightedFeatures: jest.fn(() => []) }))
-jest.mock('./utils/queryFeatures.js', () => ({ queryFeatures: jest.fn(() => []) }))
+jest.mock('./utils/highlightFeatures.js', () => ({
+  updateHighlightedFeatures: jest.fn(() => [])
+}))
+jest.mock('./utils/queryFeatures.js', () => ({
+  queryFeatures: jest.fn(() => [])
+}))
 jest.mock('./utils/symbolImages.js', () => ({
   ...jest.requireActual('./utils/symbolImages.js'),
-  getSymbolIconLayout: jest.fn(() => ({ 'icon-anchor': 'bottom', 'icon-offset': [0, 2] }))
+  getSymbolIconLayout: jest.fn(() => ({
+    'icon-anchor': 'bottom',
+    'icon-offset': [0, 2]
+  }))
 }))
 
 describe('MapLibreProvider', () => {
@@ -50,7 +68,9 @@ describe('MapLibreProvider', () => {
     loadCallback = null
     map = {
       touchZoomRotate: { disableRotation: jest.fn() },
-      on: jest.fn((e, fn) => { if (e === 'load') loadCallback = fn }),
+      on: jest.fn((e, fn) => {
+        if (e === 'load') loadCallback = fn
+      }),
       once: jest.fn(),
       off: jest.fn(),
       remove: jest.fn(),
@@ -64,7 +84,12 @@ describe('MapLibreProvider', () => {
       unproject: jest.fn(() => ({ lng: 1, lat: 2 })),
       getCenter: jest.fn(() => ({ lng: 1.2345678, lat: 2.3456789 })),
       getZoom: jest.fn(() => 10),
-      getBounds: jest.fn(() => ({ toArray: jest.fn(() => [[0, 0], [1, 1]]) })),
+      getBounds: jest.fn(() => ({
+        toArray: jest.fn(() => [
+          [0, 0],
+          [1, 1]
+        ])
+      })),
       getPixelRatio: jest.fn(() => 1),
       getCanvas: jest.fn(() => ({ style: {} })),
       getLayer: jest.fn(() => true),
@@ -75,21 +100,23 @@ describe('MapLibreProvider', () => {
     maplibreModule = { Map: jest.fn(() => map), LngLatBounds: jest.fn() }
   })
 
-  const makeProvider = (config = {}) => new MapLibreProvider({
-    mapFramework: maplibreModule,
-    events: { MAP_READY: EVENTS.MAP_READY },
-    eventBus,
-    ...config
-  })
+  const makeProvider = (config = {}) =>
+    new MapLibreProvider({
+      mapFramework: maplibreModule,
+      events: { MAP_READY: EVENTS.MAP_READY },
+      eventBus,
+      ...config
+    })
 
-  const doInitMap = (provider, extra = {}) => provider.initMap({
-    container: 'div',
-    padding: {},
-    mapStyle: { url: 'style.json', mapColorScheme: 'dark' },
-    center: [0, 0],
-    zoom: 5,
-    ...extra
-  })
+  const doInitMap = (provider, extra = {}) =>
+    provider.initMap({
+      container: 'div',
+      padding: {},
+      mapStyle: { url: 'style.json', mapColorScheme: 'dark' },
+      center: [0, 0],
+      zoom: 5,
+      ...extra
+    })
 
   test('it should have a name getter', () => {
     const provider = makeProvider()
@@ -97,7 +124,9 @@ describe('MapLibreProvider', () => {
   })
 
   test('constructor spreads mapProviderConfig and sets capabilities', () => {
-    const provider = makeProvider({ mapProviderConfig: { crs: 'EPSG:4326', tileSize: 512 } })
+    const provider = makeProvider({
+      mapProviderConfig: { crs: 'EPSG:4326', tileSize: 512 }
+    })
     expect(provider.crs).toBe('EPSG:4326')
     expect(provider.tileSize).toBe(512)
     expect(provider.capabilities.supportsMapSizes).toBe(true)
@@ -106,46 +135,90 @@ describe('MapLibreProvider', () => {
   test('initMap: creates map, disables rotation, attaches events, emits MAP_READY', async () => {
     const provider = makeProvider()
     await doInitMap(provider)
-    expect(maplibreModule.Map).toHaveBeenCalledWith(expect.objectContaining({ style: 'style.json' }))
+    expect(maplibreModule.Map).toHaveBeenCalledWith(
+      expect.objectContaining({ style: 'style.json' })
+    )
     expect(map.touchZoomRotate.disableRotation).toHaveBeenCalled()
     expect(map.setPadding).toHaveBeenCalled()
     expect(attachMapEvents).toHaveBeenCalled()
     expect(attachAppEvents).toHaveBeenCalled()
-    expect(eventBus.emit).toHaveBeenCalledWith(EVENTS.MAP_READY, { map, mapStyleId: undefined, mapSize: undefined, crs: undefined })
+    expect(eventBus.emit).toHaveBeenCalledWith(EVENTS.MAP_READY, {
+      map,
+      mapStyleId: undefined,
+      mapSize: undefined,
+      crs: undefined
+    })
   })
 
   test('initMap: passes transformRequest to MapLibre, and keeps it for requests made outside MapLibre', async () => {
     const provider = makeProvider()
     const transformRequest = jest.fn()
     await doInitMap(provider, { transformRequest })
-    expect(maplibreModule.Map).toHaveBeenCalledWith(expect.objectContaining({ transformRequest }))
+    expect(maplibreModule.Map).toHaveBeenCalledWith(
+      expect.objectContaining({ transformRequest })
+    )
     expect(provider.transformRequest).toBe(transformRequest)
   })
 
   test('initMap: fitBounds called when bounds provided; skipped when absent; null mapStyle → style undefined', async () => {
     const provider = makeProvider()
-    await doInitMap(provider, { bounds: [[0, 0], [1, 1]] })
-    expect(map.fitBounds).toHaveBeenCalledWith([[0, 0], [1, 1]], { duration: 0 })
+    await doInitMap(provider, {
+      bounds: [
+        [0, 0],
+        [1, 1]
+      ]
+    })
+    expect(map.fitBounds).toHaveBeenCalledWith(
+      [
+        [0, 0],
+        [1, 1]
+      ],
+      { duration: 0 }
+    )
 
     map.fitBounds.mockClear()
     const p2 = makeProvider()
-    await p2.initMap({ container: 'div', padding: {}, mapStyle: null, center: [0, 0], zoom: 5 })
+    await p2.initMap({
+      container: 'div',
+      padding: {},
+      mapStyle: null,
+      center: [0, 0],
+      zoom: 5
+    })
     expect(map.fitBounds).not.toHaveBeenCalled()
-    expect(maplibreModule.Map).toHaveBeenLastCalledWith(expect.objectContaining({ style: undefined }))
+    expect(maplibreModule.Map).toHaveBeenLastCalledWith(
+      expect.objectContaining({ style: undefined })
+    )
   })
 
   test('load callback: creates labelNavigator with mapColorScheme; undefined when mapStyle null', async () => {
     const provider = makeProvider()
     await doInitMap(provider)
     loadCallback()
-    expect(createMapLabelNavigator).toHaveBeenCalledWith(map, 'dark', expect.anything(), eventBus)
+    expect(createMapLabelNavigator).toHaveBeenCalledWith(
+      map,
+      'dark',
+      expect.anything(),
+      eventBus
+    )
     expect(provider.labelNavigator).toBeDefined()
 
     createMapLabelNavigator.mockClear()
     const p2 = makeProvider()
-    await p2.initMap({ container: 'div', padding: {}, mapStyle: null, center: [0, 0], zoom: 5 })
+    await p2.initMap({
+      container: 'div',
+      padding: {},
+      mapStyle: null,
+      center: [0, 0],
+      zoom: 5
+    })
     loadCallback()
-    expect(createMapLabelNavigator).toHaveBeenCalledWith(map, undefined, expect.anything(), eventBus)
+    expect(createMapLabelNavigator).toHaveBeenCalledWith(
+      map,
+      undefined,
+      expect.anything(),
+      eventBus
+    )
   })
 
   describe('isBaseMapReady', () => {
@@ -189,7 +262,11 @@ describe('MapLibreProvider', () => {
     const provider = makeProvider()
     await doInitMap(provider)
     provider.setView({ center: [1, 2], zoom: 8 })
-    expect(map.flyTo).toHaveBeenCalledWith({ center: [1, 2], zoom: 8, duration: 400 })
+    expect(map.flyTo).toHaveBeenCalledWith({
+      center: [1, 2],
+      zoom: 8,
+      duration: 400
+    })
 
     map.flyTo.mockClear()
     provider.setView({})
@@ -206,7 +283,11 @@ describe('MapLibreProvider', () => {
 
     provider.setView({ center: [1, 2], zoom: 8 })
 
-    expect(map.flyTo).toHaveBeenCalledWith({ center: [1, 2], zoom: 8, duration: 0 })
+    expect(map.flyTo).toHaveBeenCalledWith({
+      center: [1, 2],
+      zoom: 8,
+      duration: 0
+    })
   })
 
   test('zoomIn, zoomOut, panBy, fitToBounds, setPadding delegate to map', async () => {
@@ -218,8 +299,17 @@ describe('MapLibreProvider', () => {
     expect(map.easeTo).toHaveBeenCalledWith({ zoom: 8, duration: 400 })
     provider.panBy([10, 20])
     expect(map.panBy).toHaveBeenCalledWith([10, 20], { duration: 400 })
-    provider.fitToBounds([[0, 0], [1, 1]])
-    expect(map.fitBounds).toHaveBeenCalledWith([[0, 0], [1, 1]], { duration: 400 })
+    provider.fitToBounds([
+      [0, 0],
+      [1, 1]
+    ])
+    expect(map.fitBounds).toHaveBeenCalledWith(
+      [
+        [0, 0],
+        [1, 1]
+      ],
+      { duration: 400 }
+    )
     provider.setPadding({ top: 5 })
     expect(map.setPadding).toHaveBeenCalledWith({ top: 5 })
   })
@@ -229,9 +319,21 @@ describe('MapLibreProvider', () => {
     await doInitMap(provider)
     const padding = { top: 10, right: 20, bottom: 30, left: 40 }
 
-    provider.fitToBounds([[0, 0], [1, 1]], { padding })
+    provider.fitToBounds(
+      [
+        [0, 0],
+        [1, 1]
+      ],
+      { padding }
+    )
 
-    expect(map.fitBounds).toHaveBeenCalledWith([[0, 0], [1, 1]], { duration: 400, padding })
+    expect(map.fitBounds).toHaveBeenCalledWith(
+      [
+        [0, 0],
+        [1, 1]
+      ],
+      { duration: 400, padding }
+    )
   })
 
   test('fitToBounds uses duration 0 when style is not yet loaded', async () => {
@@ -239,21 +341,36 @@ describe('MapLibreProvider', () => {
     await doInitMap(provider)
     map.isStyleLoaded.mockReturnValue(false)
 
-    provider.fitToBounds([[0, 0], [1, 1]])
+    provider.fitToBounds([
+      [0, 0],
+      [1, 1]
+    ])
 
-    expect(map.fitBounds).toHaveBeenCalledWith([[0, 0], [1, 1]], { duration: 0 })
+    expect(map.fitBounds).toHaveBeenCalledWith(
+      [
+        [0, 0],
+        [1, 1]
+      ],
+      { duration: 0 }
+    )
   })
 
   test('fitToBounds accepts GeoJSON: computes bbox via getBboxFromGeoJSON', async () => {
     const { getBboxFromGeoJSON } = require('./utils/spatial.js')
     const provider = makeProvider()
     await doInitMap(provider)
-    const feature = { type: 'Feature', geometry: { type: 'Point', coordinates: [1, 52] }, properties: {} }
+    const feature = {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [1, 52] },
+      properties: {}
+    }
 
     provider.fitToBounds(feature)
 
     expect(getBboxFromGeoJSON).toHaveBeenCalledWith(feature)
-    expect(map.fitBounds).toHaveBeenCalledWith([-1, 50, 1, 52], { duration: 400 })
+    expect(map.fitBounds).toHaveBeenCalledWith([-1, 50, 1, 52], {
+      duration: 400
+    })
   })
 
   test('getCenter, getZoom, getBounds return formatted values', async () => {
@@ -282,10 +399,19 @@ describe('MapLibreProvider', () => {
     const provider = makeProvider()
     await doInitMap(provider)
     provider.getFeaturesAtPoint({ x: 10, y: 20 }, { radius: 5 })
-    expect(queryFeatures).toHaveBeenCalledWith(map, { x: 10, y: 20 }, { radius: 5 })
+    expect(queryFeatures).toHaveBeenCalledWith(
+      map,
+      { x: 10, y: 20 },
+      { radius: 5 }
+    )
     provider.updateHighlightedFeatures(['feat'], null, { style: 1 })
     expect(updateHighlightedFeatures).toHaveBeenCalledWith({
-      LngLatBounds: maplibreModule.LngLatBounds, map, selectedFeatures: ['feat'], activeFeatures: null, stylesMap: { style: 1 }, symbolImages: provider.symbolImages
+      LngLatBounds: maplibreModule.LngLatBounds,
+      map,
+      selectedFeatures: ['feat'],
+      activeFeatures: null,
+      stylesMap: { style: 1 },
+      symbolImages: provider.symbolImages
     })
   })
 
@@ -300,38 +426,75 @@ describe('MapLibreProvider', () => {
   test('getVisibleFeatures queries only layers present on the map', async () => {
     const provider = makeProvider()
     await doInitMap(provider)
-    map.getLayer.mockImplementation(id => id === 'l1' ? {} : null) // NOSONAR
+    map.getLayer.mockImplementation((id) => (id === 'l1' ? {} : null)) // NOSONAR
     const features = [{ id: 'f1' }]
     map.queryRenderedFeatures.mockReturnValue(features)
     expect(provider.getVisibleFeatures(['l1', 'l2'])).toEqual(features)
-    expect(map.queryRenderedFeatures).toHaveBeenCalledWith(undefined, { layers: ['l1'] })
+    expect(map.queryRenderedFeatures).toHaveBeenCalledWith(undefined, {
+      layers: ['l1']
+    })
   })
 
   describe('on a British National Grid map', () => {
     // Stands in for the BNG projection: eastings and northings are lng/lat × 1000
-    const crsProjection = { forward: ([x, y]) => [x * 1000, y * 1000], inverse: ([x, y]) => [x / 1000, y / 1000] }
-    const makeBngProvider = () => makeProvider({ mapProviderConfig: { crs: 'EPSG:27700', crsProjection } })
-    const lngLatGeometry = { type: 'Polygon', coordinates: [[[1, 2], [3, 2], [3, 4], [1, 2]]] }
-    const lngLatFeature = () => ({ id: 'f1', layer: { id: 'l1' }, geometry: lngLatGeometry })
-    const mapGeometry = { type: 'Polygon', coordinates: [[[1000, 2000], [3000, 2000], [3000, 4000], [1000, 2000]]] }
+    const crsProjection = {
+      forward: ([x, y]) => [x * 1000, y * 1000],
+      inverse: ([x, y]) => [x / 1000, y / 1000]
+    }
+    const makeBngProvider = () =>
+      makeProvider({ mapProviderConfig: { crs: 'EPSG:27700', crsProjection } })
+    const lngLatGeometry = {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [1, 2],
+          [3, 2],
+          [3, 4],
+          [1, 2]
+        ]
+      ]
+    }
+    const lngLatFeature = () => ({
+      id: 'f1',
+      layer: { id: 'l1' },
+      geometry: lngLatGeometry
+    })
+    const mapGeometry = {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [1000, 2000],
+          [3000, 2000],
+          [3000, 4000],
+          [1000, 2000]
+        ]
+      ]
+    }
 
     test('initMap keeps the projection when the style changes', async () => {
       await doInitMap(makeBngProvider())
       const { transformStyle } = maplibreModule.Map.mock.calls[0][0]
-      expect(transformStyle(null, { layers: [] })).toEqual({ layers: [], projection: { type: 'EPSG:27700' } })
+      expect(transformStyle(null, { layers: [] })).toEqual({
+        layers: [],
+        projection: { type: 'EPSG:27700' }
+      })
     })
 
     test('initMap converts the zoom range to MapLibre zooms, 2 levels deeper for uk alignment', async () => {
       const provider = makeBngProvider()
       await doInitMap(provider, { minZoom: 6, maxZoom: 20 })
-      expect(maplibreModule.Map).toHaveBeenCalledWith(expect.objectContaining({ zoom: 7, minZoom: 8, maxZoom: 22 }))
+      expect(maplibreModule.Map).toHaveBeenCalledWith(
+        expect.objectContaining({ zoom: 7, minZoom: 8, maxZoom: 22 })
+      )
       expect(provider.toMapLibreZoom(undefined)).toBeUndefined()
     })
 
     test('initMap fits the bounds once the style, and so the projection, has loaded', async () => {
       await doInitMap(makeBngProvider(), { bounds: [1000, 2000, 3000, 4000] })
       expect(map.fitBounds).not.toHaveBeenCalled()
-      const onStyleLoad = map.once.mock.calls.find(([event]) => event === 'style.load')[1]
+      const onStyleLoad = map.once.mock.calls.find(
+        ([event]) => event === 'style.load'
+      )[1]
       onStyleLoad()
       expect(map.fitBounds).toHaveBeenCalledWith([1, 2, 3, 4], { duration: 0 })
     })
@@ -352,22 +515,28 @@ describe('MapLibreProvider', () => {
       await doInitMap(provider)
       map.getLayer.mockReturnValue({})
       map.queryRenderedFeatures.mockReturnValue([lngLatFeature()])
-      expect(provider.getVisibleFeatures(['l1'])).toEqual([{ id: 'f1', layer: { id: 'l1' }, geometry: mapGeometry }])
+      expect(provider.getVisibleFeatures(['l1'])).toEqual([
+        { id: 'f1', layer: { id: 'l1' }, geometry: mapGeometry }
+      ])
     })
 
     test('getFeaturesAtPoint returns geometry in the map CRS', async () => {
       const provider = makeBngProvider()
       await doInitMap(provider)
       queryFeatures.mockReturnValueOnce([lngLatFeature()])
-      expect(provider.getFeaturesAtPoint({ x: 10, y: 20 })[0].geometry).toEqual(mapGeometry)
+      expect(provider.getFeaturesAtPoint({ x: 10, y: 20 })[0].geometry).toEqual(
+        mapGeometry
+      )
     })
 
-    test('a lng/lat map returns MapLibre\'s geometry as it is', async () => {
+    test("a lng/lat map returns MapLibre's geometry as it is", async () => {
       const provider = makeProvider()
       await doInitMap(provider)
       const feature = lngLatFeature()
       queryFeatures.mockReturnValueOnce([feature])
-      expect(provider.getFeaturesAtPoint({ x: 10, y: 20 })[0].geometry).toBe(feature.geometry)
+      expect(provider.getFeaturesAtPoint({ x: 10, y: 20 })[0].geometry).toBe(
+        feature.geometry
+      )
     })
   })
 
@@ -375,7 +544,9 @@ describe('MapLibreProvider', () => {
   const initWithSymbolImages = async () => {
     const provider = makeProvider()
     await doInitMap(provider)
-    const registerSymbols = jest.spyOn(provider.symbolImages, 'registerSymbols').mockResolvedValue()
+    const registerSymbols = jest
+      .spyOn(provider.symbolImages, 'registerSymbols')
+      .mockResolvedValue()
     return { provider, registerSymbols }
   }
 
@@ -391,7 +562,12 @@ describe('MapLibreProvider', () => {
     const configs = [{ symbol: 'pin' }]
     const mapStyle = { id: 'test', selectedColor: '#0b0c0c' }
     await provider.addSymbolsToMap(configs, mapStyle, symbolRegistry)
-    expect(registerSymbols).toHaveBeenCalledWith(configs, mapStyle, symbolRegistry, expect.any(Number))
+    expect(registerSymbols).toHaveBeenCalledWith(
+      configs,
+      mapStyle,
+      symbolRegistry,
+      expect.any(Number)
+    )
   })
 
   test('addSymbolsToMap computes pixelRatio from getPixelRatio and mapSize scale factor', async () => {
@@ -399,23 +575,36 @@ describe('MapLibreProvider', () => {
     map.getPixelRatio.mockReturnValue(2)
     provider.mapSize = 'medium'
     await provider.addSymbolsToMap([], { id: 'test' }, symbolRegistry)
-    expect(registerSymbols).toHaveBeenCalledWith([], { id: 'test' }, symbolRegistry, 2)
+    expect(registerSymbols).toHaveBeenCalledWith(
+      [],
+      { id: 'test' },
+      symbolRegistry,
+      2
+    )
   })
 
-  test('addSymbolsToMap registers at a given pixelRatio instead of the map\'s', async () => {
+  test("addSymbolsToMap registers at a given pixelRatio instead of the map's", async () => {
     const { provider, registerSymbols } = await initWithSymbolImages()
     map.getPixelRatio.mockReturnValue(2)
     await provider.addSymbolsToMap([], { id: 'test' }, symbolRegistry, 3)
-    expect(registerSymbols).toHaveBeenCalledWith([], { id: 'test' }, symbolRegistry, 3)
+    expect(registerSymbols).toHaveBeenCalledWith(
+      [],
+      { id: 'test' },
+      symbolRegistry,
+      3
+    )
   })
 
   test('getSymbolIconLayout delegates to the symbol image utility', () => {
     const symbolDef = { anchor: [0.5, 0.9], viewBox: '0 0 44 44' }
-    expect(makeProvider().getSymbolIconLayout(symbolDef)).toEqual({ 'icon-anchor': 'bottom', 'icon-offset': [0, 2] })
+    expect(makeProvider().getSymbolIconLayout(symbolDef)).toEqual({
+      'icon-anchor': 'bottom',
+      'icon-offset': [0, 2]
+    })
     expect(getSymbolIconLayout).toHaveBeenCalledWith(symbolDef)
   })
 
-  test('looks up a registered symbol\'s active and selected variants', async () => {
+  test("looks up a registered symbol's active and selected variants", async () => {
     const provider = makeProvider()
     await doInitMap(provider)
     expect(provider.getActiveSymbolImageId('img')).toBeNull()
@@ -431,14 +620,21 @@ describe('MapLibreProvider', () => {
     map.getPixelRatio.mockReturnValue(0)
     provider.mapSize = 'small' // scaleFactor['small'] = 1
     await provider.addSymbolsToMap([], { id: 'test' }, symbolRegistry)
-    expect(registerSymbols).toHaveBeenCalledWith([], { id: 'test' }, symbolRegistry, 1)
+    expect(registerSymbols).toHaveBeenCalledWith(
+      [],
+      { id: 'test' },
+      symbolRegistry,
+      1
+    )
   })
 
   // The provider's own pattern images, created with its map
   const initWithPatternImages = async () => {
     const provider = makeProvider()
     await doInitMap(provider)
-    const registerPatterns = jest.spyOn(provider.patternImages, 'registerPatterns').mockResolvedValue()
+    const registerPatterns = jest
+      .spyOn(provider.patternImages, 'registerPatterns')
+      .mockResolvedValue()
     return { provider, registerPatterns }
   }
 
@@ -458,7 +654,7 @@ describe('MapLibreProvider', () => {
     expect(registerPatterns).toHaveBeenCalledWith(configs, 'test', registry, 1)
   })
 
-  test('addPatternsToMap registers at the map\'s pixel ratio, or a given one', async () => {
+  test("addPatternsToMap registers at the map's pixel ratio, or a given one", async () => {
     const { provider, registerPatterns } = await initWithPatternImages()
     map.getPixelRatio.mockReturnValue(2)
     const registry = {}
@@ -485,7 +681,9 @@ describe('MapLibreProvider', () => {
       await doInitMap(provider)
       provider.setHoverCursor(['layer-a'])
 
-      const moveHandler = map.on.mock.calls.find(([e]) => e === 'mousemove')?.[1]
+      const moveHandler = map.on.mock.calls.find(
+        ([e]) => e === 'mousemove'
+      )?.[1]
       moveHandler({ point: { x: 10, y: 20 } })
 
       expect(canvas.style.cursor).toBe('pointer')
@@ -500,7 +698,9 @@ describe('MapLibreProvider', () => {
       await doInitMap(provider)
       provider.setHoverCursor(['layer-a'])
 
-      const moveHandler = map.on.mock.calls.find(([e]) => e === 'mousemove')?.[1]
+      const moveHandler = map.on.mock.calls.find(
+        ([e]) => e === 'mousemove'
+      )?.[1]
       moveHandler({ point: { x: 10, y: 20 } })
 
       expect(canvas.style.cursor).toBe('')

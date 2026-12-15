@@ -15,7 +15,12 @@
  * @param {AbortSignal} signal - aborts the request
  * @returns {Promise<FeatureCollection>} GeoJSON FeatureCollection
  */
-export const fetchGeoJSON = async (baseUrl, context, transformRequest, signal) => {
+export const fetchGeoJSON = async (
+  baseUrl,
+  context,
+  transformRequest,
+  signal
+) => {
   const result = transformRequest(baseUrl, context)
 
   // Handle both string and object return values
@@ -25,13 +30,16 @@ export const fetchGeoJSON = async (baseUrl, context, transformRequest, signal) =
   const response = await fetch(url, { headers, signal })
 
   if (!response.ok) {
-    throw new Error(`Failed to fetch GeoJSON: ${response.status} ${response.statusText}`)
+    throw new Error(
+      `Failed to fetch GeoJSON: ${response.status} ${response.statusText}`
+    )
   }
 
   // The checks below reject a response that is not one of these
-  const data = /** @type {FeatureCollection | Feature | (Feature[] & { type?: undefined })} */ (
-    await response.json()
-  )
+  const data =
+    /** @type {FeatureCollection | Feature | (Feature[] & { type?: undefined })} */ (
+      await response.json()
+    )
 
   // Ensure we have a FeatureCollection
   if (data.type === 'FeatureCollection') {

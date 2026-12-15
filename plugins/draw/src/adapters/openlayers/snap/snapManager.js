@@ -37,7 +37,12 @@ export const createSnapManager = (map, snapLayers, colors, snapRadius) => {
   const indicator = createSnapIndicator(map, colors)
 
   let indicatorActive = false
-  const interaction = createSnapInteraction(engine, indicator, snapRadius, () => indicatorActive)
+  const interaction = createSnapInteraction(
+    engine,
+    indicator,
+    snapRadius,
+    () => indicatorActive
+  )
 
   map.addInteraction(interaction)
   interaction.setActive(false) // matches reducer initial state: snap: false
@@ -55,7 +60,7 @@ export const createSnapManager = (map, snapLayers, colors, snapRadius) => {
      * @param {Coordinate} coord
      * @returns {Coordinate}
      */
-    apply (coord) {
+    apply(coord) {
       if (!active) {
         return coord
       }
@@ -68,12 +73,12 @@ export const createSnapManager = (map, snapLayers, colors, snapRadius) => {
       return coord
     },
 
-    hideIndicator () {
+    hideIndicator() {
       indicator.hide()
     },
 
     /** @param {boolean} value */
-    setIndicatorActive (value) {
+    setIndicatorActive(value) {
       indicatorActive = value
       if (!value) {
         indicator.hide()
@@ -81,7 +86,7 @@ export const createSnapManager = (map, snapLayers, colors, snapRadius) => {
     },
 
     /** @param {boolean} value */
-    setActive (value) {
+    setActive(value) {
       active = value
       interaction.setActive(value)
       if (!value) {
@@ -93,8 +98,10 @@ export const createSnapManager = (map, snapLayers, colors, snapRadius) => {
      * @param {SnapLayer[] | null} [layers] - the layers to snap to; null or undefined restores the
      *   configured ones
      */
-    setSnapLayers (layers) {
-      engine.setLayers(layers === null || layers === undefined ? snapLayers : layers)
+    setSnapLayers(layers) {
+      engine.setLayers(
+        layers === null || layers === undefined ? snapLayers : layers
+      )
     },
 
     /**
@@ -103,17 +110,17 @@ export const createSnapManager = (map, snapLayers, colors, snapRadius) => {
      * Call after each changeMode() so the interaction always runs before
      * the newly added Draw or Modify interaction.
      */
-    reattach () {
+    reattach() {
       map.removeInteraction(interaction)
       map.addInteraction(interaction)
     },
 
     /** @param {DrawColors} newColors */
-    updateColors (newColors) {
+    updateColors(newColors) {
       indicator.updateColors(newColors)
     },
 
-    destroy () {
+    destroy() {
       map.removeInteraction(interaction)
       indicator.remove()
     }

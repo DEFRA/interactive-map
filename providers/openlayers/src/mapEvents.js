@@ -56,7 +56,15 @@ const MOVE_THROTTLE_TIME = 10
 const DRAG_TOLERANCE = 6
 
 /** @param {MoveEventsOptions} options */
-function attachMoveEvents ({ map, view, emit, eventBus, events, on, debouncers }) {
+function attachMoveEvents({
+  map,
+  view,
+  emit,
+  eventBus,
+  events,
+  on,
+  debouncers
+}) {
   let moving = false
 
   const emitMoveEnd = debounce(() => {
@@ -85,27 +93,35 @@ function attachMoveEvents ({ map, view, emit, eventBus, events, on, debouncers }
 }
 
 /** @param {Pick<MoveEventsOptions, 'map' | 'eventBus' | 'events' | 'on'>} options */
-function attachClickEvents ({ map, eventBus, events, on }) {
+function attachClickEvents({ map, eventBus, events, on }) {
   /** @type {Pixel | null} */
   let pointerDownPixel = null
 
-  on(map, 'pointerdown', /** @param {MapBrowserEvent} e */ (e) => {
-    pointerDownPixel = e.pixel
-  })
-
-  on(map, 'click', /** @param {MapBrowserEvent} e */ (e) => {
-    if (pointerDownPixel) {
-      const dx = e.pixel[0] - pointerDownPixel[0]
-      const dy = e.pixel[1] - pointerDownPixel[1]
-      if (Math.hypot(dx, dy) > DRAG_TOLERANCE) {
-        return
-      }
+  on(
+    map,
+    'pointerdown',
+    /** @param {MapBrowserEvent} e */ (e) => {
+      pointerDownPixel = e.pixel
     }
-    eventBus.emit(events.MAP_CLICK, {
-      point: { x: e.pixel[0], y: e.pixel[1] },
-      coords: e.coordinate
-    })
-  })
+  )
+
+  on(
+    map,
+    'click',
+    /** @param {MapBrowserEvent} e */ (e) => {
+      if (pointerDownPixel) {
+        const dx = e.pixel[0] - pointerDownPixel[0]
+        const dy = e.pixel[1] - pointerDownPixel[1]
+        if (Math.hypot(dx, dy) > DRAG_TOLERANCE) {
+          return
+        }
+      }
+      eventBus.emit(events.MAP_CLICK, {
+        point: { x: e.pixel[0], y: e.pixel[1] },
+        coords: e.coordinate
+      })
+    }
+  )
 }
 
 /**
@@ -114,7 +130,7 @@ function attachClickEvents ({ map, eventBus, events, on }) {
  * @param {MapEventsOptions} options
  * @returns {{ setSource: (newSource: Source) => void, remove: () => void }}
  */
-export function attachMapEvents ({
+export function attachMapEvents({
   map,
   source,
   events,
@@ -177,7 +193,10 @@ export function attachMapEvents ({
     }
   }
 
-  const emitDataChange = debounce(() => emit(events.MAP_DATA_CHANGE), DEBOUNCE_IDLE_TIME)
+  const emitDataChange = debounce(
+    () => emit(events.MAP_DATA_CHANGE),
+    DEBOUNCE_IDLE_TIME
+  )
   debouncers.push(emitDataChange)
 
   /** @param {Source} newSource */
@@ -186,13 +205,23 @@ export function attachMapEvents ({
       return
     }
 
-    sourceListeners.forEach(([target, type, handler]) => target.un(type, handler))
+    sourceListeners.forEach(([target, type, handler]) =>
+      target.un(type, handler)
+    )
     sourceListeners = []
     onSource(newSource, 'tileloadend', emitLoaded)
     onSource(newSource, 'tileloadend', emitDataChange)
   }
 
-  attachMoveEvents({ map, view: map.getView(), emit, eventBus, events, on, debouncers })
+  attachMoveEvents({
+    map,
+    view: map.getView(),
+    emit,
+    eventBus,
+    events,
+    on,
+    debouncers
+  })
   setSource(source)
   map.once('rendercomplete', () => emit(events.MAP_FIRST_IDLE))
   attachClickEvents({ map, eventBus, events, on })
@@ -201,11 +230,13 @@ export function attachMapEvents ({
 
   return {
     setSource,
-    remove () {
+    remove() {
       destroyed = true
-      debouncers.forEach(d => d.cancel())
+      debouncers.forEach((d) => d.cancel())
       listeners.forEach(([target, type, handler]) => target.un(type, handler))
-      sourceListeners.forEach(([target, type, handler]) => target.un(type, handler))
+      sourceListeners.forEach(([target, type, handler]) =>
+        target.un(type, handler)
+      )
     }
   }
 }

@@ -31,8 +31,12 @@ const makeAdapter = (overrides = {}) => ({
 const makeEventBus = () => {
   const handlers = {}
   return {
-    on: jest.fn((event, handler) => { handlers[event] = handler }),
-    requestOnce: jest.fn((event, handler) => { handlers[event] = handler }),
+    on: jest.fn((event, handler) => {
+      handlers[event] = handler
+    }),
+    requestOnce: jest.fn((event, handler) => {
+      handlers[event] = handler
+    }),
     emitWhenRequested: jest.fn(() => () => {}),
     off: jest.fn(),
     emit: jest.fn(),
@@ -79,11 +83,15 @@ describe('initialiseDatasets', () => {
   it('attaches adapter.createDataset to datasetRegistry when provided', () => {
     const args = makeArgs()
     initialiseDatasets(args)
-    expect(datasetRegistry.attachCreateDataset).toHaveBeenCalledWith(args.adapter.createDataset)
+    expect(datasetRegistry.attachCreateDataset).toHaveBeenCalledWith(
+      args.adapter.createDataset
+    )
   })
 
   it('does not call attachCreateDataset when adapter has no createDataset', () => {
-    const args = makeArgs({ adapter: makeAdapter({ createDataset: undefined }) })
+    const args = makeArgs({
+      adapter: makeAdapter({ createDataset: undefined })
+    })
     initialiseDatasets(args)
     expect(datasetRegistry.attachCreateDataset).not.toHaveBeenCalled()
   })
@@ -92,19 +100,27 @@ describe('initialiseDatasets', () => {
     const globals = { opacity: 0.8 }
     const args = makeArgs({ pluginConfig: { datasets: [], globals } })
     initialiseDatasets(args)
-    expect(args.dispatch).toHaveBeenCalledWith({ type: 'SET_GLOBAL_STATE', payload: globals })
+    expect(args.dispatch).toHaveBeenCalledWith({
+      type: 'SET_GLOBAL_STATE',
+      payload: globals
+    })
   })
 
   it('does not dispatch SET_GLOBAL_STATE when pluginConfig.globals is absent', () => {
     const args = makeArgs()
     initialiseDatasets(args)
-    expect(args.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'SET_GLOBAL_STATE' }))
+    expect(args.dispatch).not.toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'SET_GLOBAL_STATE' })
+    )
   })
 
   it('registers MAP_SET_STYLE event listeners', () => {
     const args = makeArgs()
     initialiseDatasets(args)
-    expect(args.eventBus.on).toHaveBeenCalledWith('map:sizeChange', expect.any(Function))
+    expect(args.eventBus.on).toHaveBeenCalledWith(
+      'map:sizeChange',
+      expect.any(Function)
+    )
   })
 
   describe('after adapter.init resolves', () => {
@@ -112,7 +128,9 @@ describe('initialiseDatasets', () => {
       const args = makeArgs()
       initialiseDatasets(args)
       await Promise.resolve() // flush microtask
-      expect(args.dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: 'SET_DATASETS' }))
+      expect(args.dispatch).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'SET_DATASETS' })
+      )
     })
 
     it('emits datasets:ready', async () => {
@@ -131,21 +149,27 @@ describe('initialiseDatasets', () => {
         hasDynamicGeoJSON: true,
         dynamicGeoJSON: { url: 'http://example.com/geojson', idProperty: 'id' }
       }
-      datasetRegistry.forEachDataset.mockImplementation(cb => cb(dynamicDataset))
+      datasetRegistry.forEachDataset.mockImplementation((cb) =>
+        cb(dynamicDataset)
+      )
 
       const args = makeArgs()
       initialiseDatasets(args)
       await Promise.resolve()
 
-      expect(createDynamicSource).toHaveBeenCalledWith(expect.objectContaining({
-        dynamicGeoJSON: dynamicDataset.dynamicGeoJSON,
-        mapProvider: args.mapProvider
-      }))
+      expect(createDynamicSource).toHaveBeenCalledWith(
+        expect.objectContaining({
+          dynamicGeoJSON: dynamicDataset.dynamicGeoJSON,
+          mapProvider: args.mapProvider
+        })
+      )
     })
 
     it('does not create dynamic sources for datasets without dynamicGeoJSON', async () => {
       const nonDynamicDataset = { id: 'roads', hasDynamicGeoJSON: false }
-      datasetRegistry.forEachDataset.mockImplementation(cb => cb(nonDynamicDataset))
+      datasetRegistry.forEachDataset.mockImplementation((cb) =>
+        cb(nonDynamicDataset)
+      )
 
       const args = makeArgs()
       initialiseDatasets(args)
@@ -161,12 +185,17 @@ describe('initialiseDatasets', () => {
 describe('adapter failure', () => {
   it('logs an error and does not emit datasets:ready when adapter.init fails', async () => {
     const error = new Error('init failed')
-    const args = makeArgs({ adapter: makeAdapter({ init: jest.fn().mockRejectedValue(error) }) })
+    const args = makeArgs({
+      adapter: makeAdapter({ init: jest.fn().mockRejectedValue(error) })
+    })
     initialiseDatasets(args)
     await Promise.resolve()
     await Promise.resolve()
 
-    expect(logger.error).toHaveBeenCalledWith('[datasets] failed to add the datasets to the map', error)
+    expect(logger.error).toHaveBeenCalledWith(
+      '[datasets] failed to add the datasets to the map',
+      error
+    )
     expect(args.eventBus.emit).not.toHaveBeenCalledWith('datasets:ready')
   })
 })
@@ -183,12 +212,19 @@ describe('event handlers', () => {
 
   it('logs an error when adapter.onMapSizeChange fails', async () => {
     const error = new Error('resize failed')
-    const args = makeArgs({ adapter: makeAdapter({ onMapSizeChange: jest.fn().mockRejectedValue(error) }) })
+    const args = makeArgs({
+      adapter: makeAdapter({
+        onMapSizeChange: jest.fn().mockRejectedValue(error)
+      })
+    })
     initialiseDatasets(args)
     args.eventBus._handlers['map:sizeChange']()
     await Promise.resolve()
 
-    expect(logger.error).toHaveBeenCalledWith('[datasets] failed to update the datasets for the new map size', error)
+    expect(logger.error).toHaveBeenCalledWith(
+      '[datasets] failed to update the datasets for the new map size',
+      error
+    )
   })
 })
 
@@ -199,17 +235,22 @@ describe('returned API', () => {
     const args = makeArgs()
     const instance = initialiseDatasets(args)
     instance.remove()
-    expect(args.eventBus.off).toHaveBeenCalledWith('map:sizeChange', expect.any(Function))
+    expect(args.eventBus.off).toHaveBeenCalledWith(
+      'map:sizeChange',
+      expect.any(Function)
+    )
     expect(args.adapter.destroy).toHaveBeenCalled()
   })
 
   it('remove() destroys all dynamic sources', async () => {
     const mockSource = { destroy: jest.fn() }
     createDynamicSource.mockReturnValue(mockSource)
-    const mockDataset = { id: 'parcels', hasDynamicGeoJSON: true, dynamicGeoJSON: { url: 'http://x.com', idProperty: 'id' } }
-    datasetRegistry.forEachDataset.mockImplementation(cb =>
-      cb(mockDataset)
-    )
+    const mockDataset = {
+      id: 'parcels',
+      hasDynamicGeoJSON: true,
+      dynamicGeoJSON: { url: 'http://x.com', idProperty: 'id' }
+    }
+    datasetRegistry.forEachDataset.mockImplementation((cb) => cb(mockDataset))
 
     const args = makeArgs()
     const instance = initialiseDatasets(args)
@@ -223,15 +264,19 @@ describe('returned API', () => {
 // ─── onUpdate and onChange callbacks ──────────────────────────────────────────
 
 describe('onUpdate and onChange callbacks', () => {
-  it('pass a dynamic source\'s full data to adapter.setData, and its changes to adapter.updateData', async () => {
+  it("pass a dynamic source's full data to adapter.setData, and its changes to adapter.updateData", async () => {
     const mockSource = { destroy: jest.fn() }
     let callbacks
     createDynamicSource.mockImplementation(({ onUpdate, onChange }) => {
       callbacks = { onUpdate, onChange }
       return mockSource
     })
-    const mockDataset = { id: 'parcels', hasDynamicGeoJSON: true, dynamicGeoJSON: {} }
-    datasetRegistry.forEachDataset.mockImplementation(cb => cb(mockDataset))
+    const mockDataset = {
+      id: 'parcels',
+      hasDynamicGeoJSON: true,
+      dynamicGeoJSON: {}
+    }
+    datasetRegistry.forEachDataset.mockImplementation((cb) => cb(mockDataset))
 
     const args = makeArgs()
     initialiseDatasets(args)
@@ -257,7 +302,9 @@ describe('menu:state request', () => {
     const menuStateRef = { current: { menuState: { timeframe: 'present' } } }
     args.eventBus._handlers['menu:state'](menuStateRef)
 
-    expect(datasetRegistry.attachMenuStateRef).toHaveBeenCalledWith(menuStateRef)
+    expect(datasetRegistry.attachMenuStateRef).toHaveBeenCalledWith(
+      menuStateRef
+    )
   })
 })
 
@@ -271,7 +318,9 @@ describe('menu:changed handler', () => {
     const menuState = { items: [{ id: 'roads', visible: true }] }
     args.eventBus._handlers['menu:changed'](menuState)
 
-    expect(datasetRegistry.invalidateKeyItemsOnMenuStateChange).toHaveBeenCalledWith(menuState)
+    expect(
+      datasetRegistry.invalidateKeyItemsOnMenuStateChange
+    ).toHaveBeenCalledWith(menuState)
     expect(args.adapter.applyGlobalVisibility).toHaveBeenCalled()
   })
 })

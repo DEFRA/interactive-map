@@ -4,7 +4,20 @@ import { recheckGeometry } from './api/recheckGeometry.js'
 
 jest.useFakeTimers()
 
-const DRAW_EVENTS = ['create', 'editfinish', 'cancel', 'vertexselection', 'vertexchange', 'undochange', 'update', 'geometrychange', 'placementblocked', 'validitychange', 'canplacechange', 'interfacetypechange']
+const DRAW_EVENTS = [
+  'create',
+  'editfinish',
+  'cancel',
+  'vertexselection',
+  'vertexchange',
+  'undochange',
+  'update',
+  'geometrychange',
+  'placementblocked',
+  'validitychange',
+  'canplacechange',
+  'interfacetypechange'
+]
 
 const setup = (overrides = {}) => {
   const draw = {
@@ -26,21 +39,58 @@ const setup = (overrides = {}) => {
     off: jest.fn()
   }
   const dispatch = jest.fn()
-  const pluginState = { dispatch, feature: { id: 'F' }, tempFeature: { id: 'T' }, snap: false, ...overrides.pluginState }
+  const pluginState = {
+    dispatch,
+    feature: { id: 'F' },
+    tempFeature: { id: 'T' },
+    snap: false,
+    ...overrides.pluginState
+  }
   const mapProvider = { draw }
   const eventBus = { emit: jest.fn() }
   const hints = { show: jest.fn() }
   const announce = jest.fn()
-  const buttonConfig = { drawDone: {}, drawCancel: {}, drawUndo: {}, drawDeletePoint: {}, drawSnap: {}, ...overrides.buttonConfig }
-  const appState = { layoutRefs: { viewportRef: { current: 'viewport' } }, interfaceType: 'mouse' }
+  const buttonConfig = {
+    drawDone: {},
+    drawCancel: {},
+    drawUndo: {},
+    drawDeletePoint: {},
+    drawSnap: {},
+    ...overrides.buttonConfig
+  }
+  const appState = {
+    layoutRefs: { viewportRef: { current: 'viewport' } },
+    interfaceType: 'mouse'
+  }
   const appConfig = { id: 'app' }
   const mapState = { mapSizeScale: 1.5 }
 
-  const detach = attachEvents({ appState, appConfig, mapState, pluginState, mapProvider, buttonConfig, eventBus, hints, announce })
-  return { draw, dispatch, pluginState, mapProvider, eventBus, hints, announce, buttonConfig, detach }
+  const detach = attachEvents({
+    appState,
+    appConfig,
+    mapState,
+    pluginState,
+    mapProvider,
+    buttonConfig,
+    eventBus,
+    hints,
+    announce
+  })
+  return {
+    draw,
+    dispatch,
+    pluginState,
+    mapProvider,
+    eventBus,
+    hints,
+    announce,
+    buttonConfig,
+    detach
+  }
 }
 
-const drawHandler = (draw, event) => draw.on.mock.calls.find(([name]) => name === event)[1]
+const drawHandler = (draw, event) =>
+  draw.on.mock.calls.find(([name]) => name === event)[1]
 
 beforeEach(() => jest.clearAllTimers())
 
@@ -62,7 +112,9 @@ describe('attachEvents – wiring', () => {
   })
 
   test('tolerates missing optional buttons', () => {
-    const { buttonConfig, detach } = setup({ buttonConfig: { drawDeletePoint: undefined, drawSnap: undefined } })
+    const { buttonConfig, detach } = setup({
+      buttonConfig: { drawDeletePoint: undefined, drawSnap: undefined }
+    })
     expect(typeof buttonConfig.drawDone.onClick).toBe('function')
     expect(() => detach()).not.toThrow()
   })
@@ -72,7 +124,10 @@ describe('button handlers', () => {
   test('done finishes without resetting snap', () => {
     const { buttonConfig, draw, dispatch } = setup()
     buttonConfig.drawDone.onClick()
-    expect(dispatch).not.toHaveBeenCalledWith({ type: 'SET_SNAP', payload: false })
+    expect(dispatch).not.toHaveBeenCalledWith({
+      type: 'SET_SNAP',
+      payload: false
+    })
     expect(draw.setSnapEnabled).not.toHaveBeenCalledWith(false)
     expect(draw.done).toHaveBeenCalled()
   })
@@ -87,7 +142,10 @@ describe('button handlers', () => {
     expect(draw.add).toHaveBeenCalledWith({ id: 'F' })
     expect(draw.cancel).toHaveBeenCalled()
     expect(dispatch).toHaveBeenCalledWith({ type: 'SET_MODE', payload: null })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_FEATURE', payload: { feature: null, tempFeature: null } })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_FEATURE',
+      payload: { feature: null, tempFeature: null }
+    })
     expect(eventBus.emit).toHaveBeenCalledWith('draw:cancelled', { id: 'F' })
     expect(mapProvider.activeMoveTarget).toBeNull()
   })
@@ -122,7 +180,9 @@ describe('button handlers', () => {
   })
 
   test('snap toggles state and syncs the adapter', () => {
-    const { buttonConfig, draw, dispatch } = setup({ pluginState: { snap: false } })
+    const { buttonConfig, draw, dispatch } = setup({
+      pluginState: { snap: false }
+    })
     buttonConfig.drawSnap.onClick()
     expect(dispatch).toHaveBeenCalledWith({ type: 'TOGGLE_SNAP' })
     expect(draw.setSnapEnabled).toHaveBeenCalledWith(true)
@@ -134,7 +194,10 @@ describe('draw event handlers', () => {
     const { draw, dispatch, eventBus } = setup()
     drawHandler(draw, 'create')({ id: 'new' })
 
-    expect(dispatch).not.toHaveBeenCalledWith({ type: 'SET_SNAP', payload: false })
+    expect(dispatch).not.toHaveBeenCalledWith({
+      type: 'SET_SNAP',
+      payload: false
+    })
     expect(dispatch).toHaveBeenCalledWith({ type: 'SET_MODE', payload: null })
     expect(eventBus.emit).toHaveBeenCalledWith('draw:created', { id: 'new' })
 
@@ -152,13 +215,33 @@ describe('draw event handlers', () => {
 
   test('re-opens an invalid finished shape in edit mode instead of creating it', () => {
     const { draw, eventBus, hints } = setup()
-    const bowtie = { id: 'bad', type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[0, 0], [1, 1], [1, 0], [0, 1], [0, 0]]] } }
+    const bowtie = {
+      id: 'bad',
+      type: 'Feature',
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [0, 0],
+            [1, 1],
+            [1, 0],
+            [0, 1],
+            [0, 0]
+          ]
+        ]
+      }
+    }
     drawHandler(draw, 'create')(bowtie)
     expect(eventBus.emit).not.toHaveBeenCalledWith('draw:created', bowtie)
-    expect(eventBus.emit).toHaveBeenCalledWith('draw:geometryinvalid', expect.objectContaining({ reason: expect.stringMatching(/intersect/i) }))
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      'draw:geometryinvalid',
+      expect.objectContaining({ reason: expect.stringMatching(/intersect/i) })
+    )
     expect(hints.show).toHaveBeenCalledWith(expect.stringMatching(/intersect/i))
     jest.runAllTimers()
-    const editCall = draw.changeMode.mock.calls.find(([mode]) => mode === 'edit_vertex')
+    const editCall = draw.changeMode.mock.calls.find(
+      ([mode]) => mode === 'edit_vertex'
+    )
     expect(editCall[1]).toEqual(expect.objectContaining({ featureId: 'bad' }))
     // the wired getSnapEnabled option delegates to the adapter
     editCall[1].getSnapEnabled()
@@ -168,7 +251,22 @@ describe('draw event handlers', () => {
   test('edit finish of a drawn-then-fixed shape reports as a creation', () => {
     const { draw, eventBus } = setup()
     // An invalid finished shape is re-opened for fixing (marks it as a pending creation)…
-    const bowtie = { id: 'bad', type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[0, 0], [1, 1], [1, 0], [0, 1], [0, 0]]] } }
+    const bowtie = {
+      id: 'bad',
+      type: 'Feature',
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [0, 0],
+            [1, 1],
+            [1, 0],
+            [0, 1],
+            [0, 0]
+          ]
+        ]
+      }
+    }
     drawHandler(draw, 'create')(bowtie)
     jest.runAllTimers()
     // …so when its edit finishes, it reports as a creation, exactly once.
@@ -186,8 +284,13 @@ describe('draw event handlers', () => {
   test('vertexselection dispatches, emits, and claims mapProvider.activeMoveTarget for MapControls', () => {
     const { draw, dispatch, eventBus, mapProvider } = setup()
     drawHandler(draw, 'vertexselection')({ index: 2 })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_SELECTED_VERTEX_INDEX', payload: { index: 2 } })
-    expect(eventBus.emit).toHaveBeenCalledWith('draw:vertexselection', { index: 2 })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_SELECTED_VERTEX_INDEX',
+      payload: { index: 2 }
+    })
+    expect(eventBus.emit).toHaveBeenCalledWith('draw:vertexselection', {
+      index: 2
+    })
     expect(mapProvider.activeMoveTarget).toMatchObject({ label: 'vertex' })
 
     mapProvider.activeMoveTarget.move(1, 0, true)
@@ -205,14 +308,20 @@ describe('draw event handlers', () => {
     const { draw, dispatch, mapProvider } = setup()
     drawHandler(draw, 'vertexselection')({ index: 2 })
     drawHandler(draw, 'vertexchange')({ numVertices: 5 })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_SELECTED_VERTEX_INDEX', payload: { index: -1, numVertices: 5 } })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_SELECTED_VERTEX_INDEX',
+      payload: { index: -1, numVertices: 5 }
+    })
     expect(mapProvider.activeMoveTarget).toBeNull()
   })
 
   test('undochange dispatches the stack length', () => {
     const { draw, dispatch } = setup()
     drawHandler(draw, 'undochange')(4)
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_UNDO_STACK_LENGTH', payload: 4 })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_UNDO_STACK_LENGTH',
+      payload: 4
+    })
   })
 
   test('update emits draw:updated', () => {
@@ -225,138 +334,292 @@ describe('draw event handlers', () => {
 describe('geometrychange validation', () => {
   const squareFeature = {
     type: 'Feature',
-    geometry: { type: 'Polygon', coordinates: [[[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]]] }
+    geometry: {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [0, 0],
+          [0, 1],
+          [1, 1],
+          [1, 0],
+          [0, 0]
+        ]
+      ]
+    }
   }
   const bowtieFeature = {
     type: 'Feature',
-    geometry: { type: 'Polygon', coordinates: [[[0, 0], [1, 1], [1, 0], [0, 1], [0, 0]]] }
+    geometry: {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [0, 0],
+          [1, 1],
+          [1, 0],
+          [0, 1],
+          [0, 0]
+        ]
+      ]
+    }
   }
   const collinearFeature = {
     type: 'Feature',
-    geometry: { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [2, 0], [0, 0]]] }
+    geometry: {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [0, 0],
+          [1, 0],
+          [2, 0],
+          [0, 0]
+        ]
+      ]
+    }
   }
   const partDrawnFeature = {
     type: 'Feature',
-    geometry: { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [0, 0]]] }
+    geometry: {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [0, 0],
+          [1, 0],
+          [0, 0]
+        ]
+      ]
+    }
   }
 
   test('ignores preview payloads that carry no phase', () => {
     const { draw, dispatch } = setup()
-    drawHandler(draw, 'geometrychange')({ coordinates: [[0, 0], [1, 1]] })
-    expect(dispatch).not.toHaveBeenCalledWith({ type: 'SET_VALIDATION_STATUS', payload: expect.anything() })
+    drawHandler(
+      draw,
+      'geometrychange'
+    )({
+      coordinates: [
+        [0, 0],
+        [1, 1]
+      ]
+    })
+    expect(dispatch).not.toHaveBeenCalledWith({
+      type: 'SET_VALIDATION_STATUS',
+      payload: expect.anything()
+    })
   })
 
   test('opens the gate for a valid geometry', () => {
     const { draw, dispatch } = setup()
-    drawHandler(draw, 'geometrychange')({ feature: squareFeature, phase: 'change', vertexIndex: 3 })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_VALIDATION_STATUS', payload: 'valid' })
+    drawHandler(
+      draw,
+      'geometrychange'
+    )({ feature: squareFeature, phase: 'change', vertexIndex: 3 })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_VALIDATION_STATUS',
+      payload: 'valid'
+    })
   })
 
   test('gates a self-intersecting shape while drawing', () => {
     const { draw, dispatch, eventBus, hints } = setup()
-    drawHandler(draw, 'geometrychange')({ feature: bowtieFeature, phase: 'change', vertexIndex: 3 })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_VALIDATION_STATUS', payload: 'invalid' })
+    drawHandler(
+      draw,
+      'geometrychange'
+    )({ feature: bowtieFeature, phase: 'change', vertexIndex: 3 })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_VALIDATION_STATUS',
+      payload: 'invalid'
+    })
     expect(draw.setCanFinish).toHaveBeenCalledWith(false)
-    expect(eventBus.emit).toHaveBeenCalledWith('draw:geometryinvalid', expect.objectContaining({ reason: expect.stringMatching(/intersect/i) }))
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      'draw:geometryinvalid',
+      expect.objectContaining({ reason: expect.stringMatching(/intersect/i) })
+    )
     expect(hints.show).toHaveBeenCalledWith(expect.stringMatching(/intersect/i))
   })
 
   test('gates a part-drawn shape below the minimum vertex count, but skips the hint — an incomplete shape is expected, not a mistake', () => {
     const { draw, dispatch, eventBus, hints } = setup()
-    drawHandler(draw, 'geometrychange')({ feature: partDrawnFeature, phase: 'change', vertexIndex: 1 })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_VALIDATION_STATUS', payload: 'invalid' })
-    expect(eventBus.emit).toHaveBeenCalledWith('draw:geometryinvalid', expect.objectContaining({ reason: expect.stringMatching(/at least 3 points/) }))
+    drawHandler(
+      draw,
+      'geometrychange'
+    )({ feature: partDrawnFeature, phase: 'change', vertexIndex: 1 })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_VALIDATION_STATUS',
+      payload: 'invalid'
+    })
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      'draw:geometryinvalid',
+      expect.objectContaining({
+        reason: expect.stringMatching(/at least 3 points/)
+      })
+    )
     expect(hints.show).not.toHaveBeenCalled()
   })
 
   test('gates a zero-area shape while drawing', () => {
     const { draw, dispatch } = setup()
-    drawHandler(draw, 'geometrychange')({ feature: collinearFeature, phase: 'change', vertexIndex: 2 })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_VALIDATION_STATUS', payload: 'invalid' })
+    drawHandler(
+      draw,
+      'geometrychange'
+    )({ feature: collinearFeature, phase: 'change', vertexIndex: 2 })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_VALIDATION_STATUS',
+      payload: 'invalid'
+    })
   })
 
   test('gates a self-intersecting move in edit mode (never reverts)', () => {
     const { draw, dispatch, eventBus } = setup()
     draw.getMode.mockReturnValue('edit_vertex')
-    drawHandler(draw, 'geometrychange')({ feature: bowtieFeature, phase: 'change', vertexIndex: 2 })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_VALIDATION_STATUS', payload: 'invalid' })
-    expect(eventBus.emit).toHaveBeenCalledWith('draw:geometryinvalid', expect.objectContaining({ reason: expect.stringMatching(/intersect/i) }))
+    drawHandler(
+      draw,
+      'geometrychange'
+    )({ feature: bowtieFeature, phase: 'change', vertexIndex: 2 })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_VALIDATION_STATUS',
+      payload: 'invalid'
+    })
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      'draw:geometryinvalid',
+      expect.objectContaining({ reason: expect.stringMatching(/intersect/i) })
+    )
   })
 
   test('keeps a valid edit move (gate open)', () => {
     const { draw, dispatch } = setup()
     draw.getMode.mockReturnValue('edit_vertex')
-    drawHandler(draw, 'geometrychange')({ feature: squareFeature, phase: 'change', vertexIndex: 1 })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_VALIDATION_STATUS', payload: 'valid' })
+    drawHandler(
+      draw,
+      'geometrychange'
+    )({ feature: squareFeature, phase: 'change', vertexIndex: 1 })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_VALIDATION_STATUS',
+      payload: 'valid'
+    })
   })
 
   test('applies the per-session user validator as a gate', () => {
     const { draw, dispatch, eventBus, hints } = setup()
     draw._commitValidator = () => ({ valid: false, reason: 'too big' })
-    drawHandler(draw, 'geometrychange')({ feature: squareFeature, phase: 'change', vertexIndex: 3 })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_VALIDATION_STATUS', payload: 'invalid' })
-    expect(eventBus.emit).toHaveBeenCalledWith('draw:geometryinvalid', expect.objectContaining({ reason: 'too big' }))
+    drawHandler(
+      draw,
+      'geometrychange'
+    )({ feature: squareFeature, phase: 'change', vertexIndex: 3 })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_VALIDATION_STATUS',
+      payload: 'invalid'
+    })
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      'draw:geometryinvalid',
+      expect.objectContaining({ reason: 'too big' })
+    )
     expect(hints.show).toHaveBeenCalledWith('too big')
   })
 
   test('a user validator that vetoes with no reason (plain `false`) still emits, but skips the hint', () => {
     const { draw, dispatch, eventBus, hints } = setup()
     draw._commitValidator = () => false
-    drawHandler(draw, 'geometrychange')({ feature: squareFeature, phase: 'change', vertexIndex: 3 })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_VALIDATION_STATUS', payload: 'invalid' })
-    expect(eventBus.emit).toHaveBeenCalledWith('draw:geometryinvalid', expect.objectContaining({ reason: null }))
+    drawHandler(
+      draw,
+      'geometrychange'
+    )({ feature: squareFeature, phase: 'change', vertexIndex: 3 })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_VALIDATION_STATUS',
+      payload: 'invalid'
+    })
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      'draw:geometryinvalid',
+      expect.objectContaining({ reason: null })
+    )
     expect(hints.show).not.toHaveBeenCalled()
   })
 
   test('drives the invalid stroke from committed validity in edit mode only', () => {
     const { draw } = setup()
     draw.getMode.mockReturnValue('draw_polygon')
-    drawHandler(draw, 'geometrychange')({ feature: bowtieFeature, phase: 'change', vertexIndex: 3 })
+    drawHandler(
+      draw,
+      'geometrychange'
+    )({ feature: bowtieFeature, phase: 'change', vertexIndex: 3 })
     expect(draw.setInvalid).not.toHaveBeenCalled() // draw mode: the adapter's live check owns the stroke
 
     draw.getMode.mockReturnValue('edit_vertex')
-    drawHandler(draw, 'geometrychange')({ feature: bowtieFeature, phase: 'change', vertexIndex: 2 })
+    drawHandler(
+      draw,
+      'geometrychange'
+    )({ feature: bowtieFeature, phase: 'change', vertexIndex: 2 })
     expect(draw.setInvalid).toHaveBeenCalledWith(true)
   })
 
   test('drives the invalid stroke from committed validity in a point edit too', () => {
     const { draw } = setup()
     draw.getMode.mockReturnValue('edit_point')
-    drawHandler(draw, 'geometrychange')({ feature: squareFeature, phase: 'change', vertexIndex: 0 })
+    drawHandler(
+      draw,
+      'geometrychange'
+    )({ feature: squareFeature, phase: 'change', vertexIndex: 0 })
     expect(draw.setInvalid).toHaveBeenCalledWith(false)
   })
 
   test('a live validity flip (edit drag) drives the Done gate alongside the commit check', () => {
     const { draw, dispatch } = setup()
-    drawHandler(draw, 'validitychange')({ valid: false, reason: 'Shape must not intersect itself' })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_PREVIEW_VALID', payload: false })
+    drawHandler(
+      draw,
+      'validitychange'
+    )({ valid: false, reason: 'Shape must not intersect itself' })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_PREVIEW_VALID',
+      payload: false
+    })
 
     drawHandler(draw, 'validitychange')({ valid: true, reason: null })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_PREVIEW_VALID', payload: true })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_PREVIEW_VALID',
+      payload: true
+    })
     // A live flip never writes the commit-level gate, so it can't enable Done while a
     // commit check is still pending or failing.
-    expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'SET_VALIDATION_STATUS' }))
+    expect(dispatch).not.toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'SET_VALIDATION_STATUS' })
+    )
     expect(draw.setCanFinish).not.toHaveBeenCalled()
   })
 
   test('a live placement-veto flip drives the Add point gate', () => {
     const { draw, dispatch } = setup()
-    drawHandler(draw, 'canplacechange')({ canPlace: false, reason: 'outside region' })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_CAN_ADD_POINT', payload: false })
+    drawHandler(
+      draw,
+      'canplacechange'
+    )({ canPlace: false, reason: 'outside region' })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_CAN_ADD_POINT',
+      payload: false
+    })
 
     drawHandler(draw, 'canplacechange')({ canPlace: true, reason: null })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_CAN_ADD_POINT', payload: true })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_CAN_ADD_POINT',
+      payload: true
+    })
   })
 
   test('relays an interface-type change to the public bus', () => {
     const { draw, eventBus } = setup()
     drawHandler(draw, 'interfacetypechange')({ interfaceType: 'keyboard' })
-    expect(eventBus.emit).toHaveBeenCalledWith('draw:interfacetypechange', { interfaceType: 'keyboard' })
+    expect(eventBus.emit).toHaveBeenCalledWith('draw:interfacetypechange', {
+      interfaceType: 'keyboard'
+    })
   })
 
   test('relays a blocked placement to the public bus as draw:geometryinvalid, and as a hint', () => {
     const { draw, eventBus, hints } = setup()
-    const blocked = { phase: 'place', mode: 'draw_polygon', vertexIndex: 2, reason: 'outside region', feature: { type: 'Feature' } }
+    const blocked = {
+      phase: 'place',
+      mode: 'draw_polygon',
+      vertexIndex: 2,
+      reason: 'outside region',
+      feature: { type: 'Feature' }
+    }
     drawHandler(draw, 'placementblocked')(blocked)
     expect(eventBus.emit).toHaveBeenCalledWith('draw:geometryinvalid', blocked)
     expect(hints.show).toHaveBeenCalledWith('outside region')
@@ -367,28 +630,71 @@ describe('geometrychange validation', () => {
     draw.getMode.mockReturnValue('draw_polygon')
     const validator = jest.fn(() => true)
     draw._commitValidator = validator
-    drawHandler(draw, 'geometrychange')({ feature: squareFeature, phase: 'change', vertexIndex: 3 })
+    drawHandler(
+      draw,
+      'geometrychange'
+    )({ feature: squareFeature, phase: 'change', vertexIndex: 3 })
     expect(validator).toHaveBeenCalledWith(
-      { feature: squareFeature, phase: 'change', vertexIndex: 3, mode: 'draw_polygon' },
+      {
+        feature: squareFeature,
+        phase: 'change',
+        vertexIndex: 3,
+        mode: 'draw_polygon'
+      },
       { signal: expect.any(AbortSignal), revision: expect.any(Number) }
     )
   })
 })
 
 describe('async geometry checks', () => {
-  const square = { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]]] } }
-  const otherSquare = { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[0, 0], [0, 2], [2, 2], [2, 0], [0, 0]]] } }
+  const square = {
+    type: 'Feature',
+    geometry: {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [0, 0],
+          [0, 1],
+          [1, 1],
+          [1, 0],
+          [0, 0]
+        ]
+      ]
+    }
+  }
+  const otherSquare = {
+    type: 'Feature',
+    geometry: {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [0, 0],
+          [0, 2],
+          [2, 2],
+          [2, 0],
+          [0, 0]
+        ]
+      ]
+    }
+  }
 
   // A promise the test settles itself, so replies can be made to arrive in any order
   const deferred = () => {
     const handles = {}
-    handles.promise = new Promise((resolve, reject) => Object.assign(handles, { resolve, reject }))
+    handles.promise = new Promise((resolve, reject) =>
+      Object.assign(handles, { resolve, reject })
+    )
     return handles
   }
   const flush = () => Promise.resolve()
-  const commit = (draw, feature, phase = 'change') => drawHandler(draw, 'geometrychange')({ feature, phase, vertexIndex: 0 })
+  const commit = (draw, feature, phase = 'change') =>
+    drawHandler(draw, 'geometrychange')({ feature, phase, vertexIndex: 0 })
   const slow = () => jest.advanceTimersByTime(SLOW_CHECK_MS)
-  const lastStatus = (dispatch) => dispatch.mock.calls.filter(([action]) => action.type === 'SET_VALIDATION_STATUS').map(([action]) => action.payload).pop()
+  const lastStatus = (dispatch) =>
+    dispatch.mock.calls
+      .filter(([action]) => action.type === 'SET_VALIDATION_STATUS')
+      .map(([action]) => action.payload)
+      .pop()
 
   test('marks a check as pending, then applies its result', async () => {
     const { draw, dispatch } = setup()
@@ -412,7 +718,8 @@ describe('async geometry checks', () => {
     const first = deferred()
     const second = deferred()
     draw.getMode.mockReturnValue('edit_vertex')
-    draw._commitValidator = jest.fn()
+    draw._commitValidator = jest
+      .fn()
       .mockReturnValueOnce(first.promise)
       .mockReturnValueOnce(second.promise)
 
@@ -426,14 +733,20 @@ describe('async geometry checks', () => {
     first.resolve({ valid: false, reason: 'overlaps a parcel' })
     await flush()
     expect(lastStatus(dispatch)).toBe('valid')
-    expect(eventBus.emit).not.toHaveBeenCalledWith('draw:geometryinvalid', expect.anything())
+    expect(eventBus.emit).not.toHaveBeenCalledWith(
+      'draw:geometryinvalid',
+      expect.anything()
+    )
   })
 
   test('a new change aborts the previous check', () => {
     const { draw } = setup()
     const signals = []
     draw.getMode.mockReturnValue('edit_vertex')
-    draw._commitValidator = (_event, { signal }) => { signals.push(signal); return new Promise(() => {}) }
+    draw._commitValidator = (_event, { signal }) => {
+      signals.push(signal)
+      return new Promise(() => {})
+    }
 
     commit(draw, square)
     commit(draw, otherSquare)
@@ -444,7 +757,10 @@ describe('async geometry checks', () => {
   test('passes an increasing revision with each change', () => {
     const { draw } = setup()
     const revisions = []
-    draw._commitValidator = (_event, { revision }) => { revisions.push(revision); return true }
+    draw._commitValidator = (_event, { revision }) => {
+      revisions.push(revision)
+      return true
+    }
     commit(draw, square, 'change')
     commit(draw, otherSquare, 'change')
     expect(revisions[1]).toBeGreaterThan(revisions[0])
@@ -462,13 +778,18 @@ describe('async geometry checks', () => {
     await flush()
     expect(lastStatus(dispatch)).toBe('error')
     expect(draw.setCanFinish).toHaveBeenLastCalledWith(false)
-    expect(eventBus.emit).not.toHaveBeenCalledWith('draw:geometryinvalid', expect.anything())
+    expect(eventBus.emit).not.toHaveBeenCalledWith(
+      'draw:geometryinvalid',
+      expect.anything()
+    )
     console.warn.mockRestore()
   })
 
   test('a callback that throws is an error result, not a crash', () => {
     const { draw, dispatch } = setup()
-    draw._commitValidator = () => { throw new Error('boom') }
+    draw._commitValidator = () => {
+      throw new Error('boom')
+    }
     jest.spyOn(console, 'warn').mockImplementation(() => {})
 
     expect(() => commit(draw, square, 'change')).not.toThrow()
@@ -480,7 +801,10 @@ describe('async geometry checks', () => {
     const { draw, dispatch } = setup()
     draw._commitValidator = () => true
     commit(draw, square, 'change')
-    expect(dispatch).not.toHaveBeenCalledWith({ type: 'SET_VALIDATION_STATUS', payload: 'pending' })
+    expect(dispatch).not.toHaveBeenCalledWith({
+      type: 'SET_VALIDATION_STATUS',
+      payload: 'pending'
+    })
     expect(lastStatus(dispatch)).toBe('valid')
   })
 
@@ -488,7 +812,19 @@ describe('async geometry checks', () => {
     const { draw } = setup()
     const validator = jest.fn(() => true)
     draw._commitValidator = validator
-    const partDrawn = { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [0, 0]]] } }
+    const partDrawn = {
+      type: 'Feature',
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [0, 0],
+            [1, 0],
+            [0, 0]
+          ]
+        ]
+      }
+    }
     commit(draw, partDrawn, 'change')
     expect(validator).not.toHaveBeenCalled()
   })
@@ -497,7 +833,10 @@ describe('async geometry checks', () => {
     const { draw, dispatch, buttonConfig } = setup()
     const reply = deferred()
     let signal
-    draw._commitValidator = (_event, ctx) => { signal = ctx.signal; return reply.promise }
+    draw._commitValidator = (_event, ctx) => {
+      signal = ctx.signal
+      return reply.promise
+    }
 
     commit(draw, square, 'change')
     buttonConfig.drawCancel.onClick()
@@ -506,7 +845,9 @@ describe('async geometry checks', () => {
     dispatch.mockClear()
     reply.resolve({ valid: true })
     await flush()
-    expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'SET_VALIDATION_STATUS' }))
+    expect(dispatch).not.toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'SET_VALIDATION_STATUS' })
+    )
   })
 
   test('a commit arriving after the session has ended is ignored', () => {
@@ -523,13 +864,29 @@ describe('async geometry checks', () => {
     const validator = jest.fn(() => true)
     draw._commitValidator = validator
     // A draw-mode commit carries the placed vertices as an open ring
-    const placed = { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[0, 0], [0, 1], [1, 1], [1, 0]]] } }
+    const placed = {
+      type: 'Feature',
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [0, 0],
+            [0, 1],
+            [1, 1],
+            [1, 0]
+          ]
+        ]
+      }
+    }
     commit(draw, placed, 'change')
     expect(validator).toHaveBeenCalledTimes(1)
 
     drawHandler(draw, 'create')({ id: 'new', ...square })
     expect(validator).toHaveBeenCalledTimes(1)
-    expect(eventBus.emit).toHaveBeenCalledWith('draw:created', expect.objectContaining({ id: 'new' }))
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      'draw:created',
+      expect.objectContaining({ id: 'new' })
+    )
   })
 
   test('finishing a different shape checks it with phase create', () => {
@@ -537,7 +894,10 @@ describe('async geometry checks', () => {
     const validator = jest.fn(() => true)
     draw._commitValidator = validator
     drawHandler(draw, 'create')({ id: 'new', ...square })
-    expect(validator).toHaveBeenCalledWith(expect.objectContaining({ phase: 'create' }), expect.anything())
+    expect(validator).toHaveBeenCalledWith(
+      expect.objectContaining({ phase: 'create' }),
+      expect.anything()
+    )
   })
 
   test('a point placed while its check is pending is held, then created once the check passes', async () => {
@@ -545,13 +905,23 @@ describe('async geometry checks', () => {
     const reply = deferred()
     draw.getMode.mockReturnValue('draw_point')
     draw._commitValidator = () => reply.promise
-    const point = { id: 'p1', type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] } }
+    const point = {
+      id: 'p1',
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [0, 0] }
+    }
     draw.get.mockReturnValue(point)
 
     drawHandler(draw, 'create')(point)
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_HOLDING', payload: true })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_HOLDING',
+      payload: true
+    })
     jest.runAllTimers()
-    expect(draw.changeMode).not.toHaveBeenCalledWith('edit_point', expect.anything())
+    expect(draw.changeMode).not.toHaveBeenCalledWith(
+      'edit_point',
+      expect.anything()
+    )
 
     reply.resolve(true)
     await flush()
@@ -563,7 +933,11 @@ describe('async geometry checks', () => {
     const reply = deferred()
     draw.getMode.mockReturnValue('draw_point')
     draw._commitValidator = () => reply.promise
-    const point = { id: 'p1', type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] } }
+    const point = {
+      id: 'p1',
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [0, 0] }
+    }
     draw.get.mockReturnValue(point)
 
     drawHandler(draw, 'create')(point)
@@ -571,20 +945,45 @@ describe('async geometry checks', () => {
     reply.resolve({ valid: false, reason: 'inside another parcel' })
     await flush()
     jest.runAllTimers()
-    expect(draw.changeMode).toHaveBeenCalledWith('edit_point', expect.objectContaining({ featureId: 'p1' }))
-    expect(eventBus.emit).toHaveBeenCalledWith('draw:reopened', expect.objectContaining({ status: 'invalid', reason: 'inside another parcel' }))
+    expect(draw.changeMode).toHaveBeenCalledWith(
+      'edit_point',
+      expect.objectContaining({ featureId: 'p1' })
+    )
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      'draw:reopened',
+      expect.objectContaining({
+        status: 'invalid',
+        reason: 'inside another parcel'
+      })
+    )
   })
 
   test('a point that fails its check reopens in point edit mode', () => {
     const { draw, eventBus } = setup()
     draw.getMode.mockReturnValue('draw_point')
-    draw._commitValidator = () => ({ valid: false, reason: 'inside another parcel' })
-    const point = { id: 'p1', type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] } }
+    draw._commitValidator = () => ({
+      valid: false,
+      reason: 'inside another parcel'
+    })
+    const point = {
+      id: 'p1',
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [0, 0] }
+    }
 
     drawHandler(draw, 'create')(point)
-    expect(eventBus.emit).toHaveBeenCalledWith('draw:geometryinvalid', expect.objectContaining({ reason: 'inside another parcel', phase: 'create' }))
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      'draw:geometryinvalid',
+      expect.objectContaining({
+        reason: 'inside another parcel',
+        phase: 'create'
+      })
+    )
     jest.runAllTimers()
-    expect(draw.changeMode).toHaveBeenCalledWith('edit_point', expect.objectContaining({ featureId: 'p1' }))
+    expect(draw.changeMode).toHaveBeenCalledWith(
+      'edit_point',
+      expect.objectContaining({ featureId: 'p1' })
+    )
   })
 
   describe('screen reader announcements', () => {
@@ -618,16 +1017,24 @@ describe('async geometry checks', () => {
       slow()
       reply.resolve({ valid: false, reason: 'Overlaps a neighbouring parcel' })
       await flush()
-      expect(announce).toHaveBeenLastCalledWith('Overlaps a neighbouring parcel', 'action')
+      expect(announce).toHaveBeenLastCalledWith(
+        'Overlaps a neighbouring parcel',
+        'action'
+      )
       expect(hints.show).toHaveBeenCalledWith('Overlaps a neighbouring parcel')
-      expect(announce.mock.invocationCallOrder.at(-1)).toBeLessThan(hints.show.mock.invocationCallOrder[0])
+      expect(announce.mock.invocationCallOrder.at(-1)).toBeLessThan(
+        hints.show.mock.invocationCallOrder[0]
+      )
     })
 
     test('announces a failure with no reason, and an error', async () => {
       const { draw, announce } = setup()
       const first = deferred()
       const second = deferred()
-      draw._commitValidator = jest.fn().mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
+      draw._commitValidator = jest
+        .fn()
+        .mockReturnValueOnce(first.promise)
+        .mockReturnValueOnce(second.promise)
       jest.spyOn(console, 'warn').mockImplementation(() => {})
 
       commit(draw, square, 'change')
@@ -641,7 +1048,10 @@ describe('async geometry checks', () => {
       second.reject(new Error('503'))
       await flush()
       await flush()
-      expect(announce).toHaveBeenLastCalledWith('Shape could not be checked', 'action')
+      expect(announce).toHaveBeenLastCalledWith(
+        'Shape could not be checked',
+        'action'
+      )
       console.warn.mockRestore()
     })
 
@@ -668,32 +1078,68 @@ describe('async geometry checks', () => {
 
     test('a result\u2019s own announcement replaces draw\u2019s, and its hint', () => {
       const { draw, announce, hints, eventBus } = setup()
-      draw._commitValidator = () => ({ valid: false, reason: 'overlap', announcement: 'Overlaps parcel 12. See the issues panel.' })
+      draw._commitValidator = () => ({
+        valid: false,
+        reason: 'overlap',
+        announcement: 'Overlaps parcel 12. See the issues panel.'
+      })
       commit(draw, square, 'change')
-      expect(announce).toHaveBeenLastCalledWith('Overlaps parcel 12. See the issues panel.', 'action')
+      expect(announce).toHaveBeenLastCalledWith(
+        'Overlaps parcel 12. See the issues panel.',
+        'action'
+      )
       expect(hints.show).not.toHaveBeenCalled()
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:geometryinvalid', expect.objectContaining({ reason: 'overlap', source: 'callback' }))
-      expect(eventBus.emit).not.toHaveBeenCalledWith('draw:geometryinvalid', expect.objectContaining({ announcement: expect.anything() }))
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:geometryinvalid',
+        expect.objectContaining({ reason: 'overlap', source: 'callback' })
+      )
+      expect(eventBus.emit).not.toHaveBeenCalledWith(
+        'draw:geometryinvalid',
+        expect.objectContaining({ announcement: expect.anything() })
+      )
     })
 
     test('an announcement is made for a passing result, and for the edit-start check', () => {
       const { draw, announce } = setup()
-      draw._commitValidator = () => ({ valid: true, announcement: 'Area 2 hectares' })
+      draw._commitValidator = () => ({
+        valid: true,
+        announcement: 'Area 2 hectares'
+      })
       commit(draw, square, 'change')
       expect(announce).toHaveBeenLastCalledWith('Area 2 hectares', 'action')
 
-      draw._commitValidator = () => ({ valid: false, announcement: 'Already overlaps parcel 12' })
+      draw._commitValidator = () => ({
+        valid: false,
+        announcement: 'Already overlaps parcel 12'
+      })
       draw.getMode.mockReturnValue('edit_vertex')
       commit(draw, otherSquare, 'edit-start')
-      expect(announce).toHaveBeenLastCalledWith('Already overlaps parcel 12', 'action')
+      expect(announce).toHaveBeenLastCalledWith(
+        'Already overlaps parcel 12',
+        'action'
+      )
     })
 
     test('a placement veto with an announcement is announced, without a hint', () => {
       const { draw, announce, hints, eventBus } = setup()
-      drawHandler(draw, 'placementblocked')({ feature: square, reason: 'outside', source: 'callback', announcement: 'Outside the holding', phase: 'place', mode: 'draw_polygon', vertexIndex: 0 })
+      drawHandler(
+        draw,
+        'placementblocked'
+      )({
+        feature: square,
+        reason: 'outside',
+        source: 'callback',
+        announcement: 'Outside the holding',
+        phase: 'place',
+        mode: 'draw_polygon',
+        vertexIndex: 0
+      })
       expect(announce).toHaveBeenCalledWith('Outside the holding', 'action')
       expect(hints.show).not.toHaveBeenCalled()
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:geometryinvalid', expect.objectContaining({ reason: 'outside', source: 'callback' }))
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:geometryinvalid',
+        expect.objectContaining({ reason: 'outside', source: 'callback' })
+      )
     })
   })
 
@@ -701,24 +1147,53 @@ describe('async geometry checks', () => {
     const { draw, eventBus } = setup()
     draw._commitValidator = () => ({ valid: false, reason: 'overlap' })
     commit(draw, square, 'change')
-    expect(eventBus.emit).toHaveBeenCalledWith('draw:geometryinvalid', expect.objectContaining({ reason: 'overlap', source: 'callback' }))
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      'draw:geometryinvalid',
+      expect.objectContaining({ reason: 'overlap', source: 'callback' })
+    )
     draw.getMode.mockReturnValue('edit_vertex')
-    const bowtie = { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[0, 0], [1, 1], [1, 0], [0, 1], [0, 0]]] } }
+    const bowtie = {
+      type: 'Feature',
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [0, 0],
+            [1, 1],
+            [1, 0],
+            [0, 1],
+            [0, 0]
+          ]
+        ]
+      }
+    }
     commit(draw, bowtie, 'change')
-    expect(eventBus.emit).toHaveBeenLastCalledWith('draw:geometryinvalid', expect.objectContaining({ source: 'rules' }))
+    expect(eventBus.emit).toHaveBeenLastCalledWith(
+      'draw:geometryinvalid',
+      expect.objectContaining({ source: 'rules' })
+    )
   })
 
   test('reopening emits draw:reopened with the check\u2019s status and reason', () => {
     const { draw, eventBus } = setup()
-    draw._commitValidator = () => ({ valid: false, reason: 'inside another parcel' })
+    draw._commitValidator = () => ({
+      valid: false,
+      reason: 'inside another parcel'
+    })
     draw.get.mockReturnValue({ id: 'new', ...square })
     drawHandler(draw, 'create')({ id: 'new', ...square })
     jest.runAllTimers()
-    expect(eventBus.emit).toHaveBeenCalledWith('draw:reopened', { feature: { id: 'new', ...square }, status: 'invalid', reason: 'inside another parcel' })
+    expect(eventBus.emit).toHaveBeenCalledWith('draw:reopened', {
+      feature: { id: 'new', ...square },
+      status: 'invalid',
+      reason: 'inside another parcel'
+    })
   })
 
   test('cancelling a reopened shape discards it rather than keeping it', () => {
-    const { draw, eventBus, buttonConfig } = setup({ pluginState: { feature: { id: 'new' }, tempFeature: { id: 'new' } } })
+    const { draw, eventBus, buttonConfig } = setup({
+      pluginState: { feature: { id: 'new' }, tempFeature: { id: 'new' } }
+    })
     draw._commitValidator = () => false
     drawHandler(draw, 'create')({ id: 'new', ...square })
     jest.runAllTimers()
@@ -746,7 +1221,10 @@ describe('async geometry checks', () => {
 
       buttonConfig.drawDone.onClick()
       expect(draw.done).not.toHaveBeenCalled()
-      expect(dispatch).toHaveBeenCalledWith({ type: 'SET_HOLDING', payload: true })
+      expect(dispatch).toHaveBeenCalledWith({
+        type: 'SET_HOLDING',
+        payload: true
+      })
 
       // Still waiting once the check is slow, when Done reads "Checking…"
       slow()
@@ -768,7 +1246,10 @@ describe('async geometry checks', () => {
       reply.resolve({ valid: false, reason: 'overlap' })
       await flush()
       expect(draw.done).not.toHaveBeenCalled()
-      expect(dispatch).toHaveBeenLastCalledWith({ type: 'SET_HOLDING', payload: false })
+      expect(dispatch).toHaveBeenLastCalledWith({
+        type: 'SET_HOLDING',
+        payload: false
+      })
       expect(hints.show).toHaveBeenCalledWith('overlap')
     })
 
@@ -781,7 +1262,10 @@ describe('async geometry checks', () => {
       draw._commitValidator = () => true
       commit(draw, otherSquare, 'change')
       expect(draw.done).not.toHaveBeenCalled()
-      expect(dispatch).toHaveBeenLastCalledWith({ type: 'SET_HOLDING', payload: false })
+      expect(dispatch).toHaveBeenLastCalledWith({
+        type: 'SET_HOLDING',
+        payload: false
+      })
     })
 
     test('finishes straight away when the check has already passed', () => {
@@ -802,7 +1286,10 @@ describe('async geometry checks', () => {
       dispatch.mockClear()
       draw._commitValidator = () => true
       commit(draw, otherSquare, 'change')
-      expect(dispatch).not.toHaveBeenCalledWith({ type: 'SET_HOLDING', payload: false })
+      expect(dispatch).not.toHaveBeenCalledWith({
+        type: 'SET_HOLDING',
+        payload: false
+      })
       expect(draw.done).not.toHaveBeenCalled()
     })
 
@@ -823,7 +1310,10 @@ describe('async geometry checks', () => {
       const context = setup()
       context.draw.getMode.mockReturnValue('edit_vertex')
       context.draw._commitValidator = jest.fn(({ phase }) =>
-        phase === 'edit-finish' ? finishCheck() : { valid: true, recheckOnFinish: true })
+        phase === 'edit-finish'
+          ? finishCheck()
+          : { valid: true, recheckOnFinish: true }
+      )
       commit(context.draw, square, 'change')
       return context
     }
@@ -834,8 +1324,17 @@ describe('async geometry checks', () => {
 
       buttonConfig.drawDone.onClick()
       expect(draw._commitValidator).toHaveBeenLastCalledWith(
-        expect.objectContaining({ phase: 'edit-finish', mode: 'edit_vertex', feature: square }), expect.anything())
-      expect(dispatch).toHaveBeenCalledWith({ type: 'SET_HOLDING', payload: true })
+        expect.objectContaining({
+          phase: 'edit-finish',
+          mode: 'edit_vertex',
+          feature: square
+        }),
+        expect.anything()
+      )
+      expect(dispatch).toHaveBeenCalledWith({
+        type: 'SET_HOLDING',
+        payload: true
+      })
       expect(draw.done).not.toHaveBeenCalled()
 
       reply.resolve({ valid: true, recheckOnFinish: true }) // not asked again on the finishing check
@@ -851,10 +1350,16 @@ describe('async geometry checks', () => {
     })
 
     test('stays in edit mode if the finishing check fails', () => {
-      const { draw, dispatch, buttonConfig, hints } = editing(() => ({ valid: false, reason: 'overlap' }))
+      const { draw, dispatch, buttonConfig, hints } = editing(() => ({
+        valid: false,
+        reason: 'overlap'
+      }))
       buttonConfig.drawDone.onClick()
       expect(draw.done).not.toHaveBeenCalled()
-      expect(dispatch).toHaveBeenLastCalledWith({ type: 'SET_HOLDING', payload: false })
+      expect(dispatch).toHaveBeenLastCalledWith({
+        type: 'SET_HOLDING',
+        payload: false
+      })
       expect(hints.show).toHaveBeenCalledWith('overlap')
     })
 
@@ -862,13 +1367,18 @@ describe('async geometry checks', () => {
       const { draw, buttonConfig } = setup()
       draw.getMode.mockReturnValue('edit_vertex')
       const reply = deferred()
-      draw._commitValidator = jest.fn(({ phase }) => (phase === 'edit-finish' ? true : reply.promise))
+      draw._commitValidator = jest.fn(({ phase }) =>
+        phase === 'edit-finish' ? true : reply.promise
+      )
       commit(draw, square, 'change')
       buttonConfig.drawDone.onClick()
 
       reply.resolve({ valid: true, recheckOnFinish: true })
       await flush()
-      expect(draw._commitValidator).toHaveBeenLastCalledWith(expect.objectContaining({ phase: 'edit-finish' }), expect.anything())
+      expect(draw._commitValidator).toHaveBeenLastCalledWith(
+        expect.objectContaining({ phase: 'edit-finish' }),
+        expect.anything()
+      )
       expect(draw.done).toHaveBeenCalledTimes(1)
     })
   })
@@ -890,7 +1400,10 @@ describe('async geometry checks', () => {
       draw._commitValidator = () => new Promise(() => {})
       commit(draw, square, 'change')
       drawHandler(draw, 'create')({ id: 'new', ...square })
-      expect(dispatch).toHaveBeenCalledWith({ type: 'SET_HOLDING', payload: true })
+      expect(dispatch).toHaveBeenCalledWith({
+        type: 'SET_HOLDING',
+        payload: true
+      })
     })
 
     test('holds the shape, then creates it once the check passes', async () => {
@@ -904,14 +1417,20 @@ describe('async geometry checks', () => {
 
       jest.runAllTimers()
       expect(draw.changeMode).toHaveBeenCalledWith('disabled')
-      expect(draw.changeMode).not.toHaveBeenCalledWith('edit_vertex', expect.anything())
+      expect(draw.changeMode).not.toHaveBeenCalledWith(
+        'edit_vertex',
+        expect.anything()
+      )
       expect(lastStatus(dispatch)).toBe('pending')
 
       reply.resolve(true)
       await flush()
       expect(announce).toHaveBeenLastCalledWith('Shape check passed', 'action')
       expect(dispatch).toHaveBeenCalledWith({ type: 'SET_MODE', payload: null })
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:created', { id: 'new', ...square })
+      expect(eventBus.emit).toHaveBeenCalledWith('draw:created', {
+        id: 'new',
+        ...square
+      })
     })
 
     test('reopens a held shape in edit mode when its check fails', async () => {
@@ -927,9 +1446,21 @@ describe('async geometry checks', () => {
       await flush()
       expect(hints.show).toHaveBeenCalledWith('inside another parcel')
       jest.runAllTimers()
-      expect(draw.changeMode).toHaveBeenCalledWith('edit_vertex', expect.objectContaining({ featureId: 'new' }))
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:reopened', expect.objectContaining({ status: 'invalid', reason: 'inside another parcel' }))
-      expect(eventBus.emit).not.toHaveBeenCalledWith('draw:created', expect.anything())
+      expect(draw.changeMode).toHaveBeenCalledWith(
+        'edit_vertex',
+        expect.objectContaining({ featureId: 'new' })
+      )
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:reopened',
+        expect.objectContaining({
+          status: 'invalid',
+          reason: 'inside another parcel'
+        })
+      )
+      expect(eventBus.emit).not.toHaveBeenCalledWith(
+        'draw:created',
+        expect.anything()
+      )
     })
 
     test('cancelling a held shape discards it and drops its check', async () => {
@@ -945,7 +1476,10 @@ describe('async geometry checks', () => {
       expect(draw.delete).toHaveBeenCalledWith('new')
       reply.resolve(true)
       await flush()
-      expect(eventBus.emit).not.toHaveBeenCalledWith('draw:created', expect.anything())
+      expect(eventBus.emit).not.toHaveBeenCalledWith(
+        'draw:created',
+        expect.anything()
+      )
     })
   })
 
@@ -956,7 +1490,12 @@ describe('async geometry checks', () => {
       return context
     }
     // Skips the real check while drawing, as a consumer would
-    const consumer = (check) => jest.fn((event) => (event.phase === 'create' ? check(event) : { valid: true, recheckOnFinish: true }))
+    const consumer = (check) =>
+      jest.fn((event) =>
+        event.phase === 'create'
+          ? check(event)
+          : { valid: true, recheckOnFinish: true }
+      )
 
     test('a finished shape is checked again with phase create', () => {
       const { draw, eventBus } = drawing()
@@ -964,8 +1503,14 @@ describe('async geometry checks', () => {
       commit(draw, square, 'change')
       drawHandler(draw, 'create')({ id: 'new', ...square })
       expect(draw._commitValidator).toHaveBeenCalledTimes(2)
-      expect(draw._commitValidator).toHaveBeenLastCalledWith(expect.objectContaining({ phase: 'create' }), expect.anything())
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:created', expect.objectContaining({ id: 'new' }))
+      expect(draw._commitValidator).toHaveBeenLastCalledWith(
+        expect.objectContaining({ phase: 'create' }),
+        expect.anything()
+      )
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:created',
+        expect.objectContaining({ id: 'new' })
+      )
     })
 
     test('a single async check on create holds the shape, then creates it', async () => {
@@ -975,17 +1520,24 @@ describe('async geometry checks', () => {
       commit(draw, square, 'change')
       drawHandler(draw, 'create')({ id: 'new', ...square })
       jest.runAllTimers()
-      expect(draw.changeMode).not.toHaveBeenCalledWith('edit_vertex', expect.anything())
+      expect(draw.changeMode).not.toHaveBeenCalledWith(
+        'edit_vertex',
+        expect.anything()
+      )
 
       reply.resolve(true)
       await flush()
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:created', expect.objectContaining({ id: 'new' }))
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:created',
+        expect.objectContaining({ id: 'new' })
+      )
     })
 
     test('a pending result that turns out to want a recheck is checked again once it settles', async () => {
       const { draw, eventBus } = drawing()
       const reply = deferred()
-      draw._commitValidator = jest.fn()
+      draw._commitValidator = jest
+        .fn()
         .mockReturnValueOnce(reply.promise) // the last change while drawing, still pending at finish
         .mockReturnValueOnce({ valid: false, reason: 'overlap' }) // the create check
       commit(draw, square, 'change')
@@ -994,17 +1546,29 @@ describe('async geometry checks', () => {
 
       reply.resolve({ valid: true, recheckOnFinish: true })
       await flush()
-      expect(draw._commitValidator).toHaveBeenLastCalledWith(expect.objectContaining({ phase: 'create' }), expect.anything())
+      expect(draw._commitValidator).toHaveBeenLastCalledWith(
+        expect.objectContaining({ phase: 'create' }),
+        expect.anything()
+      )
       jest.runAllTimers()
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:reopened', expect.objectContaining({ status: 'invalid', reason: 'overlap' }))
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:reopened',
+        expect.objectContaining({ status: 'invalid', reason: 'overlap' })
+      )
     })
 
     test('is ignored on the create check itself', () => {
       const { draw, eventBus } = drawing()
-      draw._commitValidator = jest.fn(() => ({ valid: true, recheckOnFinish: true }))
+      draw._commitValidator = jest.fn(() => ({
+        valid: true,
+        recheckOnFinish: true
+      }))
       drawHandler(draw, 'create')({ id: 'new', ...square })
       expect(draw._commitValidator).toHaveBeenCalledTimes(1)
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:created', expect.objectContaining({ id: 'new' }))
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:created',
+        expect.objectContaining({ id: 'new' })
+      )
     })
   })
 
@@ -1022,8 +1586,17 @@ describe('async geometry checks', () => {
       commit(draw, square, 'change')
       drawHandler(draw, 'create')({ id: 'new', ...square })
       expect(draw._commitValidator).toHaveBeenCalledTimes(1)
-      expect(draw._finishValidator).toHaveBeenCalledWith(expect.objectContaining({ phase: 'create', feature: { id: 'new', ...square } }), expect.anything())
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:created', expect.objectContaining({ id: 'new' }))
+      expect(draw._finishValidator).toHaveBeenCalledWith(
+        expect.objectContaining({
+          phase: 'create',
+          feature: { id: 'new', ...square }
+        }),
+        expect.anything()
+      )
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:created',
+        expect.objectContaining({ id: 'new' })
+      )
     })
 
     test('holds the shape while it runs, then reopens it if it fails', async () => {
@@ -1033,12 +1606,18 @@ describe('async geometry checks', () => {
       commit(draw, square, 'change')
       drawHandler(draw, 'create')({ id: 'new', ...square })
       jest.runAllTimers()
-      expect(eventBus.emit).not.toHaveBeenCalledWith('draw:created', expect.anything())
+      expect(eventBus.emit).not.toHaveBeenCalledWith(
+        'draw:created',
+        expect.anything()
+      )
 
       reply.resolve({ valid: false, reason: 'overlap' })
       await flush()
       jest.runAllTimers()
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:reopened', expect.objectContaining({ status: 'invalid', reason: 'overlap' }))
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:reopened',
+        expect.objectContaining({ status: 'invalid', reason: 'overlap' })
+      )
     })
 
     test('runs on Done while editing with phase edit-finish, then finishes the edit if it passes', async () => {
@@ -1049,7 +1628,10 @@ describe('async geometry checks', () => {
       commit(draw, square, 'change')
 
       buttonConfig.drawDone.onClick()
-      expect(draw._finishValidator).toHaveBeenCalledWith(expect.objectContaining({ phase: 'edit-finish', mode: 'edit_vertex' }), expect.anything())
+      expect(draw._finishValidator).toHaveBeenCalledWith(
+        expect.objectContaining({ phase: 'edit-finish', mode: 'edit_vertex' }),
+        expect.anything()
+      )
       expect(draw.done).not.toHaveBeenCalled()
 
       reply.resolve(true)
@@ -1071,7 +1653,10 @@ describe('async geometry checks', () => {
       const { draw, buttonConfig } = drawing()
       draw.getMode.mockReturnValue('edit_vertex')
       let changeSignal
-      draw._commitValidator = (_event, { signal }) => { changeSignal = signal; return new Promise(() => {}) }
+      draw._commitValidator = (_event, { signal }) => {
+        changeSignal = signal
+        return new Promise(() => {})
+      }
       draw._finishValidator = jest.fn(() => true)
       commit(draw, square, 'change')
       buttonConfig.drawDone.onClick()
@@ -1083,25 +1668,54 @@ describe('async geometry checks', () => {
     test('cancels a pending onGeometryChange when a new shape is finished', () => {
       const { draw, eventBus } = drawing()
       let changeSignal
-      draw._commitValidator = (_event, { signal }) => { changeSignal = signal; return new Promise(() => {}) }
+      draw._commitValidator = (_event, { signal }) => {
+        changeSignal = signal
+        return new Promise(() => {})
+      }
       draw._finishValidator = jest.fn(() => true)
       commit(draw, square, 'change')
       drawHandler(draw, 'create')({ id: 'new', ...square })
       expect(changeSignal.aborted).toBe(true)
-      expect(draw._finishValidator).toHaveBeenCalledWith(expect.objectContaining({ phase: 'create' }), expect.anything())
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:created', expect.objectContaining({ id: 'new' }))
+      expect(draw._finishValidator).toHaveBeenCalledWith(
+        expect.objectContaining({ phase: 'create' }),
+        expect.anything()
+      )
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:created',
+        expect.objectContaining({ id: 'new' })
+      )
     })
   })
 
   describe('Done while the next check runs', () => {
-    const canFinish = (dispatch) => dispatch.mock.calls.filter(([action]) => action.type === 'SET_CAN_FINISH').map(([action]) => action.payload).pop()
-    const partDrawn = { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [0, 0]]] } }
+    const canFinish = (dispatch) =>
+      dispatch.mock.calls
+        .filter(([action]) => action.type === 'SET_CAN_FINISH')
+        .map(([action]) => action.payload)
+        .pop()
+    const partDrawn = {
+      type: 'Feature',
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [0, 0],
+            [1, 0],
+            [0, 0]
+          ]
+        ]
+      }
+    }
 
     test('stays disabled while an existing feature’s edit-start check runs, then follows its result', async () => {
       const passing = setup()
       passing.draw.getMode.mockReturnValue('edit_vertex')
       const passes = deferred()
-      getCommitChecks(passing.draw).run({ feature: square, context: { phase: 'edit-start', mode: 'edit_vertex' }, consumerCheck: () => passes.promise })
+      getCommitChecks(passing.draw).run({
+        feature: square,
+        context: { phase: 'edit-start', mode: 'edit_vertex' },
+        consumerCheck: () => passes.promise
+      })
       expect(canFinish(passing.dispatch)).toBe(false)
       expect(passing.draw.setCanFinish).toHaveBeenLastCalledWith(false)
       passes.resolve(true)
@@ -1111,11 +1725,19 @@ describe('async geometry checks', () => {
       const failing = setup()
       failing.draw.getMode.mockReturnValue('edit_vertex')
       const fails = deferred()
-      getCommitChecks(failing.draw).run({ feature: square, context: { phase: 'edit-start', mode: 'edit_vertex' }, consumerCheck: () => fails.promise })
+      getCommitChecks(failing.draw).run({
+        feature: square,
+        context: { phase: 'edit-start', mode: 'edit_vertex' },
+        consumerCheck: () => fails.promise
+      })
       fails.resolve(false)
       await flush()
       // Never enabled on the way to disabled
-      expect(failing.dispatch.mock.calls.filter(([action]) => action.type === 'SET_CAN_FINISH').map(([action]) => action.payload)).toEqual([false, false])
+      expect(
+        failing.dispatch.mock.calls
+          .filter(([action]) => action.type === 'SET_CAN_FINISH')
+          .map(([action]) => action.payload)
+      ).toEqual([false, false])
     })
 
     test('stays disabled after a failed result, and enables only once the next check passes', async () => {
@@ -1139,7 +1761,9 @@ describe('async geometry checks', () => {
     test('stays disabled after an error', () => {
       const { draw, dispatch } = setup()
       jest.spyOn(console, 'warn').mockImplementation(() => {})
-      draw._commitValidator = () => { throw new Error('503') }
+      draw._commitValidator = () => {
+        throw new Error('503')
+      }
       commit(draw, square)
       draw._commitValidator = () => new Promise(() => {})
       commit(draw, otherSquare)
@@ -1234,7 +1858,10 @@ describe('async geometry checks', () => {
     reply.resolve(true)
     await flush()
     expect(lastStatus(dispatch)).toBe('valid')
-    expect(eventBus.emit).toHaveBeenCalledWith('draw:created', expect.objectContaining({ id: 'F' }))
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      'draw:created',
+      expect.objectContaining({ id: 'F' })
+    )
   })
 
   describe('properties from onGeometryFinish', () => {
@@ -1244,7 +1871,12 @@ describe('async geometry checks', () => {
       const { draw } = context
       let stored = { id: 'new', ...square, properties: { landUse: 'arable' } }
       draw.get.mockImplementation(() => stored)
-      draw.setProperties = jest.fn((id, properties) => { stored = { ...stored, properties: { ...stored.properties, ...properties } } })
+      draw.setProperties = jest.fn((id, properties) => {
+        stored = {
+          ...stored,
+          properties: { ...stored.properties, ...properties }
+        }
+      })
       draw._commitValidator = jest.fn(() => undefined)
       return context
     }
@@ -1257,7 +1889,10 @@ describe('async geometry checks', () => {
       commit(draw, square, 'change')
       drawHandler(draw, 'create')(draw.get())
       expect(draw.setProperties).toHaveBeenCalledWith('new', drawrules)
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:created', finishedWith({ landUse: 'arable', ...drawrules }))
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:created',
+        finishedWith({ landUse: 'arable', ...drawrules })
+      )
     })
 
     test('are merged into a held shape once its finishing check passes', async () => {
@@ -1269,24 +1904,34 @@ describe('async geometry checks', () => {
       jest.runAllTimers()
       reply.resolve({ valid: true, properties: drawrules })
       await flush()
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:created', finishedWith({ landUse: 'arable', ...drawrules }))
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:created',
+        finishedWith({ landUse: 'arable', ...drawrules })
+      )
     })
 
     test('are merged into an edited shape before draw:edited, replacing earlier values', () => {
       const { draw, eventBus, buttonConfig } = drawing()
       draw.getMode.mockReturnValue('edit_vertex')
-      draw._finishValidator = () => ({ valid: true, properties: { drawRules: { checked: true } } })
+      draw._finishValidator = () => ({
+        valid: true,
+        properties: { drawRules: { checked: true } }
+      })
       draw.setProperties('new', drawrules)
       commit(draw, square, 'change')
       buttonConfig.drawDone.onClick()
       expect(draw.done).toHaveBeenCalled()
       drawHandler(draw, 'editfinish')(draw.get()) // the adapter's EDIT_FINISH, fired by done()
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:edited', finishedWith({ landUse: 'arable', drawRules: { checked: true } }))
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:edited',
+        finishedWith({ landUse: 'arable', drawRules: { checked: true } })
+      )
     })
 
     test('are merged into a reopened shape that then passes, reported as created', () => {
       const { draw, eventBus, buttonConfig } = drawing()
-      draw._finishValidator = ({ phase }) => (phase === 'create' ? false : { valid: true, properties: drawrules })
+      draw._finishValidator = ({ phase }) =>
+        phase === 'create' ? false : { valid: true, properties: drawrules }
       commit(draw, square, 'change')
       drawHandler(draw, 'create')(draw.get())
       jest.runAllTimers()
@@ -1294,12 +1939,19 @@ describe('async geometry checks', () => {
       commit(draw, square, 'change') // Done stays disabled until the reopened shape is changed
       buttonConfig.drawDone.onClick()
       drawHandler(draw, 'editfinish')(draw.get())
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:created', finishedWith({ landUse: 'arable', ...drawrules }))
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:created',
+        finishedWith({ landUse: 'arable', ...drawrules })
+      )
     })
 
     test('are ignored on a failing result', () => {
       const { draw } = drawing()
-      draw._finishValidator = () => ({ valid: false, reason: 'overlap', properties: drawrules })
+      draw._finishValidator = () => ({
+        valid: false,
+        reason: 'overlap',
+        properties: drawrules
+      })
       commit(draw, square, 'change')
       drawHandler(draw, 'create')(draw.get())
       expect(draw.setProperties).not.toHaveBeenCalled()
@@ -1311,7 +1963,10 @@ describe('async geometry checks', () => {
       commit(draw, square, 'change')
       drawHandler(draw, 'create')(draw.get())
       expect(draw.setProperties).not.toHaveBeenCalled()
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:created', finishedWith({ landUse: 'arable' }))
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:created',
+        finishedWith({ landUse: 'arable' })
+      )
     })
 
     test('are ignored when the finished shape differs from the one checked', () => {
@@ -1320,14 +1975,22 @@ describe('async geometry checks', () => {
       draw._finishValidator = () => ({ valid: true, properties: drawrules })
       commit(draw, square, 'change')
       buttonConfig.drawDone.onClick()
-      drawHandler(draw, 'editfinish')({ id: 'new', ...otherSquare, properties: {} })
+      drawHandler(
+        draw,
+        'editfinish'
+      )({ id: 'new', ...otherSquare, properties: {} })
       expect(draw.setProperties).not.toHaveBeenCalled()
     })
   })
 
   describe('a shape that fails its finishing check can always be finished or cancelled', () => {
-    const canFinish = (dispatch) => dispatch.mock.calls.filter(([action]) => action.type === 'SET_CAN_FINISH').map(([action]) => action.payload).pop()
-    const isGeometryOf = (feature, other) => JSON.stringify(feature.geometry) === JSON.stringify(other.geometry)
+    const canFinish = (dispatch) =>
+      dispatch.mock.calls
+        .filter(([action]) => action.type === 'SET_CAN_FINISH')
+        .map(([action]) => action.payload)
+        .pop()
+    const isGeometryOf = (feature, other) =>
+      JSON.stringify(feature.geometry) === JSON.stringify(other.geometry)
 
     // A new shape whose onGeometryChange passed, finished with the given onGeometryFinish
     const finishNewShape = (onGeometryFinish, overrides) => {
@@ -1344,8 +2007,13 @@ describe('async geometry checks', () => {
     }
 
     test('reopens with Done disabled, which stays disabled while edits fail, then finishes once fixed', () => {
-      const { draw, dispatch, eventBus, buttonConfig } = finishNewShape(({ feature }) => isGeometryOf(feature, otherSquare))
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:reopened', expect.objectContaining({ status: 'invalid' }))
+      const { draw, dispatch, eventBus, buttonConfig } = finishNewShape(
+        ({ feature }) => isGeometryOf(feature, otherSquare)
+      )
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:reopened',
+        expect.objectContaining({ status: 'invalid' })
+      )
       expect(canFinish(dispatch)).toBe(false)
       expect(draw.setInvalid).toHaveBeenLastCalledWith(true)
 
@@ -1359,7 +2027,10 @@ describe('async geometry checks', () => {
       buttonConfig.drawDone.onClick()
       expect(draw.done).toHaveBeenCalledTimes(1)
       drawHandler(draw, 'editfinish')({ id: 'new', ...otherSquare })
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:created', expect.objectContaining({ id: 'new' }))
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:created',
+        expect.objectContaining({ id: 'new' })
+      )
     })
 
     test('keeps the edit open with Done disabled when only onGeometryFinish still fails it', () => {
@@ -1370,13 +2041,21 @@ describe('async geometry checks', () => {
       buttonConfig.drawDone.onClick()
       expect(draw.done).not.toHaveBeenCalled()
       expect(canFinish(dispatch)).toBe(false)
-      expect(dispatch).toHaveBeenLastCalledWith({ type: 'SET_HOLDING', payload: false })
+      expect(dispatch).toHaveBeenLastCalledWith({
+        type: 'SET_HOLDING',
+        payload: false
+      })
     })
 
     test('reopens an errored check with Done disabled, and recheckGeometry enables it once it passes', () => {
       jest.spyOn(console, 'warn').mockImplementation(() => {})
-      const { draw, dispatch, eventBus } = finishNewShape(() => { throw new Error('503') })
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:reopened', expect.objectContaining({ status: 'error' }))
+      const { draw, dispatch, eventBus } = finishNewShape(() => {
+        throw new Error('503')
+      })
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:reopened',
+        expect.objectContaining({ status: 'error' })
+      )
       expect(canFinish(dispatch)).toBe(false)
 
       expect(recheckGeometry({ mapProvider: { draw } })).toBe(true)
@@ -1386,14 +2065,20 @@ describe('async geometry checks', () => {
     })
 
     test('Cancel discards a reopened shape whose next check never replies', () => {
-      const { draw, dispatch, eventBus, buttonConfig } = finishNewShape(() => false, { pluginState: { tempFeature: { id: 'new' } } })
+      const { draw, dispatch, eventBus, buttonConfig } = finishNewShape(
+        () => false,
+        { pluginState: { tempFeature: { id: 'new' } } }
+      )
 
       draw._commitValidator = () => new Promise(() => {})
       commit(draw, otherSquare)
       expect(canFinish(dispatch)).toBe(false)
       buttonConfig.drawCancel.onClick()
       expect(draw.delete).toHaveBeenCalledWith('new')
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:cancelled', expect.anything())
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:cancelled',
+        expect.anything()
+      )
     })
 
     test('Cancel discards a new shape held for an onGeometryFinish that never replies', () => {
@@ -1408,13 +2093,23 @@ describe('async geometry checks', () => {
 
       buttonConfig.drawCancel.onClick()
       expect(draw.delete).toHaveBeenCalledWith('new')
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:cancelled', expect.anything())
-      expect(eventBus.emit).not.toHaveBeenCalledWith('draw:created', expect.anything())
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:cancelled',
+        expect.anything()
+      )
+      expect(eventBus.emit).not.toHaveBeenCalledWith(
+        'draw:created',
+        expect.anything()
+      )
     })
   })
 
   describe('a passing onGeometryFinish result that asks to reopen a new shape', () => {
-    const canFinish = (dispatch) => dispatch.mock.calls.filter(([action]) => action.type === 'SET_CAN_FINISH').map(([action]) => action.payload).pop()
+    const canFinish = (dispatch) =>
+      dispatch.mock.calls
+        .filter(([action]) => action.type === 'SET_CAN_FINISH')
+        .map(([action]) => action.payload)
+        .pop()
     const suggestions = { drawRules: { suggestions: 1 } }
 
     // A store for the one shape, so a properties write shows up in draw.get
@@ -1423,8 +2118,15 @@ describe('async geometry checks', () => {
       const { draw } = context
       let stored = { id: 'new', ...square, properties: {} }
       draw.get.mockImplementation(() => stored)
-      draw.setGeometry = (geometry) => { stored = { ...stored, geometry } }
-      draw.setProperties = jest.fn((id, properties) => { stored = { ...stored, properties: { ...stored.properties, ...properties } } })
+      draw.setGeometry = (geometry) => {
+        stored = { ...stored, geometry }
+      }
+      draw.setProperties = jest.fn((id, properties) => {
+        stored = {
+          ...stored,
+          properties: { ...stored.properties, ...properties }
+        }
+      })
       draw._commitValidator = jest.fn(() => true)
       commit(draw, square)
       return context
@@ -1438,9 +2140,18 @@ describe('async geometry checks', () => {
     }
 
     const expectReopenedValid = ({ draw, dispatch, eventBus }) => {
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:reopened', expect.objectContaining({ status: 'valid', reason: null }))
-      expect(eventBus.emit).not.toHaveBeenCalledWith('draw:created', expect.anything())
-      expect(eventBus.emit).not.toHaveBeenCalledWith('draw:geometryinvalid', expect.anything())
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:reopened',
+        expect.objectContaining({ status: 'valid', reason: null })
+      )
+      expect(eventBus.emit).not.toHaveBeenCalledWith(
+        'draw:created',
+        expect.anything()
+      )
+      expect(eventBus.emit).not.toHaveBeenCalledWith(
+        'draw:geometryinvalid',
+        expect.anything()
+      )
       expect(canFinish(dispatch)).toBe(true)
       expect(draw.setCanFinish).toHaveBeenLastCalledWith(true)
       expect(draw.setInvalid).toHaveBeenLastCalledWith(false)
@@ -1449,11 +2160,21 @@ describe('async geometry checks', () => {
     test('reopens the shape in edit mode, valid, and reads out the announcement', () => {
       const context = drawing()
       const { draw, announce } = context
-      draw._finishValidator = () => ({ valid: true, reopen: true, announcement: '1 suggestion for your shape' })
+      draw._finishValidator = () => ({
+        valid: true,
+        reopen: true,
+        announcement: '1 suggestion for your shape'
+      })
       finish(draw)
       expectReopenedValid(context)
-      expect(draw.changeMode).toHaveBeenCalledWith('edit_vertex', expect.objectContaining({ featureId: 'new' }))
-      expect(announce).toHaveBeenCalledWith('1 suggestion for your shape', 'action')
+      expect(draw.changeMode).toHaveBeenCalledWith(
+        'edit_vertex',
+        expect.objectContaining({ featureId: 'new' })
+      )
+      expect(announce).toHaveBeenCalledWith(
+        '1 suggestion for your shape',
+        'action'
+      )
     })
 
     test('reopens a shape held while onGeometryFinish runs, with Done disabled until it replies', async () => {
@@ -1463,8 +2184,14 @@ describe('async geometry checks', () => {
       draw._finishValidator = () => reply.promise
       drawHandler(draw, 'create')(draw.get())
       jest.runAllTimers()
-      expect(dispatch).toHaveBeenCalledWith({ type: 'SET_HOLDING', payload: true })
-      expect(dispatch).not.toHaveBeenCalledWith({ type: 'SET_HOLDING', payload: false })
+      expect(dispatch).toHaveBeenCalledWith({
+        type: 'SET_HOLDING',
+        payload: true
+      })
+      expect(dispatch).not.toHaveBeenCalledWith({
+        type: 'SET_HOLDING',
+        payload: false
+      })
 
       reply.resolve({ valid: true, reopen: true })
       await flush()
@@ -1474,37 +2201,65 @@ describe('async geometry checks', () => {
 
     test('Done on the unchanged shape creates it with the result’s properties, without checking it again', () => {
       const { draw, eventBus, buttonConfig } = drawing()
-      draw._finishValidator = jest.fn(() => ({ valid: true, reopen: true, properties: suggestions }))
+      draw._finishValidator = jest.fn(() => ({
+        valid: true,
+        reopen: true,
+        properties: suggestions
+      }))
       finish(draw)
 
       buttonConfig.drawDone.onClick()
       expect(draw._finishValidator).toHaveBeenCalledTimes(1)
       expect(draw.done).toHaveBeenCalledTimes(1)
       drawHandler(draw, 'editfinish')(draw.get())
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:created', expect.objectContaining({ id: 'new', properties: suggestions }))
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:created',
+        expect.objectContaining({ id: 'new', properties: suggestions })
+      )
     })
 
     test('Done on a changed shape checks it again, ignoring reopen, and uses that result’s properties', () => {
       const { draw, eventBus, buttonConfig } = drawing()
-      draw._finishValidator = jest.fn(({ phase }) => phase === 'create'
-        ? { valid: true, reopen: true, properties: suggestions }
-        : { valid: true, reopen: true, properties: { drawRules: { suggestions: 0 } } })
+      draw._finishValidator = jest.fn(({ phase }) =>
+        phase === 'create'
+          ? { valid: true, reopen: true, properties: suggestions }
+          : {
+              valid: true,
+              reopen: true,
+              properties: { drawRules: { suggestions: 0 } }
+            }
+      )
       finish(draw)
 
       draw.setGeometry(otherSquare.geometry)
       commit(draw, otherSquare)
       buttonConfig.drawDone.onClick()
-      expect(draw._finishValidator).toHaveBeenLastCalledWith(expect.objectContaining({ phase: 'edit-finish' }), expect.anything())
+      expect(draw._finishValidator).toHaveBeenLastCalledWith(
+        expect.objectContaining({ phase: 'edit-finish' }),
+        expect.anything()
+      )
       expect(draw.done).toHaveBeenCalledTimes(1)
       drawHandler(draw, 'editfinish')(draw.get())
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:created', expect.objectContaining({ properties: { drawRules: { suggestions: 0 } } }))
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:created',
+        expect.objectContaining({
+          properties: { drawRules: { suggestions: 0 } }
+        })
+      )
     })
 
     test('a failing result reopens the shape with Done disabled, as without reopen', () => {
       const { draw, dispatch, eventBus } = drawing()
-      draw._finishValidator = () => ({ valid: false, reason: 'overlap', reopen: true })
+      draw._finishValidator = () => ({
+        valid: false,
+        reason: 'overlap',
+        reopen: true
+      })
       finish(draw)
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:reopened', expect.objectContaining({ status: 'invalid', reason: 'overlap' }))
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:reopened',
+        expect.objectContaining({ status: 'invalid', reason: 'overlap' })
+      )
       expect(canFinish(dispatch)).toBe(false)
     })
 
@@ -1513,18 +2268,32 @@ describe('async geometry checks', () => {
       draw._commitValidator = () => ({ valid: true, reopen: true })
       commit(draw, square)
       finish(draw)
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:created', expect.objectContaining({ id: 'new' }))
-      expect(eventBus.emit).not.toHaveBeenCalledWith('draw:reopened', expect.anything())
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:created',
+        expect.objectContaining({ id: 'new' })
+      )
+      expect(eventBus.emit).not.toHaveBeenCalledWith(
+        'draw:reopened',
+        expect.anything()
+      )
     })
 
     test('Cancel discards the reopened shape', () => {
-      const { draw, eventBus, buttonConfig } = drawing({ pluginState: { tempFeature: { id: 'new' } } })
+      const { draw, eventBus, buttonConfig } = drawing({
+        pluginState: { tempFeature: { id: 'new' } }
+      })
       draw._finishValidator = () => ({ valid: true, reopen: true })
       finish(draw)
       buttonConfig.drawCancel.onClick()
       expect(draw.delete).toHaveBeenCalledWith('new')
-      expect(eventBus.emit).toHaveBeenCalledWith('draw:cancelled', expect.anything())
-      expect(eventBus.emit).not.toHaveBeenCalledWith('draw:created', expect.anything())
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        'draw:cancelled',
+        expect.anything()
+      )
+      expect(eventBus.emit).not.toHaveBeenCalledWith(
+        'draw:created',
+        expect.anything()
+      )
     })
   })
 })

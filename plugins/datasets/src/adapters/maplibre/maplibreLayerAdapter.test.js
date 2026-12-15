@@ -17,22 +17,34 @@ const makeMap = () => {
   return {
     _layers: layers,
     _sources: sources,
-    addLayer: jest.fn(layer => { layers.set(layer.id, { ...layer }) }),
-    addSource: jest.fn((id, spec) => { sources.set(id, { ...spec, setData: jest.fn(), updateData: jest.fn() }) }),
-    getLayer: jest.fn(id => layers.get(id) ?? null),
-    getSource: jest.fn(id => sources.get(id) ?? null),
-    removeLayer: jest.fn(id => { layers.delete(id) }),
-    removeSource: jest.fn(id => { sources.delete(id) }),
+    addLayer: jest.fn((layer) => {
+      layers.set(layer.id, { ...layer })
+    }),
+    addSource: jest.fn((id, spec) => {
+      sources.set(id, { ...spec, setData: jest.fn(), updateData: jest.fn() })
+    }),
+    getLayer: jest.fn((id) => layers.get(id) ?? null),
+    getSource: jest.fn((id) => sources.get(id) ?? null),
+    removeLayer: jest.fn((id) => {
+      layers.delete(id)
+    }),
+    removeSource: jest.fn((id) => {
+      sources.delete(id)
+    }),
     setLayoutProperty: jest.fn((id, prop, val) => {
       const layer = layers.get(id)
-      if (layer) { layer.layout = { ...(layer.layout || {}), [prop]: val } }
+      if (layer) {
+        layer.layout = { ...(layer.layout || {}), [prop]: val }
+      }
     }),
     setPaintProperty: jest.fn(),
     setFilter: jest.fn(),
     moveLayer: jest.fn(),
     getStyle: jest.fn(() => ({ layers: [...layers.values()] })),
     getPixelRatio: jest.fn(() => 1),
-    once: jest.fn((event, cb) => { if (event === 'idle') cb() })
+    once: jest.fn((event, cb) => {
+      if (event === 'idle') cb()
+    })
   }
 }
 
@@ -40,7 +52,10 @@ const makeMapProvider = (map) => ({
   map,
   addPatternsToMap: jest.fn().mockResolvedValue(undefined),
   addSymbolsToMap: jest.fn().mockResolvedValue(undefined),
-  getSymbolIconLayout: jest.fn(() => ({ 'icon-anchor': 'center', 'icon-offset': [0, 0] }))
+  getSymbolIconLayout: jest.fn(() => ({
+    'icon-anchor': 'center',
+    'icon-offset': [0, 0]
+  }))
 })
 
 const MAP_STYLE = { id: 'outdoor', layers: [] }
@@ -57,7 +72,12 @@ beforeEach(() => {
 
   map = makeMap()
   mapProvider = makeMapProvider(map)
-  adapter = new MaplibreLayerAdapter(mapProvider, symbolRegistry, patternRegistry, datasetRegistry)
+  adapter = new MaplibreLayerAdapter(
+    mapProvider,
+    symbolRegistry,
+    patternRegistry,
+    datasetRegistry
+  )
   adapter.attachDynamicSources(dynamicSources)
   datasetRegistry.attachCreateDataset(adapter.createDataset)
 })
@@ -74,20 +94,30 @@ describe('init', () => {
   it('adds fill + stroke layers for existing-fields', async () => {
     await adapter.init()
     expect(map.getLayer('existing-fields')).toMatchObject({ type: 'fill' })
-    expect(map.getLayer('existing-fields-stroke')).toMatchObject({ type: 'line' })
+    expect(map.getLayer('existing-fields-stroke')).toMatchObject({
+      type: 'line'
+    })
   })
 
   it('adds symbol layers for all historic-monuments sublayers', async () => {
     await adapter.init()
-    expect(map.getLayer('historic-monuments-prehistoric')).toMatchObject({ type: 'symbol' })
-    expect(map.getLayer('historic-monuments-roman')).toMatchObject({ type: 'symbol' })
-    expect(map.getLayer('historic-monuments-medieval')).toMatchObject({ type: 'symbol' })
+    expect(map.getLayer('historic-monuments-prehistoric')).toMatchObject({
+      type: 'symbol'
+    })
+    expect(map.getLayer('historic-monuments-roman')).toMatchObject({
+      type: 'symbol'
+    })
+    expect(map.getLayer('historic-monuments-medieval')).toMatchObject({
+      type: 'symbol'
+    })
   })
 
   it('adds fill + stroke layers for land-covers sublayers', async () => {
     await adapter.init()
     expect(map.getLayer('land-covers-130-131')).toMatchObject({ type: 'fill' })
-    expect(map.getLayer('land-covers-130-131-stroke')).toMatchObject({ type: 'line' })
+    expect(map.getLayer('land-covers-130-131-stroke')).toMatchObject({
+      type: 'line'
+    })
     expect(map.getLayer('land-covers-332')).toMatchObject({ type: 'fill' })
     expect(map.getLayer('land-covers-110')).toMatchObject({ type: 'fill' })
     expect(map.getLayer('land-covers-other')).toMatchObject({ type: 'fill' })
@@ -101,19 +131,28 @@ describe('init', () => {
   it('adds a vector source for existing-fields', async () => {
     await adapter.init()
     const ds = datasetRegistry.getDataset('existing-fields')
-    expect(map.addSource).toHaveBeenCalledWith(ds.sourceId, expect.objectContaining({ type: 'vector' }))
+    expect(map.addSource).toHaveBeenCalledWith(
+      ds.sourceId,
+      expect.objectContaining({ type: 'vector' })
+    )
   })
 
   it('adds a geojson source for historic-monuments', async () => {
     await adapter.init()
     const ds = datasetRegistry.getDataset('historic-monuments')
-    expect(map.addSource).toHaveBeenCalledWith(ds.sourceId, expect.objectContaining({ type: 'geojson' }))
+    expect(map.addSource).toHaveBeenCalledWith(
+      ds.sourceId,
+      expect.objectContaining({ type: 'geojson' })
+    )
   })
 
   it('adds a dynamic geojson source for land-covers', async () => {
     await adapter.init()
     const ds = datasetRegistry.getDataset('land-covers')
-    expect(map.addSource).toHaveBeenCalledWith(ds.sourceId, expect.objectContaining({ type: 'geojson' }))
+    expect(map.addSource).toHaveBeenCalledWith(
+      ds.sourceId,
+      expect.objectContaining({ type: 'geojson' })
+    )
   })
 
   it('adds each source only once even when multiple sublayers share it', async () => {
@@ -130,9 +169,13 @@ describe('init', () => {
 
   it('tracks symbol layers in _symbolLayerIds', async () => {
     await adapter.init()
-    expect(adapter._symbolLayerIds.has('historic-monuments-prehistoric')).toBe(true)
+    expect(adapter._symbolLayerIds.has('historic-monuments-prehistoric')).toBe(
+      true
+    )
     expect(adapter._symbolLayerIds.has('historic-monuments-roman')).toBe(true)
-    expect(adapter._symbolLayerIds.has('historic-monuments-medieval')).toBe(true)
+    expect(adapter._symbolLayerIds.has('historic-monuments-medieval')).toBe(
+      true
+    )
   })
 
   it('does not track fill/line layers in _symbolLayerIds', async () => {
@@ -160,16 +203,22 @@ describe('removeLayer', () => {
 
   it('removes the layer id from _symbolLayerIds', async () => {
     await adapter.init()
-    expect(adapter._symbolLayerIds.has('historic-monuments-prehistoric')).toBe(true)
+    expect(adapter._symbolLayerIds.has('historic-monuments-prehistoric')).toBe(
+      true
+    )
     adapter.removeLayer('historic-monuments-prehistoric')
-    expect(adapter._symbolLayerIds.has('historic-monuments-prehistoric')).toBe(false)
+    expect(adapter._symbolLayerIds.has('historic-monuments-prehistoric')).toBe(
+      false
+    )
   })
 })
 
 // ─── destroy ──────────────────────────────────────────────────────────────────
 
 describe('destroy', () => {
-  beforeEach(async () => { await adapter.init() })
+  beforeEach(async () => {
+    await adapter.init()
+  })
 
   it('removes all layers from the map', () => {
     adapter.destroy()
@@ -228,7 +277,9 @@ describe('addDataset', () => {
 // ─── removeDataset ────────────────────────────────────────────────────────────
 
 describe('removeDataset', () => {
-  beforeEach(async () => { await adapter.init() })
+  beforeEach(async () => {
+    await adapter.init()
+  })
 
   it('removes all layers for existing-fields', () => {
     adapter.removeDataset('existing-fields')
@@ -276,7 +327,9 @@ describe('removeDataset', () => {
 // ─── setData ──────────────────────────────────────────────────────────────────
 
 describe('setData', () => {
-  beforeEach(async () => { await adapter.init() })
+  beforeEach(async () => {
+    await adapter.init()
+  })
 
   it('calls source.setData for a dynamic dataset (land-covers)', () => {
     const ds = datasetRegistry.getDataset('land-covers')
@@ -289,59 +342,101 @@ describe('setData', () => {
     const toLngLat = (geojson) => ({ ...geojson, lngLat: true })
     const first = { type: 'Feature', id: 1, properties: { id: 1 } }
     const second = { type: 'Feature', id: 2, properties: { id: 2 } }
-    const source = () => map.getSource(datasetRegistry.getDataset('land-covers').sourceId)
-    beforeEach(() => Object.assign(mapProvider, { crs: 'EPSG:27700', geojsonToLngLat: jest.fn(toLngLat) }))
+    const source = () =>
+      map.getSource(datasetRegistry.getDataset('land-covers').sourceId)
+    beforeEach(() =>
+      Object.assign(mapProvider, {
+        crs: 'EPSG:27700',
+        geojsonToLngLat: jest.fn(toLngLat)
+      })
+    )
 
     it('converts each feature once, however many updates include it', () => {
-      adapter.setData('land-covers', { type: 'FeatureCollection', features: [first] })
+      adapter.setData('land-covers', {
+        type: 'FeatureCollection',
+        features: [first]
+      })
       adapter.updateData('land-covers', { add: [second], remove: [] })
-      adapter.setData('land-covers', { type: 'FeatureCollection', features: [first, second] })
+      adapter.setData('land-covers', {
+        type: 'FeatureCollection',
+        features: [first, second]
+      })
       expect(mapProvider.geojsonToLngLat).toHaveBeenCalledTimes(2)
-      expect(source().updateData).toHaveBeenCalledWith({ add: [toLngLat(second)], remove: [] })
-      expect(source().setData).toHaveBeenLastCalledWith({ type: 'FeatureCollection', features: [toLngLat(first), toLngLat(second)] })
+      expect(source().updateData).toHaveBeenCalledWith({
+        add: [toLngLat(second)],
+        remove: []
+      })
+      expect(source().setData).toHaveBeenLastCalledWith({
+        type: 'FeatureCollection',
+        features: [toLngLat(first), toLngLat(second)]
+      })
     })
 
-    it('converts other datasets\' data afresh each time, as features may have been edited in place', () => {
+    it("converts other datasets' data afresh each time, as features may have been edited in place", () => {
       const geojson = { type: 'FeatureCollection', features: [first] }
-      const monuments = () => map.getSource(datasetRegistry.getDataset('historic-monuments').sourceId)
+      const monuments = () =>
+        map.getSource(datasetRegistry.getDataset('historic-monuments').sourceId)
       adapter.setData('historic-monuments', geojson)
       adapter.setData('historic-monuments', geojson)
       expect(mapProvider.geojsonToLngLat).toHaveBeenCalledTimes(2)
       expect(monuments().setData).toHaveBeenLastCalledWith(toLngLat(geojson))
     })
 
-    it('converts GeoJSON that isn\'t a FeatureCollection as a whole', () => {
+    it("converts GeoJSON that isn't a FeatureCollection as a whole", () => {
       adapter.setData('land-covers', { type: 'Point', coordinates: [1, 2] })
-      expect(source().setData).toHaveBeenCalledWith(toLngLat({ type: 'Point', coordinates: [1, 2] }))
+      expect(source().setData).toHaveBeenCalledWith(
+        toLngLat({ type: 'Point', coordinates: [1, 2] })
+      )
     })
   })
 
-  describe('on a dynamic dataset, whose idProperty is \'id\'', () => {
+  describe("on a dynamic dataset, whose idProperty is 'id'", () => {
     const withIdProperty = { type: 'Feature', id: 1, properties: { id: 1 } }
     const withoutIdProperty = { type: 'Feature', id: 2, properties: {} }
     const promoted = { type: 'Feature', id: 2, properties: { id: 2 } }
-    const source = () => map.getSource(datasetRegistry.getDataset('land-covers').sourceId)
+    const source = () =>
+      map.getSource(datasetRegistry.getDataset('land-covers').sourceId)
 
-    it('passes added and removed features to source.updateData, copying a feature\'s own id into a missing idProperty', () => {
-      adapter.updateData('land-covers', { add: [withIdProperty, withoutIdProperty], remove: [3] })
-      expect(source().updateData).toHaveBeenCalledWith({ add: [withIdProperty, promoted], remove: [3] })
+    it("passes added and removed features to source.updateData, copying a feature's own id into a missing idProperty", () => {
+      adapter.updateData('land-covers', {
+        add: [withIdProperty, withoutIdProperty],
+        remove: [3]
+      })
+      expect(source().updateData).toHaveBeenCalledWith({
+        add: [withIdProperty, promoted],
+        remove: [3]
+      })
     })
 
-    it('copies a feature\'s own id into a missing idProperty in setData too', () => {
-      adapter.setData('land-covers', { type: 'FeatureCollection', features: [withIdProperty, withoutIdProperty] })
-      expect(source().setData).toHaveBeenCalledWith({ type: 'FeatureCollection', features: [withIdProperty, promoted] })
+    it("copies a feature's own id into a missing idProperty in setData too", () => {
+      adapter.setData('land-covers', {
+        type: 'FeatureCollection',
+        features: [withIdProperty, withoutIdProperty]
+      })
+      expect(source().setData).toHaveBeenCalledWith({
+        type: 'FeatureCollection',
+        features: [withIdProperty, promoted]
+      })
     })
   })
 
-  it('passes other datasets\' data to source.setData as it is', () => {
-    const geojson = { type: 'FeatureCollection', features: [{ type: 'Feature', id: 1, properties: {} }] }
+  it("passes other datasets' data to source.setData as it is", () => {
+    const geojson = {
+      type: 'FeatureCollection',
+      features: [{ type: 'Feature', id: 1, properties: {} }]
+    }
     adapter.setData('historic-monuments', geojson)
-    expect(map.getSource(datasetRegistry.getDataset('historic-monuments').sourceId).setData).toHaveBeenCalledWith(geojson)
+    expect(
+      map.getSource(datasetRegistry.getDataset('historic-monuments').sourceId)
+        .setData
+    ).toHaveBeenCalledWith(geojson)
   })
 
   it('does nothing when the dataset is not in _datasetSourceMap', () => {
     expect(() => adapter.setData('unknown-dataset', {})).not.toThrow()
-    expect(() => adapter.updateData('unknown-dataset', { add: [], remove: [] })).not.toThrow()
+    expect(() =>
+      adapter.updateData('unknown-dataset', { add: [], remove: [] })
+    ).not.toThrow()
   })
 
   it('does nothing when the source does not have a setData method', () => {
@@ -354,24 +449,50 @@ describe('setData', () => {
 // ─── applyDatasetVisibility ───────────────────────────────────────────────────
 
 describe('applyDatasetVisibility', () => {
-  beforeEach(async () => { await adapter.init() })
+  beforeEach(async () => {
+    await adapter.init()
+  })
 
   it('sets visibility to "visible" for existing-fields layers', () => {
     adapter.applyDatasetVisibility('existing-fields')
-    expect(map.setLayoutProperty).toHaveBeenCalledWith('existing-fields', 'visibility', 'visible')
-    expect(map.setLayoutProperty).toHaveBeenCalledWith('existing-fields-stroke', 'visibility', 'visible')
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(
+      'existing-fields',
+      'visibility',
+      'visible'
+    )
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(
+      'existing-fields-stroke',
+      'visibility',
+      'visible'
+    )
   })
 
   it('sets visibility to "none" for hedge-control (visible: false)', () => {
     adapter.applyDatasetVisibility('hedge-control')
-    expect(map.setLayoutProperty).toHaveBeenCalledWith('hedge-control', 'visibility', 'none')
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(
+      'hedge-control',
+      'visibility',
+      'none'
+    )
   })
 
   it('sets visibility on all sublayer symbol layers for historic-monuments', () => {
     adapter.applyDatasetVisibility('historic-monuments')
-    expect(map.setLayoutProperty).toHaveBeenCalledWith('historic-monuments-prehistoric', 'visibility', 'visible')
-    expect(map.setLayoutProperty).toHaveBeenCalledWith('historic-monuments-roman', 'visibility', 'visible')
-    expect(map.setLayoutProperty).toHaveBeenCalledWith('historic-monuments-medieval', 'visibility', 'visible')
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(
+      'historic-monuments-prehistoric',
+      'visibility',
+      'visible'
+    )
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(
+      'historic-monuments-roman',
+      'visibility',
+      'visible'
+    )
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(
+      'historic-monuments-medieval',
+      'visibility',
+      'visible'
+    )
   })
 
   it('does nothing for an unknown dataset', () => {
@@ -384,14 +505,20 @@ describe('applyDatasetVisibility', () => {
     map._layers.delete('existing-fields')
     map.setLayoutProperty.mockClear()
     adapter.applyDatasetVisibility('existing-fields')
-    expect(map.setLayoutProperty).not.toHaveBeenCalledWith('existing-fields', 'visibility', expect.any(String))
+    expect(map.setLayoutProperty).not.toHaveBeenCalledWith(
+      'existing-fields',
+      'visibility',
+      expect.any(String)
+    )
   })
 })
 
 // ─── applyGlobalVisibility ────────────────────────────────────────────────────
 
 describe('applyGlobalVisibility', () => {
-  beforeEach(async () => { await adapter.init() })
+  beforeEach(async () => {
+    await adapter.init()
+  })
 
   it('sets visibility on layers for all top-level datasets', () => {
     map.setLayoutProperty.mockClear()
@@ -408,7 +535,9 @@ describe('applyGlobalVisibility', () => {
 // ─── applyFeatureFilter ───────────────────────────────────────────────────────
 
 describe('applyFeatureFilter', () => {
-  beforeEach(async () => { await adapter.init() })
+  beforeEach(async () => {
+    await adapter.init()
+  })
 
   it('sets filter on all land-covers sublayers (parent has hiddenFeatures: [42])', () => {
     adapter.applyFeatureFilter('land-covers')
@@ -421,7 +550,9 @@ describe('applyFeatureFilter', () => {
 
   it('passes a non-null filter expression for land-covers sublayers', () => {
     adapter.applyFeatureFilter('land-covers')
-    const [, filter] = map.setFilter.mock.calls.find(([id]) => id === 'land-covers-332')
+    const [, filter] = map.setFilter.mock.calls.find(
+      ([id]) => id === 'land-covers-332'
+    )
     expect(filter).not.toBeNull()
   })
 
@@ -447,36 +578,69 @@ describe('applyFeatureFilter', () => {
     map._layers.delete('land-covers-130-131')
     map.setFilter.mockClear()
     adapter.applyFeatureFilter('land-covers')
-    expect(map.setFilter).not.toHaveBeenCalledWith('land-covers-130-131', expect.anything())
+    expect(map.setFilter).not.toHaveBeenCalledWith(
+      'land-covers-130-131',
+      expect.anything()
+    )
   })
 })
 
 // ─── applyDatasetOpacity ──────────────────────────────────────────────────────
 
 describe('applyDatasetOpacity', () => {
-  beforeEach(async () => { await adapter.init() })
+  beforeEach(async () => {
+    await adapter.init()
+  })
 
   it('sets fill-opacity on the fill layer for existing-fields', () => {
     adapter.applyDatasetOpacity('existing-fields')
-    expect(map.setPaintProperty).toHaveBeenCalledWith('existing-fields', 'fill-opacity', expect.any(Number))
+    expect(map.setPaintProperty).toHaveBeenCalledWith(
+      'existing-fields',
+      'fill-opacity',
+      expect.any(Number)
+    )
   })
 
   it('sets line-opacity on the stroke layer for existing-fields', () => {
     adapter.applyDatasetOpacity('existing-fields')
-    expect(map.setPaintProperty).toHaveBeenCalledWith('existing-fields-stroke', 'line-opacity', expect.any(Number))
+    expect(map.setPaintProperty).toHaveBeenCalledWith(
+      'existing-fields-stroke',
+      'line-opacity',
+      expect.any(Number)
+    )
   })
 
   it('sets icon-opacity on symbol layers for historic-monuments sublayers', () => {
     adapter.applyDatasetOpacity('historic-monuments')
-    expect(map.setPaintProperty).toHaveBeenCalledWith('historic-monuments-prehistoric', 'icon-opacity', expect.any(Number))
-    expect(map.setPaintProperty).toHaveBeenCalledWith('historic-monuments-roman', 'icon-opacity', expect.any(Number))
-    expect(map.setPaintProperty).toHaveBeenCalledWith('historic-monuments-medieval', 'icon-opacity', expect.any(Number))
+    expect(map.setPaintProperty).toHaveBeenCalledWith(
+      'historic-monuments-prehistoric',
+      'icon-opacity',
+      expect.any(Number)
+    )
+    expect(map.setPaintProperty).toHaveBeenCalledWith(
+      'historic-monuments-roman',
+      'icon-opacity',
+      expect.any(Number)
+    )
+    expect(map.setPaintProperty).toHaveBeenCalledWith(
+      'historic-monuments-medieval',
+      'icon-opacity',
+      expect.any(Number)
+    )
   })
 
   it('sets fill-opacity on land-covers sublayer fill layers', () => {
     adapter.applyDatasetOpacity('land-covers')
-    expect(map.setPaintProperty).toHaveBeenCalledWith('land-covers-130-131', 'fill-opacity', expect.any(Number))
-    expect(map.setPaintProperty).toHaveBeenCalledWith('land-covers-332', 'fill-opacity', expect.any(Number))
+    expect(map.setPaintProperty).toHaveBeenCalledWith(
+      'land-covers-130-131',
+      'fill-opacity',
+      expect.any(Number)
+    )
+    expect(map.setPaintProperty).toHaveBeenCalledWith(
+      'land-covers-332',
+      'fill-opacity',
+      expect.any(Number)
+    )
   })
 
   it('does nothing for an unknown dataset', () => {
@@ -489,14 +653,20 @@ describe('applyDatasetOpacity', () => {
     map._layers.delete('existing-fields')
     map.setPaintProperty.mockClear()
     adapter.applyDatasetOpacity('existing-fields')
-    expect(map.setPaintProperty).not.toHaveBeenCalledWith('existing-fields', expect.any(String), expect.any(Number))
+    expect(map.setPaintProperty).not.toHaveBeenCalledWith(
+      'existing-fields',
+      expect.any(String),
+      expect.any(Number)
+    )
   })
 })
 
 // ─── applyGlobalOpacity ───────────────────────────────────────────────────────
 
 describe('applyGlobalOpacity', () => {
-  beforeEach(async () => { await adapter.init() })
+  beforeEach(async () => {
+    await adapter.init()
+  })
 
   it('sets paint opacity on layers for all datasets', () => {
     map.setPaintProperty.mockClear()
@@ -513,7 +683,9 @@ describe('applyGlobalOpacity', () => {
 // ─── applyStyle ───────────────────────────────────────────────────────────────
 
 describe('applyStyle', () => {
-  beforeEach(async () => { await adapter.init() })
+  beforeEach(async () => {
+    await adapter.init()
+  })
 
   it('removes old fill + stroke layers then re-adds them for existing-fields', async () => {
     await adapter.applyStyle('existing-fields', MAP_STYLE)
@@ -525,7 +697,9 @@ describe('applyStyle', () => {
 
   it('removes and re-adds the symbol layer for a historic-monuments sublayer', async () => {
     await adapter.applyStyle('historic-monuments-prehistoric', MAP_STYLE)
-    expect(map.removeLayer).toHaveBeenCalledWith('historic-monuments-prehistoric')
+    expect(map.removeLayer).toHaveBeenCalledWith(
+      'historic-monuments-prehistoric'
+    )
     expect(map.getLayer('historic-monuments-prehistoric')).toBeTruthy()
   })
 
@@ -539,11 +713,15 @@ describe('applyStyle', () => {
 // ─── onMapStyleChange ─────────────────────────────────────────────────────────
 
 describe('onMapStyleChange', () => {
-  beforeEach(async () => { await adapter.init() })
+  beforeEach(async () => {
+    await adapter.init()
+  })
 
   it('waits for map idle before proceeding', async () => {
     let idleCb
-    map.once.mockImplementation((event, cb) => { if (event === 'idle') idleCb = cb })
+    map.once.mockImplementation((event, cb) => {
+      if (event === 'idle') idleCb = cb
+    })
     const promise = adapter.onMapStyleChange(MAP_STYLE, new Map())
     expect(idleCb).toBeDefined()
     idleCb()
@@ -578,12 +756,16 @@ describe('onMapStyleChange', () => {
 // ─── onMapSizeChange ──────────────────────────────────────────────────────────
 
 describe('onMapSizeChange', () => {
-  beforeEach(async () => { await adapter.init() })
+  beforeEach(async () => {
+    await adapter.init()
+  })
 
   it('updates icon-image layout property for historic-monuments symbol layers', async () => {
     map.setLayoutProperty.mockClear()
     await adapter.onMapSizeChange()
-    const symbolUpdates = map.setLayoutProperty.mock.calls.filter(([, prop]) => prop === 'icon-image')
+    const symbolUpdates = map.setLayoutProperty.mock.calls.filter(
+      ([, prop]) => prop === 'icon-image'
+    )
     const ids = symbolUpdates.map(([id]) => id)
     expect(ids).toContain('historic-monuments-prehistoric')
     expect(ids).toContain('historic-monuments-roman')
@@ -593,7 +775,9 @@ describe('onMapSizeChange', () => {
   it('updates fill-pattern paint property for land-covers sublayers', async () => {
     map.setPaintProperty.mockClear()
     await adapter.onMapSizeChange()
-    const patternUpdates = map.setPaintProperty.mock.calls.filter(([, prop]) => prop === 'fill-pattern')
+    const patternUpdates = map.setPaintProperty.mock.calls.filter(
+      ([, prop]) => prop === 'fill-pattern'
+    )
     const ids = patternUpdates.map(([id]) => id)
     expect(ids).toContain('land-covers-130-131')
     expect(ids).toContain('land-covers-332')
@@ -602,7 +786,9 @@ describe('onMapSizeChange', () => {
   it('does not update fill-pattern for existing-fields (no fillPattern style)', async () => {
     map.setPaintProperty.mockClear()
     await adapter.onMapSizeChange()
-    const patternUpdates = map.setPaintProperty.mock.calls.filter(([, prop]) => prop === 'fill-pattern')
+    const patternUpdates = map.setPaintProperty.mock.calls.filter(
+      ([, prop]) => prop === 'fill-pattern'
+    )
     expect(patternUpdates.map(([id]) => id)).not.toContain('existing-fields')
   })
 
@@ -614,19 +800,31 @@ describe('onMapSizeChange', () => {
 
   it('leaves the layers alone if the pixel ratio changes again while its images are registering', async () => {
     // a second map-size change lands mid-registration — its own call will apply the newer ratio
-    mapProvider.addSymbolsToMap.mockImplementationOnce(async () => { map.getPixelRatio.mockReturnValue(2) })
+    mapProvider.addSymbolsToMap.mockImplementationOnce(async () => {
+      map.getPixelRatio.mockReturnValue(2)
+    })
     map.setLayoutProperty.mockClear()
     map.setPaintProperty.mockClear()
     await adapter.onMapSizeChange()
-    expect(map.setLayoutProperty.mock.calls.filter(([, prop]) => prop === 'icon-image')).toHaveLength(0)
-    expect(map.setPaintProperty.mock.calls.filter(([, prop]) => prop === 'fill-pattern')).toHaveLength(0)
+    expect(
+      map.setLayoutProperty.mock.calls.filter(
+        ([, prop]) => prop === 'icon-image'
+      )
+    ).toHaveLength(0)
+    expect(
+      map.setPaintProperty.mock.calls.filter(
+        ([, prop]) => prop === 'fill-pattern'
+      )
+    ).toHaveLength(0)
   })
 
   it('does not call setLayoutProperty for icon-image when getSymbolImageId returns null', async () => {
     jest.spyOn(symbolRegistry, 'getSymbolImageId').mockReturnValue(null)
     map.setLayoutProperty.mockClear()
     await adapter.onMapSizeChange()
-    const symbolUpdates = map.setLayoutProperty.mock.calls.filter(([, prop]) => prop === 'icon-image')
+    const symbolUpdates = map.setLayoutProperty.mock.calls.filter(
+      ([, prop]) => prop === 'icon-image'
+    )
     expect(symbolUpdates).toHaveLength(0)
   })
 })
@@ -634,7 +832,9 @@ describe('onMapSizeChange', () => {
 // ─── onMapStyleChange – dynamic source reapply ────────────────────────────────
 
 describe('onMapStyleChange with dynamic sources', () => {
-  beforeEach(async () => { await adapter.init() })
+  beforeEach(async () => {
+    await adapter.init()
+  })
 
   it('calls reapply() on each attached dynamic source after style change', async () => {
     const source = { reapply: jest.fn() }

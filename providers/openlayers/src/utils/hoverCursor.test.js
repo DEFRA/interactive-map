@@ -3,8 +3,14 @@ import { setupHoverCursor } from './hoverCursor.js'
 import VectorTileLayer from 'ol/layer/VectorTile.js'
 import VectorLayer from 'ol/layer/Vector.js'
 
-jest.mock('ol/layer/VectorTile.js', () => ({ __esModule: true, default: class VectorTileLayer {} }))
-jest.mock('ol/layer/Vector.js', () => ({ __esModule: true, default: class VectorLayer {} }))
+jest.mock('ol/layer/VectorTile.js', () => ({
+  __esModule: true,
+  default: class VectorTileLayer {}
+}))
+jest.mock('ol/layer/Vector.js', () => ({
+  __esModule: true,
+  default: class VectorLayer {}
+}))
 
 const makeViewport = () => ({ style: { cursor: '' } })
 
@@ -19,14 +25,14 @@ const makeMap = (forEachResult = undefined) => {
 }
 
 const makeVTFeature = (styleLayerId) => ({
-  get: (key) => key === 'mapbox-layer' ? { id: styleLayerId } : undefined
+  get: (key) => (key === 'mapbox-layer' ? { id: styleLayerId } : undefined)
 })
 
 const makeVectorFeature = () => ({ get: () => undefined })
 
 const makeVTLayer = () => {
   const layer = new VectorTileLayer()
-  layer.get = (key) => key === 'layerType' ? 'vectorTile' : undefined
+  layer.get = (key) => (key === 'layerType' ? 'vectorTile' : undefined)
   return layer
 }
 
@@ -60,7 +66,10 @@ const move = (handler, pointerType = 'mouse') =>
 
 describe('setupHoverCursor', () => {
   beforeEach(() => {
-    jest.spyOn(global, 'requestAnimationFrame').mockImplementation(cb => { cb(); return 0 })
+    jest.spyOn(global, 'requestAnimationFrame').mockImplementation((cb) => {
+      cb()
+      return 0
+    })
     jest.spyOn(global, 'cancelAnimationFrame').mockImplementation(() => {})
   })
 
@@ -150,7 +159,9 @@ describe('setupHoverCursor', () => {
     const map = makeMap()
     const feature = makeVTFeature('roads')
     const layer = makeVTLayer()
-    map.forEachFeatureAtPixel.mockImplementation((pixel, cb) => cb(feature, layer))
+    map.forEachFeatureAtPixel.mockImplementation((pixel, cb) =>
+      cb(feature, layer)
+    )
 
     const handler = setupHoverCursor(map, ['roads'], null)
     move(handler)
@@ -161,7 +172,9 @@ describe('setupHoverCursor', () => {
     const map = makeMap()
     const feature = makeVTFeature('other-layer')
     const layer = makeVTLayer()
-    map.forEachFeatureAtPixel.mockImplementation((pixel, cb) => cb(feature, layer))
+    map.forEachFeatureAtPixel.mockImplementation((pixel, cb) =>
+      cb(feature, layer)
+    )
 
     const handler = setupHoverCursor(map, ['roads'], null)
     move(handler)
@@ -172,11 +185,13 @@ describe('setupHoverCursor', () => {
   /* Feature matching — datasets-plugin tiles-backed VT layer            */
   /* ------------------------------------------------------------------ */
 
-  it('matches a dataset tiles-backed feature via the layer\'s own layerId', () => {
+  it("matches a dataset tiles-backed feature via the layer's own layerId", () => {
     const map = makeMap()
     const feature = makeDatasetVTFeature()
     const layer = makeDatasetVTLayer('existing-fields')
-    map.forEachFeatureAtPixel.mockImplementation((pixel, cb) => cb(feature, layer))
+    map.forEachFeatureAtPixel.mockImplementation((pixel, cb) =>
+      cb(feature, layer)
+    )
 
     const handler = setupHoverCursor(map, ['existing-fields'], null)
     move(handler)
@@ -187,7 +202,9 @@ describe('setupHoverCursor', () => {
     const map = makeMap()
     const feature = makeDatasetVTFeature()
     const layer = makeDatasetVTLayer('existing-fields')
-    map.forEachFeatureAtPixel.mockImplementation((pixel, cb) => cb(feature, layer))
+    map.forEachFeatureAtPixel.mockImplementation((pixel, cb) =>
+      cb(feature, layer)
+    )
 
     const handler = setupHoverCursor(map, ['hedge-control'], null)
     move(handler)
@@ -202,7 +219,9 @@ describe('setupHoverCursor', () => {
     const map = makeMap()
     const feature = makeVectorFeature()
     const layer = makeVectorLayer('draw')
-    map.forEachFeatureAtPixel.mockImplementation((pixel, cb) => cb(feature, layer))
+    map.forEachFeatureAtPixel.mockImplementation((pixel, cb) =>
+      cb(feature, layer)
+    )
 
     const handler = setupHoverCursor(map, ['draw'], null)
     move(handler)
@@ -213,7 +232,9 @@ describe('setupHoverCursor', () => {
     const map = makeMap()
     const feature = makeVectorFeature()
     const layer = makeVectorLayer('other')
-    map.forEachFeatureAtPixel.mockImplementation((pixel, cb) => cb(feature, layer))
+    map.forEachFeatureAtPixel.mockImplementation((pixel, cb) =>
+      cb(feature, layer)
+    )
 
     const handler = setupHoverCursor(map, ['draw'], null)
     move(handler)
@@ -224,7 +245,9 @@ describe('setupHoverCursor', () => {
     const map = makeMap()
     const feature = makeVectorFeature()
     const layer = makeVectorLayer('draw', true)
-    map.forEachFeatureAtPixel.mockImplementation((pixel, cb) => cb(feature, layer))
+    map.forEachFeatureAtPixel.mockImplementation((pixel, cb) =>
+      cb(feature, layer)
+    )
 
     const handler = setupHoverCursor(map, ['draw'], null)
     move(handler)
@@ -261,8 +284,13 @@ describe('setupHoverCursor', () => {
 
   it('calls forEachFeatureAtPixel only once per RAF even with multiple moves', () => {
     let pendingCb = null
-    global.requestAnimationFrame.mockImplementation(cb => { pendingCb = cb; return 1 })
-    global.cancelAnimationFrame.mockImplementation(() => { pendingCb = null })
+    global.requestAnimationFrame.mockImplementation((cb) => {
+      pendingCb = cb
+      return 1
+    })
+    global.cancelAnimationFrame.mockImplementation(() => {
+      pendingCb = null
+    })
 
     const map = makeMap(true)
     const handler = setupHoverCursor(map, ['layer-a'], null)

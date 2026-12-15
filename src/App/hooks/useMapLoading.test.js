@@ -17,7 +17,7 @@ const createMapLoading = ({ isLoading = true } = {}) => {
     }),
     end: () => {
       isLoading = false
-      listeners.forEach(listener => listener())
+      listeners.forEach((listener) => listener())
     },
     listenerCount: () => listeners.size
   }
@@ -28,7 +28,9 @@ describe('useMapLoading', () => {
   const appEl = document.createElement('div')
 
   beforeEach(() => {
-    useApp.mockReturnValue({ layoutRefs: { appContainerRef: { current: appEl } } })
+    useApp.mockReturnValue({
+      layoutRefs: { appContainerRef: { current: appEl } }
+    })
   })
 
   it('moves the loading overlay into the app on mount', () => {

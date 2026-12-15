@@ -5,10 +5,18 @@ import { createSnapInteraction } from './snapInteraction.js'
 import { createFakeMap } from '../__helpers__/harness.js'
 
 jest.mock('./snapEngine.js', () => ({
-  createSnapEngine: jest.fn(() => ({ query: jest.fn(() => null), setLayers: jest.fn() }))
+  createSnapEngine: jest.fn(() => ({
+    query: jest.fn(() => null),
+    setLayers: jest.fn()
+  }))
 }))
 jest.mock('./snapIndicator.js', () => ({
-  createSnapIndicator: jest.fn(() => ({ show: jest.fn(), hide: jest.fn(), updateColors: jest.fn(), remove: jest.fn() }))
+  createSnapIndicator: jest.fn(() => ({
+    show: jest.fn(),
+    hide: jest.fn(),
+    updateColors: jest.fn(),
+    remove: jest.fn()
+  }))
 }))
 jest.mock('./snapInteraction.js', () => ({
   createSnapInteraction: jest.fn(() => ({ setActive: jest.fn() }))

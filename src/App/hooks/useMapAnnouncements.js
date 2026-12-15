@@ -28,7 +28,10 @@ const resolveMessage = (previous, current, mapProvider) => {
 
   // Panned only
   if (centerChanged && !zoomChanged) {
-    const direction = mapProvider.getCardinalMove(previous.center, current.center)
+    const direction = mapProvider.getCardinalMove(
+      previous.center,
+      current.center
+    )
     return getMapStatusMessage.moved({ direction, areaDimensions })
   }
 
@@ -51,7 +54,7 @@ const resolveMessage = (previous, current, mapProvider) => {
   return getMapStatusMessage.newArea({ ...current, areaDimensions })
 }
 
-export function useMapAnnouncements () {
+export function useMapAnnouncements() {
   const { mapProvider } = useConfig()
   const { eventBus, announce, mapFocus } = useService()
 

@@ -28,7 +28,11 @@ describe('toggleInertElements', () => {
   })
 
   it('removes inert attributes from all inert elements outside container', () => {
-    toggleInertElements({ containerEl: container, isFullscreen: false, boundaryEl: boundary })
+    toggleInertElements({
+      containerEl: container,
+      isFullscreen: false,
+      boundaryEl: boundary
+    })
     expect(sibling1.hasAttribute('data-fm-inert')).toBe(false)
     expect(sibling1.hasAttribute('aria-hidden')).toBe(false)
     // sibling2 is inside container, so should not be removed
@@ -39,7 +43,11 @@ describe('toggleInertElements', () => {
     const otherSibling = document.createElement('div')
     boundary.appendChild(otherSibling)
 
-    toggleInertElements({ containerEl: container, isFullscreen: true, boundaryEl: boundary })
+    toggleInertElements({
+      containerEl: container,
+      isFullscreen: true,
+      boundaryEl: boundary
+    })
     expect(otherSibling.getAttribute('aria-hidden')).toBe('true')
     expect(otherSibling.hasAttribute('data-fm-inert')).toBe(true)
   })
@@ -50,7 +58,11 @@ describe('toggleInertElements', () => {
     input.focus()
     expect(document.activeElement).toBe(input)
 
-    toggleInertElements({ containerEl: container, isFullscreen: true, boundaryEl: boundary })
+    toggleInertElements({
+      containerEl: container,
+      isFullscreen: true,
+      boundaryEl: boundary
+    })
     expect(document.activeElement).not.toBe(input)
   })
 
@@ -59,12 +71,20 @@ describe('toggleInertElements', () => {
     container.appendChild(button)
     button.focus()
 
-    toggleInertElements({ containerEl: container, isFullscreen: true, boundaryEl: boundary })
+    toggleInertElements({
+      containerEl: container,
+      isFullscreen: true,
+      boundaryEl: boundary
+    })
     expect(document.activeElement).toBe(button)
   })
 
   it('does nothing if containerEl is null', () => {
-    toggleInertElements({ containerEl: null, isFullscreen: false, boundaryEl: boundary })
+    toggleInertElements({
+      containerEl: null,
+      isFullscreen: false,
+      boundaryEl: boundary
+    })
     expect(sibling1.hasAttribute('data-fm-inert')).toBe(false)
     expect(sibling1.hasAttribute('aria-hidden')).toBe(false)
   })
@@ -73,7 +93,11 @@ describe('toggleInertElements', () => {
     const outside = document.createElement('div')
     outside.setAttribute('data-fm-inert', '')
     document.body.appendChild(outside)
-    toggleInertElements({ containerEl: container, isFullscreen: true, boundaryEl: boundary })
+    toggleInertElements({
+      containerEl: container,
+      isFullscreen: true,
+      boundaryEl: boundary
+    })
     expect(outside.hasAttribute('aria-hidden')).toBe(false)
     expect(outside.hasAttribute('data-fm-inert')).toBe(true)
   })

@@ -1,6 +1,9 @@
 import { useConfig } from '../store/configContext.js'
 import { useApp } from '../store/appContext.js'
-import { createApplicationModeFilter, selectApplicationModes } from '../renderer/applicationModes.js'
+import {
+  createApplicationModeFilter,
+  selectApplicationModes
+} from '../renderer/applicationModes.js'
 
 /**
  * The current application mode's filter: whether it hides a given item. Built once per render of
@@ -12,5 +15,7 @@ import { createApplicationModeFilter, selectApplicationModes } from '../renderer
 export const useApplicationModeFilter = () => {
   const appConfig = useConfig()
   const appState = useApp()
-  return createApplicationModeFilter(selectApplicationModes(appState, appConfig))
+  return createApplicationModeFilter(
+    selectApplicationModes(appState, appConfig)
+  )
 }

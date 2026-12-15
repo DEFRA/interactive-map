@@ -12,20 +12,23 @@ import { isVisibleWhen } from './isVisibleWhen.js'
 // Shared by every registry; each registry's own state is set in createDatasetRegistry
 /** @type {DatasetRegistryMethods & ThisType<DatasetRegistry>} */
 const datasetRegistryMethods = {
-  attach (datasetsRef, orderedDatasetsRef, mapStyle) {
+  attach(datasetsRef, orderedDatasetsRef, mapStyle) {
     this._datasets = datasetsRef
     this._orderedDatasets = orderedDatasetsRef
     this.attachMapStyle(mapStyle)
     this._invalidateChangedDatasets()
   },
 
-  _invalidateCache () { // used in tests to clear the cache between runs
+  _invalidateCache() {
+    // used in tests to clear the cache between runs
     this._definitionCache = new DatasetDefinitionCache()
   },
 
-  _invalidateChangedDatasets () {
+  _invalidateChangedDatasets() {
     if (this._datasets) {
-      this._definitionCache.invalidateChangedDatasets(Object.values(this._datasets))
+      this._definitionCache.invalidateChangedDatasets(
+        Object.values(this._datasets)
+      )
     } else {
       this._invalidateCache()
     }
@@ -33,47 +36,50 @@ const datasetRegistryMethods = {
 
   // createDataset defaults to a generic dataset factory function, but can be overridden by calling
   // attachCreateDataset, which allows the layer adapter to provide its own createDataset function,
-  attachCreateDataset (newCreateDatasetFunction) { this._createDataset = newCreateDatasetFunction },
-  _createDataset: (datasetDefinition, datasetRegistry) => createDataset(datasetDefinition, datasetRegistry),
+  attachCreateDataset(newCreateDatasetFunction) {
+    this._createDataset = newCreateDatasetFunction
+  },
+  _createDataset: (datasetDefinition, datasetRegistry) =>
+    createDataset(datasetDefinition, datasetRegistry),
 
-  attachMapStyle (mapStyle) {
+  attachMapStyle(mapStyle) {
     if (mapStyle) {
       this._mapStyle = /** @type {DatasetsMapStyle} */ (mapStyle)
     }
   },
 
   // initialiseDatasets attaches the map style before any dataset is read, and every map style has an id
-  get mapStyle () {
+  get mapStyle() {
     return /** @type {DatasetsMapStyle} */ (this._mapStyle)
   },
 
-  attachGlobals (globals) {
+  attachGlobals(globals) {
     if (globals) {
       this._globals = globals
     }
   },
 
-  get globals () {
+  get globals() {
     return this._globals
   },
 
-  attachMenuStateRef (menuStateRef) {
+  attachMenuStateRef(menuStateRef) {
     this._menuStateRef = menuStateRef
   },
 
-  isVisibleWhen (visibleWhen) {
+  isVisibleWhen(visibleWhen) {
     return isVisibleWhen(visibleWhen, {
       mapStyleId: this._mapStyle?.id,
       menuState: this._menuStateRef?.current?.menuState
     })
   },
 
-  get datasets () {
+  get datasets() {
     return this._datasets
   },
 
   // getDataset retrieves a dataset by id, creating a new Dataset instance that wraps the definition
-  getDataset (id) {
+  getDataset(id) {
     const definition = this.datasets[id]
     if (!definition) {
       return undefined
@@ -92,23 +98,27 @@ const datasetRegistryMethods = {
   },
 
   // The ids below are all keys of `datasets`, so getDataset finds each of them
-  forEach (callback) {
-    this._orderedDatasets.forEach((datasetId) => callback(/** @type {Dataset} */ (this.getDataset(datasetId))))
+  forEach(callback) {
+    this._orderedDatasets.forEach((datasetId) =>
+      callback(/** @type {Dataset} */ (this.getDataset(datasetId)))
+    )
   },
 
-  forEachDataset (callback) {
+  forEachDataset(callback) {
     Object.values(this.datasets)
-      .filter(def => !def.parentId) // Only top-level datasets
-      .forEach((dataset) => callback(/** @type {Dataset} */ (this.getDataset(dataset.id))))
+      .filter((def) => !def.parentId) // Only top-level datasets
+      .forEach((dataset) =>
+        callback(/** @type {Dataset} */ (this.getDataset(dataset.id)))
+      )
   },
 
-  topLevelDatasets () {
+  topLevelDatasets() {
     return Object.values(this.datasets)
-      .filter(def => !def.parentId)
-      .map(def => /** @type {Dataset} */ (this.getDataset(def.id)))
+      .filter((def) => !def.parentId)
+      .map((def) => /** @type {Dataset} */ (this.getDataset(def.id)))
   },
 
-  getPatternAndSymbolConfigs () {
+  getPatternAndSymbolConfigs() {
     /** @type {{ patternConfigs: ResolvedDatasetStyle[], symbolConfigs: ResolvedDatasetStyle[] }} */
     const initialConfigs = { patternConfigs: [], symbolConfigs: [] }
     return this.topLevelDatasets().reduce((acc, dataset) => {
@@ -120,14 +130,14 @@ const datasetRegistryMethods = {
     }, initialConfigs)
   },
 
-  invalidateKeyItemsOnMenuStateChange (menuState) {
+  invalidateKeyItemsOnMenuStateChange(menuState) {
     if (menuState === this._lastMenuState) {
       return
     }
     this._lastMenuState = menuState
     this._lastKeyItemsDatasets = null
   },
-  keyItems () {
+  keyItems() {
     if (this.datasets === this._lastKeyItemsDatasets) {
       return this._lastKeyItems
     }
@@ -162,9 +172,14 @@ const datasetRegistryMethods = {
       if (!dataset.keyVisibility) {
         return
       }
-      const isGroup = dataset.hasSublayers || dataset.groupId || dataset.groupLabel
+      const isGroup =
+        dataset.hasSublayers || dataset.groupId || dataset.groupLabel
       if (!isGroup) {
-        _items.push({ type: 'flat', id: dataset.id, keyDefinition: dataset.keyDefinition })
+        _items.push({
+          type: 'flat',
+          id: dataset.id,
+          keyDefinition: dataset.keyDefinition
+        })
         return
       }
 
@@ -175,8 +190,10 @@ const datasetRegistryMethods = {
         groupObject.keyDefinitions.push(dataset.keyDefinition)
       }
     })
-    const items = _items.filter((item) => item.type === 'flat' || Boolean(item.keyDefinitions?.length))
-    const hasGroups = items.some(item => item.type === 'group')
+    const items = _items.filter(
+      (item) => item.type === 'flat' || Boolean(item.keyDefinitions?.length)
+    )
+    const hasGroups = items.some((item) => item.type === 'group')
     this._lastKeyItems = { items, hasGroups }
     return this._lastKeyItems
   }
@@ -186,10 +203,13 @@ const datasetRegistryMethods = {
 // never see each other's datasets. `_datasets`, `_orderedDatasets` and `_globals` are attached by
 // DatasetsInit and initialiseDatasets before the registry is read.
 /** @returns {DatasetRegistry} */
-export const createDatasetRegistry = () => /** @type {DatasetRegistry} */ (Object.assign(Object.create(datasetRegistryMethods), {
-  _definitionCache: new DatasetDefinitionCache(),
-  _globals: {},
-  _menuStateRef: {},
-  _lastMenuState: {},
-  _lastKeyItems: {}
-}))
+export const createDatasetRegistry = () =>
+  /** @type {DatasetRegistry} */ (
+    Object.assign(Object.create(datasetRegistryMethods), {
+      _definitionCache: new DatasetDefinitionCache(),
+      _globals: {},
+      _menuStateRef: {},
+      _lastMenuState: {},
+      _lastKeyItems: {}
+    })
+  )

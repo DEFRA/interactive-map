@@ -10,7 +10,15 @@ import RemoveFilesPlugin from 'remove-files-webpack-plugin'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
-export const createUMDConfig = (entryName, entryPath, libraryPath, outDir, isCore = false, externalPreact = true, cssOutDir = null) => {
+export const createUMDConfig = (
+  entryName,
+  entryPath,
+  libraryPath,
+  outDir,
+  isCore = false,
+  externalPreact = true,
+  cssOutDir = null
+) => {
   const outPath = path.resolve(__dirname, outDir)
   const cssFolder = cssOutDir
     ? path.resolve(__dirname, cssOutDir, 'css')
@@ -34,7 +42,9 @@ export const createUMDConfig = (entryName, entryPath, libraryPath, outDir, isCor
     }),
     // There's no Esri provider in UMD, so Esri code can never run here: leave out
     // @arcgis/core and the datasets Esri adapter rather than bundling ~100 MB of chunks.
-    new webpack.IgnorePlugin({ resourceRegExp: /^@arcgis\/core|esriLayerAdapter/ })
+    new webpack.IgnorePlugin({
+      resourceRegExp: /^@arcgis\/core|esriLayerAdapter/
+    })
   ]
 
   if (isCore) {
@@ -44,7 +54,7 @@ export const createUMDConfig = (entryName, entryPath, libraryPath, outDir, isCor
           test: [
             {
               folder: path.resolve(__dirname, 'dist/css'),
-              method: p => p.endsWith('-full.css')
+              method: (p) => p.endsWith('-full.css')
             }
           ]
         }
@@ -126,9 +136,15 @@ export const createUMDConfig = (entryName, entryPath, libraryPath, outDir, isCor
           }
         : {
             react: path.resolve(__dirname, 'node_modules/preact/compat'),
-            'react-dom/client': path.resolve(__dirname, 'node_modules/preact/compat/client'),
+            'react-dom/client': path.resolve(
+              __dirname,
+              'node_modules/preact/compat/client'
+            ),
             'react-dom': path.resolve(__dirname, 'node_modules/preact/compat'),
-            'react/jsx-runtime': path.resolve(__dirname, 'node_modules/preact/jsx-runtime')
+            'react/jsx-runtime': path.resolve(
+              __dirname,
+              'node_modules/preact/jsx-runtime'
+            )
           }
     },
 
@@ -137,12 +153,24 @@ export const createUMDConfig = (entryName, entryPath, libraryPath, outDir, isCor
         { test: /\.jsx?$/, loader: 'babel-loader', exclude: /node_modules/ },
         // Emitted with a .js extension because some servers don't send a JavaScript
         // content type for .mjs, which module workers require
-        { test: /maplibre-gl-worker\.mjs$/, type: 'asset/resource', generator: { filename: 'im-maplibre-worker.js' } },
+        {
+          test: /maplibre-gl-worker\.mjs$/,
+          type: 'asset/resource',
+          generator: { filename: 'im-maplibre-worker.js' }
+        },
         // The BNG projection script MapLibre loads into its workers. The same file is also imported
         // on the main thread, so only its new URL() reference is emitted as a file.
-        { test: /bngTransform\.mjs$/, dependency: 'url', type: 'asset/resource', generator: { filename: 'im-maplibre-bng-worker.js' } },
+        {
+          test: /bngTransform\.mjs$/,
+          dependency: 'url',
+          type: 'asset/resource',
+          generator: { filename: 'im-maplibre-bng-worker.js' }
+        },
         { test: /\.css$/i, use: [MiniCssExtractPlugin.loader, 'css-loader'] },
-        { test: /\.s[ac]ss$/i, use: [MiniCssExtractPlugin.loader, 'css-loader', 'sass-loader'] }
+        {
+          test: /\.s[ac]ss$/i,
+          use: [MiniCssExtractPlugin.loader, 'css-loader', 'sass-loader']
+        }
       ]
     },
 
@@ -165,33 +193,102 @@ export const createUMDConfig = (entryName, entryPath, libraryPath, outDir, isCor
 // === All builds ===
 export const ALL_BUILDS = [
   // Core UMD
-  { entryPath: './src/index.umd.js', libraryPath: 'InteractiveMap', outDir: 'dist/umd', isCore: true, externalPreact: false },
+  {
+    entryPath: './src/index.umd.js',
+    libraryPath: 'InteractiveMap',
+    outDir: 'dist/umd',
+    isCore: true,
+    externalPreact: false
+  },
 
   // Providers
-  { entryPath: './providers/maplibre/src/index.js', libraryPath: 'maplibreProvider', outDir: 'providers/maplibre/dist/umd' },
-  { entryPath: './providers/open-names/src/index.js', libraryPath: 'openNamesProvider', outDir: 'providers/open-names/dist/umd' },
-  { entryPath: './providers/openlayers/src/index.js', libraryPath: 'openLayersProvider', outDir: 'providers/openlayers/dist/umd' },
+  {
+    entryPath: './providers/maplibre/src/index.js',
+    libraryPath: 'maplibreProvider',
+    outDir: 'providers/maplibre/dist/umd'
+  },
+  {
+    entryPath: './providers/open-names/src/index.js',
+    libraryPath: 'openNamesProvider',
+    outDir: 'providers/open-names/dist/umd'
+  },
+  {
+    entryPath: './providers/openlayers/src/index.js',
+    libraryPath: 'openLayersProvider',
+    outDir: 'providers/openlayers/dist/umd'
+  },
 
   // Plugins
-  { entryPath: './plugins/scale-bar/src/index.js', libraryPath: 'scaleBarPlugin', outDir: 'plugins/scale-bar/dist/umd' },
-  { entryPath: './plugins/use-location/src/index.js', libraryPath: 'useLocationPlugin', outDir: 'plugins/use-location/dist/umd' },
-  { entryPath: './plugins/search/src/index.js', libraryPath: 'searchPlugin', outDir: 'plugins/search/dist/umd' },
-  { entryPath: './plugins/interact/src/index.js', libraryPath: 'interactPlugin', outDir: 'plugins/interact/dist/umd' },
-  { entryPath: './plugins/datasets/src/index.js', libraryPath: 'datasetsPlugin', outDir: 'plugins/datasets/dist/umd', cssOutDir: 'plugins/datasets/dist' },
-  { entryPath: './plugins/map-key/src/index.js', libraryPath: 'mapKeyPlugin', outDir: 'plugins/map-key/dist/umd', cssOutDir: 'plugins/map-key/dist' },
-  { entryPath: './plugins/menu/src/index.js', libraryPath: 'menuPlugin', outDir: 'plugins/menu/dist/umd', cssOutDir: 'plugins/menu/dist' },
-  { entryPath: './plugins/map-styles/src/index.js', libraryPath: 'mapStylesPlugin', outDir: 'plugins/map-styles/dist/umd' },
-  { entryPath: './plugins/draw/src/index.js', libraryPath: 'drawPlugin', outDir: 'plugins/draw/dist/umd' },
-  { entryPath: './plugins/frame/src/index.js', libraryPath: 'framePlugin', outDir: 'plugins/frame/dist/umd' }
+  {
+    entryPath: './plugins/scale-bar/src/index.js',
+    libraryPath: 'scaleBarPlugin',
+    outDir: 'plugins/scale-bar/dist/umd'
+  },
+  {
+    entryPath: './plugins/use-location/src/index.js',
+    libraryPath: 'useLocationPlugin',
+    outDir: 'plugins/use-location/dist/umd'
+  },
+  {
+    entryPath: './plugins/search/src/index.js',
+    libraryPath: 'searchPlugin',
+    outDir: 'plugins/search/dist/umd'
+  },
+  {
+    entryPath: './plugins/interact/src/index.js',
+    libraryPath: 'interactPlugin',
+    outDir: 'plugins/interact/dist/umd'
+  },
+  {
+    entryPath: './plugins/datasets/src/index.js',
+    libraryPath: 'datasetsPlugin',
+    outDir: 'plugins/datasets/dist/umd',
+    cssOutDir: 'plugins/datasets/dist'
+  },
+  {
+    entryPath: './plugins/map-key/src/index.js',
+    libraryPath: 'mapKeyPlugin',
+    outDir: 'plugins/map-key/dist/umd',
+    cssOutDir: 'plugins/map-key/dist'
+  },
+  {
+    entryPath: './plugins/menu/src/index.js',
+    libraryPath: 'menuPlugin',
+    outDir: 'plugins/menu/dist/umd',
+    cssOutDir: 'plugins/menu/dist'
+  },
+  {
+    entryPath: './plugins/map-styles/src/index.js',
+    libraryPath: 'mapStylesPlugin',
+    outDir: 'plugins/map-styles/dist/umd'
+  },
+  {
+    entryPath: './plugins/draw/src/index.js',
+    libraryPath: 'drawPlugin',
+    outDir: 'plugins/draw/dist/umd'
+  },
+  {
+    entryPath: './plugins/frame/src/index.js',
+    libraryPath: 'framePlugin',
+    outDir: 'plugins/frame/dist/umd'
+  }
 ]
 
 // === Filter via environment variable ===
 const BUILD_TARGET = process.env.BUILD_TARGET // e.g., 'scale-bar', 'core'
 const buildsToRun = BUILD_TARGET
-  ? ALL_BUILDS.filter(b => b.outDir.includes(BUILD_TARGET))
+  ? ALL_BUILDS.filter((b) => b.outDir.includes(BUILD_TARGET))
   : ALL_BUILDS
 
 // === Export final config ===
-export default buildsToRun.map(b =>
-  createUMDConfig('index', b.entryPath, b.libraryPath, b.outDir, b.isCore || false, b.externalPreact !== false, b.cssOutDir || null)
+export default buildsToRun.map((b) =>
+  createUMDConfig(
+    'index',
+    b.entryPath,
+    b.libraryPath,
+    b.outDir,
+    b.isCore || false,
+    b.externalPreact !== false,
+    b.cssOutDir || null
+  )
 )

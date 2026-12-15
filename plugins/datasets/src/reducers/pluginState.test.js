@@ -106,7 +106,14 @@ describe('ADD_DATASET', () => {
   })
 
   it('adds a dataset that is not in the menu and leaves the menu unchanged', () => {
-    const menu = [{ id: 'roads', type: 'checkbox', visibleWhen: true, items: [{ id: 'roads', label: 'Roads' }] }]
+    const menu = [
+      {
+        id: 'roads',
+        type: 'checkbox',
+        visibleWhen: true,
+        items: [{ id: 'roads', label: 'Roads' }]
+      }
+    ]
     const state = makeState({ menu })
     const dataset = { id: 'highlights', label: 'Highlights' }
 
@@ -119,9 +126,14 @@ describe('ADD_DATASET', () => {
 
   it('logs error and returns unchanged state when dataset already exists', () => {
     const state = makeStateWithDataset('roads')
-    const result = actions.ADD_DATASET(state, { dataset: { id: 'roads', label: 'Roads' }, mapStyle: {} })
+    const result = actions.ADD_DATASET(state, {
+      dataset: { id: 'roads', label: 'Roads' },
+      mapStyle: {}
+    })
 
-    expect(logger.error).toHaveBeenCalledWith(expect.stringContaining("'roads'"))
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.stringContaining("'roads'")
+    )
     expect(result).toBe(state)
   })
 })
@@ -157,7 +169,9 @@ describe('REMOVE_DATASET', () => {
     const state = makeState()
     const result = actions.REMOVE_DATASET(state, { id: 'unknown' })
 
-    expect(logger.error).toHaveBeenCalledWith(expect.stringContaining("'unknown'"))
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.stringContaining("'unknown'")
+    )
     expect(result).toBe(state)
   })
 })
@@ -167,7 +181,10 @@ describe('REMOVE_DATASET', () => {
 describe('SET_DATASET_VISIBILITY', () => {
   it('updates dataset visibility and queues applyDatasetVisibility action', () => {
     const state = makeStateWithDataset('roads')
-    const result = actions.SET_DATASET_VISIBILITY(state, { datasetId: 'roads', visible: false })
+    const result = actions.SET_DATASET_VISIBILITY(state, {
+      datasetId: 'roads',
+      visible: false
+    })
 
     expect(result.mappedDatasets.roads.visible).toBe(false)
     expect(result.actionsArray).toHaveLength(1)
@@ -179,15 +196,23 @@ describe('SET_DATASET_VISIBILITY', () => {
 
   it('logs error and returns unchanged state when dataset does not exist', () => {
     const state = makeState()
-    const result = actions.SET_DATASET_VISIBILITY(state, { datasetId: 'unknown', visible: false })
+    const result = actions.SET_DATASET_VISIBILITY(state, {
+      datasetId: 'unknown',
+      visible: false
+    })
 
-    expect(logger.error).toHaveBeenCalledWith(expect.stringContaining("'unknown'"))
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.stringContaining("'unknown'")
+    )
     expect(result).toBe(state)
   })
 
   it('returns unchanged state when visibility already matches', () => {
     const state = makeStateWithDataset('roads')
-    const result = actions.SET_DATASET_VISIBILITY(state, { datasetId: 'roads', visible: true })
+    const result = actions.SET_DATASET_VISIBILITY(state, {
+      datasetId: 'roads',
+      visible: true
+    })
     expect(result).toBe(state)
   })
 })
@@ -243,7 +268,10 @@ describe('SET_DATASET_STYLE', () => {
       mapStyle
     })
 
-    expect(result.mappedDatasets.roads.style).toMatchObject({ stroke: 'red', fill: 'blue' })
+    expect(result.mappedDatasets.roads.style).toMatchObject({
+      stroke: 'red',
+      fill: 'blue'
+    })
     expect(result.actionsArray).toHaveLength(1)
     expect(result.actionsArray[0]).toMatchObject({
       method: 'applyStyle',
@@ -253,9 +281,15 @@ describe('SET_DATASET_STYLE', () => {
 
   it('logs error and returns unchanged state when dataset does not exist', () => {
     const state = makeState()
-    const result = actions.SET_DATASET_STYLE(state, { datasetId: 'unknown', styleChanges: {}, mapStyle: {} })
+    const result = actions.SET_DATASET_STYLE(state, {
+      datasetId: 'unknown',
+      styleChanges: {},
+      mapStyle: {}
+    })
 
-    expect(logger.error).toHaveBeenCalledWith(expect.stringContaining("'unknown'"))
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.stringContaining("'unknown'")
+    )
     expect(result).toBe(state)
   })
 })
@@ -265,7 +299,10 @@ describe('SET_DATASET_STYLE', () => {
 describe('SET_OPACITY', () => {
   it('sets opacity in dataset style and queues applyDatasetOpacity action', () => {
     const state = makeStateWithDataset('roads', { style: {} })
-    const result = actions.SET_OPACITY(state, { datasetId: 'roads', opacity: 0.5 })
+    const result = actions.SET_OPACITY(state, {
+      datasetId: 'roads',
+      opacity: 0.5
+    })
 
     expect(result.mappedDatasets.roads.style.opacity).toBe(0.5)
     expect(result.actionsArray).toHaveLength(1)
@@ -277,9 +314,14 @@ describe('SET_OPACITY', () => {
 
   it('logs error and returns unchanged state when dataset does not exist', () => {
     const state = makeState()
-    const result = actions.SET_OPACITY(state, { datasetId: 'unknown', opacity: 0.5 })
+    const result = actions.SET_OPACITY(state, {
+      datasetId: 'unknown',
+      opacity: 0.5
+    })
 
-    expect(logger.error).toHaveBeenCalledWith(expect.stringContaining("'unknown'"))
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.stringContaining("'unknown'")
+    )
     expect(result).toBe(state)
   })
 })
@@ -309,7 +351,9 @@ describe('SET_GLOBAL_STATE', () => {
 
     expect(result.globals.opacityMode).toBe('global')
     expect(result.actionsArray).toHaveLength(1)
-    expect(result.actionsArray[0]).toMatchObject({ method: 'applyGlobalOpacity' })
+    expect(result.actionsArray[0]).toMatchObject({
+      method: 'applyGlobalOpacity'
+    })
   })
 })
 
@@ -318,30 +362,47 @@ describe('SET_GLOBAL_STATE', () => {
 describe('HIDE_FEATURES', () => {
   it('starts from empty hiddenFeatures when none are set', () => {
     const state = makeStateWithDataset('roads')
-    const result = actions.HIDE_FEATURES(state, { datasetId: 'roads', featureIds: [5] })
+    const result = actions.HIDE_FEATURES(state, {
+      datasetId: 'roads',
+      featureIds: [5]
+    })
     expect(result.mappedDatasets.roads.hiddenFeatures).toEqual([5])
   })
 
   it('adds feature ids to hiddenFeatures and queues applyFeatureFilter', () => {
     const state = makeStateWithDataset('roads', { hiddenFeatures: [1] })
-    const result = actions.HIDE_FEATURES(state, { datasetId: 'roads', featureIds: [2, 3] })
+    const result = actions.HIDE_FEATURES(state, {
+      datasetId: 'roads',
+      featureIds: [2, 3]
+    })
 
     expect(result.mappedDatasets.roads.hiddenFeatures).toEqual([1, 2, 3])
-    expect(result.actionsArray[0]).toMatchObject({ method: 'applyFeatureFilter', parameters: ['roads'] })
+    expect(result.actionsArray[0]).toMatchObject({
+      method: 'applyFeatureFilter',
+      parameters: ['roads']
+    })
   })
 
   it('deduplicates feature ids', () => {
     const state = makeStateWithDataset('roads', { hiddenFeatures: [1, 2] })
-    const result = actions.HIDE_FEATURES(state, { datasetId: 'roads', featureIds: [2, 3] })
+    const result = actions.HIDE_FEATURES(state, {
+      datasetId: 'roads',
+      featureIds: [2, 3]
+    })
 
     expect(result.mappedDatasets.roads.hiddenFeatures).toEqual([1, 2, 3])
   })
 
   it('logs error and returns unchanged state when dataset does not exist', () => {
     const state = makeState()
-    const result = actions.HIDE_FEATURES(state, { datasetId: 'unknown', featureIds: [1] })
+    const result = actions.HIDE_FEATURES(state, {
+      datasetId: 'unknown',
+      featureIds: [1]
+    })
 
-    expect(logger.error).toHaveBeenCalledWith(expect.stringContaining("'unknown'"))
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.stringContaining("'unknown'")
+    )
     expect(result).toBe(state)
   })
 })
@@ -351,30 +412,47 @@ describe('HIDE_FEATURES', () => {
 describe('SHOW_FEATURES', () => {
   it('handles dataset with no existing hiddenFeatures', () => {
     const state = makeStateWithDataset('roads')
-    const result = actions.SHOW_FEATURES(state, { datasetId: 'roads', featureIds: [99] })
+    const result = actions.SHOW_FEATURES(state, {
+      datasetId: 'roads',
+      featureIds: [99]
+    })
     expect(result.mappedDatasets.roads.hiddenFeatures).toEqual([-1])
   })
 
   it('removes feature ids from hiddenFeatures and queues applyFeatureFilter', () => {
     const state = makeStateWithDataset('roads', { hiddenFeatures: [1, 2, 3] })
-    const result = actions.SHOW_FEATURES(state, { datasetId: 'roads', featureIds: [2] })
+    const result = actions.SHOW_FEATURES(state, {
+      datasetId: 'roads',
+      featureIds: [2]
+    })
 
     expect(result.mappedDatasets.roads.hiddenFeatures).toEqual([1, 3])
-    expect(result.actionsArray[0]).toMatchObject({ method: 'applyFeatureFilter', parameters: ['roads'] })
+    expect(result.actionsArray[0]).toMatchObject({
+      method: 'applyFeatureFilter',
+      parameters: ['roads']
+    })
   })
 
   it('sets hiddenFeatures to [-1] when all features are shown', () => {
     const state = makeStateWithDataset('roads', { hiddenFeatures: [1] })
-    const result = actions.SHOW_FEATURES(state, { datasetId: 'roads', featureIds: [1] })
+    const result = actions.SHOW_FEATURES(state, {
+      datasetId: 'roads',
+      featureIds: [1]
+    })
 
     expect(result.mappedDatasets.roads.hiddenFeatures).toEqual([-1])
   })
 
   it('logs error and returns unchanged state when dataset does not exist', () => {
     const state = makeState()
-    const result = actions.SHOW_FEATURES(state, { datasetId: 'unknown', featureIds: [1] })
+    const result = actions.SHOW_FEATURES(state, {
+      datasetId: 'unknown',
+      featureIds: [1]
+    })
 
-    expect(logger.error).toHaveBeenCalledWith(expect.stringContaining("'unknown'"))
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.stringContaining("'unknown'")
+    )
     expect(result).toBe(state)
   })
 })
@@ -394,14 +472,20 @@ describe('REMOVE_ADAPTER_ACTIONS', () => {
 
   it('only removes the completed action when another has the same method and parameters', () => {
     const state = makeStateWithDataset('roads')
-    const state1 = actions.SET_DATASET_VISIBILITY(state, { datasetId: 'roads', visible: false })
+    const state1 = actions.SET_DATASET_VISIBILITY(state, {
+      datasetId: 'roads',
+      visible: false
+    })
     const state2 = actions.SET_GLOBAL_OPACITY(state1, { opacity: 0.5 })
     const state3 = actions.SET_GLOBAL_OPACITY(state2, { opacity: 0.8 })
     const [, firstOpacityAction, secondOpacityAction] = state3.actionsArray
 
     const result = actions.REMOVE_ADAPTER_ACTIONS(state3, [firstOpacityAction])
 
-    expect(result.actionsArray).toEqual([state3.actionsArray[0], secondOpacityAction])
+    expect(result.actionsArray).toEqual([
+      state3.actionsArray[0],
+      secondOpacityAction
+    ])
     expect(result.actionsArray[1]).toBe(secondOpacityAction)
   })
 

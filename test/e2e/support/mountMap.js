@@ -43,13 +43,14 @@ const DEFAULT_CONFIG = {
 }
 
 /** Resolves with the payload of the next `eventName` the map emits. */
-export const once = (map, eventName) => new Promise(resolve => {
-  const handler = (payload) => {
-    map.off(eventName, handler)
-    resolve(payload)
-  }
-  map.on(eventName, handler)
-})
+export const once = (map, eventName) =>
+  new Promise((resolve) => {
+    const handler = (payload) => {
+      map.off(eventName, handler)
+      resolve(payload)
+    }
+    map.on(eventName, handler)
+  })
 
 /**
  * Resolves with the payload of the `map:moveend` for the map's next movement. Call it before
@@ -64,12 +65,14 @@ export const once = (map, eventName) => new Promise(resolve => {
  * @param {InteractiveMap} map - The InteractiveMap, once ready, so that it has its `engineMap`.
  * @returns {Promise<any>}
  */
-export const nextMoveEnd = (map) => new Promise(resolve => {
-  map.engineMap.once('moveend', () => resolve(once(map, EVENTS.MAP_MOVE_END)))
-})
+export const nextMoveEnd = (map) =>
+  new Promise((resolve) => {
+    map.engineMap.once('moveend', () => resolve(once(map, EVENTS.MAP_MOVE_END)))
+  })
 
 /** Waits for the map a story rendered, see mountMap. */
-export const getMap = (canvasElement) => canvasElement.firstElementChild.mapReady
+export const getMap = (canvasElement) =>
+  canvasElement.firstElementChild.mapReady
 
 /**
  * Renders a map element for a story. The map is created once the element is on the page, because
@@ -86,7 +89,9 @@ export const mountMap = (config = {}) => {
   container.id = `story-map-${nextId++}`
 
   let resolveCreated
-  container.mapCreated = new Promise(resolve => { resolveCreated = resolve })
+  container.mapCreated = new Promise((resolve) => {
+    resolveCreated = resolve
+  })
 
   container.mapReady = new Promise((resolve, reject) => {
     const start = () => {
@@ -103,7 +108,9 @@ export const mountMap = (config = {}) => {
         activeMaps.add(map)
         resolveCreated(map)
         // The engine's own map, for checking what the component did to it
-        once(map, EVENTS.MAP_READY).then(({ map: engineMap }) => { map.engineMap = engineMap })
+        once(map, EVENTS.MAP_READY).then(({ map: engineMap }) => {
+          map.engineMap = engineMap
+        })
         once(map, EVENTS.MAP_FIRST_IDLE).then(() => resolve(map))
       } catch (error) {
         reject(error)
@@ -117,6 +124,6 @@ export const mountMap = (config = {}) => {
 
 /** Destroys every map the stories created. */
 export const destroyMaps = () => {
-  activeMaps.forEach(map => map.destroy())
+  activeMaps.forEach((map) => map.destroy())
   activeMaps.clear()
 }

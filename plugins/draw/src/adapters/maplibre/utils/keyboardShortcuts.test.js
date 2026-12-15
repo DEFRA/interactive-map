@@ -1,4 +1,8 @@
-import { isInteractiveElementFocused, isUndoShortcut, sharedKeyboardHandlers } from './keyboardShortcuts.js'
+import {
+  isInteractiveElementFocused,
+  isUndoShortcut,
+  sharedKeyboardHandlers
+} from './keyboardShortcuts.js'
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -7,7 +11,9 @@ afterEach(() => {
 describe('isInteractiveElementFocused', () => {
   test('returns false when nothing has been focused (activeElement defaults to body)', () => {
     expect(document.activeElement).toBe(document.body)
-    expect(isInteractiveElementFocused({ container: document.createElement('div') })).toBe(false)
+    expect(
+      isInteractiveElementFocused({ container: document.createElement('div') })
+    ).toBe(false)
   })
 
   test('returns false for focus inside the container', () => {
@@ -23,7 +29,9 @@ describe('isInteractiveElementFocused', () => {
     const input = document.createElement('input')
     document.body.appendChild(input)
     input.focus()
-    expect(isInteractiveElementFocused({ container: document.createElement('div') })).toBe(true)
+    expect(
+      isInteractiveElementFocused({ container: document.createElement('div') })
+    ).toBe(true)
   })
 
   test('returns true for a tabindex/contentEditable element focused outside the container', () => {
@@ -31,7 +39,9 @@ describe('isInteractiveElementFocused', () => {
     div.tabIndex = 0
     document.body.appendChild(div)
     div.focus()
-    expect(isInteractiveElementFocused({ container: document.createElement('div') })).toBe(true)
+    expect(
+      isInteractiveElementFocused({ container: document.createElement('div') })
+    ).toBe(true)
   })
 
   test('a missing container is treated as outside — falls through to the tag/attribute check', () => {
@@ -49,7 +59,9 @@ describe('isUndoShortcut', () => {
   })
 
   test('falsy when shift is also held, the key is wrong, or no modifier is held', () => {
-    expect(isUndoShortcut({ key: 'z', metaKey: true, shiftKey: true })).toBe(false)
+    expect(isUndoShortcut({ key: 'z', metaKey: true, shiftKey: true })).toBe(
+      false
+    )
     expect(isUndoShortcut({ key: 'y', metaKey: true })).toBe(false)
     expect(isUndoShortcut({ key: 'z' })).toBeFalsy()
   })

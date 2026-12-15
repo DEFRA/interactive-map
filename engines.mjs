@@ -28,7 +28,11 @@ const __dirname = dirname(fileURLToPath(import.meta.url)) // NOSONAR - Standard 
  */
 
 // Every provider has its own build, but engine packages bundle theirs into the core build
-const ENGINE_PROVIDERS = ['providers/maplibre', 'providers/openlayers', 'providers/esri']
+const ENGINE_PROVIDERS = [
+  'providers/maplibre',
+  'providers/openlayers',
+  'providers/esri'
+]
 
 const CORE_ENTRY = 'src/index.js'
 const DATASETS_ADAPTER = 'plugins/datasets/src/adapters/importLayerAdapter.js'
@@ -52,7 +56,8 @@ export const ENGINES = {
     rename: {},
     replace: {
       [CORE_ENTRY]: 'src/engines/maplibre.js',
-      [DATASETS_ADAPTER]: 'plugins/datasets/src/adapters/maplibre/importLayerAdapter.js',
+      [DATASETS_ADAPTER]:
+        'plugins/datasets/src/adapters/maplibre/importLayerAdapter.js',
       [DRAW_ADAPTER]: 'plugins/draw/src/adapters/maplibre/loadDrawAdapter.js'
     },
     providerChunk: {
@@ -68,7 +73,8 @@ export const ENGINES = {
     rename: {},
     replace: {
       [CORE_ENTRY]: 'src/engines/openlayers.js',
-      [DATASETS_ADAPTER]: 'plugins/datasets/src/adapters/openlayers/importLayerAdapter.js',
+      [DATASETS_ADAPTER]:
+        'plugins/datasets/src/adapters/openlayers/importLayerAdapter.js',
       [DRAW_ADAPTER]: 'plugins/draw/src/adapters/openlayers/loadDrawAdapter.js'
     },
     providerChunk: { openlayersProvider: 'im-openlayers-provider' },
@@ -81,7 +87,8 @@ export const ENGINES = {
     rename: { 'plugins/draw-es': 'plugins/draw' },
     replace: {
       [CORE_ENTRY]: 'src/engines/esri.js',
-      [DATASETS_ADAPTER]: 'plugins/datasets/src/adapters/esri/importLayerAdapter.js'
+      [DATASETS_ADAPTER]:
+        'plugins/datasets/src/adapters/esri/importLayerAdapter.js'
     },
     providerChunk: { esriProvider: 'im-esri-provider' },
     umd: false,
@@ -98,9 +105,13 @@ export const ENGINES = {
 export const enginesToBuild = (include = () => true) => {
   const name = process.env.ENGINE
   if (name && !ENGINES[name]) {
-    throw new Error(`Unknown ENGINE "${name}". Use one of: ${Object.keys(ENGINES).join(', ')}`)
+    throw new Error(
+      `Unknown ENGINE "${name}". Use one of: ${Object.keys(ENGINES).join(', ')}`
+    )
   }
-  return Object.entries(ENGINES).filter(([engineName, engine]) => (!name || engineName === name) && include(engine))
+  return Object.entries(ENGINES).filter(
+    ([engineName, engine]) => (!name || engineName === name) && include(engine)
+  )
 }
 
 /**
@@ -117,7 +128,8 @@ const isWithin = (outDir, dir) => outDir === dir || outDir.startsWith(`${dir}/`)
  * @param {Build[]} builds - Every build, from the ESM or UMD build list.
  * @returns {Build[]} The builds that aren't for another engine.
  */
-export const buildsForEngine = (engine, builds) => builds.filter(b => !engine.exclude.some(dir => isWithin(b.outDir, dir)))
+export const buildsForEngine = (engine, builds) =>
+  builds.filter((b) => !engine.exclude.some((dir) => isWithin(b.outDir, dir)))
 
 /**
  * Where a build's output goes in an engine's package.
@@ -129,7 +141,8 @@ export const buildsForEngine = (engine, builds) => builds.filter(b => !engine.ex
  */
 export const packageOutDir = (engineName, engine, outDir) => {
   const renamed = Object.entries(engine.rename).reduce(
-    (dir, [from, to]) => isWithin(dir, from) ? to + dir.slice(from.length) : dir,
+    (dir, [from, to]) =>
+      isWithin(dir, from) ? to + dir.slice(from.length) : dir,
     outDir
   )
   return `packages/${engineName}/${renamed}`
@@ -141,7 +154,10 @@ export const packageOutDir = (engineName, engine, outDir) => {
  * @param {Engine} engine - Engine settings from ENGINES.
  * @returns {Map<string, string>} Absolute paths: runtime lookup → engine version.
  */
-export const adapterReplacements = (engine) => new Map(Object.entries(engine.replace).map(([from, to]) => [
-  path.resolve(__dirname, from),
-  path.resolve(__dirname, to)
-]))
+export const adapterReplacements = (engine) =>
+  new Map(
+    Object.entries(engine.replace).map(([from, to]) => [
+      path.resolve(__dirname, from),
+      path.resolve(__dirname, to)
+    ])
+  )

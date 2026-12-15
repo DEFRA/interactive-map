@@ -53,7 +53,12 @@ const initialState = {
  * @param {string} [suffix] - the end of the error message
  * @returns {datasetId is string} whether the dataset is in the state (a null id is not)
  */
-const validateDatasetExists = (state, datasetId, prefix, suffix = 'not found') => {
+const validateDatasetExists = (
+  state,
+  datasetId,
+  prefix,
+  suffix = 'not found'
+) => {
   // A null id is looked up as the key 'null', so is not found
   if (!state.mappedDatasets[/** @type {string} */ (datasetId)]) {
     logger.error(`${prefix}: Dataset with id '${datasetId}' ${suffix}`)
@@ -71,7 +76,10 @@ const validateDatasetExists = (state, datasetId, prefix, suffix = 'not found') =
  * @returns {DatasetsReducerState}
  */
 const addAction = (method, parameters, state) => {
-  return { ...state, actionsArray: [...state.actionsArray, { method, parameters }] }
+  return {
+    ...state,
+    actionsArray: [...state.actionsArray, { method, parameters }]
+  }
 }
 
 /**
@@ -128,7 +136,8 @@ const addDataset = (state, payload) => {
     logger.error(`addDataset: Dataset with id '${dataset.id}' already exists`)
     return state
   }
-  const { mappedDatasets: newDatasets, orderedDatasets: newOrderedDatasets } = mappedDatasetsReducer({ datasets: [dataset] })
+  const { mappedDatasets: newDatasets, orderedDatasets: newOrderedDatasets } =
+    mappedDatasetsReducer({ datasets: [dataset] })
   const menu = addDatasetToMenu(state, dataset)
 
   return addAction('addDataset', [dataset.id, mapStyle], {
@@ -153,7 +162,9 @@ const removeDataset = (state, payload) => {
   const datasetsToRemove = [id, ...(mappedDatasets[id]?.sublayerIds || [])]
   datasetsToRemove.forEach((datasetId) => delete mappedDatasets[datasetId])
   // Remove from orderedDatasets
-  const orderedDatasets = state.orderedDatasets.filter(datasetId => !datasetsToRemove.includes(datasetId))
+  const orderedDatasets = state.orderedDatasets.filter(
+    (datasetId) => !datasetsToRemove.includes(datasetId)
+  )
   // Remove from menu, and remove any menu groups that are left with no items
   return {
     ...state,
@@ -179,7 +190,10 @@ const setDatasetVisibility = (state, payload) => {
 
   return addAction('applyDatasetVisibility', [datasetId, visible], {
     ...state,
-    mappedDatasets: { ...state.mappedDatasets, [datasetId]: { ...state.mappedDatasets[datasetId], visible } }
+    mappedDatasets: {
+      ...state.mappedDatasets,
+      [datasetId]: { ...state.mappedDatasets[datasetId], visible }
+    }
   })
 }
 
@@ -204,7 +218,13 @@ const setGlobalVisibility = (state, payload) => {
  */
 const hideFeatures = (state, payload) => {
   const { datasetId, featureIds } = payload
-  if (!validateDatasetExists(state, datasetId, 'setFeatureVisibility - hideFeatures')) {
+  if (
+    !validateDatasetExists(
+      state,
+      datasetId,
+      'setFeatureVisibility - hideFeatures'
+    )
+  ) {
     return state
   }
   const mappedDataset = { ...state.mappedDatasets[datasetId] }
@@ -225,12 +245,18 @@ const hideFeatures = (state, payload) => {
  */
 const showFeatures = (state, payload) => {
   const { datasetId, featureIds } = payload
-  if (!validateDatasetExists(state, datasetId, 'setFeatureVisibility - showFeatures')) {
+  if (
+    !validateDatasetExists(
+      state,
+      datasetId,
+      'setFeatureVisibility - showFeatures'
+    )
+  ) {
     return state
   }
   const mappedDataset = { ...state.mappedDatasets[datasetId] }
   const existingIds = mappedDataset.hiddenFeatures || []
-  const newIds = existingIds.filter(id => !featureIds.includes(id))
+  const newIds = existingIds.filter((id) => !featureIds.includes(id))
   mappedDataset.hiddenFeatures = newIds.length ? newIds : [-1] // If no features are hidden, set to -1 to force a filter update
 
   return addAction('applyFeatureFilter', [datasetId], {
@@ -245,10 +271,14 @@ const showFeatures = (state, payload) => {
  * @returns {DatasetsReducerState}
  */
 const removeAdapterActions = (state, completedActions) => {
-  if (!completedActions?.length) { return state }
+  if (!completedActions?.length) {
+    return state
+  }
   return {
     ...state,
-    actionsArray: state.actionsArray.filter((current) => !completedActions.includes(current))
+    actionsArray: state.actionsArray.filter(
+      (current) => !completedActions.includes(current)
+    )
   }
 }
 
@@ -319,7 +349,4 @@ const actions = {
   SET_MENU: setMenu
 }
 
-export {
-  initialState,
-  actions
-}
+export { initialState, actions }

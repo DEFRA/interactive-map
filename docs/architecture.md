@@ -3,9 +3,10 @@
 This framework is a **web mapping platform** designed to let teams add interactive maps to public-facing services in a consistent, extensible, and framework-agnostic way.
 
 At its core, it provides:
-* A stable map UI with consistent behaviour
-* A plugin system for extending functionality
-* An abstraction layer over multiple mapping engines
+
+- A stable map UI with consistent behaviour
+- A plugin system for extending functionality
+- An abstraction layer over multiple mapping engines
 
 The system is designed so that **the core controls rendering and layout**, while **plugins declaratively contribute behaviour and UI.**
 
@@ -14,6 +15,7 @@ The system is designed so that **the core controls rendering and layout**, while
 ## High-level Structure
 
 The framework consists of five main parts:
+
 1. **Public API** (Vanilla JS wrapper)
 2. **Core React component**
 3. **Map provider abstraction**
@@ -28,19 +30,20 @@ The framework is consumed via a **vanilla JavaScript API**, making it easy to in
 
 This wrapper:
 
-* **Instantiates** the core component
-* **Passes** configuration, plugins, and providers
-* **Exposes** events and methods to the host application
+- **Instantiates** the core component
+- **Passes** configuration, plugins, and providers
+- **Exposes** events and methods to the host application
 
 ---
 
 ## 2. Core Component
 
 The core component is the orchestrator of the application. It:
-* Owns application state
-* Controls rendering and layout
-* Provides consistent map interactions (search, identify, draw, pan, etc.)
-* Manages plugins, providers, and UI composition
+
+- Owns application state
+- Controls rendering and layout
+- Provides consistent map interactions (search, identify, draw, pan, etc.)
+- Manages plugins, providers, and UI composition
 
 **Stability Guarantee:** Plugins never control the render lifecycle. The core always mounts and renders independently of plugin success or failure.
 
@@ -49,9 +52,10 @@ The core component is the orchestrator of the application. It:
 ## 3. Map Provider Abstraction
 
 The framework is **not tied to a specific mapping library.** It uses a `mapProvider` interface defining semantic operations such as:
-* Fitting the map to bounds
-* Setting the view zoom and centre
-* Querying features
+
+- Fitting the map to bounds
+- Setting the view zoom and centre
+- Querying features
 
 This allows providers to be swapped without rewriting plugins or UI code.
 
@@ -79,6 +83,7 @@ Our reference provider, offering the most complete and tested experience:
 </table>
 
 ### Esri (Experimental)
+
 An alternative provider with specific advantages:
 
 <table>
@@ -89,6 +94,7 @@ An alternative provider with specific advantages:
 </table>
 
 ### OpenLayers (Experimental)
+
 Another alternative provider, also BNG-native:
 
 <table>
@@ -105,13 +111,16 @@ Another alternative provider, also BNG-native:
 ## 4. Plugin System
 
 ### Declarative by Design
+
 Plugins describe what they add using a **manifest** (buttons, panels, shortcuts). They are contributors, not "render owners."
 
 ### Registration vs Rendering
-* **Registration:** Reads manifests and populates central registries at load time.
-* **Rendering:** Controlled entirely by the core, which decides where and how items appear based on current state.
+
+- **Registration:** Reads manifests and populates central registries at load time.
+- **Rendering:** Controlled entirely by the core, which decides where and how items appear based on current state.
 
 ### Isolation
+
 Each plugin receives a **ring-fenced slice of state**. They have read access to `appState`, `mapState`, `appConfig`, and `services` (eventBus, geocoding, etc.).
 
 ---
@@ -121,9 +130,10 @@ Each plugin receives a **ring-fenced slice of state**. They have read access to 
 The UI uses a **slot-based system**. Slots represent logical areas (e.g., actions, side panels, modals).
 
 Plugins declare UI elements with layout hints (which slot to use, modal vs non-modal, mobile vs desktop behavior). The core evaluates these rules to guarantee:
-* Consistent layout and accessibility
-* Centralized responsive design
-* UI stability (plugins cannot "block" the interface)
+
+- Consistent layout and accessibility
+- Centralized responsive design
+- UI stability (plugins cannot "block" the interface)
 
 ---
 
@@ -133,21 +143,21 @@ Provides two-way, decoupled communication between the core, plugins, and the van
 
 ## Mental Model for Developers
 
-|||
-| :--- | :--- |
-| **Core** | The Platform |
-| **Plugins** | Declarative Feature Descriptions |
-| **Providers** | Adapters for Map Engines |
-| **Slots** | Layout Positions |
-| **State** | Shared Context |
+|               |                                  |
+| :------------ | :------------------------------- |
+| **Core**      | The Platform                     |
+| **Plugins**   | Declarative Feature Descriptions |
+| **Providers** | Adapters for Map Engines         |
+| **Slots**     | Layout Positions                 |
+| **State**     | Shared Context                   |
 
 ## Tech stack
 
-|||
-| :--- | :--- |
-| **React** | UI component framework |
-| **MapLibre** | Primary mapping engine |
-| **Webpack** | Module bundling (UMD, ESM builds) |
-| **Jest** | Testing framework |
-| **SCSS** | Styling |
-| **Babel** | JavaScript compilation |
+|              |                                   |
+| :----------- | :-------------------------------- |
+| **React**    | UI component framework            |
+| **MapLibre** | Primary mapping engine            |
+| **Webpack**  | Module bundling (UMD, ESM builds) |
+| **Jest**     | Testing framework                 |
+| **SCSS**     | Styling                           |
+| **Babel**    | JavaScript compilation            |

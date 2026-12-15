@@ -1,8 +1,19 @@
-import { COLORS, SIZES, TOLERANCES, KEYBOARD, MAP_SIZE_SCALES } from './defaults.js'
+import {
+  COLORS,
+  SIZES,
+  TOLERANCES,
+  KEYBOARD,
+  MAP_SIZE_SCALES
+} from './defaults.js'
 
 describe('draw defaults', () => {
   test('exposes colour variants for the edit palette', () => {
-    expect(COLORS.editStroke).toEqual(expect.objectContaining({ light: expect.any(String), dark: expect.any(String) }))
+    expect(COLORS.editStroke).toEqual(
+      expect.objectContaining({
+        light: expect.any(String),
+        dark: expect.any(String)
+      })
+    )
     expect(COLORS.shapeStroke).toEqual(expect.any(String))
   })
 

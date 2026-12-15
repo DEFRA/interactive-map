@@ -38,7 +38,9 @@ describe('useModalPanelBehaviour', () => {
     handleClose = jest.fn()
     jest.clearAllMocks()
     elements.appContainer = document.createElement('div')
-    useApp.mockReturnValue({ layoutRefs: { appContainerRef: { current: elements.appContainer } } })
+    useApp.mockReturnValue({
+      layoutRefs: { appContainerRef: { current: elements.appContainer } }
+    })
   })
 
   afterEach(() => {
@@ -85,15 +87,33 @@ describe('useModalPanelBehaviour', () => {
 
     beforeEach(() => {
       // Force ResizeObserver to run the callback immediately
-      useResizeObserverModule.useResizeObserver.mockImplementation((_, cb) => cb())
-      jest.spyOn(globalThis, 'getComputedStyle').mockReturnValue({ getPropertyValue: () => '8' })
+      useResizeObserverModule.useResizeObserver.mockImplementation((_, cb) =>
+        cb()
+      )
+      jest
+        .spyOn(globalThis, 'getComputedStyle')
+        .mockReturnValue({ getPropertyValue: () => '8' })
 
       Object.defineProperty(refs.main.current, 'getBoundingClientRect', {
-        value: () => ({ top: 0, right: 100, bottom: 50, left: 0, width: 100, height: 50 }),
+        value: () => ({
+          top: 0,
+          right: 100,
+          bottom: 50,
+          left: 0,
+          width: 100,
+          height: 50
+        }),
         configurable: true
       })
       Object.defineProperty(elements.buttonContainer, 'getBoundingClientRect', {
-        value: () => ({ top: 10, right: 80, bottom: 40, left: 20, width: 60, height: 30 }),
+        value: () => ({
+          top: 10,
+          right: 80,
+          bottom: 40,
+          left: 20,
+          width: 60,
+          height: 30
+        }),
         configurable: true
       })
     })
@@ -106,7 +126,9 @@ describe('useModalPanelBehaviour', () => {
       refs.panel.current.dataset.slot = 'left-top'
       render(<TestComponent />)
       expect(elements.appContainer.style.getPropertyValue(MODAL_INSET)).toBe('')
-      expect(elements.appContainer.style.getPropertyValue(MODAL_MAX_HEIGHT)).toBe('')
+      expect(
+        elements.appContainer.style.getPropertyValue(MODAL_MAX_HEIGHT)
+      ).toBe('')
     })
 
     it('sets --modal-inset and --modal-max-height from slot container when no buttonContainerEl', () => {
@@ -115,13 +137,26 @@ describe('useModalPanelBehaviour', () => {
         value: () => ({ top: 60, left: 8, right: 200, bottom: 200 }),
         configurable: true
       })
-      Object.defineProperty(insetEl, 'offsetWidth', { value: 192, configurable: true })
-      useApp.mockReturnValue({ layoutRefs: { appContainerRef: { current: elements.appContainer }, insetRef: { current: insetEl }, mainRef: refs.main } })
+      Object.defineProperty(insetEl, 'offsetWidth', {
+        value: 192,
+        configurable: true
+      })
+      useApp.mockReturnValue({
+        layoutRefs: {
+          appContainerRef: { current: elements.appContainer },
+          insetRef: { current: insetEl },
+          mainRef: refs.main
+        }
+      })
 
       render(<TestComponent />)
 
-      expect(elements.appContainer.style.getPropertyValue(MODAL_INSET)).toBe('60px auto auto 8px')
-      expect(elements.appContainer.style.getPropertyValue(MODAL_MAX_HEIGHT)).toContain('px')
+      expect(elements.appContainer.style.getPropertyValue(MODAL_INSET)).toBe(
+        '60px auto auto 8px'
+      )
+      expect(
+        elements.appContainer.style.getPropertyValue(MODAL_MAX_HEIGHT)
+      ).toContain('px')
     })
 
     it('leaves --modal-inset unset when there is no app container to set it on', () => {
@@ -131,7 +166,9 @@ describe('useModalPanelBehaviour', () => {
       useApp.mockReturnValue({ layoutRefs: {} })
       render(<TestComponent />)
       expect(elements.appContainer.style.getPropertyValue(MODAL_INSET)).toBe('')
-      expect(document.documentElement.style.getPropertyValue(MODAL_INSET)).toBe('')
+      expect(document.documentElement.style.getPropertyValue(MODAL_INSET)).toBe(
+        ''
+      )
     })
 
     it('leaves --modal-inset unset when slot ref cannot be resolved', () => {
@@ -150,13 +187,19 @@ describe('useModalPanelBehaviour', () => {
       const staleEl = document.createElement('div') // detached
       render(<TestComponent buttonContainerEl={staleEl} />)
 
-      expect(elements.appContainer.style.getPropertyValue(MODAL_INSET)).toContain('10px')
-      expect(elements.appContainer.style.getPropertyValue(MODAL_MAX_HEIGHT)).toContain('px')
+      expect(
+        elements.appContainer.style.getPropertyValue(MODAL_INSET)
+      ).toContain('10px')
+      expect(
+        elements.appContainer.style.getPropertyValue(MODAL_MAX_HEIGHT)
+      ).toContain('px')
     })
 
     it('stops a button panel a primary gap short of the far edge, with a divider gap beside its button', () => {
       const gaps = { '--divider-gap': '8', '--primary-gap': '15' }
-      globalThis.getComputedStyle.mockReturnValue({ getPropertyValue: (name) => gaps[name] })
+      globalThis.getComputedStyle.mockReturnValue({
+        getPropertyValue: (name) => gaps[name]
+      })
       refs.panel.current.dataset.slot = buttonSlot
       elements.buttonContainer.dataset.buttonSlot = buttonSlot
       document.body.appendChild(elements.buttonContainer)
@@ -164,8 +207,12 @@ describe('useModalPanelBehaviour', () => {
       render(<TestComponent />)
 
       // Button top 10 in a main 50 high: 50 - 10 - 15. Beside the button: 100 - 20 + 8
-      expect(elements.appContainer.style.getPropertyValue(MODAL_MAX_HEIGHT)).toBe('25px')
-      expect(elements.appContainer.style.getPropertyValue(MODAL_INSET)).toBe('10px 88px auto auto')
+      expect(
+        elements.appContainer.style.getPropertyValue(MODAL_MAX_HEIGHT)
+      ).toBe('25px')
+      expect(elements.appContainer.style.getPropertyValue(MODAL_INSET)).toBe(
+        '10px 88px auto auto'
+      )
     })
 
     it('uses data-button-slot fallback when no aria-controls button and no buttonContainerEl', () => {
@@ -175,8 +222,12 @@ describe('useModalPanelBehaviour', () => {
 
       render(<TestComponent buttonContainerEl={undefined} />)
 
-      expect(elements.appContainer.style.getPropertyValue(MODAL_INSET)).toContain('10px')
-      expect(elements.appContainer.style.getPropertyValue(MODAL_MAX_HEIGHT)).toContain('px')
+      expect(
+        elements.appContainer.style.getPropertyValue(MODAL_INSET)
+      ).toContain('10px')
+      expect(
+        elements.appContainer.style.getPropertyValue(MODAL_MAX_HEIGHT)
+      ).toContain('px')
     })
 
     it('uses connected buttonContainerEl when panel has no ID', () => {
@@ -186,7 +237,9 @@ describe('useModalPanelBehaviour', () => {
 
       render(<TestComponent buttonContainerEl={elements.buttonContainer} />)
 
-      expect(elements.appContainer.style.getPropertyValue(MODAL_INSET)).toContain('10px')
+      expect(
+        elements.appContainer.style.getPropertyValue(MODAL_INSET)
+      ).toContain('10px')
     })
 
     it('skips update when effectiveContainer cannot be resolved', () => {
@@ -208,8 +261,12 @@ describe('useModalPanelBehaviour', () => {
       render(<TestComponent />)
 
       // Bottom slot: insetTop='auto', insetBottom = mainRect.bottom - buttonRect.bottom = 50 - 40 = 10px
-      expect(elements.appContainer.style.getPropertyValue(MODAL_INSET)).toMatch(/^auto/)
-      expect(elements.appContainer.style.getPropertyValue(MODAL_INSET)).toContain('10px')
+      expect(elements.appContainer.style.getPropertyValue(MODAL_INSET)).toMatch(
+        /^auto/
+      )
+      expect(
+        elements.appContainer.style.getPropertyValue(MODAL_INSET)
+      ).toContain('10px')
     })
 
     it('uses left inset when button is in a left sub-slot', () => {
@@ -225,7 +282,9 @@ describe('useModalPanelBehaviour', () => {
       render(<TestComponent />)
 
       // Left slot: insetTop = buttonRect.top - mainRect.top = 10, insetLeft = buttonRect.right - mainRect.left + dividerGap = 80 + 8 = 88
-      expect(elements.appContainer.style.getPropertyValue(MODAL_INSET)).toBe('10px auto auto 88px')
+      expect(elements.appContainer.style.getPropertyValue(MODAL_INSET)).toBe(
+        '10px auto auto 88px'
+      )
     })
   })
 
@@ -237,8 +296,12 @@ describe('useModalPanelBehaviour', () => {
     const buttonSlot = 'map-styles-button'
 
     beforeEach(() => {
-      const { useResizeObserver: actualUseResizeObserver } = jest.requireActual('./useResizeObserver.js')
-      useResizeObserverModule.useResizeObserver.mockImplementation(actualUseResizeObserver)
+      const { useResizeObserver: actualUseResizeObserver } = jest.requireActual(
+        './useResizeObserver.js'
+      )
+      useResizeObserverModule.useResizeObserver.mockImplementation(
+        actualUseResizeObserver
+      )
 
       // Real ResizeObserver always delivers once per observe() call — mirror that, and let the
       // real hook's own prevSizes dedupe decide whether the wrapped callback actually runs.
@@ -249,16 +312,35 @@ describe('useModalPanelBehaviour', () => {
         }
         this.disconnect = jest.fn()
       })
-      jest.spyOn(global, 'requestAnimationFrame').mockImplementation(cb => { cb(); return 0 })
+      jest.spyOn(global, 'requestAnimationFrame').mockImplementation((cb) => {
+        cb()
+        return 0
+      })
       jest.spyOn(global, 'cancelAnimationFrame').mockImplementation(() => {})
-      jest.spyOn(globalThis, 'getComputedStyle').mockReturnValue({ getPropertyValue: () => '8' })
+      jest
+        .spyOn(globalThis, 'getComputedStyle')
+        .mockReturnValue({ getPropertyValue: () => '8' })
 
       Object.defineProperty(refs.main.current, 'getBoundingClientRect', {
-        value: () => ({ top: 0, right: 100, bottom: 50, left: 0, width: 100, height: 50 }),
+        value: () => ({
+          top: 0,
+          right: 100,
+          bottom: 50,
+          left: 0,
+          width: 100,
+          height: 50
+        }),
         configurable: true
       })
       Object.defineProperty(elements.buttonContainer, 'getBoundingClientRect', {
-        value: () => ({ top: 10, right: 80, bottom: 40, left: 20, width: 60, height: 30 }),
+        value: () => ({
+          top: 10,
+          right: 80,
+          bottom: 40,
+          left: 20,
+          width: 60,
+          height: 30
+        }),
         configurable: true
       })
 
@@ -283,8 +365,12 @@ describe('useModalPanelBehaviour', () => {
       // away — only the open-triggered layout effect can position it here.
       rerender(<TestComponent isModal />)
 
-      expect(elements.appContainer.style.getPropertyValue(MODAL_INSET)).toContain('10px')
-      expect(elements.appContainer.style.getPropertyValue(MODAL_MAX_HEIGHT)).toContain('px')
+      expect(
+        elements.appContainer.style.getPropertyValue(MODAL_INSET)
+      ).toContain('10px')
+      expect(
+        elements.appContainer.style.getPropertyValue(MODAL_MAX_HEIGHT)
+      ).toContain('px')
     })
   })
 

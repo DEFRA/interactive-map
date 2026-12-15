@@ -14,23 +14,23 @@ export const createUndoStack = (onChange) => {
 
   return {
     /** @param {Op} operation */
-    push (operation) {
+    push(operation) {
       stack.push(operation)
       onChange(stack.length)
     },
 
-    pop () {
+    pop() {
       const op = stack.pop()
       onChange(stack.length)
       return op
     },
 
-    clear () {
+    clear() {
       stack.length = 0
       onChange(stack.length)
     },
 
-    get length () {
+    get length() {
       return stack.length
     }
   }

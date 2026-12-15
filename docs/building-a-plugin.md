@@ -22,7 +22,7 @@ A plugin consists of two parts:
 
 ```js
 // scale-bar/index.js
-export default function createPlugin ({ units = 'metric' } = {}) {
+export default function createPlugin({ units = 'metric' } = {}) {
   return {
     id: 'scaleBar',
     units,
@@ -41,9 +41,7 @@ import createScaleBarPlugin from '@defra/interactive-map/plugins/scale-bar'
 
 const interactiveMap = new InteractiveMap({
   // ... other options
-  plugins: [
-    createScaleBarPlugin({ units: 'imperial' })
-  ]
+  plugins: [createScaleBarPlugin({ units: 'imperial' })]
 })
 ```
 
@@ -67,7 +65,7 @@ The scale-bar plugin displays the current map scale. It accepts a `units` option
 
 ```js
 // scale-bar/index.js
-export default function createPlugin ({ units = 'metric' } = {}) {
+export default function createPlugin({ units = 'metric' } = {}) {
   return {
     id: 'scaleBar',
     units,
@@ -84,31 +82,29 @@ export default function createPlugin ({ units = 'metric' } = {}) {
 import { ScaleBar } from './ScaleBar.jsx'
 
 export const manifest = {
-  controls: [{
-    id: 'scaleBar',
-    label: 'Scale bar',
-    mobile: { slot: 'footer-right' },
-    tablet: { slot: 'footer-right' },
-    desktop: { slot: 'footer-right' },
-    render: ScaleBar
-  }]
+  controls: [
+    {
+      id: 'scaleBar',
+      label: 'Scale bar',
+      mobile: { slot: 'footer-right' },
+      tablet: { slot: 'footer-right' },
+      desktop: { slot: 'footer-right' },
+      render: ScaleBar
+    }
+  ]
 }
 ```
 
 ```jsx
 // scale-bar/ScaleBar.jsx
-export function ScaleBar ({ mapState, pluginConfig }) {
+export function ScaleBar({ mapState, pluginConfig }) {
   const { resolution } = mapState
   const { units } = pluginConfig
 
   // Calculate scale based on resolution and units
   const scale = calculateScale(resolution, units)
 
-  return (
-    <div className="scale-bar">
-      {scale.label}
-    </div>
-  )
+  return <div className="scale-bar">{scale.label}</div>
 }
 ```
 
@@ -117,9 +113,7 @@ export function ScaleBar ({ mapState, pluginConfig }) {
 import createScaleBarPlugin from '@defra/interactive-map/plugins/scale-bar'
 
 const interactiveMap = new InteractiveMap({
-  plugins: [
-    createScaleBarPlugin({ units: 'imperial' })
-  ]
+  plugins: [createScaleBarPlugin({ units: 'imperial' })]
 })
 ```
 

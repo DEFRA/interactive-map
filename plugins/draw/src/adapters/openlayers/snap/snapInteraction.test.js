@@ -3,7 +3,12 @@ import { createSnapInteraction } from './snapInteraction.js'
 const setup = ({ indicatorActive = true } = {}) => {
   const engine = { query: jest.fn(() => ({ type: 'vertex', coord: [9, 9] })) }
   const indicator = { show: jest.fn(), hide: jest.fn() }
-  const interaction = createSnapInteraction(engine, indicator, 12, () => indicatorActive)
+  const interaction = createSnapInteraction(
+    engine,
+    indicator,
+    12,
+    () => indicatorActive
+  )
   const fire = (type, coordinate = [1, 1]) => {
     const event = { type, coordinate }
     const result = interaction.handleEvent(event)
@@ -28,10 +33,19 @@ test('does nothing while inactive', () => {
 
 test('rewrites the event coordinate to a copy of the snap candidate for all pointer gestures', () => {
   const { engine, fire } = setup()
-  for (const type of ['pointermove', 'pointerdrag', 'pointerdown', 'pointerup', 'singleclick', 'click']) {
+  for (const type of [
+    'pointermove',
+    'pointerdrag',
+    'pointerdown',
+    'pointerup',
+    'singleclick',
+    'click'
+  ]) {
     const { event } = fire(type)
     expect(event.coordinate).toEqual([9, 9])
-    expect(event.coordinate).not.toBe(engine.query.mock.results.at(-1).value.coord) // copy, not shared
+    expect(event.coordinate).not.toBe(
+      engine.query.mock.results.at(-1).value.coord
+    ) // copy, not shared
   }
 })
 

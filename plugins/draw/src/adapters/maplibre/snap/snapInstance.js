@@ -12,7 +12,7 @@ import { SNAP_HELPER_LAYER } from './constants.js'
  *
  * @param {DrawMap} map
  */
-function cleanupOldSnap (map) {
+function cleanupOldSnap(map) {
   if (map.getLayer(SNAP_HELPER_LAYER)) {
     map.removeLayer(SNAP_HELPER_LAYER)
   }
@@ -27,7 +27,13 @@ function cleanupOldSnap (map) {
 // which only controls when the snap *indicator* gets cleared on mode exit — this one gates
 // snap.status itself, which both the visual indicator AND actual snap-to-coordinate
 // (isSnapActive() in snapHelpers.js) depend on.
-const SNAP_ACTIVE_MODES = new Set(['draw_polygon', 'draw_line', 'draw_point', 'edit_vertex', 'edit_point'])
+const SNAP_ACTIVE_MODES = new Set([
+  'draw_polygon',
+  'draw_line',
+  'draw_point',
+  'edit_vertex',
+  'edit_point'
+])
 
 /**
  * Externally-controlled status: ignore library writes so status is only changed
@@ -45,14 +51,16 @@ const SNAP_ACTIVE_MODES = new Set(['draw_polygon', 'draw_line', 'draw_point', 'e
  * @param {boolean} initialStatus
  * @param {MapboxDraw} draw
  */
-function defineControlledStatus (snap, initialStatus, draw) {
+function defineControlledStatus(snap, initialStatus, draw) {
   let controlledStatus = initialStatus
 
   Object.defineProperty(snap, 'status', {
-    get () { // nosonar
+    get() {
+      // nosonar
       return controlledStatus && SNAP_ACTIVE_MODES.has(draw.getMode())
     },
-    set () { // nosonar
+    set() {
+      // nosonar
       // intentionally empty: library writes are ignored
     },
     configurable: true
@@ -69,7 +77,7 @@ function defineControlledStatus (snap, initialStatus, draw) {
  * @param {SnapInstance} snap
  * @param {string[]} layers
  */
-function configureSnapLayers (snap, layers) {
+function configureSnapLayers(snap, layers) {
   snap._defaultLayers = layers
   snap._activeLayers = null
 
@@ -93,7 +101,7 @@ function configureSnapLayers (snap, layers) {
  * @param {SnapConfig} config
  * @returns {SnapInstance | null | undefined}
  */
-export function createSnapInstance (map, draw, source, config) {
+export function createSnapInstance(map, draw, source, config) {
   // Prevent duplicate creation (race between initial poll and style.load)
   if (map._snapInstance || map._snapCreating) {
     return map._snapInstance
@@ -107,13 +115,21 @@ export function createSnapInstance (map, draw, source, config) {
   // API for the calls it makes. SnapInstance describes the instance as this adapter uses it,
   // including the members added below.
   const mapboxMap = /** @type {MapboxMap} */ (/** @type {unknown} */ (map))
-  const snap = /** @type {SnapInstance} */ (/** @type {unknown} */ (new MapboxSnap({
-    map: mapboxMap,
-    drawing: draw,
-    options: { layers: config.layers, radius: config.radius, rules: config.rules },
-    status: config.status,
-    onSnapped: config.onSnapped
-  })))
+  const snap = /** @type {SnapInstance} */ (
+    /** @type {unknown} */ (
+      new MapboxSnap({
+        map: mapboxMap,
+        drawing: draw,
+        options: {
+          layers: config.layers,
+          radius: config.radius,
+          rules: config.rules
+        },
+        status: config.status,
+        onSnapped: config.onSnapped
+      })
+    )
+  )
 
   defineControlledStatus(snap, config.status, draw)
   configureSnapLayers(snap, config.layers)
@@ -133,7 +149,7 @@ export function createSnapInstance (map, draw, source, config) {
  *
  * @param {DrawMap} map
  */
-export function ensureSnapLayer (map) {
+export function ensureSnapLayer(map) {
   if (!map.getSource(SNAP_HELPER_LAYER)) {
     map.addSource(SNAP_HELPER_LAYER, {
       type: 'geojson',

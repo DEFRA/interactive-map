@@ -6,12 +6,20 @@ const SNAP_LAYER = 'snap-helper-circle'
 
 jest.mock('mapbox-gl-snap/dist/esm/MapboxSnap.js', () => ({
   __esModule: true,
-  default: jest.fn(function (opts) { Object.assign(this, opts) })
+  default: jest.fn(function (opts) {
+    Object.assign(this, opts)
+  })
 }))
 
 jest.mock('./sourceData.js', () => ({ patchSourceData: jest.fn() }))
 
-const config = { layers: ['a'], radius: 12, rules: ['vertex'], status: false, onSnapped: () => {} }
+const config = {
+  layers: ['a'],
+  radius: 12,
+  rules: ['vertex'],
+  status: false,
+  onSnapped: () => {}
+}
 
 const makeMap = (overrides = {}) => ({
   getLayer: jest.fn(() => null),
@@ -59,7 +67,10 @@ describe('createSnapInstance', () => {
   })
 
   test('removes a stale snap layer and source before creating', () => {
-    const map = makeMap({ getLayer: jest.fn(() => ({})), getSource: jest.fn(() => ({})) })
+    const map = makeMap({
+      getLayer: jest.fn(() => ({})),
+      getSource: jest.fn(() => ({}))
+    })
     createSnapInstance(map, {}, {}, config)
     expect(map.removeLayer).toHaveBeenCalledWith(SNAP_LAYER)
     expect(map.removeSource).toHaveBeenCalledWith(SNAP_LAYER)
@@ -95,7 +106,13 @@ describe('createSnapInstance', () => {
     const snap = createSnapInstance(map, draw, {}, { ...config, status: false })
     snap.setSnapStatus(true)
 
-    for (const mode of ['draw_polygon', 'draw_line', 'draw_point', 'edit_vertex', 'edit_point']) {
+    for (const mode of [
+      'draw_polygon',
+      'draw_line',
+      'draw_point',
+      'edit_vertex',
+      'edit_point'
+    ]) {
       draw.getMode.mockReturnValue(mode)
       expect(snap.status).toBe(true)
     }
@@ -125,7 +142,12 @@ describe('createSnapInstance', () => {
 
   test('applies pending snap layers set before the instance was ready', () => {
     const map = makeMap({ _pendingSnapLayers: ['pending'] })
-    const snap = createSnapInstance(map, {}, {}, { ...config, layers: ['default'] })
+    const snap = createSnapInstance(
+      map,
+      {},
+      {},
+      { ...config, layers: ['default'] }
+    )
 
     expect(snap._activeLayers).toEqual(['pending'])
     expect(map._pendingSnapLayers).toBeUndefined()
@@ -137,24 +159,34 @@ describe('ensureSnapLayer', () => {
     const map = makeMap()
     ensureSnapLayer(map)
 
-    expect(map.addSource).toHaveBeenCalledWith(SNAP_LAYER, expect.objectContaining({ type: 'geojson' }))
-    expect(map.addLayer).toHaveBeenCalledWith(expect.objectContaining({
-      id: SNAP_LAYER,
-      layout: { visibility: 'none' }
-    }))
+    expect(map.addSource).toHaveBeenCalledWith(
+      SNAP_LAYER,
+      expect.objectContaining({ type: 'geojson' })
+    )
+    expect(map.addLayer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: SNAP_LAYER,
+        layout: { visibility: 'none' }
+      })
+    )
   })
 
   test('shows the layer when snapping is active', () => {
     const map = makeMap({ _snapInstance: { status: true } })
     ensureSnapLayer(map)
 
-    expect(map.addLayer).toHaveBeenCalledWith(expect.objectContaining({
-      layout: { visibility: 'visible' }
-    }))
+    expect(map.addLayer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        layout: { visibility: 'visible' }
+      })
+    )
   })
 
   test('does not re-add an existing source or layer', () => {
-    const map = makeMap({ getSource: jest.fn(() => ({})), getLayer: jest.fn(() => ({})) })
+    const map = makeMap({
+      getSource: jest.fn(() => ({})),
+      getLayer: jest.fn(() => ({}))
+    })
     ensureSnapLayer(map)
 
     expect(map.addSource).not.toHaveBeenCalled()

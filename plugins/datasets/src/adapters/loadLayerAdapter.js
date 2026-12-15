@@ -14,7 +14,17 @@ import { importLayerAdapter } from './importLayerAdapter.js'
  * @param {DatasetRegistry} datasetRegistry - this map's dataset registry
  * @returns {Promise<LayerAdapterInterface>}
  */
-export const loadLayerAdapter = async (mapProvider, symbolRegistry, patternRegistry, datasetRegistry) => {
+export const loadLayerAdapter = async (
+  mapProvider,
+  symbolRegistry,
+  patternRegistry,
+  datasetRegistry
+) => {
   const LayerAdapter = await importLayerAdapter(mapProvider)
-  return new LayerAdapter(mapProvider, symbolRegistry, patternRegistry, datasetRegistry)
+  return new LayerAdapter(
+    mapProvider,
+    symbolRegistry,
+    patternRegistry,
+    datasetRegistry
+  )
 }

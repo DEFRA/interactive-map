@@ -13,12 +13,7 @@
  * @param {EventBus} options.eventBus
  * @returns {{ remove: () => void }}
  */
-export function attachAppEvents ({
-  mapProvider,
-  map,
-  events,
-  eventBus
-}) {
+export function attachAppEvents({ mapProvider, map, events, eventBus }) {
   // The listener waiting for the style being loaded. A style set before the last one has loaded
   // replaces it, so only the style that actually loads is announced, and only once.
   /** @type {(() => void) | null} */
@@ -60,7 +55,7 @@ export function attachAppEvents ({
   eventBus.on(events.MAP_SIZE_CHANGE, handleSizeChange)
 
   return {
-    remove () {
+    remove() {
       cancelPendingStyleLoad()
       eventBus.off(events.MAP_SET_STYLE, handleSetMapStyle)
       eventBus.off(events.MAP_SET_PIXEL_RATIO, handleSetPixelRatio)

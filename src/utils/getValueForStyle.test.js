@@ -10,7 +10,9 @@ describe('getValueForStyle', () => {
   // --- Case 2: colors is a simple string
   it('returns the trimmed string color if colors is a string', () => {
     expect(getValueForStyle('#fff', 'anyStyle')).toBe('#fff')
-    expect(getValueForStyle(' rgba(255,0,0,0.5) ', 'anyStyle')).toBe('rgba(255,0,0,0.5)')
+    expect(getValueForStyle(' rgba(255,0,0,0.5) ', 'anyStyle')).toBe(
+      'rgba(255,0,0,0.5)'
+    )
   })
 
   // --- Case 3: colors is an object with mapStyleId matching

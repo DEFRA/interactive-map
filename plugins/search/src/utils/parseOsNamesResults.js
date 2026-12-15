@@ -47,7 +47,8 @@ const DEFAULT_MAX_RESULTS = 8
 /** @param {string} value */
 const isPostcode = (value) => {
   value = value.replaceAll(/\s/g, '')
-  const regex = /^(([A-Z]{1,2}\d[A-Z\d]?|ASCN|STHL|TDCU|BBND|[BFS]IQQ|PCRN|TKCA) ?\d[A-Z]{2}|BFPO ?\d{1,4}|(KY\d|MSR|VG|AI)[ -]?\d{4}|[A-Z]{2} ?\d{2}|GE ?CX|GIR ?0A{2}|SAN ?TA1)$/i // NOSONAR
+  const regex =
+    /^(([A-Z]{1,2}\d[A-Z\d]?|ASCN|STHL|TDCU|BBND|[BFS]IQQ|PCRN|TKCA) ?\d[A-Z]{2}|BFPO ?\d{1,4}|(KY\d|MSR|VG|AI)[ -]?\d{4}|[A-Z]{2} ?\d{2}|GE ?CX|GIR ?0A{2}|SAN ?TA1)$/i // NOSONAR
   return regex.test(value)
 }
 
@@ -56,17 +57,18 @@ const isPostcode = (value) => {
  * @param {string[]} regions - the countries to keep, in lower case
  * @returns {OsNamesResult[]}
  */
-const removeRegions = (results, regions) => results.filter(r => {
-  const country = r?.GAZETTEER_ENTRY?.COUNTRY?.toLowerCase()
-  return country && regions.includes(country)
-})
+const removeRegions = (results, regions) =>
+  results.filter((r) => {
+    const country = r?.GAZETTEER_ENTRY?.COUNTRY?.toLowerCase()
+    return country && regions.includes(country)
+  })
 
 /**
  * @param {OsNamesResult[]} results
  * @returns {OsNamesResult[]}
  */
 const removeDuplicates = (results) =>
-  Array.from(new Map(results.map(r => [r.GAZETTEER_ENTRY.ID, r])).values())
+  Array.from(new Map(results.map((r) => [r.GAZETTEER_ENTRY.ID, r])).values())
 
 /**
  * @param {OsNamesResult} result
@@ -76,7 +78,10 @@ const transformGazetteerResult = (result) => {
   const gazetterEntry = result.GAZETTEER_ENTRY
   // Sometimes the NAME1 value can be welsh, so we should use NAME2 instead
   // Cast: NAME2 is set when NAME2_LANG is
-  const name = gazetterEntry.NAME2_LANG === 'eng' ? /** @type {string} */ (gazetterEntry.NAME2) : gazetterEntry.NAME1
+  const name =
+    gazetterEntry.NAME2_LANG === 'eng'
+      ? /** @type {string} */ (gazetterEntry.NAME2)
+      : gazetterEntry.NAME1
   // Force NAME1 to be the english value
   result.GAZETTEER_ENTRY.NAME1 = name
   result.GAZETTEER_ENTRY.NAME1_LANG = 'eng'
@@ -90,11 +95,19 @@ const transformGazetteerResult = (result) => {
  */
 const removeTenuousResults = (results, query) => {
   const words = query.toLowerCase().replaceAll(',', '').split(' ')
-  return results.map(transformGazetteerResult).filter(l => words.some(w => l.GAZETTEER_ENTRY.NAME1.toLowerCase().includes(w) || isPostcode(query)))
+  return results
+    .map(transformGazetteerResult)
+    .filter((l) =>
+      words.some(
+        (w) =>
+          l.GAZETTEER_ENTRY.NAME1.toLowerCase().includes(w) || isPostcode(query)
+      )
+    )
 }
 
 /** @param {string} value */
-const escapeRegExp = (value) => value.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
+const escapeRegExp = (value) =>
+  value.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 
 /**
  * Wraps the first match of `find` in `string`, ignoring whitespace, in a `<mark>` tag.
@@ -122,7 +135,10 @@ const markString = (string, find) => {
  * @param {GazetteerEntry} entry
  * @returns {[number, number, number, number]}
  */
-const bounds = (crs, { MBR_XMIN, MBR_YMIN, MBR_XMAX, MBR_YMAX, GEOMETRY_X, GEOMETRY_Y }) => {
+const bounds = (
+  crs,
+  { MBR_XMIN, MBR_YMIN, MBR_XMAX, MBR_YMAX, GEOMETRY_X, GEOMETRY_Y }
+) => {
   let minX, minY, maxX, maxY
 
   // Use either MBR or buffered point depending on what's provided
@@ -146,12 +162,14 @@ const bounds = (crs, { MBR_XMIN, MBR_YMIN, MBR_XMAX, MBR_YMAX, GEOMETRY_X, GEOME
 
   // If CRS is EPSG:4326, convert OSGB → WGS84 lat/lon
   if (crs === 'EPSG:4326') {
-    const minLL = (new OsGridRef(minX, minY)).toLatLon()
-    const maxLL = (new OsGridRef(maxX, maxY)).toLatLon()
+    const minLL = new OsGridRef(minX, minY).toLatLon()
+    const maxLL = new OsGridRef(maxX, maxY).toLatLon()
 
     // Cast: map keeps the four values
     return /** @type {[number, number, number, number]} */ (
-      [minLL.lon, minLL.lat, maxLL.lon, maxLL.lat].map(n => Math.round(n * 1e6) / 1e6)
+      [minLL.lon, minLL.lat, maxLL.lon, maxLL.lat].map(
+        (n) => Math.round(n * 1e6) / 1e6
+      )
     )
   }
 
@@ -173,7 +191,7 @@ const point = (crs, { GEOMETRY_X, GEOMETRY_Y }) => {
 
   // EPSG:4326 → convert OSGB to WGS84 lat/lon
   if (crs === 'EPSG:4326') {
-    const p = (new OsGridRef(GEOMETRY_X, GEOMETRY_Y)).toLatLon()
+    const p = new OsGridRef(GEOMETRY_X, GEOMETRY_Y).toLatLon()
     return [Math.round(p.lon * 1e6) / 1e6, Math.round(p.lat * 1e6) / 1e6]
   }
 
@@ -185,8 +203,11 @@ const point = (crs, { GEOMETRY_X, GEOMETRY_Y }) => {
  * @param {GazetteerEntry} entry
  * @returns {{ text: string, marked: string }}
  */
-const label = (query, { NAME1, COUNTY_UNITARY, DISTRICT_BOROUGH, POSTCODE_DISTRICT, LOCAL_TYPE }) => {
-  const qualifier = `${['City', 'Postcode'].includes(LOCAL_TYPE) ? '' : POSTCODE_DISTRICT + ', '}${LOCAL_TYPE === 'City' ? '' : (COUNTY_UNITARY || DISTRICT_BOROUGH)}`
+const label = (
+  query,
+  { NAME1, COUNTY_UNITARY, DISTRICT_BOROUGH, POSTCODE_DISTRICT, LOCAL_TYPE }
+) => {
+  const qualifier = `${['City', 'Postcode'].includes(LOCAL_TYPE) ? '' : POSTCODE_DISTRICT + ', '}${LOCAL_TYPE === 'City' ? '' : COUNTY_UNITARY || DISTRICT_BOROUGH}`
   const text = `${NAME1}${qualifier ? ', ' + qualifier : ''}`
   return {
     text,
@@ -204,7 +225,13 @@ const label = (query, { NAME1, COUNTY_UNITARY, DISTRICT_BOROUGH, POSTCODE_DISTRI
  * @param {number} [maxSuggestions]
  * @returns {SearchSuggestion[]}
  */
-const parseOsNamesResults = (json, query, regions, crs, maxSuggestions = DEFAULT_MAX_RESULTS) => {
+const parseOsNamesResults = (
+  json,
+  query,
+  regions,
+  crs,
+  maxSuggestions = DEFAULT_MAX_RESULTS
+) => {
   if (!json || json.error || json.header?.totalresults === 0) {
     return []
   }
@@ -214,7 +241,7 @@ const parseOsNamesResults = (json, query, regions, crs, maxSuggestions = DEFAULT
   results = removeRegions(results, regions)
   results = results.slice(0, maxSuggestions)
 
-  return results.map(l => ({
+  return results.map((l) => ({
     id: l.GAZETTEER_ENTRY.ID,
     bounds: bounds(crs, l.GAZETTEER_ENTRY),
     point: point(crs, l.GAZETTEER_ENTRY),
@@ -223,7 +250,4 @@ const parseOsNamesResults = (json, query, regions, crs, maxSuggestions = DEFAULT
   }))
 }
 
-export {
-  parseOsNamesResults,
-  point
-}
+export { parseOsNamesResults, point }

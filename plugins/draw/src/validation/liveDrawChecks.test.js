@@ -1,14 +1,32 @@
 import { createLiveDrawChecks } from './liveDrawChecks.js'
 
-const poly = (ring) => ({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] } })
+const poly = (ring) => ({
+  type: 'Feature',
+  geometry: { type: 'Polygon', coordinates: [ring] }
+})
 
 // Closed-ring self-intersect only (PREVIEW_RULES fails, PLACE_RULES/open-path passes) —
 // only the implicit closing edge crosses.
-const closingEdgeCrosses = poly([[0, 0], [2, 0], [0, 2], [2, 2]])
+const closingEdgeCrosses = poly([
+  [0, 0],
+  [2, 0],
+  [0, 2],
+  [2, 2]
+])
 // Open-path self-intersect (PLACE_RULES fails) — also fails PREVIEW_RULES, since a
 // crossing open path implies a crossing closed one too.
-const openPathCrosses = poly([[0, 0], [2, 2], [2, 0], [0, 2]])
-const square = poly([[0, 0], [10, 0], [10, 10], [0, 10]])
+const openPathCrosses = poly([
+  [0, 0],
+  [2, 2],
+  [2, 0],
+  [0, 2]
+])
+const square = poly([
+  [0, 0],
+  [10, 0],
+  [10, 10],
+  [0, 10]
+])
 
 const setup = () => {
   const onStrokeChange = jest.fn()
@@ -51,8 +69,13 @@ describe('built-in rules (synchronous, independently floored, flip-guarded)', ()
 
   test('a non-Polygon/LineString geometry type (e.g. Point) floors at 0 via the MIN_VERTICES fallback, and never flips', () => {
     const { onStrokeChange, onPlaceChange, checks } = setup()
-    const point = { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] } }
-    expect(() => checks.update({ feature: point, numVertices: 0 })).not.toThrow()
+    const point = {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [0, 0] }
+    }
+    expect(() =>
+      checks.update({ feature: point, numVertices: 0 })
+    ).not.toThrow()
     expect(onStrokeChange).not.toHaveBeenCalled()
     expect(onPlaceChange).not.toHaveBeenCalled()
   })
@@ -81,7 +104,13 @@ describe('user callback (throttled, single call drives both gates)', () => {
     expect(onGeometryPreview).not.toHaveBeenCalled() // deferred to the frame
     jest.runAllTimers()
     expect(onGeometryPreview).toHaveBeenCalledTimes(1)
-    expect(onGeometryPreview).toHaveBeenCalledWith(expect.objectContaining({ feature: square, numVertices: 3, phase: 'preview' }))
+    expect(onGeometryPreview).toHaveBeenCalledWith(
+      expect.objectContaining({
+        feature: square,
+        numVertices: 3,
+        phase: 'preview'
+      })
+    )
   })
 
   test('a veto flips BOTH the stroke and placement gates from the one call', () => {
@@ -95,17 +124,30 @@ describe('user callback (throttled, single call drives both gates)', () => {
 
   test('runs even with zero committed vertices — a location-based rule is meaningful against the first candidate point', () => {
     const { onPlaceChange, checks } = setup()
-    const onGeometryPreview = jest.fn(() => ({ valid: false, reason: 'outside region' }))
-    checks.update({ feature: poly([[0, 0]]), numVertices: 0, onGeometryPreview })
+    const onGeometryPreview = jest.fn(() => ({
+      valid: false,
+      reason: 'outside region'
+    }))
+    checks.update({
+      feature: poly([[0, 0]]),
+      numVertices: 0,
+      onGeometryPreview
+    })
     jest.runAllTimers()
-    expect(onGeometryPreview).toHaveBeenCalledWith(expect.objectContaining({ numVertices: 0, phase: 'preview' }))
+    expect(onGeometryPreview).toHaveBeenCalledWith(
+      expect.objectContaining({ numVertices: 0, phase: 'preview' })
+    )
     expect(onPlaceChange).toHaveBeenLastCalledWith(true, 'outside region')
   })
 
   test('a built-in PLACE_RULES failure still applies even when the user callback passes', () => {
     const { onPlaceChange, checks } = setup()
     const onGeometryPreview = jest.fn(() => true)
-    checks.update({ feature: openPathCrosses, numVertices: 3, onGeometryPreview })
+    checks.update({
+      feature: openPathCrosses,
+      numVertices: 3,
+      onGeometryPreview
+    })
     jest.runAllTimers()
     expect(onPlaceChange).toHaveBeenLastCalledWith(true, expect.any(String))
   })
@@ -115,11 +157,18 @@ describe('user callback (throttled, single call drives both gates)', () => {
     const onGeometryPreview = jest.fn(() => true)
     checks.update({ feature: square, numVertices: 3, onGeometryPreview })
     checks.update({ feature: square, numVertices: 4, onGeometryPreview })
-    const latest = poly([[0, 0], [20, 0], [20, 20], [0, 20]])
+    const latest = poly([
+      [0, 0],
+      [20, 0],
+      [20, 20],
+      [0, 20]
+    ])
     checks.update({ feature: latest, numVertices: 5, onGeometryPreview })
     jest.runAllTimers()
     expect(onGeometryPreview).toHaveBeenCalledTimes(1)
-    expect(onGeometryPreview).toHaveBeenCalledWith(expect.objectContaining({ feature: latest, numVertices: 5 }))
+    expect(onGeometryPreview).toHaveBeenCalledWith(
+      expect.objectContaining({ feature: latest, numVertices: 5 })
+    )
   })
 })
 
@@ -145,7 +194,10 @@ describe('flip guard', () => {
 describe('reset / destroy', () => {
   test('reset() clears the cached custom verdict and drops a pending frame', () => {
     const { onStrokeChange, checks } = setup()
-    const onGeometryPreview = jest.fn(() => ({ valid: false, reason: 'outside region' }))
+    const onGeometryPreview = jest.fn(() => ({
+      valid: false,
+      reason: 'outside region'
+    }))
     checks.update({ feature: square, numVertices: 3, onGeometryPreview })
     jest.runAllTimers()
     expect(onStrokeChange).toHaveBeenLastCalledWith(true, 'outside region')

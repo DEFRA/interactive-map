@@ -19,7 +19,7 @@ import { hashString } from '../../../../src/utils/hashString.js'
  */
 export class MapboxStyleDataset extends Dataset {
   /** @returns {FilterExpression} */
-  get _hiddenFeaturesIdExpression () {
+  get _hiddenFeaturesIdExpression() {
     if (this.hasDynamicGeoJSON) {
       return this.dynamicGeoJSON.hiddenFeaturesIdExpression
     }
@@ -30,16 +30,23 @@ export class MapboxStyleDataset extends Dataset {
   }
 
   /** @returns {FilterExpression | null} */
-  get _hiddenFeaturesFilter () {
-    const hiddenFeatures = this.hiddenFeatures?.filter(id => id !== -1)
+  get _hiddenFeaturesFilter() {
+    const hiddenFeatures = this.hiddenFeatures?.filter((id) => id !== -1)
     if (!hiddenFeatures?.length) {
       return null
     }
-    return ['!', ['in', this._hiddenFeaturesIdExpression, ['literal', hiddenFeatures.map(String)]]]
+    return [
+      '!',
+      [
+        'in',
+        this._hiddenFeaturesIdExpression,
+        ['literal', hiddenFeatures.map(String)]
+      ]
+    ]
   }
 
   /** @returns {FilterExpression | null} */
-  get filter () {
+  get filter() {
     /** @type {FilterExpression} */
     const filter = ['all']
     if (this.parent?.filter) {
@@ -56,19 +63,23 @@ export class MapboxStyleDataset extends Dataset {
       return null
     }
     // With one condition, filter[1] is that condition's expression
-    return filter.length > 2 ? filter : /** @type {FilterExpression} */ (filter[1])
+    return filter.length > 2
+      ? filter
+      : /** @type {FilterExpression} */ (filter[1])
   }
 
   // Layer ids this dataset renders to — override per adapter (MapLibre: up to 3; OL: at most 1).
   /** @returns {string[]} */
-  get leafLayerIds () {
+  get leafLayerIds() {
     return []
   }
 
   /** @returns {string[]} */
-  get layerIds () {
+  get layerIds() {
     if (this.hasSublayers) {
-      return this.sublayers.flatMap(sublayer => sublayer.layerIds).filter(Boolean)
+      return this.sublayers
+        .flatMap((sublayer) => sublayer.layerIds)
+        .filter(Boolean)
     }
     return this.leafLayerIds
   }
@@ -79,14 +90,19 @@ export class MapboxStyleDataset extends Dataset {
    * @param {false | 'hasHiddenFeatures'} [condition] - only include layers of datasets where this is true
    * @returns {Array<LayersWithValue<this, K>>}
    */
-  getLayersWithValue (valueName, condition = false) {
+  getLayersWithValue(valueName, condition = false) {
     /** @type {Array<LayersWithValue<this, K>>} */
     const response = []
     if (condition === false || this[condition]) {
       const layerIds = this.leafLayerIds
       if (layerIds.length) {
         const value = this[valueName]
-        response.push(/** @type {LayersWithValue<this, K>} */ ({ layerIds, [valueName]: value }))
+        response.push(
+          /** @type {LayersWithValue<this, K>} */ ({
+            layerIds,
+            [valueName]: value
+          })
+        )
       }
     }
 
@@ -104,29 +120,37 @@ export class MapboxStyleDataset extends Dataset {
     return response
   }
 
-  getLayersWithVisibility () {
+  getLayersWithVisibility() {
     return this.getLayersWithValue('visibility')
   }
 
-  getLayersWithOpacity () {
+  getLayersWithOpacity() {
     return this.getLayersWithValue('opacity')
   }
 
-  getLayersWithFilters () {
+  getLayersWithFilters() {
     return this.getLayersWithValue('filter', 'hasHiddenFeatures')
   }
 
   /** @returns {string} */
-  get sourceId () {
+  get sourceId() {
     // A sublayer's parent is in the registry
-    if (this.isSublayer) { return /** @type {this} */ (this.parent).sourceId }
-    if (this.hasDynamicGeoJSON) { return this.dynamicGeoJSON.sourceId }
+    if (this.isSublayer) {
+      return /** @type {this} */ (this.parent).sourceId
+    }
+    if (this.hasDynamicGeoJSON) {
+      return this.dynamicGeoJSON.sourceId
+    }
     if (this.tiles) {
-      const tilesKey = Array.isArray(this.tiles) ? this.tiles.join(',') : this.tiles
+      const tilesKey = Array.isArray(this.tiles)
+        ? this.tiles.join(',')
+        : this.tiles
       return `tiles-${hashString(tilesKey)}`
     }
     if (this.geojson) {
-      if (typeof this.geojson === 'string') { return `geojson-${hashString(this.geojson)}` }
+      if (typeof this.geojson === 'string') {
+        return `geojson-${hashString(this.geojson)}`
+      }
       return `geojson-${this.id}`
     }
     return `source-${this.id}`

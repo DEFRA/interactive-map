@@ -15,4 +15,5 @@ export const scaleFactor = {
  * @returns {number}
  */
 // An unknown or unset size finds no entry, so the cast only lets it be looked up
-export const getMapSizeScale = (mapSize) => scaleFactor[/** @type {keyof typeof scaleFactor} */ (mapSize)] ?? 1
+export const getMapSizeScale = (mapSize) =>
+  scaleFactor[/** @type {keyof typeof scaleFactor} */ (mapSize)] ?? 1

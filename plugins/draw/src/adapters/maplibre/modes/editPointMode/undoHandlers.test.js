@@ -13,7 +13,10 @@ describe('undoHandlers', () => {
     map.fire.mockClear()
     ctx.pushUndo({ type: 'move_point', featureId: 'feat-1', vertexIndex: 0 })
     jest.runAllTimers()
-    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, expect.objectContaining({ phase: 'change' }))
+    expect(map.fire).toHaveBeenCalledWith(
+      CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE,
+      expect.objectContaining({ phase: 'change' })
+    )
     jest.useRealTimers()
   })
 
@@ -21,7 +24,12 @@ describe('undoHandlers', () => {
     const { ctx, state, map } = createHarness()
     ctx.handleUndo(state) // empty → no throw
     const spy = jest.spyOn(ctx, 'undoMovePoint').mockImplementation(() => {})
-    map._undoStack.push({ type: 'move_point', featureId: 'feat-1', vertexIndex: 0, previousPosition: [0, 0] })
+    map._undoStack.push({
+      type: 'move_point',
+      featureId: 'feat-1',
+      vertexIndex: 0,
+      previousPosition: [0, 0]
+    })
     ctx.handleUndo(state)
     expect(spy).toHaveBeenCalledTimes(1)
 
@@ -33,7 +41,10 @@ describe('undoHandlers', () => {
   // same 'change' phase already checked above via pushUndo.
   test('undoMovePoint restores the previous position directly, guarding a missing feature', () => {
     const { ctx, state } = createHarness()
-    ctx.undoMovePoint({ ...state, featureId: 'missing' }, { previousPosition: [0, 0], featureId: 'missing' })
+    ctx.undoMovePoint(
+      { ...state, featureId: 'missing' },
+      { previousPosition: [0, 0], featureId: 'missing' }
+    )
     ctx.undoMovePoint(state, { previousPosition: [3, 4], featureId: 'feat-1' })
     expect(ctx.getFeature('feat-1').coordinates).toEqual([3, 4])
   })
@@ -43,10 +54,15 @@ describe('undoHandlers', () => {
       jest.useFakeTimers()
       const { ctx, map } = createHarness()
       map.fire.mockClear()
-      map.fire(CUSTOM_DRAW_EVENTS.SET_GEOMETRY, { geometry: { type: 'Point', coordinates: [7, 8] } })
+      map.fire(CUSTOM_DRAW_EVENTS.SET_GEOMETRY, {
+        geometry: { type: 'Point', coordinates: [7, 8] }
+      })
       expect(ctx.getFeature('feat-1').coordinates).toEqual([7, 8])
       jest.runAllTimers()
-      expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, expect.objectContaining({ phase: 'change' }))
+      expect(map.fire).toHaveBeenCalledWith(
+        CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE,
+        expect.objectContaining({ phase: 'change' })
+      )
       jest.useRealTimers()
     })
 
@@ -54,19 +70,29 @@ describe('undoHandlers', () => {
       jest.useFakeTimers()
       const { ctx, state, map } = createHarness()
       const original = [...ctx.getFeature('feat-1').coordinates]
-      map.fire(CUSTOM_DRAW_EVENTS.SET_GEOMETRY, { geometry: { type: 'Point', coordinates: [7, 8] } })
+      map.fire(CUSTOM_DRAW_EVENTS.SET_GEOMETRY, {
+        geometry: { type: 'Point', coordinates: [7, 8] }
+      })
       jest.runAllTimers()
       map.fire.mockClear()
       ctx.handleUndo(state)
       expect(ctx.getFeature('feat-1').coordinates).toEqual(original)
       jest.runAllTimers()
-      expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, expect.objectContaining({ phase: 'change' }))
+      expect(map.fire).toHaveBeenCalledWith(
+        CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE,
+        expect.objectContaining({ phase: 'change' })
+      )
       jest.useRealTimers()
     })
 
     test('guards a missing feature', () => {
       const { ctx, state } = createHarness()
-      expect(() => ctx.onSetGeometry({ ...state, featureId: 'missing' }, { geometry: { type: 'Point', coordinates: [1, 1] } })).not.toThrow()
+      expect(() =>
+        ctx.onSetGeometry(
+          { ...state, featureId: 'missing' },
+          { geometry: { type: 'Point', coordinates: [1, 1] } }
+        )
+      ).not.toThrow()
     })
   })
 })

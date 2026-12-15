@@ -15,7 +15,9 @@ const SELECTION_CHANGE = 'interact:selectionchange'
 const makeEventBus = () => {
   const listeners = {}
   return {
-    on: jest.fn((eventName, fn) => { listeners[eventName] = fn }),
+    on: jest.fn((eventName, fn) => {
+      listeners[eventName] = fn
+    }),
     off: jest.fn(),
     emit: jest.fn(),
     trigger: (eventName, payload) => listeners[eventName]?.(payload)
@@ -35,7 +37,11 @@ const makeRefs = ({ viewportFocus } = {}) => {
 const fireKey = (el, key) => {
   let event
   act(() => {
-    event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+    event = new KeyboardEvent('keydown', {
+      key,
+      bubbles: true,
+      cancelable: true
+    })
     el.dispatchEvent(event)
   })
   return event
@@ -64,7 +70,9 @@ describe('useSpatialListFocus — initial state', () => {
 
 describe('useSpatialListFocus — onFocus', () => {
   it('sets activeItemId to first item on first focus (no previous, no selected)', () => {
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), items: ITEMS }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), items: ITEMS })
+    )
     act(() => result.current.onFocus())
     expect(result.current.activeItemId).toBe('a')
   })
@@ -77,8 +85,14 @@ describe('useSpatialListFocus — onFocus', () => {
 
   it('sets active to first selected item (highest priority)', () => {
     const eb = makeEventBus()
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), items: ITEMS, eventBus: eb }))
-    act(() => eb.trigger(SELECTION_CHANGE, { selectedFeatures: [{ featureId: 'b', layerId: 'roads' }] }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), items: ITEMS, eventBus: eb })
+    )
+    act(() =>
+      eb.trigger(SELECTION_CHANGE, {
+        selectedFeatures: [{ featureId: 'b', layerId: 'roads' }]
+      })
+    )
     act(() => result.current.onFocus())
     expect(result.current.activeItemId).toBe('b')
   })
@@ -88,27 +102,37 @@ describe('useSpatialListFocus — onFocus', () => {
     const refs = makeRefs()
     const el = refs.spatialListRef.current
     document.body.appendChild(el)
-    const { result, unmount } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS, eventBus: eb }))
+    const { result, unmount } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items: ITEMS, eventBus: eb })
+    )
     act(() => result.current.onFocus())
     fireKey(el, 'ArrowDown') // last active = 'b'
     act(() => result.current.onBlur())
-    act(() => eb.trigger(SELECTION_CHANGE, { selectedFeatures: [{ featureId: 'c', layerId: 'roads' }] }))
+    act(() =>
+      eb.trigger(SELECTION_CHANGE, {
+        selectedFeatures: [{ featureId: 'c', layerId: 'roads' }]
+      })
+    )
     act(() => result.current.onFocus())
     expect(result.current.activeItemId).toBe('c') // selected beats last-active
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 
   it('restores last active position when nothing is selected', () => {
     const refs = makeRefs()
     const el = refs.spatialListRef.current
     document.body.appendChild(el)
-    const { result, unmount } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS }))
+    const { result, unmount } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items: ITEMS })
+    )
     act(() => result.current.onFocus())
     fireKey(el, 'ArrowDown') // last active = 'b'
     act(() => result.current.onBlur())
     act(() => result.current.onFocus())
     expect(result.current.activeItemId).toBe('b')
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 
   it('falls back to first item when previous active is no longer in the list', () => {
@@ -123,11 +147,15 @@ describe('useSpatialListFocus — onFocus', () => {
     act(() => result.current.onFocus())
     fireKey(el, 'ArrowDown') // active = 'b'
     act(() => result.current.onBlur())
-    const NEW_ITEMS = [{ id: 'x', label: 'X' }, { id: 'y', label: 'Y' }]
+    const NEW_ITEMS = [
+      { id: 'x', label: 'X' },
+      { id: 'y', label: 'Y' }
+    ]
     rerender({ items: NEW_ITEMS })
     act(() => result.current.onFocus())
     expect(result.current.activeItemId).toBe('x')
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 
   it('prefers the item nearest the map center over the structurally-first one', () => {
@@ -136,7 +164,13 @@ describe('useSpatialListFocus — onFocus', () => {
       { id: 'b', label: 'B', x: 100, y: 100 },
       { id: 'c', label: 'C', x: 500, y: 500 }
     ]
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), items, centerScreenPoint: { x: 90, y: 90 } }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({
+        ...makeRefs(),
+        items,
+        centerScreenPoint: { x: 90, y: 90 }
+      })
+    )
     act(() => result.current.onFocus())
     expect(result.current.activeItemId).toBe('b')
   })
@@ -146,13 +180,21 @@ describe('useSpatialListFocus — onFocus', () => {
       { id: 'a', label: 'A', x: 0, y: 0 },
       { id: 'b', label: 'B', x: 100, y: 100 }
     ]
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), items }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), items })
+    )
     act(() => result.current.onFocus())
     expect(result.current.activeItemId).toBe('a')
   })
 
   it('falls back to the first item when centerScreenPoint is given but no item carries a screen position', () => {
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), items: ITEMS, centerScreenPoint: { x: 90, y: 90 } }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({
+        ...makeRefs(),
+        items: ITEMS,
+        centerScreenPoint: { x: 90, y: 90 }
+      })
+    )
     act(() => result.current.onFocus())
     expect(result.current.activeItemId).toBe('a')
   })
@@ -162,7 +204,9 @@ describe('useSpatialListFocus — onFocus', () => {
 
 describe('useSpatialListFocus — onBlur', () => {
   it('clears activeItemId when focus leaves the listbox', () => {
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), items: ITEMS }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), items: ITEMS })
+    )
     act(() => result.current.onFocus())
     expect(result.current.activeItemId).toBe('a')
     act(() => result.current.onBlur())
@@ -171,7 +215,9 @@ describe('useSpatialListFocus — onBlur', () => {
 
   it('emits map:setactivefeature with null on blur', () => {
     const eb = makeEventBus()
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), items: ITEMS, eventBus: eb }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), items: ITEMS, eventBus: eb })
+    )
     act(() => result.current.onFocus())
     eb.emit.mockClear()
     act(() => result.current.onBlur())
@@ -179,7 +225,9 @@ describe('useSpatialListFocus — onBlur', () => {
   })
 
   it('does not throw when eventBus is not provided', () => {
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), items: ITEMS }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), items: ITEMS })
+    )
     expect(() => act(() => result.current.onBlur())).not.toThrow()
   })
 
@@ -224,7 +272,9 @@ describe('useSpatialListFocus — unhandled keys', () => {
     const refs = makeRefs({ viewportFocus })
     const el = refs.spatialListRef.current
     document.body.appendChild(el)
-    const { result } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items: ITEMS })
+    )
     fireKey(el, 'Tab')
     expect(result.current.activeItemId).toBeNull()
     expect(viewportFocus).not.toHaveBeenCalled()
@@ -243,7 +293,9 @@ describe('useSpatialListFocus — Escape key', () => {
     })
     const el = refs.spatialListRef.current
     document.body.appendChild(el)
-    const { result } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items: ITEMS })
+    )
     act(() => result.current.onFocus())
     fireKey(el, 'Escape')
     expect(refs.hints.dismiss).toHaveBeenCalled()
@@ -256,7 +308,9 @@ describe('useSpatialListFocus — Escape key', () => {
     const refs = makeRefs({ viewportFocus })
     const el = refs.spatialListRef.current
     document.body.appendChild(el)
-    const { result } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items: ITEMS })
+    )
     act(() => result.current.onFocus())
     fireKey(el, 'Escape')
     expect(refs.hints.dismiss).not.toHaveBeenCalled()
@@ -265,7 +319,11 @@ describe('useSpatialListFocus — Escape key', () => {
   })
 
   it('does not throw when viewportRef.current is null', () => {
-    const refs = { viewportRef: { current: null }, spatialListRef: { current: document.createElement('ul') }, hints: { subscribe: jest.fn(() => jest.fn()), dismiss: jest.fn() } }
+    const refs = {
+      viewportRef: { current: null },
+      spatialListRef: { current: document.createElement('ul') },
+      hints: { subscribe: jest.fn(() => jest.fn()), dismiss: jest.fn() }
+    }
     const el = refs.spatialListRef.current
     document.body.appendChild(el)
     renderHook(() => useSpatialListFocus(refs))
@@ -278,7 +336,11 @@ describe('useSpatialListFocus — Escape key', () => {
     const el = refs.spatialListRef.current
     document.body.appendChild(el)
     renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS }))
-    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    const event = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true
+    })
     const stopSpy = jest.spyOn(event, 'stopPropagation')
     act(() => el.dispatchEvent(event))
     expect(stopSpy).toHaveBeenCalled()
@@ -293,7 +355,9 @@ describe('useSpatialListFocus — ArrowDown navigation', () => {
     const refs = makeRefs()
     const el = refs.spatialListRef.current
     document.body.appendChild(el)
-    const { result, unmount } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS }))
+    const { result, unmount } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items: ITEMS })
+    )
     return { result, el, unmount }
   }
 
@@ -301,7 +365,8 @@ describe('useSpatialListFocus — ArrowDown navigation', () => {
     const { result, el, unmount } = setup()
     fireKey(el, 'ArrowDown')
     expect(result.current.activeItemId).toBe('a')
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 
   it('advances to next item', () => {
@@ -309,20 +374,24 @@ describe('useSpatialListFocus — ArrowDown navigation', () => {
     act(() => result.current.onFocus())
     fireKey(el, 'ArrowDown')
     expect(result.current.activeItemId).toBe('b')
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 
   it('clamps at last item', () => {
     const refs = makeRefs()
     const el = refs.spatialListRef.current
     document.body.appendChild(el)
-    const { result, unmount } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS }))
+    const { result, unmount } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items: ITEMS })
+    )
     act(() => result.current.onFocus())
     fireKey(el, 'ArrowDown')
     fireKey(el, 'ArrowDown')
     fireKey(el, 'ArrowDown')
     expect(result.current.activeItemId).toBe('c')
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 
   it('does nothing when items is empty', () => {
@@ -332,17 +401,23 @@ describe('useSpatialListFocus — ArrowDown navigation', () => {
     const { result, unmount } = renderHook(() => useSpatialListFocus(refs))
     fireKey(el, 'ArrowDown')
     expect(result.current.activeItemId).toBeNull()
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 
   it('stops propagation on ArrowDown so the viewport keyboard handler does not pan the map', () => {
     const { result, el, unmount } = setup()
     act(() => result.current.onFocus())
-    const event = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
+    const event = new KeyboardEvent('keydown', {
+      key: 'ArrowDown',
+      bubbles: true,
+      cancelable: true
+    })
     const stopSpy = jest.spyOn(event, 'stopPropagation')
     act(() => el.dispatchEvent(event))
     expect(stopSpy).toHaveBeenCalled()
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 })
 
@@ -353,34 +428,43 @@ describe('useSpatialListFocus — ArrowUp navigation', () => {
     const refs = makeRefs()
     const el = refs.spatialListRef.current
     document.body.appendChild(el)
-    const { result, unmount } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS }))
+    const { result, unmount } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items: ITEMS })
+    )
     fireKey(el, 'ArrowUp')
     expect(result.current.activeItemId).toBe('c')
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 
   it('moves to previous item', () => {
     const refs = makeRefs()
     const el = refs.spatialListRef.current
     document.body.appendChild(el)
-    const { result, unmount } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS }))
+    const { result, unmount } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items: ITEMS })
+    )
     act(() => result.current.onFocus())
     fireKey(el, 'ArrowDown')
     fireKey(el, 'ArrowUp')
     expect(result.current.activeItemId).toBe('a')
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 
   it('clamps at first item', () => {
     const refs = makeRefs()
     const el = refs.spatialListRef.current
     document.body.appendChild(el)
-    const { result, unmount } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS }))
+    const { result, unmount } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items: ITEMS })
+    )
     act(() => result.current.onFocus())
     fireKey(el, 'ArrowUp')
     fireKey(el, 'ArrowUp')
     expect(result.current.activeItemId).toBe('a')
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 })
 
@@ -397,14 +481,21 @@ describe('useSpatialListFocus — Alt+Arrow spatial navigation', () => {
     const refs = makeRefs()
     const el = refs.spatialListRef.current
     document.body.appendChild(el)
-    const { result, unmount } = renderHook(() => useSpatialListFocus({ ...refs, items }))
+    const { result, unmount } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items })
+    )
     return { result, el, unmount }
   }
 
   const fireAltKey = (el, key, type = 'keydown') => {
     let event
     act(() => {
-      event = new KeyboardEvent(type, { key, altKey: true, bubbles: true, cancelable: true })
+      event = new KeyboardEvent(type, {
+        key,
+        altKey: true,
+        bubbles: true,
+        cancelable: true
+      })
       el.dispatchEvent(event)
     })
     return event
@@ -415,18 +506,26 @@ describe('useSpatialListFocus — Alt+Arrow spatial navigation', () => {
     act(() => result.current.onFocus()) // resolves to 'center', the first item
     fireAltKey(el, 'ArrowRight')
     expect(result.current.activeItemId).toBe('right')
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 
   it('emits map:setactivefeature for the spatially-found item', () => {
     const refs = makeRefs()
     const el = refs.spatialListRef.current
     document.body.appendChild(el)
-    const { result, unmount } = renderHook(() => useSpatialListFocus({ ...refs, items: POSITIONED_ITEMS, eventBus: makeEventBus() }))
+    const { result, unmount } = renderHook(() =>
+      useSpatialListFocus({
+        ...refs,
+        items: POSITIONED_ITEMS,
+        eventBus: makeEventBus()
+      })
+    )
     act(() => result.current.onFocus())
     fireAltKey(el, 'ArrowUp')
     expect(result.current.activeItemId).toBe('up')
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 
   it('prevents the browser default (e.g. Alt+Arrow history navigation) on keydown', () => {
@@ -434,12 +533,18 @@ describe('useSpatialListFocus — Alt+Arrow spatial navigation', () => {
     act(() => result.current.onFocus())
     let event
     act(() => {
-      event = new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true, bubbles: true, cancelable: true })
+      event = new KeyboardEvent('keydown', {
+        key: 'ArrowRight',
+        altKey: true,
+        bubbles: true,
+        cancelable: true
+      })
     })
     const preventSpy = jest.spyOn(event, 'preventDefault')
     act(() => el.dispatchEvent(event))
     expect(preventSpy).toHaveBeenCalled()
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 
   it('stops the matching keyup from bubbling to the viewport label-navigation binding on a shared ancestor', () => {
@@ -447,12 +552,18 @@ describe('useSpatialListFocus — Alt+Arrow spatial navigation', () => {
     act(() => result.current.onFocus())
     let event
     act(() => {
-      event = new KeyboardEvent('keyup', { key: 'ArrowRight', altKey: true, bubbles: true, cancelable: true })
+      event = new KeyboardEvent('keyup', {
+        key: 'ArrowRight',
+        altKey: true,
+        bubbles: true,
+        cancelable: true
+      })
     })
     const stopSpy = jest.spyOn(event, 'stopPropagation')
     act(() => el.dispatchEvent(event))
     expect(stopSpy).toHaveBeenCalled()
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 
   it('leaves a plain (non-Alt) arrow keyup alone — sequential navigation has already handled it on keydown', () => {
@@ -460,12 +571,18 @@ describe('useSpatialListFocus — Alt+Arrow spatial navigation', () => {
     act(() => result.current.onFocus())
     let event
     act(() => {
-      event = new KeyboardEvent('keyup', { key: 'ArrowRight', altKey: false, bubbles: true, cancelable: true })
+      event = new KeyboardEvent('keyup', {
+        key: 'ArrowRight',
+        altKey: false,
+        bubbles: true,
+        cancelable: true
+      })
     })
     const stopSpy = jest.spyOn(event, 'stopPropagation')
     act(() => el.dispatchEvent(event))
     expect(stopSpy).not.toHaveBeenCalled()
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 
   it('stops an Alt+Enter keyup from bubbling to the viewport center-label binding on a shared ancestor', () => {
@@ -473,12 +590,18 @@ describe('useSpatialListFocus — Alt+Arrow spatial navigation', () => {
     act(() => result.current.onFocus())
     let event
     act(() => {
-      event = new KeyboardEvent('keyup', { key: 'Enter', altKey: true, bubbles: true, cancelable: true })
+      event = new KeyboardEvent('keyup', {
+        key: 'Enter',
+        altKey: true,
+        bubbles: true,
+        cancelable: true
+      })
     })
     const stopSpy = jest.spyOn(event, 'stopPropagation')
     act(() => el.dispatchEvent(event))
     expect(stopSpy).toHaveBeenCalled()
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 
   it('leaves an Alt+<other> keyup alone — nothing else uses this modifier here', () => {
@@ -486,20 +609,29 @@ describe('useSpatialListFocus — Alt+Arrow spatial navigation', () => {
     act(() => result.current.onFocus())
     let event
     act(() => {
-      event = new KeyboardEvent('keyup', { key: 'i', altKey: true, bubbles: true, cancelable: true })
+      event = new KeyboardEvent('keyup', {
+        key: 'i',
+        altKey: true,
+        bubbles: true,
+        cancelable: true
+      })
     })
     const stopSpy = jest.spyOn(event, 'stopPropagation')
     act(() => el.dispatchEvent(event))
     expect(stopSpy).not.toHaveBeenCalled()
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 
   it('is a no-op when no item lies in the pressed direction — stays on the current item', () => {
-    const { result, el, unmount } = setup([{ id: 'only', label: 'Only', x: 0, y: 0 }])
+    const { result, el, unmount } = setup([
+      { id: 'only', label: 'Only', x: 0, y: 0 }
+    ])
     act(() => result.current.onFocus())
     fireAltKey(el, 'ArrowRight')
     expect(result.current.activeItemId).toBe('only')
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 })
 
@@ -510,7 +642,9 @@ describe('useSpatialListFocus — Home/End navigation', () => {
     const refs = makeRefs()
     const el = refs.spatialListRef.current
     document.body.appendChild(el)
-    const { result, unmount } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS }))
+    const { result, unmount } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items: ITEMS })
+    )
     return { result, el, unmount }
   }
 
@@ -520,7 +654,8 @@ describe('useSpatialListFocus — Home/End navigation', () => {
     fireKey(el, 'ArrowDown')
     fireKey(el, 'Home')
     expect(result.current.activeItemId).toBe('a')
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 
   it('jumps to the last item on End from anywhere in the list', () => {
@@ -528,7 +663,8 @@ describe('useSpatialListFocus — Home/End navigation', () => {
     act(() => result.current.onFocus())
     fireKey(el, 'End')
     expect(result.current.activeItemId).toBe('c')
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 
   it('does nothing when items is empty', () => {
@@ -539,13 +675,18 @@ describe('useSpatialListFocus — Home/End navigation', () => {
     fireKey(el, 'Home')
     fireKey(el, 'End')
     expect(result.current.activeItemId).toBeNull()
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 
   it('stops propagation on Home/End so the viewport keyboard handler does not also handle it', () => {
     const { el, unmount } = setup()
     for (const key of ['Home', 'End']) {
-      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+      const event = new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true
+      })
       const stopSpy = jest.spyOn(event, 'stopPropagation')
       act(() => el.dispatchEvent(event))
       expect(stopSpy).toHaveBeenCalled()
@@ -558,12 +699,15 @@ describe('useSpatialListFocus — Home/End navigation', () => {
     const refs = makeRefs()
     const el = refs.spatialListRef.current
     document.body.appendChild(el)
-    const { result, unmount } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS, eventBus: eb }))
+    const { result, unmount } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items: ITEMS, eventBus: eb })
+    )
     act(() => result.current.onFocus())
     eb.emit.mockClear()
     fireKey(el, 'End')
     expect(eb.emit).toHaveBeenCalledWith(SET_ACTIVE, { id: 'c' })
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 })
 
@@ -572,7 +716,9 @@ describe('useSpatialListFocus — Home/End navigation', () => {
 describe('useSpatialListFocus — eventBus: map:setactivefeature listener', () => {
   it('subscribes to map:setactivefeature on mount and unsubscribes on unmount', () => {
     const eb = makeEventBus()
-    const { unmount } = renderHook(() => useSpatialListFocus({ ...makeRefs(), eventBus: eb }))
+    const { unmount } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), eventBus: eb })
+    )
     expect(eb.on).toHaveBeenCalledWith(SET_ACTIVE, expect.any(Function))
     unmount()
     expect(eb.off).toHaveBeenCalledWith(SET_ACTIVE, expect.any(Function))
@@ -580,14 +726,18 @@ describe('useSpatialListFocus — eventBus: map:setactivefeature listener', () =
 
   it('updates activeItemId when map:setactivefeature is received', () => {
     const eb = makeEventBus()
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), eventBus: eb }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), eventBus: eb })
+    )
     act(() => eb.trigger(SET_ACTIVE, { id: 'a' }))
     expect(result.current.activeItemId).toBe('a')
   })
 
   it('clears activeItemId when map:setactivefeature is received with null', () => {
     const eb = makeEventBus()
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), items: ITEMS, eventBus: eb }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), items: ITEMS, eventBus: eb })
+    )
     act(() => eb.trigger(SET_ACTIVE, { id: 'a' }))
     act(() => eb.trigger(SET_ACTIVE, { id: null }))
     expect(result.current.activeItemId).toBeNull()
@@ -599,12 +749,16 @@ const setupWithBus = () => {
   const refs = makeRefs()
   const el = refs.spatialListRef.current
   document.body.appendChild(el)
-  const { result, unmount } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS, eventBus: eb }))
+  const { result, unmount } = renderHook(() =>
+    useSpatialListFocus({ ...refs, items: ITEMS, eventBus: eb })
+  )
   return { eb, el, result, unmount }
 }
 
 describe('useSpatialListFocus — eventBus: map:setactivefeature emit', () => {
-  afterEach(() => { document.body.innerHTML = '' })
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
 
   it('emits map:setactivefeature with first item id on onFocus', () => {
     const { eb, result } = setupWithBus()
@@ -625,7 +779,9 @@ describe('useSpatialListFocus — eventBus: map:setactivefeature emit', () => {
     const refs = makeRefs()
     const el = refs.spatialListRef.current
     document.body.appendChild(el)
-    const { result, unmount } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS }))
+    const { result, unmount } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items: ITEMS })
+    )
     expect(() => {
       act(() => result.current.onFocus())
       fireKey(el, 'ArrowDown')
@@ -639,7 +795,9 @@ describe('useSpatialListFocus — eventBus: map:setactivefeature emit', () => {
 describe('useSpatialListFocus — interact:selectionchange listener', () => {
   it('subscribes to interact:selectionchange on mount and unsubscribes on unmount', () => {
     const eb = makeEventBus()
-    const { unmount } = renderHook(() => useSpatialListFocus({ ...makeRefs(), eventBus: eb }))
+    const { unmount } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), eventBus: eb })
+    )
     expect(eb.on).toHaveBeenCalledWith(SELECTION_CHANGE, expect.any(Function))
     unmount()
     expect(eb.off).toHaveBeenCalledWith(SELECTION_CHANGE, expect.any(Function))
@@ -647,44 +805,85 @@ describe('useSpatialListFocus — interact:selectionchange listener', () => {
 
   it('sets selectedIds from selected features', () => {
     const eb = makeEventBus()
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), eventBus: eb }))
-    act(() => eb.trigger(SELECTION_CHANGE, { selectedFeatures: [{ featureId: 27665979, layerId: 'hedges' }] }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), eventBus: eb })
+    )
+    act(() =>
+      eb.trigger(SELECTION_CHANGE, {
+        selectedFeatures: [{ featureId: 27665979, layerId: 'hedges' }]
+      })
+    )
     expect(result.current.selectedIds).toEqual(['27665979'])
   })
 
   it('sets selectedIds from multiple selected features', () => {
     const eb = makeEventBus()
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), eventBus: eb }))
-    act(() => eb.trigger(SELECTION_CHANGE, { selectedFeatures: [{ featureId: 'f1', layerId: 'roads' }, { featureId: 'f2', layerId: 'roads' }] }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), eventBus: eb })
+    )
+    act(() =>
+      eb.trigger(SELECTION_CHANGE, {
+        selectedFeatures: [
+          { featureId: 'f1', layerId: 'roads' },
+          { featureId: 'f2', layerId: 'roads' }
+        ]
+      })
+    )
     expect(result.current.selectedIds).toEqual(['f1', 'f2'])
   })
 
   it('sets selectedIds from selected markers', () => {
     const eb = makeEventBus()
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), eventBus: eb }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), eventBus: eb })
+    )
     act(() => eb.trigger(SELECTION_CHANGE, { selectedMarkers: ['m1', 'm2'] }))
     expect(result.current.selectedIds).toEqual(['m1', 'm2'])
   })
 
   it('sets selectedIds from both features and markers when both are selected', () => {
     const eb = makeEventBus()
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), eventBus: eb }))
-    act(() => eb.trigger(SELECTION_CHANGE, { selectedFeatures: [{ featureId: 'f1', layerId: 'roads' }], selectedMarkers: ['m1'] }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), eventBus: eb })
+    )
+    act(() =>
+      eb.trigger(SELECTION_CHANGE, {
+        selectedFeatures: [{ featureId: 'f1', layerId: 'roads' }],
+        selectedMarkers: ['m1']
+      })
+    )
     expect(result.current.selectedIds).toEqual(['f1', 'm1'])
   })
 
   it('clears selectedIds when selection becomes empty', () => {
     const eb = makeEventBus()
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), eventBus: eb }))
-    act(() => eb.trigger(SELECTION_CHANGE, { selectedFeatures: [{ featureId: 'f1', layerId: 'roads' }] }))
-    act(() => eb.trigger(SELECTION_CHANGE, { selectedFeatures: [], selectedMarkers: [] }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), eventBus: eb })
+    )
+    act(() =>
+      eb.trigger(SELECTION_CHANGE, {
+        selectedFeatures: [{ featureId: 'f1', layerId: 'roads' }]
+      })
+    )
+    act(() =>
+      eb.trigger(SELECTION_CHANGE, {
+        selectedFeatures: [],
+        selectedMarkers: []
+      })
+    )
     expect(result.current.selectedIds).toEqual([])
   })
 
   it('does not move activeItemId when selectionchange fires (cursor is keyboard-only)', () => {
     const eb = makeEventBus()
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), items: ITEMS, eventBus: eb }))
-    act(() => eb.trigger(SELECTION_CHANGE, { selectedFeatures: [{ featureId: 'a', layerId: 'roads' }] }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), items: ITEMS, eventBus: eb })
+    )
+    act(() =>
+      eb.trigger(SELECTION_CHANGE, {
+        selectedFeatures: [{ featureId: 'a', layerId: 'roads' }]
+      })
+    )
     expect(result.current.activeItemId).toBeNull()
   })
 })
@@ -692,9 +891,12 @@ describe('useSpatialListFocus — interact:selectionchange listener', () => {
 // ─── useSpatialListFocus — map interaction returns focus to viewport ──────────────
 
 describe('useSpatialListFocus — map pointerdown returns focus to viewport', () => {
-  const pointerDown = (target) => act(() => {
-    target.dispatchEvent(new Event('pointerdown', { bubbles: true, cancelable: true }))
-  })
+  const pointerDown = (target) =>
+    act(() => {
+      target.dispatchEvent(
+        new Event('pointerdown', { bubbles: true, cancelable: true })
+      )
+    })
 
   it('focuses the viewport when pointer lands on the map while listbox is focused', () => {
     const viewportFocus = jest.fn()
@@ -702,7 +904,9 @@ describe('useSpatialListFocus — map pointerdown returns focus to viewport', ()
     document.body.appendChild(refs.viewportRef.current)
     const mapCanvas = document.createElement('canvas')
     refs.viewportRef.current.appendChild(mapCanvas)
-    const { result, unmount } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS }))
+    const { result, unmount } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items: ITEMS })
+    )
     act(() => result.current.onFocus())
     viewportFocus.mockClear()
     pointerDown(mapCanvas)
@@ -717,7 +921,9 @@ describe('useSpatialListFocus — map pointerdown returns focus to viewport', ()
     refs.viewportRef.current.appendChild(refs.spatialListRef.current)
     const option = document.createElement('li')
     refs.spatialListRef.current.appendChild(option)
-    const { result, unmount } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS }))
+    const { result, unmount } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items: ITEMS })
+    )
     act(() => result.current.onFocus())
     viewportFocus.mockClear()
     pointerDown(option)
@@ -731,19 +937,25 @@ describe('useSpatialListFocus — map pointerdown returns focus to viewport', ()
     document.body.appendChild(refs.viewportRef.current)
     const mapCanvas = document.createElement('canvas')
     refs.viewportRef.current.appendChild(mapCanvas)
-    const { unmount } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS }))
+    const { unmount } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items: ITEMS })
+    )
     pointerDown(mapCanvas)
     expect(viewportFocus).not.toHaveBeenCalled()
     unmount()
   })
 
-  afterEach(() => { document.body.innerHTML = '' })
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
 })
 
 // ─── useSpatialListFocus — Enter and Space keys ───────────────────────────────────
 
 describe('useSpatialListFocus — Enter and Space keys', () => {
-  afterEach(() => { document.body.innerHTML = '' })
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
 
   it('emits map:selectfeature on Enter', () => {
     const { eb, result, el, unmount } = setupWithBus()
@@ -766,7 +978,11 @@ describe('useSpatialListFocus — Enter and Space keys', () => {
   it('stops propagation on Enter', () => {
     const { el, result, unmount } = setupWithBus()
     act(() => result.current.onFocus())
-    const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+    const event = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      bubbles: true,
+      cancelable: true
+    })
     const stopSpy = jest.spyOn(event, 'stopPropagation')
     act(() => el.dispatchEvent(event))
     expect(stopSpy).toHaveBeenCalled()
@@ -776,7 +992,11 @@ describe('useSpatialListFocus — Enter and Space keys', () => {
   it('stops propagation on Space', () => {
     const { el, result, unmount } = setupWithBus()
     act(() => result.current.onFocus())
-    const event = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+    const event = new KeyboardEvent('keydown', {
+      key: ' ',
+      bubbles: true,
+      cancelable: true
+    })
     const stopSpy = jest.spyOn(event, 'stopPropagation')
     act(() => el.dispatchEvent(event))
     expect(stopSpy).toHaveBeenCalled()
@@ -787,7 +1007,9 @@ describe('useSpatialListFocus — Enter and Space keys', () => {
 // ─── useSpatialListFocus — items change while focused ─────────────────────────────
 
 describe('useSpatialListFocus — items change while focused', () => {
-  afterEach(() => { document.body.innerHTML = '' })
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
 
   const setupRerender = (initialItems) => {
     const eb = makeEventBus()
@@ -803,16 +1025,34 @@ describe('useSpatialListFocus — items change while focused', () => {
   it('keeps current active item when it is still in the updated list', () => {
     const { result, rerender, unmount } = setupRerender(ITEMS)
     act(() => result.current.onFocus()) // active = 'a'
-    act(() => { rerender({ items: [{ id: 'a', label: 'A updated' }, { id: 'd', label: 'D' }] }) })
+    act(() => {
+      rerender({
+        items: [
+          { id: 'a', label: 'A updated' },
+          { id: 'd', label: 'D' }
+        ]
+      })
+    })
     expect(result.current.activeItemId).toBe('a')
     unmount()
   })
 
   it('re-picks by priority when current active item leaves the list — first selected wins', () => {
     const { eb, result, rerender, unmount } = setupRerender(ITEMS)
-    act(() => eb.trigger(SELECTION_CHANGE, { selectedFeatures: [{ featureId: 'c', layerId: 'l' }] }))
+    act(() =>
+      eb.trigger(SELECTION_CHANGE, {
+        selectedFeatures: [{ featureId: 'c', layerId: 'l' }]
+      })
+    )
     act(() => result.current.onFocus()) // active = 'a' (first, no prev)
-    act(() => { rerender({ items: [{ id: 'c', label: 'C' }, { id: 'd', label: 'D' }] }) }) // 'a' gone
+    act(() => {
+      rerender({
+        items: [
+          { id: 'c', label: 'C' },
+          { id: 'd', label: 'D' }
+        ]
+      })
+    }) // 'a' gone
     expect(result.current.activeItemId).toBe('c') // first selected
     unmount()
   })
@@ -820,7 +1060,14 @@ describe('useSpatialListFocus — items change while focused', () => {
   it('re-picks first item when active leaves and no selected item is in the new list', () => {
     const { result, rerender, unmount } = setupRerender(ITEMS)
     act(() => result.current.onFocus()) // active = 'a'
-    act(() => { rerender({ items: [{ id: 'x', label: 'X' }, { id: 'y', label: 'Y' }] }) })
+    act(() => {
+      rerender({
+        items: [
+          { id: 'x', label: 'X' },
+          { id: 'y', label: 'Y' }
+        ]
+      })
+    })
     expect(result.current.activeItemId).toBe('x')
     unmount()
   })
@@ -828,7 +1075,9 @@ describe('useSpatialListFocus — items change while focused', () => {
   it('does not change active item when the listbox is not focused', () => {
     const { result, rerender, unmount } = setupRerender(ITEMS)
     // never called onFocus — isFocusedRef stays false
-    act(() => { rerender({ items: [{ id: 'x', label: 'X' }] }) })
+    act(() => {
+      rerender({ items: [{ id: 'x', label: 'X' }] })
+    })
     expect(result.current.activeItemId).toBeNull()
     unmount()
   })
@@ -837,8 +1086,12 @@ describe('useSpatialListFocus — items change while focused', () => {
     const { eb, result, rerender, unmount } = setupRerender(ITEMS)
     act(() => result.current.onFocus())
     eb.emit.mockClear()
-    act(() => { rerender({ items: [{ id: 'x', label: 'X' }] }) }) // 'a' gone
-    expect(eb.emit).toHaveBeenCalledWith(EVENTS.MAP_SET_ACTIVE_ITEM, { id: 'x' })
+    act(() => {
+      rerender({ items: [{ id: 'x', label: 'X' }] })
+    }) // 'a' gone
+    expect(eb.emit).toHaveBeenCalledWith(EVENTS.MAP_SET_ACTIVE_ITEM, {
+      id: 'x'
+    })
     unmount()
   })
 
@@ -846,9 +1099,13 @@ describe('useSpatialListFocus — items change while focused', () => {
     const { eb, result, rerender, unmount } = setupRerender(ITEMS)
     act(() => result.current.onFocus())
     eb.emit.mockClear()
-    act(() => { rerender({ items: [] }) })
+    act(() => {
+      rerender({ items: [] })
+    })
     expect(result.current.activeItemId).toBeNull()
-    expect(eb.emit).toHaveBeenCalledWith(EVENTS.MAP_SET_ACTIVE_ITEM, { id: null })
+    expect(eb.emit).toHaveBeenCalledWith(EVENTS.MAP_SET_ACTIVE_ITEM, {
+      id: null
+    })
     unmount()
   })
 })
@@ -866,12 +1123,20 @@ describe('useSpatialListFocus — tabbableId', () => {
       { id: 'a', label: 'A', x: 0, y: 0 },
       { id: 'b', label: 'B', x: 100, y: 100 }
     ]
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), items, centerScreenPoint: { x: 90, y: 90 } }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({
+        ...makeRefs(),
+        items,
+        centerScreenPoint: { x: 90, y: 90 }
+      })
+    )
     expect(result.current.tabbableId).toBe('b')
   })
 
   it('defaults to the first item before the list has ever been focused', () => {
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), items: ITEMS }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), items: ITEMS })
+    )
     expect(result.current.tabbableId).toBe('a')
   })
 
@@ -881,14 +1146,22 @@ describe('useSpatialListFocus — tabbableId', () => {
   // tabIndex to match it on every click.
   it('is not influenced by a selection change before any position is established', () => {
     const eb = makeEventBus()
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), items: ITEMS, eventBus: eb }))
-    act(() => eb.trigger(SELECTION_CHANGE, { selectedFeatures: [{ featureId: 'b', layerId: 'roads' }] }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), items: ITEMS, eventBus: eb })
+    )
+    act(() =>
+      eb.trigger(SELECTION_CHANGE, {
+        selectedFeatures: [{ featureId: 'b', layerId: 'roads' }]
+      })
+    )
     expect(result.current.tabbableId).toBe('a')
   })
 
   it('does not chase a single item toggled selected/deselected purely via mouse clicks, with no keyboard interaction at all', () => {
     const eb = makeEventBus()
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), items: ITEMS, eventBus: eb }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), items: ITEMS, eventBus: eb })
+    )
     act(() => eb.trigger(SELECTION_CHANGE, { selectedMarkers: ['a'] }))
     expect(result.current.tabbableId).toBe('a')
     act(() => eb.trigger(SELECTION_CHANGE, { selectedMarkers: ['b'] })) // clicked a different marker
@@ -902,7 +1175,9 @@ describe('useSpatialListFocus — tabbableId', () => {
     const refs = makeRefs()
     const el = refs.spatialListRef.current
     document.body.appendChild(el)
-    const { result, unmount } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS, eventBus: eb }))
+    const { result, unmount } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items: ITEMS, eventBus: eb })
+    )
     act(() => result.current.onFocus()) // establishes position at 'a'
     fireKey(el, 'ArrowDown') // establishes position at 'b'
     act(() => result.current.onBlur())
@@ -910,24 +1185,31 @@ describe('useSpatialListFocus — tabbableId', () => {
     // lastActiveIdRef — it only changes selectedIds via interact:selectionchange.
     act(() => eb.trigger(SELECTION_CHANGE, { selectedMarkers: ['c'] }))
     expect(result.current.tabbableId).toBe('b') // stays put — does not jump to the newly-selected 'c'
-    unmount(); el.remove()
+    unmount()
+    el.remove()
   })
 })
 
 // ─── useSpatialListFocus — selectItem (click / touch / voice-control activation) ─
 
 describe('useSpatialListFocus — selectItem', () => {
-  afterEach(() => { document.body.innerHTML = '' })
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
 
   it('sets activeItemId to the clicked item', () => {
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), items: ITEMS }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), items: ITEMS })
+    )
     act(() => result.current.selectItem('b'))
     expect(result.current.activeItemId).toBe('b')
   })
 
   it('emits map:setactivefeature then map:selectfeature for the clicked item', () => {
     const eb = makeEventBus()
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), items: ITEMS, eventBus: eb }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), items: ITEMS, eventBus: eb })
+    )
     act(() => result.current.selectItem('b'))
     expect(eb.emit).toHaveBeenNthCalledWith(1, SET_ACTIVE, { id: 'b' })
     expect(eb.emit).toHaveBeenNthCalledWith(2, SELECT)
@@ -939,19 +1221,25 @@ describe('useSpatialListFocus — selectItem', () => {
     option.dataset.id = 'b'
     option.focus = jest.fn()
     refs.spatialListRef.current.appendChild(option)
-    const { result } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items: ITEMS })
+    )
     act(() => result.current.selectItem('b'))
     expect(option.focus).toHaveBeenCalledWith({ preventScroll: true })
   })
 
   it('does not throw when eventBus is not provided', () => {
-    const { result } = renderHook(() => useSpatialListFocus({ ...makeRefs(), items: ITEMS }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...makeRefs(), items: ITEMS })
+    )
     expect(() => act(() => result.current.selectItem('b'))).not.toThrow()
   })
 
   it('does not throw when spatialListRef.current is null (e.g. unmounted)', () => {
     const refs = { ...makeRefs(), spatialListRef: { current: null } }
-    const { result } = renderHook(() => useSpatialListFocus({ ...refs, items: ITEMS }))
+    const { result } = renderHook(() =>
+      useSpatialListFocus({ ...refs, items: ITEMS })
+    )
     expect(() => act(() => result.current.selectItem('b'))).not.toThrow()
     expect(result.current.activeItemId).toBe('b') // state still updates even though there's no element to focus
   })

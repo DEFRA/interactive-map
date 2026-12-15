@@ -48,8 +48,14 @@ const saveTarget = (id, target) => {
 const readTarget = (id) => {
   try {
     // JSON.parse(null) returns null when nothing is saved
-    const target = JSON.parse(/** @type {string} */ (globalThis.sessionStorage.getItem(getStorageKey(id))))
-    return Array.isArray(target?.center) && typeof target.zoom === 'number' ? target : null
+    const target = JSON.parse(
+      /** @type {string} */ (
+        globalThis.sessionStorage.getItem(getStorageKey(id))
+      )
+    )
+    return Array.isArray(target?.center) && typeof target.zoom === 'number'
+      ? target
+      : null
   } catch {
     return null
   }
@@ -65,7 +71,7 @@ const readTarget = (id) => {
  * and zoom that depend on the map's size and safe zone. It's kept in session storage, so a page
  * reloaded at the reset view, with the view in the URL, starts with the button disabled.
  */
-export function useResetViewTarget () {
+export function useResetViewTarget() {
   const { id, mapProvider, urlPosition = 'sync' } = useConfig()
   const { layoutRefs } = useApp()
   const { dispatch } = useMap()
@@ -77,12 +83,15 @@ export function useResetViewTarget () {
       return undefined
     }
 
-    const isInitialViewConfigured = urlPosition === 'none' || !getMapStateFromURL(id, globalThis.location.search)
+    const isInitialViewConfigured =
+      urlPosition === 'none' ||
+      !getMapStateFromURL(id, globalThis.location.search)
     /** @type {PendingReset | null} */
     let pendingReset = null
 
     /** @param {ResetViewTarget | null} payload */
-    const dispatchTarget = (payload) => dispatch({ type: 'SET_RESET_VIEW_TARGET', payload })
+    const dispatchTarget = (payload) =>
+      dispatch({ type: 'SET_RESET_VIEW_TARGET', payload })
 
     /** @param {ResetViewTarget} target */
     const setTarget = ({ center, zoom }) => {
@@ -106,7 +115,14 @@ export function useResetViewTarget () {
         return
       }
       const savedTarget = readTarget(id)
-      dispatchTarget(isAtResetViewTarget({ ...state, resetViewTarget: savedTarget }, mapProvider) ? savedTarget : null)
+      dispatchTarget(
+        isAtResetViewTarget(
+          { ...state, resetViewTarget: savedTarget },
+          mapProvider
+        )
+          ? savedTarget
+          : null
+      )
     }
 
     const handleResetView = () => {
@@ -115,7 +131,10 @@ export function useResetViewTarget () {
         // The timer is cleared whenever pendingReset is set back to null
         if (!(/** @type {PendingReset} */ (pendingReset).hasMoved)) {
           cancelPendingReset()
-          setTarget({ center: mapProvider.getCenter(), zoom: mapProvider.getZoom() })
+          setTarget({
+            center: mapProvider.getCenter(),
+            zoom: mapProvider.getZoom()
+          })
         }
       }, RESET_MOVE_WINDOW_MS)
       pendingReset = { timer, hasMoved: false }
@@ -149,7 +168,9 @@ export function useResetViewTarget () {
     eventBus.on(events.MAP_RESET_VIEW, handleResetView)
     eventBus.on(events.MAP_MOVE_START, handleMoveStart)
     eventBus.on(events.MAP_MOVE_END, handleMoveEnd)
-    MAP_INPUT_EVENTS.forEach(type => viewport.addEventListener(type, handleMapInput, true))
+    MAP_INPUT_EVENTS.forEach((type) =>
+      viewport.addEventListener(type, handleMapInput, true)
+    )
 
     return () => {
       cancelPendingReset()
@@ -157,7 +178,9 @@ export function useResetViewTarget () {
       eventBus.off(events.MAP_RESET_VIEW, handleResetView)
       eventBus.off(events.MAP_MOVE_START, handleMoveStart)
       eventBus.off(events.MAP_MOVE_END, handleMoveEnd)
-      MAP_INPUT_EVENTS.forEach(type => viewport.removeEventListener(type, handleMapInput, true))
+      MAP_INPUT_EVENTS.forEach((type) =>
+        viewport.removeEventListener(type, handleMapInput, true)
+      )
     }
   }, [mapProvider, eventBus, dispatch])
 }

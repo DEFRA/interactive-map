@@ -1,4 +1,9 @@
-import { COMMIT_RULES, PLACE_RULES, PREVIEW_RULES, MIN_VERTICES } from './rules.js'
+import {
+  COMMIT_RULES,
+  PLACE_RULES,
+  PREVIEW_RULES,
+  MIN_VERTICES
+} from './rules.js'
 
 /** @import { Position } from 'geojson' */
 /** @import { GeometryChangeEvent } from '../adapterEvents.js' */
@@ -22,9 +27,14 @@ import { COMMIT_RULES, PLACE_RULES, PREVIEW_RULES, MIN_VERTICES } from './rules.
  * @returns {ValidationResult}
  */
 export const normaliseResult = (result) => {
-  if (result === undefined || result === true) { return { valid: true } }
-  if (result === false) { return { valid: false, reason: null } }
-  const { valid, reason, announcement, recheckOnFinish, reopen, properties } = result
+  if (result === undefined || result === true) {
+    return { valid: true }
+  }
+  if (result === false) {
+    return { valid: false, reason: null }
+  }
+  const { valid, reason, announcement, recheckOnFinish, reopen, properties } =
+    result
   const isValid = valid !== false
   return {
     valid: isValid,
@@ -47,7 +57,8 @@ export const normaliseResult = (result) => {
  * @param {'rules' | 'callback'} source
  * @returns {ValidationResult}
  */
-export const withSource = (result, source) => (result.valid ? result : { ...result, source })
+export const withSource = (result, source) =>
+  result.valid ? result : { ...result, source }
 
 /**
  * Validate an in-progress geometry against the default rules and an optional user
@@ -69,14 +80,21 @@ export const validateGeometry = (feature, context = {}, config = {}) => {
 
   for (const rule of rules) {
     const result = normaliseResult(rule(feature, context))
-    if (!result.valid) { return withSource(result, 'rules') }
+    if (!result.valid) {
+      return withSource(result, 'rules')
+    }
   }
 
   if (typeof onGeometryPreview === 'function') {
     // Cast: the callback's event is the feature with its context, as GeometryChangeEvent describes
-    return withSource(normaliseResult(
-      onGeometryPreview(/** @type {GeometryChangeEvent} */ ({ feature, ...context }))
-    ), 'callback')
+    return withSource(
+      normaliseResult(
+        onGeometryPreview(
+          /** @type {GeometryChangeEvent} */ ({ feature, ...context })
+        )
+      ),
+      'callback'
+    )
   }
 
   return { valid: true }
@@ -96,10 +114,17 @@ export const validateGeometry = (feature, context = {}, config = {}) => {
  */
 export const validatePlacement = (feature, context = {}, config = {}) => {
   const { rules = PLACE_RULES, onGeometryPreview } = config
-  return validateGeometry(feature, { ...context, phase: 'place' }, { rules, onGeometryPreview })
+  return validateGeometry(
+    feature,
+    { ...context, phase: 'place' },
+    { rules, onGeometryPreview }
+  )
 }
 
-export const MODE_BY_GEOMETRY = { Polygon: 'draw_polygon', LineString: 'draw_line' }
+export const MODE_BY_GEOMETRY = {
+  Polygon: 'draw_polygon',
+  LineString: 'draw_line'
+}
 
 /**
  * The PLACEMENT_BLOCKED payload for a vetoed placement.
@@ -109,7 +134,11 @@ export const MODE_BY_GEOMETRY = { Polygon: 'draw_polygon', LineString: 'draw_lin
  * @param {{ mode: string, vertexIndex: number }} context
  * @returns {PlacementBlockedEvent}
  */
-export const toPlacementBlocked = (feature, { reason, source, announcement }, { mode, vertexIndex }) => ({
+export const toPlacementBlocked = (
+  feature,
+  { reason, source, announcement },
+  { mode, vertexIndex }
+) => ({
   feature,
   reason: reason ?? null,
   source,
@@ -131,17 +160,32 @@ export const toPlacementBlocked = (feature, { reason, source, announcement }, { 
  * @param {OnGeometryPreview | null} [params.onGeometryPreview] - user callback
  * @returns {{ valid: true } | { valid: false, blocked: PlacementBlockedEvent }}
  */
-export const attemptPlacement = ({ placed, point, geometryType, onGeometryPreview }) => {
+export const attemptPlacement = ({
+  placed,
+  point,
+  geometryType,
+  onGeometryPreview
+}) => {
   const candidate = [...placed, point]
-  const geometry = geometryType === 'Polygon'
-    ? { type: 'Polygon', coordinates: [candidate] }
-    : { type: 'LineString', coordinates: candidate }
+  const geometry =
+    geometryType === 'Polygon'
+      ? { type: 'Polygon', coordinates: [candidate] }
+      : { type: 'LineString', coordinates: candidate }
   const feature = { type: 'Feature', geometry, properties: {} }
   const mode = MODE_BY_GEOMETRY[geometryType]
   const vertexIndex = placed.length
-  const result = validatePlacement(feature, { mode, vertexIndex }, { onGeometryPreview })
-  if (result.valid) { return { valid: true } }
-  return { valid: false, blocked: toPlacementBlocked(feature, result, { mode, vertexIndex }) }
+  const result = validatePlacement(
+    feature,
+    { mode, vertexIndex },
+    { onGeometryPreview }
+  )
+  if (result.valid) {
+    return { valid: true }
+  }
+  return {
+    valid: false,
+    blocked: toPlacementBlocked(feature, result, { mode, vertexIndex })
+  }
 }
 
 /**
@@ -165,13 +209,19 @@ export const attemptPlacement = ({ placed, point, geometryType, onGeometryPrevie
  * @param {OnGeometryPreview | null} [config.onGeometryPreview] - user callback
  * @returns {ValidationResult}
  */
-export const validateDisplayedGeometry = (feature, context = {}, config = {}) => {
+export const validateDisplayedGeometry = (
+  feature,
+  context = {},
+  config = {}
+) => {
   const { rules = PREVIEW_RULES, onGeometryPreview } = config
   const type = feature?.geometry?.type ?? feature?.type
   const min = MIN_VERTICES[type] ?? 0
   const numVertices = context.numVertices ?? 0
   const effectiveRules = numVertices < min ? [] : rules
   return validateGeometry(
-    feature, { ...context, phase: context.phase ?? 'preview' }, { rules: effectiveRules, onGeometryPreview }
+    feature,
+    { ...context, phase: context.phase ?? 'preview' },
+    { rules: effectiveRules, onGeometryPreview }
   )
 }

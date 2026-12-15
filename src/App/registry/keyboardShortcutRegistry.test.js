@@ -14,7 +14,8 @@ describe('createKeyboardShortcutRegistry', () => {
       coreShortcuts: coreShortcutsMock
     }))
 
-    createKeyboardShortcutRegistry = require('./keyboardShortcutRegistry.js').createKeyboardShortcutRegistry
+    createKeyboardShortcutRegistry =
+      require('./keyboardShortcutRegistry.js').createKeyboardShortcutRegistry
   })
 
   test('registerKeyboardShortcut should add a plugin shortcut', () => {
@@ -33,13 +34,15 @@ describe('createKeyboardShortcutRegistry', () => {
     const shortcuts = registry.getKeyboardShortcuts()
     expect(shortcuts).toContain(updatedShortcut)
     expect(shortcuts).not.toContain(shortcut)
-    expect(shortcuts.filter(s => s.id === 'duplicate')).toHaveLength(1)
+    expect(shortcuts.filter((s) => s.id === 'duplicate')).toHaveLength(1)
   })
 
   test('setProviderSupportedShortcuts should filter core shortcuts', () => {
     const registry = createKeyboardShortcutRegistry()
     registry.setProviderSupportedShortcuts(['copy'])
-    expect(registry.getKeyboardShortcuts()).toEqual([{ id: 'copy', description: 'Copy' }])
+    expect(registry.getKeyboardShortcuts()).toEqual([
+      { id: 'copy', description: 'Copy' }
+    ])
   })
 
   test('setProviderSupportedShortcuts with no argument defaults to empty set', () => {
@@ -70,10 +73,15 @@ describe('createKeyboardShortcutRegistry', () => {
     jest.doMock('../controls/keyboardShortcuts.js', () => ({
       coreShortcuts: [
         { id: 'always', description: 'Always shown' },
-        { id: 'conditional', description: 'Conditional', requiredConfig: ['featureEnabled'] }
+        {
+          id: 'conditional',
+          description: 'Conditional',
+          requiredConfig: ['featureEnabled']
+        }
       ]
     }))
-    const registry = require('./keyboardShortcutRegistry.js').createKeyboardShortcutRegistry()
+    const registry =
+      require('./keyboardShortcutRegistry.js').createKeyboardShortcutRegistry()
     registry.setProviderSupportedShortcuts(['always', 'conditional'])
 
     // Without config, conditional shortcut is excluded
@@ -89,7 +97,11 @@ describe('createKeyboardShortcutRegistry', () => {
     // With config true, conditional shortcut is included
     expect(registry.getKeyboardShortcuts({ featureEnabled: true })).toEqual([
       { id: 'always', description: 'Always shown' },
-      { id: 'conditional', description: 'Conditional', requiredConfig: ['featureEnabled'] }
+      {
+        id: 'conditional',
+        description: 'Conditional',
+        requiredConfig: ['featureEnabled']
+      }
     ])
   })
 
@@ -101,7 +113,8 @@ describe('createKeyboardShortcutRegistry', () => {
         { id: 'agnostic', description: 'Agnostic', mapProviderAgnostic: true }
       ]
     }))
-    const registry = require('./keyboardShortcutRegistry.js').createKeyboardShortcutRegistry()
+    const registry =
+      require('./keyboardShortcutRegistry.js').createKeyboardShortcutRegistry()
     registry.setProviderSupportedShortcuts([]) // no provider support declared at all
 
     expect(registry.getKeyboardShortcuts()).toEqual([
@@ -117,7 +130,9 @@ describe('createKeyboardShortcutRegistry', () => {
     const registryB = createKeyboardShortcutRegistry()
 
     registryA.setProviderSupportedShortcuts(['copy'])
-    registryA.registerKeyboardShortcut({ shortcut: { id: 'onlyOnA', description: 'Only on A' } })
+    registryA.registerKeyboardShortcut({
+      shortcut: { id: 'onlyOnA', description: 'Only on A' }
+    })
 
     registryB.setProviderSupportedShortcuts(['paste'])
 

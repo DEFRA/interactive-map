@@ -33,19 +33,30 @@ export const createActiveVertexLayer = (map, getStyles) => {
    * @param {EditState} state
    * @returns {{ coord: Coordinate | null | undefined, style: Style | null }}
    */
-  const selectedCoordAndStyle = ({ selectedVertexIndex, selectedVertexType, vertices, midpoints }) => {
+  const selectedCoordAndStyle = ({
+    selectedVertexIndex,
+    selectedVertexType,
+    vertices,
+    midpoints
+  }) => {
     const styles = getStyles()
     if (selectedVertexType === 'vertex') {
-      return { coord: vertices[selectedVertexIndex], style: styles.selectedVertexStyle }
+      return {
+        coord: vertices[selectedVertexIndex],
+        style: styles.selectedVertexStyle
+      }
     }
     if (selectedVertexType === 'midpoint') {
-      return { coord: midpoints[selectedVertexIndex - vertices.length], style: styles.selectedMidpointStyle }
+      return {
+        coord: midpoints[selectedVertexIndex - vertices.length],
+        style: styles.selectedMidpointStyle
+      }
     }
     return { coord: null, style: null }
   }
 
   return {
-    update (state) {
+    update(state) {
       source.clear()
       if (state.selectedVertexIndex < 0) {
         return
@@ -59,7 +70,7 @@ export const createActiveVertexLayer = (map, getStyles) => {
       source.addFeature(feature)
     },
 
-    remove () {
+    remove() {
       source.clear()
       map.removeLayer(layer)
     }

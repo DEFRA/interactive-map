@@ -31,7 +31,9 @@ export const recheckGeometry = ({ mapProvider }, detail) => {
 
   // Cast: isCheckedMode says the mode is set
   const context = /** @type {CheckContext} */ ({
-    phase: 'recheck', mode, ...(detail !== undefined && { detail })
+    phase: 'recheck',
+    mode,
+    ...(detail !== undefined && { detail })
   })
   checks.run({ feature, context, consumerCheck: draw._commitValidator })
   return true

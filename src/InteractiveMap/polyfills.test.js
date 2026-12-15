@@ -1,4 +1,5 @@
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 const originalCryptoUUID = crypto.randomUUID
 const originalCreateObjectURL = URL.createObjectURL
 const originalHasOwn = Object.hasOwn
@@ -6,10 +7,16 @@ const originalWorker = globalThis.Worker
 const signalProto = Object.getPrototypeOf(new AbortController().signal)
 const originalThrowIfAborted = signalProto.throwIfAborted
 
-beforeEach(() => { jest.resetModules() })
+beforeEach(() => {
+  jest.resetModules()
+})
 
 afterEach(() => {
-  Object.defineProperty(crypto, 'randomUUID', { value: originalCryptoUUID, configurable: true, writable: true })
+  Object.defineProperty(crypto, 'randomUUID', {
+    value: originalCryptoUUID,
+    configurable: true,
+    writable: true
+  })
   URL.createObjectURL = originalCreateObjectURL
   Object.hasOwn = originalHasOwn
   globalThis.Worker = originalWorker
@@ -22,16 +29,22 @@ afterEach(() => {
 
 const load = () => jest.isolateModules(() => require('./polyfills.js'))
 
-const readBlobText = (blob) => new Promise((resolve) => {
-  const reader = new FileReader()
-  reader.onload = () => resolve(reader.result)
-  reader.readAsText(blob) // NOSONAR: Blob#text() is not available in this jsdom version
-})
+const readBlobText = (blob) =>
+  new Promise((resolve) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.readAsText(blob) // NOSONAR: Blob#text() is not available in this jsdom version
+  })
 
 // ─── crypto.randomUUID ───────────────────────────────────────────────────────
 
 describe('crypto.randomUUID', () => {
-  const nullifyUUID = () => Object.defineProperty(crypto, 'randomUUID', { value: null, configurable: true, writable: true })
+  const nullifyUUID = () =>
+    Object.defineProperty(crypto, 'randomUUID', {
+      value: null,
+      configurable: true,
+      writable: true
+    })
 
   test('polyfills crypto.randomUUID when missing', () => {
     nullifyUUID()
@@ -73,13 +86,17 @@ describe('Object.hasOwn', () => {
 // ─── AbortSignal.throwIfAborted ───────────────────────────────────────────────
 
 describe('AbortSignal.throwIfAborted', () => {
-  beforeEach(() => { delete signalProto.throwIfAborted })
+  beforeEach(() => {
+    delete signalProto.throwIfAborted
+  })
 
   test('throws AbortError when aborted', () => {
     load()
     const ac = new AbortController()
     ac.abort()
-    expect(() => ac.signal.throwIfAborted()).toThrow('The operation was aborted.')
+    expect(() => ac.signal.throwIfAborted()).toThrow(
+      'The operation was aborted.'
+    )
   })
 
   test('does nothing when not aborted', () => {
@@ -92,7 +109,9 @@ describe('AbortSignal.throwIfAborted', () => {
     URL.createObjectURL = mockCreate
     load()
 
-    URL.createObjectURL(new Blob(['console.log(1)'], { type: 'text/javascript' }))
+    URL.createObjectURL(
+      new Blob(['console.log(1)'], { type: 'text/javascript' })
+    )
     const text = await readBlobText(mockCreate.mock.calls[0][0])
     expect(text).toContain('throwIfAborted')
     expect(text).toContain('console.log(1)')
@@ -112,7 +131,9 @@ describe('AbortSignal.throwIfAborted', () => {
 // ─── Worker constructor (string workerUrl) ────────────────────────────────────
 
 describe('Worker constructor (string workerUrl)', () => {
-  beforeEach(() => { delete Object.hasOwn })
+  beforeEach(() => {
+    delete Object.hasOwn
+  })
 
   const setupWorkerMock = () => {
     const MockWorker = jest.fn()
@@ -144,7 +165,10 @@ describe('Worker constructor (string workerUrl)', () => {
     // eslint-disable-next-line no-new
     new Worker('blob:http://localhost/existing') // NOSONAR
     expect(mockCreate).not.toHaveBeenCalled()
-    expect(MockWorker).toHaveBeenCalledWith('blob:http://localhost/existing', undefined)
+    expect(MockWorker).toHaveBeenCalledWith(
+      'blob:http://localhost/existing',
+      undefined
+    )
   })
 
   test('passes module worker URLs through without wrapping', () => {
@@ -156,7 +180,9 @@ describe('Worker constructor (string workerUrl)', () => {
     // eslint-disable-next-line no-new
     new Worker('/maplibre-gl-worker.mjs', { type: 'module' }) // NOSONAR
     expect(mockCreate).not.toHaveBeenCalled()
-    expect(MockWorker).toHaveBeenCalledWith('/maplibre-gl-worker.mjs', { type: 'module' })
+    expect(MockWorker).toHaveBeenCalledWith('/maplibre-gl-worker.mjs', {
+      type: 'module'
+    })
   })
 
   test('preserves the Worker prototype', () => {

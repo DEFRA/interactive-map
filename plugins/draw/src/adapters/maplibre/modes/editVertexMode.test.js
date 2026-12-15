@@ -19,7 +19,10 @@ describe('onSetup / onStop lifecycle', () => {
     expect(map._drawEditContainer).toBe(state.container)
     // draw.update is edit_vertex's own extra listener on top of the shared set (covered by
     // editModeEvents.test.js).
-    expect(ctx.map.on).toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.UPDATE, expect.any(Function))
+    expect(ctx.map.on).toHaveBeenCalledWith(
+      MAPBOX_DRAW_EVENTS.UPDATE,
+      expect.any(Function)
+    )
   })
 
   test('does not clear the undo stack when re-entering the same feature', () => {
@@ -34,10 +37,17 @@ describe('onSetup / onStop lifecycle', () => {
   // own extra listener.
   test('onStop removes the draw.update listener and clears editing container; DirectSelect touch stubs are inert', () => {
     const { ctx, state, map } = createHarness()
-    expect(() => { ctx.onTouchStart(); ctx.onTouchMove(); ctx.onTouchEnd() }).not.toThrow()
+    expect(() => {
+      ctx.onTouchStart()
+      ctx.onTouchMove()
+      ctx.onTouchEnd()
+    }).not.toThrow()
     ctx.onStop(state)
     expect(map._drawEditContainer).toBeNull()
-    expect(map.off).toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.UPDATE, expect.any(Function))
+    expect(map.off).toHaveBeenCalledWith(
+      MAPBOX_DRAW_EVENTS.UPDATE,
+      expect.any(Function)
+    )
   })
 
   test('onSetup edge cases: clears an active snap indicator, positions or skips the touch target, clears an explicit -1 selection', () => {
@@ -47,11 +57,19 @@ describe('onSetup / onStop lifecycle', () => {
     ctx.onSetup(options)
     expect(map.getLayer).toHaveBeenCalledWith('snap-helper-circle')
 
-    const touch = createHarness(POLYGON(), { interfaceType: 'touch', selectedVertexIndex: 0, selectedVertexType: 'vertex' })
+    const touch = createHarness(POLYGON(), {
+      interfaceType: 'touch',
+      selectedVertexIndex: 0,
+      selectedVertexType: 'vertex'
+    })
     jest.runAllTimers()
     expect(touch.state.touchVertexTarget.style.display).toBe('block')
 
-    const outOfRange = createHarness(POLYGON(), { interfaceType: 'touch', selectedVertexIndex: 99, selectedVertexType: 'vertex' })
+    const outOfRange = createHarness(POLYGON(), {
+      interfaceType: 'touch',
+      selectedVertexIndex: 99,
+      selectedVertexType: 'vertex'
+    })
     jest.runAllTimers()
     expect(outOfRange.state.touchVertexTarget.style.display).toBe('none')
 
@@ -63,7 +81,10 @@ describe('onSetup / onStop lifecycle', () => {
 describe('selection, scale and update events', () => {
   test('applyVertexSelection handles midpoint entry and cleared selection', () => {
     jest.useFakeTimers()
-    const midpoint = createHarness(POLYGON(), { selectedVertexType: 'midpoint', selectedVertexIndex: 4 })
+    const midpoint = createHarness(POLYGON(), {
+      selectedVertexType: 'midpoint',
+      selectedVertexIndex: 4
+    })
     jest.runAllTimers()
     expect(midpoint.ctx.clearSelectedCoordinates).toHaveBeenCalled()
     expect(midpoint.map.getSource).toHaveBeenCalledWith('mapbox-gl-draw-hot')
@@ -72,13 +93,22 @@ describe('selection, scale and update events', () => {
   test('onSelectionChange searches by coordinate for mouse, trusts coordPath/keyboard otherwise', () => {
     const { ctx, state, map } = createHarness()
     const geom = ctx.getFeature('feat-1').toGeoJSON().geometry
-    ctx.onSelectionChange(state, { points: [{ geometry: { coordinates: [10, 0] } }], features: [{ geometry: geom }] })
+    ctx.onSelectionChange(state, {
+      points: [{ geometry: { coordinates: [10, 0] } }],
+      features: [{ geometry: geom }]
+    })
     expect(state.selectedVertexIndex).toBe(1)
-    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.VERTEX_SELECTION, expect.objectContaining({ numVertices: 4 }))
+    expect(map.fire).toHaveBeenCalledWith(
+      CUSTOM_DRAW_EVENTS.VERTEX_SELECTION,
+      expect.objectContaining({ numVertices: 4 })
+    )
 
     state.coordPath = '0.2'
     state.selectedVertexIndex = 2
-    ctx.onSelectionChange(state, { points: [{ geometry: { coordinates: [10, 10] } }], features: [{ geometry: geom }] })
+    ctx.onSelectionChange(state, {
+      points: [{ geometry: { coordinates: [10, 10] } }],
+      features: [{ geometry: geom }]
+    })
     expect(state.selectedVertexIndex).toBe(2) // trusted, not re-searched
 
     // Keyboard mode trusts the selection; with no event vertex it falls back to state, then null
@@ -86,10 +116,29 @@ describe('selection, scale and update events', () => {
     const g2 = kb.ctx.getFeature('feat-1').toGeoJSON().geometry
     kb.state.interfaceType = 'keyboard'
     kb.state.selectedVertexIndex = 2
-    kb.ctx.onSelectionChange(kb.state, { points: [{ geometry: { coordinates: [10, 10] } }], features: [{ geometry: g2 }] })
+    kb.ctx.onSelectionChange(kb.state, {
+      points: [{ geometry: { coordinates: [10, 10] } }],
+      features: [{ geometry: g2 }]
+    })
     expect(kb.state.selectedVertexType).toBe('vertex')
-    kb.ctx.onSelectionChange({ ...kb.state, interfaceType: 'mouse', selectedVertexType: 'vertex', selectedVertexIndex: 0 }, { points: [], features: [{ geometry: g2 }] })
-    kb.ctx.onSelectionChange({ ...kb.state, interfaceType: 'mouse', selectedVertexType: null, selectedVertexIndex: -1 }, { points: [], features: [{ geometry: g2 }] })
+    kb.ctx.onSelectionChange(
+      {
+        ...kb.state,
+        interfaceType: 'mouse',
+        selectedVertexType: 'vertex',
+        selectedVertexIndex: 0
+      },
+      { points: [], features: [{ geometry: g2 }] }
+    )
+    kb.ctx.onSelectionChange(
+      {
+        ...kb.state,
+        interfaceType: 'mouse',
+        selectedVertexType: null,
+        selectedVertexIndex: -1
+      },
+      { points: [], features: [{ geometry: g2 }] }
+    )
   })
 
   test('onScaleChange and onInterfaceTypeChange update state and the touch target', () => {
@@ -99,29 +148,59 @@ describe('selection, scale and update events', () => {
     state.selectedVertexIndex = 0
     ctx.onInterfaceTypeChange(state, { interfaceType: 'touch' })
     expect(state.interfaceType).toBe('touch')
-    ctx.onInterfaceTypeChange({ ...state, selectedVertexIndex: -1 }, { interfaceType: 'mouse' })
+    ctx.onInterfaceTypeChange(
+      { ...state, selectedVertexIndex: -1 },
+      { interfaceType: 'mouse' }
+    )
   })
 
   test('draw.nudgevertex moves the selected vertex and repositions the touch target — the inbound bridge for MapControls.mapProvider.activeMoveTarget', () => {
     jest.useFakeTimers()
-    const { state, map } = createHarness(POLYGON(), { interfaceType: 'touch', selectedVertexIndex: 0, selectedVertexType: 'vertex' })
+    const { state, map } = createHarness(POLYGON(), {
+      interfaceType: 'touch',
+      selectedVertexIndex: 0,
+      selectedVertexType: 'vertex'
+    })
     jest.runAllTimers() // flush onSetup's deferred initial touch-target positioning
     const before = [...state.vertices[0]]
-    const targetBefore = { top: state.touchVertexTarget.style.top, left: state.touchVertexTarget.style.left }
-    map.fire(CUSTOM_DRAW_EVENTS.NUDGE_VERTEX, { dx: 1, dy: 0, isLargeStep: true })
+    const targetBefore = {
+      top: state.touchVertexTarget.style.top,
+      left: state.touchVertexTarget.style.left
+    }
+    map.fire(CUSTOM_DRAW_EVENTS.NUDGE_VERTEX, {
+      dx: 1,
+      dy: 0,
+      isLargeStep: true
+    })
     expect(state.vertices[0]).not.toEqual(before)
-    expect({ top: state.touchVertexTarget.style.top, left: state.touchVertexTarget.style.left }).not.toEqual(targetBefore)
+    expect({
+      top: state.touchVertexTarget.style.top,
+      left: state.touchVertexTarget.style.left
+    }).not.toEqual(targetBefore)
   })
 
   test('draw.nudgevertex with no vertex selected moves nothing and skips repositioning the touch target', () => {
-    const { map } = createHarness(POLYGON(), { interfaceType: 'touch', selectedVertexIndex: -1 })
-    expect(() => map.fire(CUSTOM_DRAW_EVENTS.NUDGE_VERTEX, { dx: 1, dy: 0, isLargeStep: false })).not.toThrow()
+    const { map } = createHarness(POLYGON(), {
+      interfaceType: 'touch',
+      selectedVertexIndex: -1
+    })
+    expect(() =>
+      map.fire(CUSTOM_DRAW_EVENTS.NUDGE_VERTEX, {
+        dx: 1,
+        dy: 0,
+        isLargeStep: false
+      })
+    ).not.toThrow()
   })
 
   test('onUpdate re-selects a changed vertex only when the vertex count is ambiguous', () => {
     const { ctx, state } = createHarness()
     ctx.onUpdate(state) // unique coords → no change
-    state.vertices = [[0, 0], [0, 0], [1, 1]]
+    state.vertices = [
+      [0, 0],
+      [0, 0],
+      [1, 1]
+    ]
     ctx.onUpdate(state)
     expect(state.selectedVertexIndex).toBe(-1)
   })
@@ -134,7 +213,9 @@ describe('move, button and changeMode routing', () => {
     state.interfaceType = 'touch'
     ctx.onMove(state)
     expect(state.touchVertexTarget.style.display).toBe('block')
-    expect(() => ctx.onMove({ ...state, selectedVertexIndex: -1 })).not.toThrow()
+    expect(() =>
+      ctx.onMove({ ...state, selectedVertexIndex: -1 })
+    ).not.toThrow()
   })
 
   test('onButtonClick deletes or undoes based on the clicked control', () => {
@@ -144,10 +225,15 @@ describe('move, button and changeMode routing', () => {
     const undo = document.createElement('button')
     undo.id = 'undo-vertex'
     container.append(del, undo)
-    const deleteSpy = jest.spyOn(ctx, 'deleteVertex').mockImplementation(() => {})
+    const deleteSpy = jest
+      .spyOn(ctx, 'deleteVertex')
+      .mockImplementation(() => {})
     const undoSpy = jest.spyOn(ctx, 'handleUndo').mockImplementation(() => {})
 
-    ctx.onButtonClick({ ...state, selectedVertexType: 'vertex' }, { target: del })
+    ctx.onButtonClick(
+      { ...state, selectedVertexType: 'vertex' },
+      { target: del }
+    )
     expect(deleteSpy).toHaveBeenCalled()
     ctx.onButtonClick(state, { target: undo })
     expect(undoSpy).toHaveBeenCalled()
@@ -166,8 +252,14 @@ describe('move, button and changeMode routing', () => {
 describe('onSelectVertex / onInsertVertexAtMidpoint (spatial listbox bridge)', () => {
   test('registers the select-vertex/insert-vertex-at-midpoint listeners on setup', () => {
     const { map } = createHarness()
-    expect(map.on).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.SELECT_VERTEX, expect.any(Function))
-    expect(map.on).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.INSERT_VERTEX_AT_MIDPOINT, expect.any(Function))
+    expect(map.on).toHaveBeenCalledWith(
+      CUSTOM_DRAW_EVENTS.SELECT_VERTEX,
+      expect.any(Function)
+    )
+    expect(map.on).toHaveBeenCalledWith(
+      CUSTOM_DRAW_EVENTS.INSERT_VERTEX_AT_MIDPOINT,
+      expect.any(Function)
+    )
   })
 
   test('onSelectVertex moves the cursor to a real vertex, including its coordPath', () => {
@@ -216,13 +308,21 @@ describe('onSelectVertex / onInsertVertexAtMidpoint (spatial listbox bridge)', (
     const { ctx, state } = createHarness()
     state.vertices = []
     state.midpoints = []
-    expect(() => ctx.onInsertVertexAtMidpoint(state, { index: 4 })).not.toThrow()
+    expect(() =>
+      ctx.onInsertVertexAtMidpoint(state, { index: 4 })
+    ).not.toThrow()
   })
 
   test('unregisters the select-vertex/insert-vertex-at-midpoint listeners on stop', () => {
     const { ctx, state, map } = createHarness()
     ctx.onStop(state)
-    expect(map.off).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.SELECT_VERTEX, expect.any(Function))
-    expect(map.off).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.INSERT_VERTEX_AT_MIDPOINT, expect.any(Function))
+    expect(map.off).toHaveBeenCalledWith(
+      CUSTOM_DRAW_EVENTS.SELECT_VERTEX,
+      expect.any(Function)
+    )
+    expect(map.off).toHaveBeenCalledWith(
+      CUSTOM_DRAW_EVENTS.INSERT_VERTEX_AT_MIDPOINT,
+      expect.any(Function)
+    )
   })
 })

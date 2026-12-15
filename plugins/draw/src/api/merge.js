@@ -24,7 +24,9 @@ export const merge = ({ mapProvider, services }, featureIds) => {
   }
 
   // Cast: the caller gives the IDs of polygons. A missing or other feature makes mergePolygons return null
-  const polygons = /** @type {Feature<Polygon>[]} */ (featureIds.map((id) => draw.get(id)))
+  const polygons = /** @type {Feature<Polygon>[]} */ (
+    featureIds.map((id) => draw.get(id))
+  )
   const feature = mergePolygons(polygons)
 
   if (feature) {

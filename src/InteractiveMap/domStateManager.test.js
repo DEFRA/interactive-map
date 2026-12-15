@@ -2,7 +2,11 @@
  * @jest-environment jsdom
  */
 
-import { updateDOMState, removeLoadingState, showPageIfMapInline } from './domStateManager.js'
+import {
+  updateDOMState,
+  removeLoadingState,
+  showPageIfMapInline
+} from './domStateManager.js'
 import * as queryString from '../utils/queryString.js'
 import * as toggleInertElements from '../utils/toggleInertElements.js'
 
@@ -46,28 +50,42 @@ describe('updateDOMState', () => {
     ['buttonFirst', false, null, false, 'auto', false],
     ['buttonFirst', false, 'map', true, '100%', true],
     ['inline', false, null, false, '500px', false]
-  ])('%s with mediaMatches=%s and view=%s', (behaviour, mediaMatches, viewParam, isFullscreen, height, titleUpdated) => {
-    mapInstance.config.behaviour = behaviour
-    window.matchMedia = jest.fn().mockImplementation(() => ({ matches: mediaMatches }))
-    queryString.getQueryParam.mockReturnValue(viewParam)
+  ])(
+    '%s with mediaMatches=%s and view=%s',
+    (
+      behaviour,
+      mediaMatches,
+      viewParam,
+      isFullscreen,
+      height,
+      titleUpdated
+    ) => {
+      mapInstance.config.behaviour = behaviour
+      window.matchMedia = jest
+        .fn()
+        .mockImplementation(() => ({ matches: mediaMatches }))
+      queryString.getQueryParam.mockReturnValue(viewParam)
 
-    updateDOMState(mapInstance)
+      updateDOMState(mapInstance)
 
-    expect(document.documentElement.classList.contains('im-is-fullscreen')).toBe(isFullscreen)
-    if (behaviour !== 'inline') {
-      expect(rootEl.classList.contains('im-is-fullscreen')).toBe(isFullscreen)
+      expect(
+        document.documentElement.classList.contains('im-is-fullscreen')
+      ).toBe(isFullscreen)
+      if (behaviour !== 'inline') {
+        expect(rootEl.classList.contains('im-is-fullscreen')).toBe(isFullscreen)
+      }
+      expect(rootEl.style.height).toBe(height)
+      if (titleUpdated) {
+        expect(document.title).toBe('Map View: Original Title')
+      }
+      if (behaviour !== 'inline') {
+        expect(toggleInertElements.toggleInertElements).toHaveBeenCalledWith({
+          containerEl: rootEl,
+          isFullscreen
+        })
+      }
     }
-    expect(rootEl.style.height).toBe(height)
-    if (titleUpdated) {
-      expect(document.title).toBe('Map View: Original Title')
-    }
-    if (behaviour !== 'inline') {
-      expect(toggleInertElements.toggleInertElements).toHaveBeenCalledWith({
-        containerEl: rootEl,
-        isFullscreen
-      })
-    }
-  })
+  )
 
   it('isFullscreen override forces non-fullscreen even when URL param matches', () => {
     mapInstance.config.behaviour = 'buttonFirst'
@@ -75,7 +93,9 @@ describe('updateDOMState', () => {
 
     updateDOMState(mapInstance, { isFullscreen: false }) // but override says no
 
-    expect(document.documentElement.classList.contains('im-is-fullscreen')).toBe(false)
+    expect(
+      document.documentElement.classList.contains('im-is-fullscreen')
+    ).toBe(false)
     expect(rootEl.style.height).toBe('auto')
   })
 
@@ -86,7 +106,9 @@ describe('updateDOMState', () => {
 
     updateDOMState(mapInstance)
 
-    expect(document.documentElement.classList.contains('im-is-fullscreen')).toBe(true)
+    expect(
+      document.documentElement.classList.contains('im-is-fullscreen')
+    ).toBe(true)
     expect(mapInstance.rootEl.style.height).toBe('100%')
   })
 
@@ -96,17 +118,23 @@ describe('updateDOMState', () => {
     })
 
     it('shows inline (not fullscreen) when viewport is wide', () => {
-      window.matchMedia = jest.fn().mockImplementation(() => ({ matches: false }))
+      window.matchMedia = jest
+        .fn()
+        .mockImplementation(() => ({ matches: false }))
       queryString.getQueryParam.mockReturnValue(null)
 
       updateDOMState(mapInstance)
 
-      expect(document.documentElement.classList.contains('im-is-fullscreen')).toBe(false)
+      expect(
+        document.documentElement.classList.contains('im-is-fullscreen')
+      ).toBe(false)
       expect(rootEl.style.height).toBe('500px')
     })
 
     it('uses auto height when viewport is narrow (hybrid fullscreen mode)', () => {
-      window.matchMedia = jest.fn().mockImplementation(() => ({ matches: true }))
+      window.matchMedia = jest
+        .fn()
+        .mockImplementation(() => ({ matches: true }))
       queryString.getQueryParam.mockReturnValue(null)
 
       updateDOMState(mapInstance)
@@ -115,12 +143,16 @@ describe('updateDOMState', () => {
     })
 
     it('shows fullscreen when viewport is narrow and view param matches', () => {
-      window.matchMedia = jest.fn().mockImplementation(() => ({ matches: true }))
+      window.matchMedia = jest
+        .fn()
+        .mockImplementation(() => ({ matches: true }))
       queryString.getQueryParam.mockReturnValue('map')
 
       updateDOMState(mapInstance)
 
-      expect(document.documentElement.classList.contains('im-is-fullscreen')).toBe(true)
+      expect(
+        document.documentElement.classList.contains('im-is-fullscreen')
+      ).toBe(true)
       expect(rootEl.classList.contains('im-is-fullscreen')).toBe(true)
       expect(rootEl.style.height).toBe('100%')
       expect(document.title).toBe('Map View: Original Title')
@@ -128,7 +160,9 @@ describe('updateDOMState', () => {
 
     it('uses hybridWidth for media query when provided', () => {
       mapInstance.config.hybridWidth = 768
-      window.matchMedia = jest.fn().mockImplementation(() => ({ matches: true }))
+      window.matchMedia = jest
+        .fn()
+        .mockImplementation(() => ({ matches: true }))
       queryString.getQueryParam.mockReturnValue(null)
 
       updateDOMState(mapInstance)
@@ -150,7 +184,14 @@ describe('showPageIfMapInline', () => {
   let rootEl
 
   const createMapInstance = (config) => ({
-    config: { id: 'map', pageTitle: 'Map View', containerHeight: '500px', hybridWidth: null, maxMobileWidth: 640, ...config },
+    config: {
+      id: 'map',
+      pageTitle: 'Map View',
+      containerHeight: '500px',
+      hybridWidth: null,
+      maxMobileWidth: 640,
+      ...config
+    },
     rootEl
   })
 
@@ -170,25 +211,45 @@ describe('showPageIfMapInline', () => {
   it.each([
     ['inline', {}],
     ['hybrid above hybridWidth', { behaviour: 'hybrid' }]
-  ])('shows the page and reserves the container height for %s', (_label, config) => {
-    showPageIfMapInline(createMapInstance({ behaviour: 'inline', ...config }))
+  ])(
+    'shows the page and reserves the container height for %s',
+    (_label, config) => {
+      showPageIfMapInline(createMapInstance({ behaviour: 'inline', ...config }))
 
-    expect(document.body.classList.contains('im-is-loading')).toBe(false)
-    expect(rootEl.style.height).toBe('500px')
-    expect(document.documentElement.classList.contains('im-is-fullscreen')).toBe(false)
-  })
+      expect(document.body.classList.contains('im-is-loading')).toBe(false)
+      expect(rootEl.style.height).toBe('500px')
+      expect(
+        document.documentElement.classList.contains('im-is-fullscreen')
+      ).toBe(false)
+    }
+  )
 
   it.each([
     ['mapOnly', { behaviour: 'mapOnly' }, null, false],
-    ['buttonFirst opened from the URL', { behaviour: 'buttonFirst' }, 'map', false],
-    ['hybrid below hybridWidth opened from the URL', { behaviour: 'hybrid' }, 'map', true]
-  ])('keeps the page hidden when the map opens fullscreen: %s', (_label, config, viewParam, isNarrow) => {
-    queryString.getQueryParam.mockReturnValue(viewParam)
-    window.matchMedia = jest.fn().mockImplementation(() => ({ matches: isNarrow }))
+    [
+      'buttonFirst opened from the URL',
+      { behaviour: 'buttonFirst' },
+      'map',
+      false
+    ],
+    [
+      'hybrid below hybridWidth opened from the URL',
+      { behaviour: 'hybrid' },
+      'map',
+      true
+    ]
+  ])(
+    'keeps the page hidden when the map opens fullscreen: %s',
+    (_label, config, viewParam, isNarrow) => {
+      queryString.getQueryParam.mockReturnValue(viewParam)
+      window.matchMedia = jest
+        .fn()
+        .mockImplementation(() => ({ matches: isNarrow }))
 
-    showPageIfMapInline(createMapInstance(config))
+      showPageIfMapInline(createMapInstance(config))
 
-    expect(document.body.classList.contains('im-is-loading')).toBe(true)
-    expect(rootEl.style.height).toBe('')
-  })
+      expect(document.body.classList.contains('im-is-loading')).toBe(true)
+      expect(rootEl.style.height).toBe('')
+    }
+  )
 })

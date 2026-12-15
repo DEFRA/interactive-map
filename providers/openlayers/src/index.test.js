@@ -9,19 +9,27 @@ describe('createOpenLayersProvider checkDeviceCapabilities', () => {
   })
 
   test('Internet Explorer → isSupported false', () => {
-    Object.defineProperty(document, 'documentMode', { get: () => 11, configurable: true })
+    Object.defineProperty(document, 'documentMode', {
+      get: () => 11,
+      configurable: true
+    })
 
     try {
       const result = createOpenLayersProvider().checkDeviceCapabilities()
       expect(result.isSupported).toBe(false)
       expect(result.error).toBe('Internet Explorer is not supported')
     } finally {
-      Object.defineProperty(document, 'documentMode', { get: () => undefined, configurable: true })
+      Object.defineProperty(document, 'documentMode', {
+        get: () => undefined,
+        configurable: true
+      })
     }
   })
 
   test('no canvas support → isSupported false', () => {
-    const createElement = jest.spyOn(document, 'createElement').mockReturnValue({})
+    const createElement = jest
+      .spyOn(document, 'createElement')
+      .mockReturnValue({})
 
     try {
       const result = createOpenLayersProvider().checkDeviceCapabilities()
@@ -39,7 +47,9 @@ describe('createOpenLayersProvider checkDeviceCapabilities', () => {
     try {
       const result = createOpenLayersProvider().checkDeviceCapabilities()
       expect(result.isSupported).toBe(false)
-      expect(result.error).toBe('Browser does not support the JavaScript features OpenLayers requires')
+      expect(result.error).toBe(
+        'Browser does not support the JavaScript features OpenLayers requires'
+      )
     } finally {
       Array.prototype.at = restoreAt // eslint-disable-line no-extend-native
     }

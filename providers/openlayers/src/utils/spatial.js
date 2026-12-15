@@ -68,11 +68,15 @@ const getCardinalMove = (from, to) => {
   const moves = []
 
   if (Math.abs(dNorthing) > THRESHOLD_METRES) {
-    moves.push(`${dNorthing > 0 ? 'north' : 'south'} ${formatDimension(Math.abs(dNorthing))}`)
+    moves.push(
+      `${dNorthing > 0 ? 'north' : 'south'} ${formatDimension(Math.abs(dNorthing))}`
+    )
   }
 
   if (Math.abs(dEasting) > THRESHOLD_METRES) {
-    moves.push(`${dEasting > 0 ? 'east' : 'west'} ${formatDimension(Math.abs(dEasting))}`)
+    moves.push(
+      `${dEasting > 0 ? 'east' : 'west'} ${formatDimension(Math.abs(dEasting))}`
+    )
   }
 
   return moves.join(', ')

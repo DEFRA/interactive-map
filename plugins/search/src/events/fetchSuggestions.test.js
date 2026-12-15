@@ -11,7 +11,9 @@ describe('fetchSuggestions', () => {
     global.fetch = jest.fn()
     global.Request = jest.fn(function (url, options) {
       this.url = url
-      if (options) { Object.assign(this, options) }
+      if (options) {
+        Object.assign(this, options)
+      }
     })
     jest.spyOn(console, 'error').mockImplementation(() => {})
   })
@@ -39,7 +41,9 @@ describe('fetchSuggestions', () => {
 
     const result = await fetchSuggestions('test', datasets, dispatch)
 
-    expect(fetch).toHaveBeenCalledWith(expect.objectContaining({ url: '/api?q=test', method: 'GET' }))
+    expect(fetch).toHaveBeenCalledWith(
+      expect.objectContaining({ url: '/api?q=test', method: 'GET' })
+    )
     expect(result.results).toEqual(['a', 'b'])
     expect(dispatch).toHaveBeenCalledWith({
       type: 'UPDATE_SUGGESTIONS',
@@ -81,7 +85,9 @@ describe('fetchSuggestions', () => {
 
     const result = await fetchSuggestions('abc', datasets, dispatch)
 
-    expect(fetch).toHaveBeenCalledWith(expect.objectContaining({ url: '/custom/abc', method: 'POST' }))
+    expect(fetch).toHaveBeenCalledWith(
+      expect.objectContaining({ url: '/custom/abc', method: 'POST' })
+    )
     expect(result.results).toEqual(['y'])
   })
 
@@ -105,7 +111,9 @@ describe('fetchSuggestions', () => {
 
     await fetchSuggestions('x', datasets, dispatch, transformRequest)
 
-    expect(fetch).toHaveBeenCalledWith(expect.objectContaining({ url: '/t?q=x', method: 'PUT' }))
+    expect(fetch).toHaveBeenCalledWith(
+      expect.objectContaining({ url: '/t?q=x', method: 'PUT' })
+    )
   })
 
   test('handles fetch HTTP error', async () => {
@@ -141,9 +149,7 @@ describe('fetchSuggestions', () => {
 
     await fetchSuggestions('oops', datasets, dispatch)
 
-    expect(console.error).toHaveBeenCalledWith(
-      'Fetch error for dataset: 404'
-    )
+    expect(console.error).toHaveBeenCalledWith('Fetch error for dataset: 404')
   })
 
   test('handles network error', async () => {
@@ -219,7 +225,9 @@ describe('fetchSuggestions', () => {
 
     await fetchSuggestions('abc', datasets, dispatch)
 
-    expect(fetch).toHaveBeenCalledWith(expect.objectContaining({ url: '/custom/abc' }))
+    expect(fetch).toHaveBeenCalledWith(
+      expect.objectContaining({ url: '/custom/abc' })
+    )
   })
 
   test('buildRequest can call default request builder', async () => {
@@ -241,7 +249,9 @@ describe('fetchSuggestions', () => {
 
     const result = await fetchSuggestions('hi', datasets, dispatch)
 
-    expect(fetch).toHaveBeenCalledWith(expect.objectContaining({ url: '/default?q=hi', method: 'GET' }))
+    expect(fetch).toHaveBeenCalledWith(
+      expect.objectContaining({ url: '/default?q=hi', method: 'GET' })
+    )
     expect(result.results).toEqual(['ok'])
   })
 })

@@ -14,12 +14,7 @@
     "target": "ES2022",
     "types": []
   },
-  "include": [
-    "src",
-    "plugins",
-    "providers",
-    "types"
-  ],
+  "include": ["src", "plugins", "providers", "types"],
   "exclude": [
     "**/dist",
     "**/node_modules",

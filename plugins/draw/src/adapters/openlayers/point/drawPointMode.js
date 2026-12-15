@@ -2,7 +2,10 @@ import Draw from 'ol/interaction/Draw.js'
 import { noModifierKeys } from 'ol/events/condition.js'
 import { wireInputEvents, applyCrossHairVisibility } from '../draw/drawInput.js'
 import { ADAPTER_EVENTS } from '../../../adapterEvents.js'
-import { validatePlacement, toPlacementBlocked } from '../../../validation/validateGeometry.js'
+import {
+  validatePlacement,
+  toPlacementBlocked
+} from '../../../validation/validateGeometry.js'
 import { TOLERANCES } from '../defaults.js'
 
 /** @import OLMap from 'ol/Map.js' */
@@ -30,14 +33,25 @@ const MODE = 'draw_point'
  */
 const canPlaceVertex = (manager) => (coordinate) => {
   /** @type {GeoJSONFeature<Point>} */
-  const candidate = { type: 'Feature', geometry: { type: 'Point', coordinates: coordinate }, properties: {} }
+  const candidate = {
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: coordinate },
+    properties: {}
+  }
   const context = { mode: MODE, vertexIndex: 0 }
   // validatePlacement reads config.onGeometryPreview, which its JSDoc type leaves out
-  const result = /** @type {ValidatePlacement} */ (validatePlacement)(candidate, context, {
-    onGeometryPreview: manager._previewValidator
-  })
+  const result = /** @type {ValidatePlacement} */ (validatePlacement)(
+    candidate,
+    context,
+    {
+      onGeometryPreview: manager._previewValidator
+    }
+  )
   if (!result.valid) {
-    manager.emit(ADAPTER_EVENTS.PLACEMENT_BLOCKED, toPlacementBlocked(candidate, result, context))
+    manager.emit(
+      ADAPTER_EVENTS.PLACEMENT_BLOCKED,
+      toPlacementBlocked(candidate, result, context)
+    )
   }
   return result.valid
 }
@@ -52,7 +66,13 @@ const canPlaceVertex = (manager) => (coordinate) => {
  * @param {string} featureId
  * @param {Record<string, unknown>} properties
  */
-const finalizeDrawnFeature = (manager, resolvePointSymbol, olFeature, featureId, properties) => {
+const finalizeDrawnFeature = (
+  manager,
+  resolvePointSymbol,
+  olFeature,
+  featureId,
+  properties
+) => {
   olFeature.setId(String(featureId))
   olFeature.setProperties(properties)
   manager.store.source.addFeature(olFeature)
@@ -83,7 +103,9 @@ const buildPointInput = ({ drawInteraction, options, canPlace }) => {
     const raw = mapProvider.getCenter()
     const coord = snap ? snap.apply(raw) : raw
     snap?.hideIndicator()
-    if (!canPlace(coord)) { return }
+    if (!canPlace(coord)) {
+      return
+    }
     drawInteraction.appendCoordinates([coord])
     drawInteraction.finishDrawing()
   }
@@ -92,7 +114,9 @@ const buildPointInput = ({ drawInteraction, options, canPlace }) => {
   // updateRubberbanding. Callers decide when this is worth calling (see applyInterfaceType
   // below and draw/drawInput.js's onCenterChange).
   const updateSnapIndicator = () => {
-    if (snap) { snap.apply(mapProvider.getCenter()) }
+    if (snap) {
+      snap.apply(mapProvider.getCenter())
+    }
   }
 
   // Mirrors draw/drawInput.js's createDrawInput: a switch to touch/keyboard refreshes the
@@ -102,7 +126,9 @@ const buildPointInput = ({ drawInteraction, options, canPlace }) => {
   const applyInterfaceType = (type) => {
     interfaceType = type
     applyCrossHairVisibility(crossHair, type)
-    if (type !== 'mouse') { updateSnapIndicator() }
+    if (type !== 'mouse') {
+      updateSnapIndicator()
+    }
   }
 
   const events = wireInputEvents({
@@ -128,8 +154,10 @@ const buildPointInput = ({ drawInteraction, options, canPlace }) => {
   return {
     getInterfaceType,
     setInterfaceType: applyInterfaceType,
-    destroy () {
-      if (crossHair?.activate === placePoint) { crossHair.activate = null }
+    destroy() {
+      if (crossHair?.activate === placePoint) {
+        crossHair.activate = null
+      }
       events.destroy()
     }
   }
@@ -160,19 +188,35 @@ export const createDrawPointMode = ({ map, manager, options }) => {
   })
   map.addInteraction(drawInteraction)
 
-  drawInteraction.on('drawend', (event) => finalizeDrawnFeature(manager, options.resolvePointSymbol, event.feature, featureId, properties))
-  drawInteraction.on('drawabort', () => { manager.emit(ADAPTER_EVENTS.CANCEL) })
+  drawInteraction.on('drawend', (event) =>
+    finalizeDrawnFeature(
+      manager,
+      options.resolvePointSymbol,
+      event.feature,
+      featureId,
+      properties
+    )
+  )
+  drawInteraction.on('drawabort', () => {
+    manager.emit(ADAPTER_EVENTS.CANCEL)
+  })
 
   const input = buildPointInput({ drawInteraction, options, canPlace })
 
   return {
-    done () {}, // no-op: commit is immediate, there's no pending sketch to finish
-    cancel () { drawInteraction.abortDrawing() },
-    undo () {}, // no-op: nothing placed yet to undo before commit
+    done() {}, // no-op: commit is immediate, there's no pending sketch to finish
+    cancel() {
+      drawInteraction.abortDrawing()
+    },
+    undo() {}, // no-op: nothing placed yet to undo before commit
     /** @param {InterfaceType} type */
-    setInterfaceType (type) { input.setInterfaceType(type) },
-    destroy () {
-      manager.emit(ADAPTER_EVENTS.INTERFACE_TYPE_CHANGE, { interfaceType: input.getInterfaceType() })
+    setInterfaceType(type) {
+      input.setInterfaceType(type)
+    },
+    destroy() {
+      manager.emit(ADAPTER_EVENTS.INTERFACE_TYPE_CHANGE, {
+        interfaceType: input.getInterfaceType()
+      })
       input.destroy()
       map.removeInteraction(drawInteraction)
     }

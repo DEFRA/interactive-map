@@ -19,11 +19,22 @@ const EDIT_MODES = new Set(['edit_vertex', 'edit_point'])
 
 // Modes with a Done button, whose committed changes are checked (onGeometryChange)
 /** @type {Set<string | null | undefined>} */
-const CHECKED_MODES = new Set(['draw_polygon', 'draw_line', 'edit_vertex', 'edit_point'])
+const CHECKED_MODES = new Set([
+  'draw_polygon',
+  'draw_line',
+  'edit_vertex',
+  'edit_point'
+])
 
 // Every active draw/edit session
 /** @type {Set<string | null | undefined>} */
-const SESSION_MODES = new Set(['draw_polygon', 'draw_line', 'draw_point', 'edit_vertex', 'edit_point'])
+const SESSION_MODES = new Set([
+  'draw_polygon',
+  'draw_line',
+  'draw_point',
+  'edit_vertex',
+  'edit_point'
+])
 
 /**
  * The modes are read from the plugin state, where `mode` is `null` outside a session.

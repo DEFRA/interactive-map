@@ -51,7 +51,9 @@ const ensureDrawSourcesAndLayers = (map, draw) => {
   map.addSource(DRAW_SOURCES.COLD, { data: empty, type: 'geojson' })
   map.addSource(DRAW_SOURCES.HOT, { data: empty, type: 'geojson' })
   // mapbox-gl-draw's processed styles are complete MapLibre layers, with their source set
-  draw.options.styles.forEach(style => map.addLayer(/** @type {LayerSpecification} */ (style)))
+  draw.options.styles.forEach((style) =>
+    map.addLayer(/** @type {LayerSpecification} */ (style))
+  )
   return true
 }
 
@@ -65,7 +67,14 @@ const ensureDrawSourcesAndLayers = (map, draw) => {
  *   onDone: () => void
  * }} params
  */
-const settleStyleChange = ({ map, draw, mapProvider, symbolRegistry, pluginConfig, onDone }) => {
+const settleStyleChange = ({
+  map,
+  draw,
+  mapProvider,
+  symbolRegistry,
+  pluginConfig,
+  onDone
+}) => {
   const mapStyle = map._drawCurrentMapStyle
   map.once('idle', () => {
     const sourcesWereMissing = ensureDrawSourcesAndLayers(map, draw)
@@ -77,18 +86,25 @@ const settleStyleChange = ({ map, draw, mapProvider, symbolRegistry, pluginConfi
     applyTouchVertexColors(svg, mapStyle, pluginConfig)
     // Rasterised point symbol images are style-scoped (colours resolve per map style) —
     // re-resolve every drawn point's icon now the new style has settled.
-    refreshAllPointSymbols({ draw, mapProvider, map, symbolRegistry }).then(() => {
-      if (sourcesWereMissing) {
-        // draw's own feature store still holds everything; push it back now the new style's
-        // image ids are resolved — exactly one write, with final data.
-        draw.set(draw.getAll())
-      }
-      // The highlight ring is a standalone layer maintained outside mapbox-gl-draw's own
-      // render cycle, so nothing guarantees MapLibre repaints it (or refreshes the hover
-      // cursor's queryRenderedFeatures results) right after a style reload — force it.
-      map.triggerRepaint()
-      onDone()
-    }).catch((error) => logger.error('[draw] failed to refresh point symbols after a style change', error))
+    refreshAllPointSymbols({ draw, mapProvider, map, symbolRegistry })
+      .then(() => {
+        if (sourcesWereMissing) {
+          // draw's own feature store still holds everything; push it back now the new style's
+          // image ids are resolved — exactly one write, with final data.
+          draw.set(draw.getAll())
+        }
+        // The highlight ring is a standalone layer maintained outside mapbox-gl-draw's own
+        // render cycle, so nothing guarantees MapLibre repaints it (or refreshes the hover
+        // cursor's queryRenderedFeatures results) right after a style reload — force it.
+        map.triggerRepaint()
+        onDone()
+      })
+      .catch((error) =>
+        logger.error(
+          '[draw] failed to refresh point symbols after a style change',
+          error
+        )
+      )
   })
 }
 
@@ -102,7 +118,16 @@ const settleStyleChange = ({ map, draw, mapProvider, symbolRegistry, pluginConfi
  *   notifyPointSymbolsRefreshed: () => void
  * }} params
  */
-const wireStyleChangeHandling = ({ map, draw, mapProvider, symbolRegistry, pluginConfig, eventBus, events, notifyPointSymbolsRefreshed }) => {
+const wireStyleChangeHandling = ({
+  map,
+  draw,
+  mapProvider,
+  symbolRegistry,
+  pluginConfig,
+  eventBus,
+  events,
+  notifyPointSymbolsRefreshed
+}) => {
   /** @param {MapStyleConfig} e - the new map style */
   const handleSetMapStyle = (e) => {
     map._drawCurrentMapStyle = e
@@ -199,7 +224,15 @@ const getDrawControl = ({ mapProvider, mapStyle, pluginConfig }) => {
  * @param {DrawPluginConfig} [options.pluginConfig] - Plugin-level colour/size overrides — see resolveColors()
  * @returns {{ draw: MapboxDraw, remove: () => void }} draw instance and cleanup function
  */
-export const createMapboxDraw = ({ mapStyle, mapProvider, symbolRegistry, events, eventBus, snapLayers, pluginConfig = {} }) => {
+export const createMapboxDraw = ({
+  mapStyle,
+  mapProvider,
+  symbolRegistry,
+  events,
+  eventBus,
+  snapLayers,
+  pluginConfig = {}
+}) => {
   const { map } = mapProvider
   const draw = getDrawControl({ mapProvider, mapStyle, pluginConfig })
 
@@ -216,7 +249,9 @@ export const createMapboxDraw = ({ mapStyle, mapProvider, symbolRegistry, events
   // Initialize undo stack (reuse if already exists)
   let undoStack = mapProvider.undoStack
   if (!undoStack) {
-    undoStack = createUndoStack((length) => map.fire(CUSTOM_DRAW_EVENTS.UNDO_CHANGE, { length }))
+    undoStack = createUndoStack((length) =>
+      map.fire(CUSTOM_DRAW_EVENTS.UNDO_CHANGE, { length })
+    )
     mapProvider.undoStack = undoStack
   }
   map._undoStack = undoStack
@@ -224,7 +259,9 @@ export const createMapboxDraw = ({ mapStyle, mapProvider, symbolRegistry, events
   // --- Initialize MapboxSnap using external module ---
   // Start with status: false to match initial snap disabled state
   // resolveColors returns every DrawColors field; its own JSDoc declares only `object`
-  const snapColors = /** @type {DrawColors} */ (resolveColors(mapStyle, pluginConfig))
+  const snapColors = /** @type {DrawColors} */ (
+    resolveColors(mapStyle, pluginConfig)
+  )
   initMapLibreSnap(map, draw, {
     layers: snapLayers,
     radius: pluginConfig.snapRadius ?? TOLERANCES.snapRadius,
@@ -234,11 +271,19 @@ export const createMapboxDraw = ({ mapStyle, mapProvider, symbolRegistry, events
 
   // Nudges plugins/interact's useHighlightSync to re-apply highlights once point symbols
   // have actually finished re-resolving, rather than relying on a side-effect event.
-  const notifyPointSymbolsRefreshed = () => eventBus.emit(events.MAP_DATA_CHANGE)
+  const notifyPointSymbolsRefreshed = () =>
+    eventBus.emit(events.MAP_DATA_CHANGE)
 
   // --- Update colour scheme ---
   const { handleSetMapStyle, handleStyleChanged } = wireStyleChangeHandling({
-    map, draw, mapProvider, symbolRegistry, pluginConfig, eventBus, events, notifyPointSymbolsRefreshed
+    map,
+    draw,
+    mapProvider,
+    symbolRegistry,
+    pluginConfig,
+    eventBus,
+    events,
+    notifyPointSymbolsRefreshed
   })
 
   // --- Update map scale ---
@@ -254,17 +299,27 @@ export const createMapboxDraw = ({ mapStyle, mapProvider, symbolRegistry, events
   // applied it to the map.
   /** @param {number} pixelRatio */
   const handleSetPixelRatio = (pixelRatio) => {
-    refreshAllPointSymbols({ draw, mapProvider, map, symbolRegistry, pixelRatioOverride: pixelRatio }).then(() => {
-      map.triggerRepaint()
-      notifyPointSymbolsRefreshed()
-    }).catch((error) => logger.error('[draw] failed to refresh point symbols', error))
+    refreshAllPointSymbols({
+      draw,
+      mapProvider,
+      map,
+      symbolRegistry,
+      pixelRatioOverride: pixelRatio
+    })
+      .then(() => {
+        map.triggerRepaint()
+        notifyPointSymbolsRefreshed()
+      })
+      .catch((error) =>
+        logger.error('[draw] failed to refresh point symbols', error)
+      )
   }
   eventBus.on(events.MAP_SET_PIXEL_RATIO, handleSetPixelRatio)
 
   // --- Return instance and cleanup function ---
   return {
     draw,
-    remove () {
+    remove() {
       touchClickWorkaround.remove()
       // Remove event listeners
       eventBus.off(events.MAP_SET_STYLE, handleSetMapStyle)

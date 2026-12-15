@@ -65,7 +65,7 @@ export class OLDrawAdapter {
    * @param {OLMapProvider} mapProvider
    * @param {OLDrawAdapterOptions} options
    */
-  constructor (mapProvider, options) {
+  constructor(mapProvider, options) {
     const { manager, remove } = createOLDraw({
       mapProvider,
       symbolRegistry: options.symbolRegistry,
@@ -86,72 +86,110 @@ export class OLDrawAdapter {
    * @param {string} name
    * @param {ChangeModeOptions} [options]
    */
-  changeMode (name, options = {}) {
+  changeMode(name, options = {}) {
     // Inject OL-specific options that the unified api doesn't supply
     /** @type {AdapterModeOptions} */
     const opts = { ...options, mapProvider: this._mapProvider }
-    if (name === 'draw_polygon') { opts.geometryType = 'Polygon' }
-    if (name === 'draw_line') { opts.geometryType = 'LineString' }
+    if (name === 'draw_polygon') {
+      opts.geometryType = 'Polygon'
+    }
+    if (name === 'draw_line') {
+      opts.geometryType = 'LineString'
+    }
     return this._manager.changeMode(name, opts)
   }
 
-  getMode () { return this._manager.getMode() }
+  getMode() {
+    return this._manager.getMode()
+  }
 
   /** @param {InterfaceType} type */
-  setInterfaceType (type) { this._manager.setInterfaceType(type) }
+  setInterfaceType(type) {
+    this._manager.setInterfaceType(type)
+  }
 
-  done () {
+  done() {
     this._manager.undoStack.clear()
     this._manager.done()
   }
 
-  cancel () {
+  cancel() {
     this._manager.undoStack.clear()
     this._manager.cancel()
   }
 
-  undo () { this._manager.undo() }
-  deleteVertex () { this._manager.deleteVertex() }
+  undo() {
+    this._manager.undo()
+  }
+
+  deleteVertex() {
+    this._manager.deleteVertex()
+  }
+
   /**
    * @param {number} dx
    * @param {number} dy
    * @param {boolean} isLargeStep
    */
-  nudgeSelectedVertex (dx, dy, isLargeStep) { this._manager.nudgeSelectedVertex(dx, dy, isLargeStep) }
+  nudgeSelectedVertex(dx, dy, isLargeStep) {
+    this._manager.nudgeSelectedVertex(dx, dy, isLargeStep)
+  }
 
   // Read-only vertex/midpoint coordinates for the shared spatial listbox.
-  getVertexItems () { return this._manager.getVertexItems() }
+  getVertexItems() {
+    return this._manager.getVertexItems()
+  }
+
   /** @param {number} index */
-  selectVertex (index) { this._manager.selectVertex(index) }
+  selectVertex(index) {
+    this._manager.selectVertex(index)
+  }
+
   /** @param {number} index */
-  insertVertexAtMidpoint (index) { this._manager.insertVertexAtMidpoint(index) }
+  insertVertexAtMidpoint(index) {
+    this._manager.insertVertexAtMidpoint(index)
+  }
+
   /** @param {{ coordinates: PlainGeometry['coordinates'] | Coordinate }} geometry */
-  setGeometry (geometry) { this._manager.setGeometry(geometry) }
+  setGeometry(geometry) {
+    this._manager.setGeometry(geometry)
+  }
 
   // Record whether the in-progress shape can be finished, so the draw mode can block finish
   // gestures (double-click / click-to-close) while its latest check has failed.
   /** @param {boolean} canFinish */
-  setCanFinish (canFinish) { this._manager._canFinish = canFinish }
+  setCanFinish(canFinish) {
+    this._manager._canFinish = canFinish
+  }
 
   // The api entry points assign the session's onGeometryPreview callback to the adapter
   // (see validation/commitChecks.js's startCheckSession); store it on the manager so the
   // draw mode can veto placements synchronously.
   /** @param {PreviewValidator | undefined} fn */
-  set _previewValidator (fn) { this._manager._previewValidator = fn }
+  set _previewValidator(fn) {
+    this._manager._previewValidator = fn
+  }
+
   /** @returns {PreviewValidator | undefined} */
-  get _previewValidator () { return this._manager._previewValidator }
+  get _previewValidator() {
+    return this._manager._previewValidator
+  }
 
   // Show/hide the dashed invalid stroke on the active sketch or edit feature.
   /** @param {boolean} invalid */
-  setInvalid (invalid) { this._manager.setInvalid(invalid) }
+  setInvalid(invalid) {
+    this._manager.setInvalid(invalid)
+  }
 
   /** @param {FeatureId} id */
-  get (id) { return this._manager.get(id) }
+  get(id) {
+    return this._manager.get(id)
+  }
 
   // A directly-added Point (e.g. api/addFeature.js) skips draw_point's own icon-resolving
   // drawend handler, so it must be resolved here instead — mirrors MaplibreDrawAdapter.js.
   /** @param {DrawGeoJSONFeature} feature */
-  add (feature) {
+  add(feature) {
     const olFeature = this._manager.add(feature)
     if (feature.geometry?.type === 'Point' && hasSymbol(feature.properties)) {
       this._manager.updatePointSymbol(olFeature)
@@ -167,58 +205,77 @@ export class OLDrawAdapter {
    * @param {FeatureId} id
    * @param {Record<string, unknown>} properties
    */
-  setStyle (id, properties) {
+  setStyle(id, properties) {
     const olFeature = this._manager.store.getOL(id)
     if (!olFeature) {
       return
     }
     for (const [key, value] of Object.entries(properties)) {
-      if (value === undefined) { olFeature.unset(key) }
+      if (value === undefined) {
+        olFeature.unset(key)
+      }
     }
     olFeature.setProperties(definedOnly(properties))
-    if (olFeature.getGeometry()?.getType() === 'Point' && hasSymbol(olFeature.getProperties())) {
+    if (
+      olFeature.getGeometry()?.getType() === 'Point' &&
+      hasSymbol(olFeature.getProperties())
+    ) {
       this._manager.updatePointSymbol(olFeature)
     }
   }
 
   /** @param {FeatureId | FeatureId[]} id */
-  delete (id) { return this._manager.delete(id) }
-  deleteAll () { return this._manager.deleteAll() }
+  delete(id) {
+    return this._manager.delete(id)
+  }
+
+  deleteAll() {
+    return this._manager.deleteAll()
+  }
 
   /** @param {boolean} bool */
-  setSnapEnabled (bool) {
+  setSnapEnabled(bool) {
     this._snapEnabled = bool
     this._manager.snap?.setActive(this.isSnapEnabled())
   }
 
   // Snaps only while the user has snap on and it's available
   /** @param {boolean} bool */
-  setSnapAvailable (bool) {
+  setSnapAvailable(bool) {
     this._snapAvailable = bool
     this._manager.snap?.setActive(this.isSnapEnabled())
   }
 
   /** @param {SnapLayer[] | null} [layers] */
-  setSnapLayers (layers) {
-    const translated = layers?.map((layer) => (layer === DRAW_OUTLINE_STYLE_LAYER ? this._manager._layer : layer))
+  setSnapLayers(layers) {
+    const translated = layers?.map((layer) =>
+      layer === DRAW_OUTLINE_STYLE_LAYER ? this._manager._layer : layer
+    )
     this._manager.snap?.setSnapLayers(translated)
   }
 
-  isSnapEnabled () { return this._snapEnabled && this._snapAvailable }
+  isSnapEnabled() {
+    return this._snapEnabled && this._snapAvailable
+  }
 
-  setFeatureProperty () { /* not implemented for OL */ }
+  setFeatureProperty() {
+    /* not implemented for OL */
+  }
+
   /**
    * @param {string} property
    * @param {unknown} value
    */
-  setDrawingPreviewProperty (property, value) { this._manager.setDrawingPreviewProperty(property, value) }
+  setDrawingPreviewProperty(property, value) {
+    this._manager.setDrawingPreviewProperty(property, value)
+  }
 
   // Merges data properties into an existing feature (a shallow merge; setStyle handles style)
   /**
    * @param {FeatureId} id
    * @param {Record<string, unknown>} properties
    */
-  setProperties (id, properties) {
+  setProperties(id, properties) {
     this._manager.store.getOL(id)?.setProperties(properties)
   }
 
@@ -227,16 +284,20 @@ export class OLDrawAdapter {
    * @param {string} type
    * @param {(detail: T) => void} handler
    */
-  on (type, handler) { this._manager.on(type, handler) }
+  on(type, handler) {
+    this._manager.on(type, handler)
+  }
 
   /**
    * @template T
    * @param {string} type
    * @param {(detail: T) => void} handler
    */
-  off (type, handler) { this._manager.off(type, handler) }
+  off(type, handler) {
+    this._manager.off(type, handler)
+  }
 
-  remove () {
+  remove() {
     this._cleanupOLDraw()
   }
 }

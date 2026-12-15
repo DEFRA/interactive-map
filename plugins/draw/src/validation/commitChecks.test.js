@@ -1,12 +1,35 @@
-import { createCommitChecks, getCommitChecks, isSameGeometry, startCheckSession, canFinishCheck, SLOW_CHECK_MS } from './commitChecks.js'
+import {
+  createCommitChecks,
+  getCommitChecks,
+  isSameGeometry,
+  startCheckSession,
+  canFinishCheck,
+  SLOW_CHECK_MS
+} from './commitChecks.js'
 
-const square = { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]]] } }
+const square = {
+  type: 'Feature',
+  geometry: {
+    type: 'Polygon',
+    coordinates: [
+      [
+        [0, 0],
+        [0, 1],
+        [1, 1],
+        [1, 0],
+        [0, 0]
+      ]
+    ]
+  }
+}
 const context = { phase: 'change', mode: 'draw_polygon', vertexIndex: 3 }
 const flush = () => Promise.resolve()
 
 describe('createCommitChecks', () => {
   test('starts idle', () => {
-    expect(createCommitChecks().state).toEqual(expect.objectContaining({ status: 'idle', revision: 0 }))
+    expect(createCommitChecks().state).toEqual(
+      expect.objectContaining({ status: 'idle', revision: 0 })
+    )
   })
 
   test('settles a passing built-in check straight away when there is no callback', () => {
@@ -14,20 +37,39 @@ describe('createCommitChecks', () => {
     const onSettle = jest.fn()
     checks.setOnSettle(onSettle)
     checks.run({ feature: square, context })
-    expect(onSettle).toHaveBeenCalledWith(expect.objectContaining({ status: 'valid', feature: square, context, revision: 1 }))
+    expect(onSettle).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: 'valid',
+        feature: square,
+        context,
+        revision: 1
+      })
+    )
   })
 
   test('passes the event and a { signal, revision } second argument to the callback', () => {
     const checks = createCommitChecks()
     const onGeometryChange = jest.fn(() => true)
     checks.run({ feature: square, context, consumerCheck: onGeometryChange })
-    expect(onGeometryChange).toHaveBeenCalledWith({ feature: square, ...context }, { signal: expect.any(AbortSignal), revision: 1 })
+    expect(onGeometryChange).toHaveBeenCalledWith(
+      { feature: square, ...context },
+      { signal: expect.any(AbortSignal), revision: 1 }
+    )
   })
 
   test('normalises a synchronous result', () => {
     const checks = createCommitChecks()
-    checks.run({ feature: square, context, consumerCheck: () => ({ valid: false, reason: 'too big' }) })
-    expect(checks.state).toEqual(expect.objectContaining({ status: 'invalid', result: { valid: false, reason: 'too big', source: 'callback' } }))
+    checks.run({
+      feature: square,
+      context,
+      consumerCheck: () => ({ valid: false, reason: 'too big' })
+    })
+    expect(checks.state).toEqual(
+      expect.objectContaining({
+        status: 'invalid',
+        result: { valid: false, reason: 'too big', source: 'callback' }
+      })
+    )
   })
 
   test('goes pending for a Promise, turns slow, then settles with its result', async () => {
@@ -36,16 +78,35 @@ describe('createCommitChecks', () => {
     const onSettle = jest.fn()
     checks.setOnSettle(onSettle)
     let resolve
-    checks.run({ feature: square, context, consumerCheck: () => new Promise((_resolve) => { resolve = _resolve }) })
-    expect(checks.state).toEqual(expect.objectContaining({ status: 'pending', slow: false }))
+    checks.run({
+      feature: square,
+      context,
+      consumerCheck: () =>
+        new Promise((_resolve) => {
+          resolve = _resolve
+        })
+    })
+    expect(checks.state).toEqual(
+      expect.objectContaining({ status: 'pending', slow: false })
+    )
 
     jest.advanceTimersByTime(SLOW_CHECK_MS)
-    expect(checks.state).toEqual(expect.objectContaining({ status: 'pending', slow: true }))
+    expect(checks.state).toEqual(
+      expect.objectContaining({ status: 'pending', slow: true })
+    )
 
     resolve(false)
     await flush()
-    expect(checks.state).toEqual(expect.objectContaining({ status: 'invalid', afterPending: true }))
-    expect(onSettle.mock.calls.map(([state]) => [state.status, state.slow])).toEqual([['pending', false], ['pending', true], ['invalid', false]])
+    expect(checks.state).toEqual(
+      expect.objectContaining({ status: 'invalid', afterPending: true })
+    )
+    expect(
+      onSettle.mock.calls.map(([state]) => [state.status, state.slow])
+    ).toEqual([
+      ['pending', false],
+      ['pending', true],
+      ['invalid', false]
+    ])
 
     // The next check settles straight away, so it doesn't follow a pending state
     checks.run({ feature: square, context, consumerCheck: () => true })
@@ -58,23 +119,55 @@ describe('createCommitChecks', () => {
     const checks = createCommitChecks()
     const onSettle = jest.fn()
     checks.setOnSettle(onSettle)
-    checks.run({ feature: square, context, consumerCheck: () => Promise.resolve(true) })
+    checks.run({
+      feature: square,
+      context,
+      consumerCheck: () => Promise.resolve(true)
+    })
     await flush()
     jest.advanceTimersByTime(SLOW_CHECK_MS)
-    expect(checks.state).toEqual(expect.objectContaining({ status: 'valid', afterPending: false }))
-    expect(onSettle.mock.calls.map(([state]) => state.status)).toEqual(['pending', 'valid'])
+    expect(checks.state).toEqual(
+      expect.objectContaining({ status: 'valid', afterPending: false })
+    )
+    expect(onSettle.mock.calls.map(([state]) => state.status)).toEqual([
+      'pending',
+      'valid'
+    ])
     jest.useRealTimers()
   })
 
   test('marks a built-in rule failure and a callback error with their source', () => {
     const checks = createCommitChecks()
-    const partDrawn = { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [0, 0]]] } }
+    const partDrawn = {
+      type: 'Feature',
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [0, 0],
+            [1, 0],
+            [0, 0]
+          ]
+        ]
+      }
+    }
     checks.run({ feature: partDrawn, context })
     expect(checks.state.result.source).toBe('rules')
 
     jest.spyOn(console, 'warn').mockImplementation(() => {})
-    checks.run({ feature: square, context, consumerCheck: () => { throw new Error('503') } })
-    expect(checks.state).toEqual(expect.objectContaining({ status: 'error', result: { valid: false, reason: null, source: 'callback' } }))
+    checks.run({
+      feature: square,
+      context,
+      consumerCheck: () => {
+        throw new Error('503')
+      }
+    })
+    expect(checks.state).toEqual(
+      expect.objectContaining({
+        status: 'error',
+        result: { valid: false, reason: null, source: 'callback' }
+      })
+    )
     console.warn.mockRestore()
   })
 
@@ -82,8 +175,18 @@ describe('createCommitChecks', () => {
     const checks = createCommitChecks()
     jest.spyOn(console, 'warn').mockImplementation(() => {})
     const error = new Error('503')
-    checks.run({ feature: square, context: { phase: 'edit-finish' }, consumerCheck: () => { throw error } })
-    expect(console.warn).toHaveBeenCalledWith('[interactive-map]', '[draw] geometry check failed (edit-finish)', error)
+    checks.run({
+      feature: square,
+      context: { phase: 'edit-finish' },
+      consumerCheck: () => {
+        throw error
+      }
+    })
+    expect(console.warn).toHaveBeenCalledWith(
+      '[interactive-map]',
+      '[draw] geometry check failed (edit-finish)',
+      error
+    )
     console.warn.mockRestore()
   })
 
@@ -91,7 +194,16 @@ describe('createCommitChecks', () => {
     const checks = createCommitChecks()
     let resolve
     let signal
-    checks.run({ feature: square, context, consumerCheck: (_event, ctx) => { signal = ctx.signal; return new Promise((_resolve) => { resolve = _resolve }) } })
+    checks.run({
+      feature: square,
+      context,
+      consumerCheck: (_event, ctx) => {
+        signal = ctx.signal
+        return new Promise((_resolve) => {
+          resolve = _resolve
+        })
+      }
+    })
     checks.reset()
     expect(signal.aborted).toBe(true)
 
@@ -103,9 +215,10 @@ describe('createCommitChecks', () => {
   test('a superseded check that rejects on its aborted signal is dropped silently', async () => {
     const checks = createCommitChecks()
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
-    const onGeometryChange = (_event, { signal }) => new Promise((_resolve, reject) => {
-      signal.addEventListener('abort', () => reject(new Error('aborted')))
-    })
+    const onGeometryChange = (_event, { signal }) =>
+      new Promise((_resolve, reject) => {
+        signal.addEventListener('abort', () => reject(new Error('aborted')))
+      })
     checks.run({ feature: square, context, consumerCheck: onGeometryChange })
     checks.run({ feature: square, context, consumerCheck: () => true })
     await flush()
@@ -133,16 +246,46 @@ describe('createCommitChecks', () => {
 
   test('carries the last callback result into later states, ignoring the built-in rules', () => {
     const checks = createCommitChecks()
-    const partDrawn = { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [0, 0]]] } }
+    const partDrawn = {
+      type: 'Feature',
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [0, 0],
+            [1, 0],
+            [0, 0]
+          ]
+        ]
+      }
+    }
     checks.run({ feature: square, context, consumerCheck: () => false })
     expect(checks.state.lastResultStatus).toBe('invalid')
 
     checks.run({ feature: partDrawn, context, consumerCheck: () => true })
-    expect(checks.state).toEqual(expect.objectContaining({ status: 'invalid', lastResultStatus: 'invalid' }))
+    expect(checks.state).toEqual(
+      expect.objectContaining({
+        status: 'invalid',
+        lastResultStatus: 'invalid'
+      })
+    )
 
-    checks.run({ feature: square, context, consumerCheck: () => new Promise(() => {}) })
-    checks.run({ feature: square, context, consumerCheck: () => new Promise(() => {}) })
-    expect(checks.state).toEqual(expect.objectContaining({ status: 'pending', lastResultStatus: 'invalid' }))
+    checks.run({
+      feature: square,
+      context,
+      consumerCheck: () => new Promise(() => {})
+    })
+    checks.run({
+      feature: square,
+      context,
+      consumerCheck: () => new Promise(() => {})
+    })
+    expect(checks.state).toEqual(
+      expect.objectContaining({
+        status: 'pending',
+        lastResultStatus: 'invalid'
+      })
+    )
 
     checks.reset()
     expect(checks.state.lastResultStatus).toBeNull()
@@ -151,7 +294,13 @@ describe('createCommitChecks', () => {
   test('counts a callback error as its last result', () => {
     const checks = createCommitChecks()
     jest.spyOn(console, 'warn').mockImplementation(() => {})
-    checks.run({ feature: square, context, consumerCheck: () => { throw new Error('503') } })
+    checks.run({
+      feature: square,
+      context,
+      consumerCheck: () => {
+        throw new Error('503')
+      }
+    })
     expect(checks.state.lastResultStatus).toBe('error')
     console.warn.mockRestore()
   })
@@ -171,16 +320,42 @@ describe('canFinishCheck', () => {
   })
 
   test('keeps the last callback result while a check is pending', () => {
-    expect(canFinishCheck({ status: 'pending', lastResultStatus: null })).toBe(true)
-    expect(canFinishCheck({ status: 'pending', lastResultStatus: 'valid' })).toBe(true)
-    expect(canFinishCheck({ status: 'pending', lastResultStatus: 'invalid' })).toBe(false)
-    expect(canFinishCheck({ status: 'pending', lastResultStatus: 'error' })).toBe(false)
+    expect(canFinishCheck({ status: 'pending', lastResultStatus: null })).toBe(
+      true
+    )
+    expect(
+      canFinishCheck({ status: 'pending', lastResultStatus: 'valid' })
+    ).toBe(true)
+    expect(
+      canFinishCheck({ status: 'pending', lastResultStatus: 'invalid' })
+    ).toBe(false)
+    expect(
+      canFinishCheck({ status: 'pending', lastResultStatus: 'error' })
+    ).toBe(false)
   })
 
   test('is false while an existing feature’s edit-start check is pending', () => {
-    expect(canFinishCheck({ status: 'pending', lastResultStatus: null, context: { phase: 'edit-start' } })).toBe(false)
-    expect(canFinishCheck({ status: 'valid', lastResultStatus: 'valid', context: { phase: 'edit-start' } })).toBe(true)
-    expect(canFinishCheck({ status: 'pending', lastResultStatus: null, context: { phase: 'change' } })).toBe(true)
+    expect(
+      canFinishCheck({
+        status: 'pending',
+        lastResultStatus: null,
+        context: { phase: 'edit-start' }
+      })
+    ).toBe(false)
+    expect(
+      canFinishCheck({
+        status: 'valid',
+        lastResultStatus: 'valid',
+        context: { phase: 'edit-start' }
+      })
+    ).toBe(true)
+    expect(
+      canFinishCheck({
+        status: 'pending',
+        lastResultStatus: null,
+        context: { phase: 'change' }
+      })
+    ).toBe(true)
   })
 })
 
@@ -194,21 +369,91 @@ describe('getCommitChecks', () => {
 })
 
 describe('isSameGeometry', () => {
-  const ring = (coordinates) => ({ geometry: { type: 'Polygon', coordinates: [coordinates] } })
+  const ring = (coordinates) => ({
+    geometry: { type: 'Polygon', coordinates: [coordinates] }
+  })
 
   test('ignores the closing coordinate of a polygon ring', () => {
-    expect(isSameGeometry(ring([[0, 0], [0, 1], [1, 1]]), ring([[0, 0], [0, 1], [1, 1], [0, 0]]))).toBe(true)
+    expect(
+      isSameGeometry(
+        ring([
+          [0, 0],
+          [0, 1],
+          [1, 1]
+        ]),
+        ring([
+          [0, 0],
+          [0, 1],
+          [1, 1],
+          [0, 0]
+        ])
+      )
+    ).toBe(true)
   })
 
   test('tells different shapes apart', () => {
-    expect(isSameGeometry(ring([[0, 0], [0, 1], [1, 1]]), ring([[0, 0], [0, 2], [2, 2]]))).toBe(false)
-    expect(isSameGeometry(ring([[0, 0], [0, 1], [1, 1]]), { geometry: { type: 'LineString', coordinates: [[0, 0], [0, 1], [1, 1]] } })).toBe(false)
+    expect(
+      isSameGeometry(
+        ring([
+          [0, 0],
+          [0, 1],
+          [1, 1]
+        ]),
+        ring([
+          [0, 0],
+          [0, 2],
+          [2, 2]
+        ])
+      )
+    ).toBe(false)
+    expect(
+      isSameGeometry(
+        ring([
+          [0, 0],
+          [0, 1],
+          [1, 1]
+        ]),
+        {
+          geometry: {
+            type: 'LineString',
+            coordinates: [
+              [0, 0],
+              [0, 1],
+              [1, 1]
+            ]
+          }
+        }
+      )
+    ).toBe(false)
   })
 
   test('compares lines and points directly', () => {
-    const line = { geometry: { type: 'LineString', coordinates: [[0, 0], [1, 1]] } }
-    expect(isSameGeometry(line, { geometry: { type: 'LineString', coordinates: [[0, 0], [1, 1]] } })).toBe(true)
-    expect(isSameGeometry({ geometry: { type: 'Point', coordinates: [0, 0] } }, { geometry: { type: 'Point', coordinates: [0, 0] } })).toBe(true)
+    const line = {
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [0, 0],
+          [1, 1]
+        ]
+      }
+    }
+    expect(
+      isSameGeometry(line, {
+        geometry: {
+          type: 'LineString',
+          coordinates: [
+            [0, 0],
+            [1, 1]
+          ]
+        }
+      })
+    ).toBe(true)
+    expect(
+      isSameGeometry(
+        { geometry: { type: 'Point', coordinates: [0, 0] } },
+        { geometry: { type: 'Point', coordinates: [0, 0] } }
+      )
+    ).toBe(true)
   })
 
   test('is false when either side has no geometry', () => {
@@ -223,7 +468,15 @@ describe('startCheckSession', () => {
     const onGeometryChange = jest.fn()
     const onGeometryPreview = jest.fn(() => true)
     const onGeometryFinish = jest.fn()
-    startCheckSession(draw, { onGeometryChange, onGeometryPreview, onGeometryFinish }, { onGeometryChange: jest.fn(), onGeometryPreview: jest.fn(), onGeometryFinish: jest.fn() })
+    startCheckSession(
+      draw,
+      { onGeometryChange, onGeometryPreview, onGeometryFinish },
+      {
+        onGeometryChange: jest.fn(),
+        onGeometryPreview: jest.fn(),
+        onGeometryFinish: jest.fn()
+      }
+    )
     expect(draw._commitValidator).toBe(onGeometryChange)
     expect(draw._previewValidator).toBe(onGeometryPreview)
     expect(draw._finishValidator).toBe(onGeometryFinish)
@@ -240,11 +493,30 @@ describe('startCheckSession', () => {
   })
 
   test('discards a shape still held for the previous session\u2019s check, as Cancel would', () => {
-    const shape = { id: 'held', type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[0, 0], [0, 1], [1, 1], [0, 0]]] } }
+    const shape = {
+      id: 'held',
+      type: 'Feature',
+      properties: {},
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [0, 0],
+            [0, 1],
+            [1, 1],
+            [0, 0]
+          ]
+        ]
+      }
+    }
     const draw = { get: jest.fn(() => shape), delete: jest.fn() }
     const eventBus = { emit: jest.fn() }
     const checks = getCommitChecks(draw)
-    checks.run({ feature: shape, context: { phase: 'change' }, consumerCheck: () => new Promise(() => {}) })
+    checks.run({
+      feature: shape,
+      context: { phase: 'change' },
+      consumerCheck: () => new Promise(() => {})
+    })
     checks.hold('held')
     expect(checks.heldId).toBe('held')
 
@@ -257,7 +529,13 @@ describe('startCheckSession', () => {
   test('ends the previous session’s check', () => {
     const draw = {}
     const checks = getCommitChecks(draw)
-    checks.run({ feature: { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] } }, context: { phase: 'edit-start' } })
+    checks.run({
+      feature: {
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [0, 0] }
+      },
+      context: { phase: 'edit-start' }
+    })
     expect(checks.state.status).toBe('valid')
     startCheckSession(draw)
     expect(checks.state.status).toBe('idle')

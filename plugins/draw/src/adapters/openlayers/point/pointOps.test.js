@@ -20,13 +20,20 @@ describe('undoMovePoint', () => {
 describe('applyPointUndo', () => {
   test('dispatches move_vertex to undoMovePoint', () => {
     const feature = pointFeature([5, 5])
-    expect(applyPointUndo(feature, { type: 'move_vertex', previousCoord: [3, 4] })).toBe(0)
+    expect(
+      applyPointUndo(feature, { type: 'move_vertex', previousCoord: [3, 4] })
+    ).toBe(0)
     expect(feature.getGeometry().getCoordinates()).toEqual([3, 4])
   })
 
   test('dispatches replace_geometry (a setGeometry) the same way', () => {
     const feature = pointFeature([5, 5])
-    expect(applyPointUndo(feature, { type: 'replace_geometry', previousCoord: [1, 2] })).toBe(0)
+    expect(
+      applyPointUndo(feature, {
+        type: 'replace_geometry',
+        previousCoord: [1, 2]
+      })
+    ).toBe(0)
     expect(feature.getGeometry().getCoordinates()).toEqual([1, 2])
   })
 

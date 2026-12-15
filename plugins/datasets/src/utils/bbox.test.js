@@ -1,4 +1,10 @@
-import { getBboxArray, bboxContains, expandBbox, bboxIntersects, getGeometryBbox } from './bbox.js'
+import {
+  getBboxArray,
+  bboxContains,
+  expandBbox,
+  bboxIntersects,
+  getGeometryBbox
+} from './bbox.js'
 
 // ─── getBboxArray ─────────────────────────────────────────────────────────────
 
@@ -39,7 +45,9 @@ describe('expandBbox', () => {
   })
 
   it('returns the bounding union of existing and addition', () => {
-    expect(expandBbox([-1, 49, 1, 51], [-2, 50, 2, 52])).toEqual([-2, 49, 2, 52])
+    expect(expandBbox([-1, 49, 1, 51], [-2, 50, 2, 52])).toEqual([
+      -2, 49, 2, 52
+    ])
   })
 })
 
@@ -67,52 +75,105 @@ describe('bboxIntersects', () => {
 
 describe('getGeometryBbox', () => {
   it('handles a Point', () => {
-    expect(getGeometryBbox({ type: 'Point', coordinates: [10, 20] }))
-      .toEqual([10, 20, 10, 20])
+    expect(getGeometryBbox({ type: 'Point', coordinates: [10, 20] })).toEqual([
+      10, 20, 10, 20
+    ])
   })
 
   it('handles a LineString', () => {
-    expect(getGeometryBbox({ type: 'LineString', coordinates: [[0, 0], [2, 4]] }))
-      .toEqual([0, 0, 2, 4])
+    expect(
+      getGeometryBbox({
+        type: 'LineString',
+        coordinates: [
+          [0, 0],
+          [2, 4]
+        ]
+      })
+    ).toEqual([0, 0, 2, 4])
   })
 
   it('handles a MultiPoint', () => {
-    expect(getGeometryBbox({ type: 'MultiPoint', coordinates: [[1, 2], [3, 4]] }))
-      .toEqual([1, 2, 3, 4])
+    expect(
+      getGeometryBbox({
+        type: 'MultiPoint',
+        coordinates: [
+          [1, 2],
+          [3, 4]
+        ]
+      })
+    ).toEqual([1, 2, 3, 4])
   })
 
   it('handles a Polygon', () => {
-    const ring = [[0, 0], [0, 5], [5, 5], [5, 0], [0, 0]]
-    expect(getGeometryBbox({ type: 'Polygon', coordinates: [ring] }))
-      .toEqual([0, 0, 5, 5])
+    const ring = [
+      [0, 0],
+      [0, 5],
+      [5, 5],
+      [5, 0],
+      [0, 0]
+    ]
+    expect(getGeometryBbox({ type: 'Polygon', coordinates: [ring] })).toEqual([
+      0, 0, 5, 5
+    ])
   })
 
   it('handles a MultiLineString', () => {
-    expect(getGeometryBbox({
-      type: 'MultiLineString',
-      coordinates: [[[0, 0], [1, 1]], [[2, 2], [3, 3]]]
-    })).toEqual([0, 0, 3, 3])
+    expect(
+      getGeometryBbox({
+        type: 'MultiLineString',
+        coordinates: [
+          [
+            [0, 0],
+            [1, 1]
+          ],
+          [
+            [2, 2],
+            [3, 3]
+          ]
+        ]
+      })
+    ).toEqual([0, 0, 3, 3])
   })
 
   it('handles a MultiPolygon', () => {
-    const poly1 = [[[0, 0], [0, 2], [2, 2], [2, 0], [0, 0]]]
-    const poly2 = [[[3, 3], [3, 5], [5, 5], [5, 3], [3, 3]]]
-    expect(getGeometryBbox({ type: 'MultiPolygon', coordinates: [poly1, poly2] }))
-      .toEqual([0, 0, 5, 5])
+    const poly1 = [
+      [
+        [0, 0],
+        [0, 2],
+        [2, 2],
+        [2, 0],
+        [0, 0]
+      ]
+    ]
+    const poly2 = [
+      [
+        [3, 3],
+        [3, 5],
+        [5, 5],
+        [5, 3],
+        [3, 3]
+      ]
+    ]
+    expect(
+      getGeometryBbox({ type: 'MultiPolygon', coordinates: [poly1, poly2] })
+    ).toEqual([0, 0, 5, 5])
   })
 
   it('handles a GeometryCollection', () => {
-    expect(getGeometryBbox({
-      type: 'GeometryCollection',
-      geometries: [
-        { type: 'Point', coordinates: [1, 2] },
-        { type: 'Point', coordinates: [5, 6] }
-      ]
-    })).toEqual([1, 2, 5, 6])
+    expect(
+      getGeometryBbox({
+        type: 'GeometryCollection',
+        geometries: [
+          { type: 'Point', coordinates: [1, 2] },
+          { type: 'Point', coordinates: [5, 6] }
+        ]
+      })
+    ).toEqual([1, 2, 5, 6])
   })
 
   it('throws for an unsupported geometry type', () => {
-    expect(() => getGeometryBbox({ type: 'Triangle', coordinates: [] }))
-      .toThrow('Unsupported geometry type: Triangle')
+    expect(() =>
+      getGeometryBbox({ type: 'Triangle', coordinates: [] })
+    ).toThrow('Unsupported geometry type: Triangle')
   })
 })

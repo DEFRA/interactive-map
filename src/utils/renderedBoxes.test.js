@@ -16,7 +16,7 @@ const child = ({ isShown = true, hidden = false, className = '' } = {}) => {
 
 const parentOf = (...children) => {
   const parent = document.createElement('div')
-  children.forEach(item => parent.appendChild(item))
+  children.forEach((item) => parent.appendChild(item))
   return parent
 }
 
@@ -26,7 +26,11 @@ describe('renderedBoxes', () => {
   })
 
   it('skips hidden children and children with no box', () => {
-    expect(renderedBoxes(parentOf(child({ hidden: true }), child({ isShown: false })))).toEqual([])
+    expect(
+      renderedBoxes(
+        parentOf(child({ hidden: true }), child({ isShown: false }))
+      )
+    ).toEqual([])
   })
 
   it('looks inside control wrappers, which have no box of their own', () => {

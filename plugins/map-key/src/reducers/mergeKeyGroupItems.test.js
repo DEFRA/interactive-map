@@ -29,7 +29,12 @@ describe('mergeKeyGroupItems', () => {
     const items = [{ id: 'dataset-1', keyDefinitions: [{ id: 'd1' }] }]
 
     expect(mergeKeyGroupItems(items, pluginState)).toEqual([
-      { id: 'dataset-1', type: 'group', groupLabel: 'Dataset 1', keyDefinitions: [{ id: 'd1' }] }
+      {
+        id: 'dataset-1',
+        type: 'group',
+        groupLabel: 'Dataset 1',
+        keyDefinitions: [{ id: 'd1' }]
+      }
     ])
   })
 
@@ -42,16 +47,41 @@ describe('mergeKeyGroupItems', () => {
     const items = [{ id: 'group-1' }]
 
     expect(mergeKeyGroupItems(items, pluginState)).toEqual([
-      { id: 'group-1', type: 'group', groupLabel: 'Group 1', keyDefinitions: [{ id: 'k1', groupId: 'group-1' }] }
+      {
+        id: 'group-1',
+        type: 'group',
+        groupLabel: 'Group 1',
+        keyDefinitions: [{ id: 'k1', groupId: 'group-1' }]
+      }
     ])
   })
 
   it('uses only the plugin state it is given, so each map keeps its own groups', () => {
-    const mapAState = { groups: [{ id: 'group-a', type: 'group', groupLabel: 'Group A' }], keyDefinitions: [{ id: 'a1', groupId: 'group-a' }] }
-    const mapBState = { groups: [{ id: 'group-b', type: 'group', groupLabel: 'Group B' }], keyDefinitions: [{ id: 'b1', groupId: 'group-b' }] }
+    const mapAState = {
+      groups: [{ id: 'group-a', type: 'group', groupLabel: 'Group A' }],
+      keyDefinitions: [{ id: 'a1', groupId: 'group-a' }]
+    }
+    const mapBState = {
+      groups: [{ id: 'group-b', type: 'group', groupLabel: 'Group B' }],
+      keyDefinitions: [{ id: 'b1', groupId: 'group-b' }]
+    }
 
-    expect(mergeKeyGroupItems([], mapAState)).toEqual([{ id: 'group-a', type: 'group', groupLabel: 'Group A', keyDefinitions: [{ id: 'a1', groupId: 'group-a' }] }])
-    expect(mergeKeyGroupItems([], mapBState)).toEqual([{ id: 'group-b', type: 'group', groupLabel: 'Group B', keyDefinitions: [{ id: 'b1', groupId: 'group-b' }] }])
+    expect(mergeKeyGroupItems([], mapAState)).toEqual([
+      {
+        id: 'group-a',
+        type: 'group',
+        groupLabel: 'Group A',
+        keyDefinitions: [{ id: 'a1', groupId: 'group-a' }]
+      }
+    ])
+    expect(mergeKeyGroupItems([], mapBState)).toEqual([
+      {
+        id: 'group-b',
+        type: 'group',
+        groupLabel: 'Group B',
+        keyDefinitions: [{ id: 'b1', groupId: 'group-b' }]
+      }
+    ])
   })
 
   it('merges a matching flat group into the dataset item when the key definition matches the same id', () => {
@@ -84,7 +114,12 @@ describe('mergeKeyGroupItems', () => {
     const items = [{ id: 'dataset-1', keyDefinitions: [{ id: 'd1' }] }]
 
     expect(mergeKeyGroupItems(items, pluginState)).toEqual([
-      { id: 'group-1', type: 'group', groupLabel: 'Group 1', keyDefinitions: [{ id: 'k1', groupId: 'group-1' }] }
+      {
+        id: 'group-1',
+        type: 'group',
+        groupLabel: 'Group 1',
+        keyDefinitions: [{ id: 'k1', groupId: 'group-1' }]
+      }
     ])
   })
 })

@@ -3,8 +3,7 @@
  */
 export const getMapStatusMessage = {
   /** @param {{ direction: string, areaDimensions?: string }} details - `areaDimensions` is not used */
-  moved: ({ direction }) =>
-    `Map moved ${direction}.`,
+  moved: ({ direction }) => `Map moved ${direction}.`,
   /**
    * @param {{ from: number, to: number, areaDimensions: string, isAtMaxZoom?: boolean, isAtMinZoom?: boolean }} details
    */

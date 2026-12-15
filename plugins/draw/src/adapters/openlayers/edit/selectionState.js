@@ -31,28 +31,41 @@ import { ADAPTER_EVENTS, CHANGE_PHASE } from '../../../adapterEvents.js'
  * @returns {(vertexIndex?: number) => void} called with the vertex that changed, or with
  *   nothing when the whole shape was replaced
  */
-const createGeometryValidationEmitter = (manager, store, olFeature) => (vertexIndex) => {
-  setTimeout(() => {
-    manager.emit(ADAPTER_EVENTS.GEOMETRY_CHANGE, { feature: store.toGeoJSON(olFeature), phase: CHANGE_PHASE, vertexIndex })
-  }, 0)
-}
+const createGeometryValidationEmitter =
+  (manager, store, olFeature) => (vertexIndex) => {
+    setTimeout(() => {
+      manager.emit(ADAPTER_EVENTS.GEOMETRY_CHANGE, {
+        feature: store.toGeoJSON(olFeature),
+        phase: CHANGE_PHASE,
+        vertexIndex
+      })
+    }, 0)
+  }
 
 // Reflect the current selection onto the handle layers and emit VERTEX_SELECTION.
 /**
  * @param {EditState} state
  * @param {HandleLayers & { manager: DrawManager, hooks: SelectionHooks }} deps
  */
-const applySelectionChange = (state, { vertexLayer, midpointLayer, activeLayer, manager, hooks }) => {
-  vertexLayer.setSelected(state.selectedVertexType === 'vertex' ? state.selectedVertexIndex : -1)
+const applySelectionChange = (
+  state,
+  { vertexLayer, midpointLayer, activeLayer, manager, hooks }
+) => {
+  vertexLayer.setSelected(
+    state.selectedVertexType === 'vertex' ? state.selectedVertexIndex : -1
+  )
   midpointLayer.setSelected(
-    state.selectedVertexType === 'midpoint' ? state.selectedVertexIndex - state.vertices.length : -1
+    state.selectedVertexType === 'midpoint'
+      ? state.selectedVertexIndex - state.vertices.length
+      : -1
   )
   if (state.selectedVertexIndex < 0) {
     hooks.onDeselect?.()
   }
   activeLayer.update(state)
   manager.emit(ADAPTER_EVENTS.VERTEX_SELECTION, {
-    index: state.selectedVertexType === 'vertex' ? state.selectedVertexIndex : -1,
+    index:
+      state.selectedVertexType === 'vertex' ? state.selectedVertexIndex : -1,
     numVertices: state.vertices.length
   })
 }
@@ -73,7 +86,14 @@ const applySelectionChange = (state, { vertexLayer, midpointLayer, activeLayer, 
  * @param {InterfaceType} [options.interfaceType]
  * @param {HandleLayers} options.layers
  */
-export const createSelectionState = ({ map, manager, store, olFeature, interfaceType, layers }) => {
+export const createSelectionState = ({
+  map,
+  manager,
+  store,
+  olFeature,
+  interfaceType,
+  layers
+}) => {
   const { vertexLayer, midpointLayer, activeLayer } = layers
 
   /** @type {EditState} */
@@ -89,16 +109,27 @@ export const createSelectionState = ({ map, manager, store, olFeature, interface
   /** @type {SelectionHooks} */
   const hooks = { onDeselect: null, onUpdate: null }
   /** @param {SelectionHooks} newHooks */
-  const setHooks = ({ onDeselect, onUpdate }) => Object.assign(hooks, { onDeselect, onUpdate })
+  const setHooks = ({ onDeselect, onUpdate }) =>
+    Object.assign(hooks, { onDeselect, onUpdate })
 
   /** @returns {PlainGeometry} */
   const plainGeom = () => {
     const geom = olFeature.getGeometry()
     // The OL type name matches the GeoJSON one, and the coordinates have the matching nesting
-    return /** @type {PlainGeometry} */ ({ type: geom.getType(), coordinates: geom.getCoordinates() })
+    return /** @type {PlainGeometry} */ ({
+      type: geom.getType(),
+      coordinates: geom.getCoordinates()
+    })
   }
 
-  const applySelectionChangeLocal = () => applySelectionChange(state, { vertexLayer, midpointLayer, activeLayer, manager, hooks })
+  const applySelectionChangeLocal = () =>
+    applySelectionChange(state, {
+      vertexLayer,
+      midpointLayer,
+      activeLayer,
+      manager,
+      hooks
+    })
 
   const applyVertexChange = () => {
     const geom = plainGeom()
@@ -133,11 +164,17 @@ export const createSelectionState = ({ map, manager, store, olFeature, interface
 
   const syncGeom = () => {
     updateLayersFromGeom()
-    manager.emit(ADAPTER_EVENTS.VERTEX_CHANGE, { numVertices: state.vertices.length })
+    manager.emit(ADAPTER_EVENTS.VERTEX_CHANGE, {
+      numVertices: state.vertices.length
+    })
     manager.emit(ADAPTER_EVENTS.UPDATE, store.toGeoJSON(olFeature))
   }
 
-  const emitGeometryValidation = createGeometryValidationEmitter(manager, store, olFeature)
+  const emitGeometryValidation = createGeometryValidationEmitter(
+    manager,
+    store,
+    olFeature
+  )
 
   // Keep overlay layers in sync on every geometry change (e.g. during pointer drag)
   const onGeometryChange = () => updateLayersFromGeom()
@@ -151,7 +188,7 @@ export const createSelectionState = ({ map, manager, store, olFeature, interface
     emitGeometryValidation,
     updateLayersFromGeom,
     setHooks,
-    destroy () {
+    destroy() {
       olFeature.getGeometry().un('change', onGeometryChange)
     }
   }

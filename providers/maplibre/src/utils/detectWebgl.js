@@ -8,7 +8,8 @@ export const getWebGL = (names) => {
   if (!window.WebGLRenderingContext) {
     // WebGL is not supported
     return {
-      isEnabled: false, error: 'WebGL is not supported'
+      isEnabled: false,
+      error: 'WebGL is not supported'
     }
   }
   const canvas = document.createElement('canvas')
@@ -18,17 +19,24 @@ export const getWebGL = (names) => {
     try {
       context = canvas.getContext(name)
       // Only a WebGL context has getParameter(): this checks for it
-      if (context && typeof /** @type {Partial<WebGLRenderingContext>} */ (context).getParameter === 'function') {
+      if (
+        context &&
+        typeof (
+          /** @type {Partial<WebGLRenderingContext>} */ (context).getParameter
+        ) === 'function'
+      ) {
         // WebGL is enabled
         return {
           isEnabled: true
         }
       }
-    } catch (_) { // NOSONAR - getContext may throw; failure is handled by the loop fallthrough
+    } catch (_) {
+      // NOSONAR - getContext may throw; failure is handled by the loop fallthrough
     }
   }
   // WebGL is supported, but disabled
   return {
-    isEnabled: false, error: 'WebGL is supported, but disabled'
+    isEnabled: false,
+    error: 'WebGL is supported, but disabled'
   }
 }

@@ -19,7 +19,13 @@ import { isBelowSnapMinZoom, getSnapHintText } from '../utils/snapMinZoom.js'
  * @param {DrawMapProvider} params.mapProvider
  * @param {Hints} params.hints
  */
-export function useSnapMinZoom ({ mapState, pluginConfig, pluginState, mapProvider, hints }) {
+export function useSnapMinZoom({
+  mapState,
+  pluginConfig,
+  pluginState,
+  mapProvider,
+  hints
+}) {
   const { zoom, isUserMove } = mapState
   const { mode, hasSnapLayers, snap } = pluginState
   const draw = mapProvider.draw

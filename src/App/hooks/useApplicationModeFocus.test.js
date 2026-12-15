@@ -8,7 +8,9 @@ describe('useApplicationModeFocus', () => {
   let app, viewport, button
 
   // jsdom has no layout, so stand in for rendered (has client rects) vs hidden (none)
-  const setRendered = (el, rendered) => { el.getClientRects = () => (rendered ? [{}] : []) }
+  const setRendered = (el, rendered) => {
+    el.getClientRects = () => (rendered ? [{}] : [])
+  }
 
   beforeEach(() => {
     app = document.createElement('div')
@@ -21,10 +23,18 @@ describe('useApplicationModeFocus', () => {
     viewport.focus = jest.fn()
   })
 
-  afterEach(() => { document.body.innerHTML = '' })
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
 
   const render = (applicationModeEntries) => {
-    useApp.mockReturnValue({ applicationModeEntries, layoutRefs: { appContainerRef: { current: app }, viewportRef: { current: viewport } } })
+    useApp.mockReturnValue({
+      applicationModeEntries,
+      layoutRefs: {
+        appContainerRef: { current: app },
+        viewportRef: { current: viewport }
+      }
+    })
     return renderHook(() => useApplicationModeFocus())
   }
 

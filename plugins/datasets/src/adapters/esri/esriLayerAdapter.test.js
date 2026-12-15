@@ -22,8 +22,8 @@ jest.mock('@arcgis/core/layers/GroupLayer.js', () =>
       ...opts,
       layers,
       allLayers: { items: layers },
-      add: jest.fn(layer => layers.push(layer)),
-      remove: jest.fn(layer => {
+      add: jest.fn((layer) => layers.push(layer)),
+      remove: jest.fn((layer) => {
         const idx = layers.indexOf(layer)
         if (idx !== -1) layers.splice(idx, 1)
       }),
@@ -66,7 +66,9 @@ describe('esriLayerAdapter', () => {
   beforeEach(() => {
     datasetRegistry.useEsriDatasets()
     datasetRegistry.attachMapStyle(MAP_STYLE)
-    datasetRegistry.attachCreateDataset((def, datasetRegistry) => new EsriDataset(def, datasetRegistry))
+    datasetRegistry.attachCreateDataset(
+      (def, datasetRegistry) => new EsriDataset(def, datasetRegistry)
+    )
     map = makeMap()
     mapProvider = makeMapProvider(map)
     adapter = new EsriLayerAdapter(mapProvider, null, null, datasetRegistry)
@@ -99,14 +101,18 @@ describe('esriLayerAdapter', () => {
       await adapter.addDataset('esri-standalone')
       const vtl = adapter._mapVisibilityLayers['esri-standalone']
       expect(vtl.visible).toBe(true)
-      expect(adapter._mapOpacityLayers['esri-standalone'].opacity)
-        .toBe(datasetRegistry.getDataset('esri-standalone').opacity)
+      expect(adapter._mapOpacityLayers['esri-standalone'].opacity).toBe(
+        datasetRegistry.getDataset('esri-standalone').opacity
+      )
     })
 
     it('applies paint properties for datasets with esriStyleLayerId', async () => {
       await adapter.addDataset('esri-standalone')
       const vtl = adapter._mapVisibilityLayers['esri-standalone']
-      expect(vtl.setPaintProperties).toHaveBeenCalledWith('standalone-style', expect.any(Object))
+      expect(vtl.setPaintProperties).toHaveBeenCalledWith(
+        'standalone-style',
+        expect.any(Object)
+      )
     })
 
     it('does not apply paint properties for server-style datasets', async () => {
@@ -184,11 +190,16 @@ describe('esriLayerAdapter', () => {
     })
 
     it('does nothing for an unknown dataset', async () => {
-      await expect(adapter.applyDatasetVisibility('unknown')).resolves.not.toThrow()
+      await expect(
+        adapter.applyDatasetVisibility('unknown')
+      ).resolves.not.toThrow()
     })
 
     it('calls setStyleLayerVisibility for datasets with esriStyleLayerId', async () => {
-      const applyStyleLayerVisibilitySpy = jest.spyOn(adapter, '_applyStyleLayerVisibility')
+      const applyStyleLayerVisibilitySpy = jest.spyOn(
+        adapter,
+        '_applyStyleLayerVisibility'
+      )
       await adapter._addLayers(datasetRegistry.getDataset('flood-zones'))
       await adapter.applyDatasetVisibility('flood-zones-flood-zone-3')
       expect(applyStyleLayerVisibilitySpy.mock.calls).toHaveLength(1)
@@ -201,17 +212,22 @@ describe('esriLayerAdapter', () => {
     it('sets opacity on the opacity layer for a known dataset', async () => {
       await adapter._addLayers(datasetRegistry.getDataset('esri-standalone'))
       await adapter.applyDatasetOpacity('esri-standalone')
-      expect(adapter._mapOpacityLayers['esri-standalone'].opacity)
-        .toBe(datasetRegistry.getDataset('esri-standalone').opacity)
+      expect(adapter._mapOpacityLayers['esri-standalone'].opacity).toBe(
+        datasetRegistry.getDataset('esri-standalone').opacity
+      )
     })
 
     it('does nothing when the dataset has no opacity layer', async () => {
-      await expect(adapter.applyDatasetOpacity('esri-standalone')).resolves.not.toThrow()
+      await expect(
+        adapter.applyDatasetOpacity('esri-standalone')
+      ).resolves.not.toThrow()
     })
 
     it('does nothing for an unknown dataset', async () => {
       await adapter._addLayers(datasetRegistry.getDataset('esri-standalone'))
-      await expect(adapter.applyDatasetOpacity('unknown')).resolves.not.toThrow()
+      await expect(
+        adapter.applyDatasetOpacity('unknown')
+      ).resolves.not.toThrow()
     })
   })
 
@@ -221,8 +237,9 @@ describe('esriLayerAdapter', () => {
     it('sets opacity on all opacity layers', async () => {
       await adapter._addLayers(datasetRegistry.getDataset('esri-standalone'))
       await adapter.applyGlobalOpacity()
-      expect(adapter._mapOpacityLayers['esri-standalone'].opacity)
-        .toBe(datasetRegistry.getDataset('esri-standalone').opacity)
+      expect(adapter._mapOpacityLayers['esri-standalone'].opacity).toBe(
+        datasetRegistry.getDataset('esri-standalone').opacity
+      )
     })
 
     it('skips entries whose dataset is not in the registry', async () => {
@@ -242,19 +259,23 @@ describe('esriLayerAdapter', () => {
 
     it('calls setStyleLayerVisibility for datasets with esriStyleLayerId', async () => {
       await adapter.onMapStyleChange()
-      expect(adapter._mapVisibilityLayers['esri-standalone'].setStyleLayerVisibility)
-        .toHaveBeenCalledWith('standalone-style', expect.any(String))
+      expect(
+        adapter._mapVisibilityLayers['esri-standalone'].setStyleLayerVisibility
+      ).toHaveBeenCalledWith('standalone-style', expect.any(String))
     })
 
     it('calls setPaintProperties for datasets not using server style', async () => {
       await adapter.onMapStyleChange()
-      expect(adapter._mapVisibilityLayers['esri-standalone'].setPaintProperties)
-        .toHaveBeenCalledWith('standalone-style', expect.any(Object))
+      expect(
+        adapter._mapVisibilityLayers['esri-standalone'].setPaintProperties
+      ).toHaveBeenCalledWith('standalone-style', expect.any(Object))
     })
 
     it('does not call setPaintProperties when useServerStyle is true', async () => {
       await adapter.onMapStyleChange()
-      expect(adapter._mapVisibilityLayers['esri-server'].setPaintProperties).not.toHaveBeenCalled()
+      expect(
+        adapter._mapVisibilityLayers['esri-server'].setPaintProperties
+      ).not.toHaveBeenCalled()
     })
   })
 
@@ -277,7 +298,9 @@ describe('esriLayerAdapter', () => {
     })
 
     it('adds GroupLayers for datasets with esriGroupId', async () => {
-      expect(map.add).toHaveBeenCalledWith(expect.objectContaining({ id: 'flood-zones-group' }))
+      expect(map.add).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'flood-zones-group' })
+      )
     })
 
     it('calls map.add for each top-level dataset', async () => {
@@ -287,30 +310,53 @@ describe('esriLayerAdapter', () => {
 
   describe('init style layer visibility', () => {
     it('applies style layer visibility during init without waiting for ready', async () => {
-      const freshAdapter = new EsriLayerAdapter(mapProvider, null, null, datasetRegistry)
+      const freshAdapter = new EsriLayerAdapter(
+        mapProvider,
+        null,
+        null,
+        datasetRegistry
+      )
       freshAdapter.resolveReady = jest.fn() // keep `ready` pending, as it is while init runs
       await freshAdapter.init()
       const layers = Object.values(freshAdapter._mapVisibilityLayers)
-      expect(layers.some(layer => layer.setStyleLayerVisibility?.mock.calls.length > 0)).toBe(true)
+      expect(
+        layers.some(
+          (layer) => layer.setStyleLayerVisibility?.mock.calls.length > 0
+        )
+      ).toBe(true)
     })
   })
 
   describe('ready', () => {
     const isSettled = async (promise) => {
       const pending = Symbol('pending')
-      return (await Promise.race([promise, Promise.resolve(pending)])) !== pending
+      return (
+        (await Promise.race([promise, Promise.resolve(pending)])) !== pending
+      )
     }
 
     it('is pending until init completes, then resolves', async () => {
-      const freshAdapter = new EsriLayerAdapter(mapProvider, null, null, datasetRegistry)
+      const freshAdapter = new EsriLayerAdapter(
+        mapProvider,
+        null,
+        null,
+        datasetRegistry
+      )
       expect(await isSettled(freshAdapter.ready)).toBe(false)
       await freshAdapter.init()
       expect(await isSettled(freshAdapter.ready)).toBe(true)
     })
 
     it('resolves even when init throws unexpectedly', async () => {
-      const freshAdapter = new EsriLayerAdapter(mapProvider, null, null, datasetRegistry)
-      jest.spyOn(freshAdapter, 'onMapStyleChange').mockRejectedValue(new Error('boom'))
+      const freshAdapter = new EsriLayerAdapter(
+        mapProvider,
+        null,
+        null,
+        datasetRegistry
+      )
+      jest
+        .spyOn(freshAdapter, 'onMapStyleChange')
+        .mockRejectedValue(new Error('boom'))
       await expect(freshAdapter.init()).rejects.toThrow('boom')
       expect(await isSettled(freshAdapter.ready)).toBe(true)
     })
@@ -318,18 +364,27 @@ describe('esriLayerAdapter', () => {
 
   describe('init failure', () => {
     it('skips a layer that fails to load and still loads the rest', async () => {
-      const failingAdapter = new EsriLayerAdapter(mapProvider, null, null, datasetRegistry)
+      const failingAdapter = new EsriLayerAdapter(
+        mapProvider,
+        null,
+        null,
+        datasetRegistry
+      )
       const addLayers = failingAdapter._addLayers.bind(failingAdapter)
-      jest.spyOn(failingAdapter, '_addLayers').mockImplementation(async (dataset) => {
-        await addLayers(dataset)
-        if (dataset.id === 'flood-zones') {
-          throw new Error('404')
-        }
-      })
+      jest
+        .spyOn(failingAdapter, '_addLayers')
+        .mockImplementation(async (dataset) => {
+          await addLayers(dataset)
+          if (dataset.id === 'flood-zones') {
+            throw new Error('404')
+          }
+        })
       await expect(failingAdapter.init()).resolves.toBeUndefined()
       await expect(failingAdapter.ready).resolves.toBeUndefined()
       expect(failingAdapter._mapVisibilityLayers['flood-zones']).toBeUndefined()
-      expect(failingAdapter._mapVisibilityLayers['flood-zones-cc']).toBeDefined()
+      expect(
+        failingAdapter._mapVisibilityLayers['flood-zones-cc']
+      ).toBeDefined()
     })
   })
 
@@ -347,7 +402,10 @@ describe('esriLayerAdapter', () => {
     })
 
     it('applies visibility for all datasets', async () => {
-      const applyStyleLayerVisibilitySpy = jest.spyOn(adapter, '_applyStyleLayerVisibility')
+      const applyStyleLayerVisibilitySpy = jest.spyOn(
+        adapter,
+        '_applyStyleLayerVisibility'
+      )
       await adapter.applyGlobalVisibility()
       expect(applyStyleLayerVisibilitySpy.mock.calls).toHaveLength(7)
     })
@@ -382,7 +440,11 @@ describe('esriLayerAdapter', () => {
 
     it('excludes child layers of a group from reordering', () => {
       const baseLayer = { id: 'baseLayer' }
-      const groupLayer = { id: 'group-1', type: 'group', layers: { items: [{ id: 'roads' }] } }
+      const groupLayer = {
+        id: 'group-1',
+        type: 'group',
+        layers: { items: [{ id: 'roads' }] }
+      }
       const childLayer = { id: 'roads', parent: { type: 'group' } }
       map.allLayers = { items: [groupLayer, childLayer, baseLayer] }
       map.reorder = jest.fn()
@@ -473,12 +535,17 @@ describe('esriLayerAdapter', () => {
     it('logs an error and returns null when map.add throws', async () => {
       const { logger } = require('../../../../../src/services/logger.js')
       const error = new Error('map add failed')
-      map.add = jest.fn().mockImplementation(() => { throw error })
+      map.add = jest.fn().mockImplementation(() => {
+        throw error
+      })
 
       const dataset = datasetRegistry.getDataset('feature-service')
       const result = await adapter._addFeatureLayers(dataset)
 
-      expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('feature-service'), error)
+      expect(logger.error).toHaveBeenCalledWith(
+        expect.stringContaining('feature-service'),
+        error
+      )
       expect(result).toBeNull()
     })
   })
@@ -516,7 +583,9 @@ describe('esriLayerAdapter', () => {
     it('returns early when the vector tile layer is not yet in the adapter', () => {
       const dataset = datasetRegistry.getDataset('esri-standalone')
       // No layers added — _mapVisibilityLayers is empty
-      expect(() => adapter._applyRegistryDatasetVisibility(dataset)).not.toThrow()
+      expect(() =>
+        adapter._applyRegistryDatasetVisibility(dataset)
+      ).not.toThrow()
     })
   })
 
@@ -527,7 +596,9 @@ describe('esriLayerAdapter', () => {
       datasetRegistry.mockExtend({
         'no-tiles': { id: 'no-tiles', visible: true, style: {} }
       })
-      const result = await adapter._addLayers(datasetRegistry.getDataset('no-tiles'))
+      const result = await adapter._addLayers(
+        datasetRegistry.getDataset('no-tiles')
+      )
       expect(result).toBeNull()
     })
   })
@@ -538,7 +609,9 @@ describe('esriLayerAdapter', () => {
     it('applyFeatureFilter logs and resolves', async () => {
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {})
       await adapter.applyFeatureFilter('roads')
-      expect(consoleSpy).toHaveBeenCalledWith('TODO: applyFeatureFilter', ['roads'])
+      expect(consoleSpy).toHaveBeenCalledWith('TODO: applyFeatureFilter', [
+        'roads'
+      ])
       consoleSpy.mockRestore()
     })
 
@@ -565,7 +638,10 @@ describe('esriLayerAdapter', () => {
       const vtl = adapter._mapVisibilityLayers['esri-standalone']
       vtl.getPaintProperties = jest.fn().mockReturnValue(null)
 
-      adapter._applyStyleLayerPaintProperties(datasetRegistry.getDataset('esri-standalone'), vtl)
+      adapter._applyStyleLayerPaintProperties(
+        datasetRegistry.getDataset('esri-standalone'),
+        vtl
+      )
 
       expect(vtl.setPaintProperties).not.toHaveBeenCalled()
     })
@@ -586,12 +662,17 @@ describe('esriLayerAdapter', () => {
       })
       await adapter._addLayers(datasetRegistry.getDataset('fs-style'))
       const featureLayer = adapter._mapVisibilityLayers['fs-style']
-      const setStyleLayerVisibilitySpy = jest.spyOn(adapter, '_applyStyleLayerVisibility')
+      const setStyleLayerVisibilitySpy = jest.spyOn(
+        adapter,
+        '_applyStyleLayerVisibility'
+      )
 
       await adapter.onMapStyleChange()
 
       // The renderer property should be set (even if undefined for no-renderer datasets)
-      expect(Object.prototype.hasOwnProperty.call(featureLayer, 'renderer')).toBe(true)
+      expect(
+        Object.prototype.hasOwnProperty.call(featureLayer, 'renderer')
+      ).toBe(true)
       // _applyStyleLayerVisibility should not be called for the FeatureService dataset
       const fsCall = setStyleLayerVisibilitySpy.mock.calls.find(
         ([ds]) => ds?.id === 'fs-style'

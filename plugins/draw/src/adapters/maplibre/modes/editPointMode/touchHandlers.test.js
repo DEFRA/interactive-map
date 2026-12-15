@@ -6,7 +6,9 @@ describe('touchHandlers', () => {
     const { ctx, state, map } = createHarness()
     map._drawPluginConfig = { editVertex: '#custom' }
     ctx.addTouchPointTarget(state)
-    expect(state.touchPointTarget.style.getPropertyValue('--draw-primary')).toBe('#custom')
+    expect(
+      state.touchPointTarget.style.getPropertyValue('--draw-primary')
+    ).toBe('#custom')
   })
 
   test('updateTouchPointTarget shows the target for a touch selection and hides it otherwise', () => {
@@ -41,7 +43,10 @@ describe('touchHandlers', () => {
     const before = [...state.feature.coordinates]
     expect(() => ctx.onTap(state, { featureTarget: undefined })).not.toThrow()
     expect(state.feature.coordinates).toEqual(before)
-    expect(map.fire).not.toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, expect.anything())
+    expect(map.fire).not.toHaveBeenCalledWith(
+      CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE,
+      expect.anything()
+    )
   })
 
   test('onTouchend records a move undo only when a touch move occurred', () => {
@@ -52,7 +57,11 @@ describe('touchHandlers', () => {
     state._touchMoved = true
     state._moveStartPosition = [0, 0]
     ctx.onTouchend(state)
-    expect(map._undoStack.pop()).toMatchObject({ type: 'move_point', vertexIndex: 0, previousPosition: [0, 0] })
+    expect(map._undoStack.pop()).toMatchObject({
+      type: 'move_point',
+      vertexIndex: 0,
+      previousPosition: [0, 0]
+    })
     expect(state._moveStartPosition).toBeNull()
   })
 
@@ -60,7 +69,7 @@ describe('touchHandlers', () => {
   // (see onTouchmove), so a mid-drag snap — which moves the point without moving the target by
   // the same amount — leaves the two out of alignment. Re-syncing on touchend to the point's
   // actual final coordinate stops that drift from compounding on the next drag's delta math.
-  test('onTouchend re-syncs the target to the point\'s actual final coordinate', () => {
+  test("onTouchend re-syncs the target to the point's actual final coordinate", () => {
     const { ctx, state } = createHarness()
     state.interfaceType = 'touch'
     state.feature.coordinates = [9, 9]
@@ -72,10 +81,16 @@ describe('touchHandlers', () => {
 
   test('onTouchstart captures move start state, ignoring taps off the point/target', () => {
     const { ctx, state } = createHarness()
-    ctx.onTouchstart(state, { target: { parentNode: document.createElement('div') }, touches: [{ clientX: 1, clientY: 1 }] })
+    ctx.onTouchstart(state, {
+      target: { parentNode: document.createElement('div') },
+      touches: [{ clientX: 1, clientY: 1 }]
+    })
     expect(state._moveStartPosition).toBeUndefined()
 
-    ctx.onTouchstart(state, { target: svgTarget(state), touches: [{ clientX: 20, clientY: 20 }] })
+    ctx.onTouchstart(state, {
+      target: svgTarget(state),
+      touches: [{ clientX: 20, clientY: 20 }]
+    })
     expect(state._moveStartPosition).toEqual([5, 5])
     expect(state._touchMoved).toBe(false)
   })
@@ -85,18 +100,35 @@ describe('touchHandlers', () => {
   // an active snap through to the point's coordinate.
   test('onTouchmove moves the point, honouring snap, and ignores non-target moves', () => {
     const { ctx, state, map } = createHarness()
-    ctx.onTouchstart(state, { target: svgTarget(state), touches: [{ clientX: 50, clientY: 50 }] })
+    ctx.onTouchstart(state, {
+      target: svgTarget(state),
+      touches: [{ clientX: 50, clientY: 50 }]
+    })
 
-    ctx.onTouchmove(state, { target: { parentNode: document.createElement('div') }, touches: [{ clientX: 5, clientY: 5 }] })
+    ctx.onTouchmove(state, {
+      target: { parentNode: document.createElement('div') },
+      touches: [{ clientX: 5, clientY: 5 }]
+    })
     expect(state.feature.coordinates).toEqual([5, 5]) // off-target move ignored
 
-    ctx.onTouchmove(state, { target: svgTarget(state), touches: [{ clientX: 60, clientY: 70 }] })
+    ctx.onTouchmove(state, {
+      target: svgTarget(state),
+      touches: [{ clientX: 60, clientY: 70 }]
+    })
     expect(state.feature.coordinates).not.toEqual([5, 5])
     expect(state._touchMoved).toBe(true)
 
     state.getSnapEnabled = () => true
-    map._snapInstance = { status: true, snapStatus: true, snapCoords: [7, 8], snapToClosestPoint: jest.fn() }
-    ctx.onTouchmove(state, { target: svgTarget(state), touches: [{ clientX: 80, clientY: 90 }] })
+    map._snapInstance = {
+      status: true,
+      snapStatus: true,
+      snapCoords: [7, 8],
+      snapToClosestPoint: jest.fn()
+    }
+    ctx.onTouchmove(state, {
+      target: svgTarget(state),
+      touches: [{ clientX: 80, clientY: 90 }]
+    })
     expect(state.feature.coordinates).toEqual([7, 8])
   })
 })

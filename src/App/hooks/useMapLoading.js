@@ -9,14 +9,18 @@ import { useApp } from '../store/appContext.js'
  *
  * @returns {boolean} Whether the map is still loading.
  */
-export function useMapLoading () {
+export function useMapLoading() {
   const { mapLoading } = useConfig()
   const { layoutRefs } = useApp()
-  const [isMapLoading, setIsMapLoading] = useState(() => Boolean(mapLoading?.isLoading()))
+  const [isMapLoading, setIsMapLoading] = useState(() =>
+    Boolean(mapLoading?.isLoading())
+  )
 
   useLayoutEffect(() => {
     // attachTo() ignores a missing element
-    mapLoading?.attachTo(/** @type {HTMLElement} */ (layoutRefs.appContainerRef.current))
+    mapLoading?.attachTo(
+      /** @type {HTMLElement} */ (layoutRefs.appContainerRef.current)
+    )
   }, [])
 
   useEffect(() => {

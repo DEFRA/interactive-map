@@ -6,6 +6,6 @@
  * @param {() => void} handleExitClick
  * @param {EventBus} [_eventBus] - unused; ServiceProvider passes it
  */
-export function closeApp (_mapId, handleExitClick, _eventBus) {
+export function closeApp(_mapId, handleExitClick, _eventBus) {
   handleExitClick()
 }

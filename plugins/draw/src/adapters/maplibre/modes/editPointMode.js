@@ -2,7 +2,12 @@ import MapboxDraw from '@mapbox/mapbox-gl-draw'
 import doubleClickZoom from '../../../../../../node_modules/@mapbox/mapbox-gl-draw/src/lib/double_click_zoom.js' // NOSONAR
 import { CUSTOM_DRAW_EVENTS } from '../drawEvents.js'
 import { scalePoint } from './editVertexMode/helpers.js'
-import { bindEditModeListeners, unbindEditModeListeners, clearActiveSnapIndicator, buildEditModeHandlers } from '../utils/editModeEvents.js'
+import {
+  bindEditModeListeners,
+  unbindEditModeListeners,
+  clearActiveSnapIndicator,
+  buildEditModeHandlers
+} from '../utils/editModeEvents.js'
 import { undoHandlers } from './editPointMode/undoHandlers.js'
 import { touchHandlers } from './editPointMode/touchHandlers.js'
 import { pointOperations } from './editPointMode/pointOperations.js'
@@ -35,7 +40,7 @@ export const EditPointMode = {
    * @param {EditPointOptions} options
    * @returns {EditPointState}
    */
-  onSetup (options) {
+  onSetup(options) {
     const featureId = options.featureId
     const feature = this.getFeature(featureId)
 
@@ -96,7 +101,10 @@ export const EditPointMode = {
     // Show the touch target if entering on a touch interface.
     if (state.interfaceType === 'touch') {
       setTimeout(() => {
-        this.updateTouchPointTarget(state, scalePoint(this.map.project(state.feature.coordinates), state.scale))
+        this.updateTouchPointTarget(
+          state,
+          scalePoint(this.map.project(state.feature.coordinates), state.scale)
+        )
       }, 0)
     }
 
@@ -106,7 +114,10 @@ export const EditPointMode = {
     // attachEvents' resetState() (events.js) is the release point, on Done/Cancel/edit-finish.
     // MaplibreDrawAdapter.js's vertexselection handler forwards this event unchanged as the
     // adapter's VERTEX_SELECTION event, so it carries the adapter contract's numVertices key.
-    this.map.fire(CUSTOM_DRAW_EVENTS.VERTEX_SELECTION, { index: 0, numVertices: 1 })
+    this.map.fire(CUSTOM_DRAW_EVENTS.VERTEX_SELECTION, {
+      index: 0,
+      numVertices: 1
+    })
 
     return state
   },
@@ -115,8 +126,11 @@ export const EditPointMode = {
    * @this {EditPointContext}
    * @param {EditPointState} state
    */
-  setupEventListeners (state) {
-    const handlers = this.handlers = buildEditModeHandlers(this, state, { nudge: this.onNudgePoint, setgeometry: this.onSetGeometry })
+  setupEventListeners(state) {
+    const handlers = (this.handlers = buildEditModeHandlers(this, state, {
+      nudge: this.onNudgePoint,
+      setgeometry: this.onSetGeometry
+    }))
     bindEditModeListeners(state, this.map, handlers)
   },
 
@@ -132,8 +146,9 @@ export const EditPointMode = {
    * @param {DrawDisplayFeature} geojson
    * @param {(geojson: DrawDisplayFeature) => void} push
    */
-  toDisplayFeatures (state, geojson, push) {
-    geojson.properties.active = state.featureId === geojson.properties.id ? 'true' : 'false'
+  toDisplayFeatures(state, geojson, push) {
+    geojson.properties.active =
+      state.featureId === geojson.properties.id ? 'true' : 'false'
     push(geojson)
   },
 
@@ -141,7 +156,7 @@ export const EditPointMode = {
    * @param {EditPointState} state
    * @param {ScaleChangeEvent} event
    */
-  onScaleChange (state, event) {
+  onScaleChange(state, event) {
     state.scale = event.scale
   },
 
@@ -150,17 +165,23 @@ export const EditPointMode = {
    * @param {EditPointState} state
    * @param {InterfaceTypeChangeEvent} event
    */
-  onInterfaceTypeChange (state, event) {
+  onInterfaceTypeChange(state, event) {
     state.interfaceType = event.interfaceType
-    this.updateTouchPointTarget(state, scalePoint(this.map.project(state.feature.coordinates), state.scale))
+    this.updateTouchPointTarget(
+      state,
+      scalePoint(this.map.project(state.feature.coordinates), state.scale)
+    )
   },
 
   /**
    * @this {EditPointContext}
    * @param {EditPointState} state
    */
-  onMove (state) {
-    this.updateTouchPointTarget(state, scalePoint(this.map.project(state.feature.coordinates), state.scale))
+  onMove(state) {
+    this.updateTouchPointTarget(
+      state,
+      scalePoint(this.map.project(state.feature.coordinates), state.scale)
+    )
   },
 
   // Inbound signal from MaplibreDrawAdapter.nudgeSelectedVertex — the D-pad entry point for
@@ -172,9 +193,12 @@ export const EditPointMode = {
    * @param {EditPointState} state
    * @param {NudgeEvent} event
    */
-  onNudgePoint (state, event) {
+  onNudgePoint(state, event) {
     this.nudgePointByDelta(state, event.dx, event.dy, event.isLargeStep)
-    this.updateTouchPointTarget(state, scalePoint(this.map.project(state.feature.coordinates), state.scale))
+    this.updateTouchPointTarget(
+      state,
+      scalePoint(this.map.project(state.feature.coordinates), state.scale)
+    )
   },
 
   // Inbound signal from MaplibreDrawAdapter.setGeometry — moves the point to the given
@@ -184,15 +208,25 @@ export const EditPointMode = {
    * @param {EditPointState} state
    * @param {SetGeometryEvent} event
    */
-  onSetGeometry (state, event) {
+  onSetGeometry(state, event) {
     const feature = this.getFeature(state.featureId)
-    if (!feature) { return }
+    if (!feature) {
+      return
+    }
     // edit_point edits a Point and is given one to replace it with: each holds one [lng, lat] pair
     const previousPosition = /** @type {Coord} */ (feature.getCoordinates())
     this.setPointPosition(
-      state, state.featureId, /** @type {Coord} */ (/** @type {GeoJSONPoint} */ (event.geometry).coordinates)
+      state,
+      state.featureId,
+      /** @type {Coord} */ (
+        /** @type {GeoJSONPoint} */ (event.geometry).coordinates
+      )
     )
-    this.pushUndo({ type: 'replace_geometry', featureId: state.featureId, previousPosition })
+    this.pushUndo({
+      type: 'replace_geometry',
+      featureId: state.featureId,
+      previousPosition
+    })
   },
 
   /**
@@ -200,9 +234,11 @@ export const EditPointMode = {
    * @param {EditPointState} state
    * @param {MouseEvent} event
    */
-  onButtonClick (state, event) {
+  onButtonClick(state, event) {
     // The listener is on the map container, so the target is an element
-    if (/** @type {Element} */ (event.target).closest(`#${state.undoButtonId}`)) {
+    if (
+      /** @type {Element} */ (event.target).closest(`#${state.undoButtonId}`)
+    ) {
       this.handleUndo(state)
     }
   },
@@ -211,7 +247,7 @@ export const EditPointMode = {
    * @this {EditPointContext}
    * @param {EditPointState} state
    */
-  onStop (state) {
+  onStop(state) {
     this.map._drawEditContainer = null
     this.map._editingFeatureId = null
     unbindEditModeListeners(state, this.map, this.handlers)

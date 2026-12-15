@@ -15,7 +15,9 @@ import { logger } from '../../../../src/services/logger.js'
 export const refreshDataset = ({ mapProvider }, datasetId) => {
   const dynamicSource = mapProvider.datasets?.dynamicSources?.get(datasetId)
   if (!dynamicSource) {
-    logger.warn(`refreshDataset: no dynamic GeoJSON dataset "${datasetId}" — has no effect`)
+    logger.warn(
+      `refreshDataset: no dynamic GeoJSON dataset "${datasetId}" — has no effect`
+    )
     return
   }
   dynamicSource.refresh()

@@ -51,12 +51,23 @@ export const useHighlightSync = ({
   const updateHighlightedFeatures = () => {
     /** @type {HighlightFeature[]} */
     const activeFeatures = listboxActiveItem
-      ? [{ featureId: listboxActiveItem.featureId, layerId: listboxActiveItem.layerId, idProperty: listboxActiveItem.idProperty, geometry: listboxActiveItem.geometry }]
+      ? [
+          {
+            featureId: listboxActiveItem.featureId,
+            layerId: listboxActiveItem.layerId,
+            idProperty: listboxActiveItem.idProperty,
+            geometry: listboxActiveItem.geometry
+          }
+        ]
       : []
     // Cast: a feature selected through the API may have no layerId. The providers find no layer for
     // it and skip it, so HighlightFeature's required layerId does not hold here.
     const highlighted = /** @type {HighlightFeature[]} */ (selectedFeatures)
-    mapProvider.updateHighlightedFeatures?.(highlighted, activeFeatures, stylesMap)
+    mapProvider.updateHighlightedFeatures?.(
+      highlighted,
+      activeFeatures,
+      stylesMap
+    )
   }
 
   useEffect(() => {

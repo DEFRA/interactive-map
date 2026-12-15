@@ -1,9 +1,19 @@
 // src/App/store/appActionsMap.js
 import { getIsFullscreen } from '../../utils/getIsFullscreen.js'
 import { shallowEqual } from '../../utils/shallowEqual.js'
-import { registerButton as registerButtonFn, addButton as addButtonFn } from '../registry/buttonRegistry.js'
-import { registerPanel as registerPanelFn, addPanel as addPanelFn, removePanel as removePanelFn } from '../registry/panelRegistry.js'
-import { registerControl as registerControlFn, addControl as addControlFn } from '../registry/controlRegistry.js'
+import {
+  registerButton as registerButtonFn,
+  addButton as addButtonFn
+} from '../registry/buttonRegistry.js'
+import {
+  registerPanel as registerPanelFn,
+  addPanel as addPanelFn,
+  removePanel as removePanelFn
+} from '../registry/panelRegistry.js'
+import {
+  registerControl as registerControlFn,
+  addControl as addControlFn
+} from '../registry/controlRegistry.js'
 
 /**
  * @import { AppActionHandler, AppStateValues, HostButtonDefinition, OpenPanel, PanelDefinition,
@@ -23,7 +33,7 @@ import { registerControl as registerControlFn, addControl as addControlFn } from
  * @param {boolean} [focusOnOpen]
  * @returns {Record<string, OpenPanel>}
  */
-function buildOpenPanels (state, panelId, breakpoint, props, focusOnOpen) {
+function buildOpenPanels(state, panelId, breakpoint, props, focusOnOpen) {
   const panelConfig = state.panelConfig || state.panelRegistry.getPanelConfig()
   const bpConfig = panelConfig[panelId]?.[breakpoint]
   // Missing panel, or no config at this breakpoint: leave the open panels unchanged.
@@ -85,12 +95,18 @@ const setBreakpoint = (state, payload) => {
 
   // For hybrid, isFullscreen is controlled by media query via SET_HYBRID_FULLSCREEN
   // For other behaviours, calculate it here
-  const isFullscreen = behaviour === 'hybrid'
-    ? state.isFullscreen
-    : getIsFullscreen({ behaviour, hybridWidth, maxMobileWidth })
+  const isFullscreen =
+    behaviour === 'hybrid'
+      ? state.isFullscreen
+      : getIsFullscreen({ behaviour, hybridWidth, maxMobileWidth })
 
   const transitionedOpenPanels = lastPanelId
-    ? buildOpenPanels(state, lastPanelId, payload.breakpoint, state.openPanels[lastPanelId]?.props || {})
+    ? buildOpenPanels(
+        state,
+        lastPanelId,
+        payload.breakpoint,
+        state.openPanels[lastPanelId]?.props || {}
+      )
     : {}
 
   // Restore panels that are non-dismissible and always open at the new breakpoint
@@ -99,7 +115,11 @@ const setBreakpoint = (state, payload) => {
     Object.entries(panelConfig)
       .filter(([panelId, config]) => {
         const bpConfig = config[payload.breakpoint]
-        return bpConfig?.open === true && bpConfig?.dismissible === false && !transitionedOpenPanels[panelId]
+        return (
+          bpConfig?.open === true &&
+          bpConfig?.dismissible === false &&
+          !transitionedOpenPanels[panelId]
+        )
       })
       .map(([panelId]) => [panelId, state.openPanels[panelId] || { props: {} }])
   )
@@ -135,7 +155,13 @@ const setInterfaceType = (state, payload) => {
  */
 const openPanel = (state, payload) => {
   const { panelId, props = {}, focusOnOpen } = payload
-  const openPanels = buildOpenPanels(state, panelId, state.breakpoint, props, focusOnOpen)
+  const openPanels = buildOpenPanels(
+    state,
+    panelId,
+    state.breakpoint,
+    props,
+    focusOnOpen
+  )
   if (openPanels === state.openPanels) {
     return state
   }
@@ -192,7 +218,11 @@ const restorePreviousPanels = (state) => {
  * @returns {boolean}
  */
 const isSameList = (first, second) =>
-  first === second || (!!first && !!second && first.length === second.length && first.every((id, i) => id === second[i]))
+  first === second ||
+  (!!first &&
+    !!second &&
+    first.length === second.length &&
+    first.every((id, i) => id === second[i]))
 
 // Application modes are a stack of { id, include, exclude }, most recently set last (see
 // applicationModes.js for what they show). Setting a mode replaces any existing entry for that id
@@ -205,10 +235,20 @@ const isSameList = (first, second) =>
 const setApplicationMode = (state, { id, include = null, exclude = null }) => {
   const entries = state.applicationModeEntries
   const last = entries[entries.length - 1] // NOSONAR, .length - 1 used instead of .at(-1) for wider browser support
-  if (last?.id === id && isSameList(last.include, include) && isSameList(last.exclude, exclude)) {
+  if (
+    last?.id === id &&
+    isSameList(last.include, include) &&
+    isSameList(last.exclude, exclude)
+  ) {
     return state
   }
-  return { ...state, applicationModeEntries: [...entries.filter(entry => entry.id !== id), { id, include, exclude }] }
+  return {
+    ...state,
+    applicationModeEntries: [
+      ...entries.filter((entry) => entry.id !== id),
+      { id, include, exclude }
+    ]
+  }
 }
 
 /**
@@ -217,8 +257,12 @@ const setApplicationMode = (state, { id, include = null, exclude = null }) => {
  * @returns {AppStateValues}
  */
 const clearApplicationMode = (state, id) => {
-  const remaining = state.applicationModeEntries.filter(entry => entry.id !== id)
-  return remaining.length === state.applicationModeEntries.length ? state : { ...state, applicationModeEntries: remaining }
+  const remaining = state.applicationModeEntries.filter(
+    (entry) => entry.id !== id
+  )
+  return remaining.length === state.applicationModeEntries.length
+    ? state
+    : { ...state, applicationModeEntries: remaining }
 }
 
 /**
@@ -462,11 +506,11 @@ const addPanel = (state, payload) => {
     panelConfig: newPanelConfig,
     openPanels: shouldOpen
       ? buildOpenPanels(
-        { ...state, panelConfig: newPanelConfig },
-        id,
-        state.breakpoint,
-        {}
-      )
+          { ...state, panelConfig: newPanelConfig },
+          id,
+          state.breakpoint,
+          {}
+        )
       : state.openPanels
   }
 }

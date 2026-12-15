@@ -8,7 +8,9 @@
  */
 export const scalePoints = (obj, scaleFactor) => {
   return Object.entries(obj).reduce((scaled, [side, value]) => {
-    scaled[/** @type {K} */ (side)] = Math.round(/** @type {number} */ (value) / scaleFactor)
+    scaled[/** @type {K} */ (side)] = Math.round(
+      /** @type {number} */ (value) / scaleFactor
+    )
     return scaled
   }, /** @type {Record<K, number>} */ ({}))
 }

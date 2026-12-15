@@ -4,7 +4,7 @@ import CoreInteractiveMap from '../InteractiveMap/InteractiveMap.js'
 jest.mock('../InteractiveMap/InteractiveMap.js', () => ({
   __esModule: true,
   default: class CoreInteractiveMap {
-    constructor (id, options) {
+    constructor(id, options) {
       this.id = id
       this.options = options
     }
@@ -19,7 +19,10 @@ describe('createEngineMap', () => {
   beforeEach(() => createProvider.mockClear())
 
   test('creates the engine provider from mapProviderOptions and passes it as mapProvider', () => {
-    const map = new InteractiveMap('map', { mapProviderOptions: { workerUrl: '/worker.mjs' }, mapLabel: 'Test map' })
+    const map = new InteractiveMap('map', {
+      mapProviderOptions: { workerUrl: '/worker.mjs' },
+      mapLabel: 'Test map'
+    })
 
     expect(map).toBeInstanceOf(CoreInteractiveMap)
     expect(createProvider).toHaveBeenCalledWith({ workerUrl: '/worker.mjs' })

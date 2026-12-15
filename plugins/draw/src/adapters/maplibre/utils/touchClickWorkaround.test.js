@@ -3,10 +3,14 @@ import { setupTouchClickWorkaround } from './touchClickWorkaround.js'
 const createCanvas = () => {
   const listeners = {}
   return {
-    addEventListener: jest.fn((type, handler) => { listeners[type] = handler }),
+    addEventListener: jest.fn((type, handler) => {
+      listeners[type] = handler
+    }),
     removeEventListener: jest.fn(),
     dispatchEvent: jest.fn(),
-    fire (type, event) { listeners[type]?.(event) }
+    fire(type, event) {
+      listeners[type]?.(event)
+    }
   }
 }
 
@@ -31,8 +35,16 @@ describe('setupTouchClickWorkaround', () => {
 
   test('registers passive touchstart/touchend listeners on the canvas', () => {
     setupTouchClickWorkaround(map, draw)
-    expect(canvas.addEventListener).toHaveBeenCalledWith('touchstart', expect.any(Function), { passive: true })
-    expect(canvas.addEventListener).toHaveBeenCalledWith('touchend', expect.any(Function), { passive: true })
+    expect(canvas.addEventListener).toHaveBeenCalledWith(
+      'touchstart',
+      expect.any(Function),
+      { passive: true }
+    )
+    expect(canvas.addEventListener).toHaveBeenCalledWith(
+      'touchend',
+      expect.any(Function),
+      { passive: true }
+    )
   })
 
   test('synthesizes a click for a quick, stationary tap in disabled mode', () => {
@@ -73,7 +85,13 @@ describe('setupTouchClickWorkaround', () => {
   test('ignores multi-touch gestures on touchstart', () => {
     setupTouchClickWorkaround(map, draw)
 
-    canvas.fire('touchstart', touchStartEvent([{ clientX: 1, clientY: 1 }, { clientX: 2, clientY: 2 }]))
+    canvas.fire(
+      'touchstart',
+      touchStartEvent([
+        { clientX: 1, clientY: 1 },
+        { clientX: 2, clientY: 2 }
+      ])
+    )
     canvas.fire('touchend', touchEndEvent([{ clientX: 1, clientY: 1 }]))
 
     expect(canvas.dispatchEvent).not.toHaveBeenCalled()
@@ -100,7 +118,13 @@ describe('setupTouchClickWorkaround', () => {
   test('remove() detaches both listeners', () => {
     const { remove } = setupTouchClickWorkaround(map, draw)
     remove()
-    expect(canvas.removeEventListener).toHaveBeenCalledWith('touchstart', expect.any(Function))
-    expect(canvas.removeEventListener).toHaveBeenCalledWith('touchend', expect.any(Function))
+    expect(canvas.removeEventListener).toHaveBeenCalledWith(
+      'touchstart',
+      expect.any(Function)
+    )
+    expect(canvas.removeEventListener).toHaveBeenCalledWith(
+      'touchend',
+      expect.any(Function)
+    )
   })
 })

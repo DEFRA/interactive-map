@@ -1,7 +1,12 @@
 import { createKeyboardHandler } from './keyboardHandler.js'
 import { createFakeMap, polygonFeature } from '../__helpers__/harness.js'
 
-const RING = [[0, 0], [100, 0], [100, 100], [0, 0]]
+const RING = [
+  [0, 0],
+  [100, 0],
+  [100, 100],
+  [0, 0]
+]
 
 const setup = () => {
   const map = createFakeMap({ center: [98, 98] }) // crosshair near vertex [100, 100]
@@ -9,8 +14,16 @@ const setup = () => {
     olFeature: polygonFeature(RING),
     selectedVertexIndex: -1,
     selectedVertexType: null,
-    vertices: [[0, 0], [100, 0], [100, 100]],
-    midpoints: [[50, 0], [100, 50], [50, 50]]
+    vertices: [
+      [0, 0],
+      [100, 0],
+      [100, 100]
+    ],
+    midpoints: [
+      [50, 0],
+      [100, 50],
+      [50, 50]
+    ]
   }
   const setState = jest.fn((updates) => Object.assign(state, updates))
   const callbacks = {
@@ -20,7 +33,13 @@ const setup = () => {
     onUndo: jest.fn(),
     onKeyboardActive: jest.fn()
   }
-  const handler = createKeyboardHandler({ map, getState: () => state, setState, snap: null, ...callbacks })
+  const handler = createKeyboardHandler({
+    map,
+    getState: () => state,
+    setState,
+    snap: null,
+    ...callbacks
+  })
   liveHandlers.push(handler)
   return { map, state, setState, handler, ...callbacks }
 }
@@ -31,14 +50,17 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-const key = (type, props) => window.dispatchEvent(new KeyboardEvent(type, { cancelable: true, ...props }))
+const key = (type, props) =>
+  window.dispatchEvent(new KeyboardEvent(type, { cancelable: true, ...props }))
 
 test('nudgeByDelta (exposed for MapControls) moves the selected vertex and reports it via onVertexMoved', () => {
   const { state, handler, onVertexMoved } = setup()
   Object.assign(state, { selectedVertexIndex: 1, selectedVertexType: 'vertex' })
   handler.nudgeByDelta(1, 0, true)
   expect(state.vertices[1]).not.toEqual([100, 0])
-  expect(onVertexMoved).toHaveBeenCalledWith(expect.objectContaining({ vertexIndex: 1 }))
+  expect(onVertexMoved).toHaveBeenCalledWith(
+    expect.objectContaining({ vertexIndex: 1 })
+  )
 })
 
 test('Space selects the vertex or midpoint nearest the crosshair, only when nothing is selected', () => {
@@ -58,8 +80,16 @@ test('Space selects a midpoint when it is the handle nearest the crosshair', () 
     olFeature: polygonFeature(RING),
     selectedVertexIndex: -1,
     selectedVertexType: null,
-    vertices: [[0, 0], [100, 0], [100, 100]],
-    midpoints: [[50, 0], [100, 50], [50, 50]]
+    vertices: [
+      [0, 0],
+      [100, 0],
+      [100, 100]
+    ],
+    midpoints: [
+      [50, 0],
+      [100, 50],
+      [50, 50]
+    ]
   }
   const setState = jest.fn((updates) => Object.assign(state, updates))
   const handler = createKeyboardHandler({
@@ -96,7 +126,10 @@ test('Alt+Arrow with nothing selected navigates relative to the crosshair', () =
 
 test('Alt+Arrow can land the selection on a vertex', () => {
   const { state } = setup()
-  Object.assign(state, { selectedVertexIndex: 4, selectedVertexType: 'midpoint' }) // midpoint [100, 50]
+  Object.assign(state, {
+    selectedVertexIndex: 4,
+    selectedVertexType: 'midpoint'
+  }) // midpoint [100, 50]
   key('keydown', { key: 'ArrowUp', altKey: true })
   expect(state.selectedVertexIndex).toBe(1) // vertex [100, 0] directly above
   expect(state.selectedVertexType).toBe('vertex')
@@ -110,7 +143,10 @@ test('a plain arrow nudges the selected vertex, and keyup commits a single move 
   expect(state.vertices[1]).toEqual([110, 0])
 
   key('keyup', { key: 'ArrowRight' })
-  expect(onVertexMoved).toHaveBeenCalledWith({ vertexIndex: 1, previousCoord: [100, 0] })
+  expect(onVertexMoved).toHaveBeenCalledWith({
+    vertexIndex: 1,
+    previousCoord: [100, 0]
+  })
   key('keyup', { key: 'ArrowRight' }) // no pending move — not committed twice
   expect(onVertexMoved).toHaveBeenCalledTimes(1)
 })
@@ -121,14 +157,26 @@ test('a plain arrow nudges the selected vertex, and keyup commits a single move 
 // leaves the indicator correctly reflecting reality; keyup must leave it alone (mirrors the ML
 // adapter, which never hides its own indicator on keyup either).
 test('keyup does not hide the snap indicator', () => {
-  const snap = { apply: jest.fn((c) => c), hideIndicator: jest.fn(), snapRadius: 12 }
+  const snap = {
+    apply: jest.fn((c) => c),
+    hideIndicator: jest.fn(),
+    snapRadius: 12
+  }
   const map = createFakeMap({ center: [98, 98] })
   const state = {
     olFeature: polygonFeature(RING),
     selectedVertexIndex: 1,
     selectedVertexType: 'vertex',
-    vertices: [[0, 0], [100, 0], [100, 100]],
-    midpoints: [[50, 0], [100, 50], [50, 50]]
+    vertices: [
+      [0, 0],
+      [100, 0],
+      [100, 100]
+    ],
+    midpoints: [
+      [50, 0],
+      [100, 50],
+      [50, 50]
+    ]
   }
   const setState = jest.fn((updates) => Object.assign(state, updates))
   const handler = createKeyboardHandler({
@@ -159,7 +207,10 @@ test('Escape clears the selection and any pending nudge', () => {
   Object.assign(state, { selectedVertexIndex: 1, selectedVertexType: 'vertex' })
   key('keydown', { key: 'ArrowRight' })
   key('keydown', { key: 'Escape' })
-  expect(setState).toHaveBeenLastCalledWith({ selectedVertexIndex: -1, selectedVertexType: null })
+  expect(setState).toHaveBeenLastCalledWith({
+    selectedVertexIndex: -1,
+    selectedVertexType: null
+  })
   key('keyup', { key: 'ArrowRight' })
   expect(onVertexMoved).not.toHaveBeenCalled()
 })
@@ -181,7 +232,12 @@ test('Delete deletes, ctrl/cmd+z undoes — but not while typing in an input ins
 test('Alt+Enter keyup stops propagation while a vertex is selected — never reaches the app-wide "highlight label at center" shortcut', () => {
   const { state } = setup()
   state.selectedVertexIndex = 1
-  const event = new KeyboardEvent('keyup', { key: 'Enter', altKey: true, cancelable: true, bubbles: true })
+  const event = new KeyboardEvent('keyup', {
+    key: 'Enter',
+    altKey: true,
+    cancelable: true,
+    bubbles: true
+  })
   const stopSpy = jest.spyOn(event, 'stopPropagation')
   window.dispatchEvent(event)
   expect(stopSpy).toHaveBeenCalled()
@@ -190,7 +246,12 @@ test('Alt+Enter keyup stops propagation while a vertex is selected — never rea
 test('Alt+Arrow keyup stops propagation too, while a vertex is selected — never reaches the app-wide "highlight next label" shortcut', () => {
   const { state } = setup()
   state.selectedVertexIndex = 1
-  const event = new KeyboardEvent('keyup', { key: 'ArrowRight', altKey: true, cancelable: true, bubbles: true })
+  const event = new KeyboardEvent('keyup', {
+    key: 'ArrowRight',
+    altKey: true,
+    cancelable: true,
+    bubbles: true
+  })
   const stopSpy = jest.spyOn(event, 'stopPropagation')
   window.dispatchEvent(event)
   expect(stopSpy).toHaveBeenCalled()
@@ -198,8 +259,18 @@ test('Alt+Arrow keyup stops propagation too, while a vertex is selected — neve
 
 test('leaves Alt+Enter/Alt+Arrow alone with nothing selected — no local meaning to protect, so map-label selection still works', () => {
   setup() // default state.selectedVertexIndex is -1 — nothing selected
-  const enterEvent = new KeyboardEvent('keyup', { key: 'Enter', altKey: true, cancelable: true, bubbles: true })
-  const arrowEvent = new KeyboardEvent('keyup', { key: 'ArrowRight', altKey: true, cancelable: true, bubbles: true })
+  const enterEvent = new KeyboardEvent('keyup', {
+    key: 'Enter',
+    altKey: true,
+    cancelable: true,
+    bubbles: true
+  })
+  const arrowEvent = new KeyboardEvent('keyup', {
+    key: 'ArrowRight',
+    altKey: true,
+    cancelable: true,
+    bubbles: true
+  })
   const enterSpy = jest.spyOn(enterEvent, 'stopPropagation')
   const arrowSpy = jest.spyOn(arrowEvent, 'stopPropagation')
   window.dispatchEvent(enterEvent)
@@ -210,7 +281,12 @@ test('leaves Alt+Enter/Alt+Arrow alone with nothing selected — no local meanin
 
 test('a plain Enter keyup (no Alt) is left alone', () => {
   setup()
-  const event = new KeyboardEvent('keyup', { key: 'Enter', altKey: false, cancelable: true, bubbles: true })
+  const event = new KeyboardEvent('keyup', {
+    key: 'Enter',
+    altKey: false,
+    cancelable: true,
+    bubbles: true
+  })
   const stopSpy = jest.spyOn(event, 'stopPropagation')
   window.dispatchEvent(event)
   expect(stopSpy).not.toHaveBeenCalled()

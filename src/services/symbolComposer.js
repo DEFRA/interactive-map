@@ -1,5 +1,9 @@
 import {
-  HALO_STROKE_WIDTH, SELECTED_RING_STROKE_WIDTH, ACTIVE_RING_STROKE_WIDTH, SYMBOL_PADDING, DEFAULT_SYMBOL_ANCHOR
+  HALO_STROKE_WIDTH,
+  SELECTED_RING_STROKE_WIDTH,
+  ACTIVE_RING_STROKE_WIDTH,
+  SYMBOL_PADDING,
+  DEFAULT_SYMBOL_ANCHOR
 } from '../config/symbolConfig.js'
 import { getPathBounds } from '../utils/pathBounds.js'
 import { logger } from './logger.js'
@@ -38,7 +42,10 @@ const ANCHOR_LENGTH = 2
  * @param {unknown} anchor
  * @returns {anchor is number[]}
  */
-const isValidAnchor = (anchor) => Array.isArray(anchor) && anchor.length === ANCHOR_LENGTH && anchor.every(Number.isFinite)
+const isValidAnchor = (anchor) =>
+  Array.isArray(anchor) &&
+  anchor.length === ANCHOR_LENGTH &&
+  anchor.every(Number.isFinite)
 
 // Built-in (path-based) shapes, composed per scale: symbolDef → Map(scale → sized def)
 /** @type {WeakMap<PathSymbolDef, Map<number, SizedPathSymbolDef>>} */
@@ -65,7 +72,9 @@ export const composeSymbolDef = (symbolDef, scale) => {
   }
   const [boundsX, boundsY, boundsWidth, boundsHeight] = symbolDef.bounds
   const width = roundUpToStep(boundsWidth * scale + SYMBOL_PADDING * BOTH_SIDES)
-  const height = roundUpToStep(boundsHeight * scale + SYMBOL_PADDING * BOTH_SIDES)
+  const height = roundUpToStep(
+    boundsHeight * scale + SYMBOL_PADDING * BOTH_SIDES
+  )
   const offsetX = (width - boundsWidth * scale) * HALF
   const offsetY = (height - boundsHeight * scale) * HALF
   const [anchorX, anchorY] = symbolDef.anchorPoint
@@ -74,7 +83,10 @@ export const composeSymbolDef = (symbolDef, scale) => {
     ...symbolDef,
     scale,
     viewBox: `0 0 ${width} ${height}`,
-    anchor: [((anchorX - boundsX) * scale + offsetX) / width, ((anchorY - boundsY) * scale + offsetY) / height],
+    anchor: [
+      ((anchorX - boundsX) * scale + offsetX) / width,
+      ((anchorY - boundsY) * scale + offsetY) / height
+    ],
     // The body's own box within the viewBox — what a symbolAnchor override is a fraction of
     bodyBox: [offsetX, offsetY, boundsWidth * scale, boundsHeight * scale],
     transform: `translate(${round3(offsetX)}, ${round3(offsetY)}) scale(${scale}) translate(${-boundsX}, ${-boundsY})`
@@ -101,7 +113,9 @@ export const applyAnchorOverride = (sizedDef, anchor) => {
     const reportKey = JSON.stringify(anchor)
     if (!reportedAnchors.has(reportKey)) {
       reportedAnchors.add(reportKey)
-      logger.warn(`Invalid symbolAnchor ${reportKey} — expected [x, y] numbers. Using the symbol's own anchor.`)
+      logger.warn(
+        `Invalid symbolAnchor ${reportKey} — expected [x, y] numbers. Using the symbol's own anchor.`
+      )
     }
     return sizedDef
   }
@@ -109,8 +123,14 @@ export const applyAnchorOverride = (sizedDef, anchor) => {
     return { ...sizedDef, anchor }
   }
   const [bodyX, bodyY, bodyWidth, bodyHeight] = sizedDef.bodyBox
-  const [,, width, height] = sizedDef.viewBox.split(' ').map(Number)
-  return { ...sizedDef, anchor: [(bodyX + anchor[0] * bodyWidth) / width, (bodyY + anchor[1] * bodyHeight) / height] }
+  const [, , width, height] = sizedDef.viewBox.split(' ').map(Number)
+  return {
+    ...sizedDef,
+    anchor: [
+      (bodyX + anchor[0] * bodyWidth) / width,
+      (bodyY + anchor[1] * bodyHeight) / height
+    ]
+  }
 }
 
 /**
@@ -127,8 +147,15 @@ export const scaleSvgSymbolDef = (symbolDef, viewBox, scale) => {
   if (scale === 1) {
     return { ...anchored, viewBox }
   }
-  const scaledViewBox = viewBox.split(' ').map((value) => round3(Number(value) * scale)).join(' ')
-  return { ...anchored, viewBox: scaledViewBox, svg: `<g transform="scale(${scale})">${symbolDef.svg}</g>` }
+  const scaledViewBox = viewBox
+    .split(' ')
+    .map((value) => round3(Number(value) * scale))
+    .join(' ')
+  return {
+    ...anchored,
+    viewBox: scaledViewBox,
+    svg: `<g transform="scale(${scale})">${symbolDef.svg}</g>`
+  }
 }
 
 // graphic path → transform that centres it and, if bigger than 16×16, shrinks it to fit
@@ -149,19 +176,29 @@ const graphicFitCache = new Map()
 export const getGraphicTransform = (graphic, centreX, centreY) => {
   let fit = graphicFitCache.get(graphic)
   if (!fit) {
-    fit = { scale: 1, graphicCentreX: GRAPHIC_SIZE * HALF, graphicCentreY: GRAPHIC_SIZE * HALF }
+    fit = {
+      scale: 1,
+      graphicCentreX: GRAPHIC_SIZE * HALF,
+      graphicCentreY: GRAPHIC_SIZE * HALF
+    }
     if (graphic) {
       try {
-        const [graphicX, graphicY, graphicWidth, graphicHeight] = getPathBounds(graphic)
+        const [graphicX, graphicY, graphicWidth, graphicHeight] =
+          getPathBounds(graphic)
         fit = {
-          scale: Math.min(1, GRAPHIC_SIZE / Math.max(graphicWidth, graphicHeight, Number.EPSILON)),
+          scale: Math.min(
+            1,
+            GRAPHIC_SIZE / Math.max(graphicWidth, graphicHeight, Number.EPSILON)
+          ),
           graphicCentreX: graphicX + graphicWidth * HALF,
           graphicCentreY: graphicY + graphicHeight * HALF
         }
       } catch (error) {
         // getPathBounds throws an Error for path data it can't parse
         const { message } = /** @type {Error} */ (error)
-        logger.warn(`Symbol graphic could not be measured, so it isn't centred — ${message}`)
+        logger.warn(
+          `Symbol graphic could not be measured, so it isn't centred — ${message}`
+        )
       }
     }
     graphicFitCache.set(graphic, fit)
@@ -182,7 +219,12 @@ const hasColor = (color) => !!color && color !== 'none'
  * @returns {string}
  */
 export const renderComposed = (sizedDef, values) => {
-  const { path, scale, transform, graphicCentre: [centreX, centreY] } = sizedDef
+  const {
+    path,
+    scale,
+    transform,
+    graphicCentre: [centreX, centreY]
+  } = sizedDef
   /**
    * @param {string} color
    * @param {number} strokeWidth
@@ -190,8 +232,12 @@ export const renderComposed = (sizedDef, values) => {
   const ring = (color, strokeWidth) =>
     `<path d="${path}" fill="none" stroke="${color}" stroke-width="${round3(strokeWidth / scale)}" stroke-linejoin="round"/>`
   const layers = [
-    hasColor(values.activeColor) ? ring(values.activeColor, ACTIVE_RING_STROKE_WIDTH) : '',
-    hasColor(values.selectedColor) ? ring(values.selectedColor, SELECTED_RING_STROKE_WIDTH) : '',
+    hasColor(values.activeColor)
+      ? ring(values.activeColor, ACTIVE_RING_STROKE_WIDTH)
+      : '',
+    hasColor(values.selectedColor)
+      ? ring(values.selectedColor, SELECTED_RING_STROKE_WIDTH)
+      : '',
     `<path d="${path}" fill="${values.backgroundColor}" stroke="${values.haloColor}" stroke-width="${round3(HALO_STROKE_WIDTH / scale)}" stroke-linejoin="round" paint-order="stroke fill"/>`,
     `<g transform="${getGraphicTransform(values.graphic, centreX, centreY)}"><path d="${values.graphic}" fill="${values.foregroundColor}"/></g>`
   ]
@@ -205,7 +251,8 @@ export const renderComposed = (sizedDef, values) => {
  * @param {Record<string, string>} values
  * @returns {string}
  */
-export const renderTemplate = (svgString, values) => Object.entries(values).reduce(
-  (svg, [token, value]) => svg.replaceAll(`{{${token}}}`, value),
-  svgString
-)
+export const renderTemplate = (svgString, values) =>
+  Object.entries(values).reduce(
+    (svg, [token, value]) => svg.replaceAll(`{{${token}}}`, value),
+    svgString
+  )

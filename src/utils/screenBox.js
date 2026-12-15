@@ -28,12 +28,20 @@ const getFlatBounds = (bounds) => {
  */
 export const getScreenBox = (bounds, mapToScreen, scale = 1) => {
   const [west, south, east, north] = getFlatBounds(bounds)
-  const corners = /** @type {Array<[number, number]>} */ (
-    [[west, south], [west, north], [east, south], [east, north]]
-  ).map(mapToScreen)
-  const xs = corners.map(point => point.x * scale)
-  const ys = corners.map(point => point.y * scale)
-  return { left: Math.min(...xs), top: Math.min(...ys), right: Math.max(...xs), bottom: Math.max(...ys) }
+  const corners = /** @type {Array<[number, number]>} */ ([
+    [west, south],
+    [west, north],
+    [east, south],
+    [east, north]
+  ]).map(mapToScreen)
+  const xs = corners.map((point) => point.x * scale)
+  const ys = corners.map((point) => point.y * scale)
+  return {
+    left: Math.min(...xs),
+    top: Math.min(...ys),
+    right: Math.max(...xs),
+    bottom: Math.max(...ys)
+  }
 }
 
 /**
@@ -56,7 +64,10 @@ export const getRelativeBox = (rect, origin) => ({
  * @param {ScreenBox} box
  * @returns {[number, number]} `[x, y]`
  */
-export const getBoxCenter = (box) => [(box.left + box.right) / 2, (box.top + box.bottom) / 2]
+export const getBoxCenter = (box) => [
+  (box.left + box.right) / 2,
+  (box.top + box.bottom) / 2
+]
 
 /**
  * Whether `box` lies entirely within `area`. Touching an edge counts as inside.
@@ -66,7 +77,10 @@ export const getBoxCenter = (box) => [(box.left + box.right) / 2, (box.top + box
  * @returns {boolean}
  */
 export const isInside = (box, area) =>
-  box.left >= area.left && box.right <= area.right && box.top >= area.top && box.bottom <= area.bottom
+  box.left >= area.left &&
+  box.right <= area.right &&
+  box.top >= area.top &&
+  box.bottom <= area.bottom
 
 /**
  * Whether two boxes overlap. Boxes that only touch at an edge don't.
@@ -76,4 +90,7 @@ export const isInside = (box, area) =>
  * @returns {boolean}
  */
 export const isOverlapping = (box, area) =>
-  box.left < area.right && box.right > area.left && box.top < area.bottom && box.bottom > area.top
+  box.left < area.right &&
+  box.right > area.left &&
+  box.top < area.bottom &&
+  box.bottom > area.top

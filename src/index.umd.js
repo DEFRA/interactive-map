@@ -29,7 +29,9 @@ import InteractiveMap from './index.js'
  */
 
 // The globals are set below, before they are read
-const g = /** @type {typeof globalThis & UmdGlobals} */ (typeof window === 'undefined' ? globalThis : window)
+const g = /** @type {typeof globalThis & UmdGlobals} */ (
+  typeof window === 'undefined' ? globalThis : window
+)
 
 // Create `defra` namespace if missing
 g.defra = g.defra || {}
@@ -52,10 +54,10 @@ if (!g.preactCompat.default) {
 if (!g.preactCompat.createRoot) {
   g.preactCompat.createRoot = function (container) {
     return {
-      render (vnode) {
+      render(vnode) {
         g.preactCompat.render(vnode, container)
       },
-      unmount () {
+      unmount() {
         g.preactCompat.render(null, container)
       }
     }

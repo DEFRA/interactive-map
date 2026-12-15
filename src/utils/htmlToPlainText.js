@@ -11,7 +11,7 @@ export const htmlToPlainText = (htmlString) => {
 
   // Find all elements with aria-hidden="true" and remove them from the DOM
   const hiddenElements = doc.querySelectorAll('[aria-hidden="true"]')
-  hiddenElements.forEach(el => el.remove())
+  hiddenElements.forEach((el) => el.remove())
 
   // Now textContent will completely ignore anything that was inside those elements
   return doc.body.textContent.replace(/\s{2,}/g, ' ').trim()

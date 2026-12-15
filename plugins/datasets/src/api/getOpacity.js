@@ -13,7 +13,10 @@ import { logger } from '../../../../src/services/logger.js'
  * @param {DatasetScope} [scope] - The dataset or sublayer. Leave it out to get the global opacity.
  * @returns {number | null} The opacity, or `null` if the dataset or sublayer isn't found.
  */
-export const getOpacity = ({ pluginState: { globals, datasetRegistry } }, scope = {}) => {
+export const getOpacity = (
+  { pluginState: { globals, datasetRegistry } },
+  scope = {}
+) => {
   const { datasetId, sublayerId } = scope
   const fullId = sublayerId ? `${datasetId}-${sublayerId}` : datasetId
   if (fullId) {

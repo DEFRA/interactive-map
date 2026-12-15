@@ -9,13 +9,25 @@ import { EVENTS } from '../config/events.js'
 
 // Each call returns a class that records the provider factory it was given
 jest.mock('./createEngineMap.js', () => ({
-  createEngineMap: jest.fn((createProvider) => class EngineMap {
-    static createProvider = createProvider
-  })
+  createEngineMap: jest.fn(
+    (createProvider) =>
+      class EngineMap {
+        static createProvider = createProvider
+      }
+  )
 }))
-jest.mock('../../providers/maplibre/src/index.js', () => ({ __esModule: true, default: jest.fn() }))
-jest.mock('../../providers/openlayers/src/index.js', () => ({ __esModule: true, default: jest.fn() }))
-jest.mock('../../providers/esri/src/index.js', () => ({ __esModule: true, default: jest.fn() }))
+jest.mock('../../providers/maplibre/src/index.js', () => ({
+  __esModule: true,
+  default: jest.fn()
+}))
+jest.mock('../../providers/openlayers/src/index.js', () => ({
+  __esModule: true,
+  default: jest.fn()
+}))
+jest.mock('../../providers/esri/src/index.js', () => ({
+  __esModule: true,
+  default: jest.fn()
+}))
 
 describe.each([
   ['maplibre', maplibre, createMapLibreProvider],
@@ -25,7 +37,11 @@ describe.each([
   test("exports an InteractiveMap that creates the engine's provider", () => {
     expect(createEngineMap).toHaveBeenCalledWith(createProvider)
     expect(entry.default.createProvider).toBe(createProvider)
-    expect(Object.getPrototypeOf(entry.default)).toBe(createEngineMap.mock.results.find(({ value }) => value.createProvider === createProvider).value)
+    expect(Object.getPrototypeOf(entry.default)).toBe(
+      createEngineMap.mock.results.find(
+        ({ value }) => value.createProvider === createProvider
+      ).value
+    )
     expect(entry.InteractiveMap).toBe(entry.default)
   })
 

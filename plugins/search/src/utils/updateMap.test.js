@@ -29,11 +29,9 @@ describe('updateMap', () => {
     })
 
     expect(mapProvider.fitToBounds).toHaveBeenCalledWith(bounds)
-    expect(markers.add).toHaveBeenCalledWith(
-      'search',
-      point,
-      { backgroundColor: 'red' }
-    )
+    expect(markers.add).toHaveBeenCalledWith('search', point, {
+      backgroundColor: 'red'
+    })
   })
 
   it('fits the map to bounds and does not add a marker when showMarker is false', () => {

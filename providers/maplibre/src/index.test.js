@@ -7,15 +7,25 @@ import { logger } from '../../../src/services/logger.js'
 import { registerBngProjection } from './utils/bngProjection.js'
 
 jest.mock('./utils/detectWebgl.js', () => ({ getWebGL: jest.fn() }))
-jest.mock('./utils/detectModuleWorker.js', () => ({ supportsModuleWorkers: jest.fn() }))
+jest.mock('./utils/detectModuleWorker.js', () => ({
+  supportsModuleWorkers: jest.fn()
+}))
 jest.mock('./utils/workerUrl.js', () => ({
-  getWorkerUrl: (version) => `http://localhost/maplibre-gl-worker.mjs?v=${version}`,
+  getWorkerUrl: (version) =>
+    `http://localhost/maplibre-gl-worker.mjs?v=${version}`,
   isUnbundledWorkerUrl: jest.fn(() => false)
 }))
-jest.mock('../../../src/services/logger.js', () => ({ logger: { error: jest.fn(), warn: jest.fn() } }))
-jest.mock('maplibre-gl', () => ({ getVersion: () => '6.0.0', setWorkerUrl: jest.fn() }))
+jest.mock('../../../src/services/logger.js', () => ({
+  logger: { error: jest.fn(), warn: jest.fn() }
+}))
+jest.mock('maplibre-gl', () => ({
+  getVersion: () => '6.0.0',
+  setWorkerUrl: jest.fn()
+}))
 jest.mock('./maplibreProvider.js', () => ({ default: class MockProvider {} }))
-jest.mock('./utils/bngProjection.js', () => ({ registerBngProjection: jest.fn(() => Promise.resolve('bng projection')) }))
+jest.mock('./utils/bngProjection.js', () => ({
+  registerBngProjection: jest.fn(() => Promise.resolve('bng projection'))
+}))
 
 describe('createMapLibreProvider', () => {
   beforeEach(() => {
@@ -70,7 +80,9 @@ describe('createMapLibreProvider', () => {
     try {
       const result = createMapLibreProvider().checkDeviceCapabilities()
       expect(result.isSupported).toBe(false)
-      expect(result.error).toBe('Browser does not support the JavaScript features MapLibre requires')
+      expect(result.error).toBe(
+        'Browser does not support the JavaScript features MapLibre requires'
+      )
     } finally {
       Intl.supportedValuesOf = restoreSupportedValuesOf
     }
@@ -78,12 +90,16 @@ describe('createMapLibreProvider', () => {
 
   test('checkDeviceCapabilities: no RegExp lookbehind → isSupported false', () => {
     const NativeRegExp = globalThis.RegExp
-    globalThis.RegExp = function () { throw new SyntaxError('Invalid regular expression') }
+    globalThis.RegExp = function () {
+      throw new SyntaxError('Invalid regular expression')
+    }
 
     try {
       const result = createMapLibreProvider().checkDeviceCapabilities()
       expect(result.isSupported).toBe(false)
-      expect(result.error).toBe('Browser does not support the JavaScript features MapLibre requires')
+      expect(result.error).toBe(
+        'Browser does not support the JavaScript features MapLibre requires'
+      )
     } finally {
       globalThis.RegExp = NativeRegExp
     }
@@ -117,34 +133,55 @@ describe('createMapLibreProvider', () => {
   })
 
   test('load registers the British National Grid projection for an EPSG:27700 map', async () => {
-    const { mapProviderConfig } = await createMapLibreProvider({ crs: 'EPSG:27700' }).load()
+    const { mapProviderConfig } = await createMapLibreProvider({
+      crs: 'EPSG:27700'
+    }).load()
 
-    expect(mapProviderConfig).toEqual({ crs: 'EPSG:27700', crsProjection: 'bng projection' })
+    expect(mapProviderConfig).toEqual({
+      crs: 'EPSG:27700',
+      crsProjection: 'bng projection'
+    })
   })
 
-  test('load warns about a crs MapLibre doesn\'t support, and uses EPSG:4326', async () => {
-    const { mapProviderConfig } = await createMapLibreProvider({ crs: 'EPSG:3857' }).load()
+  test("load warns about a crs MapLibre doesn't support, and uses EPSG:4326", async () => {
+    const { mapProviderConfig } = await createMapLibreProvider({
+      crs: 'EPSG:3857'
+    }).load()
 
-    expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining("doesn't support the crs 'EPSG:3857'"))
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.stringContaining("doesn't support the crs 'EPSG:3857'")
+    )
     expect(mapProviderConfig).toEqual({ crs: 'EPSG:4326', crsProjection: null })
   })
 
   test('load passes crsWorkerUrl to the British National Grid registration', async () => {
-    await createMapLibreProvider({ crs: 'EPSG:27700', crsWorkerUrl: '/assets/bngTransform.mjs' }).load()
+    await createMapLibreProvider({
+      crs: 'EPSG:27700',
+      crsWorkerUrl: '/assets/bngTransform.mjs'
+    }).load()
 
-    expect(registerBngProjection).toHaveBeenCalledWith(expect.anything(), '/assets/bngTransform.mjs')
+    expect(registerBngProjection).toHaveBeenCalledWith(
+      expect.anything(),
+      '/assets/bngTransform.mjs'
+    )
   })
 
   test('load sets the configured workerUrl when provided', async () => {
-    await createMapLibreProvider({ workerUrl: '/assets/maplibre-gl-worker.mjs' }).load()
+    await createMapLibreProvider({
+      workerUrl: '/assets/maplibre-gl-worker.mjs'
+    }).load()
 
-    expect(maplibreGl.setWorkerUrl).toHaveBeenCalledWith('/assets/maplibre-gl-worker.mjs')
+    expect(maplibreGl.setWorkerUrl).toHaveBeenCalledWith(
+      '/assets/maplibre-gl-worker.mjs'
+    )
   })
 
   test('load sets the bundled worker URL when workerUrl is not provided', async () => {
     await createMapLibreProvider().load()
 
-    expect(maplibreGl.setWorkerUrl).toHaveBeenCalledWith('http://localhost/maplibre-gl-worker.mjs?v=6.0.0')
+    expect(maplibreGl.setWorkerUrl).toHaveBeenCalledWith(
+      'http://localhost/maplibre-gl-worker.mjs?v=6.0.0'
+    )
   })
 
   test("load explains how to set workerUrl when the build didn't include the worker", async () => {
@@ -152,12 +189,16 @@ describe('createMapLibreProvider', () => {
 
     await createMapLibreProvider().load()
 
-    expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('workerUrl'))
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.stringContaining('workerUrl')
+    )
     expect(maplibreGl.setWorkerUrl).toHaveBeenCalled()
   })
 
   test('load does not check the worker URL when workerUrl is provided', async () => {
-    await createMapLibreProvider({ workerUrl: '/assets/maplibre-gl-worker.mjs' }).load()
+    await createMapLibreProvider({
+      workerUrl: '/assets/maplibre-gl-worker.mjs'
+    }).load()
 
     expect(isUnbundledWorkerUrl).not.toHaveBeenCalled()
     expect(logger.error).not.toHaveBeenCalled()

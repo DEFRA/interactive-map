@@ -45,7 +45,7 @@ import { EVENTS as events } from '../../config/events.js'
  * @param {Object} options
  * @param {EventBus} options.eventBus
  */
-export function createSpatialListRegistry ({ eventBus }) {
+export function createSpatialListRegistry({ eventBus }) {
   /** @type {Map<string, Required<SpatialListItemProvider>>} */
   const providers = new Map() // pluginId -> { getItems, exclusive }
   /** @type {string | null} */
@@ -60,7 +60,9 @@ export function createSpatialListRegistry ({ eventBus }) {
     /** @type {boolean | undefined} */
     let focusable
 
-    const exclusiveProvider = exclusiveOwner ? providers.get(exclusiveOwner) : undefined
+    const exclusiveProvider = exclusiveOwner
+      ? providers.get(exclusiveOwner)
+      : undefined
     if (exclusiveProvider) {
       const result = exclusiveProvider.getItems() ?? {}
       items = result.items ?? []
@@ -71,7 +73,9 @@ export function createSpatialListRegistry ({ eventBus }) {
       // Exclusive-capable providers only ever contribute while actually holding the
       // claim (the branch above) — not just whenever nobody happens to hold it.
       providers.forEach((provider) => {
-        if (provider.exclusive) { return }
+        if (provider.exclusive) {
+          return
+        }
         const result = provider.getItems() ?? {}
         items = items.concat(result.items ?? [])
         multiselectable = multiselectable || !!result.multiselectable
@@ -84,20 +88,25 @@ export function createSpatialListRegistry ({ eventBus }) {
       })
     }
 
-    eventBus.emit(events.MAP_SET_SPATIAL_LIST, { items, multiselectable, label, focusable })
+    eventBus.emit(events.MAP_SET_SPATIAL_LIST, {
+      items,
+      multiselectable,
+      label,
+      focusable
+    })
   }
 
   /**
    * @param {string} pluginId
    * @param {SpatialListItemProvider} provider
    */
-  function registerItemProvider (pluginId, { getItems, exclusive = false }) {
+  function registerItemProvider(pluginId, { getItems, exclusive = false }) {
     providers.set(pluginId, { getItems, exclusive })
     recompute()
   }
 
   /** @param {string} pluginId */
-  function unregisterItemProvider (pluginId) {
+  function unregisterItemProvider(pluginId) {
     providers.delete(pluginId)
     if (exclusiveOwner === pluginId) {
       exclusiveOwner = null
@@ -110,13 +119,13 @@ export function createSpatialListRegistry ({ eventBus }) {
   // exactly two — only one exclusive claim can be held at a time, and holding it
   // means every other registered provider is ignored until it's released.
   /** @param {string} pluginId */
-  function claimExclusive (pluginId) {
+  function claimExclusive(pluginId) {
     exclusiveOwner = pluginId
     recompute()
   }
 
   /** @param {string} pluginId */
-  function releaseExclusive (pluginId) {
+  function releaseExclusive(pluginId) {
     if (exclusiveOwner === pluginId) {
       exclusiveOwner = null
       recompute()
@@ -124,15 +133,19 @@ export function createSpatialListRegistry ({ eventBus }) {
   }
 
   /** @param {string} pluginId */
-  function notifyItemsChanged (pluginId) {
-    if (!providers.has(pluginId)) { return }
+  function notifyItemsChanged(pluginId) {
+    if (!providers.has(pluginId)) {
+      return
+    }
     // If someone else holds the exclusive claim, this provider isn't feeding the
     // list right now regardless of what changed for it — nothing to recompute.
-    if (exclusiveOwner && exclusiveOwner !== pluginId) { return }
+    if (exclusiveOwner && exclusiveOwner !== pluginId) {
+      return
+    }
     recompute()
   }
 
-  function clear () {
+  function clear() {
     providers.clear()
     exclusiveOwner = null
   }

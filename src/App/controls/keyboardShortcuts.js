@@ -43,7 +43,8 @@ export const coreShortcuts = [
   {
     id: 'nudgeMap',
     title: 'Nudge map',
-    command: '<kbd>Shift</kbd> + <kbd>←</kbd>, <kbd>↑</kbd>, <kbd>→</kbd> or <kbd>↓</kbd>',
+    command:
+      '<kbd>Shift</kbd> + <kbd>←</kbd>, <kbd>↑</kbd>, <kbd>→</kbd> or <kbd>↓</kbd>',
     enabled: false
   },
   {

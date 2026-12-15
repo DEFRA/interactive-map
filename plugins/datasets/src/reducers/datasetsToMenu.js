@@ -13,14 +13,15 @@ export const datasetsToMenu = (state) => {
   const { datasets = [] } = state
   /** @type {DatasetsMenuGroup[]} */
   const menu = []
-  const datasetsForMenu = datasets.filter(dataset =>
-    dataset.showInMenu || dataset.sublayers?.some(s => s.showInMenu)
+  const datasetsForMenu = datasets.filter(
+    (dataset) =>
+      dataset.showInMenu || dataset.sublayers?.some((s) => s.showInMenu)
   )
   /** @type {Map<string, DatasetsMenuGroup>} */
   const groups = new Map()
-  datasetsForMenu.forEach(dataset => {
+  datasetsForMenu.forEach((dataset) => {
     if (dataset.sublayers?.length) {
-      const visibleSublayers = dataset.sublayers.filter(sublayer =>
+      const visibleSublayers = dataset.sublayers.filter((sublayer) =>
         dataset.showInMenu ? sublayer.showInMenu !== false : sublayer.showInMenu
       )
       if (dataset.showInMenu === false && !visibleSublayers.length) {
@@ -32,7 +33,7 @@ export const datasetsToMenu = (state) => {
         groupLabel: dataset.label,
         visibleWhen: true,
         type: 'checkbox',
-        items: visibleSublayers.map(sublayer => ({
+        items: visibleSublayers.map((sublayer) => ({
           id: `${dataset.id}-${sublayer.id}`,
           label: sublayer.label
         }))
@@ -98,13 +99,16 @@ export const addDatasetToMenu = (state, dataset) => {
     return state.menu
   }
   // Add the dataset to an existing entry with the same groupLabel, or as a new entry
-  const existingEntry = state.menu.find(entry => entry.groupLabel === datasetMenuEntry.groupLabel)
+  const existingEntry = state.menu.find(
+    (entry) => entry.groupLabel === datasetMenuEntry.groupLabel
+  )
   if (!existingEntry) {
     return [...state.menu, datasetMenuEntry]
   }
-  return state.menu.map(entry => entry === existingEntry
-    ? { ...entry, items: [...entry.items, ...datasetMenuEntry.items] }
-    : entry
+  return state.menu.map((entry) =>
+    entry === existingEntry
+      ? { ...entry, items: [...entry.items, ...datasetMenuEntry.items] }
+      : entry
   )
 }
 
@@ -115,7 +119,9 @@ export const addDatasetToMenu = (state, dataset) => {
  */
 export const removeDatasetsFromMenu = (menu, datasetsToRemove) => {
   return menu.reduce((newMenu, menuGroup) => {
-    const filteredItems = menuGroup.items.filter(item => !datasetsToRemove.includes(item.id))
+    const filteredItems = menuGroup.items.filter(
+      (item) => !datasetsToRemove.includes(item.id)
+    )
     if (filteredItems.length) {
       newMenu.push({ ...menuGroup, items: filteredItems })
     }

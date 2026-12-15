@@ -2,8 +2,15 @@ import { createHarness } from './__helpers__/harness.js'
 import { MAPBOX_DRAW_EVENTS } from '../../drawEvents.js'
 
 describe('keyboardHandlers', () => {
-  const keydown = (ctx, state, key, extra = {}) => ctx.onKeydown(state, { key, preventDefault: jest.fn(), stopPropagation: jest.fn(), ...extra })
-  const keyup = (ctx, state, key) => ctx.onKeyup(state, { key, stopPropagation: jest.fn() })
+  const keydown = (ctx, state, key, extra = {}) =>
+    ctx.onKeydown(state, {
+      key,
+      preventDefault: jest.fn(),
+      stopPropagation: jest.fn(),
+      ...extra
+    })
+  const keyup = (ctx, state, key) =>
+    ctx.onKeyup(state, { key, stopPropagation: jest.fn() })
 
   // isInteractiveElementFocused's own branches are covered by utils/keyboardShortcuts.test.js
   // — this just checks onKeydown/onKeyup actually consult it.
@@ -19,7 +26,11 @@ describe('keyboardHandlers', () => {
 
   test('space prevents the page scrolling — there is nothing to select, the point already is', () => {
     const { ctx, state } = createHarness()
-    const e = { key: ' ', preventDefault: jest.fn(), stopPropagation: jest.fn() }
+    const e = {
+      key: ' ',
+      preventDefault: jest.fn(),
+      stopPropagation: jest.fn()
+    }
     ctx.onKeydown(state, e)
     expect(e.preventDefault).toHaveBeenCalled()
     expect(state.interfaceType).toBe('keyboard')
@@ -50,7 +61,9 @@ describe('keyboardHandlers', () => {
   // Cmd/Ctrl+Z through to handleUndo, and that Alt+arrow and Escape are left unbound here.
   test('Cmd/Ctrl+Z undoes; Alt+arrow and Escape are left unbound', () => {
     const { ctx, state } = createHarness()
-    const moveSpy = jest.spyOn(ctx, 'movePointByKey').mockImplementation(() => {})
+    const moveSpy = jest
+      .spyOn(ctx, 'movePointByKey')
+      .mockImplementation(() => {})
     keydown(ctx, state, 'ArrowRight', { altKey: true })
     expect(moveSpy).toHaveBeenCalled() // Alt is not special-cased — nothing to navigate to
 
@@ -66,14 +79,24 @@ describe('keyboardHandlers', () => {
     const { ctx, state, map } = createHarness()
     state._keyboardMoveStartPosition = [10, 0]
     keyup(ctx, state, 'ArrowRight')
-    expect(map._undoStack.pop()).toMatchObject({ type: 'move_point', vertexIndex: 0, previousPosition: [10, 0] })
+    expect(map._undoStack.pop()).toMatchObject({
+      type: 'move_point',
+      vertexIndex: 0,
+      previousPosition: [10, 0]
+    })
     // The committed move is announced, as a mouse drag's is (draw:updated)
-    expect(map.fire).toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.UPDATE, expect.objectContaining({ action: 'change_coordinates' }))
+    expect(map.fire).toHaveBeenCalledWith(
+      MAPBOX_DRAW_EVENTS.UPDATE,
+      expect.objectContaining({ action: 'change_coordinates' })
+    )
 
     map.fire.mockClear()
     keyup(ctx, state, 'ArrowRight') // no active sequence → no undo
     expect(map._undoStack).toHaveLength(0)
-    expect(map.fire).not.toHaveBeenCalledWith(MAPBOX_DRAW_EVENTS.UPDATE, expect.anything())
+    expect(map.fire).not.toHaveBeenCalledWith(
+      MAPBOX_DRAW_EVENTS.UPDATE,
+      expect.anything()
+    )
 
     const child = document.createElement('button') // focus inside the viewport is non-blocking
     state.container.appendChild(child)

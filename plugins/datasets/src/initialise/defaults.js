@@ -17,22 +17,36 @@ const datasetDefaults = {
 
 // All properties considered style properties — must be provided via dataset.style, not at the top level.
 const STYLE_PROPS = [
-  'stroke', 'strokeWidth', 'strokeDashArray',
-  'fill', 'fillPattern', 'fillPatternSvgContent', 'fillPatternForegroundColor', 'fillPatternBackgroundColor',
-  'opacity', 'symbolDescription',
+  'stroke',
+  'strokeWidth',
+  'strokeDashArray',
+  'fill',
+  'fillPattern',
+  'fillPatternSvgContent',
+  'fillPatternForegroundColor',
+  'fillPatternBackgroundColor',
+  'opacity',
+  'symbolDescription',
   ...SYMBOL_STYLE_KEYS
 ]
 
 // Props that set what a style draws. Their presence, even with an empty value such as
 // `stroke: null` or `fill: 'transparent'`, indicates a custom visual style.
-const VISUAL_STYLE_PROPS = ['stroke', 'fill', 'fillPattern', 'fillPatternSvgContent', 'symbol', 'symbolSvgContent']
+const VISUAL_STYLE_PROPS = [
+  'stroke',
+  'fill',
+  'fillPattern',
+  'fillPatternSvgContent',
+  'symbol',
+  'symbolSvgContent'
+]
 
 /**
  * @param {DatasetDefinitionStyle} style
  * @returns {boolean}
  */
 const hasCustomVisualStyle = (style) =>
-  VISUAL_STYLE_PROPS.some(prop => prop in style)
+  VISUAL_STYLE_PROPS.some((prop) => prop in style)
 
 /**
  * Apply the default style to a style. The default stroke and symbolDescription apply only when
@@ -59,9 +73,23 @@ const applyDatasetDefaultsWithoutFlattening = (dataset) => {
   if (dataset.visible !== true && dataset.visible !== false) {
     dataset.visible = dataset.visibility !== 'hidden'
   }
-  const datasetWithDefaults = { ...datasetDefaults, ...dataset, style: { ...dataset.style } }
-  STYLE_PROPS.forEach(prop => delete /** @type {Record<string, unknown>} */ (datasetWithDefaults)[prop])
+  const datasetWithDefaults = {
+    ...datasetDefaults,
+    ...dataset,
+    style: { ...dataset.style }
+  }
+  STYLE_PROPS.forEach(
+    (prop) =>
+      delete (
+        /** @type {Record<string, unknown>} */ (datasetWithDefaults)[prop]
+      )
+  )
   return datasetWithDefaults
 }
 
-export { datasetDefaults, hasCustomVisualStyle, applyStyleDefaults, applyDatasetDefaultsWithoutFlattening }
+export {
+  datasetDefaults,
+  hasCustomVisualStyle,
+  applyStyleDefaults,
+  applyDatasetDefaultsWithoutFlattening
+}

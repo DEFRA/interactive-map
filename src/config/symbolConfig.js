@@ -18,8 +18,15 @@ export const symbolDefaults = {
 
 /** The named symbol style keys a dataset or draw style can set (see docs/plugins/datasets.md) */
 export const SYMBOL_STYLE_KEYS = [
-  'symbol', 'symbolSvgContent', 'symbolViewBox', 'symbolAnchor', 'symbolSize',
-  'symbolBackgroundColor', 'symbolForegroundColor', 'symbolHaloWidth', 'symbolGraphic'
+  'symbol',
+  'symbolSvgContent',
+  'symbolViewBox',
+  'symbolAnchor',
+  'symbolSize',
+  'symbolBackgroundColor',
+  'symbolForegroundColor',
+  'symbolHaloWidth',
+  'symbolGraphic'
 ]
 
 /**
@@ -49,8 +56,10 @@ export const ACTIVE_STROKE_WIDTH = SELECTED_STROKE_WIDTH * BOTH_SIDES
 // Built-in symbols draw their halo and rings as strokes centred on the body outline, so each
 // stroke is twice the distance its visible edge reaches beyond the body: halo 1, selected ring
 // 1 + 3 = 4, active ring 4 + 3 = 7. A stroke is an exact offset, so rings stay even round corners.
-export const SELECTED_RING_STROKE_WIDTH = HALO_STROKE_WIDTH + SELECTED_STROKE_WIDTH * BOTH_SIDES
-export const ACTIVE_RING_STROKE_WIDTH = SELECTED_RING_STROKE_WIDTH + ACTIVE_STROKE_WIDTH
+export const SELECTED_RING_STROKE_WIDTH =
+  HALO_STROKE_WIDTH + SELECTED_STROKE_WIDTH * BOTH_SIDES
+export const ACTIVE_RING_STROKE_WIDTH =
+  SELECTED_RING_STROKE_WIDTH + ACTIVE_STROKE_WIDTH
 
 const CENTRE = 0.5
 

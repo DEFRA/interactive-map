@@ -25,7 +25,7 @@ const MOVE_THROTTLE_TIME = 10
  * @param {number} [options.zoomOffset] - What to add to an API zoom to get MapLibre's own
  * @returns {{ remove: () => void }}
  */
-export function attachMapEvents ({
+export function attachMapEvents({
   map,
   events,
   eventBus,
@@ -33,7 +33,7 @@ export function attachMapEvents ({
   getZoom,
   getBounds,
   getResolution,
-  fromLngLat = lngLat => lngLat,
+  fromLngLat = (lngLat) => lngLat,
   zoomOffset = 0
 }) {
   /** @type {[keyof MapEventType, (e: never) => void][]} */
@@ -116,22 +116,29 @@ export function attachMapEvents ({
 
   // click
   /** @param {MapMouseEvent} e */
-  const onClick = (e) => emitEvent(events.MAP_CLICK, {
-    point: e.point,
-    coords: fromLngLat([e.lngLat.lng, e.lngLat.lat])
-  })
+  const onClick = (e) =>
+    emitEvent(events.MAP_CLICK, {
+      point: e.point,
+      coords: fromLngLat([e.lngLat.lng, e.lngLat.lat])
+    })
 
   map.on('click', onClick)
   handlers.push(['click', onClick])
   // throttle() returns no cancel(), so remove() would throw on it: a known bug, not fixed here
-  debouncers.push(onMoveEnd, /** @type {{ cancel: () => void } & typeof onMove} */ (onMove), onDataChange)
+  debouncers.push(
+    onMoveEnd,
+    /** @type {{ cancel: () => void } & typeof onMove} */ (onMove),
+    onDataChange
+  )
 
   // Cleanup
   return {
-    remove () {
-      debouncers.forEach(d => d.cancel())
+    remove() {
+      debouncers.forEach((d) => d.cancel())
       // Each handler was registered with map.on() for its own event, so takes that event's type
-      handlers.forEach(([event, fn]) => map.off(event, /** @type {() => void} */ (fn)))
+      handlers.forEach(([event, fn]) =>
+        map.off(event, /** @type {() => void} */ (fn))
+      )
     }
   }
 }

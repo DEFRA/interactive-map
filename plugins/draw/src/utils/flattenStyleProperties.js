@@ -26,7 +26,9 @@ export const flattenStyleProperties = (props) => {
   for (const [key, value] of Object.entries(props)) {
     if (STYLE_PROPS.has(key) && isPlainObject(value)) {
       // Cast: isPlainObject says the value is a plain object
-      const entries = Object.entries(/** @type {Record<string, unknown>} */ (value))
+      const entries = Object.entries(
+        /** @type {Record<string, unknown>} */ (value)
+      )
       if (entries.length > 0) {
         result[key] = entries[0][1]
       }
@@ -68,7 +70,9 @@ export const definedOnly = (properties = /** @type {P} */ ({})) => {
  */
 // A style without an id (MapStyleConfig's id is optional) can't have values of its own
 export const mapStyleIds = (mapState) =>
-  mapState?.mapStyles?.flatMap((mapStyle) => (mapStyle.id ? [mapStyle.id] : [])) ?? []
+  mapState?.mapStyles?.flatMap((mapStyle) =>
+    mapStyle.id ? [mapStyle.id] : []
+  ) ?? []
 
 // A style property, set through setStyle: stroke/fill/strokeWidth, one of their keys for a
 // known map style (see mapStyleIds), or a symbol-family key. A data property such as
@@ -79,8 +83,11 @@ export const mapStyleIds = (mapState) =>
  * @returns {boolean}
  */
 export const isStyleProperty = (key, styleIds = []) =>
-  STYLE_PROPS.has(key) || SYMBOL_KEYS.has(key) ||
-  [...STYLE_PROPS].some((prop) => styleIds.some((styleId) => key === `${prop}${capitalise(styleId)}`))
+  STYLE_PROPS.has(key) ||
+  SYMBOL_KEYS.has(key) ||
+  [...STYLE_PROPS].some((prop) =>
+    styleIds.some((styleId) => key === `${prop}${capitalise(styleId)}`)
+  )
 
 /**
  * The flattened patch for changing a feature's style props. Setting a style prop replaces
@@ -99,10 +106,14 @@ export const toStyleChanges = (existing = {}, changes = {}, styleIds = []) => {
   /** @type {Record<string, undefined>} */
   const removed = {}
   for (const prop of Object.keys(defined)) {
-    if (!STYLE_PROPS.has(prop)) { continue }
+    if (!STYLE_PROPS.has(prop)) {
+      continue
+    }
     for (const styleId of styleIds) {
       const key = `${prop}${capitalise(styleId)}`
-      if (key in existing) { removed[key] = undefined } // NOSONAR — undefined means remove (see setStyle in both adapters); null is a real value to keep
+      if (key in existing) {
+        removed[key] = undefined
+      } // NOSONAR — undefined means remove (see setStyle in both adapters); null is a real value to keep
     }
   }
   return { ...removed, ...flattenStyleProperties(defined) }

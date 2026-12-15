@@ -1,4 +1,11 @@
-import { coordToPixel, pixelToCoord, pixelDist, arrayToPixel, pixelToArray, nudgeCoord } from './olCoords.js'
+import {
+  coordToPixel,
+  pixelToCoord,
+  pixelDist,
+  arrayToPixel,
+  pixelToArray,
+  nudgeCoord
+} from './olCoords.js'
 import { createFakeMap } from '../__helpers__/harness.js'
 
 const map = createFakeMap()

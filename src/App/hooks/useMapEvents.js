@@ -15,7 +15,7 @@ import { useService } from '../store/serviceContext.js'
  * @param {Record<string, EventHandler>} [eventMap={}] - A map of event names to
  *   callback functions.
  */
-export function useMapEvents (eventMap = {}) {
+export function useMapEvents(eventMap = {}) {
   const { mapProvider } = useConfig()
   const { eventBus } = useService()
 

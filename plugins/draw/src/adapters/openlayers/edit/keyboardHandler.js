@@ -65,16 +65,24 @@ const selectNearest = (map, getState, setState) => {
     return
   }
   // The view of a displayed map has a centre
-  const centerPx = coordToPixel(map, /** @type {Coordinate} */ (map.getView().getCenter()))
+  const centerPx = coordToPixel(
+    map,
+    /** @type {Coordinate} */ (map.getView().getCenter())
+  )
   if (!centerPx) {
     return
   }
-  const allPixels = /** @type {ScreenPixel[]} */ ([
-    ...vertices.map(c => coordToPixel(map, c)),
-    ...midpoints.map(c => coordToPixel(map, c))
-  ].filter(Boolean)).map(p => /** @type {[number, number]} */ ([p.x, p.y]))
+  const allPixels = /** @type {ScreenPixel[]} */ (
+    [
+      ...vertices.map((c) => coordToPixel(map, c)),
+      ...midpoints.map((c) => coordToPixel(map, c))
+    ].filter(Boolean)
+  ).map((p) => /** @type {[number, number]} */ ([p.x, p.y]))
   const idx = spatialNavigate([centerPx.x, centerPx.y], allPixels, undefined)
-  setState({ selectedVertexIndex: idx, selectedVertexType: idx < vertices.length ? 'vertex' : 'midpoint' })
+  setState({
+    selectedVertexIndex: idx,
+    selectedVertexType: idx < vertices.length ? 'vertex' : 'midpoint'
+  })
 }
 
 /**
@@ -89,20 +97,28 @@ const navigateTo = (direction, map, getState, setState) => {
     return
   }
   const allCoords = [...vertices, ...midpoints]
-  const allPixels = /** @type {ScreenPixel[]} */ (allCoords.map(c => coordToPixel(map, c)).filter(Boolean))
-    .map(p => /** @type {[number, number]} */ ([p.x, p.y]))
-  const startPx = selectedVertexIndex >= 0
-    ? allPixels[selectedVertexIndex]
-    : (() => {
-        // The view of a displayed map has a centre
-        const c = coordToPixel(map, /** @type {Coordinate} */ (map.getView().getCenter()))
-        return c ? /** @type {[number, number]} */ ([c.x, c.y]) : null
-      })()
+  const allPixels = /** @type {ScreenPixel[]} */ (
+    allCoords.map((c) => coordToPixel(map, c)).filter(Boolean)
+  ).map((p) => /** @type {[number, number]} */ ([p.x, p.y]))
+  const startPx =
+    selectedVertexIndex >= 0
+      ? allPixels[selectedVertexIndex]
+      : (() => {
+          // The view of a displayed map has a centre
+          const c = coordToPixel(
+            map,
+            /** @type {Coordinate} */ (map.getView().getCenter())
+          )
+          return c ? /** @type {[number, number]} */ ([c.x, c.y]) : null
+        })()
   if (!startPx) {
     return
   }
   const idx = spatialNavigate(startPx, allPixels, direction)
-  setState({ selectedVertexIndex: idx, selectedVertexType: idx < vertices.length ? 'vertex' : 'midpoint' })
+  setState({
+    selectedVertexIndex: idx,
+    selectedVertexType: idx < vertices.length ? 'vertex' : 'midpoint'
+  })
 }
 
 /**
@@ -118,14 +134,27 @@ const isInteractiveElementFocused = (appViewport) => {
     return false
   }
   // Read as an HTML element: an SVG element has no isContentEditable, and reading it gives undefined
-  return INTERACTIVE_TAGS.has(el.tagName) || /** @type {HTMLElement} */ (el).isContentEditable || el.hasAttribute('tabindex')
+  return (
+    INTERACTIVE_TAGS.has(el.tagName) ||
+    /** @type {HTMLElement} */ (el).isContentEditable ||
+    el.hasAttribute('tabindex')
+  )
 }
 
 /**
  * @param {KeydownDeps} deps
  * @returns {(event: KeyboardEvent) => void}
  */
-const buildKeydownHandler = ({ map, getState, setState, nudge, keyMove, onUndo, onKeyboardActive, isFocused }) => {
+const buildKeydownHandler = ({
+  map,
+  getState,
+  setState,
+  nudge,
+  keyMove,
+  onUndo,
+  onKeyboardActive,
+  isFocused
+}) => {
   /** @param {KeyboardEvent} event - an arrow key press */
   const handleArrowKey = (event) => {
     if (event.altKey) {
@@ -182,30 +211,35 @@ const buildKeydownHandler = ({ map, getState, setState, nudge, keyMove, onUndo, 
  * @param {KeyupDeps} deps
  * @returns {(event: KeyboardEvent) => void}
  */
-const buildKeyupHandler = ({ getState, keyMove, onVertexMoved, onDeleted, isFocused }) => (event) => {
-  if (isFocused()) {
-    return
+const buildKeyupHandler =
+  ({ getState, keyMove, onVertexMoved, onDeleted, isFocused }) =>
+  (event) => {
+    if (isFocused()) {
+      return
+    }
+    // Registered with capture:true below, so this runs first — shadows global Alt+<key>
+    // shortcuts (src/utils/globalAltShortcuts.js) only while something is actually selected —
+    // the same condition navigateTo/nudge already require locally. edit_point's state always
+    // reports selectedVertexIndex: 0 (a point is "always selected" — see pointSelectionState.js),
+    // so this naturally stays unconditional for that mode while genuinely gating on selection
+    // for edit_vertex, without needing to special-case either.
+    if (getState().selectedVertexIndex >= 0) {
+      stopIfGlobalAltKey(event)
+    }
+    if (ARROW_KEYS.has(event.key) && keyMove.start && keyMove.index != null) {
+      // Not hiding the snap indicator here — nudge.js's own snap.apply() already left it showing
+      // correctly, and it should stay that way after the key is released.
+      onVertexMoved({
+        vertexIndex: keyMove.index,
+        previousCoord: keyMove.start
+      })
+      keyMove.start = null
+      keyMove.index = null
+    }
+    if (event.key === 'Delete') {
+      onDeleted()
+    }
   }
-  // Registered with capture:true below, so this runs first — shadows global Alt+<key>
-  // shortcuts (src/utils/globalAltShortcuts.js) only while something is actually selected —
-  // the same condition navigateTo/nudge already require locally. edit_point's state always
-  // reports selectedVertexIndex: 0 (a point is "always selected" — see pointSelectionState.js),
-  // so this naturally stays unconditional for that mode while genuinely gating on selection
-  // for edit_vertex, without needing to special-case either.
-  if (getState().selectedVertexIndex >= 0) {
-    stopIfGlobalAltKey(event)
-  }
-  if (ARROW_KEYS.has(event.key) && keyMove.start && keyMove.index != null) {
-    // Not hiding the snap indicator here — nudge.js's own snap.apply() already left it showing
-    // correctly, and it should stay that way after the key is released.
-    onVertexMoved({ vertexIndex: keyMove.index, previousCoord: keyMove.start })
-    keyMove.start = null
-    keyMove.index = null
-  }
-  if (event.key === 'Delete') {
-    onDeleted()
-  }
-}
 
 /**
  * Keyboard handler for edit mode.
@@ -226,22 +260,56 @@ const buildKeyupHandler = ({ getState, keyMove, onVertexMoved, onDeleted, isFocu
  * @returns {{ nudgeByDelta: (dx: number, dy: number, isLargeStep: boolean) => void, destroy: () => void }}
  */
 export const createKeyboardHandler = (options) => {
-  const { map, snap, getState, setState, onVertexMoved, onInserted, onDeleted, onUndo, onKeyboardActive, moveCoord } = options
-  const { nudge, keyMove, nudgeByDelta } = wireNudge({ map, snap, getState, setState, onInserted, onVertexMoved, moveCoord })
+  const {
+    map,
+    snap,
+    getState,
+    setState,
+    onVertexMoved,
+    onInserted,
+    onDeleted,
+    onUndo,
+    onKeyboardActive,
+    moveCoord
+  } = options
+  const { nudge, keyMove, nudgeByDelta } = wireNudge({
+    map,
+    snap,
+    getState,
+    setState,
+    onInserted,
+    onVertexMoved,
+    moveCoord
+  })
   // OL creates the viewport element in the Map constructor
   const viewport = /** @type {HTMLElement} */ (map.getViewport())
   const appViewport = viewport.closest('[role="application"]') ?? viewport
   const isFocused = () => isInteractiveElementFocused(appViewport)
 
-  const onKeydown = buildKeydownHandler({ map, getState, setState, nudge, keyMove, onUndo, onKeyboardActive, isFocused })
-  const onKeyup = buildKeyupHandler({ getState, keyMove, onVertexMoved, onDeleted, isFocused })
+  const onKeydown = buildKeydownHandler({
+    map,
+    getState,
+    setState,
+    nudge,
+    keyMove,
+    onUndo,
+    onKeyboardActive,
+    isFocused
+  })
+  const onKeyup = buildKeyupHandler({
+    getState,
+    keyMove,
+    onVertexMoved,
+    onDeleted,
+    isFocused
+  })
 
   globalThis.addEventListener('keydown', onKeydown, { capture: true })
   globalThis.addEventListener('keyup', onKeyup, { capture: true })
 
   return {
     nudgeByDelta,
-    destroy () {
+    destroy() {
       globalThis.removeEventListener('keydown', onKeydown, { capture: true })
       globalThis.removeEventListener('keyup', onKeyup, { capture: true })
     }

@@ -1,4 +1,9 @@
-import { bindEditModeListeners, unbindEditModeListeners, clearActiveSnapIndicator, buildEditModeHandlers } from './editModeEvents.js'
+import {
+  bindEditModeListeners,
+  unbindEditModeListeners,
+  clearActiveSnapIndicator,
+  buildEditModeHandlers
+} from './editModeEvents.js'
 import { CUSTOM_DRAW_EVENTS } from '../drawEvents.js'
 
 const makeHandlers = () => ({
@@ -17,7 +22,11 @@ const makeHandlers = () => ({
   nudge: jest.fn()
 })
 
-const makeMap = () => ({ on: jest.fn(), off: jest.fn(), dragPan: { enable: jest.fn() } })
+const makeMap = () => ({
+  on: jest.fn(),
+  off: jest.fn(),
+  dragPan: { enable: jest.fn() }
+})
 
 describe('bindEditModeListeners', () => {
   test('wires the shared window/container listeners and map events', () => {
@@ -29,19 +38,60 @@ describe('bindEditModeListeners', () => {
 
     bindEditModeListeners(state, map, handlers)
 
-    expect(window.addEventListener).toHaveBeenCalledWith('keydown', handlers.keydown, { capture: true })
-    expect(window.addEventListener).toHaveBeenCalledWith('keyup', handlers.keyup, { capture: true })
-    expect(window.addEventListener).toHaveBeenCalledWith('click', handlers.click)
-    expect(state.container.addEventListener).toHaveBeenCalledWith('pointerdown', handlers.pointerdown)
-    expect(state.container.addEventListener).toHaveBeenCalledWith('pointermove', handlers.pointermove)
-    expect(state.container.addEventListener).toHaveBeenCalledWith('pointerup', handlers.pointerup)
-    expect(state.container.addEventListener).toHaveBeenCalledWith('touchstart', handlers.touchstart, { passive: false })
-    expect(state.container.addEventListener).toHaveBeenCalledWith('touchmove', handlers.touchmove, { passive: false })
-    expect(state.container.addEventListener).toHaveBeenCalledWith('touchend', handlers.touchend, { passive: false })
-    expect(map.on).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.SCALE_CHANGE, handlers.scalechange)
+    expect(window.addEventListener).toHaveBeenCalledWith(
+      'keydown',
+      handlers.keydown,
+      { capture: true }
+    )
+    expect(window.addEventListener).toHaveBeenCalledWith(
+      'keyup',
+      handlers.keyup,
+      { capture: true }
+    )
+    expect(window.addEventListener).toHaveBeenCalledWith(
+      'click',
+      handlers.click
+    )
+    expect(state.container.addEventListener).toHaveBeenCalledWith(
+      'pointerdown',
+      handlers.pointerdown
+    )
+    expect(state.container.addEventListener).toHaveBeenCalledWith(
+      'pointermove',
+      handlers.pointermove
+    )
+    expect(state.container.addEventListener).toHaveBeenCalledWith(
+      'pointerup',
+      handlers.pointerup
+    )
+    expect(state.container.addEventListener).toHaveBeenCalledWith(
+      'touchstart',
+      handlers.touchstart,
+      { passive: false }
+    )
+    expect(state.container.addEventListener).toHaveBeenCalledWith(
+      'touchmove',
+      handlers.touchmove,
+      { passive: false }
+    )
+    expect(state.container.addEventListener).toHaveBeenCalledWith(
+      'touchend',
+      handlers.touchend,
+      { passive: false }
+    )
+    expect(map.on).toHaveBeenCalledWith(
+      CUSTOM_DRAW_EVENTS.SCALE_CHANGE,
+      handlers.scalechange
+    )
     expect(map.on).toHaveBeenCalledWith('move', handlers.move)
-    expect(map.on).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE, handlers.interfacetypechange)
-    expect(map.on).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.NUDGE_VERTEX, handlers.nudge)
+    expect(map.on).toHaveBeenCalledWith(
+      CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE,
+      handlers.interfacetypechange
+    )
+    expect(map.on).toHaveBeenCalledWith(
+      CUSTOM_DRAW_EVENTS.NUDGE_VERTEX,
+      handlers.nudge
+    )
 
     window.addEventListener.mockRestore()
   })
@@ -57,20 +107,58 @@ describe('unbindEditModeListeners', () => {
 
     unbindEditModeListeners(state, map, handlers)
 
-    expect(state.container.removeEventListener).toHaveBeenCalledWith('pointerdown', handlers.pointerdown)
-    expect(state.container.removeEventListener).toHaveBeenCalledWith('pointermove', handlers.pointermove)
-    expect(state.container.removeEventListener).toHaveBeenCalledWith('pointerup', handlers.pointerup)
-    expect(state.container.removeEventListener).toHaveBeenCalledWith('touchstart', handlers.touchstart)
-    expect(state.container.removeEventListener).toHaveBeenCalledWith('touchmove', handlers.touchmove)
-    expect(state.container.removeEventListener).toHaveBeenCalledWith('touchend', handlers.touchend)
-    expect(map.off).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.SCALE_CHANGE, handlers.scalechange)
+    expect(state.container.removeEventListener).toHaveBeenCalledWith(
+      'pointerdown',
+      handlers.pointerdown
+    )
+    expect(state.container.removeEventListener).toHaveBeenCalledWith(
+      'pointermove',
+      handlers.pointermove
+    )
+    expect(state.container.removeEventListener).toHaveBeenCalledWith(
+      'pointerup',
+      handlers.pointerup
+    )
+    expect(state.container.removeEventListener).toHaveBeenCalledWith(
+      'touchstart',
+      handlers.touchstart
+    )
+    expect(state.container.removeEventListener).toHaveBeenCalledWith(
+      'touchmove',
+      handlers.touchmove
+    )
+    expect(state.container.removeEventListener).toHaveBeenCalledWith(
+      'touchend',
+      handlers.touchend
+    )
+    expect(map.off).toHaveBeenCalledWith(
+      CUSTOM_DRAW_EVENTS.SCALE_CHANGE,
+      handlers.scalechange
+    )
     expect(map.off).toHaveBeenCalledWith('move', handlers.move)
-    expect(map.off).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE, handlers.interfacetypechange)
-    expect(map.off).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.NUDGE_VERTEX, handlers.nudge)
+    expect(map.off).toHaveBeenCalledWith(
+      CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE,
+      handlers.interfacetypechange
+    )
+    expect(map.off).toHaveBeenCalledWith(
+      CUSTOM_DRAW_EVENTS.NUDGE_VERTEX,
+      handlers.nudge
+    )
     expect(map.dragPan.enable).toHaveBeenCalled()
-    expect(window.removeEventListener).toHaveBeenCalledWith('click', handlers.click)
-    expect(window.removeEventListener).toHaveBeenCalledWith('keydown', handlers.keydown, { capture: true })
-    expect(window.removeEventListener).toHaveBeenCalledWith('keyup', handlers.keyup, { capture: true })
+    expect(window.removeEventListener).toHaveBeenCalledWith(
+      'click',
+      handlers.click
+    )
+    expect(window.removeEventListener).toHaveBeenCalledWith(
+      'keydown',
+      handlers.keydown,
+      { capture: true }
+    )
+    expect(window.removeEventListener).toHaveBeenCalledWith(
+      'keyup',
+      handlers.keyup,
+      { capture: true }
+    )
 
     window.removeEventListener.mockRestore()
   })
@@ -79,7 +167,11 @@ describe('unbindEditModeListeners', () => {
 describe('clearActiveSnapIndicator', () => {
   test('clears the indicator when a snap instance is present', () => {
     const snap = { snapStatus: true, snapCoords: [1, 2] }
-    const map = { _snapInstance: snap, getLayer: jest.fn(() => null), setLayoutProperty: jest.fn() }
+    const map = {
+      _snapInstance: snap,
+      getLayer: jest.fn(() => null),
+      setLayoutProperty: jest.fn()
+    }
 
     clearActiveSnapIndicator(map)
 
@@ -110,8 +202,18 @@ describe('buildEditModeHandlers', () => {
     const handlers = buildEditModeHandlers(mode, state)
 
     expect(Object.keys(handlers).sort()).toEqual([
-      'click', 'interfacetypechange', 'keydown', 'keyup', 'move', 'pointerdown',
-      'pointermove', 'pointerup', 'scalechange', 'touchend', 'touchmove', 'touchstart'
+      'click',
+      'interfacetypechange',
+      'keydown',
+      'keyup',
+      'move',
+      'pointerdown',
+      'pointermove',
+      'pointerup',
+      'scalechange',
+      'touchend',
+      'touchmove',
+      'touchstart'
     ])
     handlers.keydown('event')
     handlers.pointerdown('down-event')
@@ -125,7 +227,10 @@ describe('buildEditModeHandlers', () => {
   test('binds extra per-mode handlers (e.g. nudge, selectionchange, update) alongside the base set', () => {
     const mode = { onNudgeVertex: jest.fn(), onSelectionChange: jest.fn() }
     const state = {}
-    const handlers = buildEditModeHandlers(mode, state, { nudge: mode.onNudgeVertex, selectionchange: mode.onSelectionChange })
+    const handlers = buildEditModeHandlers(mode, state, {
+      nudge: mode.onNudgeVertex,
+      selectionchange: mode.onSelectionChange
+    })
 
     handlers.nudge('e1')
     handlers.selectionchange('e2')

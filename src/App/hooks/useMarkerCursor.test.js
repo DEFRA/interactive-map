@@ -5,7 +5,12 @@ const HIT_BOUNDS = { left: 10, top: 10, right: 50, bottom: 50 }
 const CURSOR_INSIDE = { clientX: 20, clientY: 20 }
 const CURSOR_OUTSIDE = { clientX: 100, clientY: 100 }
 
-const makeMarker = (overrides = {}) => ({ id: 'marker-1', isVisible: true, symbol: 'pin', ...overrides })
+const makeMarker = (overrides = {}) => ({
+  id: 'marker-1',
+  isVisible: true,
+  symbol: 'pin',
+  ...overrides
+})
 
 const makeMarkers = (marker, bounds) => {
   const markerRefs = new Map()
@@ -13,9 +18,12 @@ const makeMarkers = (marker, bounds) => {
   return { items: [marker], markerRefs }
 }
 
-const fireMove = (vp, { clientX, clientY }) => act(() => {
-  vp.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX, clientY }))
-})
+const fireMove = (vp, { clientX, clientY }) =>
+  act(() => {
+    vp.dispatchEvent(
+      new MouseEvent('mousemove', { bubbles: true, clientX, clientY })
+    )
+  })
 
 let viewport
 
@@ -25,7 +33,9 @@ beforeEach(() => {
   document.body.appendChild(viewport)
 })
 
-afterEach(() => { viewport.remove() })
+afterEach(() => {
+  viewport.remove()
+})
 
 describe('useMarkerCursor — inactive guards', () => {
   it('does not track cursor when interactActive is false', () => {
@@ -66,7 +76,11 @@ describe('useMarkerCursor — cursor tracking', () => {
   })
 
   it('skips standalone label markers in the cursor hit test', () => {
-    const marker = makeMarker({ label: 'lbl', symbol: null, symbolSvgContent: null })
+    const marker = makeMarker({
+      label: 'lbl',
+      symbol: null,
+      symbolSvgContent: null
+    })
     const markers = makeMarkers(marker, HIT_BOUNDS)
     renderHook(() => useMarkerCursor(markers, true, { current: viewport }))
     fireMove(viewport, CURSOR_INSIDE)

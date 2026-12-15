@@ -20,18 +20,18 @@ export const createEventBus = () => {
   const listeners = new Map()
 
   return {
-    on (type, handler) {
+    on(type, handler) {
       if (!listeners.has(type)) {
         listeners.set(type, new Set())
       }
-      /** @type {Set<BusHandler>} */ (listeners.get(type)).add(handler)
+      ;/** @type {Set<BusHandler>} */ (listeners.get(type)).add(handler)
     },
 
-    off (type, handler) {
+    off(type, handler) {
       listeners.get(type)?.delete(handler)
     },
 
-    emit (type, ...args) {
+    emit(type, ...args) {
       const handlers = listeners.get(type)
       if (handlers) {
         // Array.from, not [...handlers] — under Docusaurus's docs build, Babel
@@ -41,7 +41,7 @@ export const createEventBus = () => {
         // element, so every handler call becomes `set.apply(...)` and throws
         // "h.apply is not a function". Array.from() is a plain function call, so
         // it's untouched by that transform and always iterates correctly.
-        Array.from(handlers).forEach(h => h(...args))
+        Array.from(handlers).forEach((h) => h(...args))
       }
     }
   }

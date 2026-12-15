@@ -37,7 +37,4 @@ const actions = {
   SET_FRAME_REFS: setFrameRefs
 }
 
-export {
-  initialState,
-  actions
-}
+export { initialState, actions }

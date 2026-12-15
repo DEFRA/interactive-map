@@ -40,8 +40,16 @@ const DUPLICATE_TOLERANCE_PX = 2
  * @param {string} geometryType
  * @returns {boolean}
  */
-export const isCloseToFirstVertex = (map, coord, sketchCoords, geometryType) => {
-  if (geometryType !== 'Polygon' || sketchCoords.length < MIN_SKETCH_COORDS.Polygon) {
+export const isCloseToFirstVertex = (
+  map,
+  coord,
+  sketchCoords,
+  geometryType
+) => {
+  if (
+    geometryType !== 'Polygon' ||
+    sketchCoords.length < MIN_SKETCH_COORDS.Polygon
+  ) {
     return false
   }
   const currentPixel = coordToPixel(map, coord)
@@ -87,10 +95,19 @@ export const applyRubberbanding = (geom, centerCoord) => {
  * @param {TryCloseOptions} options
  * @returns {{ handled: boolean, lastPlacedCoord: Coordinate | null }}
  */
-const tryClose = ({ drawInteraction, canFinish, geom, sketchCoords, coord, lastPlacedCoord }) => {
+const tryClose = ({
+  drawInteraction,
+  canFinish,
+  geom,
+  sketchCoords,
+  coord,
+  lastPlacedCoord
+}) => {
   if (lastPlacedCoord?.[0] === coord[0] && lastPlacedCoord?.[1] === coord[1]) {
     // Same position as last placed: don't duplicate. Close only if enough real vertices exist.
-    if (canFinish?.()) { drawInteraction.finishDrawing() }
+    if (canFinish?.()) {
+      drawInteraction.finishDrawing()
+    }
     return { handled: true, lastPlacedCoord: null }
   }
   // The interaction is on the map while a sketch is in progress
@@ -108,7 +125,8 @@ const tryClose = ({ drawInteraction, canFinish, geom, sketchCoords, coord, lastP
     const p1 = map.getPixelFromCoordinate(lastCommitted)
     const p2 = map.getPixelFromCoordinate(coord)
     if (p1 && p2) {
-      const dx = p1[0] - p2[0]; const dy = p1[1] - p2[1]
+      const dx = p1[0] - p2[0]
+      const dy = p1[1] - p2[1]
       if (dx * dx + dy * dy < DUPLICATE_TOLERANCE_PX * DUPLICATE_TOLERANCE_PX) {
         return { handled: true, lastPlacedCoord: coord }
       }
@@ -135,7 +153,13 @@ const tryClose = ({ drawInteraction, canFinish, geom, sketchCoords, coord, lastP
 // definition the crosshair, and snap (when available) should always apply. Callers decide
 // *when* to call updateRubberbanding at all (see draw/drawInput.js's onCenterChange etc.),
 // not this file.
-export const createVertexPlacement = ({ drawInteraction, mapProvider, snap, canFinish, canPlace }) => {
+export const createVertexPlacement = ({
+  drawInteraction,
+  mapProvider,
+  snap,
+  canFinish,
+  canPlace
+}) => {
   /** @type {SketchFeature | null} */
   let sketchFeature = null
   /** @type {Coordinate | null} */
@@ -147,7 +171,9 @@ export const createVertexPlacement = ({ drawInteraction, mapProvider, snap, canF
     lastPlacedCoord = null
   }
   // A Polygon or LineString Draw interaction sketches a feature of that type
-  drawInteraction.on('drawstart', (event) => resetSketch(/** @type {SketchFeature} */ (event.feature)))
+  drawInteraction.on('drawstart', (event) =>
+    resetSketch(/** @type {SketchFeature} */ (event.feature))
+  )
   drawInteraction.on('drawend', () => resetSketch())
   drawInteraction.on('drawabort', () => resetSketch())
 
@@ -179,14 +205,27 @@ export const createVertexPlacement = ({ drawInteraction, mapProvider, snap, canF
       const geom = sketchFeature.getGeometry()
       const rawCoords = geom.getCoordinates()
       // The polygon's outer ring, or the line's coordinates
-      const sketchCoords = /** @type {Coordinate[]} */ (geom.getType() === 'Polygon' ? (rawCoords[0] || []) : rawCoords)
-      const result = tryClose({ drawInteraction, canFinish, geom, sketchCoords, coord, lastPlacedCoord })
+      const sketchCoords = /** @type {Coordinate[]} */ (
+        geom.getType() === 'Polygon' ? rawCoords[0] || [] : rawCoords
+      )
+      const result = tryClose({
+        drawInteraction,
+        canFinish,
+        geom,
+        sketchCoords,
+        coord,
+        lastPlacedCoord
+      })
       lastPlacedCoord = result.lastPlacedCoord
-      if (result.handled) { return }
+      if (result.handled) {
+        return
+      }
     }
     // appendCoordinates bypasses the Draw interaction's condition, so the placement
     // gate must run here explicitly — touch/keyboard parity with the mouse path.
-    if (canPlace && !canPlace(coord)) { return }
+    if (canPlace && !canPlace(coord)) {
+      return
+    }
     drawInteraction.appendCoordinates([coord])
     lastPlacedCoord = coord
   }
@@ -194,6 +233,8 @@ export const createVertexPlacement = ({ drawInteraction, mapProvider, snap, canF
   return {
     placeVertex,
     updateRubberbanding,
-    clearLastCoord () { lastPlacedCoord = null }
+    clearLastCoord() {
+      lastPlacedCoord = null
+    }
   }
 }

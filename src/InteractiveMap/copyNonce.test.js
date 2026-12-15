@@ -1,6 +1,9 @@
 // webpack replaces __webpack_nonce__ at build time; under Jest it's a plain global
 const loadWithCurrentScript = (currentScript) => {
-  Object.defineProperty(document, 'currentScript', { value: currentScript, configurable: true })
+  Object.defineProperty(document, 'currentScript', {
+    value: currentScript,
+    configurable: true
+  })
   globalThis.__webpack_nonce__ = undefined
   jest.isolateModules(() => require('./copyNonce.js'))
   return globalThis.__webpack_nonce__

@@ -25,7 +25,10 @@ describe('merge', () => {
 
   test('resolves each feature id via the adapter and merges them', () => {
     const { context, draw } = makeContext()
-    mergePolygons.mockReturnValue({ id: 'a', geometry: { type: 'Polygon', coordinates: [] } })
+    mergePolygons.mockReturnValue({
+      id: 'a',
+      geometry: { type: 'Polygon', coordinates: [] }
+    })
 
     merge(context, ['a', 'b'])
 
@@ -42,7 +45,10 @@ describe('merge', () => {
     const result = merge(context, ['a', 'b'])
 
     expect(result).toBe(feature)
-    expect(eventBus.emit).toHaveBeenCalledWith('draw:merge', { originalFeatureIds: ['a', 'b'], feature })
+    expect(eventBus.emit).toHaveBeenCalledWith('draw:merge', {
+      originalFeatureIds: ['a', 'b'],
+      feature
+    })
   })
 
   test('returns null and does not emit when the merge fails', () => {

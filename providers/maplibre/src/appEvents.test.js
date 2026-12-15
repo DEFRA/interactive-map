@@ -29,13 +29,26 @@ describe('attachAppEvents', () => {
     const controller = attachAppEvents({ mapProvider, map, events, eventBus })
 
     // Verify eventBus.on was called with correct handlers
-    expect(eventBus.on).toHaveBeenCalledWith(events.MAP_SET_STYLE, expect.any(Function))
-    expect(eventBus.on).toHaveBeenCalledWith(events.MAP_SET_PIXEL_RATIO, expect.any(Function))
-    expect(eventBus.on).toHaveBeenCalledWith(events.MAP_SIZE_CHANGE, expect.any(Function))
+    expect(eventBus.on).toHaveBeenCalledWith(
+      events.MAP_SET_STYLE,
+      expect.any(Function)
+    )
+    expect(eventBus.on).toHaveBeenCalledWith(
+      events.MAP_SET_PIXEL_RATIO,
+      expect.any(Function)
+    )
+    expect(eventBus.on).toHaveBeenCalledWith(
+      events.MAP_SIZE_CHANGE,
+      expect.any(Function)
+    )
 
     // Extract the attached handlers
-    const styleHandler = eventBus.on.mock.calls.find(c => c[0] === events.MAP_SET_STYLE)[1]
-    const pixelHandler = eventBus.on.mock.calls.find(c => c[0] === events.MAP_SET_PIXEL_RATIO)[1]
+    const styleHandler = eventBus.on.mock.calls.find(
+      (c) => c[0] === events.MAP_SET_STYLE
+    )[1]
+    const pixelHandler = eventBus.on.mock.calls.find(
+      (c) => c[0] === events.MAP_SET_PIXEL_RATIO
+    )[1]
 
     // Call handlers to verify map methods
     styleHandler({ id: 'outdoor', url: 'style.json' })
@@ -46,22 +59,39 @@ describe('attachAppEvents', () => {
     expect(map.setPixelRatio).toHaveBeenCalledWith(2)
 
     // Simulate style.load firing — should emit MAP_STYLE_CHANGE
-    const styleLoadCallback = map.once.mock.calls.find(c => c[0] === 'style.load')[1]
+    const styleLoadCallback = map.once.mock.calls.find(
+      (c) => c[0] === 'style.load'
+    )[1]
     styleLoadCallback()
-    expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_STYLE_CHANGE, { mapStyleId: 'outdoor' })
+    expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_STYLE_CHANGE, {
+      mapStyleId: 'outdoor'
+    })
 
     // Verify remove detaches all handlers
     controller.remove()
-    expect(eventBus.off).toHaveBeenCalledWith(events.MAP_SET_STYLE, styleHandler)
-    expect(eventBus.off).toHaveBeenCalledWith(events.MAP_SET_PIXEL_RATIO, pixelHandler)
-    const sizeHandler = eventBus.on.mock.calls.find(c => c[0] === events.MAP_SIZE_CHANGE)[1]
-    expect(eventBus.off).toHaveBeenCalledWith(events.MAP_SIZE_CHANGE, sizeHandler)
+    expect(eventBus.off).toHaveBeenCalledWith(
+      events.MAP_SET_STYLE,
+      styleHandler
+    )
+    expect(eventBus.off).toHaveBeenCalledWith(
+      events.MAP_SET_PIXEL_RATIO,
+      pixelHandler
+    )
+    const sizeHandler = eventBus.on.mock.calls.find(
+      (c) => c[0] === events.MAP_SIZE_CHANGE
+    )[1]
+    expect(eventBus.off).toHaveBeenCalledWith(
+      events.MAP_SIZE_CHANGE,
+      sizeHandler
+    )
   })
 
   it('updates mapProvider.mapSize when MAP_SIZE_CHANGE fires', () => {
     attachAppEvents({ mapProvider, map, events, eventBus })
 
-    const sizeHandler = eventBus.on.mock.calls.find(c => c[0] === events.MAP_SIZE_CHANGE)[1]
+    const sizeHandler = eventBus.on.mock.calls.find(
+      (c) => c[0] === events.MAP_SIZE_CHANGE
+    )[1]
     sizeHandler({ mapSize: 'large' })
 
     expect(mapProvider.mapSize).toBe('large')
@@ -69,11 +99,14 @@ describe('attachAppEvents', () => {
 
   describe('MAP_STYLE_CHANGE', () => {
     let setStyle
-    const styleLoadListeners = () => map.once.mock.calls.filter(c => c[0] === 'style.load').map(c => c[1])
+    const styleLoadListeners = () =>
+      map.once.mock.calls.filter((c) => c[0] === 'style.load').map((c) => c[1])
 
     beforeEach(() => {
       attachAppEvents({ mapProvider, map, events, eventBus })
-      setStyle = eventBus.on.mock.calls.find(c => c[0] === events.MAP_SET_STYLE)[1]
+      setStyle = eventBus.on.mock.calls.find(
+        (c) => c[0] === events.MAP_SET_STYLE
+      )[1]
     })
 
     it('is emitted once, with the id, when the style loads', () => {
@@ -81,7 +114,9 @@ describe('attachAppEvents', () => {
       styleLoadListeners()[0]()
 
       expect(eventBus.emit).toHaveBeenCalledTimes(1)
-      expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_STYLE_CHANGE, { mapStyleId: 'outdoor' })
+      expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_STYLE_CHANGE, {
+        mapStyleId: 'outdoor'
+      })
     })
 
     it('is only emitted for the last style set when one is set before the previous one loads', () => {
@@ -92,7 +127,9 @@ describe('attachAppEvents', () => {
       expect(map.off).toHaveBeenCalledWith('style.load', listeners[0])
       listeners[1]()
       expect(eventBus.emit).toHaveBeenCalledTimes(1)
-      expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_STYLE_CHANGE, { mapStyleId: 'dark' })
+      expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_STYLE_CHANGE, {
+        mapStyleId: 'dark'
+      })
     })
 
     it('does not remove a listener that has already fired', () => {
@@ -105,7 +142,9 @@ describe('attachAppEvents', () => {
 
     it('remove() stops a style still loading from being announced', () => {
       const controller = attachAppEvents({ mapProvider, map, events, eventBus })
-      const ownSetStyle = eventBus.on.mock.calls.filter(c => c[0] === events.MAP_SET_STYLE)[1][1]
+      const ownSetStyle = eventBus.on.mock.calls.filter(
+        (c) => c[0] === events.MAP_SET_STYLE
+      )[1][1]
       ownSetStyle({ id: 'outdoor', url: 'outdoor.json' })
       const pending = map.once.mock.calls.at(-1)[1]
 

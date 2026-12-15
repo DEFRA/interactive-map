@@ -29,7 +29,7 @@ const siblingLayerId = (layerId) => {
  * @param {InteractLayerConfig[]} dataLayers
  * @returns {Record<string, InteractLayerConfig>}
  */
-export const buildLayerConfigMap = dataLayers => {
+export const buildLayerConfigMap = (dataLayers) => {
   /** @type {Record<string, InteractLayerConfig>} */
   const map = {}
   for (const layer of dataLayers) {
@@ -76,11 +76,13 @@ const isPointGeometry = (feature) => {
  * @returns {FeatureMatch | null}
  */
 export const findMatchingFeature = (features, layerConfigMap) => {
-  const matched = features.filter(f => layerConfigMap[f.layer?.id])
+  const matched = features.filter((f) => layerConfigMap[f.layer?.id])
   const pointMatch = matched.find(isPointGeometry)
   if (pointMatch) {
     return { feature: pointMatch, config: layerConfigMap[pointMatch.layer.id] }
   }
   const first = matched[0]
-  return first ? { feature: first, config: layerConfigMap[first.layer.id] } : null
+  return first
+    ? { feature: first, config: layerConfigMap[first.layer.id] }
+    : null
 }

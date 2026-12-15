@@ -16,9 +16,31 @@ const project = (p) => {
 }
 const unproject = ({ x, y }) => ({ lng: x / 10, lat: y / 10 })
 
-export const POLYGON = () => ({ type: 'Polygon', coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]] })
-export const LINE = () => ({ type: 'LineString', coordinates: [[0, 0], [10, 0], [10, 10]] })
-export const dragEvt = (lng, lat) => ({ originalEvent: { stopPropagation: jest.fn() }, lngLat: { lng, lat }, point: { x: lng * 10, y: lat * 10 } })
+export const POLYGON = () => ({
+  type: 'Polygon',
+  coordinates: [
+    [
+      [0, 0],
+      [10, 0],
+      [10, 10],
+      [0, 10],
+      [0, 0]
+    ]
+  ]
+})
+export const LINE = () => ({
+  type: 'LineString',
+  coordinates: [
+    [0, 0],
+    [10, 0],
+    [10, 10]
+  ]
+})
+export const dragEvt = (lng, lat) => ({
+  originalEvent: { stopPropagation: jest.fn() },
+  lngLat: { lng, lat },
+  point: { x: lng * 10, y: lat * 10 }
+})
 export const svgTarget = (state) => ({ parentNode: state.touchVertexTarget })
 
 const contexts = []
@@ -32,9 +54,13 @@ export const createHarness = (geometry = POLYGON(), setupOptions = {}) => {
   }
   const api = {
     add: jest.fn((geojson) => {
-      const FeatureClass = geojson.geometry.type === 'Polygon' ? PolygonFeature : LineStringFeature
+      const FeatureClass =
+        geojson.geometry.type === 'Polygon' ? PolygonFeature : LineStringFeature
       // Mirror Draw.add: re-create the feature so Polygon closing coords are normalised
-      features.set(geojson.id, new FeatureClass(_ctx, { ...geojson, id: geojson.id }))
+      features.set(
+        geojson.id,
+        new FeatureClass(_ctx, { ...geojson, id: geojson.id })
+      )
       return [geojson.id]
     }),
     changeMode: jest.fn(),
@@ -43,8 +69,14 @@ export const createHarness = (geometry = POLYGON(), setupOptions = {}) => {
   }
   const _ctx = { store, api, options: {} }
 
-  const FeatureClass = geometry.type === 'Polygon' ? PolygonFeature : LineStringFeature
-  const feature = new FeatureClass(_ctx, { type: 'Feature', id: 'feat-1', properties: {}, geometry })
+  const FeatureClass =
+    geometry.type === 'Polygon' ? PolygonFeature : LineStringFeature
+  const feature = new FeatureClass(_ctx, {
+    type: 'Feature',
+    id: 'feat-1',
+    properties: {},
+    geometry
+  })
   features.set('feat-1', feature)
 
   const listeners = {}
@@ -63,9 +95,15 @@ export const createHarness = (geometry = POLYGON(), setupOptions = {}) => {
     getCenter: () => ({ lng: 5, lat: 5 }),
     project: jest.fn(project),
     unproject: jest.fn(unproject),
-    fire: jest.fn(function (type, e) { (listeners[type] ?? []).forEach((h) => h(e)) }),
-    on: jest.fn((type, h) => { (listeners[type] ??= []).push(h) }),
-    off: jest.fn((type, h) => { listeners[type] = (listeners[type] ?? []).filter((x) => x !== h) })
+    fire: jest.fn(function (type, e) {
+      ;(listeners[type] ?? []).forEach((h) => h(e))
+    }),
+    on: jest.fn((type, h) => {
+      ;(listeners[type] ??= []).push(h)
+    }),
+    off: jest.fn((type, h) => {
+      listeners[type] = (listeners[type] ?? []).filter((x) => x !== h)
+    })
   }
 
   const container = document.createElement('div')
@@ -101,7 +139,13 @@ export const createHarness = (geometry = POLYGON(), setupOptions = {}) => {
 }
 
 afterEach(() => {
-  contexts.splice(0).forEach(({ ctx, state }) => { try { ctx.onStop(state) } catch { /* already stopped */ } })
+  contexts.splice(0).forEach(({ ctx, state }) => {
+    try {
+      ctx.onStop(state)
+    } catch {
+      /* already stopped */
+    }
+  })
   document.body.innerHTML = ''
   jest.useRealTimers()
 })

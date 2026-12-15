@@ -32,8 +32,11 @@ const getDistance = (from, to) => {
   const dLat = lat2Rad - lat1Rad
   const dLng = toRadians(lng2 - lng1)
 
-  const haversine = Math.sin(dLat / 2) ** 2 + Math.cos(lat1Rad) * Math.cos(lat2Rad) * Math.sin(dLng / 2) ** 2
-  const centralAngle = 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine))
+  const haversine =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1Rad) * Math.cos(lat2Rad) * Math.sin(dLng / 2) ** 2
+  const centralAngle =
+    2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine))
   return EARTH_RADIUS_METRES * centralAngle
 }
 
@@ -81,7 +84,11 @@ const formatDimension = (metres) => {
 const getAreaDimensions = (bounds) => {
   let west, south, east, north
 
-  if (bounds && typeof /** @type {Partial<LngLatBoundsClass>} */ (bounds).getWest === 'function') {
+  if (
+    bounds &&
+    typeof (/** @type {Partial<LngLatBoundsClass>} */ (bounds).getWest) ===
+      'function'
+  ) {
     // MapLibre LngLatBounds object
     const lngLatBounds = /** @type {LngLatBoundsClass} */ (bounds)
     west = lngLatBounds.getWest()
@@ -90,7 +97,7 @@ const getAreaDimensions = (bounds) => {
     north = lngLatBounds.getNorth()
   } else if (Array.isArray(bounds) && bounds.length === 2) {
     // Array format: [[west, south], [east, north]]
-    [[west, south], [east, north]] = bounds
+    ;[[west, south], [east, north]] = bounds
   } else {
     return ''
   }
@@ -149,7 +156,8 @@ const getResolution = (center, zoom) => {
   const TILE_SIZE = 512
   const lat = center.lat
   const scale = Math.pow(2, zoom)
-  const resolution = (EARTH_CIRCUMFERENCE * Math.cos(toRadians(lat))) / (scale * TILE_SIZE)
+  const resolution =
+    (EARTH_CIRCUMFERENCE * Math.cos(toRadians(lat))) / (scale * TILE_SIZE)
   return resolution
 }
 
@@ -163,7 +171,10 @@ const getResolution = (center, zoom) => {
 const getPaddedBounds = (LngLatBounds, map) => {
   const { width, height } = map.getContainer().getBoundingClientRect()
   // MapLibre's padding always has all four sides
-  const padding = /** @type {{ top: number, right: number, bottom: number, left: number }} */ (map.getPadding())
+  const padding =
+    /** @type {{ top: number, right: number, bottom: number, left: number }} */ (
+      map.getPadding()
+    )
 
   // Calculate pixel coordinates of the visible (unpadded) corners
   /** @type {[number, number]} */
@@ -186,7 +197,8 @@ const getPaddedBounds = (LngLatBounds, map) => {
  * @returns {[number, number, number, number]}
  */
 // The map's coordinates are two-dimensional, so the bbox has four values
-const getBboxFromGeoJSON = (geojson) => /** @type {[number, number, number, number]} */ (turfBbox(geojson))
+const getBboxFromGeoJSON = (geojson) =>
+  /** @type {[number, number, number, number]} */ (turfBbox(geojson))
 
 export {
   getAreaDimensions,

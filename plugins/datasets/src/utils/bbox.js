@@ -77,7 +77,10 @@ export const bboxIntersects = (a, b) => {
  * @returns {number[]} bbox as [west, south, east, north]
  */
 export const getGeometryBbox = (geometry) => {
-  let minX = Infinity; let minY = Infinity; let maxX = -Infinity; let maxY = -Infinity
+  let minX = Infinity
+  let minY = Infinity
+  let maxX = -Infinity
+  let maxY = -Infinity
 
   /** @param {Position} coord */
   const processCoord = (coord) => {
@@ -95,7 +98,9 @@ export const getGeometryBbox = (geometry) => {
     if (depth === 0) {
       processCoord(/** @type {Position} */ (coords))
     } else {
-      /** @type {NestedCoordinates[]} */ (coords).forEach(c => processCoords(c, depth - 1))
+      ;/** @type {NestedCoordinates[]} */ (coords).forEach((c) =>
+        processCoords(c, depth - 1)
+      )
     }
   }
 
@@ -115,7 +120,7 @@ export const getGeometryBbox = (geometry) => {
       processCoords(geometry.coordinates, 3) // NOSONAR: 3 = coordinate nesting depth for MultiPolygon ([polygons][rings][points])
       break
     case 'GeometryCollection':
-      geometry.geometries.forEach(g => {
+      geometry.geometries.forEach((g) => {
         const b = getGeometryBbox(g)
         minX = Math.min(minX, b[0]) // west
         minY = Math.min(minY, b[1]) // south
@@ -125,7 +130,9 @@ export const getGeometryBbox = (geometry) => {
       break
     default:
       // Reached only with input that is not valid GeoJSON
-      throw new Error(`Unsupported geometry type: ${/** @type {{ type: string }} */ (geometry).type}`)
+      throw new Error(
+        `Unsupported geometry type: ${/** @type {{ type: string }} */ (geometry).type}`
+      )
   }
 
   return [minX, minY, maxX, maxY]

@@ -16,7 +16,9 @@ describe('createTouchTarget', () => {
 
     expect(element).not.toBeNull()
     expect(element.hasAttribute('data-im-draw-touch-target')).toBe(true)
-    expect(container.querySelectorAll('[data-im-draw-touch-target]')).toHaveLength(1)
+    expect(
+      container.querySelectorAll('[data-im-draw-touch-target]')
+    ).toHaveLength(1)
   })
 
   test('styles the target through the element, not a style attribute in the markup', () => {
@@ -37,7 +39,9 @@ describe('createTouchTarget', () => {
     const second = createTouchTarget(container)
 
     expect(second).toBe(first)
-    expect(container.querySelectorAll('[data-im-draw-touch-target]')).toHaveLength(1)
+    expect(
+      container.querySelectorAll('[data-im-draw-touch-target]')
+    ).toHaveLength(1)
   })
 })
 
@@ -45,7 +49,11 @@ describe('applyTouchTargetColors', () => {
   test('sets the CSS custom properties from the colours', () => {
     const element = document.createElement('div')
 
-    applyTouchTargetColors(element, { editActive: 'a', editHalo: 'h', editVertex: 'v' })
+    applyTouchTargetColors(element, {
+      editActive: 'a',
+      editHalo: 'h',
+      editVertex: 'v'
+    })
 
     expect(element.style.getPropertyValue('--draw-halo')).toBe('a')
     expect(element.style.getPropertyValue('--draw-bg')).toBe('h')

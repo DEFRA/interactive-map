@@ -19,10 +19,14 @@ const styleContext = (patternRegistry) => ({
   buildFilterEvaluator
 })
 
-const registerPattern = (style, patternRegistry) => patternImages.registerPatterns([style], OUTDOOR, patternRegistry, 1)
+const registerPattern = (style, patternRegistry) =>
+  patternImages.registerPatterns([style], OUTDOOR, patternRegistry, 1)
 
 const makePatternRegistry = () => ({
-  getPatternImageId: jest.fn((style, mapStyleId, pixelRatio) => `pattern-${style.fillPattern}-${mapStyleId}-${pixelRatio}`),
+  getPatternImageId: jest.fn(
+    (style, mapStyleId, pixelRatio) =>
+      `pattern-${style.fillPattern}-${mapStyleId}-${pixelRatio}`
+  ),
   rasterisePatternImage: jest.fn(async (style, mapStyleId, pixelRatio) => ({
     imageId: `pattern-${style.fillPattern}-${mapStyleId}-${pixelRatio}`,
     imageData: { width: 16 * pixelRatio, height: 16 * pixelRatio }
@@ -41,23 +45,36 @@ beforeEach(() => {
 })
 
 describe('buildCanvasPatternStyle', () => {
-  const feature = (props) => new Feature({ geometry: new Point([0, 0]), ...props })
+  const feature = (props) =>
+    new Feature({ geometry: new Point([0, 0]), ...props })
 
   it('returns undefined when the pattern has not been registered yet', () => {
     const patternRegistry = makePatternRegistry()
     const registryDataset = { style: { fillPattern: 'dot' }, filter: null }
-    const styleFn = buildCanvasPatternStyle(registryDataset, styleContext(patternRegistry))
+    const styleFn = buildCanvasPatternStyle(
+      registryDataset,
+      styleContext(patternRegistry)
+    )
     expect(styleFn(feature())).toBeUndefined()
   })
 
   it('returns a Style with the cached pattern Fill once registered, for an unfiltered dataset', async () => {
     const patternRegistry = makePatternRegistry()
     await registerPattern({ fillPattern: 'dot' }, patternRegistry)
-    const registryDataset = { style: { fillPattern: 'dot' }, filter: null, hasStroke: false }
-    const styleFn = buildCanvasPatternStyle(registryDataset, styleContext(patternRegistry))
+    const registryDataset = {
+      style: { fillPattern: 'dot' },
+      filter: null,
+      hasStroke: false
+    }
+    const styleFn = buildCanvasPatternStyle(
+      registryDataset,
+      styleContext(patternRegistry)
+    )
     const style = styleFn(feature())
     expect(style).toBeInstanceOf(Style)
-    expect(style.getFill().getColor()).toEqual(expect.objectContaining({ repetition: 'repeat' }))
+    expect(style.getFill().getColor()).toEqual(
+      expect.objectContaining({ repetition: 'repeat' })
+    )
   })
 
   it('includes a Stroke when the dataset has one', async () => {
@@ -68,7 +85,10 @@ describe('buildCanvasPatternStyle', () => {
       filter: null,
       hasStroke: true
     }
-    const styleFn = buildCanvasPatternStyle(registryDataset, styleContext(patternRegistry))
+    const styleFn = buildCanvasPatternStyle(
+      registryDataset,
+      styleContext(patternRegistry)
+    )
     const style = styleFn(feature())
     expect(style.getStroke().getColor()).toBe('#ff0000')
     expect(style.getStroke().getWidth()).toBe(3)
@@ -82,7 +102,10 @@ describe('buildCanvasPatternStyle', () => {
       filter: ['==', ['get', 'category'], 'a'],
       hasStroke: false
     }
-    const styleFn = buildCanvasPatternStyle(registryDataset, styleContext(patternRegistry))
+    const styleFn = buildCanvasPatternStyle(
+      registryDataset,
+      styleContext(patternRegistry)
+    )
     const featureWithNoGeometry = new Feature({ category: 'a' })
     expect(styleFn(featureWithNoGeometry)).toBeInstanceOf(Style)
   })
@@ -95,7 +118,10 @@ describe('buildCanvasPatternStyle', () => {
       filter: ['==', ['get', 'category'], 'a'],
       hasStroke: false
     }
-    const styleFn = buildCanvasPatternStyle(registryDataset, styleContext(patternRegistry))
+    const styleFn = buildCanvasPatternStyle(
+      registryDataset,
+      styleContext(patternRegistry)
+    )
     expect(styleFn(feature({ category: 'b' }))).toBeUndefined()
   })
 
@@ -107,7 +133,10 @@ describe('buildCanvasPatternStyle', () => {
       filter: ['==', ['get', 'category'], 'a'],
       hasStroke: false
     }
-    const styleFn = buildCanvasPatternStyle(registryDataset, styleContext(patternRegistry))
+    const styleFn = buildCanvasPatternStyle(
+      registryDataset,
+      styleContext(patternRegistry)
+    )
     expect(styleFn(feature({ category: 'a' }))).toBeInstanceOf(Style)
   })
 })

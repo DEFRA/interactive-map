@@ -13,9 +13,19 @@ import { vtsMapStyles27700, ngdMapStyles27700 } from './mapStyles.js'
 import { gridRefSearchOSGB36 } from './searchCustomDatasets.js'
 import { transformGeocodeRequest, transformVtsRequest27700 } from './auth.js'
 import { renderDatasetsHTML, hideMenu } from './planning/menu.js'
-import { renderKeyHTML, toggleKeyItemVisibility, updateKeyColours } from './planning/key.js'
+import {
+  renderKeyHTML,
+  toggleKeyItemVisibility,
+  updateKeyColours
+} from './planning/key.js'
 import { getQueryParam } from './planning/utils.js'
-import { addVectorTileLayers, addFeatureLayers, setDataset, setMapFeatures, setColors } from './planning/layers-ol.js'
+import {
+  addVectorTileLayers,
+  addFeatureLayers,
+  setDataset,
+  setMapFeatures,
+  setColors
+} from './planning/layers-ol.js'
 
 const interactPlugin = createInteractPlugin({
   marker: {
@@ -50,7 +60,9 @@ const interactiveMap = new InteractiveMap('map', {
       transformRequest: transformGeocodeRequest,
       placeholder: 'Search for a place in England',
       manifest: {
-        controls: [{ id: 'search', desktop: { slot: 'top-left', showLabel: true } }]
+        controls: [
+          { id: 'search', desktop: { slot: 'top-left', showLabel: true } }
+        ]
       },
       osNamesURL: process.env.OS_NAMES_URL,
       regions: ['england'],
@@ -61,8 +73,15 @@ const interactiveMap = new InteractiveMap('map', {
     mapStylesPlugin({
       mapStyles: vtsMapStyles27700, // ngdMapStyles27700,
       manifest: {
-        buttons: [{ id: 'mapStyles', desktop: { slot: 'right-top', showLabel: false } }],
-        panels: [{ id: 'mapStyles', desktop: { slot: 'map-styles-button', width: '400px', modal: true } }]
+        buttons: [
+          { id: 'mapStyles', desktop: { slot: 'right-top', showLabel: false } }
+        ],
+        panels: [
+          {
+            id: 'mapStyles',
+            desktop: { slot: 'map-styles-button', width: '400px', modal: true }
+          }
+        ]
       }
     }),
     scaleBarPlugin({ units: 'metric' }),
@@ -75,7 +94,8 @@ interactiveMap.on('app:ready', function () {
   interactiveMap.addButton('help', {
     label: 'Help',
     href: 'https://google.co.uk',
-    iconSvgContent: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+    iconSvgContent:
+      '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
     mobile: { slot: 'right-top', showLabel: false },
     tablet: { slot: 'right-top', showLabel: false, order: 1 },
     desktop: { slot: 'right-top', showLabel: false, order: 1 }
@@ -83,7 +103,8 @@ interactiveMap.on('app:ready', function () {
   interactiveMap.addButton('menu', {
     label: 'Menu',
     panelId: 'menu',
-    iconSvgContent: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+    iconSvgContent:
+      '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
     mobile: { slot: 'top-left', order: 1, showLabel: false },
     tablet: { slot: 'top-left', order: 2 },
     desktop: { slot: 'top-left', order: 2 }
@@ -91,7 +112,8 @@ interactiveMap.on('app:ready', function () {
   interactiveMap.addButton('key', {
     label: 'Key',
     panelId: 'key',
-    iconSvgContent: '<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>',
+    iconSvgContent:
+      '<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>',
     mobile: { slot: 'top-left', order: 2, showLabel: false },
     tablet: { slot: 'top-left', order: 3 },
     desktop: { slot: 'top-left', order: 3 }
@@ -143,6 +165,9 @@ interactiveMap.on('interact:markerchange', function (e) {
   interactiveMap.addPanel('info', {
     label: 'Info',
     html: '<p>Some info</p>',
-    visibleGeometry: { type: 'Feature', geometry: { type: 'Point', coordinates: e.coords } }
+    visibleGeometry: {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: e.coords }
+    }
   })
 })

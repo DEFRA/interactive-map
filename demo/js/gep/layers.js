@@ -25,7 +25,7 @@ function addFieldParcelsLayer(map) {
 
   const source = new VectorSource({
     format,
-    url: function(extent) {
+    url: function (extent) {
       return `${process.env.FARMING_API_URL}/api/collections/parcels/items?crs=27700&bbox-crs=27700&bbox=${extent.join(',')}&limit=1000`
     },
     strategy: tileStrategy(tileGrid)
@@ -42,12 +42,14 @@ function addFieldParcelsLayer(map) {
 
   map.addLayer(layer)
 
-  createCanvasPattern(PATTERN_ID, STROKE_COLOUR).then(function(pattern) {
+  createCanvasPattern(PATTERN_ID, STROKE_COLOUR).then(function (pattern) {
     if (pattern) {
-      layer.setStyle(new Style({
-        stroke: new Stroke({ color: STROKE_COLOUR, width: 2 }),
-        fill: new Fill({ color: pattern })
-      }))
+      layer.setStyle(
+        new Style({
+          stroke: new Stroke({ color: STROKE_COLOUR, width: 2 }),
+          fill: new Fill({ color: pattern })
+        })
+      )
     }
   })
 }
@@ -72,7 +74,7 @@ function renderLayersHTML() {
 }
 
 function addLayerChangeHandler() {
-  document.addEventListener('change', function(e) {
+  document.addEventListener('change', function (e) {
     if (e.target.id === 'field-parcels-toggle') {
       const visible = e.target.checked
       setLayerVisibility(visible)
