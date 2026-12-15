@@ -12,10 +12,7 @@ import { getInterfaceType } from '../../utils/detectInterfaceType.js'
  * @returns {{ handleFocus: () => void, handleBlur: (event?: unknown) => void }} focus handlers for the
  *   container; handleBlur ignores the event that callers may pass it
  */
-export function useKeyboardHint ({
-  containerRef,
-  onViewportFocusChange
-}) {
+export function useKeyboardHint({ containerRef, onViewportFocusChange }) {
   useEffect(() => {
     const el = containerRef.current
     if (!el) {
@@ -27,7 +24,9 @@ export function useKeyboardHint ({
       }
     }
     el.addEventListener('keydown', handleKeyDown)
-    return () => { el.removeEventListener('keydown', handleKeyDown) }
+    return () => {
+      el.removeEventListener('keydown', handleKeyDown)
+    }
   }, [containerRef, onViewportFocusChange])
 
   const handleFocus = () => {

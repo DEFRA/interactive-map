@@ -26,7 +26,7 @@ import { groupBySlot } from './slotHelpers.js'
  * @param {SlotItemsArgs} args
  * @returns {Map<string | undefined, SlotItem[]>} each slot's ordered items; slots with no items are absent
  */
-export function getItemsBySlot (args) {
+export function getItemsBySlot(args) {
   const controls = mapControls(args)
   const panels = mapPanels({ ...args, controlsBySlot: groupBySlot(controls) })
   const buttons = mapButtons(args)

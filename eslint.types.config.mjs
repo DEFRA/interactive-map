@@ -36,11 +36,14 @@ export default defineConfig([
       // `any` and `*` turn type checking off for everything they touch
       'jsdoc/reject-any-type': 'error',
       // Fix the type error rather than hide it
-      'jsdoc/ts-ban-ts-comment': ['error', {
-        'ts-expect-error': true,
-        'ts-ignore': true,
-        'ts-nocheck': true
-      }]
+      'jsdoc/ts-ban-ts-comment': [
+        'error',
+        {
+          'ts-expect-error': true,
+          'ts-ignore': true,
+          'ts-nocheck': true
+        }
+      ]
     }
   }
 ])

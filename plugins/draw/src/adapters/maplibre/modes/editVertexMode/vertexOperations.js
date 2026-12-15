@@ -20,10 +20,13 @@ export const vertexOperations = {
    * @this {EditVertexContext}
    * @param {Coord} coordinates
    */
-  updateMidpoint (coordinates) {
+  updateMidpoint(coordinates) {
     setTimeout(() => {
       // mapbox-gl-draw adds this GeoJSON source when it is added to the map
-      /** @type {GeoJSONSource} */ (this.map.getSource('mapbox-gl-draw-hot')).setData({ // NOSONAR: this promise only signals completion and cannot reject; MapLibre reports failures through the map's error event
+      ;/** @type {GeoJSONSource} */ (
+        this.map.getSource('mapbox-gl-draw-hot')
+      ).setData({
+        // NOSONAR: this promise only signals completion and cannot reject; MapLibre reports failures through the map's error event
         type: 'Feature',
         properties: { meta: 'midpoint', active: 'true', id: 'active-midpoint' },
         geometry: { type: 'Point', coordinates }
@@ -36,12 +39,16 @@ export const vertexOperations = {
    * @param {EditVertexState} state
    * @param {ArrowKey} [direction]
    */
-  updateVertex (state, direction) {
+  updateVertex(state, direction) {
     const [idx, type] = this.getVertexOrMidpoint(state, direction)
     if (idx < 0 || !type) {
       return
     }
-    this.changeMode(state, { selectedVertexIndex: idx, selectedVertexType: type, ...(type === 'vertex' && { coordPath: this.getCoordPath(state, idx) }) })
+    this.changeMode(state, {
+      selectedVertexIndex: idx,
+      selectedVertexType: type,
+      ...(type === 'vertex' && { coordPath: this.getCoordPath(state, idx) })
+    })
   },
 
   /**
@@ -50,8 +57,11 @@ export const vertexOperations = {
    * @param {KeyboardEvent} [e]
    * @returns {LngLat}
    */
-  getNewCoord (state, e) {
-    return this.getOffset(getCoords(this.getFeature(state.featureId))[state.selectedVertexIndex], e)
+  getNewCoord(state, e) {
+    return this.getOffset(
+      getCoords(this.getFeature(state.featureId))[state.selectedVertexIndex],
+      e
+    )
   },
 
   // Moves the selected vertex by an explicit (dx, dy) unit direction — the entry
@@ -67,21 +77,32 @@ export const vertexOperations = {
    * @param {number} dy - unit direction
    * @param {boolean} isLargeStep
    */
-  nudgeVertexByDelta (state, dx, dy, isLargeStep) {
-    if (state.selectedVertexType !== 'vertex' || state.selectedVertexIndex < 0) {
+  nudgeVertexByDelta(state, dx, dy, isLargeStep) {
+    if (
+      state.selectedVertexType !== 'vertex' ||
+      state.selectedVertexIndex < 0
+    ) {
       return
     }
     const feature = this.getFeature(state.featureId)
-    const currentCoord = feature && getCoords(feature)?.[state.selectedVertexIndex]
+    const currentCoord =
+      feature && getCoords(feature)?.[state.selectedVertexIndex]
     if (!currentCoord) {
       return
     }
     /** @type {Coord} */
     const previousPosition = [...currentCoord]
     const vertexIndex = state.selectedVertexIndex
-    const target = this.resolveSnapTarget(state, dx, dy, currentCoord, () => this.getOffsetByDelta(currentCoord, dx, dy, isLargeStep))
+    const target = this.resolveSnapTarget(state, dx, dy, currentCoord, () =>
+      this.getOffsetByDelta(currentCoord, dx, dy, isLargeStep)
+    )
     this.moveVertex(state, target)
-    this.pushUndo({ type: 'move_vertex', featureId: state.featureId, vertexIndex, previousPosition })
+    this.pushUndo({
+      type: 'move_vertex',
+      featureId: state.featureId,
+      vertexIndex,
+      previousPosition
+    })
     this.fireGeometryChange(state)
   },
 
@@ -90,11 +111,13 @@ export const vertexOperations = {
    * @param {EditVertexState} state
    * @param {KeyboardEvent} [e] - an arrow key offsets the new vertex from the midpoint
    */
-  insertVertex (state, e) {
+  insertVertex(state, e) {
     const midIdx = state.selectedVertexIndex - state.vertices.length
     const newCoord = this.getOffset(state.midpoints[midIdx], e)
     // The mode edits a feature in the store
-    const feature = /** @type {DrawFeature} */ (this.getFeature(state.featureId))
+    const feature = /** @type {DrawFeature} */ (
+      this.getFeature(state.featureId)
+    )
     const geojson = feature.toGeoJSON()
 
     // Find which segment this midpoint belongs to and calculate insertion position
@@ -110,22 +133,32 @@ export const vertexOperations = {
       const segMidpoints = seg.closed ? seg.length : seg.length - 1
       if (midIdx < midpointCounter + segMidpoints) {
         insertSegment = seg
-        localInsertIdx = (midIdx - midpointCounter) + 1
+        localInsertIdx = midIdx - midpointCounter + 1
         globalInsertIdx = seg.start + localInsertIdx
         break
       }
       midpointCounter += segMidpoints
     }
 
-    if (!insertSegment) { return }
+    if (!insertSegment) {
+      return
+    }
 
     const coords = getModifiableCoords(geojson, insertSegment.path)
     coords.splice(localInsertIdx, 0, [newCoord.lng, newCoord.lat])
     this._ctx.api.add(geojson)
 
-    this.pushUndo({ type: 'insert_vertex', featureId: state.featureId, vertexIndex: globalInsertIdx })
+    this.pushUndo({
+      type: 'insert_vertex',
+      featureId: state.featureId,
+      vertexIndex: globalInsertIdx
+    })
     this.fireGeometryChange(state)
-    this.changeMode(state, { selectedVertexIndex: globalInsertIdx, selectedVertexType: 'vertex', coordPath: this.getCoordPath(state, globalInsertIdx) })
+    this.changeMode(state, {
+      selectedVertexIndex: globalInsertIdx,
+      selectedVertexType: 'vertex',
+      coordPath: this.getCoordPath(state, globalInsertIdx)
+    })
   },
 
   /**
@@ -134,7 +167,7 @@ export const vertexOperations = {
    * @param {LngLat | LngLatPair} coord
    * @param {{ checkSnap?: boolean }} [options]
    */
-  moveVertex (state, coord, options = {}) {
+  moveVertex(state, coord, options = {}) {
     if (options.checkSnap && state.enableSnap !== false) {
       const snap = this.map._snapInstance
       if (snap?.snapStatus && snap.snapCoords && snap.snapCoords.length >= 2) {
@@ -143,11 +176,15 @@ export const vertexOperations = {
     }
 
     // The mode edits a feature in the store
-    const feature = /** @type {DrawFeature} */ (this.getFeature(state.featureId))
+    const feature = /** @type {DrawFeature} */ (
+      this.getFeature(state.featureId)
+    )
     const geojson = feature.toGeoJSON()
     const segments = getRingSegments(feature)
     const result = getSegmentForIndex(segments, state.selectedVertexIndex)
-    if (!result) { return }
+    if (!result) {
+      return
+    }
 
     const coords = getModifiableCoords(geojson, result.segment.path)
     coords[result.localIdx] = [coord.lng, coord.lat]
@@ -161,7 +198,7 @@ export const vertexOperations = {
    * @this {EditVertexContext}
    * @param {EditVertexState} state
    */
-  deleteVertex (state) {
+  deleteVertex(state) {
     const feature = this.getFeature(state.featureId)
     if (!feature) {
       return
@@ -177,7 +214,9 @@ export const vertexOperations = {
     // Minimum vertices per segment (mapbox-gl-draw's internal representation is
     // a closed ring for polygons, an open path for lines) — MIN_VERTICES is the
     // single source for this threshold (validation/rules.js).
-    const minVertices = segment.closed ? MIN_VERTICES.Polygon : MIN_VERTICES.LineString
+    const minVertices = segment.closed
+      ? MIN_VERTICES.Polygon
+      : MIN_VERTICES.LineString
     if (segment.length <= minVertices) {
       return
     }
@@ -205,6 +244,9 @@ export const vertexOperations = {
     })
 
     // Clear selection after delete
-    this.changeMode(state, { selectedVertexIndex: -1, selectedVertexType: null })
+    this.changeMode(state, {
+      selectedVertexIndex: -1,
+      selectedVertexType: null
+    })
   }
 }

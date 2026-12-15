@@ -77,8 +77,12 @@ const interactiveMap = new defra.InteractiveMap('map', {
 
 > [!NOTE]
 > **GOV.UK Prototype Kit** — skip the copy step. All files are served automatically. Use this path instead:
+>
 > ```html
-> <script defer src="/plugin-assets/%40defra%2Finteractive-map/plugins/map-key/dist/umd/index.js"></script>
+> <script
+>   defer
+>   src="/plugin-assets/%40defra%2Finteractive-map/plugins/map-key/dist/umd/index.js"
+> ></script>
 > ```
 
 ## Options
@@ -88,7 +92,9 @@ Options are passed to the factory function when creating the plugin.
 ---
 
 <!-- jsdoc property MapKeyPluginOptions.noKeyItemText -->
+
 ### `noKeyItemText`
+
 **Type:** `string`
 **Default:** `'No features displayed'`
 
@@ -102,7 +108,9 @@ createMapKeyPlugin({ noKeyItemText: 'No layers to show' })
 ---
 
 <!-- jsdoc property MapKeyPluginOptions.groups -->
+
 ### `groups`
+
 **Type:** `Record<string, MapKeyGroupConfig>`
 
 Display options for key groups, keyed by group id.
@@ -119,14 +127,18 @@ createMapKeyPlugin({
 ```
 
 <!-- jsdoc property MapKeyGroupConfig.groupLabel level=4 -->
+
 #### `groupLabel`
+
 **Type:** `string`
 
 Heading shown above the group. Replaces the heading the group's entries provide.
 <!-- /jsdoc -->
 
 <!-- jsdoc property MapKeyGroupConfig.groupStyle level=4 -->
+
 #### `groupStyle`
+
 **Type:** `'ramp'`
 
 How the group's entries are laid out. Without a `groupStyle`, each entry shows its symbol beside its label.
@@ -146,7 +158,9 @@ A ramp suits polygon entries. If any entry in the group has a `symbol` or `symbo
 ---
 
 <!-- jsdoc property MapKeyPluginOptions.manifest -->
+
 ### `manifest`
+
 **Type:** `Partial<PluginManifest>`
 
 Overrides for the plugin's buttons, panels and controls, matched by `id`. See [`PluginDescriptor.manifest`](./plugin-descriptor.md#manifest).
@@ -186,17 +200,19 @@ Methods are called on the plugin instance after the map is ready. Entries added 
 ---
 
 <!-- jsdoc method addSymbol expand=symbolDefinition -->
+
 ### `addSymbol(symbolDefinition)`
 
 Add an entry to the key, shown alongside the entries from the datasets plugin. Entries are only shown while the datasets plugin is in use.
 
-| Argument | Type | Description |
-|----------|------|-------------|
-| `symbolDefinition.id` | `string` | Unique identifier for the entry. Used to remove it |
-| `symbolDefinition.label` | `string` | Optional. Text shown beside the entry's symbol |
-| `symbolDefinition.groupLabel` | `string` | Optional. Heading of the group to show the entry in. Entries with the same group are shown together |
-| `symbolDefinition.groupId` | `string` | Optional. Id of the group to show the entry in. Defaults to `groupLabel` in lower case, with spaces replaced by hyphens, so the entry joins a datasets group with the same id |
-| `symbolDefinition.style` | `DatasetStyle` | Optional. How the entry's symbol looks, using the same properties as a dataset's [`style`](./datasets.md#style): for example `stroke`, `strokeWidth`, `fill`, `fillPattern`, `symbol` and `symbolDescription` |
+| Argument                      | Type           | Description                                                                                                                                                                                                   |
+| ----------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `symbolDefinition.id`         | `string`       | Unique identifier for the entry. Used to remove it                                                                                                                                                            |
+| `symbolDefinition.label`      | `string`       | Optional. Text shown beside the entry's symbol                                                                                                                                                                |
+| `symbolDefinition.groupLabel` | `string`       | Optional. Heading of the group to show the entry in. Entries with the same group are shown together                                                                                                           |
+| `symbolDefinition.groupId`    | `string`       | Optional. Id of the group to show the entry in. Defaults to `groupLabel` in lower case, with spaces replaced by hyphens, so the entry joins a datasets group with the same id                                 |
+| `symbolDefinition.style`      | `DatasetStyle` | Optional. How the entry's symbol looks, using the same properties as a dataset's [`style`](./datasets.md#style): for example `stroke`, `strokeWidth`, `fill`, `fillPattern`, `symbol` and `symbolDescription` |
+
 <!-- /jsdoc -->
 
 ```js
@@ -210,13 +226,15 @@ mapKeyPlugin.addSymbol({
 ---
 
 <!-- jsdoc method removeSymbol -->
+
 ### `removeSymbol(symbolDefinition)`
 
 Remove an entry added with `addSymbol`, matched by its `id`.
 
-| Argument | Type | Description |
-|----------|------|-------------|
+| Argument              | Type     | Description                                                 |
+| --------------------- | -------- | ----------------------------------------------------------- |
 | `symbolDefinition.id` | `string` | ID of the entry to remove. Its other properties are ignored |
+
 <!-- /jsdoc -->
 
 ```js

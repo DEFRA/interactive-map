@@ -26,7 +26,9 @@ const _isVisibleWhenMenuCheck = (menuVisibleWhen, menuState = {}) => {
  */
 const _isVisibleWhenMapStyleCheck = (visibleWhenValue, mapStyleId) => {
   /** @type {Array<string | undefined>} */
-  const mapStylesArray = Array.isArray(visibleWhenValue) ? visibleWhenValue : [visibleWhenValue]
+  const mapStylesArray = Array.isArray(visibleWhenValue)
+    ? visibleWhenValue
+    : [visibleWhenValue]
   return mapStylesArray.includes(mapStyleId)
 }
 
@@ -52,13 +54,27 @@ export const isVisibleWhen = (visibleWhen, { mapStyleId, menuState } = {}) => {
   }
   if (typeof visibleWhen === 'object') {
     // check each property of the visibleWhen object against the relevant pluginState property
-    for (const [visibleWhenKey, visibleWhenValue] of Object.entries(visibleWhen)) {
-      if (visibleWhenKey === 'mapStyleId' &&
-        !_isVisibleWhenMapStyleCheck(/** @type {string | string[]} */ (visibleWhenValue), mapStyleId)) {
+    for (const [visibleWhenKey, visibleWhenValue] of Object.entries(
+      visibleWhen
+    )) {
+      if (
+        visibleWhenKey === 'mapStyleId' &&
+        !_isVisibleWhenMapStyleCheck(
+          /** @type {string | string[]} */ (visibleWhenValue),
+          mapStyleId
+        )
+      ) {
         return false
       }
-      if (visibleWhenKey === 'menu' &&
-        !_isVisibleWhenMenuCheck(/** @type {Record<string, Array<string | boolean>>} */ (visibleWhenValue), menuState)) {
+      if (
+        visibleWhenKey === 'menu' &&
+        !_isVisibleWhenMenuCheck(
+          /** @type {Record<string, Array<string | boolean>>} */ (
+            visibleWhenValue
+          ),
+          menuState
+        )
+      ) {
         return false
       }
     }

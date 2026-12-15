@@ -1,6 +1,12 @@
 import { useEffect, useRef } from 'react'
 import BrowserOnly from '@docusaurus/BrowserOnly'
-import { OS_VTS_STYLE_URLS, OS_ATTRIBUTION, OS_LOGO_URLS, OS_LOGO_ALT, useOsTransformRequest } from './osMapStyle.js'
+import {
+  OS_VTS_STYLE_URLS,
+  OS_ATTRIBUTION,
+  OS_LOGO_URLS,
+  OS_LOGO_ALT,
+  useOsTransformRequest
+} from './osMapStyle.js'
 
 const MAP_STYLE = {
   url: OS_VTS_STYLE_URLS.outdoor,
@@ -10,7 +16,7 @@ const MAP_STYLE = {
   backgroundColor: '#f5f5f0'
 }
 
-function MapInner () {
+function MapInner() {
   const initialised = useRef(false)
   const transformRequest = useOsTransformRequest()
 
@@ -23,29 +29,30 @@ function MapInner () {
     Promise.all([
       import('../src/index.js'),
       import('../providers/maplibre/src/index.js')
-    ]).then(([
-      { default: InteractiveMap },
-      { default: maplibreProvider }
-    ]) => {
+    ]).then(([{ default: InteractiveMap }, { default: maplibreProvider }]) => {
       // eslint-disable-next-line no-new
       new InteractiveMap('demo-map-basic', {
         behaviour: 'inline',
         mapProvider: maplibreProvider(),
         mapStyle: MAP_STYLE,
         transformRequest,
-        center: [-2.9631008,54.432306],
+        center: [-2.9631008, 54.432306],
         zoom: 15,
         containerHeight: '516px'
       })
     })
   }, [])
-  return <div id='demo-map-basic' className='app-no-prose app-example'></div>
+  return <div id="demo-map-basic" className="app-no-prose app-example"></div>
 }
 
-export default function DemoMapBasic () {
+export default function DemoMapBasic() {
   return (
     <BrowserOnly
-      fallback={<div className='govuk-inset-text'>The map requires JavaScript to be enabled.</div>}
+      fallback={
+        <div className="govuk-inset-text">
+          The map requires JavaScript to be enabled.
+        </div>
+      }
     >
       {() => <MapInner />}
     </BrowserOnly>

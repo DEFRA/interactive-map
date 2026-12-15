@@ -1,5 +1,11 @@
 import { getSnapInstance, clearSnapIndicator } from '../../utils/snapHelpers.js'
-import { ARROW_KEYS, ARROW_OFFSETS, isInteractiveElementFocused, isUndoShortcut, sharedKeyboardHandlers } from '../../utils/keyboardShortcuts.js'
+import {
+  ARROW_KEYS,
+  ARROW_OFFSETS,
+  isInteractiveElementFocused,
+  isUndoShortcut,
+  sharedKeyboardHandlers
+} from '../../utils/keyboardShortcuts.js'
 import { getCoords } from './geometryHelpers.js'
 import { stopIfGlobalAltKey } from '../../../../../../../src/utils/globalAltShortcuts.js'
 
@@ -19,7 +25,7 @@ export const keyboardHandlers = {
    * @param {EditVertexState} state
    * @param {KeyboardEvent} event
    */
-  onKeydown (state, event) {
+  onKeydown(state, event) {
     if (isInteractiveElementFocused(state)) {
       return
     }
@@ -36,7 +42,11 @@ export const keyboardHandlers = {
       return
     }
     if (event.key === 'Escape') {
-      this.changeMode(state, { isPanEnabled: true, selectedVertexIndex: -1, selectedVertexType: null })
+      this.changeMode(state, {
+        isPanEnabled: true,
+        selectedVertexIndex: -1,
+        selectedVertexType: null
+      })
       return
     }
     if (isUndoShortcut(event)) {
@@ -50,7 +60,7 @@ export const keyboardHandlers = {
    * @param {EditVertexState} state
    * @param {KeyboardEvent} event
    */
-  handleSpace (state, event) {
+  handleSpace(state, event) {
     event.preventDefault()
     if (state.selectedVertexIndex < 0) {
       this.startKeyboardSelection(state)
@@ -63,7 +73,7 @@ export const keyboardHandlers = {
    * @param {EditVertexState} state
    * @param {KeyboardEvent} event - an arrow key
    */
-  handleArrowKey (state, event) {
+  handleArrowKey(state, event) {
     event.preventDefault()
     event.stopPropagation()
     if (event.altKey) {
@@ -78,7 +88,7 @@ export const keyboardHandlers = {
    * @this {EditVertexContext}
    * @param {EditVertexState} state
    */
-  startKeyboardSelection (state) {
+  startKeyboardSelection(state) {
     const snap = getSnapInstance(this.map)
     if (snap) {
       clearSnapIndicator(snap, this.map)
@@ -100,14 +110,15 @@ export const keyboardHandlers = {
    * @param {EditVertexState} state
    * @param {KeyboardEvent} event - an arrow key
    */
-  moveVertexByKey (state, event) {
+  moveVertexByKey(state, event) {
     if (state.selectedVertexType === 'midpoint') {
       this.insertVertex(state, event)
       return
     }
 
     const feature = this.getFeature(state.featureId)
-    const currentCoord = feature && getCoords(feature)?.[state.selectedVertexIndex]
+    const currentCoord =
+      feature && getCoords(feature)?.[state.selectedVertexIndex]
     if (!currentCoord) {
       return
     }
@@ -131,9 +142,11 @@ export const keyboardHandlers = {
    * @param {Coord} currentCoord
    * @returns {LngLat | LngLatPair}
    */
-  _keyboardMoveTarget (state, event, currentCoord) {
+  _keyboardMoveTarget(state, event, currentCoord) {
     const [dx, dy] = ARROW_OFFSETS[event.key]
-    return this.resolveSnapTarget(state, dx, dy, currentCoord, () => this.getNewCoord(state, event))
+    return this.resolveSnapTarget(state, dx, dy, currentCoord, () =>
+      this.getNewCoord(state, event)
+    )
   },
 
   /**
@@ -141,7 +154,7 @@ export const keyboardHandlers = {
    * @param {EditVertexState} state
    * @param {KeyboardEvent} event
    */
-  onKeyup (state, event) {
+  onKeyup(state, event) {
     if (isInteractiveElementFocused(state)) {
       return
     }
@@ -158,7 +171,10 @@ export const keyboardHandlers = {
       event.stopPropagation()
 
       // Push undo for keyboard move sequence
-      if (state._keyboardMoveStartPosition && state._keyboardMoveStartIndex != null) {
+      if (
+        state._keyboardMoveStartPosition &&
+        state._keyboardMoveStartIndex != null
+      ) {
         this.pushUndo({
           type: 'move_vertex',
           featureId: state.featureId,

@@ -44,20 +44,23 @@ const MAX_TILE_ZOOM = 22
  */
 export class OpenLayersDataset extends MapboxStyleDataset {
   /** @returns {string[]} */
-  get leafLayerIds () {
+  get leafLayerIds() {
     if (this.hasSublayers) {
       return []
     }
-    return (this.hasFill || this.hasStroke || this.hasSymbol) ? [this.id] : []
+    return this.hasFill || this.hasStroke || this.hasSymbol ? [this.id] : []
   }
 
   /** @returns {OpenLayersDatasetSource | null} */
-  get source () {
+  get source() {
     // Dynamic sources always start empty and are populated later via setData — the
     // MapLibre-shaped promoteId/generateId keys on dynamicGeoJSON.source don't apply to OL,
     // which has no source-level id-promotion concept (see idStrategy).
     if (this.hasDynamicGeoJSON) {
-      return { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }
+      return {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] }
+      }
     }
     if (this.tiles) {
       return {
@@ -81,7 +84,7 @@ export class OpenLayersDataset extends MapboxStyleDataset {
    * @returns {string|null} A feature property name to copy onto the OL feature's id, or null to
    *   use the GeoJSON feature's own native id (ol/format/GeoJSON's default).
    */
-  get idStrategy () {
+  get idStrategy() {
     // Mirrors _hiddenFeaturesIdExpression's own dynamicGeoJSON-first precedence: a dynamic
     // dataset's idProperty lives on its dynamicGeoJSON config, not the dataset definition
     // itself (see registry/dynamicGeoJson.js).
@@ -104,7 +107,7 @@ export class OpenLayersDataset extends MapboxStyleDataset {
    * under ('layer').
    * @returns {FilterExpression | null}
    */
-  get filter () {
+  get filter() {
     const baseFilter = super.filter
     if (!this.sourceLayer) {
       return baseFilter
@@ -113,7 +116,9 @@ export class OpenLayersDataset extends MapboxStyleDataset {
     if (!baseFilter) {
       return sourceLayerFilter
     }
-    return baseFilter[0] === 'all' ? [...baseFilter, sourceLayerFilter] : ['all', baseFilter, sourceLayerFilter]
+    return baseFilter[0] === 'all'
+      ? [...baseFilter, sourceLayerFilter]
+      : ['all', baseFilter, sourceLayerFilter]
   }
 
   // No filter → a plain FlatStyle applies unconditionally. With a filter (own filter and/or
@@ -125,7 +130,7 @@ export class OpenLayersDataset extends MapboxStyleDataset {
    * @param {FlatStyle} style
    * @returns {OpenLayersFlatStyle}
    */
-  _wrapWithFilter (style) {
+  _wrapWithFilter(style) {
     // The filter is a style spec expression, which ol/expr evaluates (see above)
     const filter = /** @type {Rule['filter']} */ (this.filter)
     return filter ? [{ filter, style }] : style
@@ -141,18 +146,24 @@ export class OpenLayersDataset extends MapboxStyleDataset {
    *   context: the map's current pixelRatio, which the image is rasterised at, and the symbol registry
    * @returns {{ imageId: string, anchor: number[], pixelRatio: number }|null}
    */
-  getSymbolMeta ({ pixelRatio, symbolRegistry }) {
+  getSymbolMeta({ pixelRatio, symbolRegistry }) {
     if (!this.hasSymbol) {
       return null
     }
-    const imageId = symbolRegistry.getSymbolImageId(this.style, this._datasetRegistry.mapStyle, 'normal', pixelRatio)
+    const imageId = symbolRegistry.getSymbolImageId(
+      this.style,
+      this._datasetRegistry.mapStyle,
+      'normal',
+      pixelRatio
+    )
     if (!imageId) {
       return null
     }
     // A symbol image id is found only for a symbol with a definition
-    const symbolDef = /** @type {NonNullable<ReturnType<typeof symbolRegistry.getSymbolDef>>} */ (
-      symbolRegistry.getSymbolDef(this.style)
-    )
+    const symbolDef =
+      /** @type {NonNullable<ReturnType<typeof symbolRegistry.getSymbolDef>>} */ (
+        symbolRegistry.getSymbolDef(this.style)
+      )
     return { imageId, anchor: symbolDef.anchor, pixelRatio }
   }
 
@@ -167,7 +178,7 @@ export class OpenLayersDataset extends MapboxStyleDataset {
    * @param {OpenLayersStyleContext} context
    * @returns {OpenLayersFlatStyle}
    */
-  _symbolStyle (context) {
+  _symbolStyle(context) {
     /** @type {FlatStyle} */
     const style = {}
     const meta = this.getSymbolMeta(context)
@@ -193,7 +204,7 @@ export class OpenLayersDataset extends MapboxStyleDataset {
    *   pixelRatio, symbolRegistry and getSymbolDataUri (the OL provider's registered image lookup)
    * @returns {OpenLayersFlatStyle}
    */
-  getFlatStyle (context) {
+  getFlatStyle(context) {
     if (this.hasSymbol) {
       return this._symbolStyle(context)
     }
@@ -202,10 +213,14 @@ export class OpenLayersDataset extends MapboxStyleDataset {
     const style = {}
     // hasFill and hasStroke mean the style has that colour, so a value is found for it
     if (this.hasFill && !this.hasPattern) {
-      style['fill-color'] = /** @type {string} */ (getValueForStyle(this.style.fill, mapStyleId))
+      style['fill-color'] = /** @type {string} */ (
+        getValueForStyle(this.style.fill, mapStyleId)
+      )
     }
     if (this.hasStroke) {
-      style['stroke-color'] = /** @type {string} */ (getValueForStyle(this.style.stroke, mapStyleId))
+      style['stroke-color'] = /** @type {string} */ (
+        getValueForStyle(this.style.stroke, mapStyleId)
+      )
       style['stroke-width'] = this.style.strokeWidth
       if (this.style.strokeDashArray) {
         style['stroke-line-dash'] = this.style.strokeDashArray

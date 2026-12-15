@@ -11,7 +11,7 @@ let reverseGeocodeFn = null
  * @param {ReverseGeocodeProviderDescriptor} provider
  * @param {string} crs - the map's coordinate reference system
  */
-export function createReverseGeocode ({ url, transformRequest, load }, crs) {
+export function createReverseGeocode({ url, transformRequest, load }, crs) {
   reverseGeocodeFn = async (zoom, coord) => {
     const providerFn = await load()
     return providerFn(url, transformRequest, crs, zoom, coord)
@@ -19,7 +19,7 @@ export function createReverseGeocode ({ url, transformRequest, load }, crs) {
 }
 
 /** @returns {boolean} */
-export function hasReverseGeocode () {
+export function hasReverseGeocode() {
   return reverseGeocodeFn !== null
 }
 
@@ -28,7 +28,7 @@ export function hasReverseGeocode () {
  * @param {[number, number]} coord
  * @returns {Promise<string | null>}
  */
-export function reverseGeocode (zoom, coord) {
+export function reverseGeocode(zoom, coord) {
   if (!reverseGeocodeFn) {
     throw new Error('ReverseGeocode not initialised')
   }

@@ -14,7 +14,10 @@ import { removeSafeZone } from './removeSafeZone.js'
  * @param {DrawEsApiContext} context - Supplied by the map: callers don't pass it.
  * @param {string} featureId - ID to give the polygon.
  */
-export const newPolygon = ({ appState, mapState, pluginState, mapProvider, services }, featureId) => {
+export const newPolygon = (
+  { appState, mapState, pluginState, mapProvider, services },
+  featureId
+) => {
   const { dispatch } = pluginState
   const { sketchViewModel, sketchLayer, view } = mapProvider
   const { eventBus } = services
@@ -30,7 +33,7 @@ export const newPolygon = ({ appState, mapState, pluginState, mapProvider, servi
   const handleCreateComplete = sketchViewModel.on('create', (e) => {
     if (e.state === 'complete') {
       // Cast: a completed create event has the new graphic (likewise below)
-      /** @type {Graphic} */ (e.graphic).attributes = { id: featureId }
+      ;/** @type {Graphic} */ (e.graphic).attributes = { id: featureId }
 
       // Fix: to address calling some sketchViewModel methods syncronously
       requestAnimationFrame(() => {

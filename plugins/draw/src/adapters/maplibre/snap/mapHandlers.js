@@ -12,10 +12,10 @@ import { SNAP_HELPER_LAYER, DRAW_HOT_SOURCE } from './constants.js'
  * @param {MapboxDraw} draw
  * @param {SnapConfig} config
  */
-export function registerStyleLoadHandler (map, draw, config) {
+export function registerStyleLoadHandler(map, draw, config) {
   map.on('style.load', () => {
     pollUntil(
-      () => map._removed ? null : map.getSource(DRAW_HOT_SOURCE),
+      () => (map._removed ? null : map.getSource(DRAW_HOT_SOURCE)),
       (source) => {
         patchSourceData(source)
         ensureSnapLayer(map)
@@ -32,7 +32,7 @@ export function registerStyleLoadHandler (map, draw, config) {
  *
  * @param {DrawMap} map
  */
-export function registerZoomHandlers (map) {
+export function registerZoomHandlers(map) {
   // Suppress snap processing during zoom (indicator freezes in place)
   map.on('zoomstart', () => {
     map._isZooming = true

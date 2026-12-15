@@ -52,13 +52,16 @@ describe('parseDataProperties', () => {
 
   it('keeps app-specific attributes such as paths, URLs and tokens as strings', () => {
     el.dataset.backLinkPath = '/quote/boundary-type'
-    el.dataset.saveAndContinueUrl = 'https://example.com/quote/draw-boundary/save?x=1'
+    el.dataset.saveAndContinueUrl =
+      'https://example.com/quote/draw-boundary/save?x=1'
     el.dataset.csrfToken = 'NV3T3p+abc/def=='
 
     const result = parseDataProperties(el)
 
     expect(result.backLinkPath).toBe('/quote/boundary-type')
-    expect(result.saveAndContinueUrl).toBe('https://example.com/quote/draw-boundary/save?x=1')
+    expect(result.saveAndContinueUrl).toBe(
+      'https://example.com/quote/draw-boundary/save?x=1'
+    )
     expect(result.csrfToken).toBe('NV3T3p+abc/def==')
   })
 

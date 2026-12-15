@@ -1,4 +1,9 @@
-import { setup, clickAt, firedWith, DrawPolygonMode } from './__helpers__/harness.js'
+import {
+  setup,
+  clickAt,
+  firedWith,
+  DrawPolygonMode
+} from './__helpers__/harness.js'
 import { CUSTOM_DRAW_EVENTS } from '../../drawEvents.js'
 
 describe('keyboard interface', () => {
@@ -10,7 +15,9 @@ describe('keyboard interface', () => {
     expect(state.interfaceType).toBe('keyboard')
     expect(marker.style.display).toBe('block')
     expect(state.polygon.coordinates[0].at(-1)).toEqual([5, 5])
-    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE).length).toBeGreaterThan(0)
+    expect(
+      firedWith(ctx.map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE).length
+    ).toBeGreaterThan(0)
   })
 
   test('other keys, unfocused container and Escape do not switch interface', () => {
@@ -65,7 +72,9 @@ describe('keyboard interface', () => {
   })
 
   test('Escape during keyboard drawing with no undo stack still reinitialises the feature', () => {
-    const { ctx, state, container } = setup(DrawPolygonMode, { interfaceType: 'keyboard' })
+    const { ctx, state, container } = setup(DrawPolygonMode, {
+      interfaceType: 'keyboard'
+    })
     clickAt(ctx, state, 0, 0)
     container.focus()
     const id = state.polygon.id

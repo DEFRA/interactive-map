@@ -1,4 +1,11 @@
-import { polygon, multiPolygon, lineString, multiLineString, point, multiPoint } from '@turf/helpers'
+import {
+  polygon,
+  multiPolygon,
+  lineString,
+  multiLineString,
+  point,
+  multiPoint
+} from '@turf/helpers'
 import booleanDisjoint from '@turf/boolean-disjoint'
 import bbox from '@turf/bbox'
 
@@ -20,10 +27,11 @@ import bbox from '@turf/bbox'
  *
  * @throws Will throw if the geometry type is not supported.
  */
-function toTurfGeometry (featureOrGeom) {
+function toTurfGeometry(featureOrGeom) {
   // Casts: a raw geometry has no `geometry` property, so it is used as it is
   const geom = /** @type {Geometry} */ (
-    /** @type {{ geometry?: Geometry | null }} */ (featureOrGeom).geometry || featureOrGeom
+    /** @type {{ geometry?: Geometry | null }} */ (featureOrGeom).geometry ||
+      featureOrGeom
   )
 
   switch (geom.type) {
@@ -51,8 +59,10 @@ function toTurfGeometry (featureOrGeom) {
  * @param {GeometrySource[]} features - Array of features to test against
  * @returns {boolean} True if the feature is contiguous with at least one feature in the array
  */
-function isContiguousWithAny (feature, features) {
-  return features.some(f => !booleanDisjoint(toTurfGeometry(f), toTurfGeometry(feature)))
+function isContiguousWithAny(feature, features) {
+  return features.some(
+    (f) => !booleanDisjoint(toTurfGeometry(f), toTurfGeometry(feature))
+  )
 }
 
 /**
@@ -67,7 +77,7 @@ function isContiguousWithAny (feature, features) {
  * @param {GeometrySource} featureOrGeom - Either a Feature with a `.geometry` property or a raw GeoJSON geometry object.
  * @returns {[number, number]|null} [lng, lat], or null if the geometry is missing/unsupported.
  */
-function getGeometryCenter (featureOrGeom) {
+function getGeometryCenter(featureOrGeom) {
   try {
     const [minX, minY, maxX, maxY] = bbox(toTurfGeometry(featureOrGeom))
     return [(minX + maxX) / 2, (minY + maxY) / 2]
@@ -93,12 +103,12 @@ const isPolygonal = (type) => type === 'Polygon' || type === 'MultiPolygon'
  * @param {Array<{ geometry?: Geometry | null }>} features - Array of features to test
  * @returns {boolean} True if 2+ features, all polygonal, and all contiguous
  */
-function areAllContiguous (features) {
+function areAllContiguous(features) {
   if (features.length < 2) {
     return false
   }
 
-  if (features.some(feature => !isPolygonal(feature.geometry?.type))) {
+  if (features.some((feature) => !isPolygonal(feature.geometry?.type))) {
     return false
   }
 
@@ -111,7 +121,7 @@ function areAllContiguous (features) {
       if (connected.has(i)) {
         continue
       }
-      const connectedFeatures = [...connected].map(idx => features[idx])
+      const connectedFeatures = [...connected].map((idx) => features[idx])
       if (isContiguousWithAny(features[i], connectedFeatures)) {
         connected.add(i)
         changed = true

@@ -38,24 +38,31 @@ export const manifest = {
     actions
   },
 
-  buttons: [{
-    id: 'selectAtTarget',
-    label: 'Select',
-    variant: 'primary',
-    // Shown with the crosshair, using the same needsTarget rule. Not shown for keyboard focus in
-    // the map (Enter selects, and the button would hide as focus moved to it) or while the listbox has focus.
-    hiddenWhen: /** @param {InteractCallbackContext} context */ ({ appState, pluginState }) =>
-      !pluginState.enabled || pluginState.listboxFocused || !needsTarget({ appState, pluginState }),
-    mobile: {
-      slot: 'actions'
-    },
-    tablet: {
-      slot: 'actions'
-    },
-    desktop: {
-      slot: 'actions'
+  buttons: [
+    {
+      id: 'selectAtTarget',
+      label: 'Select',
+      variant: 'primary',
+      // Shown with the crosshair, using the same needsTarget rule. Not shown for keyboard focus in
+      // the map (Enter selects, and the button would hide as focus moved to it) or while the listbox has focus.
+      hiddenWhen: /** @param {InteractCallbackContext} context */ ({
+        appState,
+        pluginState
+      }) =>
+        !pluginState.enabled ||
+        pluginState.listboxFocused ||
+        !needsTarget({ appState, pluginState }),
+      mobile: {
+        slot: 'actions'
+      },
+      tablet: {
+        slot: 'actions'
+      },
+      desktop: {
+        slot: 'actions'
+      }
     }
-  }],
+  ],
 
   keyboardShortcuts: [
     {
@@ -100,10 +107,13 @@ export const manifest = {
     }
   ],
 
-  icons: [{
-    id: 'select',
-    svgContent: '<path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>'
-  }],
+  icons: [
+    {
+      id: 'select',
+      svgContent:
+        '<path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>'
+    }
+  ],
 
   api: {
     enable,

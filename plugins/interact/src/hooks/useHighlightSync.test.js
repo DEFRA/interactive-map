@@ -18,14 +18,23 @@ const DATA_CHANGE = EVENTS.MAP_DATA_CHANGE
 const createEventBus = () => {
   const listeners = {}
   return {
-    on: jest.fn((event, handler) => { (listeners[event] ??= []).push(handler) }),
+    on: jest.fn((event, handler) => {
+      ;(listeners[event] ??= []).push(handler)
+    }),
     once: jest.fn((event, handler) => {
-      const wrapper = (...args) => { bus.off(event, wrapper); handler(...args) }
+      const wrapper = (...args) => {
+        bus.off(event, wrapper)
+        handler(...args)
+      }
       listeners[event] ??= []
       listeners[event].push(wrapper)
     }),
-    off: jest.fn((event, handler) => { listeners[event] = (listeners[event] ?? []).filter(h => h !== handler) }),
-    emit: (event, ...args) => { (listeners[event] ?? []).slice().forEach(h => h(...args)) },
+    off: jest.fn((event, handler) => {
+      listeners[event] = (listeners[event] ?? []).filter((h) => h !== handler)
+    }),
+    emit: (event, ...args) => {
+      ;(listeners[event] ?? []).slice().forEach((h) => h(...args))
+    },
     _listenerCount: (event) => (listeners[event] ?? []).length
   }
 }
@@ -49,7 +58,11 @@ beforeEach(() => {
       layers: [{ layerId: 'layer1' }]
     },
     selectedFeatures: [],
-    events: { MAP_STYLE_CHANGE: STYLE_CHANGE, MAP_SET_SIZE: SET_SIZE, MAP_DATA_CHANGE: DATA_CHANGE },
+    events: {
+      MAP_STYLE_CHANGE: STYLE_CHANGE,
+      MAP_SET_SIZE: SET_SIZE,
+      MAP_DATA_CHANGE: DATA_CHANGE
+    },
     eventBus: bus
   }
 })
@@ -84,14 +97,17 @@ describe('useHighlightSync — styles memoization', () => {
     buildStylesMap.mockClear()
     rerender({ mapStyle: { id: 'satellite' } })
 
-    expect(buildStylesMap).toHaveBeenCalledWith(expect.anything(), { id: 'satellite' })
+    expect(buildStylesMap).toHaveBeenCalledWith(expect.anything(), {
+      id: 'satellite'
+    })
   })
 
   it('rebuilds styles when layers change', () => {
     mockDeps.selectedFeatures = [{ featureId: 'F1' }]
 
     const { rerender } = renderHook(
-      ({ layers }) => useHighlightSync({ ...mockDeps, pluginState: { layers } }),
+      ({ layers }) =>
+        useHighlightSync({ ...mockDeps, pluginState: { layers } }),
       { initialProps: { layers: [{ layerId: 'layer1' }] } }
     )
 
@@ -114,7 +130,9 @@ describe('useHighlightSync — style/size-change settle window', () => {
     act(() => bus.emit(STYLE_CHANGE))
     act(() => bus.emit(DATA_CHANGE))
 
-    expect(mockDeps.mapProvider.updateHighlightedFeatures).toHaveBeenCalledTimes(1)
+    expect(
+      mockDeps.mapProvider.updateHighlightedFeatures
+    ).toHaveBeenCalledTimes(1)
   })
 
   it('also refreshes after MAP_SET_SIZE then MAP_DATA_CHANGE', () => {
@@ -126,7 +144,9 @@ describe('useHighlightSync — style/size-change settle window', () => {
     act(() => bus.emit(SET_SIZE))
     act(() => bus.emit(DATA_CHANGE))
 
-    expect(mockDeps.mapProvider.updateHighlightedFeatures).toHaveBeenCalledTimes(1)
+    expect(
+      mockDeps.mapProvider.updateHighlightedFeatures
+    ).toHaveBeenCalledTimes(1)
   })
 
   // The whole reason for re-arming rather than a single listen-once: MAP_DATA_CHANGE
@@ -144,7 +164,9 @@ describe('useHighlightSync — style/size-change settle window', () => {
     act(() => bus.emit(DATA_CHANGE)) // later, real settle
     act(() => bus.emit(DATA_CHANGE))
 
-    expect(mockDeps.mapProvider.updateHighlightedFeatures).toHaveBeenCalledTimes(3)
+    expect(
+      mockDeps.mapProvider.updateHighlightedFeatures
+    ).toHaveBeenCalledTimes(3)
   })
 
   it('stops re-arming once the settle window has elapsed, so it does not listen forever', () => {
@@ -208,7 +230,9 @@ describe('useHighlightSync — guards', () => {
 
     render()
 
-    expect(mockDeps.mapProvider.updateHighlightedFeatures).not.toHaveBeenCalled()
+    expect(
+      mockDeps.mapProvider.updateHighlightedFeatures
+    ).not.toHaveBeenCalled()
     expect(buildStylesMap).not.toHaveBeenCalled()
   })
 })
@@ -218,7 +242,8 @@ describe('useHighlightSync — guards', () => {
 describe('useHighlightSync — selection updates', () => {
   it('updates highlights when selection changes', () => {
     const { rerender } = renderHook(
-      ({ selectedFeatures }) => useHighlightSync({ ...mockDeps, selectedFeatures }),
+      ({ selectedFeatures }) =>
+        useHighlightSync({ ...mockDeps, selectedFeatures }),
       { initialProps: { selectedFeatures: [{ featureId: 'F1' }] } }
     )
 
@@ -234,7 +259,8 @@ describe('useHighlightSync — selection updates', () => {
 
   it('clears highlights when selection becomes empty', () => {
     const { rerender } = renderHook(
-      ({ selectedFeatures }) => useHighlightSync({ ...mockDeps, selectedFeatures }),
+      ({ selectedFeatures }) =>
+        useHighlightSync({ ...mockDeps, selectedFeatures }),
       { initialProps: { selectedFeatures: [{ featureId: 'F1' }] } }
     )
 
@@ -255,7 +281,12 @@ describe('useHighlightSync — listboxActiveItem', () => {
   it('passes listboxActiveItem as activeFeatures (second arg)', () => {
     mockDeps.pluginState = {
       layers: [{ layerId: 'layer1' }],
-      listboxActiveItem: { featureId: 'A1', layerId: 'layer1', idProperty: 'id', geometry: { type: 'Point' } }
+      listboxActiveItem: {
+        featureId: 'A1',
+        layerId: 'layer1',
+        idProperty: 'id',
+        geometry: { type: 'Point' }
+      }
     }
     mockDeps.selectedFeatures = []
 
@@ -263,7 +294,14 @@ describe('useHighlightSync — listboxActiveItem', () => {
 
     expect(mockDeps.mapProvider.updateHighlightedFeatures).toHaveBeenCalledWith(
       [],
-      [{ featureId: 'A1', layerId: 'layer1', idProperty: 'id', geometry: { type: 'Point' } }],
+      [
+        {
+          featureId: 'A1',
+          layerId: 'layer1',
+          idProperty: 'id',
+          geometry: { type: 'Point' }
+        }
+      ],
       expect.anything()
     )
   })
@@ -271,7 +309,12 @@ describe('useHighlightSync — listboxActiveItem', () => {
   it('passes selectedFeatures and listboxActiveItem as separate arguments', () => {
     mockDeps.pluginState = {
       layers: [{ layerId: 'layer1' }],
-      listboxActiveItem: { featureId: 'A1', layerId: 'layer1', idProperty: 'id', geometry: { type: 'Point' } }
+      listboxActiveItem: {
+        featureId: 'A1',
+        layerId: 'layer1',
+        idProperty: 'id',
+        geometry: { type: 'Point' }
+      }
     }
     mockDeps.selectedFeatures = [{ featureId: 'F1', layerId: 'layer1' }]
 
@@ -279,7 +322,14 @@ describe('useHighlightSync — listboxActiveItem', () => {
 
     expect(mockDeps.mapProvider.updateHighlightedFeatures).toHaveBeenCalledWith(
       [{ featureId: 'F1', layerId: 'layer1' }],
-      [{ featureId: 'A1', layerId: 'layer1', idProperty: 'id', geometry: { type: 'Point' } }],
+      [
+        {
+          featureId: 'A1',
+          layerId: 'layer1',
+          idProperty: 'id',
+          geometry: { type: 'Point' }
+        }
+      ],
       expect.anything()
     )
   })
@@ -289,7 +339,10 @@ describe('useHighlightSync — listboxActiveItem', () => {
       ({ pluginState }) => useHighlightSync({ ...mockDeps, pluginState }),
       {
         initialProps: {
-          pluginState: { layers: [{ layerId: 'layer1' }], listboxActiveItem: null }
+          pluginState: {
+            layers: [{ layerId: 'layer1' }],
+            listboxActiveItem: null
+          }
         }
       }
     )
@@ -299,13 +352,25 @@ describe('useHighlightSync — listboxActiveItem', () => {
     rerender({
       pluginState: {
         layers: [{ layerId: 'layer1' }],
-        listboxActiveItem: { featureId: 'A1', layerId: 'layer1', idProperty: 'id', geometry: { type: 'Point' } }
+        listboxActiveItem: {
+          featureId: 'A1',
+          layerId: 'layer1',
+          idProperty: 'id',
+          geometry: { type: 'Point' }
+        }
       }
     })
 
     expect(mockDeps.mapProvider.updateHighlightedFeatures).toHaveBeenCalledWith(
       [],
-      [{ featureId: 'A1', layerId: 'layer1', idProperty: 'id', geometry: { type: 'Point' } }],
+      [
+        {
+          featureId: 'A1',
+          layerId: 'layer1',
+          idProperty: 'id',
+          geometry: { type: 'Point' }
+        }
+      ],
       expect.anything()
     )
   })

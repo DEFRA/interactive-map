@@ -1,4 +1,10 @@
-import { UK_VIEW_RESOLUTIONS, UK_DEFAULT_MAX_ZOOM, WORLD_LOD_RESOLUTIONS, WORLD_DEFAULT_MIN_ZOOM, WORLD_DEFAULT_MAX_ZOOM } from '../defaults.js'
+import {
+  UK_VIEW_RESOLUTIONS,
+  UK_DEFAULT_MAX_ZOOM,
+  WORLD_LOD_RESOLUTIONS,
+  WORLD_DEFAULT_MIN_ZOOM,
+  WORLD_DEFAULT_MAX_ZOOM
+} from '../defaults.js'
 
 /**
  * The view resolutions, default minimum zoom and maximum zoom for one zoom alignment mode.
@@ -20,7 +26,7 @@ export const ZOOM_ALIGNMENT = {
  * @param {string} zoomAlignment
  * @returns {ViewResolutionConfig}
  */
-export function getViewResolutionConfig (zoomAlignment) {
+export function getViewResolutionConfig(zoomAlignment) {
   if (zoomAlignment === ZOOM_ALIGNMENT.WORLD) {
     return {
       resolutions: WORLD_LOD_RESOLUTIONS,

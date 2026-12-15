@@ -11,8 +11,14 @@ import { getMediaState } from '../../utils/getMediaState.js'
  * @param {Pick<AppOptions, 'appColorScheme' | 'autoColorScheme' | 'behaviour' | 'hybridWidth' | 'maxMobileWidth'>}
  *   options
  */
-export function useMediaQueryDispatch (dispatch, options) {
-  const { appColorScheme, autoColorScheme, behaviour, hybridWidth, maxMobileWidth } = options
+export function useMediaQueryDispatch(dispatch, options) {
+  const {
+    appColorScheme,
+    autoColorScheme,
+    behaviour,
+    hybridWidth,
+    maxMobileWidth
+  } = options
 
   useEffect(() => {
     const queries = [
@@ -20,19 +26,21 @@ export function useMediaQueryDispatch (dispatch, options) {
       window.matchMedia('(prefers-reduced-motion: reduce)')
     ]
 
-    function updateMedia () {
+    function updateMedia() {
       const { preferredColorScheme, prefersReducedMotion } = getMediaState()
 
       dispatch({
         type: 'SET_MEDIA',
         payload: {
-          preferredColorScheme: autoColorScheme ? preferredColorScheme : appColorScheme,
+          preferredColorScheme: autoColorScheme
+            ? preferredColorScheme
+            : appColorScheme,
           prefersReducedMotion
         }
       })
     }
 
-    queries.forEach(query => query.addEventListener('change', updateMedia))
+    queries.forEach((query) => query.addEventListener('change', updateMedia))
 
     // Hybrid behaviour: listen to media query width changes
     /** @type {MediaQueryList | null} */
@@ -54,7 +62,9 @@ export function useMediaQueryDispatch (dispatch, options) {
     }
 
     return () => {
-      queries.forEach(query => query.removeEventListener('change', updateMedia))
+      queries.forEach((query) =>
+        query.removeEventListener('change', updateMedia)
+      )
       if (hybridQuery && updateHybridFullscreen) {
         hybridQuery.removeEventListener('change', updateHybridFullscreen)
       }

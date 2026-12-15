@@ -19,7 +19,10 @@ export const resolveTargetSlot = (bpConfig, breakpoint) => {
   if (bpConfig.modal) {
     return 'modal'
   }
-  if (bpConfig.slot === 'drawer' && ['tablet', 'desktop'].includes(breakpoint)) {
+  if (
+    bpConfig.slot === 'drawer' &&
+    ['tablet', 'desktop'].includes(breakpoint)
+  ) {
     return 'left-top'
   }
   return bpConfig.slot
@@ -40,7 +43,10 @@ export const isControlVisible = (control, { breakpoint, isFullscreen }) => {
   }
   // A control may also target a panel's body directly via the `<panelId>-panel`
   // slot convention (mirrors the `<buttonId>-button` convention panels already use).
-  if (!allowedSlots.control.includes(bpConfig.slot) && !bpConfig.slot?.endsWith('-panel')) {
+  if (
+    !allowedSlots.control.includes(bpConfig.slot) &&
+    !bpConfig.slot?.endsWith('-panel')
+  ) {
     return false
   }
   if (control.inline === false && !isFullscreen) {
@@ -70,7 +76,10 @@ export const isConsumerHtml = (config) => {
  * @param {{ targetSlot: string, slot?: string, isFullscreen: boolean }} options
  * @returns {boolean}
  */
-export const isPanelSlotEligible = (config, { targetSlot, slot, isFullscreen }) => {
+export const isPanelSlotEligible = (
+  config,
+  { targetSlot, slot, isFullscreen }
+) => {
   const isNextToButton = targetSlot.endsWith('-button')
   if (!allowedSlots.panel.includes(targetSlot) && !isNextToButton) {
     return false
@@ -93,8 +102,12 @@ export const isPanelSlotEligible = (config, { targetSlot, slot, isFullscreen }) 
  * @returns {string | null}
  */
 export const getAllowedModalPanelId = (openPanels, panelConfig, breakpoint) => {
-  const openModalPanelIds = Object.keys(openPanels).filter(panelId => panelConfig[panelId]?.[breakpoint]?.modal)
-  return openModalPanelIds.length > 0 ? openModalPanelIds[openModalPanelIds.length - 1] : null // NOSONAR, .at() is only Chrome 90+
+  const openModalPanelIds = Object.keys(openPanels).filter(
+    (panelId) => panelConfig[panelId]?.[breakpoint]?.modal
+  )
+  return openModalPanelIds.length > 0
+    ? openModalPanelIds[openModalPanelIds.length - 1]
+    : null // NOSONAR, .at() is only Chrome 90+
 }
 
 /**
@@ -117,7 +130,10 @@ export const hasOpenModalPanel = (openPanels, panelConfig, breakpoint) => {
  * @param {(item: T) => string | undefined} [getSlot] - by default, the item's `slot`
  * @returns {Map<string | undefined, T[]>}
  */
-export const groupBySlot = (items, getSlot = item => /** @type {{ slot?: string }} */ (item).slot) => {
+export const groupBySlot = (
+  items,
+  getSlot = (item) => /** @type {{ slot?: string }} */ (item).slot
+) => {
   /** @type {Map<string | undefined, T[]>} */
   const bySlot = new Map()
   for (const item of items) {

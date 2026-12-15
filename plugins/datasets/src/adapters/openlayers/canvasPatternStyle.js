@@ -34,7 +34,9 @@ const buildStroke = (registryDataset, mapStyleId) => {
   }
   return new Stroke({
     // hasStroke means the style has a stroke colour, so a value is found for it
-    color: /** @type {string} */ (getValueForStyle(registryDataset.style.stroke, mapStyleId)),
+    color: /** @type {string} */ (
+      getValueForStyle(registryDataset.style.stroke, mapStyleId)
+    ),
     width: registryDataset.style.strokeWidth,
     lineDash: registryDataset.style.strokeDashArray
   })
@@ -49,12 +51,29 @@ const buildStroke = (registryDataset, mapStyleId) => {
  *   registered pattern fill lookup) and buildFilterEvaluator (the OL provider's filter compiler)
  * @returns {StyleFunction}
  */
-export const buildCanvasPatternStyle = (registryDataset, { mapStyleId, pixelRatio, patternRegistry, getPatternFill, buildFilterEvaluator }) => {
-  const imageId = patternRegistry.getPatternImageId(registryDataset.style, mapStyleId, pixelRatio)
+export const buildCanvasPatternStyle = (
+  registryDataset,
+  {
+    mapStyleId,
+    pixelRatio,
+    patternRegistry,
+    getPatternFill,
+    buildFilterEvaluator
+  }
+) => {
+  const imageId = patternRegistry.getPatternImageId(
+    registryDataset.style,
+    mapStyleId,
+    pixelRatio
+  )
   const fill = imageId && getPatternFill(imageId)
-  const style = fill ? new Style({ fill, stroke: buildStroke(registryDataset, mapStyleId) }) : undefined
+  const style = fill
+    ? new Style({ fill, stroke: buildStroke(registryDataset, mapStyleId) })
+    : undefined
   // The filter is a style spec expression, which ol/expr evaluates (see openLayersDataset.js)
-  const matchesFilter = buildFilterEvaluator(/** @type {EncodedExpression[] | null} */ (registryDataset.filter))
+  const matchesFilter = buildFilterEvaluator(
+    /** @type {EncodedExpression[] | null} */ (registryDataset.filter)
+  )
 
   return (feature) => {
     if (!style) {

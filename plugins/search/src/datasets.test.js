@@ -48,13 +48,21 @@ describe('createDatasets', () => {
   })
 
   it('parseResults calls parseOsNamesResults with correct arguments', () => {
-    const parseMock = jest.spyOn(parseModule, 'parseOsNamesResults').mockReturnValue('parsed')
+    const parseMock = jest
+      .spyOn(parseModule, 'parseOsNamesResults')
+      .mockReturnValue('parsed')
     const datasets = createDatasets({ osNamesURL, crs })
     const json = { some: 'data' }
     const query = 'test query'
 
     const result = datasets[0].parseResults(json, query)
-    expect(parseMock).toHaveBeenCalledWith(json, query, ['england', 'scotland', 'wales'], crs, undefined)
+    expect(parseMock).toHaveBeenCalledWith(
+      json,
+      query,
+      ['england', 'scotland', 'wales'],
+      crs,
+      undefined
+    )
     expect(result).toBe('parsed')
     parseMock.mockRestore()
   })

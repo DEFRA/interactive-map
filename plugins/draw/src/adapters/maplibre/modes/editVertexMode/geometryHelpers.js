@@ -89,27 +89,53 @@ export const getRingSegments = (feature) => {
 
   switch (feature.type) {
     case 'LineString':
-      segments.push({ start: 0, length: feature.coordinates.length, path: [], closed: false })
+      segments.push({
+        start: 0,
+        length: feature.coordinates.length,
+        path: [],
+        closed: false
+      })
       break
     case 'Polygon':
-      /** @type {Coord[][]} */ (feature.coordinates).forEach((ring, ringIdx) => {
-        segments.push({ start, length: ring.length, path: [ringIdx], closed: true })
-        start += ring.length
-      })
+      ;/** @type {Coord[][]} */ (feature.coordinates).forEach(
+        (ring, ringIdx) => {
+          segments.push({
+            start,
+            length: ring.length,
+            path: [ringIdx],
+            closed: true
+          })
+          start += ring.length
+        }
+      )
       break
     case 'MultiLineString':
-      /** @type {Coord[][]} */ (feature.coordinates).forEach((line, lineIdx) => {
-        segments.push({ start, length: line.length, path: [lineIdx], closed: false })
-        start += line.length
-      })
+      ;/** @type {Coord[][]} */ (feature.coordinates).forEach(
+        (line, lineIdx) => {
+          segments.push({
+            start,
+            length: line.length,
+            path: [lineIdx],
+            closed: false
+          })
+          start += line.length
+        }
+      )
       break
     case 'MultiPolygon':
-      /** @type {Coord[][][]} */ (feature.coordinates).forEach((polygon, polyIdx) => {
-        polygon.forEach((ring, ringIdx) => {
-          segments.push({ start, length: ring.length, path: [polyIdx, ringIdx], closed: true })
-          start += ring.length
-        })
-      })
+      ;/** @type {Coord[][][]} */ (feature.coordinates).forEach(
+        (polygon, polyIdx) => {
+          polygon.forEach((ring, ringIdx) => {
+            segments.push({
+              start,
+              length: ring.length,
+              path: [polyIdx, ringIdx],
+              closed: true
+            })
+            start += ring.length
+          })
+        }
+      )
       break
     default:
       break

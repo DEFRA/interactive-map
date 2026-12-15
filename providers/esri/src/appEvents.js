@@ -10,13 +10,9 @@
  * @param {{ baseTileLayer: VectorTileLayer, events: Record<string, string>, eventBus: EventBus }} options
  * @returns {EventHandles}
  */
-export function attachAppEvents ({
-  baseTileLayer,
-  events,
-  eventBus
-}) {
+export function attachAppEvents({ baseTileLayer, events, eventBus }) {
   /** @param {MapStyleConfig} mapStyle */
-  const handleSetMapStyle = mapStyle => {
+  const handleSetMapStyle = (mapStyle) => {
     baseTileLayer.loadStyle(mapStyle.url).then(() => {
       eventBus.emit(events.MAP_STYLE_CHANGE, {
         mapStyleId: mapStyle.id
@@ -27,7 +23,7 @@ export function attachAppEvents ({
   eventBus.on(events.MAP_SET_STYLE, handleSetMapStyle)
 
   return {
-    remove () {
+    remove() {
       eventBus.off(events.MAP_SET_STYLE, handleSetMapStyle)
     }
   }

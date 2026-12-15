@@ -12,8 +12,10 @@ import { logger } from '../../../../src/services/logger.js'
  * @param {DatasetScope & { datasetId: string }} scope - The dataset, or sublayer, to get the style of.
  * @returns {DatasetStyle | null} The style, or `null` if the dataset or sublayer isn't found.
  */
-export const getStyle = ({ pluginState: { datasetRegistry } },
-  { datasetId, sublayerId } = /** @type {{ datasetId: string }} */ ({})) => {
+export const getStyle = (
+  { pluginState: { datasetRegistry } },
+  { datasetId, sublayerId } = /** @type {{ datasetId: string }} */ ({})
+) => {
   // The scope is required: its default only stops a call without one from throwing (the dataset is
   // then not found, and a warning or error is logged)
   datasetId = sublayerId ? `${datasetId}-${sublayerId}` : datasetId

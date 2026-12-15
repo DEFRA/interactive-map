@@ -78,7 +78,10 @@ describe('useMediaQueryDispatch', () => {
     )
 
     expect(mockMediaQuery.addEventListener).toHaveBeenCalledTimes(2)
-    expect(mockMediaQuery.addEventListener).toHaveBeenCalledWith('change', expect.any(Function))
+    expect(mockMediaQuery.addEventListener).toHaveBeenCalledWith(
+      'change',
+      expect.any(Function)
+    )
   })
 
   it('removes event listeners on unmount', () => {
@@ -94,7 +97,10 @@ describe('useMediaQueryDispatch', () => {
     unmount()
 
     expect(mockMediaQuery.removeEventListener).toHaveBeenCalledTimes(2)
-    expect(mockMediaQuery.removeEventListener).toHaveBeenCalledWith('change', expect.any(Function))
+    expect(mockMediaQuery.removeEventListener).toHaveBeenCalledWith(
+      'change',
+      expect.any(Function)
+    )
   })
 
   it('handles media query changes correctly', () => {

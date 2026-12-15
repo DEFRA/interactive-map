@@ -8,7 +8,10 @@ describe('helpers', () => {
 
   test('isOnSVG detects SVG elements and their descendants, not plain DOM nodes', () => {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+    const circle = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'circle'
+    )
     svg.appendChild(circle)
     expect(isOnSVG(svg)).toBeTruthy() // instanceof SVGElement
     expect(isOnSVG(circle)).toBeTruthy() // nested SVG element

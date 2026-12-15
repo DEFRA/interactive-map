@@ -6,7 +6,9 @@ describe('renderError', () => {
 
     renderError(rootEl, 'Something went wrong')
 
-    expect(rootEl.innerHTML).toBe('<div class="im-c-error">Something went wrong</div>')
+    expect(rootEl.innerHTML).toBe(
+      '<div class="im-c-error">Something went wrong</div>'
+    )
   })
 
   it('replaces existing content', () => {
@@ -15,7 +17,9 @@ describe('renderError', () => {
 
     renderError(rootEl, 'Error occurred')
 
-    expect(rootEl.innerHTML).toBe('<div class="im-c-error">Error occurred</div>')
+    expect(rootEl.innerHTML).toBe(
+      '<div class="im-c-error">Error occurred</div>'
+    )
   })
 
   it('renders markup in the message as text', () => {

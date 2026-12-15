@@ -8,7 +8,9 @@ const SET_FEATURES_SUPPRESSED = EVENTS.MAP_SET_SPATIAL_LIST_SUPPRESSED // NOSONA
 const makeEventBus = () => {
   const listeners = {}
   return {
-    on: jest.fn((eventName, fn) => { listeners[eventName] = fn }),
+    on: jest.fn((eventName, fn) => {
+      listeners[eventName] = fn
+    }),
     off: jest.fn(),
     emit: (eventName, payload) => listeners[eventName]?.(payload)
   }
@@ -42,7 +44,10 @@ describe('useSpatialListItems — event subscription', () => {
   it('subscribes to map:setfeaturessuppressed on mount', () => {
     const eb = makeEventBus()
     renderHook(() => useSpatialListItems(eb))
-    expect(eb.on).toHaveBeenCalledWith(SET_FEATURES_SUPPRESSED, expect.any(Function))
+    expect(eb.on).toHaveBeenCalledWith(
+      SET_FEATURES_SUPPRESSED,
+      expect.any(Function)
+    )
   })
 
   it('unsubscribes on unmount', () => {
@@ -50,7 +55,10 @@ describe('useSpatialListItems — event subscription', () => {
     const { unmount } = renderHook(() => useSpatialListItems(eb))
     unmount()
     expect(eb.off).toHaveBeenCalledWith(SET_FEATURES, expect.any(Function))
-    expect(eb.off).toHaveBeenCalledWith(SET_FEATURES_SUPPRESSED, expect.any(Function))
+    expect(eb.off).toHaveBeenCalledWith(
+      SET_FEATURES_SUPPRESSED,
+      expect.any(Function)
+    )
   })
 
   it('does not subscribe when eventBus is undefined', () => {
@@ -67,7 +75,10 @@ describe('useSpatialListItems — items updates', () => {
   it('updates items when map:setfeatures is emitted', () => {
     const eb = makeEventBus()
     const { result } = renderHook(() => useSpatialListItems(eb))
-    const items = [{ id: 'a', label: 'Feature A' }, { id: 'b', label: 'Feature B' }]
+    const items = [
+      { id: 'a', label: 'Feature A' },
+      { id: 'b', label: 'Feature B' }
+    ]
     act(() => eb.emit(SET_FEATURES, { items }))
     expect(result.current.items).toEqual(items)
   })

@@ -1,7 +1,9 @@
 import createPlugin from './index.js'
 
 jest.mock('./menu.scss', () => {})
-jest.mock('./manifest.js', () => ({ manifest: { InitComponent: 'MenuInit', panels: [] } }))
+jest.mock('./manifest.js', () => ({
+  manifest: { InitComponent: 'MenuInit', panels: [] }
+}))
 
 describe('createPlugin', () => {
   it('returns the menu id', () => {
@@ -17,7 +19,9 @@ describe('createPlugin', () => {
   })
 
   it('allows noKeyItemText to be overridden', () => {
-    expect(createPlugin({ noKeyItemText: 'Nothing here' }).noKeyItemText).toBe('Nothing here')
+    expect(createPlugin({ noKeyItemText: 'Nothing here' }).noKeyItemText).toBe(
+      'Nothing here'
+    )
   })
 
   it('merges additional options into the returned object', () => {

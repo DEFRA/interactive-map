@@ -52,11 +52,16 @@ const getPolygon = (feature) => {
  */
 const getRingVertices = (geometry) => {
   // Cast: a Polygon's coordinates are rings of positions
-  const raw = /** @type {Position[][] | undefined} */ (geometry.coordinates)?.[0] ?? []
-  const ring = raw.filter((v, i) => i === 0 || v[0] !== raw[i - 1][0] || v[1] !== raw[i - 1][1])
-  while (ring.length > 1 &&
+  const raw =
+    /** @type {Position[][] | undefined} */ (geometry.coordinates)?.[0] ?? []
+  const ring = raw.filter(
+    (v, i) => i === 0 || v[0] !== raw[i - 1][0] || v[1] !== raw[i - 1][1]
+  )
+  while (
+    ring.length > 1 &&
     ring[0][0] === ring[ring.length - 1][0] &&
-    ring[0][1] === ring[ring.length - 1][1]) {
+    ring[0][1] === ring[ring.length - 1][1]
+  ) {
     ring.pop()
   }
   return ring
@@ -72,7 +77,8 @@ const closeRing = (vertices) => [...vertices, vertices[0]]
  * @param {Position} b
  * @returns {number}
  */
-const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+const cross = (o, a, b) =>
+  (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
 
 // True when collinear point q lies within the bounding box of segment p→r.
 /**
@@ -82,8 +88,10 @@ const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0]
  * @returns {boolean}
  */
 const onSegment = (p, q, r) =>
-  Math.min(p[0], r[0]) <= q[0] && q[0] <= Math.max(p[0], r[0]) &&
-  Math.min(p[1], r[1]) <= q[1] && q[1] <= Math.max(p[1], r[1])
+  Math.min(p[0], r[0]) <= q[0] &&
+  q[0] <= Math.max(p[0], r[0]) &&
+  Math.min(p[1], r[1]) <= q[1] &&
+  q[1] <= Math.max(p[1], r[1])
 
 // True when d1 and d2 lie on opposite sides (one strictly positive, one strictly negative).
 /**
@@ -117,10 +125,16 @@ const segmentsIntersect = (p1, p2, p3, p4) => {
   const d3 = cross(p1, p2, p3)
   const d4 = cross(p1, p2, p4)
 
-  if (straddles(d1, d2) && straddles(d3, d4)) { return true }
+  if (straddles(d1, d2) && straddles(d3, d4)) {
+    return true
+  }
 
-  return collinearHit(d1, p3, p1, p4) || collinearHit(d2, p3, p2, p4) ||
-    collinearHit(d3, p1, p3, p2) || collinearHit(d4, p1, p4, p2)
+  return (
+    collinearHit(d1, p3, p1, p4) ||
+    collinearHit(d2, p3, p2, p4) ||
+    collinearHit(d3, p1, p3, p2) ||
+    collinearHit(d4, p1, p4, p2)
+  )
 }
 
 // Do any two non-adjacent edges cross? When `closed`, the implicit closing edge
@@ -137,8 +151,17 @@ const edgesSelfIntersect = (vertices, closed) => {
   for (let i = 0; i < edgeCount; i++) {
     for (let j = i + 1; j < edgeCount; j++) {
       const adjacent = j === i + 1 || (closed && i === 0 && j === edgeCount - 1)
-      if (adjacent) { continue }
-      if (segmentsIntersect(vertices[i], vertices[(i + 1) % n], vertices[j], vertices[(j + 1) % n])) {
+      if (adjacent) {
+        continue
+      }
+      if (
+        segmentsIntersect(
+          vertices[i],
+          vertices[(i + 1) % n],
+          vertices[j],
+          vertices[(j + 1) % n]
+        )
+      ) {
         return true
       }
     }
@@ -157,9 +180,13 @@ const edgesSelfIntersect = (vertices, closed) => {
  */
 const pathSelfIntersects = (feature) => {
   const geometry = getPolygon(feature)
-  if (!geometry) { return false }
+  if (!geometry) {
+    return false
+  }
   const vertices = getRingVertices(geometry)
-  if (vertices.length < MIN_INTERSECT_VERTICES) { return false }
+  if (vertices.length < MIN_INTERSECT_VERTICES) {
+    return false
+  }
   return edgesSelfIntersect(vertices, false)
 }
 
@@ -183,9 +210,13 @@ export const noPathSelfIntersection = (feature) =>
  */
 export const noSelfIntersection = (feature) => {
   const geometry = getPolygon(feature)
-  if (!geometry) { return { valid: true } }
+  if (!geometry) {
+    return { valid: true }
+  }
   const vertices = getRingVertices(geometry)
-  if (vertices.length < MIN_INTERSECT_VERTICES) { return { valid: true } }
+  if (vertices.length < MIN_INTERSECT_VERTICES) {
+    return { valid: true }
+  }
   return edgesSelfIntersect(vertices, true)
     ? { valid: false, reason: 'Shape must not intersect itself' }
     : { valid: true }
@@ -199,21 +230,29 @@ export const noSelfIntersection = (feature) => {
  */
 export const nonZeroArea = (feature) => {
   const geometry = getPolygon(feature)
-  if (!geometry) { return { valid: true } }
+  if (!geometry) {
+    return { valid: true }
+  }
 
   const vertices = getRingVertices(geometry)
-  if (vertices.length < MIN_VERTICES.Polygon) { return { valid: true } }
+  if (vertices.length < MIN_VERTICES.Polygon) {
+    return { valid: true }
+  }
 
   let area = 0
   try {
     area = turfArea({
-      type: 'Feature', geometry: { type: 'Polygon', coordinates: [closeRing(vertices)] }, properties: {}
+      type: 'Feature',
+      geometry: { type: 'Polygon', coordinates: [closeRing(vertices)] },
+      properties: {}
     })
   } catch {
     return { valid: true }
   }
 
-  return area > 0 ? { valid: true } : { valid: false, reason: 'Shape must enclose an area' }
+  return area > 0
+    ? { valid: true }
+    : { valid: false, reason: 'Shape must enclose an area' }
 }
 
 // minVertices' own reason strings, exported so callers (events.js's hint toast)
@@ -239,10 +278,10 @@ export const minVertices = (feature) => {
       : { valid: false, reason: MIN_VERTICES_REASONS.Polygon }
   }
   if (geometry?.type === 'LineString') {
-    // Cast: a LineString's coordinates are positions
-    return (
-      /** @type {Position[] | undefined} */ (geometry.coordinates)?.length ?? 0
-    ) >= MIN_VERTICES.LineString
+    const coordinates = /** @type {Position[] | undefined} */ (
+      geometry.coordinates
+    )
+    return (coordinates?.length ?? 0) >= MIN_VERTICES.LineString
       ? { valid: true }
       : { valid: false, reason: MIN_VERTICES_REASONS.LineString }
   }

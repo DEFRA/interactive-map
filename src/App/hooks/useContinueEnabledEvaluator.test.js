@@ -29,7 +29,9 @@ beforeEach(() => {
 
 describe('useContinueEnabledEvaluator — no-op cases', () => {
   it('does nothing when continueEnabledWhen is not provided', () => {
-    configStore.useConfig.mockReturnValue({ backAndContinue: { continueLabel: 'Continue' } })
+    configStore.useConfig.mockReturnValue({
+      backAndContinue: { continueLabel: 'Continue' }
+    })
     renderHook(() => useContinueEnabledEvaluator(), { wrapper })
     expect(dispatch).not.toHaveBeenCalled()
   })
@@ -44,7 +46,10 @@ describe('useContinueEnabledEvaluator — no-op cases', () => {
 describe('useContinueEnabledEvaluator — dispatching', () => {
   it('dispatches enable on first render when continueEnabledWhen returns true', () => {
     configStore.useConfig.mockReturnValue({
-      backAndContinue: { continueEnabledWhen: ({ pluginStates: ps }) => ps.interact.selectedFeatures.length > 1 }
+      backAndContinue: {
+        continueEnabledWhen: ({ pluginStates: ps }) =>
+          ps.interact.selectedFeatures.length > 1
+      }
     })
     renderHook(() => useContinueEnabledEvaluator(), { wrapper })
     expect(dispatch).toHaveBeenCalledWith({
@@ -66,7 +71,9 @@ describe('useContinueEnabledEvaluator — dispatching', () => {
     configStore.useConfig.mockReturnValue({
       backAndContinue: { continueEnabledWhen: () => enabled }
     })
-    const { rerender } = renderHook(() => useContinueEnabledEvaluator(), { wrapper })
+    const { rerender } = renderHook(() => useContinueEnabledEvaluator(), {
+      wrapper
+    })
     dispatch.mockClear()
     enabled = false
     rerender()
@@ -80,7 +87,9 @@ describe('useContinueEnabledEvaluator — dispatching', () => {
     configStore.useConfig.mockReturnValue({
       backAndContinue: { continueEnabledWhen: () => true }
     })
-    const { rerender } = renderHook(() => useContinueEnabledEvaluator(), { wrapper })
+    const { rerender } = renderHook(() => useContinueEnabledEvaluator(), {
+      wrapper
+    })
     dispatch.mockClear()
     rerender()
     expect(dispatch).not.toHaveBeenCalled()
@@ -90,9 +99,14 @@ describe('useContinueEnabledEvaluator — dispatching', () => {
 describe('useContinueEnabledEvaluator — no PluginContext', () => {
   it('passes empty pluginStates when PluginContext is not provided', () => {
     const continueEnabledWhen = jest.fn(() => true)
-    configStore.useConfig.mockReturnValue({ backAndContinue: { continueEnabledWhen } })
+    configStore.useConfig.mockReturnValue({
+      backAndContinue: { continueEnabledWhen }
+    })
     renderHook(() => useContinueEnabledEvaluator())
-    expect(continueEnabledWhen).toHaveBeenCalledWith({ pluginStates: {}, mapState: mockMapState })
+    expect(continueEnabledWhen).toHaveBeenCalledWith({
+      pluginStates: {},
+      mapState: mockMapState
+    })
   })
 })
 
@@ -100,18 +114,30 @@ describe('useContinueEnabledEvaluator — error handling and context', () => {
   it('warns and leaves button disabled if continueEnabledWhen throws on first render', () => {
     jest.spyOn(console, 'warn').mockImplementation(() => {})
     configStore.useConfig.mockReturnValue({
-      backAndContinue: { continueEnabledWhen: () => { throw new Error('oops') } }
+      backAndContinue: {
+        continueEnabledWhen: () => {
+          throw new Error('oops')
+        }
+      }
     })
     renderHook(() => useContinueEnabledEvaluator(), { wrapper })
-    expect(console.warn).toHaveBeenCalledWith('continueEnabledWhen error:', expect.any(Error))
+    expect(console.warn).toHaveBeenCalledWith(
+      'continueEnabledWhen error:',
+      expect.any(Error)
+    )
     expect(dispatch).not.toHaveBeenCalled()
     console.warn.mockRestore()
   })
 
   it('passes pluginStates and mapState to continueEnabledWhen', () => {
     const continueEnabledWhen = jest.fn(() => true)
-    configStore.useConfig.mockReturnValue({ backAndContinue: { continueEnabledWhen } })
+    configStore.useConfig.mockReturnValue({
+      backAndContinue: { continueEnabledWhen }
+    })
     renderHook(() => useContinueEnabledEvaluator(), { wrapper })
-    expect(continueEnabledWhen).toHaveBeenCalledWith({ pluginStates, mapState: mockMapState })
+    expect(continueEnabledWhen).toHaveBeenCalledWith({
+      pluginStates,
+      mapState: mockMapState
+    })
   })
 })

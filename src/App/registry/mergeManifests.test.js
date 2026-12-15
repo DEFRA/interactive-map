@@ -15,7 +15,12 @@ describe('mergeManifests', () => {
 
   test('should merge buttons by id', () => {
     const base = { buttons: [{ id: 'b1', label: 'Base' }] }
-    const override = { buttons: [{ id: 'b1', label: 'Override' }, { id: 'b2', label: 'New' }] }
+    const override = {
+      buttons: [
+        { id: 'b1', label: 'Override' },
+        { id: 'b2', label: 'New' }
+      ]
+    }
     const result = mergeManifests(base, override)
     expect(result.buttons).toEqual([
       { id: 'b1', label: 'Override' },
@@ -49,9 +54,18 @@ describe('mergeManifests', () => {
       icons: [{ id: 'i1', name: 'Base Icon' }]
     }
     const override = {
-      panels: [{ id: 'p1', title: 'Override Panel' }, { id: 'p2', title: 'New Panel' }],
-      controls: [{ id: 'c1', type: 'Override Control' }, { id: 'c2', type: 'New Control' }],
-      icons: [{ id: 'i1', name: 'Override Icon' }, { id: 'i2', name: 'New Icon' }]
+      panels: [
+        { id: 'p1', title: 'Override Panel' },
+        { id: 'p2', title: 'New Panel' }
+      ],
+      controls: [
+        { id: 'c1', type: 'Override Control' },
+        { id: 'c2', type: 'New Control' }
+      ],
+      icons: [
+        { id: 'i1', name: 'Override Icon' },
+        { id: 'i2', name: 'New Icon' }
+      ]
     }
     const result = mergeManifests(base, override)
     expect(result.panels).toEqual([

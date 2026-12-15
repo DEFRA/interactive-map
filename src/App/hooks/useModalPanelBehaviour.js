@@ -46,20 +46,48 @@ const MODAL_MAX_HEIGHT = '--modal-max-height'
  * @param {number} dividerGap
  * @param {number} primaryMargin
  */
-const setButtonCSSVar = (appContainer, effectiveContainer, mainRef, dividerGap, primaryMargin) => {
-  const mainRect = /** @type {HTMLElement} */ (mainRef.current).getBoundingClientRect()
+const setButtonCSSVar = (
+  appContainer,
+  effectiveContainer,
+  mainRef,
+  dividerGap,
+  primaryMargin
+) => {
+  const mainRect = /** @type {HTMLElement} */ (
+    mainRef.current
+  ).getBoundingClientRect()
   const buttonRect = effectiveContainer.getBoundingClientRect()
-  const isBottomSlot = !!effectiveContainer.closest('.im-o-app__left-bottom, .im-o-app__right-bottom')
-  const isLeftSlot = !!effectiveContainer.closest('.im-o-app__left-top, .im-o-app__left-bottom')
+  const isBottomSlot = !!effectiveContainer.closest(
+    '.im-o-app__left-bottom, .im-o-app__right-bottom'
+  )
+  const isLeftSlot = !!effectiveContainer.closest(
+    '.im-o-app__left-top, .im-o-app__left-bottom'
+  )
 
-  const insetTop = isBottomSlot ? 'auto' : `${Math.round(buttonRect.top - mainRect.top)}px`
-  const insetBottom = isBottomSlot ? `${Math.round(mainRect.bottom - buttonRect.bottom)}px` : 'auto'
-  const insetRight = isLeftSlot ? 'auto' : `${Math.round(mainRect.right - buttonRect.left + dividerGap)}px`
-  const insetLeft = isLeftSlot ? `${Math.round(buttonRect.right - mainRect.left + dividerGap)}px` : 'auto'
-  const anchor = isBottomSlot ? Math.round(mainRect.bottom - buttonRect.bottom) : Math.round(buttonRect.top - mainRect.top)
+  const insetTop = isBottomSlot
+    ? 'auto'
+    : `${Math.round(buttonRect.top - mainRect.top)}px`
+  const insetBottom = isBottomSlot
+    ? `${Math.round(mainRect.bottom - buttonRect.bottom)}px`
+    : 'auto'
+  const insetRight = isLeftSlot
+    ? 'auto'
+    : `${Math.round(mainRect.right - buttonRect.left + dividerGap)}px`
+  const insetLeft = isLeftSlot
+    ? `${Math.round(buttonRect.right - mainRect.left + dividerGap)}px`
+    : 'auto'
+  const anchor = isBottomSlot
+    ? Math.round(mainRect.bottom - buttonRect.bottom)
+    : Math.round(buttonRect.top - mainRect.top)
 
-  appContainer.style.setProperty(MODAL_INSET, `${insetTop} ${insetRight} ${insetBottom} ${insetLeft}`)
-  appContainer.style.setProperty(MODAL_MAX_HEIGHT, `${mainRect.height - anchor - primaryMargin}px`)
+  appContainer.style.setProperty(
+    MODAL_INSET,
+    `${insetTop} ${insetRight} ${insetBottom} ${insetLeft}`
+  )
+  appContainer.style.setProperty(
+    MODAL_MAX_HEIGHT,
+    `${mainRect.height - anchor - primaryMargin}px`
+  )
 }
 
 /**
@@ -82,8 +110,14 @@ const setSlotCSSVar = (appContainer, slot, layoutRefs, primaryMargin) => {
   const relLeft = slotRect.left - mainRect.left
   const relTop = slotRect.top - mainRect.top
 
-  appContainer.style.setProperty(MODAL_INSET, `${relTop}px auto auto ${relLeft}px`)
-  appContainer.style.setProperty(MODAL_MAX_HEIGHT, `${mainRect.height - relTop - primaryMargin}px`)
+  appContainer.style.setProperty(
+    MODAL_INSET,
+    `${relTop}px auto auto ${relLeft}px`
+  )
+  appContainer.style.setProperty(
+    MODAL_MAX_HEIGHT,
+    `${mainRect.height - relTop - primaryMargin}px`
+  )
 }
 
 // Computes and applies --modal-inset/--modal-max-height for the panel's current slot. Shared by
@@ -91,17 +125,31 @@ const setSlotCSSVar = (appContainer, slot, layoutRefs, primaryMargin) => {
 // open-triggered layout effect below (panels stay permanently mounted — see mapPanels.js — so
 // opening one doesn't itself resize mainRef and wouldn't otherwise trigger a recalc).
 /** @param {ModalPositionOptions} options */
-const recalcModalPosition = ({ isModal, mainRef, panelRef, buttonContainerEl, layoutRefs }) => {
+const recalcModalPosition = ({
+  isModal,
+  mainRef,
+  panelRef,
+  buttonContainerEl,
+  layoutRefs
+}) => {
   const appContainer = layoutRefs.appContainerRef?.current
   if (!isModal || !mainRef.current || !appContainer) {
     return
   }
 
   const styles = getComputedStyle(document.documentElement)
-  const dividerGap = Number.parseInt(styles.getPropertyValue('--divider-gap'), 10)
-  const primaryMargin = Number.parseInt(styles.getPropertyValue('--primary-gap'), 10)
+  const dividerGap = Number.parseInt(
+    styles.getPropertyValue('--divider-gap'),
+    10
+  )
+  const primaryMargin = Number.parseInt(
+    styles.getPropertyValue('--primary-gap'),
+    10
+  )
   // The panel is mounted while it's a modal, and Panel always sets data-slot
-  const slot = /** @type {string} */ (/** @type {HTMLElement} */ (panelRef.current).dataset.slot)
+  const slot = /** @type {string} */ (
+    /** @type {HTMLElement} */ (panelRef.current).dataset.slot
+  )
 
   // Button-adjacent panels: position next to the controlling button.
   // Use slot name (not buttonContainerEl) as the gate — buttonContainerEl may be undefined
@@ -109,8 +157,11 @@ const recalcModalPosition = ({ isModal, mainRef, panelRef, buttonContainerEl, la
   // Dynamically query via aria-controls to handle stale triggeringElement after breakpoint changes.
   if (slot?.endsWith('-button')) {
     const panelElId = panelRef.current?.id
-    const currentButtonEl = panelElId ? document.querySelector(`[aria-controls="${panelElId}"]`) : null
-    const effectiveContainer = currentButtonEl?.parentElement ??
+    const currentButtonEl = panelElId
+      ? document.querySelector(`[aria-controls="${panelElId}"]`)
+      : null
+    const effectiveContainer =
+      currentButtonEl?.parentElement ??
       (buttonContainerEl?.isConnected ? buttonContainerEl : null) ??
       document.querySelector(`[data-button-slot="${slot}"]`)
 
@@ -118,7 +169,13 @@ const recalcModalPosition = ({ isModal, mainRef, panelRef, buttonContainerEl, la
       return
     }
 
-    setButtonCSSVar(appContainer, effectiveContainer, mainRef, dividerGap, primaryMargin)
+    setButtonCSSVar(
+      appContainer,
+      effectiveContainer,
+      mainRef,
+      dividerGap,
+      primaryMargin
+    )
     return
   }
 
@@ -199,7 +256,7 @@ const useFocusRedirect = (isModal, panelRef, rootEl) => {
  *
  * @param {ModalPanelBehaviourOptions} options
  */
-export function useModalPanelBehaviour ({
+export function useModalPanelBehaviour({
   mainRef,
   panelRef,
   isModal,
@@ -212,14 +269,28 @@ export function useModalPanelBehaviour ({
   useModalKeyHandler(panelRef, isModal, handleClose)
 
   // === Recalculate on mainRef resize (keeps position correct while already open) === //
-  useResizeObserver([mainRef], () => recalcModalPosition({ isModal, mainRef, panelRef, buttonContainerEl, layoutRefs }))
+  useResizeObserver([mainRef], () =>
+    recalcModalPosition({
+      isModal,
+      mainRef,
+      panelRef,
+      buttonContainerEl,
+      layoutRefs
+    })
+  )
 
   // === Recalculate the moment the panel opens === //
   // The resize observer above won't fire on its own here: its size cache persists across
   // opens/closes (the panel no longer mounts fresh each time), and opening a panel doesn't
   // itself resize mainRef. This is what actually positions the panel at open time.
   useLayoutEffect(() => {
-    recalcModalPosition({ isModal, mainRef, panelRef, buttonContainerEl, layoutRefs })
+    recalcModalPosition({
+      isModal,
+      mainRef,
+      panelRef,
+      buttonContainerEl,
+      layoutRefs
+    })
   }, [isModal, mainRef, panelRef, buttonContainerEl, layoutRefs])
 
   // === Click on modal backdrop to close === //
@@ -229,7 +300,9 @@ export function useModalPanelBehaviour ({
     }
 
     const handleClick = (/** @type {MouseEvent} */ e) => {
-      const backdropEl = /** @type {Element} */ (e.target).closest('.im-o-app__modal-backdrop')
+      const backdropEl = /** @type {Element} */ (e.target).closest(
+        '.im-o-app__modal-backdrop'
+      )
       if (rootEl && backdropEl && rootEl.contains(backdropEl)) {
         handleClose()
       }

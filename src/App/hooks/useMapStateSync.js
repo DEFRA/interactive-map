@@ -29,7 +29,7 @@ import { EVENTS as events } from '../../config/events.js'
  * MAP_STATE_UPDATED event carrying both the previous and current state,
  * which other hooks (e.g. useMapAnnouncements) use to determine what changed.
  */
-export function useMapStateSync () {
+export function useMapStateSync() {
   const { mapProvider } = useConfig()
   const { dispatch } = useMap()
   const { eventBus } = useService()

@@ -36,23 +36,43 @@ describe('useFocusVisible', () => {
     renderHook(() => useFocusVisible())
 
     // Ensure our hook did NOT attach its listeners
-    expect(addEventListenerSpy).not.toHaveBeenCalledWith('focusin', expect.any(Function))
-    expect(addEventListenerSpy).not.toHaveBeenCalledWith('focusout', expect.any(Function))
-    expect(addEventListenerSpy).not.toHaveBeenCalledWith('pointerdown', expect.any(Function))
+    expect(addEventListenerSpy).not.toHaveBeenCalledWith(
+      'focusin',
+      expect.any(Function)
+    )
+    expect(addEventListenerSpy).not.toHaveBeenCalledWith(
+      'focusout',
+      expect.any(Function)
+    )
+    expect(addEventListenerSpy).not.toHaveBeenCalledWith(
+      'pointerdown',
+      expect.any(Function)
+    )
   })
 
   it('attaches event listeners', () => {
     renderHook(() => useFocusVisible())
 
-    expect(addEventListenerSpy).toHaveBeenCalledWith('focusin', expect.any(Function))
-    expect(addEventListenerSpy).toHaveBeenCalledWith('focusout', expect.any(Function))
-    expect(addEventListenerSpy).toHaveBeenCalledWith('pointerdown', expect.any(Function))
+    expect(addEventListenerSpy).toHaveBeenCalledWith(
+      'focusin',
+      expect.any(Function)
+    )
+    expect(addEventListenerSpy).toHaveBeenCalledWith(
+      'focusout',
+      expect.any(Function)
+    )
+    expect(addEventListenerSpy).toHaveBeenCalledWith(
+      'pointerdown',
+      expect.any(Function)
+    )
   })
 
   it('sets focusVisible on focusin when keyboard interface', () => {
     renderHook(() => useFocusVisible())
 
-    const handler = addEventListenerSpy.mock.calls.find(c => c[0] === 'focusin')[1]
+    const handler = addEventListenerSpy.mock.calls.find(
+      (c) => c[0] === 'focusin'
+    )[1]
     const target = document.createElement('button')
 
     handler({ target })
@@ -65,7 +85,9 @@ describe('useFocusVisible', () => {
 
     renderHook(() => useFocusVisible())
 
-    const handler = addEventListenerSpy.mock.calls.find(c => c[0] === 'focusin')[1]
+    const handler = addEventListenerSpy.mock.calls.find(
+      (c) => c[0] === 'focusin'
+    )[1]
     const target = document.createElement('button')
 
     handler({ target })
@@ -77,7 +99,9 @@ describe('useFocusVisible', () => {
   it('removes focusVisible on focusout', () => {
     renderHook(() => useFocusVisible())
 
-    const handler = addEventListenerSpy.mock.calls.find(c => c[0] === 'focusout')[1]
+    const handler = addEventListenerSpy.mock.calls.find(
+      (c) => c[0] === 'focusout'
+    )[1]
     const target = document.createElement('button')
     target.dataset.focusVisible = 'true'
 
@@ -94,7 +118,9 @@ describe('useFocusVisible', () => {
 
     renderHook(() => useFocusVisible())
 
-    const handler = addEventListenerSpy.mock.calls.find(c => c[0] === 'pointerdown')[1]
+    const handler = addEventListenerSpy.mock.calls.find(
+      (c) => c[0] === 'pointerdown'
+    )[1]
 
     handler({})
 
@@ -106,8 +132,17 @@ describe('useFocusVisible', () => {
 
     unmount()
 
-    expect(removeEventListenerSpy).toHaveBeenCalledWith('focusin', expect.any(Function))
-    expect(removeEventListenerSpy).toHaveBeenCalledWith('focusout', expect.any(Function))
-    expect(removeEventListenerSpy).toHaveBeenCalledWith('pointerdown', expect.any(Function))
+    expect(removeEventListenerSpy).toHaveBeenCalledWith(
+      'focusin',
+      expect.any(Function)
+    )
+    expect(removeEventListenerSpy).toHaveBeenCalledWith(
+      'focusout',
+      expect.any(Function)
+    )
+    expect(removeEventListenerSpy).toHaveBeenCalledWith(
+      'pointerdown',
+      expect.any(Function)
+    )
   })
 })

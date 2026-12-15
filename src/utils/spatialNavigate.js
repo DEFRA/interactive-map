@@ -49,6 +49,9 @@ export const spatialNavigate = (start, pixels, direction) => {
 
   /** @param {[number, number]} p */
   const distance = (p) => Math.hypot(start[0] - p[0], start[1] - p[1])
-  const closest = quadrant.reduce((best, p) => (distance(p) < distance(best) ? p : best), quadrant[0])
+  const closest = quadrant.reduce(
+    (best, p) => (distance(p) < distance(best) ? p : best),
+    quadrant[0]
+  )
   return pixels.findIndex((p) => isSamePixel(p, closest))
 }

@@ -1,4 +1,9 @@
-import { getSnapInstance, isSnapEnabled, triggerSnapAtPoint, getSnapLngLat } from './snapHelpers.js'
+import {
+  getSnapInstance,
+  isSnapEnabled,
+  triggerSnapAtPoint,
+  getSnapLngLat
+} from './snapHelpers.js'
 
 /** @import { LngLat, PointLike } from 'maplibre-gl' */
 /** @import { Coord, DrawMap, LngLatPair, ScreenPoint } from '../types.js' */
@@ -13,7 +18,10 @@ import { getSnapInstance, isSnapEnabled, triggerSnapAtPoint, getSnapLngLat } fro
  * @param {TouchEvent} e
  * @returns {ScreenPoint} the first touch, in client pixels
  */
-export const getTouchPoint = (e) => ({ x: e.touches[0].clientX, y: e.touches[0].clientY })
+export const getTouchPoint = (e) => ({
+  x: e.touches[0].clientX,
+  y: e.touches[0].clientY
+})
 
 // touchstart-time anchoring: the fixed offset between the finger and both the visible touch
 // target and the underlying map coordinate, so onTouchmove can re-derive each from the
@@ -28,9 +36,15 @@ export const getTouchPoint = (e) => ({ x: e.touches[0].clientX, y: e.touches[0].
  */
 export const computeTouchDragAnchors = (map, targetEl, touch, coord, scale) => {
   const style = window.getComputedStyle(targetEl)
-  const deltaTarget = { x: touch.x - Number.parseFloat(style.left), y: touch.y - Number.parseFloat(style.top) }
+  const deltaTarget = {
+    x: touch.x - Number.parseFloat(style.left),
+    y: touch.y - Number.parseFloat(style.top)
+  }
   const coordPt = map.project(coord)
-  const deltaVertex = { x: (touch.x / scale) - coordPt.x, y: (touch.y / scale) - coordPt.y }
+  const deltaVertex = {
+    x: touch.x / scale - coordPt.x,
+    y: touch.y / scale - coordPt.y
+  }
   return { deltaTarget, deltaVertex }
 }
 
@@ -43,7 +57,10 @@ export const computeTouchDragAnchors = (map, targetEl, touch, coord, scale) => {
  * @returns {LngLat | LngLatPair}
  */
 export const resolveTouchDragCoord = (map, state, touch) => {
-  const screenPt = { x: (touch.x / state.scale) - state.deltaVertex.x, y: (touch.y / state.scale) - state.deltaVertex.y }
+  const screenPt = {
+    x: touch.x / state.scale - state.deltaVertex.x,
+    y: touch.y / state.scale - state.deltaVertex.y
+  }
   // MapLibre converts an { x, y } object with Point.convert
   /** @type {LngLat | LngLatPair} */
   let finalCoord = map.unproject(/** @type {PointLike} */ (screenPt))

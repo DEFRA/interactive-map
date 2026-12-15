@@ -13,12 +13,21 @@
  * @param {boolean} visible - `true` to show, `false` to hide.
  * @param {DatasetScope} [scope] - The dataset or sublayer. Leave it out to apply to all datasets.
  */
-export const setDatasetVisibility = ({ pluginState: { dispatch } }, visible, scope = {}) => {
+export const setDatasetVisibility = (
+  { pluginState: { dispatch } },
+  visible,
+  scope = {}
+) => {
   const { datasetId: datasetToUpdate, sublayerId } = scope
-  const datasetId = sublayerId ? `${datasetToUpdate}-${sublayerId}` : datasetToUpdate
+  const datasetId = sublayerId
+    ? `${datasetToUpdate}-${sublayerId}`
+    : datasetToUpdate
 
   if (datasetId) {
-    dispatch({ type: 'SET_DATASET_VISIBILITY', payload: { datasetId, visible } })
+    dispatch({
+      type: 'SET_DATASET_VISIBILITY',
+      payload: { datasetId, visible }
+    })
     return
   }
 

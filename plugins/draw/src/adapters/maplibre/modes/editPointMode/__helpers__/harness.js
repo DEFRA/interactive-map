@@ -17,7 +17,11 @@ const project = (p) => {
 const unproject = ({ x, y }) => ({ lng: x / 10, lat: y / 10 })
 
 export const POINT = () => ({ type: 'Point', coordinates: [5, 5] })
-export const dragEvt = (lng, lat) => ({ originalEvent: { stopPropagation: jest.fn() }, lngLat: { lng, lat }, point: { x: lng * 10, y: lat * 10 } })
+export const dragEvt = (lng, lat) => ({
+  originalEvent: { stopPropagation: jest.fn() },
+  lngLat: { lng, lat },
+  point: { x: lng * 10, y: lat * 10 }
+})
 export const svgTarget = (state) => ({ parentNode: state.touchPointTarget })
 
 const contexts = []
@@ -31,7 +35,10 @@ export const createHarness = (geometry = POINT(), setupOptions = {}) => {
   }
   const api = {
     add: jest.fn((geojson) => {
-      features.set(geojson.id, new PointFeature(_ctx, { ...geojson, id: geojson.id }))
+      features.set(
+        geojson.id,
+        new PointFeature(_ctx, { ...geojson, id: geojson.id })
+      )
       return [geojson.id]
     }),
     changeMode: jest.fn(),
@@ -40,7 +47,12 @@ export const createHarness = (geometry = POINT(), setupOptions = {}) => {
   }
   const _ctx = { store, api, options: {} }
 
-  const feature = new PointFeature(_ctx, { type: 'Feature', id: 'feat-1', properties: {}, geometry })
+  const feature = new PointFeature(_ctx, {
+    type: 'Feature',
+    id: 'feat-1',
+    properties: {},
+    geometry
+  })
   features.set('feat-1', feature)
 
   const listeners = {}
@@ -59,9 +71,15 @@ export const createHarness = (geometry = POINT(), setupOptions = {}) => {
     getCenter: () => ({ lng: 5, lat: 5 }),
     project: jest.fn(project),
     unproject: jest.fn(unproject),
-    fire: jest.fn(function (type, e) { (listeners[type] ?? []).forEach((h) => h(e)) }),
-    on: jest.fn((type, h) => { (listeners[type] ??= []).push(h) }),
-    off: jest.fn((type, h) => { listeners[type] = (listeners[type] ?? []).filter((x) => x !== h) })
+    fire: jest.fn(function (type, e) {
+      ;(listeners[type] ?? []).forEach((h) => h(e))
+    }),
+    on: jest.fn((type, h) => {
+      ;(listeners[type] ??= []).push(h)
+    }),
+    off: jest.fn((type, h) => {
+      listeners[type] = (listeners[type] ?? []).filter((x) => x !== h)
+    })
   }
 
   const container = document.createElement('div')
@@ -96,7 +114,13 @@ export const createHarness = (geometry = POINT(), setupOptions = {}) => {
 }
 
 afterEach(() => {
-  contexts.splice(0).forEach(({ ctx, state }) => { try { ctx.onStop(state) } catch { /* already stopped */ } })
+  contexts.splice(0).forEach(({ ctx, state }) => {
+    try {
+      ctx.onStop(state)
+    } catch {
+      /* already stopped */
+    }
+  })
   document.body.innerHTML = ''
   jest.useRealTimers()
 })

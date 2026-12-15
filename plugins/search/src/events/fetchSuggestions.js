@@ -15,7 +15,8 @@
  * @param {string} value
  * @returns {string}
  */
-export const sanitiseQuery = (value) => value.replaceAll(/[^a-zA-Z0-9\s\-.,]/g, '').trim()
+export const sanitiseQuery = (value) =>
+  value.replaceAll(/[^a-zA-Z0-9\s\-.,]/g, '').trim()
 
 /** @param {SearchRequestConfig} config */
 const toRequest = ({ url, options }) => new Request(url, options)
@@ -32,7 +33,9 @@ const getRequestConfig = async (ds, query, transformRequest) => {
   /** @type {SearchRequestConfig} */
   const defaultRequest = {
     // Cast: a dataset without buildRequest has a urlTemplate
-    url: /** @type {string} */ (ds.urlTemplate?.replace('{query}', encodeURIComponent(query))),
+    url: /** @type {string} */ (
+      ds.urlTemplate?.replace('{query}', encodeURIComponent(query))
+    ),
     options: { method: 'GET' }
   }
 
@@ -62,7 +65,9 @@ const fetchDatasetResults = async (ds, request, query) => {
     const response = await fetch(request)
 
     if (!response.ok) {
-      console.error(`Fetch error for ${ds.label || 'dataset'}: ${response.status}`)
+      console.error(
+        `Fetch error for ${ds.label || 'dataset'}: ${response.status}`
+      )
       return { error: true }
     }
 
@@ -84,12 +89,19 @@ const fetchDatasetResults = async (ds, request, query) => {
  * @param {SearchPluginOptions['transformRequest']} [transformRequest]
  * @returns {Promise<{ results: SearchSuggestion[], sanitisedValue: string }>}
  */
-export const fetchSuggestions = async (value, datasets, dispatch, transformRequest) => {
+export const fetchSuggestions = async (
+  value,
+  datasets,
+  dispatch,
+  transformRequest
+) => {
   const sanitisedValue = sanitiseQuery(value)
 
-  const activeDatasets = datasets.filter(ds => {
+  const activeDatasets = datasets.filter((ds) => {
     const include = ds.includeRegex ? ds.includeRegex.test(value) : true
-    const exclude = ds.excludeRegex ? ds.excludeRegex.test(sanitisedValue) : false
+    const exclude = ds.excludeRegex
+      ? ds.excludeRegex.test(sanitisedValue)
+      : false
     return include && !exclude
   })
 
@@ -114,7 +126,10 @@ export const fetchSuggestions = async (value, datasets, dispatch, transformReque
     }
   }
 
-  dispatch({ type: 'UPDATE_SUGGESTIONS', payload: { results: finalResults, hasError } })
+  dispatch({
+    type: 'UPDATE_SUGGESTIONS',
+    payload: { results: finalResults, hasError }
+  })
 
   return {
     results: finalResults,

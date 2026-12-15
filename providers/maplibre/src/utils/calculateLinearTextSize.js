@@ -11,7 +11,7 @@
  * @param {number} zoom - The current map zoom level.
  * @returns {number} The interpolated size value.
  */
-export function calculateLinearTextSize (expression, zoom) {
+export function calculateLinearTextSize(expression, zoom) {
   const { stops } = expression
 
   if (stops.length < 2) {

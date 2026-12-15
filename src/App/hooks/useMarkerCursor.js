@@ -23,7 +23,7 @@ export const useMarkerCursor = (markers, interactActive, viewportRef) => {
       return undefined
     }
     const onMove = (/** @type {MouseEvent} */ e) => {
-      const hit = markers.items.some(marker => {
+      const hit = markers.items.some((marker) => {
         if (isStandaloneLabel(marker)) {
           return false
         }
@@ -32,7 +32,12 @@ export const useMarkerCursor = (markers, interactActive, viewportRef) => {
           return false
         }
         const { left, top, right, bottom } = el.getBoundingClientRect()
-        return e.clientX >= left && e.clientX <= right && e.clientY >= top && e.clientY <= bottom
+        return (
+          e.clientX >= left &&
+          e.clientX <= right &&
+          e.clientY >= top &&
+          e.clientY <= bottom
+        )
       })
       viewport.style.cursor = hit ? 'pointer' : ''
     }

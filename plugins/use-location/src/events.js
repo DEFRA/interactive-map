@@ -18,7 +18,12 @@ import { errorMessages } from './defaults.js'
  * @returns {{ startTracking: () => void, stopTracking: () => void }} helpers for live tracking (unused)
  */
 
-export function attachEvents ({ appState, pluginState, mapProvider, useLocationButton }) {
+export function attachEvents({
+  appState,
+  pluginState,
+  mapProvider,
+  useLocationButton
+}) {
   const { dispatch: appDispatch, buttonRefs } = appState
   const { dispatch: pluginDispatch } = pluginState
 
@@ -37,27 +42,34 @@ export function attachEvents ({ appState, pluginState, mapProvider, useLocationB
 
   // ---- One-time "Use My Location" handler -------------------------
   useLocationButton.onClick = () => {
-    navigator.geolocation.getCurrentPosition((pos) => {
-      const { latitude, longitude } = pos.coords
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords
 
-      try {
-        mapProvider.setView({
-          center: [longitude, latitude],
-          zoom: 12
+        try {
+          mapProvider.setView({
+            center: [longitude, latitude],
+            zoom: 12
+          })
+        } catch (e) {
+          console.log('Map provider failed to pan:', e)
+        }
+      },
+      (err) => {
+        const message = getFriendlyError(err)
+        const triggeringElement = buttonRefs.current[useLocationButton.id]
+        pluginDispatch({ type: 'SET_ERROR_MESSAGE', payload: message })
+        appDispatch({
+          type: 'OPEN_PANEL',
+          payload: { panelId: 'useLocation', props: { triggeringElement } }
         })
-      } catch (e) {
-        console.log('Map provider failed to pan:', e)
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 0,
+        timeout: 10000
       }
-    }, (err) => {
-      const message = getFriendlyError(err)
-      const triggeringElement = buttonRefs.current[useLocationButton.id]
-      pluginDispatch({ type: 'SET_ERROR_MESSAGE', payload: message })
-      appDispatch({ type: 'OPEN_PANEL', payload: { panelId: 'useLocation', props: { triggeringElement } } })
-    }, {
-      enableHighAccuracy: true,
-      maximumAge: 0,
-      timeout: 10000
-    })
+    )
   }
 
   // ---- OPTIONAL: Live tracking (ready but disabled) ----------------
@@ -71,26 +83,30 @@ export function attachEvents ({ appState, pluginState, mapProvider, useLocationB
       return
     }
 
-    watchId = navigator.geolocation.watchPosition((pos) => {
-      const { latitude, longitude } = pos.coords
-      console.log('Tracking update:', latitude, longitude)
+    watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords
+        console.log('Tracking update:', latitude, longitude)
 
-      try {
-        // Cast: no map provider has a panTo method, so this throws and is caught below
-        /** @type {MapProvider & { panTo: (options: { lat: number, lng: number, animate: boolean }) => void }} */
-        (mapProvider).panTo({
-          lat: latitude,
-          lng: longitude,
-          animate: false // smoother for continuous updates
-        })
-      } catch (e) {
-        console.log('Map provider failed to pan:', e)
+        try {
+          // Cast: no map provider has a panTo method, so this throws and is caught below
+          ;/** @type {MapProvider & { panTo: (options: { lat: number, lng: number, animate: boolean }) => void }} */
+          (mapProvider).panTo({
+            lat: latitude,
+            lng: longitude,
+            animate: false // smoother for continuous updates
+          })
+        } catch (e) {
+          console.log('Map provider failed to pan:', e)
+        }
+      },
+      (err) => {
+        console.log('Tracking error:', getFriendlyError(err))
+      },
+      {
+        enableHighAccuracy: true
       }
-    }, (err) => {
-      console.log('Tracking error:', getFriendlyError(err))
-    }, {
-      enableHighAccuracy: true
-    })
+    )
   }
 
   const stopTracking = () => {

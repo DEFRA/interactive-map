@@ -8,7 +8,11 @@ jest.mock('./iconRegistry.js', () => ({ registerIcon: jest.fn() }))
 
 describe('pluginRegistry', () => {
   let pluginRegistry
-  let registerButton, registerPanel, registerControl, registerIcon, registerKeyboardShortcut
+  let registerButton,
+    registerPanel,
+    registerControl,
+    registerIcon,
+    registerKeyboardShortcut
 
   beforeEach(() => {
     jest.clearAllMocks()
@@ -21,7 +25,12 @@ describe('pluginRegistry', () => {
     // see keyboardShortcutRegistry.js's createKeyboardShortcutRegistry.
     registerKeyboardShortcut = jest.fn()
 
-    pluginRegistry = createPluginRegistry({ registerButton, registerPanel, registerControl, registerKeyboardShortcut })
+    pluginRegistry = createPluginRegistry({
+      registerButton,
+      registerPanel,
+      registerControl,
+      registerKeyboardShortcut
+    })
   })
 
   it('registers plugin and pushes to registeredPlugins', () => {
@@ -64,7 +73,10 @@ describe('pluginRegistry', () => {
     })
     expect(registerIcon).toHaveBeenCalledWith({ icon1: 'Comp' })
     expect(registerKeyboardShortcut).toHaveBeenCalledWith(
-      expect.objectContaining({ ...expectedPluginConfig, shortcut: { key: 'K' } })
+      expect.objectContaining({
+        ...expectedPluginConfig,
+        shortcut: { key: 'K' }
+      })
     )
     expect(pluginRegistry.registeredPlugins).toContain(plugin)
   })
@@ -153,7 +165,10 @@ describe('pluginRegistry', () => {
         }
       }
       pluginRegistry.registerPlugin(plugin)
-      expect(console.warn).toHaveBeenCalledWith('[interactive-map]', expect.stringContaining(INVALID_SLOT))
+      expect(console.warn).toHaveBeenCalledWith(
+        '[interactive-map]',
+        expect.stringContaining(INVALID_SLOT)
+      )
     })
 
     it('does not warn for a panel with a button-adjacent slot', () => {
@@ -184,7 +199,12 @@ describe('pluginRegistry', () => {
   describe('getPlugin', () => {
     it('returns the _originalPlugin reference for a registered plugin id', () => {
       const originalPlugin = { newPolygon: jest.fn() }
-      const plugin = { id: 'draw', config: {}, manifest: {}, _originalPlugin: originalPlugin }
+      const plugin = {
+        id: 'draw',
+        config: {},
+        manifest: {},
+        _originalPlugin: originalPlugin
+      }
 
       pluginRegistry.registerPlugin(plugin)
 

@@ -24,7 +24,7 @@ import { logger } from '../../../src/services/logger.js'
  * @param {'light' | 'dark'} [mapColorScheme] - the outline is white on a dark map
  * @returns {SimpleFillSymbolProperties & { type: 'simple-fill' }}
  */
-function createSymbol (mapColorScheme) {
+function createSymbol(mapColorScheme) {
   return {
     type: 'simple-fill',
     color: [0, 120, 255, 0.2],
@@ -44,9 +44,14 @@ function createSymbol (mapColorScheme) {
  */
 const simplifyGraphic = (graphic, { simplify = true, allowHoles = false }) => {
   // Cast: the plugin only creates polygon graphics, so the geometry is set
-  if (simplify && !simplifyOperator.isSimple(/** @type {Polygon} */ (graphic.geometry))) {
+  if (
+    simplify &&
+    !simplifyOperator.isSimple(/** @type {Polygon} */ (graphic.geometry))
+  ) {
     logger.warn('Feature geometry is not simple, attempting to simplify')
-    graphic.geometry = simplifyOperator.execute(/** @type {Polygon} */ (graphic.geometry))
+    graphic.geometry = simplifyOperator.execute(
+      /** @type {Polygon} */ (graphic.geometry)
+    )
     // Cast: as above; a null result is passed to isSimple as before
     if (!simplifyOperator.isSimple(/** @type {Polygon} */ (graphic.geometry))) {
       logger.error('Failed to simplify geometry, cannot add feature')
@@ -55,7 +60,9 @@ const simplifyGraphic = (graphic, { simplify = true, allowHoles = false }) => {
   }
   // Cast: as above. The cast is on graphic, not graphic?.geometry, so that `?.` still covers the whole chain.
   if (
-    allowHoles === false && /** @type {Graphic & { geometry: Polygon }} */ (graphic)?.geometry.rings.length > 1
+    allowHoles === false &&
+    /** @type {Graphic & { geometry: Polygon }} */ (graphic)?.geometry.rings
+      .length > 1
   ) {
     logger.error('Feature contains multiple polygons, which are not supported.')
     return null
@@ -72,7 +79,7 @@ const simplifyGraphic = (graphic, { simplify = true, allowHoles = false }) => {
  * @param {SimplifyOptions} [simplifyOptions]
  * @returns {Graphic | null} the graphic, or `null` if its geometry can't be drawn
  */
-function createGraphic (id, coordinates, mapColorScheme, simplifyOptions = {}) {
+function createGraphic(id, coordinates, mapColorScheme, simplifyOptions = {}) {
   const { simplify = true, allowHoles = false } = simplifyOptions
   const graphic = new Graphic({
     geometry: {
@@ -80,7 +87,9 @@ function createGraphic (id, coordinates, mapColorScheme, simplifyOptions = {}) {
       rings: coordinates,
       // Cast: ArcGIS accepts a WKID number here and converts it to a SpatialReference, but its types
       // only list the object form
-      spatialReference: /** @type {SpatialReferenceProperties} */ (/** @type {unknown} */ (27700))
+      spatialReference: /** @type {SpatialReferenceProperties} */ (
+        /** @type {unknown} */ (27700)
+      )
     },
     attributes: {
       id
@@ -100,7 +109,7 @@ function createGraphic (id, coordinates, mapColorScheme, simplifyOptions = {}) {
  * @param {Graphic | null | undefined} graphic
  * @returns {Feature}
  */
-function graphicToGeoJSON (graphic) {
+function graphicToGeoJSON(graphic) {
   if (!graphic?.geometry) {
     throw new Error('Invalid graphic')
   }
@@ -143,8 +152,4 @@ function graphicToGeoJSON (graphic) {
   }
 }
 
-export {
-  createSymbol,
-  createGraphic,
-  graphicToGeoJSON
-}
+export { createSymbol, createGraphic, graphicToGeoJSON }

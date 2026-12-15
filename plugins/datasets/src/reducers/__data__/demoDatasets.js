@@ -1,19 +1,22 @@
 const pointData = {
   type: 'FeatureCollection',
-  features: [{
-    type: 'Feature',
-    properties: { category: 'prehistoric' },
-    geometry: { coordinates: [-2.4558622, 54.5617135], type: 'Point' } // NOSONAR
-  }, {
-    type: 'Feature',
-    properties: { category: 'roman' },
-    geometry: { coordinates: [-2.439823, 54.5525437], type: 'Point' } // NOSONAR
-  },
-  {
-    type: 'Feature',
-    properties: { category: 'medieval' },
-    geometry: { coordinates: [-2.4481939, 54.5575261], type: 'Point' } // NOSONAR
-  }]
+  features: [
+    {
+      type: 'Feature',
+      properties: { category: 'prehistoric' },
+      geometry: { coordinates: [-2.4558622, 54.5617135], type: 'Point' } // NOSONAR
+    },
+    {
+      type: 'Feature',
+      properties: { category: 'roman' },
+      geometry: { coordinates: [-2.439823, 54.5525437], type: 'Point' } // NOSONAR
+    },
+    {
+      type: 'Feature',
+      properties: { category: 'medieval' },
+      geometry: { coordinates: [-2.4481939, 54.5575261], type: 'Point' } // NOSONAR
+    }
+  ]
 }
 export const datasets = [
   {
@@ -33,75 +36,97 @@ export const datasets = [
     showInKey: true,
     showInMenu: true,
     visible: true,
-    sublayers: [{
-      id: '130-131',
-      label: 'Permanent grassland',
-      filter: ['in', ['get', 'dominant_land_cover'], ['literal', ['130', '131']]], // 'dominant_land_cover = "130"'
-      showInMenu: true,
-      visible: true,
-      style: {
-        stroke: { outdoor: '#00897B', dark: '#ffffff' },
-        fillPattern: 'diagonal-cross-hatch',
-        fillPatternForegroundColor: { outdoor: '#00897B', dark: '#ffffff' },
-        fillPatternBackgroundColor: 'transparent'
+    sublayers: [
+      {
+        id: '130-131',
+        label: 'Permanent grassland',
+        filter: [
+          'in',
+          ['get', 'dominant_land_cover'],
+          ['literal', ['130', '131']]
+        ], // 'dominant_land_cover = "130"'
+        showInMenu: true,
+        visible: true,
+        style: {
+          stroke: { outdoor: '#00897B', dark: '#ffffff' },
+          fillPattern: 'diagonal-cross-hatch',
+          fillPatternForegroundColor: { outdoor: '#00897B', dark: '#ffffff' },
+          fillPatternBackgroundColor: 'transparent'
+        }
+      },
+      {
+        id: '332',
+        label: 'Woodland',
+        filter: ['==', ['get', 'dominant_land_cover'], '332'],
+        showInMenu: true,
+        visible: true,
+        style: {
+          stroke: { outdoor: '#2E7D32', dark: '#ffffff' },
+          fillPattern: 'dot',
+          fillPatternForegroundColor: { outdoor: '#2E7D32', dark: '#ffffff' },
+          fillPatternBackgroundColor: 'transparent'
+        }
+      },
+      {
+        id: '110',
+        label: 'Arable',
+        filter: ['==', ['get', 'dominant_land_cover'], '110'],
+        showInMenu: true,
+        visible: true,
+        style: {
+          stroke: { outdoor: '#6D4C41', dark: '#ffffff' },
+          fillPattern: 'horizontal-hatch',
+          fillPatternForegroundColor: { outdoor: '#6D4C41', dark: '#ffffff' },
+          fillPatternBackgroundColor: 'transparent'
+        }
+      },
+      {
+        id: '379',
+        label: 'Farmyards',
+        visibility: 'hidden',
+        visible: false,
+        filter: ['==', ['get', 'dominant_land_cover'], '379'],
+        showInMenu: true,
+        style: {
+          stroke: { outdoor: '#6A1B9A', dark: '#ffffff' },
+          fillPattern: 'forward-diagonal-hatch',
+          fillPatternForegroundColor: { outdoor: '#6A1B9A', dark: '#ffffff' },
+          fillPatternBackgroundColor: 'transparent'
+        }
+      },
+      {
+        id: 'other',
+        label: 'Others',
+        filter: [
+          '!',
+          [
+            'in',
+            ['get', 'dominant_land_cover'],
+            ['literal', ['110', '130', '131', '332', '379']]
+          ]
+        ],
+        showInMenu: true,
+        visible: true,
+        style: {
+          stroke: { outdoor: '#1565C0', dark: '#ffffff' },
+          fill: 'rgba(0,0,255,0.1)',
+          fillPattern: 'vertical-hatch',
+          fillPatternForegroundColor: { outdoor: '#1565C0', dark: '#ffffff' }
+          // fillPatternBackgroundColor: 'transparent'
+        }
       }
-    }, {
-      id: '332',
-      label: 'Woodland',
-      filter: ['==', ['get', 'dominant_land_cover'], '332'],
-      showInMenu: true,
-      visible: true,
-      style: {
-        stroke: { outdoor: '#2E7D32', dark: '#ffffff' },
-        fillPattern: 'dot',
-        fillPatternForegroundColor: { outdoor: '#2E7D32', dark: '#ffffff' },
-        fillPatternBackgroundColor: 'transparent'
-      }
-    }, {
-      id: '110',
-      label: 'Arable',
-      filter: ['==', ['get', 'dominant_land_cover'], '110'],
-      showInMenu: true,
-      visible: true,
-      style: {
-        stroke: { outdoor: '#6D4C41', dark: '#ffffff' },
-        fillPattern: 'horizontal-hatch',
-        fillPatternForegroundColor: { outdoor: '#6D4C41', dark: '#ffffff' },
-        fillPatternBackgroundColor: 'transparent'
-      }
-    }, {
-      id: '379',
-      label: 'Farmyards',
-      visibility: 'hidden',
-      visible: false,
-      filter: ['==', ['get', 'dominant_land_cover'], '379'],
-      showInMenu: true,
-      style: {
-        stroke: { outdoor: '#6A1B9A', dark: '#ffffff' },
-        fillPattern: 'forward-diagonal-hatch',
-        fillPatternForegroundColor: { outdoor: '#6A1B9A', dark: '#ffffff' },
-        fillPatternBackgroundColor: 'transparent'
-      }
-    }, {
-      id: 'other',
-      label: 'Others',
-      filter: ['!', ['in', ['get', 'dominant_land_cover'], ['literal', ['110', '130', '131', '332', '379']]]],
-      showInMenu: true,
-      visible: true,
-      style: {
-        stroke: { outdoor: '#1565C0', dark: '#ffffff' },
-        fill: 'rgba(0,0,255,0.1)',
-        fillPattern: 'vertical-hatch',
-        fillPatternForegroundColor: { outdoor: '#1565C0', dark: '#ffffff' }
-        // fillPatternBackgroundColor: 'transparent'
-      }
-    }]
+    ]
   },
   {
     id: 'existing-fields', // NOSONAR
     label: 'Existing fields',
-    filter: ['all', ['==', ['get', 'sbi'], '106223377'], ['==', ['get', 'is_dominant_land_cover'], true]],
-    tiles: 'https://farming-tiles-702a60f45633.herokuapp.com/field_parcels_with_hedges_wgs84/{z}/{x}/{y}',
+    filter: [
+      'all',
+      ['==', ['get', 'sbi'], '106223377'],
+      ['==', ['get', 'is_dominant_land_cover'], true]
+    ],
+    tiles:
+      'https://farming-tiles-702a60f45633.herokuapp.com/field_parcels_with_hedges_wgs84/{z}/{x}/{y}',
     sourceLayer: 'field_parcels_wgs84',
     minZoom: 10,
     maxZoom: 24,
@@ -114,7 +139,8 @@ export const datasets = [
       fill: 'rgba(21,101,192,0.1)',
       symbolDescription: { outdoor: 'blue outline', dark: 'white outline' }
     }
-  }, {
+  },
+  {
     id: 'historic-monuments',
     label: 'Historic monuments',
     geojson: pointData,
@@ -127,38 +153,45 @@ export const datasets = [
       symbol: 'square',
       symbolGraphic: 'M3 15H1V1h2v2h2V1h2v5h2V4h2v2h2V4h2v11H6V9H3v6z' // Historic monument
     },
-    sublayers: [{
-      id: 'prehistoric',
-      label: 'Prehistoric',
-      filter: ['in', ['get', 'category'], 'prehistoric'],
-      showInMenu: true,
-      visible: true,
-      style: {
-        symbolBackgroundColor: '#00897B'
+    sublayers: [
+      {
+        id: 'prehistoric',
+        label: 'Prehistoric',
+        filter: ['in', ['get', 'category'], 'prehistoric'],
+        showInMenu: true,
+        visible: true,
+        style: {
+          symbolBackgroundColor: '#00897B'
+        }
+      },
+      {
+        id: 'roman',
+        label: 'Roman',
+        filter: ['in', ['get', 'category'], 'roman'],
+        showInMenu: true,
+        visible: true,
+        style: {
+          symbolBackgroundColor: '#ca3535'
+        }
+      },
+      {
+        id: 'medieval',
+        label: 'Medieval',
+        filter: ['in', ['get', 'category'], 'medieval'],
+        showInMenu: true,
+        visible: true,
+        style: {
+          symbolBackgroundColor: '#1565C0'
+        }
       }
-    }, {
-      id: 'roman',
-      label: 'Roman',
-      filter: ['in', ['get', 'category'], 'roman'],
-      showInMenu: true,
-      visible: true,
-      style: {
-        symbolBackgroundColor: '#ca3535'
-      }
-    }, {
-      id: 'medieval',
-      label: 'Medieval',
-      filter: ['in', ['get', 'category'], 'medieval'],
-      showInMenu: true,
-      visible: true,
-      style: {
-        symbolBackgroundColor: '#1565C0'
-      }
-    }]
-  }, {
+    ]
+  },
+  {
     id: 'hedge-control', // NOSONAR
     label: 'Hedge control',
-    tiles: ['https://farming-tiles-702a60f45633.herokuapp.com/field_parcels_with_hedges_wgs84/{z}/{x}/{y}'],
+    tiles: [
+      'https://farming-tiles-702a60f45633.herokuapp.com/field_parcels_with_hedges_wgs84/{z}/{x}/{y}'
+    ],
     sourceLayer: 'hedge_control',
     minZoom: 10,
     maxZoom: 24,
@@ -218,7 +251,12 @@ export const expectedDatasetsMenuConfig = [
 ]
 
 const [landCovers, existingFields, historicMonuments, hedgeControl] = datasets
-const [landCoversMenuItem, existingFieldsMenuItem, historicMonumentsMenuItem, hedgeControlMenuItem] = expectedDatasetsMenuConfig
+const [
+  landCoversMenuItem,
+  existingFieldsMenuItem,
+  historicMonumentsMenuItem,
+  hedgeControlMenuItem
+] = expectedDatasetsMenuConfig
 
 const testGroupLabel = 'Test group'
 export const datasetsWithGroups = [
@@ -235,10 +273,7 @@ export const expectedDatasetsMenuConfigWithGroups = [
     type: 'checkbox',
     groupLabel: testGroupLabel,
     id: testGroupLabel,
-    items: [
-      ...existingFieldsMenuItem.items,
-      ...hedgeControlMenuItem.items
-    ]
+    items: [...existingFieldsMenuItem.items, ...hedgeControlMenuItem.items]
   },
   { ...historicMonumentsMenuItem }
 ]

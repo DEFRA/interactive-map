@@ -26,7 +26,10 @@ describe('useResizeObserver', () => {
       this.trigger = (entries) => cb(entries) // helper to simulate resize
     })
 
-    jest.spyOn(global, 'requestAnimationFrame').mockImplementation(cb => { cb(); return 0 })
+    jest.spyOn(global, 'requestAnimationFrame').mockImplementation((cb) => {
+      cb()
+      return 0
+    })
     jest.spyOn(global, 'cancelAnimationFrame').mockImplementation(() => {})
   })
 
@@ -59,7 +62,10 @@ describe('useResizeObserver', () => {
     expect(callback).not.toHaveBeenCalled()
 
     // different size → triggers callback
-    const newEntry = { target: entry.target, contentRect: { width: 120, height: 250 } }
+    const newEntry = {
+      target: entry.target,
+      contentRect: { width: 120, height: 250 }
+    }
     roInstance.trigger([newEntry])
     expect(callback).toHaveBeenCalledWith(newEntry)
 
@@ -71,7 +77,9 @@ describe('useResizeObserver', () => {
     const ref1 = { current: {} }
     const ref2 = { current: null }
     const ref3 = { current: {} }
-    const { unmount } = renderHook(() => useResizeObserver([ref1, ref2, ref3], callback))
+    const { unmount } = renderHook(() =>
+      useResizeObserver([ref1, ref2, ref3], callback)
+    )
 
     expect(observeMock).toHaveBeenCalledTimes(2)
     expect(observeMock).toHaveBeenCalledWith(ref1.current)
@@ -84,7 +92,9 @@ describe('useResizeObserver', () => {
   it('cancels animation frame on unmount if frameRef.current is set', () => {
     const ref = { current: {} }
     // result.current now contains { frameRef }
-    const { result, unmount } = renderHook(() => useResizeObserver(ref, callback))
+    const { result, unmount } = renderHook(() =>
+      useResizeObserver(ref, callback)
+    )
 
     // ⬅️ CORRECTED: Access frameRef via result.current
     result.current.frameRef.current = 123

@@ -47,10 +47,12 @@ describe('createFormHandlers', () => {
 
     beforeEach(() => {
       // Run rAF callbacks synchronously so focus assertions are deterministic
-      raf = jest.spyOn(global, 'requestAnimationFrame').mockImplementation((cb) => {
-        cb()
-        return 0
-      })
+      raf = jest
+        .spyOn(global, 'requestAnimationFrame')
+        .mockImplementation((cb) => {
+          cb()
+          return 0
+        })
       // A real, focusable element so element.focus() updates document.activeElement
       button = document.createElement('button')
       button.className = 'im-c-map-button im-c-map-button--search'
@@ -63,10 +65,18 @@ describe('createFormHandlers', () => {
     })
 
     test('resets state, emits events and returns focus to the trigger via buttonRefs', () => {
-      handlers.handleCloseClick(null, { buttonRefs: { current: { search: button } } })
+      handlers.handleCloseClick(null, {
+        buttonRefs: { current: { search: button } }
+      })
 
-      expect(dispatch).toHaveBeenCalledWith({ type: 'TOGGLE_EXPANDED', payload: false })
-      expect(dispatch).toHaveBeenCalledWith({ type: 'UPDATE_SUGGESTIONS', payload: { results: [], hasError: false } })
+      expect(dispatch).toHaveBeenCalledWith({
+        type: 'TOGGLE_EXPANDED',
+        payload: false
+      })
+      expect(dispatch).toHaveBeenCalledWith({
+        type: 'UPDATE_SUGGESTIONS',
+        payload: { results: [], hasError: false }
+      })
       expect(dispatch).toHaveBeenCalledWith({ type: 'SET_VALUE', payload: '' })
       expect(markers.remove).toHaveBeenCalledWith('search')
       expect(services.eventBus.emit).toHaveBeenCalledWith('search:clear')
@@ -95,7 +105,9 @@ describe('createFormHandlers', () => {
       button.disabled = true
       const focusSpy = jest.spyOn(button, 'focus')
 
-      handlers.handleCloseClick(null, { buttonRefs: { current: { search: button } } })
+      handlers.handleCloseClick(null, {
+        buttonRefs: { current: { search: button } }
+      })
 
       // rAF is mocked synchronous, so the whole retry loop unwinds within this call
       expect(focusSpy.mock.calls.length).toBeGreaterThan(1)
@@ -123,8 +135,13 @@ describe('createFormHandlers', () => {
 
     expect(dispatch).toHaveBeenCalledWith({ type: 'SET_SELECTED', payload: -1 })
     expect(dispatch).toHaveBeenCalledWith({ type: 'HIDE_SUGGESTIONS' })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_VALUE', payload: 'Paris' })
-    expect(services.focusMap).toHaveBeenCalledWith({ message: 'Map moved to Paris' })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_VALUE',
+      payload: 'Paris'
+    })
+    expect(services.focusMap).toHaveBeenCalledWith({
+      message: 'Map moved to Paris'
+    })
 
     expect(updateMap).toHaveBeenCalledWith(
       expect.objectContaining({ bounds: 'b', point: 'p' })
@@ -154,9 +171,7 @@ describe('createFormHandlers', () => {
   test('handleSubmit fetches suggestions and updates map', async () => {
     fetchSuggestions.mockResolvedValueOnce({
       sanitisedValue: 'rome',
-      results: [
-        { text: 'Rome', bounds: 'b', point: 'p' }
-      ]
+      results: [{ text: 'Rome', bounds: 'b', point: 'p' }]
     })
 
     await handlers.handleSubmit(
@@ -170,7 +185,9 @@ describe('createFormHandlers', () => {
     )
 
     expect(fetchSuggestions).toHaveBeenCalled()
-    expect(services.focusMap).toHaveBeenCalledWith({ message: 'Map moved to rome' })
+    expect(services.focusMap).toHaveBeenCalledWith({
+      message: 'Map moved to rome'
+    })
     expect(updateMap).toHaveBeenCalled()
     expect(services.eventBus.emit).toHaveBeenCalledWith(
       'search:match',
@@ -181,9 +198,7 @@ describe('createFormHandlers', () => {
   test('handleSubmit mobile closes search', async () => {
     fetchSuggestions.mockResolvedValueOnce({
       sanitisedValue: 'berlin',
-      results: [
-        { text: 'Berlin', bounds: 'b', point: 'p' }
-      ]
+      results: [{ text: 'Berlin', bounds: 'b', point: 'p' }]
     })
 
     await handlers.handleSubmit(
@@ -261,9 +276,20 @@ describe('createFormHandlers', () => {
   })
 
   describe('handleTabOut', () => {
-    let container, input, closeButton, trigger, afterTrigger, before, tabHandlers
+    let container,
+      input,
+      closeButton,
+      trigger,
+      afterTrigger,
+      before,
+      tabHandlers
 
-    const keyDown = (target, shiftKey = false) => ({ key: 'Tab', shiftKey, target, preventDefault: jest.fn() })
+    const keyDown = (target, shiftKey = false) => ({
+      key: 'Tab',
+      shiftKey,
+      target,
+      preventDefault: jest.fn()
+    })
 
     beforeEach(() => {
       container = document.createElement('div')
@@ -278,8 +304,15 @@ describe('createFormHandlers', () => {
       // jsdom has no layout, so give each tab stop a client rect (i.e. rendered). Page tab order:
       // before, input, closeButton, trigger, afterTrigger
       const stops = [before, input, closeButton, trigger, afterTrigger]
-      stops.forEach(el => { el.getClientRects = () => [{}] })
-      tabHandlers = createFormHandlers({ dispatch, services, searchContainerRef: { current: container }, markers })
+      stops.forEach((el) => {
+        el.getClientRects = () => [{}]
+      })
+      tabHandlers = createFormHandlers({
+        dispatch,
+        services,
+        searchContainerRef: { current: container },
+        markers
+      })
     })
 
     afterEach(() => {
@@ -314,7 +347,7 @@ describe('createFormHandlers', () => {
       expect(e.preventDefault).not.toHaveBeenCalled()
     })
 
-    test('Shift+Tab from the page\'s first tab stop still returns to the trigger', () => {
+    test("Shift+Tab from the page's first tab stop still returns to the trigger", () => {
       before.remove()
       const e = keyDown(input, true)
       tabHandlers.handleTabOut(e, buttonRefs())

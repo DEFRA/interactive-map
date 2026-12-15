@@ -2,7 +2,9 @@ import { getPathBounds } from './pathBounds.js'
 import * as symbolConfig from '../config/symbolConfig.js'
 
 const expectBounds = (d, expected) => {
-  getPathBounds(d).forEach((value, i) => expect(value).toBeCloseTo(expected[i], 3))
+  getPathBounds(d).forEach((value, i) =>
+    expect(value).toBeCloseTo(expected[i], 3)
+  )
 }
 
 describe('getPathBounds — lines', () => {
@@ -29,7 +31,7 @@ describe('getPathBounds — lines', () => {
 })
 
 describe('getPathBounds — curves', () => {
-  it('includes a cubic curve\'s extreme, not its control points', () => {
+  it("includes a cubic curve's extreme, not its control points", () => {
     // control points at y=-10, but the curve itself only reaches y=-7.5
     expectBounds('M0 0C0 -10 10 -10 10 0', [0, -7.5, 10, 7.5])
   })
@@ -39,7 +41,7 @@ describe('getPathBounds — curves', () => {
     expectBounds('M0 0C0 -10 10 -10 10 0S20 10 20 0', [0, -7.5, 20, 15])
   })
 
-  it('uses the current point as S\'s first control point when there\'s no previous cubic', () => {
+  it("uses the current point as S's first control point when there's no previous cubic", () => {
     // control points (0,0) and (10,-10): the curve turns at t = 2/3, y = -40/9
     expectBounds('M0 0S10 -10 10 0', [0, -40 / 9, 10, 40 / 9])
   })
@@ -49,7 +51,7 @@ describe('getPathBounds — curves', () => {
     expectBounds('M0 0C5 0 5 10 10 10', [0, 0, 10, 10])
   })
 
-  it('includes a quadratic curve\'s extreme', () => {
+  it("includes a quadratic curve's extreme", () => {
     expectBounds('M0 0Q5 -10 10 0', [0, -5, 10, 5])
   })
 
@@ -61,12 +63,12 @@ describe('getPathBounds — curves', () => {
     expectBounds('M0 0T20 10', [0, 0, 20, 10])
   })
 
-  it('handles a cubic whose turning point equation is linear (a cubic that\'s really a quadratic)', () => {
+  it("handles a cubic whose turning point equation is linear (a cubic that's really a quadratic)", () => {
     // y control points 0, 10, 10, 0: the derivative's t² term cancels, leaving one turn at t = 0.5
     expectBounds('M0 0C0 10 10 10 10 0', [0, 0, 10, 7.5])
   })
 
-  it('includes curves\' extremes along x as well as y', () => {
+  it("includes curves' extremes along x as well as y", () => {
     expectBounds('M0 0C10 0 10 10 0 10', [0, 0, 7.5, 10])
     expectBounds('M0 0Q10 5 0 10', [0, 0, 5, 10])
   })
@@ -84,7 +86,7 @@ describe('getPathBounds — arcs', () => {
     expectBounds('M0 0A10 10 0 0 0 20 0', [0, 0, 20, 10])
   })
 
-  it('leaves out extremes a short arc doesn\'t reach', () => {
+  it("leaves out extremes a short arc doesn't reach", () => {
     // a quarter circle from the top to the right of centre (0,10) stays within its endpoints
     expectBounds('M0 0A10 10 0 0 1 10 10', [0, 0, 10, 10])
   })
@@ -138,8 +140,11 @@ describe('getPathBounds — errors', () => {
 // The built-in shapes' bounds are typed into symbolConfig.js; they drive each symbol's viewBox,
 // anchor and centring, so they must always match the path they describe.
 describe('built-in symbol bounds', () => {
-  it.each(['pin', 'circle', 'square', 'hexagon', 'triangle', 'diamond'])('%s bounds match its path', (id) => {
-    const { path, bounds } = symbolConfig[id]
-    expectBounds(path, bounds)
-  })
+  it.each(['pin', 'circle', 'square', 'hexagon', 'triangle', 'diamond'])(
+    '%s bounds match its path',
+    (id) => {
+      const { path, bounds } = symbolConfig[id]
+      expectBounds(path, bounds)
+    }
+  )
 })

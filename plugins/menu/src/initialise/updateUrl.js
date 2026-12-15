@@ -23,7 +23,7 @@ const _setCheckBoxParameters = (item, menuState, searchParams) => {
   const { id: paramId, items: checkboxes } = item
   /** @type {string[]} */
   const paramValues = []
-  checkboxes.forEach(subItem => {
+  checkboxes.forEach((subItem) => {
     const { id: checkBoxId } = subItem
     const checked = menuState[checkBoxId]
     if (checked) {
@@ -46,7 +46,7 @@ export const updateUrl = (pluginState) => {
   const url = new URL(window.location.href)
   const { searchParams } = url
   const { menu, menuState } = pluginState
-  menu.forEach(item => {
+  menu.forEach((item) => {
     const { id: paramId, visibleWhen, type } = item
     if (!isVisibleWhen(visibleWhen)) {
       searchParams.delete(paramId)

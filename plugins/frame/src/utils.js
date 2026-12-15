@@ -14,9 +14,12 @@
  * @param {Breakpoint} breakpoint
  * @returns {{top:number, left:number, width:number, height:number}} - positions in px
  */
-function computeInset (parentWidth, parentHeight, config, breakpoint) {
+function computeInset(parentWidth, parentHeight, config, breakpoint) {
   // pick max width for current breakpoint
-  const maxWidth = Number.parseInt(String(config[`${breakpoint}Width`] || parentWidth), 10)
+  const maxWidth = Number.parseInt(
+    String(config[`${breakpoint}Width`] || parentWidth),
+    10
+  )
 
   // start with max width
   let width = Math.min(maxWidth, parentWidth)
@@ -44,15 +47,33 @@ function computeInset (parentWidth, parentHeight, config, breakpoint) {
  * @param {number} params.scale - Scale factor for coordinate conversion
  * @returns {Feature<Polygon>} GeoJSON Feature with Polygon geometry
  */
-function convertFrameToFeature ({ frameEl, viewportEl, mapProvider, featureId, scale }) {
+function convertFrameToFeature({
+  frameEl,
+  viewportEl,
+  mapProvider,
+  featureId,
+  scale
+}) {
   const fBox = frameEl.getBoundingClientRect()
   const vBox = viewportEl.getBoundingClientRect()
 
   // Get frame corners relative to viewport, using scale
-  const topLeft = { x: (fBox.left - vBox.left) / scale, y: (fBox.top - vBox.top) / scale }
-  const topRight = { x: (fBox.right - vBox.left) / scale, y: (fBox.top - vBox.top) / scale }
-  const bottomRight = { x: (fBox.right - vBox.left) / scale, y: (fBox.bottom - vBox.top) / scale }
-  const bottomLeft = { x: (fBox.left - vBox.left) / scale, y: (fBox.bottom - vBox.top) / scale }
+  const topLeft = {
+    x: (fBox.left - vBox.left) / scale,
+    y: (fBox.top - vBox.top) / scale
+  }
+  const topRight = {
+    x: (fBox.right - vBox.left) / scale,
+    y: (fBox.top - vBox.top) / scale
+  }
+  const bottomRight = {
+    x: (fBox.right - vBox.left) / scale,
+    y: (fBox.bottom - vBox.top) / scale
+  }
+  const bottomLeft = {
+    x: (fBox.left - vBox.left) / scale,
+    y: (fBox.bottom - vBox.top) / scale
+  }
 
   // Convert pixel coordinates to map coordinates (returns [x, y] array - could be [lng, lat] or [easting, northing])
   const coords = [
@@ -87,7 +108,7 @@ function convertFrameToFeature ({ frameEl, viewportEl, mapProvider, featureId, s
  * @param {Feature} feature - GeoJSON Feature with Polygon geometry
  * @returns {[number, number, number, number] | null} bounds - [minX, minY, maxX, maxY] (could be [minLng, minLat, maxLng, maxLat] or [minE, minN, maxE, maxN])
  */
-function convertFeatureToBounds (feature) {
+function convertFeatureToBounds(feature) {
   // Cast: the feature is expected to be a polygon. Any other feature without coordinates returns null
   const geometry = /** @type {Polygon | null | undefined} */ (feature?.geometry)
   if (!geometry?.coordinates?.[0]) {
@@ -102,20 +123,22 @@ function convertFeatureToBounds (feature) {
   let maxX = -Infinity
   let maxY = -Infinity
 
-  coords.forEach(/** @param {Position} position */ ([x, y]) => {
-    if (x < minX) {
-      minX = x
+  coords.forEach(
+    /** @param {Position} position */ ([x, y]) => {
+      if (x < minX) {
+        minX = x
+      }
+      if (x > maxX) {
+        maxX = x
+      }
+      if (y < minY) {
+        minY = y
+      }
+      if (y > maxY) {
+        maxY = y
+      }
     }
-    if (x > maxX) {
-      maxX = x
-    }
-    if (y < minY) {
-      minY = y
-    }
-    if (y > maxY) {
-      maxY = y
-    }
-  })
+  )
 
   return [minX, minY, maxX, maxY]
 }
@@ -126,7 +149,7 @@ function convertFeatureToBounds (feature) {
  * @param {MapProvider} mapProvider - Map provider with mapToScreen method
  * @returns {number|null} Aspect ratio (width / height) or null if invalid
  */
-function getFeatureAspectRatio (feature, mapProvider) {
+function getFeatureAspectRatio(feature, mapProvider) {
   const bounds = convertFeatureToBounds(feature)
   if (!bounds) {
     return null

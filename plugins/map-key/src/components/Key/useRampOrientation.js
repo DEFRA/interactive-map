@@ -28,13 +28,17 @@ const labelsFitHorizontally = (list, labels) => {
   if (!label || !context || !list.clientWidth) {
     return null
   }
-  const { fontStyle, fontWeight, fontSize, fontFamily } = getComputedStyle(label)
+  const { fontStyle, fontWeight, fontSize, fontFamily } =
+    getComputedStyle(label)
   context.font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`
   const listStyle = getComputedStyle(list)
   const gap = Number.parseFloat(listStyle.columnGap) || 0
-  const padding = (Number.parseFloat(listStyle.paddingLeft) || 0) + (Number.parseFloat(listStyle.paddingRight) || 0)
-  const columnWidth = (list.clientWidth - padding - gap * (labels.length - 1)) / labels.length
-  return labels.every(text => context.measureText(text).width <= columnWidth)
+  const padding =
+    (Number.parseFloat(listStyle.paddingLeft) || 0) +
+    (Number.parseFloat(listStyle.paddingRight) || 0)
+  const columnWidth =
+    (list.clientWidth - padding - gap * (labels.length - 1)) / labels.length
+  return labels.every((text) => context.measureText(text).width <= columnWidth)
 }
 
 // A ramp is horizontal when every label fits on one line under its band, otherwise vertical.
@@ -63,7 +67,8 @@ export const useRampOrientation = (listRef, labels, isRamp, hasStroke) => {
       }
     }
     update()
-    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null
+    const observer =
+      typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null
     observer?.observe(list)
     document.fonts?.ready.then(update, () => {})
     return () => {

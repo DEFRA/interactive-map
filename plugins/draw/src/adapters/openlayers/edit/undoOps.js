@@ -23,7 +23,10 @@ import {
 export const undoMoveVertex = (olFeature, op) => {
   const { vertexIndex, previousCoord } = op
   const geom = olFeature.getGeometry()
-  const geojsonGeom = /** @type {PlainGeometry} */ ({ type: geom.getType(), coordinates: geom.getCoordinates() })
+  const geojsonGeom = /** @type {PlainGeometry} */ ({
+    type: geom.getType(),
+    coordinates: geom.getCoordinates()
+  })
   const segments = getRingSegments(geojsonGeom)
   const result = getSegmentForIndex(segments, vertexIndex)
   if (!result) {
@@ -47,7 +50,10 @@ export const undoMoveVertex = (olFeature, op) => {
 export const undoInsertVertex = (olFeature, op) => {
   const { vertexIndex } = op
   const geom = olFeature.getGeometry()
-  const geojsonGeom = /** @type {PlainGeometry} */ ({ type: geom.getType(), coordinates: geom.getCoordinates() })
+  const geojsonGeom = /** @type {PlainGeometry} */ ({
+    type: geom.getType(),
+    coordinates: geom.getCoordinates()
+  })
   const segments = getRingSegments(geojsonGeom)
   const result = getSegmentForIndex(segments, vertexIndex)
   if (result) {
@@ -70,7 +76,10 @@ export const undoInsertVertex = (olFeature, op) => {
 export const undoDeleteVertex = (olFeature, op) => {
   const { vertexIndex, deletedCoord } = op
   const geom = olFeature.getGeometry()
-  const geojsonGeom = /** @type {PlainGeometry} */ ({ type: geom.getType(), coordinates: geom.getCoordinates() })
+  const geojsonGeom = /** @type {PlainGeometry} */ ({
+    type: geom.getType(),
+    coordinates: geom.getCoordinates()
+  })
   const segments = getRingSegments(geojsonGeom)
 
   let result = getSegmentForIndex(segments, vertexIndex)

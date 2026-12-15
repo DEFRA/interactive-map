@@ -2,14 +2,13 @@ import { setupHoverCursor } from './hoverCursor.js'
 
 const makeMap = (layerTypes = {}, queryResults = []) => ({
   getCanvas: () => ({ style: { cursor: '' } }),
-  getLayer: (id) => layerTypes[id] ? { type: layerTypes[id] } : undefined,
+  getLayer: (id) => (layerTypes[id] ? { type: layerTypes[id] } : undefined),
   queryRenderedFeatures: jest.fn(() => queryResults),
   on: jest.fn(),
   off: jest.fn()
 })
 
-const move = (handler, x = 10, y = 10) =>
-  handler({ point: { x, y } })
+const move = (handler, x = 10, y = 10) => handler({ point: { x, y } })
 
 describe('setupHoverCursor', () => {
   /* ------------------------------------------------------------------ */
@@ -58,7 +57,10 @@ describe('setupHoverCursor', () => {
 
   it('sets pointer cursor when a fill layer is hit', () => {
     const canvas = { style: { cursor: '' } }
-    const map = { ...makeMap({ 'fill-layer': 'fill' }, [{ id: 'f1' }]), getCanvas: () => canvas }
+    const map = {
+      ...makeMap({ 'fill-layer': 'fill' }, [{ id: 'f1' }]),
+      getCanvas: () => canvas
+    }
     const handler = setupHoverCursor(map, ['fill-layer'], null)
     move(handler)
     expect(canvas.style.cursor).toBe('pointer')
@@ -66,7 +68,10 @@ describe('setupHoverCursor', () => {
 
   it('clears cursor when no layers are hit', () => {
     const canvas = { style: { cursor: 'pointer' } }
-    const map = { ...makeMap({ 'fill-layer': 'fill' }, []), getCanvas: () => canvas }
+    const map = {
+      ...makeMap({ 'fill-layer': 'fill' }, []),
+      getCanvas: () => canvas
+    }
     const handler = setupHoverCursor(map, ['fill-layer'], null)
     move(handler)
     expect(canvas.style.cursor).toBe('')
@@ -89,14 +94,20 @@ describe('setupHoverCursor', () => {
     const handler = setupHoverCursor(map, ['hedge'], null)
     move(handler, 50, 50)
     expect(map.queryRenderedFeatures).toHaveBeenCalledWith(
-      [[40, 40], [60, 60]],
+      [
+        [40, 40],
+        [60, 60]
+      ],
       { layers: ['hedge'] }
     )
   })
 
   it('sets pointer when line layer is hit via bbox', () => {
     const canvas = { style: { cursor: '' } }
-    const map = { ...makeMap({ hedge: 'line' }, [{ id: 'f1' }]), getCanvas: () => canvas }
+    const map = {
+      ...makeMap({ hedge: 'line' }, [{ id: 'f1' }]),
+      getCanvas: () => canvas
+    }
     const handler = setupHoverCursor(map, ['hedge'], null)
     move(handler)
     expect(canvas.style.cursor).toBe('pointer')
@@ -122,10 +133,9 @@ describe('setupHoverCursor', () => {
     const map = makeMap({ 'hedge-stroke': 'line' }, [])
     const handler = setupHoverCursor(map, ['hedge-stroke'], null)
     move(handler)
-    expect(map.queryRenderedFeatures).toHaveBeenCalledWith(
-      expect.any(Array),
-      { layers: ['hedge-stroke'] }
-    )
+    expect(map.queryRenderedFeatures).toHaveBeenCalledWith(expect.any(Array), {
+      layers: ['hedge-stroke']
+    })
   })
 
   /* ------------------------------------------------------------------ */
@@ -136,19 +146,28 @@ describe('setupHoverCursor', () => {
   // instant any of its own properties change — only registering the config's recorded
   // '.cold' id would otherwise mean the cursor stops recognising a feature the moment it's
   // moved, only recovering once something else happens to settle it back.
-  it('queries a .cold layerId\'s .hot sibling too, and detects a hit that only the sibling has', () => {
+  it("queries a .cold layerId's .hot sibling too, and detects a hit that only the sibling has", () => {
     const canvas = { style: { cursor: '' } }
     const map = {
-      ...makeMap({ 'point-symbol.cold': 'symbol', 'point-symbol.hot': 'symbol' }, []),
+      ...makeMap(
+        { 'point-symbol.cold': 'symbol', 'point-symbol.hot': 'symbol' },
+        []
+      ),
       getCanvas: () => canvas,
       queryRenderedFeatures: jest.fn((_point, { layers }) =>
-        layers.includes('point-symbol.hot') ? [{ id: 'p1' }] : [])
+        layers.includes('point-symbol.hot') ? [{ id: 'p1' }] : []
+      )
     }
     const handler = setupHoverCursor(map, ['point-symbol.cold'], null)
     move(handler)
     expect(map.queryRenderedFeatures).toHaveBeenCalledWith(
       expect.objectContaining({ x: 10, y: 10 }),
-      { layers: expect.arrayContaining(['point-symbol.cold', 'point-symbol.hot']) }
+      {
+        layers: expect.arrayContaining([
+          'point-symbol.cold',
+          'point-symbol.hot'
+        ])
+      }
     )
     expect(canvas.style.cursor).toBe('pointer')
   })

@@ -8,7 +8,7 @@
  * @param {PluginManifest} [override]
  * @returns {PluginManifest}
  */
-export function mergeManifests (base = {}, override = {}) {
+export function mergeManifests(base = {}, override = {}) {
   /**
    * @template {{ id: string }} T
    * @param {T[]} [baseArr]
@@ -22,8 +22,8 @@ export function mergeManifests (base = {}, override = {}) {
     if (!Array.isArray(overrideArr)) {
       overrideArr = []
     }
-    const map = new Map(baseArr.map(item => [item.id, item]))
-    overrideArr.forEach(item => {
+    const map = new Map(baseArr.map((item) => [item.id, item]))
+    overrideArr.forEach((item) => {
       if (!item?.id) {
         return
       }

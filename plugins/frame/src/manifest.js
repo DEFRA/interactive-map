@@ -25,20 +25,22 @@ export const manifest = {
 
   InitComponent: FrameInit,
 
-  controls: [{
-    id: 'frame',
-    label: 'Frame',
-    mobile: {
-      slot: 'middle'
-    },
-    tablet: {
-      slot: 'middle'
-    },
-    desktop: {
-      slot: 'middle'
-    },
-    render: Frame
-  }],
+  controls: [
+    {
+      id: 'frame',
+      label: 'Frame',
+      mobile: {
+        slot: 'middle'
+      },
+      tablet: {
+        slot: 'middle'
+      },
+      desktop: {
+        slot: 'middle'
+      },
+      render: Frame
+    }
+  ],
 
   // Casts: `variant` is read by the core button renderer (CoreButtonDefinition) but is not part of the
   // public ButtonDefinition
@@ -47,14 +49,16 @@ export const manifest = {
       id: 'frameDone',
       label: 'Done',
       variant: 'primary',
-      hiddenWhen: (/** @type {FrameCallbackContext} */ { pluginState }) => !pluginState.frame,
+      hiddenWhen: (/** @type {FrameCallbackContext} */ { pluginState }) =>
+        !pluginState.frame,
       ...buttonSlots
     }),
     /** @type {ButtonDefinition} */ ({
       id: 'frameCancel',
       label: 'Cancel',
       variant: 'tertiary',
-      hiddenWhen: (/** @type {FrameCallbackContext} */ { pluginState }) => !pluginState.frame,
+      hiddenWhen: (/** @type {FrameCallbackContext} */ { pluginState }) =>
+        !pluginState.frame,
       ...buttonSlots
     })
   ],

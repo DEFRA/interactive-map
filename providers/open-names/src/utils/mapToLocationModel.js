@@ -27,7 +27,15 @@
  * @param {GazetteerEntry} entry
  * @returns {LocationModel}
  */
-export function mapToLocationModel ({ ID, NAME1, POPULATED_PLACE, COUNTY_UNITARY, REGION, GEOMETRY_X, GEOMETRY_Y }) {
+export function mapToLocationModel({
+  ID,
+  NAME1,
+  POPULATED_PLACE,
+  COUNTY_UNITARY,
+  REGION,
+  GEOMETRY_X,
+  GEOMETRY_Y
+}) {
   return {
     id: ID || '',
     place: `${NAME1}${POPULATED_PLACE ? ', ' + POPULATED_PLACE : ''}${COUNTY_UNITARY ? ', ' + COUNTY_UNITARY : ''}, ${REGION}`,

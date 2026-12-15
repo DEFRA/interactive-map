@@ -10,11 +10,15 @@
  *
  * @returns {PluginDescriptor}
  */
-export default function createPlugin () {
+export default function createPlugin() {
   return {
     id: 'useLocation',
     load: async () => {
-      const module = (await import(/* webpackChunkName: "im-use-location-plugin" */ './manifest.js')).manifest
+      const module = (
+        await import(
+          /* webpackChunkName: "im-use-location-plugin" */ './manifest.js'
+        )
+      ).manifest
       return module
     }
   }

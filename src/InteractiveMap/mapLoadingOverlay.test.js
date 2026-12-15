@@ -23,7 +23,10 @@ afterEach(() => {
 
 describe('show', () => {
   it('waits 200ms before adding the overlay to the container', () => {
-    const loading = createLoadingOverlay({ text: 'Loading map', timeout: TIMEOUT })
+    const loading = createLoadingOverlay({
+      text: 'Loading map',
+      timeout: TIMEOUT
+    })
     loading.show({ container, isFullscreen: false })
 
     jest.advanceTimersByTime(199)
@@ -34,28 +37,41 @@ describe('show', () => {
   })
 
   it('shows the message but hides the overlay from screen readers', () => {
-    const loading = createLoadingOverlay({ text: 'Loading flood map', timeout: TIMEOUT })
+    const loading = createLoadingOverlay({
+      text: 'Loading flood map',
+      timeout: TIMEOUT
+    })
     loading.show({ container, isFullscreen: false })
     jest.advanceTimersByTime(200)
 
     const overlay = getOverlay()
     expect(overlay.getAttribute('aria-hidden')).toBe('true')
     expect(overlay.hasAttribute('role')).toBe(false)
-    expect(overlay.querySelector('.im-c-map-loading__text').textContent).toBe('Loading flood map')
+    expect(overlay.querySelector('.im-c-map-loading__text').textContent).toBe(
+      'Loading flood map'
+    )
   })
 
   it('covers the screen when the map opens fullscreen', () => {
-    const loading = createLoadingOverlay({ text: 'Loading map', timeout: TIMEOUT })
+    const loading = createLoadingOverlay({
+      text: 'Loading map',
+      timeout: TIMEOUT
+    })
     loading.show({ container, isFullscreen: true })
     jest.advanceTimersByTime(200)
 
-    expect(getOverlay().classList.contains('im-c-map-loading--fullscreen')).toBe(true)
+    expect(
+      getOverlay().classList.contains('im-c-map-loading--fullscreen')
+    ).toBe(true)
   })
 })
 
 describe('attachTo', () => {
   it('moves a shown overlay into the app and keeps its animations in step', () => {
-    const loading = createLoadingOverlay({ text: 'Loading map', timeout: TIMEOUT })
+    const loading = createLoadingOverlay({
+      text: 'Loading map',
+      timeout: TIMEOUT
+    })
     loading.show({ container, isFullscreen: true })
     jest.advanceTimersByTime(200)
     const overlay = getOverlay()
@@ -67,13 +83,20 @@ describe('attachTo', () => {
     loading.attachTo(appEl)
 
     expect(overlay.parentElement).toBe(appEl)
-    expect(overlay.classList.contains('im-c-map-loading--fullscreen')).toBe(false)
+    expect(overlay.classList.contains('im-c-map-loading--fullscreen')).toBe(
+      false
+    )
     expect(overlay.style.animationDelay).toBe('-300ms')
-    expect(overlay.querySelector('.im-c-map-loading__spinner').style.animationDelay).toBe('-300ms')
+    expect(
+      overlay.querySelector('.im-c-map-loading__spinner').style.animationDelay
+    ).toBe('-300ms')
   })
 
   it('shows the overlay in the app if it mounts during the delay', () => {
-    const loading = createLoadingOverlay({ text: 'Loading map', timeout: TIMEOUT })
+    const loading = createLoadingOverlay({
+      text: 'Loading map',
+      timeout: TIMEOUT
+    })
     loading.show({ container, isFullscreen: false })
     const appEl = document.createElement('div')
     container.appendChild(appEl)
@@ -86,7 +109,10 @@ describe('attachTo', () => {
   })
 
   it('does nothing when the overlay is not loading', () => {
-    const loading = createLoadingOverlay({ text: 'Loading map', timeout: TIMEOUT })
+    const loading = createLoadingOverlay({
+      text: 'Loading map',
+      timeout: TIMEOUT
+    })
     const appEl = document.createElement('div')
     container.appendChild(appEl)
 
@@ -99,7 +125,10 @@ describe('attachTo', () => {
 
 describe('dismiss', () => {
   it('removes a shown overlay', () => {
-    const loading = createLoadingOverlay({ text: 'Loading map', timeout: TIMEOUT })
+    const loading = createLoadingOverlay({
+      text: 'Loading map',
+      timeout: TIMEOUT
+    })
     loading.show({ container, isFullscreen: false })
     jest.runAllTimers()
 
@@ -108,7 +137,10 @@ describe('dismiss', () => {
   })
 
   it('stops the overlay appearing on fast loads', () => {
-    const loading = createLoadingOverlay({ text: 'Loading map', timeout: TIMEOUT })
+    const loading = createLoadingOverlay({
+      text: 'Loading map',
+      timeout: TIMEOUT
+    })
     loading.show({ container, isFullscreen: false })
 
     jest.advanceTimersByTime(100)
@@ -119,7 +151,10 @@ describe('dismiss', () => {
   })
 
   it('starts its animations from the beginning when shown again', () => {
-    const loading = createLoadingOverlay({ text: 'Loading map', timeout: TIMEOUT })
+    const loading = createLoadingOverlay({
+      text: 'Loading map',
+      timeout: TIMEOUT
+    })
     loading.show({ container, isFullscreen: false })
     jest.advanceTimersByTime(500)
     loading.dismiss()
@@ -133,7 +168,10 @@ describe('dismiss', () => {
 
 describe('isLoading', () => {
   it('is true from show until dismiss, even before the overlay appears', () => {
-    const loading = createLoadingOverlay({ text: 'Loading map', timeout: TIMEOUT })
+    const loading = createLoadingOverlay({
+      text: 'Loading map',
+      timeout: TIMEOUT
+    })
     expect(loading.isLoading()).toBe(false)
 
     loading.show({ container, isFullscreen: false })
@@ -146,7 +184,10 @@ describe('isLoading', () => {
 
 describe('timeout', () => {
   it('ends loading if the map has not loaded in time', () => {
-    const loading = createLoadingOverlay({ text: 'Loading map', timeout: TIMEOUT })
+    const loading = createLoadingOverlay({
+      text: 'Loading map',
+      timeout: TIMEOUT
+    })
     const listener = jest.fn()
     loading.onDismiss(listener)
     loading.show({ container, isFullscreen: false })
@@ -175,7 +216,10 @@ describe('timeout', () => {
   })
 
   it('is cancelled when loading ends first', () => {
-    const loading = createLoadingOverlay({ text: 'Loading map', timeout: TIMEOUT })
+    const loading = createLoadingOverlay({
+      text: 'Loading map',
+      timeout: TIMEOUT
+    })
     const listener = jest.fn()
     loading.onDismiss(listener)
     loading.show({ container, isFullscreen: false })
@@ -190,7 +234,10 @@ describe('timeout', () => {
 
 describe('onDismiss', () => {
   it('calls listeners only when loading ends, until they stop listening', () => {
-    const loading = createLoadingOverlay({ text: 'Loading map', timeout: TIMEOUT })
+    const loading = createLoadingOverlay({
+      text: 'Loading map',
+      timeout: TIMEOUT
+    })
     const listener = jest.fn()
     const stopListening = loading.onDismiss(listener)
 

@@ -9,7 +9,10 @@
  * @param {InteractApiContext} context - Supplied by the map: callers don't pass it.
  * @param {InteractFeatureInfo} featureInfo - The feature to unselect.
  */
-export const unselectFeature = ({ services }, { featureId, layerId, idProperty }) => {
+export const unselectFeature = (
+  { services },
+  { featureId, layerId, idProperty }
+) => {
   services.eventBus.emit('interact:unselectFeature', {
     featureId,
     layerId,

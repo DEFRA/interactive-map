@@ -14,44 +14,44 @@ Slots are named regions in the UI where buttons, controls, and panels can be pla
 
 ## Available Slots
 
-| Slot | Typical use |
-|---|---|
-| `header` | Full width, above the top row, pushing everything below it down. Typically used for an expanded search bar on mobile |
-| `top-left` | Buttons and controls. Typically the search control on tablet and desktop |
-| `top-middle` | Buttons and controls for optional actions |
-| `top-right` | Buttons and controls. Typically the search button on mobile |
-| `banner` | Tips, notifications, and context messages. Sits below the top row, full width — or centred between the left/right side columns when there's room |
-| `left-top` | Panels stacked on the left side (upper) |
-| `left-bottom` | Panels stacked on the left side (lower) |
-| `right-top` | Panels stacked on the right side (upper) |
-| `right-bottom` | Panels stacked on the right side (lower) |
-| `bottom-right` | Buttons and controls in the bottom-right corner |
-| `middle` | Overlays centred on the map (e.g. loading screens or keyboard controls). Typically modal, as these will obscure map content |
-| `drawer` | Full-width drawer below the map — mobile only, falls back to `left-top` on tablet/desktop |
-| `actions` | Full width at the bottom of the screen on mobile. On tablet or desktop, a floating control at the bottom of the map area |
-| `side` | Persistent side panel alongside the map. Typically a custom menu |
+| Slot           | Typical use                                                                                                                                      |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `header`       | Full width, above the top row, pushing everything below it down. Typically used for an expanded search bar on mobile                             |
+| `top-left`     | Buttons and controls. Typically the search control on tablet and desktop                                                                         |
+| `top-middle`   | Buttons and controls for optional actions                                                                                                        |
+| `top-right`    | Buttons and controls. Typically the search button on mobile                                                                                      |
+| `banner`       | Tips, notifications, and context messages. Sits below the top row, full width — or centred between the left/right side columns when there's room |
+| `left-top`     | Panels stacked on the left side (upper)                                                                                                          |
+| `left-bottom`  | Panels stacked on the left side (lower)                                                                                                          |
+| `right-top`    | Panels stacked on the right side (upper)                                                                                                         |
+| `right-bottom` | Panels stacked on the right side (lower)                                                                                                         |
+| `bottom-right` | Buttons and controls in the bottom-right corner                                                                                                  |
+| `middle`       | Overlays centred on the map (e.g. loading screens or keyboard controls). Typically modal, as these will obscure map content                      |
+| `drawer`       | Full-width drawer below the map — mobile only, falls back to `left-top` on tablet/desktop                                                        |
+| `actions`      | Full width at the bottom of the screen on mobile. On tablet or desktop, a floating control at the bottom of the map area                         |
+| `side`         | Persistent side panel alongside the map. Typically a custom menu                                                                                 |
 
 ## Slot Eligibility
 
 Not all element types can use every slot. The table below shows which slots are available for each element type.
 
-| Slot | Buttons | Panels | Controls |
-|---|:---:|:---:|:---:|
-| `header` | | ✓ | ✓ |
-| `top-left` | ✓ | | ✓ |
-| `top-middle` | ✓ | | |
-| `top-right` | ✓ | | ✓ |
-| `banner` | | ✓ | ✓ |
-| `left-top` | ✓ | ✓ | |
-| `left-bottom` | ✓ | ✓ | |
-| `right-top` | ✓ | ✓ | |
-| `right-bottom` | ✓ | ✓ | |
-| `bottom-left` | ✓ | | |
-| `bottom-right` | ✓ | | ✓ |
-| `middle` | | ✓ | ✓ |
-| `drawer` | | ✓ | ✓ |
-| `actions` | ✓ | | ✓ |
-| `side` | | ✓ | |
+| Slot           | Buttons | Panels | Controls |
+| -------------- | :-----: | :----: | :------: |
+| `header`       |         |   ✓    |    ✓     |
+| `top-left`     |    ✓    |        |    ✓     |
+| `top-middle`   |    ✓    |        |          |
+| `top-right`    |    ✓    |        |    ✓     |
+| `banner`       |         |   ✓    |    ✓     |
+| `left-top`     |    ✓    |   ✓    |          |
+| `left-bottom`  |    ✓    |   ✓    |          |
+| `right-top`    |    ✓    |   ✓    |          |
+| `right-bottom` |    ✓    |   ✓    |          |
+| `bottom-left`  |    ✓    |        |          |
+| `bottom-right` |    ✓    |        |    ✓     |
+| `middle`       |         |   ✓    |    ✓     |
+| `drawer`       |         |   ✓    |    ✓     |
+| `actions`      |    ✓    |        |    ✓     |
+| `side`         |         |   ✓    |          |
 
 ## Usage
 
@@ -94,7 +94,9 @@ A panel can be configured to appear adjacent to the button that opened it by usi
 
 ```js
 {
-  desktop: { slot: 'map-styles-button' }
+  desktop: {
+    slot: 'map-styles-button'
+  }
 }
 ```
 
@@ -133,8 +135,12 @@ Tabs only appear once this produces **more than one** distinct group — a panel
 
 ```js
 // Two plugins contributing to the same panel, each in its own tab
-manifestA.controls = [{ id: 'styles', desktop: { slot: 'map-styles-panel', tab: 'Styles' } }]
-manifestB.controls = [{ id: 'sizes', desktop: { slot: 'map-styles-panel', tab: 'Map size' } }]
+manifestA.controls = [
+  { id: 'styles', desktop: { slot: 'map-styles-panel', tab: 'Styles' } }
+]
+manifestB.controls = [
+  { id: 'sizes', desktop: { slot: 'map-styles-panel', tab: 'Map size' } }
+]
 ```
 
 > [!NOTE]

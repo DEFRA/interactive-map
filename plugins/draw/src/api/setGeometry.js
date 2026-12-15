@@ -37,8 +37,11 @@ export const setGeometry = ({ mapProvider, pluginState }, geometry) => {
 
   // Copied so later changes to the caller's object can't reach the edited shape
   // Cast: the coordinates are a copy of the geometry's own, so they match its type
-  draw.setGeometry(/** @type {DrawGeometry} */ ({
-    type: geometry.type, coordinates: copyCoordinates(geometry.coordinates)
-  }))
+  draw.setGeometry(
+    /** @type {DrawGeometry} */ ({
+      type: geometry.type,
+      coordinates: copyCoordinates(geometry.coordinates)
+    })
+  )
   return true
 }

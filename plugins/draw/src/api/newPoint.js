@@ -14,7 +14,19 @@ import { startCheckSession } from '../validation/commitChecks.js'
  * @param {string} featureId - ID to give the finished feature.
  * @param {NewPointOptions} [options] - Snap layers and geometry callbacks for this session, the point's symbol, and `properties` to set on it.
  */
-export const newPoint = ({ appState, appConfig, pluginConfig, pluginState, mapState, mapProvider, services }, featureId, options = {}) => {
+export const newPoint = (
+  {
+    appState,
+    appConfig,
+    pluginConfig,
+    pluginState,
+    mapState,
+    mapProvider,
+    services
+  },
+  featureId,
+  options = {}
+) => {
   const { dispatch } = pluginState
   const { draw } = mapProvider
   const { eventBus } = services
@@ -23,22 +35,43 @@ export const newPoint = ({ appState, appConfig, pluginConfig, pluginState, mapSt
     return
   }
 
-  const { properties: customProperties, onGeometryChange, onGeometryPreview, onGeometryFinish, ...modeOptions } = options
-  startCheckSession(draw, { onGeometryChange, onGeometryPreview, onGeometryFinish }, pluginConfig, eventBus)
+  const {
+    properties: customProperties,
+    onGeometryChange,
+    onGeometryPreview,
+    onGeometryFinish,
+    ...modeOptions
+  } = options
+  startCheckSession(
+    draw,
+    { onGeometryChange, onGeometryPreview, onGeometryFinish },
+    pluginConfig,
+    eventBus
+  )
   eventBus.emit('draw:started', { mode: 'draw_point', featureId })
 
-  const snapLayers = options.snapLayers === undefined ? (pluginConfig.snapLayers ?? null) : options.snapLayers
+  const snapLayers =
+    options.snapLayers === undefined
+      ? (pluginConfig.snapLayers ?? null)
+      : options.snapLayers
   draw.setSnapLayers(snapLayers)
   // Cast: with no snap layers, the comparison is with undefined, which gives false
-  dispatch({ type: 'SET_HAS_SNAP_LAYERS', payload: /** @type {number} */ (snapLayers?.length) > 0 })
+  dispatch({
+    type: 'SET_HAS_SNAP_LAYERS',
+    payload: /** @type {number} */ (snapLayers?.length) > 0
+  })
 
   /** @type {Record<string, unknown>} */
   const symbolStyle = {}
   // Casts: SYMBOL_KEYS are the names of the symbol options
   SYMBOL_KEYS.forEach((key) => {
-    if (/** @type {Record<string, unknown>} */ (modeOptions)[key] !== undefined) {
-      symbolStyle[key] = /** @type {Record<string, unknown>} */ (modeOptions)[key]
-      delete /** @type {Record<string, unknown>} */ (modeOptions)[key]
+    if (
+      /** @type {Record<string, unknown>} */ (modeOptions)[key] !== undefined
+    ) {
+      symbolStyle[key] = /** @type {Record<string, unknown>} */ (modeOptions)[
+        key
+      ]
+      delete (/** @type {Record<string, unknown>} */ (modeOptions)[key])
     }
   })
 

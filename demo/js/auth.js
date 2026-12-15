@@ -3,13 +3,17 @@ const osAuth = { token: null, expiresAt: 0 }
 
 const transformGeocodeRequest = (request) => {
   // Add API key to OS Names service
-  if(request.url.startsWith('https://api.os.uk')) {
+  try {
     const url = new URL(request.url)
-    url.searchParams.set('key', process.env.OS_CLIENT_ID)
-    return new Request(url.toString(), {
-      method: request.method,
-      headers: request.headers
-    })
+    if (url.protocol === 'https:' && url.hostname === 'api.os.uk') {
+      url.searchParams.set('key', process.env.OS_CLIENT_ID)
+      return new Request(url.toString(), {
+        method: request.method,
+        headers: request.headers
+      })
+    }
+  } catch (e) {
+    // If request.url is not a valid URL, leave request unchanged
   }
 
   return request
@@ -19,19 +23,26 @@ const transformVtsRequest3857 = (url, resourceType) => {
   let headers = {}
 
   // OS Vector Tile API
-  if(resourceType !== 'Style' && url.startsWith('https://api.os.uk')) {
-    url = new URL(url)
-    if (!url.searchParams.has('key')) {
-      url.searchParams.append('key', process.env.OS_CLIENT_ID)
+  if (resourceType !== 'Style') {
+    try {
+      const requestUrl = new URL(url)
+      if (requestUrl.protocol === 'https:' && requestUrl.hostname === 'api.os.uk') {
+        if (!requestUrl.searchParams.has('key')) {
+          requestUrl.searchParams.append('key', process.env.OS_CLIENT_ID)
+        }
+        if (!requestUrl.searchParams.has('srs')) {
+          requestUrl.searchParams.append('srs', 3857)
+        }
+        url = new Request(requestUrl).url
+      }
+    } catch (e) {
+      // Ignore invalid URLs and return the original value unchanged.
     }
-    if(!url.searchParams.has('srs')) {
-      url.searchParams.append('srs', 3857)
-    }
-    url = new Request(url).url
   }
 
   return {
-    url, headers
+    url,
+    headers
   }
 }
 
@@ -61,7 +72,7 @@ async function getEsriToken() {
       esriAuth.token = json.token
       esriAuth.expiresAt = Date.now() + (json.expires_in - 30) * 1000
     } catch (err) {
-      console.error("Failed to fetch ESRI token:", err)
+      console.error('Failed to fetch ESRI token:', err)
       throw err
     }
   }
@@ -80,7 +91,7 @@ async function getOsToken() {
       osAuth.token = json.access_token
       osAuth.expiresAt = Date.now() + (json.expires_in - 30) * 1000
     } catch (err) {
-      console.error("Failed to fetch OS token:", err)
+      console.error('Failed to fetch OS token:', err)
       throw err
     }
   }

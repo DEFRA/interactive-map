@@ -76,13 +76,17 @@ import './menu.scss'
  *   is cast because it only guards against a missing argument
  * @returns {PluginDescriptor & Partial<MenuPluginOptions> & { noKeyItemText: string }}
  */
-export default function createPlugin (options = /** @type {MenuPluginOptions} */ ({})) {
+export default function createPlugin(
+  options = /** @type {MenuPluginOptions} */ ({})
+) {
   return {
     noKeyItemText: 'No features displayed',
     ...options,
     id: 'menu',
     load: async () => {
-      const module = (await import(/* webpackChunkName: "im-menu-plugin" */ './manifest.js')).manifest
+      const module = (
+        await import(/* webpackChunkName: "im-menu-plugin" */ './manifest.js')
+      ).manifest
       return module
     }
   }

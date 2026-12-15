@@ -55,16 +55,22 @@
  * @param {DrawEsPluginOptions} [options]
  * @returns {DrawEsPlugin}
  */
-export default function createPlugin (options = {}) {
+export default function createPlugin(options = {}) {
   // Cast: the methods are added when the map is ready (see PluginInits.jsx)
   return /** @type {DrawEsPlugin} */ ({
     ...options,
     id: 'draw',
     load: async () => {
       // Cast: the manifest's API methods take the plugin's own context, in which the plugin's state is set
-      const module = /** @type {PluginManifest} */ (/** @type {unknown} */ (
-        (await import(/* webpackChunkName: "im-draw-es-plugin" */ './manifest.js')).manifest
-      ))
+      const module = /** @type {PluginManifest} */ (
+        /** @type {unknown} */ (
+          (
+            await import(
+              /* webpackChunkName: "im-draw-es-plugin" */ './manifest.js'
+            )
+          ).manifest
+        )
+      )
       return module
     }
   })

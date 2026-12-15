@@ -1,12 +1,26 @@
 import { getValueForStyle } from '../utils/getValueForStyle.js'
-import { symbolDefaults, pin, circle, square, hexagon, triangle, diamond, graphics, DEFAULT_SYMBOL_VIEWBOX } from '../config/symbolConfig.js'
+import {
+  symbolDefaults,
+  pin,
+  circle,
+  square,
+  hexagon,
+  triangle,
+  diamond,
+  graphics,
+  DEFAULT_SYMBOL_VIEWBOX
+} from '../config/symbolConfig.js'
 import { getSymbolStyleColors, getSymbolScale } from '../utils/symbolUtils.js'
 import { THEME_COLORS } from '../config/mapTheme.js'
 import { rasteriseToImageData } from '../utils/rasteriseToImageData.js'
 import { hashString } from '../utils/hashString.js'
 import { createImageDataCache } from '../utils/imageDataCache.js'
 import {
-  composeSymbolDef, applyAnchorOverride, scaleSvgSymbolDef, renderComposed, renderTemplate
+  composeSymbolDef,
+  applyAnchorOverride,
+  scaleSvgSymbolDef,
+  renderComposed,
+  renderTemplate
 } from './symbolComposer.js'
 
 /**
@@ -87,8 +101,22 @@ const imageIdFor = (prefix, resolvedSvg, viewBox, pixelRatio) => {
 
 // Keys that are structural — not token values for SVG substitution
 const STRUCTURAL = new Set([
-  'id', 'svg', 'viewBox', 'anchor', 'symbol', 'svgContent', 'size', 'symbolSvgContent', 'symbolSize',
-  'path', 'bounds', 'anchorPoint', 'graphicCentre', 'bodyBox', 'transform', 'scale'
+  'id',
+  'svg',
+  'viewBox',
+  'anchor',
+  'symbol',
+  'svgContent',
+  'size',
+  'symbolSvgContent',
+  'symbolSize',
+  'path',
+  'bounds',
+  'anchorPoint',
+  'graphicCentre',
+  'bodyBox',
+  'transform',
+  'scale'
 ])
 
 // Each symbol image variant: the resolve method that draws it, and its image id prefix
@@ -107,29 +135,48 @@ const BOX_LENGTH = 4 // [x, y, width, height], and a viewBox's four values
  * @param {number} length
  * @returns {boolean}
  */
-const isNumberList = (value, length) => Array.isArray(value) && value.length === length && value.every(Number.isFinite)
+const isNumberList = (value, length) =>
+  Array.isArray(value) &&
+  value.length === length &&
+  value.every(Number.isFinite)
 
 // Built-in shape format — bounds, anchorPoint and graphicCentre are all required
 /** @param {PathSymbolDef} symbolDef */
 const validatePathSymbolDef = ({ id, bounds, anchorPoint, graphicCentre }) => {
   if (!isNumberList(bounds, BOX_LENGTH)) {
-    throw new TypeError(`symbolRegistry.register: symbol "${id}" has a "path" but no valid "bounds" ([x, y, width, height])`)
+    throw new TypeError(
+      `symbolRegistry.register: symbol "${id}" has a "path" but no valid "bounds" ([x, y, width, height])`
+    )
   }
-  if (!isNumberList(anchorPoint, POINT_LENGTH) || !isNumberList(graphicCentre, POINT_LENGTH)) {
-    throw new TypeError(`symbolRegistry.register: symbol "${id}" has a "path" but no valid "anchorPoint" and "graphicCentre" ([x, y])`)
+  if (
+    !isNumberList(anchorPoint, POINT_LENGTH) ||
+    !isNumberList(graphicCentre, POINT_LENGTH)
+  ) {
+    throw new TypeError(
+      `symbolRegistry.register: symbol "${id}" has a "path" but no valid "anchorPoint" and "graphicCentre" ([x, y])`
+    )
   }
 }
 
 /** @param {SymbolDef} symbolDef */
 const validateSvgSymbolDef = ({ id, svg, viewBox, anchor }) => {
   if (typeof svg !== 'string' || !svg) {
-    throw new TypeError(`symbolRegistry.register: symbol "${id}" needs an "svg" template`)
+    throw new TypeError(
+      `symbolRegistry.register: symbol "${id}" needs an "svg" template`
+    )
   }
-  if (typeof viewBox !== 'string' || viewBox.trim().split(/[\s,]+/).length !== BOX_LENGTH) {
-    throw new TypeError(`symbolRegistry.register: symbol "${id}" needs a "viewBox" ('minX minY width height')`)
+  if (
+    typeof viewBox !== 'string' ||
+    viewBox.trim().split(/[\s,]+/).length !== BOX_LENGTH
+  ) {
+    throw new TypeError(
+      `symbolRegistry.register: symbol "${id}" needs a "viewBox" ('minX minY width height')`
+    )
   }
   if (anchor !== undefined && !isNumberList(anchor, POINT_LENGTH)) {
-    throw new TypeError(`symbolRegistry.register: symbol "${id}" has an invalid "anchor" — expected [x, y] in 0–1`)
+    throw new TypeError(
+      `symbolRegistry.register: symbol "${id}" has an invalid "anchor" — expected [x, y] in 0–1`
+    )
   }
 }
 
@@ -151,11 +198,13 @@ const validateSymbolDef = (symbolDef) => {
  * @param {Record<string, string>} values
  * @returns {string}
  */
-function renderSymbol (symbolDef, values) {
+function renderSymbol(symbolDef, values) {
   if (symbolDef.path) {
     // Accept an unsized (registered) built-in def too, rendering it at medium. A def with a
     // transform has been sized by composeSymbolDef.
-    const sized = symbolDef.transform ? /** @type {SizedPathSymbolDef} */ (symbolDef) : composeSymbolDef(symbolDef, 1)
+    const sized = symbolDef.transform
+      ? /** @type {SizedPathSymbolDef} */ (symbolDef)
+      : composeSymbolDef(symbolDef, 1)
     return renderComposed(sized, values)
   }
   // A def without a path is an SVG template symbol, which validateSymbolDef has checked has an svg
@@ -171,7 +220,7 @@ function renderSymbol (symbolDef, values) {
  * @param {Partial<SymbolDefaults>} constructorDefaults
  * @returns {Record<string, string>}
  */
-function resolveValues (symbolDef, markerValues, mapStyle, constructorDefaults) {
+function resolveValues(symbolDef, markerValues, mapStyle, constructorDefaults) {
   const mapStyleId = mapStyle?.id
   const symbolTokens = Object.fromEntries(
     Object.entries(symbolDef || {}).filter(([k]) => !STRUCTURAL.has(k))
@@ -183,9 +232,15 @@ function resolveValues (symbolDef, markerValues, mapStyle, constructorDefaults) 
     Object.entries(markerValues).filter(([, v]) => v != null)
   )
   /** @type {Record<string, unknown>} */
-  const merged = { ...symbolDefaults, ...constructorTokens, ...symbolTokens, ...defined }
+  const merged = {
+    ...symbolDefaults,
+    ...constructorTokens,
+    ...symbolTokens,
+    ...defined
+  }
   // haloColor, selectedColor and activeColor are map style concerns — always injected from mapStyle, never from the cascade
-  const scheme = THEME_COLORS[mapStyle?.mapColorScheme ?? 'light'] ?? THEME_COLORS.light
+  const scheme =
+    THEME_COLORS[mapStyle?.mapColorScheme ?? 'light'] ?? THEME_COLORS.light
   merged.haloColor = mapStyle?.haloColor ?? scheme.haloColor
   merged.selectedColor = mapStyle?.selectedColor ?? scheme.selectedColor
   merged.activeColor = mapStyle?.activeColor ?? scheme.activeColor
@@ -197,8 +252,14 @@ function resolveValues (symbolDef, markerValues, mapStyle, constructorDefaults) 
   return Object.fromEntries(
     Object.entries(merged).map(([token, value]) => [
       token,
-      String(getValueForStyle(/** @type {string | number | Record<string, string | number> | null} */ (value),
-        mapStyleId) ?? '')
+      String(
+        getValueForStyle(
+          /** @type {string | number | Record<string, string | number> | null} */ (
+            value
+          ),
+          mapStyleId
+        ) ?? ''
+      )
     ])
   )
 }
@@ -215,10 +276,12 @@ const symbolImageMethods = {
    * @param {MarkerOptions} options - The marker's options.
    * @returns {SizedSymbolDef | undefined} The sized symbol definition, or `undefined` when neither `svgContent` nor `symbol` names a known symbol.
    */
-  getMarkerSymbolDef (options) {
+  getMarkerSymbolDef(options) {
     const defaults = this.getDefaults()
     const svgContent = options.svgContent || defaults.svgContent
-    const baseDef = svgContent ? { svg: svgContent } : this.get(options.symbol || defaults.symbol)
+    const baseDef = svgContent
+      ? { svg: svgContent }
+      : this.get(options.symbol || defaults.symbol)
     if (!baseDef) {
       return undefined
     }
@@ -240,7 +303,7 @@ const symbolImageMethods = {
    * @param {'normal' | 'active' | 'selected'} variant - Which variant to resolve.
    * @returns {string} The resolved SVG.
    */
-  resolveVariant (symbolDef, styleColors, mapStyle, variant) {
+  resolveVariant(symbolDef, styleColors, mapStyle, variant) {
     const { resolveWith } = SYMBOL_VARIANTS[variant] ?? SYMBOL_VARIANTS.normal
     return this[resolveWith](symbolDef, styleColors, mapStyle)
   },
@@ -254,13 +317,19 @@ const symbolImageMethods = {
    * @param {MapStyleConfig} mapStyle - The current map style, which provides `selectedColor`, `activeColor` and `haloColor`.
    * @returns {{ svg: string, viewBox: string } | null} The symbol, or `null` when the style has no known symbol.
    */
-  getKeySymbol (style, mapStyle) {
+  getKeySymbol(style, mapStyle) {
     const symbolDef = this.getSymbolDef({ ...style, symbolSize: 'medium' })
     if (!symbolDef) {
       return null
     }
-    const keyMapStyle = { ...mapStyle, mapColorScheme: mapStyle?.appColorScheme ?? 'light' }
-    return { svg: this.resolve(symbolDef, getSymbolStyleColors(style), keyMapStyle), viewBox: symbolDef.viewBox }
+    const keyMapStyle = {
+      ...mapStyle,
+      mapColorScheme: mapStyle?.appColorScheme ?? 'light'
+    }
+    return {
+      svg: this.resolve(symbolDef, getSymbolStyleColors(style), keyMapStyle),
+      viewBox: symbolDef.viewBox
+    }
   },
 
   /**
@@ -274,14 +343,28 @@ const symbolImageMethods = {
    * @param {number} pixelRatio
    * @returns {ResolvedSymbolImage|null}
    */
-  resolveSymbolImage (style, mapStyle, variant, pixelRatio) {
+  resolveSymbolImage(style, mapStyle, variant, pixelRatio) {
     const symbolDef = this.getSymbolDef(style)
     if (!symbolDef) {
       return null
     }
     const { prefix } = SYMBOL_VARIANTS[variant] ?? SYMBOL_VARIANTS.normal
-    const resolvedContent = this.resolveVariant(symbolDef, getSymbolStyleColors(style), mapStyle, variant)
-    return { symbolDef, resolvedContent, imageId: imageIdFor(prefix, resolvedContent, symbolDef.viewBox, pixelRatio) }
+    const resolvedContent = this.resolveVariant(
+      symbolDef,
+      getSymbolStyleColors(style),
+      mapStyle,
+      variant
+    )
+    return {
+      symbolDef,
+      resolvedContent,
+      imageId: imageIdFor(
+        prefix,
+        resolvedContent,
+        symbolDef.viewBox,
+        pixelRatio
+      )
+    }
   },
 
   /**
@@ -294,8 +377,11 @@ const symbolImageMethods = {
    * @param {number} pixelRatio - Device pixel ratio × map size scale factor
    * @returns {string|null}
    */
-  getSymbolImageId (style, mapStyle, variant, pixelRatio) {
-    return this.resolveSymbolImage(style, mapStyle, variant, pixelRatio)?.imageId ?? null
+  getSymbolImageId(style, mapStyle, variant, pixelRatio) {
+    return (
+      this.resolveSymbolImage(style, mapStyle, variant, pixelRatio)?.imageId ??
+      null
+    )
   },
 
   /**
@@ -307,7 +393,7 @@ const symbolImageMethods = {
    * @param {number} pixelRatio - Device pixel ratio × map size scale factor
    * @returns {{ normal: string, active: string, selected: string }|null} null for an unknown symbol
    */
-  getSymbolImageIds (style, mapStyle, pixelRatio) {
+  getSymbolImageIds(style, mapStyle, pixelRatio) {
     const normal = this.getSymbolImageId(style, mapStyle, 'normal', pixelRatio)
     if (!normal) {
       return null
@@ -315,8 +401,12 @@ const symbolImageMethods = {
     // The symbol is known, as its normal variant has an id, so the other variants have ids too
     return {
       normal,
-      active: /** @type {string} */ (this.getSymbolImageId(style, mapStyle, 'active', pixelRatio)),
-      selected: /** @type {string} */ (this.getSymbolImageId(style, mapStyle, 'selected', pixelRatio))
+      active: /** @type {string} */ (
+        this.getSymbolImageId(style, mapStyle, 'active', pixelRatio)
+      ),
+      selected: /** @type {string} */ (
+        this.getSymbolImageId(style, mapStyle, 'selected', pixelRatio)
+      )
     }
   },
 
@@ -332,12 +422,18 @@ const symbolImageMethods = {
    * @param {SymbolStyle} style - A dataset or draw style.
    * @returns {SizedSymbolDef | undefined} The sized symbol definition, or `undefined` when the style has no known symbol.
    */
-  getSymbolDef (style) {
-    const baseDef = style.symbolSvgContent ? { svg: style.symbolSvgContent } : style.symbol && this.get(style.symbol)
+  getSymbolDef(style) {
+    const baseDef = style.symbolSvgContent
+      ? { svg: style.symbolSvgContent }
+      : style.symbol && this.get(style.symbol)
     if (!baseDef) {
       return undefined
     }
-    return this.getSizedSymbolDef(baseDef, { viewBox: style.symbolViewBox, size: style.symbolSize, anchor: style.symbolAnchor })
+    return this.getSizedSymbolDef(baseDef, {
+      viewBox: style.symbolViewBox,
+      size: style.symbolSize,
+      anchor: style.symbolAnchor
+    })
   },
 
   /**
@@ -353,13 +449,16 @@ const symbolImageMethods = {
    * @returns {SizedSymbolDef} The sized definition, with the `viewBox` and `anchor` for that size.
    * @this {SymbolImageContext}
    */
-  getSizedSymbolDef (symbolDef, { viewBox, size, anchor } = {}) {
+  getSizedSymbolDef(symbolDef, { viewBox, size, anchor } = {}) {
     const scale = getSymbolScale(size ?? this.getDefaults().size)
     const sized = symbolDef.path
       ? composeSymbolDef(symbolDef, scale)
-      // A def without a path is an SVG template symbol
-      : scaleSvgSymbolDef(/** @type {SvgSymbolDef} */ (symbolDef), viewBox ?? symbolDef.viewBox ?? DEFAULT_SYMBOL_VIEWBOX,
-        scale)
+      : // A def without a path is an SVG template symbol
+        scaleSvgSymbolDef(
+          /** @type {SvgSymbolDef} */ (symbolDef),
+          viewBox ?? symbolDef.viewBox ?? DEFAULT_SYMBOL_VIEWBOX,
+          scale
+        )
     return applyAnchorOverride(sized, anchor)
   },
 
@@ -377,20 +476,31 @@ const symbolImageMethods = {
    * @param {number} pixelRatio - Device pixel ratio × map size scale factor
    * @returns {Promise<{imageId: string, imageData: ImageData}|null>}
    */
-  async rasteriseSymbolImage (style, mapStyle, variant, pixelRatio) {
-    const resolved = this.resolveSymbolImage(style, mapStyle, variant, pixelRatio)
+  async rasteriseSymbolImage(style, mapStyle, variant, pixelRatio) {
+    const resolved = this.resolveSymbolImage(
+      style,
+      mapStyle,
+      variant,
+      pixelRatio
+    )
     if (!resolved) {
       return null
     }
-    const { symbolDef: { viewBox }, resolvedContent, imageId } = resolved
+    const {
+      symbolDef: { viewBox },
+      resolvedContent,
+      imageId
+    } = resolved
 
     let imageData = imageDataCache.get(imageId)
     if (!imageData) {
-      const [,, width, height] = viewBox.split(' ').map(Number)
+      const [, , width, height] = viewBox.split(' ').map(Number)
       // Render at pixelRatio× to keep icons crisp at the current device DPI and map size.
       // The provider registers it at the same pixelRatio, so it displays at its logical size.
       const svgString = `<svg xmlns="http://www.w3.org/2000/svg" width="${width * pixelRatio}" height="${height * pixelRatio}" viewBox="${viewBox}">${resolvedContent}</svg>`
-      imageData = await imageDataCache.rasteriseOnce(imageId, () => rasteriseToImageData(svgString, width * pixelRatio, height * pixelRatio))
+      imageData = await imageDataCache.rasteriseOnce(imageId, () =>
+        rasteriseToImageData(svgString, width * pixelRatio, height * pixelRatio)
+      )
     }
 
     return { imageId, imageData }
@@ -415,7 +525,7 @@ export const createSymbolRegistry = () => {
      *
      * @param {Partial<SymbolDefaults> | null} [defaults] - The constructor's `symbolDefaults` config.
      */
-    setDefaults (defaults) {
+    setDefaults(defaults) {
       constructorDefaults = defaults || {}
     },
 
@@ -425,7 +535,7 @@ export const createSymbolRegistry = () => {
      *
      * @returns {MergedSymbolDefaults} The merged defaults.
      */
-    getDefaults () {
+    getDefaults() {
       return { ...symbolDefaults, ...constructorDefaults }
     },
 
@@ -446,7 +556,7 @@ export const createSymbolRegistry = () => {
      *
      * @param {SymbolDef & { id: string }} symbolDef - The symbol to register.
      */
-    register (symbolDef) {
+    register(symbolDef) {
       validateSymbolDef(symbolDef)
       symbols.set(symbolDef.id, symbolDef)
     },
@@ -457,7 +567,7 @@ export const createSymbolRegistry = () => {
      * @param {string} id - The symbol's ID.
      * @returns {SymbolDef | undefined} The symbol definition.
      */
-    get (id) {
+    get(id) {
       return symbols.get(id)
     },
 
@@ -466,21 +576,21 @@ export const createSymbolRegistry = () => {
      *
      * @returns {SymbolDef[]} The symbol definitions.
      */
-    list () {
+    list() {
       return [...symbols.values()]
     },
 
     /**
      * Clears all registered symbols (including built-ins). Mainly for testing purposes.
      */
-    clear () {
+    clear() {
       symbols.clear()
     },
 
     /**
      * Registers the built-in symbols. Called when the registry is created.
      */
-    initialise () {
+    initialise() {
       this.register(pin)
       this.register(circle)
       this.register(square)
@@ -498,9 +608,16 @@ export const createSymbolRegistry = () => {
      * @param {MapStyleConfig | null} [mapStyle] - The current map style, which provides `selectedColor`, `activeColor` and `haloColor`.
      * @returns {string} The resolved SVG.
      */
-    resolve (symbolDef, styleColors, mapStyle) {
-      const colors = resolveValues(symbolDef, styleColors || {}, mapStyle, constructorDefaults)
-      if (!symbolDef) { return '' }
+    resolve(symbolDef, styleColors, mapStyle) {
+      const colors = resolveValues(
+        symbolDef,
+        styleColors || {},
+        mapStyle,
+        constructorDefaults
+      )
+      if (!symbolDef) {
+        return ''
+      }
       colors.selectedColor = 'none'
       colors.activeColor = 'none'
       return renderSymbol(symbolDef, colors)
@@ -516,9 +633,16 @@ export const createSymbolRegistry = () => {
      * @param {MapStyleConfig | null} [mapStyle] - The current map style, which provides `selectedColor`, `activeColor` and `haloColor`.
      * @returns {string} The resolved SVG.
      */
-    resolveActive (symbolDef, styleColors, mapStyle) {
-      const colors = resolveValues(symbolDef, styleColors || {}, mapStyle, constructorDefaults)
-      if (!symbolDef) { return '' }
+    resolveActive(symbolDef, styleColors, mapStyle) {
+      const colors = resolveValues(
+        symbolDef,
+        styleColors || {},
+        mapStyle,
+        constructorDefaults
+      )
+      if (!symbolDef) {
+        return ''
+      }
       return renderSymbol(symbolDef, colors)
     },
 
@@ -532,9 +656,16 @@ export const createSymbolRegistry = () => {
      * @param {MapStyleConfig | null} [mapStyle] - The current map style, which provides `selectedColor`, `activeColor` and `haloColor`.
      * @returns {string} The resolved SVG.
      */
-    resolveSelected (symbolDef, styleColors, mapStyle) {
-      const colors = resolveValues(symbolDef, styleColors || {}, mapStyle, constructorDefaults)
-      if (!symbolDef) { return '' }
+    resolveSelected(symbolDef, styleColors, mapStyle) {
+      const colors = resolveValues(
+        symbolDef,
+        styleColors || {},
+        mapStyle,
+        constructorDefaults
+      )
+      if (!symbolDef) {
+        return ''
+      }
       colors.activeColor = 'none'
       return renderSymbol(symbolDef, colors)
     },

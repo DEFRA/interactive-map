@@ -65,17 +65,18 @@ describe('getBestScale', () => {
       expect(largeResult.width).toBeGreaterThan(0)
 
       // At least one should differ (scaling affects the calculation)
-      const allSame = smallResult.label === mediumResult.label &&
-                      mediumResult.label === largeResult.label &&
-                      smallResult.width === mediumResult.width &&
-                      mediumResult.width === largeResult.width
+      const allSame =
+        smallResult.label === mediumResult.label &&
+        mediumResult.label === largeResult.label &&
+        smallResult.width === mediumResult.width &&
+        mediumResult.width === largeResult.width
       expect(allSame).toBe(false)
     })
 
     it('handles all map size values', () => {
       const sizes = ['small', 'medium', 'large']
 
-      sizes.forEach(size => {
+      sizes.forEach((size) => {
         const result = getBestScale(10, 120, 'metric', size)
         expect(result).toHaveProperty('label')
         expect(result).toHaveProperty('abbr')
@@ -91,9 +92,11 @@ describe('getBestScale', () => {
 
       // Test various scales
       const testCases = [0.1, 1, 5, 10, 50, 100]
-      testCases.forEach(metersPerPx => {
+      testCases.forEach((metersPerPx) => {
         const result = getBestScale(metersPerPx, 120, 'metric', 'medium')
-        const isNice = niceNumbers.some(n => result.label === n || result.label === n * 10)
+        const isNice = niceNumbers.some(
+          (n) => result.label === n || result.label === n * 10
+        )
         expect(isNice).toBe(true)
       })
     })
@@ -104,7 +107,7 @@ describe('getBestScale', () => {
       const maxWidth = 100
       const testCases = [0.1, 1, 10, 100, 1000]
 
-      testCases.forEach(metersPerPx => {
+      testCases.forEach((metersPerPx) => {
         const result = getBestScale(metersPerPx, maxWidth, 'metric', 'medium')
         expect(result.width).toBeLessThanOrEqual(maxWidth)
       })

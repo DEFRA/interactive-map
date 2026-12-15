@@ -5,15 +5,20 @@
  * @param {HTMLElement} [element]
  * @returns {DOMRect[]}
  */
-export const renderedBoxes = (element) => /** @type {HTMLElement[]} */ (Array.from(element?.children ?? [])).flatMap(child => {
-  if (child.hidden) {
-    return []
-  }
-  if (child.getClientRects().length > 0) {
-    return [child.getBoundingClientRect()]
-  }
-  return child.classList.contains('im-c-control-wrapper') ? renderedBoxes(child) : []
-})
+export const renderedBoxes = (element) =>
+  /** @type {HTMLElement[]} */ (Array.from(element?.children ?? [])).flatMap(
+    (child) => {
+      if (child.hidden) {
+        return []
+      }
+      if (child.getClientRects().length > 0) {
+        return [child.getBoundingClientRect()]
+      }
+      return child.classList.contains('im-c-control-wrapper')
+        ? renderedBoxes(child)
+        : []
+    }
+  )
 
 /**
  * A top row column's height. One with only hidden items still has its bottom padding, which would
@@ -22,4 +27,7 @@ export const renderedBoxes = (element) => /** @type {HTMLElement[]} */ (Array.fr
  * @param {HTMLElement} col
  * @returns {number}
  */
-export const topColHeight = (col) => col.children.length > 0 && renderedBoxes(col).length === 0 ? 0 : col.offsetHeight
+export const topColHeight = (col) =>
+  col.children.length > 0 && renderedBoxes(col).length === 0
+    ? 0
+    : col.offsetHeight

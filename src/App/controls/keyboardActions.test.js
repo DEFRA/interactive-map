@@ -1,5 +1,8 @@
 import { createKeyboardActions } from './keyboardActions.js'
-import { reverseGeocode, hasReverseGeocode } from '../../services/reverseGeocode.js'
+import {
+  reverseGeocode,
+  hasReverseGeocode
+} from '../../services/reverseGeocode.js'
 import { logger } from '../../services/logger.js'
 
 jest.mock('../../services/reverseGeocode.js', () => ({
@@ -47,11 +50,14 @@ const makeActions = (overrides = {}) => {
 }
 
 afterEach(() => {
-  document.body.querySelectorAll('[role="listbox"]').forEach(el => el.remove())
+  document.body
+    .querySelectorAll('[role="listbox"]')
+    .forEach((el) => el.remove())
 })
 
 beforeAll(() => {
-  Object.defineProperty(window, 'matchMedia', { // NOSONAR: window required for broader browser support
+  Object.defineProperty(window, 'matchMedia', {
+    // NOSONAR: window required for broader browser support
     writable: true,
     value: jest.fn().mockReturnValue({
       matches: false,
@@ -73,7 +79,10 @@ describe('navigation actions', () => {
     actions.showKeyboardControls({ target: containerRef.current })
     expect(dispatch).toHaveBeenCalledWith({
       type: 'OPEN_PANEL',
-      payload: { panelId: 'keyboardHelp', props: { triggeringElement: containerRef.current, context: 'viewport' } }
+      payload: {
+        panelId: 'keyboardHelp',
+        props: { triggeringElement: containerRef.current, context: 'viewport' }
+      }
     })
   })
 
@@ -83,7 +92,10 @@ describe('navigation actions', () => {
     actions.showKeyboardControls({ target })
     expect(dispatch).toHaveBeenCalledWith({
       type: 'OPEN_PANEL',
-      payload: { panelId: 'keyboardHelp', props: { triggeringElement: target, context: 'listbox' } }
+      payload: {
+        panelId: 'keyboardHelp',
+        props: { triggeringElement: target, context: 'listbox' }
+      }
     })
   })
 
@@ -121,7 +133,9 @@ describe('getInfo', () => {
     await actions.getInfo()
     expect(reverseGeocode).not.toHaveBeenCalled()
     expect(announce).not.toHaveBeenCalled()
-    expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('reverseGeocode'))
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.stringContaining('reverseGeocode')
+    )
   })
 
   test('performs reverse geocode and announces result with area', async () => {
@@ -150,7 +164,9 @@ describe('label actions', () => {
   })
 
   test('highlightNextLabel is no-op when readMapText is false', () => {
-    const { actions, mapProvider, announce } = makeActions({ readMapText: false })
+    const { actions, mapProvider, announce } = makeActions({
+      readMapText: false
+    })
     actions.highlightNextLabel({ key: 'X' })
     expect(mapProvider.highlightNextLabel).not.toHaveBeenCalled()
     expect(announce).not.toHaveBeenCalled()
@@ -164,7 +180,9 @@ describe('label actions', () => {
   })
 
   test('highlightLabelAtCenter is no-op when readMapText is false', () => {
-    const { actions, mapProvider, announce } = makeActions({ readMapText: false })
+    const { actions, mapProvider, announce } = makeActions({
+      readMapText: false
+    })
     actions.highlightLabelAtCenter()
     expect(mapProvider.highlightLabelAtCenter).not.toHaveBeenCalled()
     expect(announce).not.toHaveBeenCalled()

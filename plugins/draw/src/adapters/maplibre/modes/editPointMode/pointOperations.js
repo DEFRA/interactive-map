@@ -22,9 +22,11 @@ export const pointOperations = {
    * @param {EditPointState} state
    * @returns {Coord | undefined}
    */
-  getPointCoord (state) {
+  getPointCoord(state) {
     // edit_point edits a Point, whose coordinates are one [lng, lat] pair
-    return /** @type {Coord | undefined} */ (this.getFeature(state.featureId)?.coordinates)
+    return /** @type {Coord | undefined} */ (
+      this.getFeature(state.featureId)?.coordinates
+    )
   },
 
   /**
@@ -33,7 +35,7 @@ export const pointOperations = {
    * @param {KeyboardEvent} [e] - an arrow key
    * @returns {LngLat}
    */
-  getNewCoord (state, e) {
+  getNewCoord(state, e) {
     // The callers check the coordinate first
     return this.getOffset(/** @type {Coord} */ (this.getPointCoord(state)), e)
   },
@@ -55,7 +57,7 @@ export const pointOperations = {
    * @param {EditPointState} state
    * @param {LngLat | LngLatPair} coord
    */
-  movePoint (state, coord) {
+  movePoint(state, coord) {
     state.feature.updateCoordinate('', coord.lng, coord.lat)
     this._ctx.store.render()
     this.map.fire(CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE, state.feature)
@@ -72,16 +74,23 @@ export const pointOperations = {
    * @param {number} dy - unit direction
    * @param {boolean} isLargeStep
    */
-  nudgePointByDelta (state, dx, dy, isLargeStep) {
+  nudgePointByDelta(state, dx, dy, isLargeStep) {
     const currentCoord = this.getPointCoord(state)
     if (!currentCoord) {
       return
     }
     /** @type {Coord} */
     const previousPosition = [...currentCoord]
-    const target = this.resolveSnapTarget(state, dx, dy, currentCoord, () => this.getOffsetByDelta(currentCoord, dx, dy, isLargeStep))
+    const target = this.resolveSnapTarget(state, dx, dy, currentCoord, () =>
+      this.getOffsetByDelta(currentCoord, dx, dy, isLargeStep)
+    )
     this.movePoint(state, target)
-    this.pushUndo({ type: 'move_point', featureId: state.featureId, vertexIndex: 0, previousPosition })
+    this.pushUndo({
+      type: 'move_point',
+      featureId: state.featureId,
+      vertexIndex: 0,
+      previousPosition
+    })
     this.fireGeometryChange(state)
   }
 }

@@ -39,11 +39,18 @@ describe('createSuggestionHandlers', () => {
 
     handlers.handleSuggestionClick(suggestion, { breakpoint: 'desktop' })
 
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_VALUE', payload: 'Paris' })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_VALUE',
+      payload: 'Paris'
+    })
     expect(dispatch).toHaveBeenCalledWith({ type: 'HIDE_SUGGESTIONS' })
     expect(dispatch).toHaveBeenCalledWith({ type: 'SET_SELECTED', payload: -1 })
-    expect(services.focusMap).toHaveBeenCalledWith({ message: 'Map moved to Paris' })
-    expect(updateMap).toHaveBeenCalledWith(expect.objectContaining({ bounds: 'b', point: 'p' }))
+    expect(services.focusMap).toHaveBeenCalledWith({
+      message: 'Map moved to Paris'
+    })
+    expect(updateMap).toHaveBeenCalledWith(
+      expect.objectContaining({ bounds: 'b', point: 'p' })
+    )
     expect(services.eventBus.emit).toHaveBeenCalledWith(
       'search:match',
       expect.objectContaining({ query: 'Paris' })
@@ -55,9 +62,14 @@ describe('createSuggestionHandlers', () => {
 
     handlers.handleSuggestionClick(suggestion, { breakpoint: 'mobile' })
 
-    expect(dispatch).toHaveBeenCalledWith({ type: 'TOGGLE_EXPANDED', payload: false })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'TOGGLE_EXPANDED',
+      payload: false
+    })
     expect(services.eventBus.emit).toHaveBeenCalledWith('search:close')
-    expect(services.focusMap).toHaveBeenCalledWith({ message: 'Map moved to Berlin' })
+    expect(services.focusMap).toHaveBeenCalledWith({
+      message: 'Map moved to Berlin'
+    })
   })
 
   // ---------- ArrowDown ----------
@@ -73,7 +85,10 @@ describe('createSuggestionHandlers', () => {
     expect(e.preventDefault).toHaveBeenCalled()
     expect(services.announce).toHaveBeenCalledWith('B. 2 of 2 is highlighted')
     expect(dispatch).toHaveBeenCalledWith({ type: 'SET_SELECTED', payload: 1 })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_KEYBOARD_FOCUS_WITHIN', payload: false })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_KEYBOARD_FOCUS_WITHIN',
+      payload: false
+    })
   })
 
   test('ArrowDown does nothing when no suggestions', () => {
@@ -112,7 +127,10 @@ describe('createSuggestionHandlers', () => {
     expect(e.preventDefault).toHaveBeenCalled()
     expect(services.announce).toHaveBeenCalledWith('2 suggestions available')
     expect(dispatch).toHaveBeenCalledWith({ type: 'SET_SELECTED', payload: -1 })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_KEYBOARD_FOCUS_WITHIN', payload: true })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_KEYBOARD_FOCUS_WITHIN',
+      payload: true
+    })
   })
 
   test('ArrowUp moves selection up normally when selectedIndex > 0', () => {
@@ -126,7 +144,10 @@ describe('createSuggestionHandlers', () => {
     expect(e.preventDefault).toHaveBeenCalled()
     expect(services.announce).toHaveBeenCalledWith('B. 2 of 3 is highlighted')
     expect(dispatch).toHaveBeenCalledWith({ type: 'SET_SELECTED', payload: 1 })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_KEYBOARD_FOCUS_WITHIN', payload: false })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_KEYBOARD_FOCUS_WITHIN',
+      payload: false
+    })
   })
 
   test('ArrowUp does nothing when no suggestions', () => {
@@ -150,14 +171,19 @@ describe('createSuggestionHandlers', () => {
     })
 
     expect(e.preventDefault).toHaveBeenCalled()
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_KEYBOARD_FOCUS_WITHIN', payload: true })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_KEYBOARD_FOCUS_WITHIN',
+      payload: true
+    })
     expect(dispatch).toHaveBeenCalledWith({ type: 'HIDE_SUGGESTIONS' })
     expect(dispatch).toHaveBeenCalledWith({ type: 'SET_SELECTED', payload: -1 })
 
     // SET_KEYBOARD_FOCUS_WITHIN must be dispatched before HIDE_SUGGESTIONS — it has a
     // side effect of turning areSuggestionsVisible back on, which HIDE_SUGGESTIONS must win over
     const order = dispatch.mock.calls.map(([action]) => action.type)
-    expect(order.indexOf('SET_KEYBOARD_FOCUS_WITHIN')).toBeLessThan(order.indexOf('HIDE_SUGGESTIONS'))
+    expect(order.indexOf('SET_KEYBOARD_FOCUS_WITHIN')).toBeLessThan(
+      order.indexOf('HIDE_SUGGESTIONS')
+    )
   })
 
   test('Other keys do nothing', () => {

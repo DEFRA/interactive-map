@@ -58,54 +58,76 @@ export const wrapperCache = new Map()
  * @param {ComponentType} Component - The original plugin component (can be anonymous)
  * @returns {WrappedComponent} - The wrapped component with all contexts injected
  */
-export function withPluginContexts (Component) {
+export function withPluginContexts(Component) {
   const key = Component
 
   if (!wrapperCache.has(key)) {
-    wrapperCache.set(key, function WrappedComponent (/** @type {WrappedComponentProps} */ { pluginId, pluginConfig, ...props }) {
-      const appConfig = useConfig()
-      const appState = useApp()
-      const mapState = useMap()
-      const services = useService()
-      const pluginState = usePlugin(pluginId)
-      // Created once per mount, reading dispatch through a ref, so effects can depend on them without
-      // re-running.
-      const dispatchRef = useRef(appState.dispatch)
-      dispatchRef.current = appState.dispatch
-      const applicationModeApiRef = useRef(
-        /** @type {Required<Pick<PluginContext, 'setApplicationMode' | 'clearApplicationMode'>> | null} */ (null)
-      )
-      if (!applicationModeApiRef.current) {
-        applicationModeApiRef.current = {
-          setApplicationMode: (id, { include = null, exclude = null } = {}) =>
-            dispatchRef.current({ type: 'SET_APPLICATION_MODE', payload: { id, include, exclude } }),
-          clearApplicationMode: (id) =>
-            dispatchRef.current({ type: 'CLEAR_APPLICATION_MODE', payload: id })
+    wrapperCache.set(
+      key,
+      function WrappedComponent(
+        /** @type {WrappedComponentProps} */ {
+          pluginId,
+          pluginConfig,
+          ...props
         }
-      }
-      const { setApplicationMode, clearApplicationMode } = applicationModeApiRef.current
+      ) {
+        const appConfig = useConfig()
+        const appState = useApp()
+        const mapState = useMap()
+        const services = useService()
+        const pluginState = usePlugin(pluginId)
+        // Created once per mount, reading dispatch through a ref, so effects can depend on them without
+        // re-running.
+        const dispatchRef = useRef(appState.dispatch)
+        dispatchRef.current = appState.dispatch
+        const applicationModeApiRef = useRef(
+          /** @type {Required<Pick<PluginContext, 'setApplicationMode' | 'clearApplicationMode'>> | null} */ (
+            null
+          )
+        )
+        if (!applicationModeApiRef.current) {
+          applicationModeApiRef.current = {
+            setApplicationMode: (id, { include = null, exclude = null } = {}) =>
+              dispatchRef.current({
+                type: 'SET_APPLICATION_MODE',
+                payload: { id, include, exclude }
+              }),
+            clearApplicationMode: (id) =>
+              dispatchRef.current({
+                type: 'CLEAR_APPLICATION_MODE',
+                payload: id
+              })
+          }
+        }
+        const { setApplicationMode, clearApplicationMode } =
+          applicationModeApiRef.current
 
-      return (
-        <Component
-          {...props}
-          pluginConfig={pluginConfig}
-          pluginState={pluginState}
-          appConfig={appConfig}
-          appState={appState}
-          mapState={mapState}
-          services={services}
-          mapProvider={appConfig.mapProvider}
-          iconRegistry={getIconRegistry()}
-          setApplicationMode={setApplicationMode}
-          clearApplicationMode={clearApplicationMode}
-          buttonConfig={useMemo(() => Object.fromEntries(
-            Object.entries(appState.buttonConfig).filter(
-              ([_, btn]) => btn.pluginId === pluginId
-            )
-          ), [appState.buttonConfig, pluginId])}
-        />
-      )
-    })
+        return (
+          <Component
+            {...props}
+            pluginConfig={pluginConfig}
+            pluginState={pluginState}
+            appConfig={appConfig}
+            appState={appState}
+            mapState={mapState}
+            services={services}
+            mapProvider={appConfig.mapProvider}
+            iconRegistry={getIconRegistry()}
+            setApplicationMode={setApplicationMode}
+            clearApplicationMode={clearApplicationMode}
+            buttonConfig={useMemo(
+              () =>
+                Object.fromEntries(
+                  Object.entries(appState.buttonConfig).filter(
+                    ([_, btn]) => btn.pluginId === pluginId
+                  )
+                ),
+              [appState.buttonConfig, pluginId]
+            )}
+          />
+        )
+      }
+    )
   }
 
   // The wrapper for this component was set above if it wasn't already cached

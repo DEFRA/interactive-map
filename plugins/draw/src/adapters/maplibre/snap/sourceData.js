@@ -20,8 +20,8 @@
  * @param {() => T | null | undefined} checkFn
  * @param {(result: T) => void} onSuccess
  */
-export function pollUntil (checkFn, onSuccess) {
-  (function poll () {
+export function pollUntil(checkFn, onSuccess) {
+  ;(function poll() {
     const result = checkFn()
     if (result === null) {
       return
@@ -36,7 +36,7 @@ export function pollUntil (checkFn, onSuccess) {
  *
  * @param {PatchableSource | null | undefined} source
  */
-export function patchSourceData (source) {
+export function patchSourceData(source) {
   if (!source || (source._data && Array.isArray(source._data?.features))) {
     return
   }
@@ -48,9 +48,10 @@ export function patchSourceData (source) {
     /** @param {Partial<SourceData> | null} val */
     set: (val) => {
       // The features check makes val a complete SourceData
-      dataCache = (val && typeof val === 'object' && Array.isArray(val.features))
-        ? /** @type {SourceData} */ (val)
-        : { type: 'FeatureCollection', features: [] }
+      dataCache =
+        val && typeof val === 'object' && Array.isArray(val.features)
+          ? /** @type {SourceData} */ (val)
+          : { type: 'FeatureCollection', features: [] }
     },
     configurable: true
   })

@@ -25,7 +25,9 @@ export const setGlobals = ({ pluginState: { dispatch } }, values) => {
   let valuesSet = false
   if (opacityMode) {
     if (!['dataset', 'global', 'multiply'].includes(opacityMode)) {
-      logger.warn(`Ignoring invalid opacityMode: ${opacityMode}. Must be one of 'dataset', 'global' or 'multiply'.`)
+      logger.warn(
+        `Ignoring invalid opacityMode: ${opacityMode}. Must be one of 'dataset', 'global' or 'multiply'.`
+      )
     } else {
       valuesSet = true
       payload.opacityMode = opacityMode

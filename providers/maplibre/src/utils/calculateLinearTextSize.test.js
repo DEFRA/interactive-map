@@ -10,19 +10,55 @@ describe('calculateLinearTextSize', () => {
   })
 
   it('returns lower stop if zoom below first stop', () => {
-    expect(calculateLinearTextSize({ stops: [[3, 10], [6, 20]] }, 2)).toBe(10)
+    expect(
+      calculateLinearTextSize(
+        {
+          stops: [
+            [3, 10],
+            [6, 20]
+          ]
+        },
+        2
+      )
+    ).toBe(10)
   })
 
   it('returns upper stop if zoom above last stop', () => {
-    expect(calculateLinearTextSize({ stops: [[3, 10], [6, 20]] }, 7)).toBe(20)
+    expect(
+      calculateLinearTextSize(
+        {
+          stops: [
+            [3, 10],
+            [6, 20]
+          ]
+        },
+        7
+      )
+    ).toBe(20)
   })
 
   it('interpolates between stops for zoom in range', () => {
-    expect(calculateLinearTextSize({ stops: [[3, 10], [6, 20]] }, 4.5)).toBe(15)
+    expect(
+      calculateLinearTextSize(
+        {
+          stops: [
+            [3, 10],
+            [6, 20]
+          ]
+        },
+        4.5
+      )
+    ).toBe(15)
   })
 
   it('works with multiple stops', () => {
-    const expr = { stops: [[0, 5], [5, 15], [10, 25]] }
+    const expr = {
+      stops: [
+        [0, 5],
+        [5, 15],
+        [10, 25]
+      ]
+    }
     expect(calculateLinearTextSize(expr, -1)).toBe(5) // below first
     expect(calculateLinearTextSize(expr, 12)).toBe(25) // above last
     expect(calculateLinearTextSize(expr, 2.5)).toBe(10) // between first two

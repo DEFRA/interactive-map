@@ -9,6 +9,7 @@
  *
  * @returns {boolean} true if module workers are supported, false otherwise
  */
-export const supportsModuleWorkers = () => typeof CSS !== 'undefined' &&
+export const supportsModuleWorkers = () =>
+  typeof CSS !== 'undefined' &&
   typeof CSS.supports === 'function' &&
   CSS.supports('width', 'calc(infinity * 1px)')

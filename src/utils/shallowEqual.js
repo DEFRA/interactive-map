@@ -25,5 +25,10 @@ export const shallowEqual = (a, b) => {
   }
 
   // Compare each key using Object.is
-  return keysA.every(k => Object.is(/** @type {Record<string, unknown>} */ (a)[k], /** @type {Record<string, unknown>} */ (b)[k]))
+  return keysA.every((k) =>
+    Object.is(
+      /** @type {Record<string, unknown>} */ (a)[k],
+      /** @type {Record<string, unknown>} */ (b)[k]
+    )
+  )
 }

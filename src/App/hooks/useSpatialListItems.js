@@ -25,10 +25,12 @@ const SET_SPATIAL_LIST_SUPPRESSED = EVENTS.MAP_SET_SPATIAL_LIST_SUPPRESSED
  * @param {EventBus} eventBus
  * @returns {{ items: SpatialListItem[], multiselectable: boolean, label: string | undefined, focusable: boolean }}
  */
-export function useSpatialListItems (eventBus) {
+export function useSpatialListItems(eventBus) {
   const [items, setItems] = useState(/** @type {SpatialListItem[]} */ ([]))
   const [multiselectable, setMultiselectable] = useState(false)
-  const [label, setLabel] = useState(/** @type {string | undefined} */ (undefined))
+  const [label, setLabel] = useState(
+    /** @type {string | undefined} */ (undefined)
+  )
   const [focusable, setFocusable] = useState(true)
   const [suppressed, setSuppressed] = useState(false)
 
@@ -37,7 +39,12 @@ export function useSpatialListItems (eventBus) {
       return undefined
     }
     /** @param {SpatialListItems} [list] */
-    const handleSetSpatialList = ({ items: next = [], multiselectable: nextMultiselectable = false, label: nextLabel, focusable: nextFocusable = true } = {}) => {
+    const handleSetSpatialList = ({
+      items: next = [],
+      multiselectable: nextMultiselectable = false,
+      label: nextLabel,
+      focusable: nextFocusable = true
+    } = {}) => {
       setItems(next)
       setMultiselectable(nextMultiselectable)
       setLabel(nextLabel)

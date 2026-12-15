@@ -13,15 +13,18 @@ const DIRECTORY = 'types'
 const blank = (text) => text.replace(/[^\n]/g, ' ')
 
 /** @param {string} source */
-const stripCommentsAndStrings = (source) => source.replace(
-  /\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g,
-  blank
-)
+const stripCommentsAndStrings = (source) =>
+  source.replace(
+    /\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g,
+    blank
+  )
 
 /** @type {string[]} */
 const problems = []
 
-for (const name of readdirSync(DIRECTORY).filter(file => file.endsWith('.d.ts')).sort()) {
+for (const name of readdirSync(DIRECTORY)
+  .filter((file) => file.endsWith('.d.ts'))
+  .sort()) {
   const path = join(DIRECTORY, name)
   const source = readFileSync(path, 'utf8')
   const lines = source.split('\n')
@@ -29,10 +32,14 @@ for (const name of readdirSync(DIRECTORY).filter(file => file.endsWith('.d.ts'))
 
   lines.forEach((line, index) => {
     if (/@ts-(ignore|expect-error|nocheck)\b/.test(line)) {
-      problems.push(`${path}:${index + 1}: '@ts-' directive comments are not allowed`)
+      problems.push(
+        `${path}:${index + 1}: '@ts-' directive comments are not allowed`
+      )
     }
     if (/\bany\b/.test(code[index])) {
-      problems.push(`${path}:${index + 1}: the 'any' type is not allowed; use a specific type or 'unknown'`)
+      problems.push(
+        `${path}:${index + 1}: the 'any' type is not allowed; use a specific type or 'unknown'`
+      )
     }
   })
 }

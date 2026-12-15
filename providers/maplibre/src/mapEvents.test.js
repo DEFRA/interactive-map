@@ -1,7 +1,7 @@
 import { attachMapEvents } from './mapEvents.js'
 
 jest.mock('../../../src/utils/debounce.js', () => ({
-  debounce: jest.fn(fn => {
+  debounce: jest.fn((fn) => {
     const d = jest.fn((...args) => fn(...args))
     d.cancel = jest.fn()
     return d
@@ -9,7 +9,7 @@ jest.mock('../../../src/utils/debounce.js', () => ({
 }))
 
 jest.mock('../../../src/utils/throttle.js', () => ({
-  throttle: jest.fn(fn => {
+  throttle: jest.fn((fn) => {
     const t = jest.fn((...args) => fn(...args))
     t.cancel = jest.fn()
     return t
@@ -17,7 +17,14 @@ jest.mock('../../../src/utils/throttle.js', () => ({
 }))
 
 describe('attachMapEvents', () => {
-  let map, eventBus, events, getCenter, getZoom, getBounds, getResolution, result
+  let map,
+    eventBus,
+    events,
+    getCenter,
+    getZoom,
+    getBounds,
+    getResolution,
+    result
 
   const handler = (evt) => map.on.mock.calls.find(([e]) => e === evt)[1]
 
@@ -43,13 +50,33 @@ describe('attachMapEvents', () => {
     }
     getCenter = jest.fn(() => [0, 0])
     getZoom = jest.fn(() => 10)
-    getBounds = jest.fn(() => [[0, 0], [1, 1]])
+    getBounds = jest.fn(() => [
+      [0, 0],
+      [1, 1]
+    ])
     getResolution = jest.fn(() => 100)
-    result = attachMapEvents({ map, events, eventBus, getCenter, getZoom, getBounds, getResolution })
+    result = attachMapEvents({
+      map,
+      events,
+      eventBus,
+      getCenter,
+      getZoom,
+      getBounds,
+      getResolution
+    })
   })
 
   test('registers listeners for all map events', () => {
-    ;['load', 'movestart', 'moveend', 'zoom', 'render', 'styledata', 'sourcedata', 'click'].forEach(e =>
+    ;[
+      'load',
+      'movestart',
+      'moveend',
+      'zoom',
+      'render',
+      'styledata',
+      'sourcedata',
+      'click'
+    ].forEach((e) =>
       expect(map.on).toHaveBeenCalledWith(e, expect.any(Function))
     )
     expect(map.once).toHaveBeenCalledWith('idle', expect.any(Function))
@@ -72,7 +99,10 @@ describe('attachMapEvents', () => {
   test('stateful events emit map state', () => {
     const state = {
       center: [0, 0],
-      bounds: [[0, 0], [1, 1]],
+      bounds: [
+        [0, 0],
+        [1, 1]
+      ],
       resolution: 100,
       zoom: 10,
       isAtMaxZoom: false,
@@ -91,20 +121,25 @@ describe('attachMapEvents', () => {
   test('getMapState: isAtMaxZoom true at max zoom; isAtMinZoom true at min zoom', () => {
     getZoom.mockReturnValue(20)
     handler('moveend')()
-    expect(eventBus.emit).toHaveBeenLastCalledWith(events.MAP_MOVE_END,
+    expect(eventBus.emit).toHaveBeenLastCalledWith(
+      events.MAP_MOVE_END,
       expect.objectContaining({ isAtMaxZoom: true, isAtMinZoom: false })
     )
     eventBus.emit.mockClear()
     getZoom.mockReturnValue(0)
     handler('moveend')()
-    expect(eventBus.emit).toHaveBeenLastCalledWith(events.MAP_MOVE_END,
+    expect(eventBus.emit).toHaveBeenLastCalledWith(
+      events.MAP_MOVE_END,
       expect.objectContaining({ isAtMaxZoom: false, isAtMinZoom: true })
     )
   })
 
   test('sourcedata emits MAP_DATA_CHANGE when source is loaded', () => {
     handler('sourcedata')({ isSourceLoaded: true })
-    expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_DATA_CHANGE, expect.any(Object))
+    expect(eventBus.emit).toHaveBeenCalledWith(
+      events.MAP_DATA_CHANGE,
+      expect.any(Object)
+    )
   })
 
   test('sourcedata does not emit MAP_DATA_CHANGE while source is still loading', () => {
@@ -114,7 +149,10 @@ describe('attachMapEvents', () => {
   })
 
   test('click emits MAP_CLICK with point and coords', () => {
-    handler('click')({ point: { x: 10, y: 20 }, lngLat: { lng: -1.5, lat: 52.3 } })
+    handler('click')({
+      point: { x: 10, y: 20 },
+      lngLat: { lng: -1.5, lat: 52.3 }
+    })
     expect(eventBus.emit).toHaveBeenCalledWith(events.MAP_CLICK, {
       point: { x: 10, y: 20 },
       coords: [-1.5, 52.3]
@@ -132,7 +170,16 @@ describe('attachMapEvents', () => {
     expect(moveFn.cancel).toHaveBeenCalled()
     expect(dataChangeFn.cancel).toHaveBeenCalled()
     expect(map.off).toHaveBeenCalledTimes(8)
-    ;['load', 'movestart', 'moveend', 'zoom', 'render', 'styledata', 'sourcedata', 'click'].forEach(e =>
+    ;[
+      'load',
+      'movestart',
+      'moveend',
+      'zoom',
+      'render',
+      'styledata',
+      'sourcedata',
+      'click'
+    ].forEach((e) =>
       expect(map.off).toHaveBeenCalledWith(e, expect.any(Function))
     )
   })

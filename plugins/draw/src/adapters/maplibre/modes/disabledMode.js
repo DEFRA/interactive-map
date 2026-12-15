@@ -4,20 +4,20 @@
  * A mode in which the map's draw features are shown inactive and cannot be selected.
  */
 export const DisabledMode = {
-  onSetup () {
+  onSetup() {
     return {} // Return empty state
   },
 
-  onClick () {
+  onClick() {
     // Prevent feature selection
     return false
   },
 
-  onKeyUp () {
+  onKeyUp() {
     return false
   },
 
-  onDrag () {
+  onDrag() {
     return false
   },
 
@@ -26,7 +26,7 @@ export const DisabledMode = {
    * @param {DrawDisplayFeature} geojson
    * @param {(geojson: DrawDisplayFeature) => void} display
    */
-  toDisplayFeatures (_state, geojson, display) {
+  toDisplayFeatures(_state, geojson, display) {
     geojson.properties.active = 'false'
     display(geojson)
   }

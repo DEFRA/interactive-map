@@ -22,7 +22,10 @@ import { MIN_VERTICES } from '../../../validation/rules.js'
  */
 export const deleteVertex = (olFeature, selectedIndex) => {
   const geom = olFeature.getGeometry()
-  const geojsonGeom = /** @type {PlainGeometry} */ ({ type: geom.getType(), coordinates: geom.getCoordinates() })
+  const geojsonGeom = /** @type {PlainGeometry} */ ({
+    type: geom.getType(),
+    coordinates: geom.getCoordinates()
+  })
   const coords = getCoords(geojsonGeom)
   const segments = getRingSegments(geojsonGeom)
   const result = getSegmentForIndex(segments, selectedIndex)
@@ -31,7 +34,9 @@ export const deleteVertex = (olFeature, selectedIndex) => {
   }
 
   const { segment } = result
-  const minVertices = segment.closed ? MIN_VERTICES.Polygon : MIN_VERTICES.LineString
+  const minVertices = segment.closed
+    ? MIN_VERTICES.Polygon
+    : MIN_VERTICES.LineString
   if (segment.length <= minVertices) {
     return null
   }
@@ -57,7 +62,12 @@ export const deleteVertex = (olFeature, selectedIndex) => {
  * @param {number} vertexCount - number of actual vertices
  * @returns {{ insertedIndex: number } | null}
  */
-export const insertAtMidpoint = (olFeature, midpoints, midpointFlatIndex, vertexCount) => {
+export const insertAtMidpoint = (
+  olFeature,
+  midpoints,
+  midpointFlatIndex,
+  vertexCount
+) => {
   const midpointLocalIdx = midpointFlatIndex - vertexCount
   const midCoord = midpoints[midpointLocalIdx]
   if (!midCoord) {
@@ -65,7 +75,10 @@ export const insertAtMidpoint = (olFeature, midpoints, midpointFlatIndex, vertex
   }
 
   const geom = olFeature.getGeometry()
-  const geojsonGeom = /** @type {PlainGeometry} */ ({ type: geom.getType(), coordinates: geom.getCoordinates() })
+  const geojsonGeom = /** @type {PlainGeometry} */ ({
+    type: geom.getType(),
+    coordinates: geom.getCoordinates()
+  })
   const segments = getRingSegments(geojsonGeom)
 
   // Map midpoint local index to insertion position in the coordinate array
@@ -96,7 +109,10 @@ export const insertAtMidpoint = (olFeature, midpoints, midpointFlatIndex, vertex
  */
 export const moveVertex = (olFeature, index, newCoord) => {
   const geom = olFeature.getGeometry()
-  const geojsonGeom = /** @type {PlainGeometry} */ ({ type: geom.getType(), coordinates: geom.getCoordinates() })
+  const geojsonGeom = /** @type {PlainGeometry} */ ({
+    type: geom.getType(),
+    coordinates: geom.getCoordinates()
+  })
   const segments = getRingSegments(geojsonGeom)
   const result = getSegmentForIndex(segments, index)
   if (!result) {

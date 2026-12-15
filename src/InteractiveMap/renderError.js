@@ -10,7 +10,7 @@
  * @param {string} message - The plain-text error message to display.
  * @returns {void}
  */
-export function renderError (rootEl, message) {
+export function renderError(rootEl, message) {
   const errorEl = document.createElement('div')
   errorEl.className = 'im-c-error'
   errorEl.textContent = message

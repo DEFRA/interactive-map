@@ -85,10 +85,12 @@ const getMenuStyle = (buttonRect) => {
   }
   const buttonCenterX = (buttonRect.left + buttonRect.right) / 2
   let halign
-  if (buttonCenterX > (window.innerWidth * 2) / 3) { // NOSONAR, third of a page width
+  if (buttonCenterX > (window.innerWidth * 2) / 3) {
+    // NOSONAR, third of a page width
     style.right = `${window.innerWidth - buttonRect.right}px`
     halign = 'right'
-  } else if (buttonCenterX < window.innerWidth / 3) { // NOSONAR, third of a page width
+  } else if (buttonCenterX < window.innerWidth / 3) {
+    // NOSONAR, third of a page width
     style.left = `${buttonRect.left}px`
     halign = 'left'
   } else {
@@ -109,13 +111,18 @@ const getMenuStyle = (buttonRect) => {
  * @param {MenuItemDefinition} item  - The item being activated.
  * @param {ActivateContext}    ctx   - Dependencies: { buttonConfig, evaluateProp, pluginId, id }.
  */
-const activateItem = (event, item, { buttonConfig, evaluateProp, pluginId, id }) => {
+const activateItem = (
+  event,
+  item,
+  { buttonConfig, evaluateProp, pluginId, id }
+) => {
   const menuItemConfig = buttonConfig[item.id]
   if (typeof menuItemConfig?.onClick === 'function') {
     // The registry types onClick for a button or a menu item, but here it is always given the event that
     // activated the item, which can be a key press, and the context.
-    /** @type {RegisteredItemClickHandler} */ (menuItemConfig.onClick)(
-      event, evaluateProp((/** @type {CallbackContext} */ ctx) => ctx, pluginId)
+    ;/** @type {RegisteredItemClickHandler} */ (menuItemConfig.onClick)(
+      event,
+      evaluateProp((/** @type {CallbackContext} */ ctx) => ctx, pluginId)
     )
   } else if (typeof item.onClick === 'function') {
     // MenuItemDefinition types this as a MouseEvent, but a key press passes its KeyboardEvent
@@ -124,7 +131,9 @@ const activateItem = (event, item, { buttonConfig, evaluateProp, pluginId, id })
     // No action
   }
   if (event.nativeEvent instanceof KeyboardEvent) {
-    const menuItemEl = document.getElementById(`${id}-${stringToKebab(item.id)}`)
+    const menuItemEl = document.getElementById(
+      `${id}-${stringToKebab(item.id)}`
+    )
     if (menuItemEl) {
       const click = /** @type {KeyboardActivationClick} */ (
         new MouseEvent('click', { bubbles: true, cancelable: true })
@@ -209,7 +218,11 @@ const MODAL_DIALOG_SELECTOR = '[role="dialog"][aria-modal="true"]'
 const focusAdjacentTabStop = (instigator, isShiftTab, fallbackEl) => {
   const anchor = instigator ?? fallbackEl
   const root = anchor.closest?.(MODAL_DIALOG_SELECTOR) ?? document
-  const nextStop = findTabStop({ el: anchor, direction: isShiftTab ? 'prev' : 'next', root })
+  const nextStop = findTabStop({
+    el: anchor,
+    direction: isShiftTab ? 'prev' : 'next',
+    root
+  })
   nextStop?.focus()
 }
 
@@ -217,13 +230,35 @@ const focusAdjacentTabStop = (instigator, isShiftTab, fallbackEl) => {
  * @param {ReactKeyboardEvent<HTMLElement>} event
  * @param {MenuActionContext} ctx
  */
-const handleMenuEnter = (event, { items, index, disabledButtons, activateCtx, instigator, dispatch, viewportRef, setIsOpen }) => {
+const handleMenuEnter = (
+  event,
+  {
+    items,
+    index,
+    disabledButtons,
+    activateCtx,
+    instigator,
+    dispatch,
+    viewportRef,
+    setIsOpen
+  }
+) => {
   event.preventDefault()
   const item = items[index]
   if (item && !disabledButtons.has(item.id)) {
-    const { panelId, keepFocus } = resolveItemFocus(item, activateCtx.buttonConfig)
+    const { panelId, keepFocus } = resolveItemFocus(
+      item,
+      activateCtx.buttonConfig
+    )
     if (panelId) {
-      dispatch({ type: 'OPEN_PANEL', payload: { panelId, props: { triggeringElement: instigator }, ...(keepFocus && { focusOnOpen: false }) } })
+      dispatch({
+        type: 'OPEN_PANEL',
+        payload: {
+          panelId,
+          props: { triggeringElement: instigator },
+          ...(keepFocus && { focusOnOpen: false })
+        }
+      })
       setIsOpen(false)
       return
     }
@@ -242,15 +277,37 @@ const handleMenuEnter = (event, { items, index, disabledButtons, activateCtx, in
  * @param {ReactKeyboardEvent<HTMLElement>} event
  * @param {MenuActionContext} ctx
  */
-const handleMenuSpace = (event, { items, index, disabledButtons, activateCtx, instigator, dispatch, viewportRef, setIsOpen }) => {
+const handleMenuSpace = (
+  event,
+  {
+    items,
+    index,
+    disabledButtons,
+    activateCtx,
+    instigator,
+    dispatch,
+    viewportRef,
+    setIsOpen
+  }
+) => {
   event.preventDefault()
   const item = items[index]
   if (!item || disabledButtons.has(item.id)) {
     return
   }
-  const { panelId, keepFocus } = resolveItemFocus(item, activateCtx.buttonConfig)
+  const { panelId, keepFocus } = resolveItemFocus(
+    item,
+    activateCtx.buttonConfig
+  )
   if (panelId) {
-    dispatch({ type: 'OPEN_PANEL', payload: { panelId, props: { triggeringElement: instigator }, ...(keepFocus && { focusOnOpen: false }) } })
+    dispatch({
+      type: 'OPEN_PANEL',
+      payload: {
+        panelId,
+        props: { triggeringElement: instigator },
+        ...(keepFocus && { focusOnOpen: false })
+      }
+    })
     setIsOpen(false)
     return
   }
@@ -283,7 +340,18 @@ const handleMenuSpace = (event, { items, index, disabledButtons, activateCtx, in
  * @param {RefObject<HTMLElement | null>} params.viewportRef - Ref to the map viewport element.
  * @returns {(event: ReactKeyboardEvent<HTMLElement>) => void} onKeyDown handler for the menu element.
  */
-const createMenuKeyDownHandler = ({ items, visibleIndices, index, setIndex, disabledButtons, instigator, setIsOpen, activateCtx, dispatch, viewportRef }) => {
+const createMenuKeyDownHandler = ({
+  items,
+  visibleIndices,
+  index,
+  setIndex,
+  disabledButtons,
+  instigator,
+  setIsOpen,
+  activateCtx,
+  dispatch,
+  viewportRef
+}) => {
   /** @param {ReactKeyboardEvent<HTMLElement>} event */
   const closeAndFocus = (event) => {
     event.preventDefault()
@@ -310,7 +378,16 @@ const createMenuKeyDownHandler = ({ items, visibleIndices, index, setIndex, disa
     setIndex(visibleIndices[nextPos])
   }
 
-  const actionCtx = { items, index, disabledButtons, activateCtx, instigator, dispatch, viewportRef, setIsOpen }
+  const actionCtx = {
+    items,
+    index,
+    disabledButtons,
+    activateCtx,
+    instigator,
+    dispatch,
+    viewportRef,
+    setIsOpen
+  }
 
   return (/** @type {ReactKeyboardEvent<HTMLElement>} */ event) => {
     if (['Escape', 'Esc'].includes(event.key)) {
@@ -371,8 +448,22 @@ const createMenuKeyDownHandler = ({ items, visibleIndices, index, setIndex, disa
  *             menuStyle: CSSProperties, menuDirection: string, menuHAlign?: string }}
  */
 export const usePopupMenu = ({
-  items, hiddenButtons, startIndex, startPos, instigator, instigatorKey,
-  buttonRefs, buttonConfig, disabledButtons, pluginId, evaluateProp, id, menuRef, setIsOpen, buttonRect, isOpen
+  items,
+  hiddenButtons,
+  startIndex,
+  startPos,
+  instigator,
+  instigatorKey,
+  buttonRefs,
+  buttonConfig,
+  disabledButtons,
+  pluginId,
+  evaluateProp,
+  id,
+  menuRef,
+  setIsOpen,
+  buttonRect,
+  isOpen
 }) => {
   const { dispatch, layoutRefs, interfaceType } = useApp()
   const viewportRef = layoutRefs.viewportRef
@@ -388,19 +479,34 @@ export const usePopupMenu = ({
     return visible
   }, [items, hiddenButtons])
 
-  const [index, setIndex] = useState(() => resolveInitialIndex(startIndex, startPos, visibleIndices))
+  const [index, setIndex] = useState(() =>
+    resolveInitialIndex(startIndex, startPos, visibleIndices)
+  )
 
   const activateCtx = { buttonConfig, evaluateProp, pluginId, id }
 
   const handleMenuKeyDown = createMenuKeyDownHandler({
-    items, visibleIndices, index, setIndex, disabledButtons, instigator, setIsOpen, activateCtx, dispatch, viewportRef
+    items,
+    visibleIndices,
+    index,
+    setIndex,
+    disabledButtons,
+    instigator,
+    setIsOpen,
+    activateCtx,
+    dispatch,
+    viewportRef
   })
 
   /** @param {Event} event */
   const handleOutside = (event) => {
     // focusin and pointerdown targets are always nodes
-    if (menuRef.current?.contains(/** @type {Node | null} */ (event.target)) ||
-      buttonRefs.current[instigatorKey]?.contains(/** @type {Node | null} */ (event.target))) {
+    if (
+      menuRef.current?.contains(/** @type {Node | null} */ (event.target)) ||
+      buttonRefs.current[instigatorKey]?.contains(
+        /** @type {Node | null} */ (event.target)
+      )
+    ) {
       return
     }
     setIsOpen(false)
@@ -411,13 +517,23 @@ export const usePopupMenu = ({
    * @param {MenuItemDefinition} item
    */
   const handleItemClick = (event, item) => {
-    if (/** @type {KeyboardActivationClick} */ (event.nativeEvent)._fromKeyboardActivation ||
-      disabledButtons.has(item.id)) {
+    if (
+      /** @type {KeyboardActivationClick} */ (event.nativeEvent)
+        ._fromKeyboardActivation ||
+      disabledButtons.has(item.id)
+    ) {
       return
     }
     const { panelId, keepFocus } = resolveItemFocus(item, buttonConfig)
     if (panelId) {
-      dispatch({ type: 'OPEN_PANEL', payload: { panelId, props: { triggeringElement: instigator }, ...(keepFocus && { focusOnOpen: false }) } })
+      dispatch({
+        type: 'OPEN_PANEL',
+        payload: {
+          panelId,
+          props: { triggeringElement: instigator },
+          ...(keepFocus && { focusOnOpen: false })
+        }
+      })
       setIsOpen(false)
       return
     }
@@ -450,6 +566,17 @@ export const usePopupMenu = ({
     }
   }, [isOpen])
 
-  const { style: menuStyle, direction: menuDirection, halign: menuHAlign } = getMenuStyle(buttonRect)
-  return { index, handleMenuKeyDown, handleItemClick, menuStyle, menuDirection, menuHAlign }
+  const {
+    style: menuStyle,
+    direction: menuDirection,
+    halign: menuHAlign
+  } = getMenuStyle(buttonRect)
+  return {
+    index,
+    handleMenuKeyDown,
+    handleItemClick,
+    menuStyle,
+    menuDirection,
+    menuHAlign
+  }
 }

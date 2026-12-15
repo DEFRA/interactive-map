@@ -27,7 +27,9 @@ Options are passed to the factory function when creating the plugin.
 ---
 
 <!-- jsdoc property SearchPluginOptions.osNamesURL -->
+
 ### `osNamesURL`
+
 **Type:** `string`
 
 URL for the OS Names API, with a `{query}` placeholder. When provided, it's the primary search source.
@@ -35,14 +37,17 @@ URL for the OS Names API, with a `{query}` placeholder. When provided, it's the 
 
 ```js
 searchPlugin({
-  osNamesURL: 'https://api.os.uk/search/names/v1/find?query={query}&key=YOUR_KEY'
+  osNamesURL:
+    'https://api.os.uk/search/names/v1/find?query={query}&key=YOUR_KEY'
 })
 ```
 
 ---
 
 <!-- jsdoc property SearchPluginOptions.transformRequest -->
+
 ### `transformRequest`
+
 **Type:** `(request: SearchRequestConfig, query: string) => SearchRequestConfig | Promise<SearchRequestConfig>`
 
 Called before each search request that isn't built by a dataset's [`buildRequest`](#buildrequest). Use it to add authentication headers or modify the request.
@@ -65,7 +70,9 @@ searchPlugin({
 ---
 
 <!-- jsdoc property SearchPluginOptions.regions -->
+
 ### `regions`
+
 **Type:** `string[]`
 **Default:** `['england', 'scotland', 'wales']`
 
@@ -81,7 +88,9 @@ searchPlugin({
 ---
 
 <!-- jsdoc property SearchPluginOptions.customDatasets -->
+
 ### `customDatasets`
+
 **Type:** `CustomDataset[]`
 
 Custom search sources to extend or replace the built-in OS Names search. Each defines how to fetch and parse results for a particular type of query.
@@ -98,7 +107,9 @@ searchPlugin({
 ---
 
 <!-- jsdoc property SearchPluginOptions.showMarker -->
+
 ### `showMarker`
+
 **Type:** `boolean`
 **Default:** `true`
 
@@ -108,7 +119,9 @@ Whether to place a marker on the map when a search result is selected.
 ---
 
 <!-- jsdoc property SearchPluginOptions.marker -->
+
 ### `marker`
+
 **Type:** `MarkerOptions`
 
 Appearance of the marker placed when a search result is selected. When not set, the marker inherits from the constructor's `symbolDefaults`.
@@ -129,7 +142,9 @@ searchPlugin({
 ---
 
 <!-- jsdoc property SearchPluginOptions.width -->
+
 ### `width`
+
 **Type:** `string`
 
 CSS width of the search input on tablet and desktop, for example `'300px'`.
@@ -138,7 +153,9 @@ CSS width of the search input on tablet and desktop, for example `'300px'`.
 ---
 
 <!-- jsdoc property SearchPluginOptions.placeholder -->
+
 ### `placeholder`
+
 **Type:** `string`
 **Default:** `'Search'`
 
@@ -154,7 +171,9 @@ searchPlugin({
 ---
 
 <!-- jsdoc property SearchPluginOptions.expanded -->
+
 ### `expanded`
+
 **Type:** `boolean`
 **Default:** `false`
 
@@ -167,7 +186,9 @@ When `true`, the search input is always shown and there's no open button.
 ---
 
 <!-- jsdoc property SearchPluginOptions.minSearchLength -->
+
 ### `minSearchLength`
+
 **Type:** `number`
 **Default:** `3`
 
@@ -183,7 +204,9 @@ searchPlugin({
 ---
 
 <!-- jsdoc property SearchPluginOptions.maxSuggestions -->
+
 ### `maxSuggestions`
+
 **Type:** `number`
 **Default:** `8`
 
@@ -199,7 +222,9 @@ searchPlugin({
 ---
 
 <!-- jsdoc property SearchPluginOptions.noResultsMessage -->
+
 ### `noResultsMessage`
+
 **Type:** `string`
 **Default:** `'No results available'`
 
@@ -215,7 +240,9 @@ searchPlugin({
 ---
 
 <!-- jsdoc property SearchPluginOptions.searchErrorMessage -->
+
 ### `searchErrorMessage`
+
 **Type:** `string`
 **Default:** `'Sorry, there was a problem with search'`
 
@@ -231,7 +258,9 @@ searchPlugin({
 ---
 
 <!-- jsdoc property SearchPluginOptions.manifest -->
+
 ### `manifest`
+
 **Type:** `Partial<PluginManifest>`
 
 Overrides for the plugin's buttons, panels and controls, matched by `id`. See [`PluginDescriptor.manifest`](./plugin-descriptor.md#manifest).
@@ -251,14 +280,16 @@ const gridRefDataset = {
     url: `https://api.example.com/gridref?q=${encodeURIComponent(query)}`,
     options: { method: 'GET' }
   }),
-  parseResults: (json, query) => [{
-    id: query,
-    text: query,
-    marked: `<mark>${query}</mark> (Grid reference)`,
-    point: [json.lon, json.lat],
-    bounds: [json.minLon, json.minLat, json.maxLon, json.maxLat],
-    type: 'gridref'
-  }]
+  parseResults: (json, query) => [
+    {
+      id: query,
+      text: query,
+      marked: `<mark>${query}</mark> (Grid reference)`,
+      point: [json.lon, json.lat],
+      bounds: [json.minLon, json.minLat, json.maxLon, json.maxLat],
+      type: 'gridref'
+    }
+  ]
 }
 
 searchPlugin({
@@ -271,7 +302,9 @@ searchPlugin({
 ---
 
 <!-- jsdoc property CustomDataset.name level=4 -->
+
 #### `name`
+
 **Type:** `string`
 **Required**
 
@@ -281,7 +314,9 @@ Unique identifier for the dataset. Included as the `type` property in the `searc
 ---
 
 <!-- jsdoc property CustomDataset.buildRequest level=4 -->
+
 #### `buildRequest`
+
 **Type:** `(query: string) => SearchRequestConfig | Request`
 
 Builds the request for a query. If omitted, `urlTemplate` is used instead.
@@ -299,7 +334,9 @@ buildRequest: (query) => ({
 ---
 
 <!-- jsdoc property CustomDataset.urlTemplate level=4 -->
+
 #### `urlTemplate`
+
 **Type:** `string`
 
 URL template with a `{query}` placeholder. A simpler alternative to `buildRequest` for GET requests.
@@ -312,7 +349,9 @@ urlTemplate: 'https://api.example.com/search?q={query}'
 ---
 
 <!-- jsdoc property CustomDataset.parseResults level=4 -->
+
 #### `parseResults`
+
 **Type:** `(json: unknown, query: string) => SearchSuggestion[]`
 **Required**
 
@@ -322,14 +361,16 @@ Turns the parsed JSON response into suggestions. Return an empty array if there 
 Each `SearchSuggestion` must have:
 
 <!-- jsdoc table SearchSuggestion -->
-| Property | Type | Description |
-|----------|------|-------------|
-| `id` | `string` | **Required.** Unique identifier for the suggestion |
-| `text` | `string` | **Required.** Display text shown in the autocomplete list |
-| `marked` | `string` | Label text with query terms wrapped in `<mark>` tags. Any other markup is shown as text. If omitted, the suggestion label is blank |
-| `point` | `[number, number]` | **Required.** Centre coordinate for placing a marker |
-| `bounds` | `[number, number, number, number]` | **Required.** Bounding box to fit the map to when selected, as `[minX, minY, maxX, maxY]` |
-| `type` | `string` | Value included in the `search:match` payload to identify the source dataset |
+
+| Property | Type                               | Description                                                                                                                        |
+| -------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `id`     | `string`                           | **Required.** Unique identifier for the suggestion                                                                                 |
+| `text`   | `string`                           | **Required.** Display text shown in the autocomplete list                                                                          |
+| `marked` | `string`                           | Label text with query terms wrapped in `<mark>` tags. Any other markup is shown as text. If omitted, the suggestion label is blank |
+| `point`  | `[number, number]`                 | **Required.** Centre coordinate for placing a marker                                                                               |
+| `bounds` | `[number, number, number, number]` | **Required.** Bounding box to fit the map to when selected, as `[minX, minY, maxX, maxY]`                                          |
+| `type`   | `string`                           | Value included in the `search:match` payload to identify the source dataset                                                        |
+
 <!-- /jsdoc -->
 
 Any additional properties on the suggestion object are passed through in the `search:match` event payload.
@@ -337,7 +378,9 @@ Any additional properties on the suggestion object are passed through in the `se
 ---
 
 <!-- jsdoc property CustomDataset.includeRegex level=4 -->
+
 #### `includeRegex`
+
 **Type:** `RegExp`
 
 When set, the dataset is only queried when the input matches this pattern. Useful for datasets that only apply to specific input formats (e.g. grid references, parcel IDs).
@@ -346,7 +389,9 @@ When set, the dataset is only queried when the input matches this pattern. Usefu
 ---
 
 <!-- jsdoc property CustomDataset.excludeRegex level=4 -->
+
 #### `excludeRegex`
+
 **Type:** `RegExp`
 
 When set, the dataset is skipped when the input matches this pattern.
@@ -355,7 +400,9 @@ When set, the dataset is skipped when the input matches this pattern.
 ---
 
 <!-- jsdoc property CustomDataset.exclusive level=4 -->
+
 #### `exclusive`
+
 **Type:** `boolean`
 
 When `true`, if this dataset returns results no other datasets are queried. Useful for high-confidence lookups where you want to suppress the OS Names fallback.
@@ -403,7 +450,10 @@ The full suggestion object returned by the dataset's `parseResults` function, pl
 ```js
 interactiveMap.on('search:match', (event) => {
   if (event.type === 'parcel') {
-    interactPlugin.selectFeature({ featureId: event.properties.id, layerId: 'parcels' })
+    interactPlugin.selectFeature({
+      featureId: event.properties.id,
+      layerId: 'parcels'
+    })
   }
 })
 ```

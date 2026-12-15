@@ -70,7 +70,9 @@ export const setupHoverCursor = (map, layerIds, prevHandler) => {
   /** @type {PointerMoveHandler} */
   const handler = (e) => {
     // A pointermove event's original event is a PointerEvent
-    if (/** @type {PointerEvent} */ (e.originalEvent)?.pointerType !== 'mouse') {
+    if (
+      /** @type {PointerEvent} */ (e.originalEvent)?.pointerType !== 'mouse'
+    ) {
       return
     }
     const pixel = e.pixel

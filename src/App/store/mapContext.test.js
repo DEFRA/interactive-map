@@ -7,9 +7,7 @@ describe('useMap', () => {
     const contextValue = { mapInstance: {} }
 
     const wrapper = ({ children }) => (
-      <MapContext.Provider value={contextValue}>
-        {children}
-      </MapContext.Provider>
+      <MapContext.Provider value={contextValue}>{children}</MapContext.Provider>
     )
 
     const { result } = renderHook(() => useMap(), { wrapper })

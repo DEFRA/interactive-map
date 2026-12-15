@@ -12,7 +12,7 @@ import { siblingDrawLayerId } from './drawLayerBuckets.js'
  */
 const expandDrawLayerSiblings = (layerIds) => {
   const expanded = new Set(layerIds)
-  layerIds.forEach(id => {
+  layerIds.forEach((id) => {
     const sibling = siblingDrawLayerId(id)
     if (sibling) {
       expanded.add(sibling)
@@ -74,7 +74,9 @@ export const setupHoverCursor = (map, layerIds, prevHandler) => {
 
   /** @param {MapMouseEvent} e */
   const handler = (e) => {
-    const existingLayers = expandDrawLayerSiblings(layerIds).filter(id => map.getLayer(id))
+    const existingLayers = expandDrawLayerSiblings(layerIds).filter((id) =>
+      map.getLayer(id)
+    )
     if (existingLayers.length === 0) {
       canvas.style.cursor = ''
       return
@@ -83,10 +85,17 @@ export const setupHoverCursor = (map, layerIds, prevHandler) => {
     const { lineLayers, otherLayers } = splitLayers(map, existingLayers)
     const { x, y } = e.point
     /** @type {[PointLike, PointLike]} */
-    const bbox = [[x - 10, y - 10], [x + 10, y + 10]]
-    const lineHit = lineLayers.length > 0 && map.queryRenderedFeatures(bbox, { layers: lineLayers }).length > 0
-    const otherHit = otherLayers.length > 0 && map.queryRenderedFeatures(e.point, { layers: otherLayers }).length > 0
-    canvas.style.cursor = (lineHit || otherHit) ? 'pointer' : ''
+    const bbox = [
+      [x - 10, y - 10],
+      [x + 10, y + 10]
+    ]
+    const lineHit =
+      lineLayers.length > 0 &&
+      map.queryRenderedFeatures(bbox, { layers: lineLayers }).length > 0
+    const otherHit =
+      otherLayers.length > 0 &&
+      map.queryRenderedFeatures(e.point, { layers: otherLayers }).length > 0
+    canvas.style.cursor = lineHit || otherHit ? 'pointer' : ''
   }
 
   map.on('mousemove', handler)

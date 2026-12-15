@@ -9,6 +9,9 @@
  * @param {Object} symbolDefinition - The entry to remove.
  * @param {string} symbolDefinition.id - ID of the entry to remove. Its other properties are ignored.
  */
-export const removeSymbol = ({ pluginState: { dispatch } }, symbolDefinition) => {
+export const removeSymbol = (
+  { pluginState: { dispatch } },
+  symbolDefinition
+) => {
   dispatch({ type: 'REMOVE_KEY_SYMBOL', payload: symbolDefinition })
 }

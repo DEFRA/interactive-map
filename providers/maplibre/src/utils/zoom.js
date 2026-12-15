@@ -25,6 +25,7 @@ export const getZoomOffset = (crs, zoomAlignment = ZOOM_ALIGNMENT.UK) => {
   if (crs !== BNG_CRS) {
     return 0
   }
-  const resolution = ZOOM_0_RESOLUTIONS[zoomAlignment] ?? ZOOM_0_RESOLUTIONS[ZOOM_ALIGNMENT.UK]
+  const resolution =
+    ZOOM_0_RESOLUTIONS[zoomAlignment] ?? ZOOM_0_RESOLUTIONS[ZOOM_ALIGNMENT.UK]
   return Math.log2(BNG_RESOLUTION_AT_ZOOM_0 / resolution)
 }

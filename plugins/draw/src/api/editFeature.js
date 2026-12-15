@@ -1,4 +1,7 @@
-import { startCheckSession, getCommitChecks } from '../validation/commitChecks.js'
+import {
+  startCheckSession,
+  getCommitChecks
+} from '../validation/commitChecks.js'
 
 /**
  * @import { DrawSessionOptions } from '../index.js'
@@ -14,7 +17,19 @@ import { startCheckSession, getCommitChecks } from '../validation/commitChecks.j
  * @param {DrawSessionOptions} [options] - Snap layers and geometry callbacks to use instead of the plugin-level ones for this session.
  * @returns {boolean} `false`, without doing anything, if the feature doesn't exist or the plugin isn't ready. Check it before assuming the edit session started.
  */
-export const editFeature = ({ appState, appConfig, mapState, pluginConfig, pluginState, mapProvider, services }, featureId, options = {}) => {
+export const editFeature = (
+  {
+    appState,
+    appConfig,
+    mapState,
+    pluginConfig,
+    pluginState,
+    mapProvider,
+    services
+  },
+  featureId,
+  options = {}
+) => {
   const { dispatch } = pluginState
   const { draw } = mapProvider
   const { eventBus } = services
@@ -33,14 +48,28 @@ export const editFeature = ({ appState, appConfig, mapState, pluginConfig, plugi
   // A Point has no ring of vertices to edit — edit_point relocates the single coordinate
   // instead of edit_vertex's ring-of-vertices machinery.
   /** @type {Record<string, string | undefined>} */
-  const editModeMap = { LineString: 'edit_line', Polygon: 'edit_polygon', Point: 'edit_point' }
-  const mode = existingFeature.geometry.type === 'Point' ? 'edit_point' : 'edit_vertex'
-  eventBus.emit('draw:editstart', { mode: editModeMap[existingFeature.geometry.type], featureId })
+  const editModeMap = {
+    LineString: 'edit_line',
+    Polygon: 'edit_polygon',
+    Point: 'edit_point'
+  }
+  const mode =
+    existingFeature.geometry.type === 'Point' ? 'edit_point' : 'edit_vertex'
+  eventBus.emit('draw:editstart', {
+    mode: editModeMap[existingFeature.geometry.type],
+    featureId
+  })
 
-  const snapLayers = options.snapLayers === undefined ? (pluginConfig.snapLayers ?? null) : options.snapLayers
+  const snapLayers =
+    options.snapLayers === undefined
+      ? (pluginConfig.snapLayers ?? null)
+      : options.snapLayers
   draw.setSnapLayers(snapLayers)
   // Cast: with no snap layers, the comparison is with undefined, which gives false
-  dispatch({ type: 'SET_HAS_SNAP_LAYERS', payload: /** @type {number} */ (snapLayers?.length) > 0 })
+  dispatch({
+    type: 'SET_HAS_SNAP_LAYERS',
+    payload: /** @type {number} */ (snapLayers?.length) > 0
+  })
 
   draw.changeMode(mode, {
     container: appState.layoutRefs.viewportRef.current,
@@ -65,9 +94,13 @@ export const editFeature = ({ appState, appConfig, mapState, pluginConfig, plugi
   // already invalid feature opens dashed and cannot be "finished" until fixed. events.js
   // applies the result once it settles (straight away unless onGeometryChange is async).
   // Cast: the feature was found above, and entering edit mode keeps it
-  getCommitChecks(draw).run(/** @type {CommitCheckRun} */ ({
-    feature, context: { phase: 'edit-start', mode }, consumerCheck: draw._commitValidator
-  }))
+  getCommitChecks(draw).run(
+    /** @type {CommitCheckRun} */ ({
+      feature,
+      context: { phase: 'edit-start', mode },
+      consumerCheck: draw._commitValidator
+    })
+  )
 
   return true
 }

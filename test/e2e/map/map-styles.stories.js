@@ -29,7 +29,9 @@ const MAP_STYLES = [
  * replaced with `saved`.
  */
 const mountMapWithStyles = ({ saved = {} } = {}) => {
-  const container = mountMap({ plugins: [createMapStylesPlugin({ mapStyles: MAP_STYLES })] })
+  const container = mountMap({
+    plugins: [createMapStylesPlugin({ mapStyles: MAP_STYLES })]
+  })
   for (const key of ['mapStyleId', 'mapSize']) {
     const storageKey = `${container.id}:${key}`
     if (saved[key]) {
@@ -48,25 +50,30 @@ export default {
 
 // Every map:stylechange payload the map emits until the style with this id has loaded. Both are
 // emitted in the same style.load dispatch, so a duplicate would already be in the list.
-const styleChangesUntil = (map, mapStyleId) => new Promise(resolve => {
-  const payloads = []
-  const handler = (payload) => {
-    payloads.push(payload)
-    if (payload?.mapStyleId === mapStyleId) {
-      queueMicrotask(() => {
-        map.off(EVENTS.MAP_STYLE_CHANGE, handler)
-        resolve(payloads)
-      })
+const styleChangesUntil = (map, mapStyleId) =>
+  new Promise((resolve) => {
+    const payloads = []
+    const handler = (payload) => {
+      payloads.push(payload)
+      if (payload?.mapStyleId === mapStyleId) {
+        queueMicrotask(() => {
+          map.off(EVENTS.MAP_STYLE_CHANGE, handler)
+          resolve(payloads)
+        })
+      }
     }
-  }
-  map.on(EVENTS.MAP_STYLE_CHANGE, handler)
-})
+    map.on(EVENTS.MAP_STYLE_CHANGE, handler)
+  })
 
 // Opens the panel and waits for focus to move into it: it handles Escape only from inside
 const openPanel = async (canvas) => {
   await userEvent.click(canvas.getByRole('button', { name: 'Styles' }))
   const panel = await canvas.findByRole('dialog', { name: 'Map styles' })
-  await waitFor(() => expect(panel).toContainElement(/** @type {HTMLElement} */ (document.activeElement)))
+  await waitFor(() =>
+    expect(panel).toContainElement(
+      /** @type {HTMLElement} */ (document.activeElement)
+    )
+  )
   return panel
 }
 
@@ -77,40 +84,74 @@ export const ChooseAStyle = {
     let panel
 
     await step('The map starts on the first style', async () => {
-      await expect(map.engineMap.getStyle().name).not.toBe('Engine package check')
-      await waitFor(() => expect(localStorage.getItem(`${map.id}:mapStyleId`)).toBe('base'))
+      await expect(map.engineMap.getStyle().name).not.toBe(
+        'Engine package check'
+      )
+      await waitFor(() =>
+        expect(localStorage.getItem(`${map.id}:mapStyleId`)).toBe('base')
+      )
     })
 
-    await step('Styles opens a panel offering each style that has a url', async () => {
-      panel = within(await openPanel(canvas))
-      await expect(panel.getByRole('button', { name: 'Base map' })).toHaveAttribute('aria-pressed', 'true')
-      await expect(panel.getByRole('button', { name: 'Plain' })).toHaveAttribute('aria-pressed', 'false')
-      await expect(panel.queryByRole('button', { name: 'No url' })).not.toBeInTheDocument()
-    })
+    await step(
+      'Styles opens a panel offering each style that has a url',
+      async () => {
+        panel = within(await openPanel(canvas))
+        await expect(
+          panel.getByRole('button', { name: 'Base map' })
+        ).toHaveAttribute('aria-pressed', 'true')
+        await expect(
+          panel.getByRole('button', { name: 'Plain' })
+        ).toHaveAttribute('aria-pressed', 'false')
+        await expect(
+          panel.queryByRole('button', { name: 'No url' })
+        ).not.toBeInTheDocument()
+      }
+    )
 
-    await step('Choosing a style loads it on the map, announced once with its id', async () => {
-      const changes = styleChangesUntil(map, 'plain')
-      await userEvent.click(panel.getByRole('button', { name: 'Plain' }))
-      await expect(await changes).toEqual([{ mapStyleId: 'plain' }])
-      await expect(map.engineMap.getStyle().name).toBe('Engine package check')
-    })
+    await step(
+      'Choosing a style loads it on the map, announced once with its id',
+      async () => {
+        const changes = styleChangesUntil(map, 'plain')
+        await userEvent.click(panel.getByRole('button', { name: 'Plain' }))
+        await expect(await changes).toEqual([{ mapStyleId: 'plain' }])
+        await expect(map.engineMap.getStyle().name).toBe('Engine package check')
+      }
+    )
 
-    await step('The panel shows it as chosen, and the map shows its attribution', async () => {
-      await waitFor(() => expect(panel.getByRole('button', { name: 'Plain' })).toHaveAttribute('aria-pressed', 'true'))
-      await expect(panel.getByRole('button', { name: 'Base map' })).toHaveAttribute('aria-pressed', 'false')
-      await expect(canvasElement.querySelector('.im-c-attributions')).toHaveTextContent('Plain test style')
-    })
+    await step(
+      'The panel shows it as chosen, and the map shows its attribution',
+      async () => {
+        await waitFor(() =>
+          expect(panel.getByRole('button', { name: 'Plain' })).toHaveAttribute(
+            'aria-pressed',
+            'true'
+          )
+        )
+        await expect(
+          panel.getByRole('button', { name: 'Base map' })
+        ).toHaveAttribute('aria-pressed', 'false')
+        await expect(
+          canvasElement.querySelector('.im-c-attributions')
+        ).toHaveTextContent('Plain test style')
+      }
+    )
 
     await step('The choice is saved', async () => {
-      await waitFor(() => expect(localStorage.getItem(`${map.id}:mapStyleId`)).toBe('plain'))
+      await waitFor(() =>
+        expect(localStorage.getItem(`${map.id}:mapStyleId`)).toBe('plain')
+      )
     })
 
     await step('Choosing the first style again switches back', async () => {
       const changes = styleChangesUntil(map, 'base')
       await userEvent.click(panel.getByRole('button', { name: 'Base map' }))
       await expect(await changes).toEqual([{ mapStyleId: 'base' }])
-      await expect(map.engineMap.getStyle().name).not.toBe('Engine package check')
-      await waitFor(() => expect(localStorage.getItem(`${map.id}:mapStyleId`)).toBe('base'))
+      await expect(map.engineMap.getStyle().name).not.toBe(
+        'Engine package check'
+      )
+      await waitFor(() =>
+        expect(localStorage.getItem(`${map.id}:mapStyleId`)).toBe('base')
+      )
     })
   }
 }
@@ -124,24 +165,41 @@ export const ChooseAMapSize = {
 
     await step('The map starts small', async () => {
       panel = within(await openPanel(canvas))
-      await expect(panel.getByRole('heading', { name: 'Map size' })).toBeVisible()
-      await expect(panel.getByRole('button', { name: 'Small' })).toHaveAttribute('aria-pressed', 'true')
+      await expect(
+        panel.getByRole('heading', { name: 'Map size' })
+      ).toBeVisible()
+      await expect(
+        panel.getByRole('button', { name: 'Small' })
+      ).toHaveAttribute('aria-pressed', 'true')
       await expect(viewport).toHaveClass('im-c-viewport--small')
-      await expect(map.engineMap.getPixelRatio()).toBeCloseTo(window.devicePixelRatio)
+      await expect(map.engineMap.getPixelRatio()).toBeCloseTo(
+        window.devicePixelRatio
+      )
     })
 
     await step('Choosing Large enlarges the map', async () => {
       const changed = once(map, EVENTS.MAP_SIZE_CHANGE)
       await userEvent.click(panel.getByRole('button', { name: 'Large' }))
       await expect(await changed).toEqual({ mapSize: 'large' })
-      await waitFor(() => expect(panel.getByRole('button', { name: 'Large' })).toHaveAttribute('aria-pressed', 'true'))
-      await expect(panel.getByRole('button', { name: 'Small' })).toHaveAttribute('aria-pressed', 'false')
+      await waitFor(() =>
+        expect(panel.getByRole('button', { name: 'Large' })).toHaveAttribute(
+          'aria-pressed',
+          'true'
+        )
+      )
+      await expect(
+        panel.getByRole('button', { name: 'Small' })
+      ).toHaveAttribute('aria-pressed', 'false')
       await expect(viewport).toHaveClass('im-c-viewport--large')
-      await expect(map.engineMap.getPixelRatio()).toBeCloseTo(window.devicePixelRatio * 2)
+      await expect(map.engineMap.getPixelRatio()).toBeCloseTo(
+        window.devicePixelRatio * 2
+      )
     })
 
     await step('The choice is saved', async () => {
-      await waitFor(() => expect(localStorage.getItem(`${map.id}:mapSize`)).toBe('large'))
+      await waitFor(() =>
+        expect(localStorage.getItem(`${map.id}:mapSize`)).toBe('large')
+      )
     })
 
     await step('Choosing Medium makes it medium', async () => {
@@ -149,7 +207,9 @@ export const ChooseAMapSize = {
       await userEvent.click(panel.getByRole('button', { name: 'Medium' }))
       await expect(await changed).toEqual({ mapSize: 'medium' })
       await waitFor(() => expect(viewport).toHaveClass('im-c-viewport--medium'))
-      await expect(map.engineMap.getPixelRatio()).toBeCloseTo(window.devicePixelRatio * 1.5)
+      await expect(map.engineMap.getPixelRatio()).toBeCloseTo(
+        window.devicePixelRatio * 1.5
+      )
     })
   }
 }
@@ -162,7 +222,11 @@ export const ClosePanel = {
 
     await openPanel(canvas)
     await userEvent.keyboard('{Escape}')
-    await waitFor(() => expect(canvas.queryByRole('dialog', { name: 'Map styles' })).not.toBeInTheDocument())
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole('dialog', { name: 'Map styles' })
+      ).not.toBeInTheDocument()
+    )
     await waitFor(() => expect(toggle).toHaveFocus())
   }
 }
@@ -174,15 +238,25 @@ export const RestoresSavedChoice = {
     const canvas = within(canvasElement)
 
     await step('The map opens on the saved style and size', async () => {
-      await waitFor(() => expect(map.engineMap.getStyle().name).toBe('Engine package check'))
-      await expect(canvasElement.querySelector('.im-c-viewport')).toHaveClass('im-c-viewport--medium')
-      await expect(map.engineMap.getPixelRatio()).toBeCloseTo(window.devicePixelRatio * 1.5)
+      await waitFor(() =>
+        expect(map.engineMap.getStyle().name).toBe('Engine package check')
+      )
+      await expect(canvasElement.querySelector('.im-c-viewport')).toHaveClass(
+        'im-c-viewport--medium'
+      )
+      await expect(map.engineMap.getPixelRatio()).toBeCloseTo(
+        window.devicePixelRatio * 1.5
+      )
     })
 
     await step('The panel shows them as chosen', async () => {
       const panel = within(await openPanel(canvas))
-      await expect(panel.getByRole('button', { name: 'Plain' })).toHaveAttribute('aria-pressed', 'true')
-      await expect(panel.getByRole('button', { name: 'Medium' })).toHaveAttribute('aria-pressed', 'true')
+      await expect(
+        panel.getByRole('button', { name: 'Plain' })
+      ).toHaveAttribute('aria-pressed', 'true')
+      await expect(
+        panel.getByRole('button', { name: 'Medium' })
+      ).toHaveAttribute('aria-pressed', 'true')
     })
   }
 }
@@ -194,6 +268,8 @@ export const IgnoresUnknownSavedStyle = {
 
     // A saved style that's no longer offered falls back to the first
     await expect(map.engineMap.getStyle().name).not.toBe('Engine package check')
-    await waitFor(() => expect(localStorage.getItem(`${map.id}:mapStyleId`)).toBe('base'))
+    await waitFor(() =>
+      expect(localStorage.getItem(`${map.id}:mapStyleId`)).toBe('base')
+    )
   }
 }

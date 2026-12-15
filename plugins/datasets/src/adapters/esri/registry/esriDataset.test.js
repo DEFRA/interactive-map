@@ -8,12 +8,18 @@ const MAP_STYLE = { id: 'outdoor' }
 describe('EsriDataset', () => {
   beforeEach(() => {
     datasetRegistry.attachMapStyle(MAP_STYLE)
-    datasetRegistry.attachCreateDataset(def => new EsriDataset(def, datasetRegistry))
+    datasetRegistry.attachCreateDataset(
+      (def) => new EsriDataset(def, datasetRegistry)
+    )
     datasetRegistry.mockExtend({
       // applyLayerPaintProperties
       'esri-bare': { id: 'esri-bare', style: { stroke: null } },
       // esriGroupId — parent owns the id, child inherits it
-      'esri-group': { id: 'esri-group', esriGroupId: 'group-123', sublayerIds: ['esri-child'] },
+      'esri-group': {
+        id: 'esri-group',
+        esriGroupId: 'group-123',
+        sublayerIds: ['esri-child']
+      },
       'esri-child': { id: 'esri-child', parentId: 'esri-group' },
       // useServerStyle
       'esri-server-style': { id: 'esri-server-style', esriUseServerStyle: true }
@@ -45,13 +51,51 @@ describe('EsriDataset', () => {
   describe('sublayers sharing an esriStyleLayerId', () => {
     beforeEach(() => {
       datasetRegistry.mockExtend({
-        'shared-parent': { id: 'shared-parent', visible: true, sublayerIds: ['shared-a', 'shared-b', 'shared-other'] },
-        'shared-a': { id: 'shared-a', parentId: 'shared-parent', visible: false, esriStyleLayerId: 'layer-1', style: { stroke: '#aa0000', fill: '#aa0001' } },
-        'shared-b': { id: 'shared-b', parentId: 'shared-parent', visible: true, esriStyleLayerId: 'layer-1', style: { stroke: '#bb0000', fill: '#bb0001' } },
-        'hidden-parent': { id: 'hidden-parent', visible: true, sublayerIds: ['hidden-a', 'hidden-b'] },
-        'hidden-a': { id: 'hidden-a', parentId: 'hidden-parent', visible: false, esriStyleLayerId: 'layer-3', style: { stroke: '#dd0000' } },
-        'hidden-b': { id: 'hidden-b', parentId: 'hidden-parent', visible: false, esriStyleLayerId: 'layer-3', style: { stroke: '#ee0000' } },
-        'shared-other': { id: 'shared-other', parentId: 'shared-parent', visible: true, esriStyleLayerId: 'layer-2', style: { stroke: '#cc0000', fill: '#cc0001' } }
+        'shared-parent': {
+          id: 'shared-parent',
+          visible: true,
+          sublayerIds: ['shared-a', 'shared-b', 'shared-other']
+        },
+        'shared-a': {
+          id: 'shared-a',
+          parentId: 'shared-parent',
+          visible: false,
+          esriStyleLayerId: 'layer-1',
+          style: { stroke: '#aa0000', fill: '#aa0001' }
+        },
+        'shared-b': {
+          id: 'shared-b',
+          parentId: 'shared-parent',
+          visible: true,
+          esriStyleLayerId: 'layer-1',
+          style: { stroke: '#bb0000', fill: '#bb0001' }
+        },
+        'hidden-parent': {
+          id: 'hidden-parent',
+          visible: true,
+          sublayerIds: ['hidden-a', 'hidden-b']
+        },
+        'hidden-a': {
+          id: 'hidden-a',
+          parentId: 'hidden-parent',
+          visible: false,
+          esriStyleLayerId: 'layer-3',
+          style: { stroke: '#dd0000' }
+        },
+        'hidden-b': {
+          id: 'hidden-b',
+          parentId: 'hidden-parent',
+          visible: false,
+          esriStyleLayerId: 'layer-3',
+          style: { stroke: '#ee0000' }
+        },
+        'shared-other': {
+          id: 'shared-other',
+          parentId: 'shared-parent',
+          visible: true,
+          esriStyleLayerId: 'layer-2',
+          style: { stroke: '#cc0000', fill: '#cc0001' }
+        }
       })
     })
 
@@ -86,7 +130,12 @@ describe('EsriDataset', () => {
   describe('standalone dataset with an esriStyleLayerId', () => {
     beforeEach(() => {
       datasetRegistry.mockExtend({
-        'solo-hidden': { id: 'solo-hidden', visible: false, esriStyleLayerId: 'layer-solo', style: { stroke: '#112233' } }
+        'solo-hidden': {
+          id: 'solo-hidden',
+          visible: false,
+          esriStyleLayerId: 'layer-solo',
+          style: { stroke: '#112233' }
+        }
       })
     })
 
@@ -126,11 +175,15 @@ describe('EsriDataset', () => {
 
   describe('useServerStyle', () => {
     it('returns true when esriUseServerStyle is true', () => {
-      expect(datasetRegistry.getDataset('esri-server-style').useServerStyle).toBe(true)
+      expect(
+        datasetRegistry.getDataset('esri-server-style').useServerStyle
+      ).toBe(true)
     })
 
     it('returns false when esriUseServerStyle is not set', () => {
-      expect(datasetRegistry.getDataset('land-covers-other').useServerStyle).toBe(false)
+      expect(
+        datasetRegistry.getDataset('land-covers-other').useServerStyle
+      ).toBe(false)
     })
   })
 
@@ -150,7 +203,9 @@ describe('EsriDataset', () => {
     })
 
     it('returns false when the visible dataset is excluded from the key', () => {
-      expect(datasetRegistry.getDataset('key-excluded').keyVisibility).toBe(false)
+      expect(datasetRegistry.getDataset('key-excluded').keyVisibility).toBe(
+        false
+      )
     })
 
     it('returns false when the key-visible dataset is hidden', () => {
@@ -167,7 +222,9 @@ describe('EsriDataset', () => {
         'fs-with-renderer': {
           id: 'fs-with-renderer',
           type: 'FeatureService',
-          style: { renderer: { type: 'simple', symbol: { type: 'simple-fill' } } }
+          style: {
+            renderer: { type: 'simple', symbol: { type: 'simple-fill' } }
+          }
         },
         'fs-with-color': {
           id: 'fs-with-color',
@@ -182,22 +239,32 @@ describe('EsriDataset', () => {
             }
           }
         },
-        'non-feature-service': { id: 'non-feature-service', type: 'VectorTileService' }
+        'non-feature-service': {
+          id: 'non-feature-service',
+          type: 'VectorTileService'
+        }
       })
     })
 
     it('returns undefined for non-FeatureService datasets', () => {
-      expect(datasetRegistry.getDataset('non-feature-service').renderer).toBeUndefined()
+      expect(
+        datasetRegistry.getDataset('non-feature-service').renderer
+      ).toBeUndefined()
     })
 
     it('returns undefined for FeatureService dataset with no renderer definition', () => {
-      expect(datasetRegistry.getDataset('fs-no-renderer').renderer).toBeUndefined()
+      expect(
+        datasetRegistry.getDataset('fs-no-renderer').renderer
+      ).toBeUndefined()
     })
 
     it('returns cloned renderer object for dataset with renderer', () => {
       const ds = datasetRegistry.getDataset('fs-with-renderer')
       const renderer = ds.renderer
-      expect(renderer).toEqual({ type: 'simple', symbol: { type: 'simple-fill' } })
+      expect(renderer).toEqual({
+        type: 'simple',
+        symbol: { type: 'simple-fill' }
+      })
     })
 
     it('resolves symbol.color via getValueForStyle', () => {

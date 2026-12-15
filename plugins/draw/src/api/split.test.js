@@ -18,7 +18,10 @@ const makeContext = (overrides = {}) => {
     delete: jest.fn()
   }
   const context = {
-    appState: { layoutRefs: { viewportRef: { current: 'viewport' } }, interfaceType: 'mouse' },
+    appState: {
+      layoutRefs: { viewportRef: { current: 'viewport' } },
+      interfaceType: 'mouse'
+    },
     appConfig: { id: 'app' },
     pluginState: { dispatch },
     mapState: { crossHair: true },
@@ -29,9 +32,13 @@ const makeContext = (overrides = {}) => {
   return { context, dispatch, draw, eventBus }
 }
 
-const handlerFor = (draw, event) => draw.on.mock.calls.find(([name]) => name === event)?.[1]
+const handlerFor = (draw, event) =>
+  draw.on.mock.calls.find(([name]) => name === event)?.[1]
 
-const lineFeature = (coordinates) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates } })
+const lineFeature = (coordinates) => ({
+  type: 'Feature',
+  geometry: { type: 'LineString', coordinates }
+})
 
 beforeEach(() => jest.clearAllMocks())
 
@@ -50,27 +57,45 @@ describe('split', () => {
     expect(typeof draw._previewValidator).toBe('function')
     expect(typeof draw._commitValidator).toBe('function')
     expect(draw.setSnapLayers).toHaveBeenCalledWith(['stroke-inactive.cold'])
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_HAS_SNAP_LAYERS', payload: true })
-    expect(draw.changeMode).toHaveBeenCalledWith('draw_line', expect.objectContaining({
-      container: 'viewport',
-      addVertexButtonId: 'app-draw-add-point',
-      interfaceType: 'mouse',
-      crossHair: true,
-      featureId: '_splitter',
-      properties: { splitter: 'invalid' }
-    }))
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_HAS_SNAP_LAYERS',
+      payload: true
+    })
+    expect(draw.changeMode).toHaveBeenCalledWith(
+      'draw_line',
+      expect.objectContaining({
+        container: 'viewport',
+        addVertexButtonId: 'app-draw-add-point',
+        interfaceType: 'mouse',
+        crossHair: true,
+        featureId: '_splitter',
+        properties: { splitter: 'invalid' }
+      })
+    )
     expect(draw.on).toHaveBeenCalledWith('create', expect.any(Function))
     expect(draw.on).toHaveBeenCalledWith('cancel', expect.any(Function))
-    expect(draw.on).not.toHaveBeenCalledWith('geometrychange', expect.anything())
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_MODE', payload: 'draw_line' })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_ACTION', payload: { name: 'split' } })
+    expect(draw.on).not.toHaveBeenCalledWith(
+      'geometrychange',
+      expect.anything()
+    )
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_MODE',
+      payload: 'draw_line'
+    })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_ACTION',
+      payload: { name: 'split' }
+    })
     expect(draw.changeMode.mock.calls[0][1].getSnapEnabled()).toBe(true)
   })
 
   test('merges option snapLayers with the outline layer', () => {
     const { context, draw } = makeContext()
     split(context, 'poly', { snapLayers: ['extra'] })
-    expect(draw.setSnapLayers).toHaveBeenCalledWith(['stroke-inactive.cold', 'extra'])
+    expect(draw.setSnapLayers).toHaveBeenCalledWith([
+      'stroke-inactive.cold',
+      'extra'
+    ])
   })
 
   test('finalising the line computes a valid split, emits the result, and restores the previous validators', () => {
@@ -96,8 +121,14 @@ describe('split', () => {
     expect(draw.off).toHaveBeenCalledWith('create', onCreate)
     expect(draw.off).toHaveBeenCalledWith('cancel', expect.any(Function))
     expect(splitPolygon).toHaveBeenCalledWith(polygonFeature, geojson)
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_ACTION', payload: { name: 'split', isValid: true } })
-    expect(eventBus.emit).toHaveBeenCalledWith('draw:split', { originalFeatureId: 'poly', featureCollection })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_ACTION',
+      payload: { name: 'split', isValid: true }
+    })
+    expect(eventBus.emit).toHaveBeenCalledWith('draw:split', {
+      originalFeatureId: 'poly',
+      featureCollection
+    })
     expect(draw._commitValidator).toBe(previousValidator)
     expect(draw._previewValidator).toBe(previousPreviewValidator)
     expect(draw._finishValidator).toBe(previousFinishValidator)
@@ -128,7 +159,10 @@ describe('split', () => {
     split(context, 'poly')
     handlerFor(draw, 'create')({ id: 'line' })
 
-    expect(dispatch).toHaveBeenCalledWith({ type: 'SET_ACTION', payload: { name: 'split', isValid: false } })
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'SET_ACTION',
+      payload: { name: 'split', isValid: false }
+    })
     expect(eventBus.emit).not.toHaveBeenCalled()
     expect(draw.delete).toHaveBeenCalledWith('_splitter')
   })
@@ -139,12 +173,22 @@ describe('split', () => {
       split(context, 'poly')
       dispatch.mockClear()
 
-      const result = draw._previewValidator({ feature: lineFeature([[0, 0], [1, 1]]), phase: 'place', mode: 'draw_line', vertexIndex: 1 })
+      const result = draw._previewValidator({
+        feature: lineFeature([
+          [0, 0],
+          [1, 1]
+        ]),
+        phase: 'place',
+        mode: 'draw_line',
+        vertexIndex: 1
+      })
 
       expect(result).toEqual({ valid: true })
       expect(splitPolygon).not.toHaveBeenCalled()
       expect(draw.setDrawingPreviewProperty).not.toHaveBeenCalled()
-      expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'SET_ACTION' }))
+      expect(dispatch).not.toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'SET_ACTION' })
+      )
     })
 
     test('never blocks the whole-feature finish check (phase: create)', () => {
@@ -152,11 +196,20 @@ describe('split', () => {
       split(context, 'poly')
       dispatch.mockClear()
 
-      const result = draw._commitValidator({ feature: lineFeature([[0, 0], [1, 1]]), phase: 'create', mode: 'draw_line' })
+      const result = draw._commitValidator({
+        feature: lineFeature([
+          [0, 0],
+          [1, 1]
+        ]),
+        phase: 'create',
+        mode: 'draw_line'
+      })
 
       expect(result).toEqual({ valid: true })
       expect(splitPolygon).not.toHaveBeenCalled()
-      expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'SET_ACTION' }))
+      expect(dispatch).not.toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'SET_ACTION' })
+      )
     })
 
     test('the live preview (phase: preview) only updates the visual colour, never Done-gating — even with just 1 placed vertex', () => {
@@ -170,11 +223,25 @@ describe('split', () => {
       // 1 placed vertex + the rubber-band cursor. validateDisplayedGeometry only
       // gates the built-in rules by numVertices, not a caller's own rule, so this
       // must still reach the validator (numVertices: 1, below MIN_VERTICES.LineString).
-      const feature = lineFeature([[0, 0], [1, 1]])
-      const result = draw._previewValidator({ feature, phase: 'preview', mode: 'draw_line', numVertices: 1 })
+      const feature = lineFeature([
+        [0, 0],
+        [1, 1]
+      ])
+      const result = draw._previewValidator({
+        feature,
+        phase: 'preview',
+        mode: 'draw_line',
+        numVertices: 1
+      })
 
-      expect(splitPolygon).toHaveBeenCalledWith(polygonFeature, { id: '_splitter', geometry: feature.geometry })
-      expect(draw.setDrawingPreviewProperty).toHaveBeenCalledWith('splitter', 'valid')
+      expect(splitPolygon).toHaveBeenCalledWith(polygonFeature, {
+        id: '_splitter',
+        geometry: feature.geometry
+      })
+      expect(draw.setDrawingPreviewProperty).toHaveBeenCalledWith(
+        'splitter',
+        'valid'
+      )
       // Committed Done-gating (pluginState.geometryValid / map._drawCanFinish) must only
       // change on an actual commit — otherwise a live "what if you added a point here" check
       // could flicker a just-committed valid split back to disabled.
@@ -188,13 +255,29 @@ describe('split', () => {
       splitPolygon.mockReturnValue(null)
       split(context, 'poly')
 
-      const feature = lineFeature([[0, 0], [1, 1]])
-      const result = draw._commitValidator({ feature, phase: 'change', mode: 'draw_line', vertexIndex: 1 })
+      const feature = lineFeature([
+        [0, 0],
+        [1, 1]
+      ])
+      const result = draw._commitValidator({
+        feature,
+        phase: 'change',
+        mode: 'draw_line',
+        vertexIndex: 1
+      })
 
-      expect(draw.setDrawingPreviewProperty).toHaveBeenCalledWith('splitter', 'invalid')
-      expect(dispatch).toHaveBeenCalledWith({ type: 'SET_ACTION', payload: { name: 'split', isValid: false } })
+      expect(draw.setDrawingPreviewProperty).toHaveBeenCalledWith(
+        'splitter',
+        'invalid'
+      )
+      expect(dispatch).toHaveBeenCalledWith({
+        type: 'SET_ACTION',
+        payload: { name: 'split', isValid: false }
+      })
       // The Done gate is applied by events.js from the returned verdict, not written here
-      expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'SET_VALIDATION_STATUS' }))
+      expect(dispatch).not.toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'SET_VALIDATION_STATUS' })
+      )
       expect(draw.setCanFinish).not.toHaveBeenCalled()
       expect(result).toEqual({ valid: false, reason: expect.any(String) })
     })
@@ -204,10 +287,24 @@ describe('split', () => {
       splitPolygon.mockReturnValue({ type: 'FeatureCollection' })
       split(context, 'poly')
 
-      const result = draw._commitValidator({ feature: lineFeature([[0, 0], [1, 1]]), phase: 'change', mode: 'draw_line', vertexIndex: 1 })
+      const result = draw._commitValidator({
+        feature: lineFeature([
+          [0, 0],
+          [1, 1]
+        ]),
+        phase: 'change',
+        mode: 'draw_line',
+        vertexIndex: 1
+      })
 
-      expect(draw.setDrawingPreviewProperty).toHaveBeenCalledWith('splitter', 'valid')
-      expect(dispatch).toHaveBeenCalledWith({ type: 'SET_ACTION', payload: { name: 'split', isValid: true } })
+      expect(draw.setDrawingPreviewProperty).toHaveBeenCalledWith(
+        'splitter',
+        'valid'
+      )
+      expect(dispatch).toHaveBeenCalledWith({
+        type: 'SET_ACTION',
+        payload: { name: 'split', isValid: true }
+      })
       expect(result).toEqual({ valid: true })
     })
 
@@ -215,7 +312,14 @@ describe('split', () => {
       const { context, draw } = makeContext()
       split(context, 'poly')
 
-      const result = draw._commitValidator({ feature: lineFeature([[0, 0], [1, 1]]), phase: 'preview', mode: 'draw_line' })
+      const result = draw._commitValidator({
+        feature: lineFeature([
+          [0, 0],
+          [1, 1]
+        ]),
+        phase: 'preview',
+        mode: 'draw_line'
+      })
 
       expect(result).toEqual({ valid: true })
       expect(splitPolygon).not.toHaveBeenCalled()
@@ -226,10 +330,18 @@ describe('split', () => {
       split(context, 'poly')
 
       const feature = lineFeature([[0, 0]])
-      const result = draw._previewValidator({ feature, phase: 'preview', mode: 'draw_line', numVertices: 0 })
+      const result = draw._previewValidator({
+        feature,
+        phase: 'preview',
+        mode: 'draw_line',
+        numVertices: 0
+      })
 
       expect(splitPolygon).not.toHaveBeenCalled()
-      expect(draw.setDrawingPreviewProperty).toHaveBeenCalledWith('splitter', 'invalid')
+      expect(draw.setDrawingPreviewProperty).toHaveBeenCalledWith(
+        'splitter',
+        'invalid'
+      )
       expect(result).toEqual({ valid: true })
     })
 
@@ -238,9 +350,20 @@ describe('split', () => {
       splitPolygon.mockReturnValue(null)
       split(context, 'poly')
 
-      const result = draw._previewValidator({ feature: lineFeature([[0, 0], [1, 1]]), phase: 'preview', mode: 'draw_line', numVertices: 1 })
+      const result = draw._previewValidator({
+        feature: lineFeature([
+          [0, 0],
+          [1, 1]
+        ]),
+        phase: 'preview',
+        mode: 'draw_line',
+        numVertices: 1
+      })
 
-      expect(draw.setDrawingPreviewProperty).toHaveBeenCalledWith('splitter', 'invalid')
+      expect(draw.setDrawingPreviewProperty).toHaveBeenCalledWith(
+        'splitter',
+        'invalid'
+      )
       expect(result).toEqual({ valid: true })
     })
   })

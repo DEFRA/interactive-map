@@ -15,7 +15,9 @@ describe('isBelowSnapMinZoom', () => {
 
 describe('getSnapHintText', () => {
   test('uses the configured text, or the default', () => {
-    expect(getSnapHintText({ snapZoomInHintText: 'Zoom in further' })).toBe('Zoom in further')
+    expect(getSnapHintText({ snapZoomInHintText: 'Zoom in further' })).toBe(
+      'Zoom in further'
+    )
     expect(getSnapHintText({})).toBe('Zoom in to use snap')
     expect(getSnapHintText(undefined)).toBe('Zoom in to use snap')
   })

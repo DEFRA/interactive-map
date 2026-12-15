@@ -38,7 +38,15 @@ const SNAP_PROGRESS_RATIO = 0.5
  * @param {number} dy - in pixels
  * @returns {Coordinate}
  */
-export const resolveSnappedCoord = (snap, map, current, nudgedCoord, snappedCoord, dx, dy) => {
+export const resolveSnappedCoord = (
+  snap,
+  map,
+  current,
+  nudgedCoord,
+  snappedCoord,
+  dx,
+  dy
+) => {
   if (!snap) {
     return snappedCoord
   }
@@ -48,7 +56,12 @@ export const resolveSnappedCoord = (snap, map, current, nudgedCoord, snappedCoor
   const dot = actualVec[0] * nudgeVec[0] + actualVec[1] * nudgeVec[1]
   if (nudgeLenSq > 0 && dot / nudgeLenSq < SNAP_PROGRESS_RATIO) {
     const escapePx = snap.snapRadius + 1
-    return nudgeCoord(map, current, dx === 0 ? 0 : Math.sign(dx) * escapePx, dy === 0 ? 0 : Math.sign(dy) * escapePx)
+    return nudgeCoord(
+      map,
+      current,
+      dx === 0 ? 0 : Math.sign(dx) * escapePx,
+      dy === 0 ? 0 : Math.sign(dy) * escapePx
+    )
   }
   return snappedCoord
 }
@@ -65,7 +78,15 @@ export const resolveSnappedCoord = (snap, map, current, nudgedCoord, snappedCoor
  * @returns {{ nudge: (e: KeyboardEvent) => void, keyMove: KeyMove,
  *   nudgeByDelta: (dx: number, dy: number, isLargeStep: boolean) => void }}
  */
-export const wireNudge = ({ map, snap, getState, setState, onInserted, onVertexMoved, moveCoord = moveVertex }) => {
+export const wireNudge = ({
+  map,
+  snap,
+  getState,
+  setState,
+  onInserted,
+  onVertexMoved,
+  moveCoord = moveVertex
+}) => {
   /** @type {KeyMove} */
   const keyMove = { start: null, index: null }
 
@@ -79,20 +100,36 @@ export const wireNudge = ({ map, snap, getState, setState, onInserted, onVertexM
    */
   const moveSelectedVertexBy = (dx, dy) => {
     const { selectedVertexIndex, vertices, olFeature } = getState()
-    if (!olFeature || selectedVertexIndex < 0 || !vertices[selectedVertexIndex]) {
+    if (
+      !olFeature ||
+      selectedVertexIndex < 0 ||
+      !vertices[selectedVertexIndex]
+    ) {
       return null
     }
     const current = vertices[selectedVertexIndex]
     const nudgedCoord = nudgeCoord(map, current, dx, dy)
     const snappedCoord = snap ? snap.apply(nudgedCoord) : nudgedCoord
-    const newCoord = resolveSnappedCoord(snap, map, current, nudgedCoord, snappedCoord, dx, dy)
+    const newCoord = resolveSnappedCoord(
+      snap,
+      map,
+      current,
+      nudgedCoord,
+      snappedCoord,
+      dx,
+      dy
+    )
     // resolveSnappedCoord can override snappedCoord with an escape jump clear of the snap
     // radius — when it does, the indicator snap.apply() just showed is now stale, so correct it.
     if (snap && newCoord !== snappedCoord) {
       snap.hideIndicator()
     }
     moveCoord(olFeature, selectedVertexIndex, newCoord)
-    setState({ vertices: vertices.map((c, i) => i === selectedVertexIndex ? newCoord : c) })
+    setState({
+      vertices: vertices.map((c, i) =>
+        i === selectedVertexIndex ? newCoord : c
+      )
+    })
     return { previousCoord: current, vertexIndex: selectedVertexIndex }
   }
 
@@ -105,8 +142,20 @@ export const wireNudge = ({ map, snap, getState, setState, onInserted, onVertexM
    * @param {number} dx - in pixels
    * @param {number} dy - in pixels
    */
-  const nudgeMidpoint = (olFeature, midpoints, selectedVertexIndex, vertices, dx, dy) => {
-    const result = insertAtMidpoint(olFeature, midpoints, selectedVertexIndex, vertices.length)
+  const nudgeMidpoint = (
+    olFeature,
+    midpoints,
+    selectedVertexIndex,
+    vertices,
+    dx,
+    dy
+  ) => {
+    const result = insertAtMidpoint(
+      olFeature,
+      midpoints,
+      selectedVertexIndex,
+      vertices.length
+    )
     if (!result) {
       return
     }
@@ -124,19 +173,32 @@ export const wireNudge = ({ map, snap, getState, setState, onInserted, onVertexM
     setState({
       selectedVertexIndex: result.insertedIndex,
       selectedVertexType: 'vertex',
-      vertices: updatedVertices.map((c, i) => i === result.insertedIndex ? movedCoord : c)
+      vertices: updatedVertices.map((c, i) =>
+        i === result.insertedIndex ? movedCoord : c
+      )
     })
   }
 
   /** @param {KeyboardEvent} e */
   const nudge = (e) => {
-    const { selectedVertexIndex, selectedVertexType, vertices, midpoints, olFeature } = getState()
+    const {
+      selectedVertexIndex,
+      selectedVertexType,
+      vertices,
+      midpoints,
+      olFeature
+    } = getState()
     if (!olFeature) {
       return
     }
     const step = e.shiftKey ? KEYBOARD.nudgeAmount : KEYBOARD.stepAmount
     /** @type {Record<string, number[]>} */
-    const offsets = { ArrowUp: [0, -step], ArrowDown: [0, step], ArrowLeft: [-step, 0], ArrowRight: [step, 0] }
+    const offsets = {
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0]
+    }
     const [dx, dy] = offsets[e.key]
     if (selectedVertexType === 'midpoint') {
       nudgeMidpoint(olFeature, midpoints, selectedVertexIndex, vertices, dx, dy)
@@ -168,7 +230,10 @@ export const wireNudge = ({ map, snap, getState, setState, onInserted, onVertexM
     const step = isLargeStep ? KEYBOARD.stepAmount : KEYBOARD.nudgeAmount
     const result = moveSelectedVertexBy(dx * step, dy * step)
     if (result) {
-      onVertexMoved({ vertexIndex: result.vertexIndex, previousCoord: result.previousCoord })
+      onVertexMoved({
+        vertexIndex: result.vertexIndex,
+        previousCoord: result.previousCoord
+      })
     }
   }
 

@@ -95,7 +95,11 @@ describe('triggerSnapAtPoint', () => {
     // _explicit: true is what lets this call through snap/prototypePatches.js's suspend gate
     // (see setAutoSnapSuspended) even while an edit mode's own offset-aware drag has silenced
     // the snap library's own uncontrolled mousemove-driven auto-query.
-    expect(snap.snapToClosestPoint).toHaveBeenCalledWith({ point, lngLat, _explicit: true })
+    expect(snap.snapToClosestPoint).toHaveBeenCalledWith({
+      point,
+      lngLat,
+      _explicit: true
+    })
   })
 
   test('returns false when snap is missing', () => {
@@ -116,11 +120,18 @@ describe('triggerSnapAtCenter', () => {
     const snap = { status: true, snapToClosestPoint: jest.fn() }
     const center = { lng: 1, lat: 2 }
     const point = { x: 3, y: 4 }
-    const map = { getCenter: jest.fn(() => center), project: jest.fn(() => point) }
+    const map = {
+      getCenter: jest.fn(() => center),
+      project: jest.fn(() => point)
+    }
 
     expect(triggerSnapAtCenter(snap, map)).toBe(true)
     expect(map.project).toHaveBeenCalledWith(center)
-    expect(snap.snapToClosestPoint).toHaveBeenCalledWith({ point, lngLat: center, _explicit: true })
+    expect(snap.snapToClosestPoint).toHaveBeenCalledWith({
+      point,
+      lngLat: center,
+      _explicit: true
+    })
   })
 
   test('returns false when snap is missing', () => {
@@ -157,7 +168,11 @@ describe('clearSnapIndicator', () => {
     expect(snap.snappedFeatures).toHaveLength(0)
     expect(snap.closeFeatures).toHaveLength(0)
     expect(snap.lines).toHaveLength(0)
-    expect(map.setLayoutProperty).toHaveBeenCalledWith('snap-helper-circle', 'visibility', 'none')
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(
+      'snap-helper-circle',
+      'visibility',
+      'none'
+    )
   })
 
   test('handles a snap with empty/absent arrays and no map', () => {

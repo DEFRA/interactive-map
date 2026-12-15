@@ -42,7 +42,10 @@ describe.each([
   })
 
   test('exposes the _previewValidator accessor pair (onGeometryPreview storage)', () => {
-    const descriptor = Object.getOwnPropertyDescriptor(Adapter.prototype, '_previewValidator')
+    const descriptor = Object.getOwnPropertyDescriptor(
+      Adapter.prototype,
+      '_previewValidator'
+    )
     expect(typeof descriptor?.get).toBe('function')
     expect(typeof descriptor?.set).toBe('function')
   })

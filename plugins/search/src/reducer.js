@@ -50,7 +50,8 @@ const inputBlur = (state, payload) => {
   return {
     ...state,
     hasKeyboardFocusWithin: false,
-    areSuggestionsVisible: state.areSuggestionsVisible && payload !== 'keyboard',
+    areSuggestionsVisible:
+      state.areSuggestionsVisible && payload !== 'keyboard',
     selectedIndex: -1
   }
 }
@@ -131,7 +132,4 @@ const actions = {
   SET_SELECTED: setSelected
 }
 
-export {
-  initialState,
-  actions
-}
+export { initialState, actions }

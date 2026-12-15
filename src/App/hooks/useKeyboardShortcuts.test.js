@@ -28,7 +28,11 @@ const setup = (overrides = {}) => {
     readMapText: jest.fn(),
     ...overrides.config
   })
-  useApp.mockReturnValue({ dispatch: jest.fn(), layoutRefs: { appContainerRef }, ...overrides.app })
+  useApp.mockReturnValue({
+    dispatch: jest.fn(),
+    layoutRefs: { appContainerRef },
+    ...overrides.app
+  })
   useMap.mockReturnValue({ crossHair: { lat: 0, lng: 0 }, ...overrides.map })
   useService.mockReturnValue({ announce: jest.fn(), ...overrides.service })
 
@@ -37,7 +41,11 @@ const setup = (overrides = {}) => {
   keyboardMappings.keydown = overrides.keydown || {}
   keyboardMappings.keyup = overrides.keyup || {}
 
-  return { containerRef: { current: document.createElement('div') }, appContainerRef, actions }
+  return {
+    containerRef: { current: document.createElement('div') },
+    appContainerRef,
+    actions
+  }
 }
 
 describe('useKeyboardShortcuts', () => {
@@ -64,7 +72,8 @@ describe('useKeyboardShortcuts', () => {
   })
 
   test('creates actions with correct config', () => {
-    const dispatch = jest.fn(); const announce = jest.fn()
+    const dispatch = jest.fn()
+    const announce = jest.fn()
     const readMapText = jest.fn()
     setup({
       config: {
@@ -93,7 +102,9 @@ describe('useKeyboardShortcuts', () => {
 
     renderHook(() => useKeyboardShortcuts(containerRef))
 
-    expect(createKeyboardActions).toHaveBeenCalledWith('mapbox', announce,
+    expect(createKeyboardActions).toHaveBeenCalledWith(
+      'mapbox',
+      announce,
       expect.objectContaining({
         dispatch,
         panDelta: 20,
@@ -101,17 +112,24 @@ describe('useKeyboardShortcuts', () => {
         zoomDelta: 2,
         nudgeZoomDelta: 0.2,
         readMapText
-      }))
+      })
+    )
   })
 
   test('normalizes letter keys using e.code and other keys using e.key', () => {
-    const { containerRef, actions } = setup({ keydown: { I: 'zoomIn', ArrowUp: 'panUp' } })
+    const { containerRef, actions } = setup({
+      keydown: { I: 'zoomIn', ArrowUp: 'panUp' }
+    })
     renderHook(() => useKeyboardShortcuts(containerRef))
 
-    containerRef.current.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyI', key: 'i' }))
+    containerRef.current.dispatchEvent(
+      new KeyboardEvent('keydown', { code: 'KeyI', key: 'i' })
+    )
     expect(actions.zoomIn).toHaveBeenCalled()
 
-    containerRef.current.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }))
+    containerRef.current.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowUp' })
+    )
     expect(actions.panUp).toHaveBeenCalled()
   })
 
@@ -123,13 +141,15 @@ describe('useKeyboardShortcuts', () => {
     renderHook(() => useKeyboardShortcuts(containerRef))
 
     const addKeys = ['Add', 'NumpadAdd']
-    addKeys.forEach(key =>
-      containerRef.current.dispatchEvent(new KeyboardEvent('keydown', { key })))
+    addKeys.forEach((key) =>
+      containerRef.current.dispatchEvent(new KeyboardEvent('keydown', { key }))
+    )
     expect(actions.zoomIn).toHaveBeenCalledTimes(2)
 
     const subtractKeys = ['Subtract', 'NumpadSubtract']
-    subtractKeys.forEach(key =>
-      containerRef.current.dispatchEvent(new KeyboardEvent('keydown', { key })))
+    subtractKeys.forEach((key) =>
+      containerRef.current.dispatchEvent(new KeyboardEvent('keydown', { key }))
+    )
     expect(actions.zoomOut).toHaveBeenCalledTimes(2)
   })
 
@@ -141,16 +161,25 @@ describe('useKeyboardShortcuts', () => {
     })
     renderHook(() => useKeyboardShortcuts(containerRef))
 
-    containerRef.current.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyS', key: 's', altKey: true }))
+    containerRef.current.dispatchEvent(
+      new KeyboardEvent('keydown', { code: 'KeyS', key: 's', altKey: true })
+    )
     expect(actions.search).toHaveBeenCalled()
 
-    appContainerRef.current.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowUp' }))
+    appContainerRef.current.dispatchEvent(
+      new KeyboardEvent('keyup', { key: 'ArrowUp' })
+    )
     expect(actions.stopPan).toHaveBeenCalled()
   })
 
   test('does nothing on keyup when the key has no mapped action', () => {
-    const { appContainerRef, actions } = setup({ keyup: { ArrowUp: 'stopPan' }, actions: { stopPan: jest.fn() } })
-    renderHook(() => useKeyboardShortcuts({ current: document.createElement('div') }))
+    const { appContainerRef, actions } = setup({
+      keyup: { ArrowUp: 'stopPan' },
+      actions: { stopPan: jest.fn() }
+    })
+    renderHook(() =>
+      useKeyboardShortcuts({ current: document.createElement('div') })
+    )
 
     const evt = new KeyboardEvent('keyup', { key: 'Z' })
     const spy = jest.spyOn(evt, 'preventDefault')
@@ -167,13 +196,18 @@ describe('useKeyboardShortcuts', () => {
     })
     renderHook(() => useKeyboardShortcuts(containerRef))
 
-    const keydownEvt = new KeyboardEvent('keydown', { key: 'ArrowUp', altKey: true })
+    const keydownEvt = new KeyboardEvent('keydown', {
+      key: 'ArrowUp',
+      altKey: true
+    })
     const keydownSpy = jest.spyOn(keydownEvt, 'preventDefault')
     containerRef.current.dispatchEvent(keydownEvt)
     expect(keydownSpy).toHaveBeenCalled()
     expect(actions.highlightNextLabel).not.toHaveBeenCalled()
 
-    appContainerRef.current.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowUp', altKey: true }))
+    appContainerRef.current.dispatchEvent(
+      new KeyboardEvent('keyup', { key: 'ArrowUp', altKey: true })
+    )
     expect(actions.highlightNextLabel).toHaveBeenCalled()
   })
 
@@ -184,7 +218,9 @@ describe('useKeyboardShortcuts', () => {
     })
     renderHook(() => useKeyboardShortcuts(containerRef))
 
-    containerRef.current.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyI', key: 'i', ctrlKey: true }))
+    containerRef.current.dispatchEvent(
+      new KeyboardEvent('keydown', { code: 'KeyI', key: 'i', ctrlKey: true })
+    )
     expect(actions.getInfo).toHaveBeenCalled()
   })
 
@@ -196,11 +232,16 @@ describe('useKeyboardShortcuts', () => {
     })
     renderHook(() => useKeyboardShortcuts(containerRef))
 
-    containerRef.current.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyI', key: 'i', altKey: true }))
+    containerRef.current.dispatchEvent(
+      new KeyboardEvent('keydown', { code: 'KeyI', key: 'i', altKey: true })
+    )
     await Promise.resolve()
     await Promise.resolve()
 
-    expect(logger.error).toHaveBeenCalledWith('keyboard action "getInfo" failed', error)
+    expect(logger.error).toHaveBeenCalledWith(
+      'keyboard action "getInfo" failed',
+      error
+    )
   })
 
   test('treats AltGr (altKey + ctrlKey both true) as Alt+, not Ctrl+', () => {
@@ -210,13 +251,22 @@ describe('useKeyboardShortcuts', () => {
     })
     renderHook(() => useKeyboardShortcuts(containerRef))
 
-    containerRef.current.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyI', key: 'i', altKey: true, ctrlKey: true }))
+    containerRef.current.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        code: 'KeyI',
+        key: 'i',
+        altKey: true,
+        ctrlKey: true
+      })
+    )
     expect(actions.getInfo).toHaveBeenCalled()
     expect(actions.zoomIn).not.toHaveBeenCalled()
   })
 
   test('prevents default when action exists, does nothing otherwise', () => {
-    const { containerRef } = setup({ keydown: { I: 'zoomIn', X: 'nonExistent' } })
+    const { containerRef } = setup({
+      keydown: { I: 'zoomIn', X: 'nonExistent' }
+    })
     renderHook(() => useKeyboardShortcuts(containerRef))
 
     const evt1 = new KeyboardEvent('keydown', { code: 'KeyI', key: 'i' })

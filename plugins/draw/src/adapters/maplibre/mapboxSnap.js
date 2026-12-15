@@ -2,7 +2,10 @@ import { COLORS, TOLERANCES } from './defaults.js'
 import { applyMapboxSnapPatches } from './snap/prototypePatches.js'
 import { pollUntil } from './snap/sourceData.js'
 import { createSnapInstance } from './snap/snapInstance.js'
-import { registerStyleLoadHandler, registerZoomHandlers } from './snap/mapHandlers.js'
+import {
+  registerStyleLoadHandler,
+  registerZoomHandlers
+} from './snap/mapHandlers.js'
 import { DRAW_HOT_SOURCE } from './snap/constants.js'
 
 /** @import MapboxDraw from '@mapbox/mapbox-gl-draw' */
@@ -17,7 +20,7 @@ import { DRAW_HOT_SOURCE } from './snap/constants.js'
  * @param {SnapOptions} [snapOptions]
  * @returns {SnapInstance | null | undefined} the snap instance, once the draw source exists
  */
-export function initMapLibreSnap (map, draw, snapOptions = {}) {
+export function initMapLibreSnap(map, draw, snapOptions = {}) {
   // Prevent multiple initializations (causes event listener duplication)
   if (map._snapInitialized) {
     return map._snapInstance
@@ -36,14 +39,19 @@ export function initMapLibreSnap (map, draw, snapOptions = {}) {
   const config = { layers, radius, rules, status, onSnapped }
 
   // Apply global patches to the MapboxSnap prototype
-  applyMapboxSnapPatches({ vertex: COLORS.snapVertex, midpoint: COLORS.snapMidpoint, edge: COLORS.snapEdge, ...colors })
+  applyMapboxSnapPatches({
+    vertex: COLORS.snapVertex,
+    midpoint: COLORS.snapMidpoint,
+    edge: COLORS.snapEdge,
+    ...colors
+  })
 
   registerStyleLoadHandler(map, draw, config)
   registerZoomHandlers(map)
 
   // Initial setup - poll until the draw source exists
   pollUntil(
-    () => map._removed ? null : map.getSource(DRAW_HOT_SOURCE),
+    () => (map._removed ? null : map.getSource(DRAW_HOT_SOURCE)),
     (source) => createSnapInstance(map, draw, source, config)
   )
 

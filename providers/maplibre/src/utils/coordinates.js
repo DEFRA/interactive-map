@@ -41,7 +41,9 @@ const mapPositions = (coordinates, convert) => {
     const position = /** @type {number[]} */ (coordinates)
     return [...convert(position.slice(0, 2)), ...position.slice(2)]
   }
-  return /** @type {NestedPositions[]} */ (coordinates).map(child => mapPositions(child, convert))
+  return /** @type {NestedPositions[]} */ (coordinates).map((child) =>
+    mapPositions(child, convert)
+  )
 }
 
 /**
@@ -69,9 +71,17 @@ const mapGeometry = (geometry, convert) => {
     return geometry
   }
   if (geometry.type === 'GeometryCollection') {
-    return { ...withoutBbox(geometry), geometries: geometry.geometries.map(child => mapGeometry(child, convert)) }
+    return {
+      ...withoutBbox(geometry),
+      geometries: geometry.geometries.map((child) =>
+        mapGeometry(child, convert)
+      )
+    }
   }
-  return /** @type {T} */ ({ ...withoutBbox(geometry), coordinates: mapPositions(geometry.coordinates, convert) })
+  return /** @type {T} */ ({
+    ...withoutBbox(geometry),
+    coordinates: mapPositions(geometry.coordinates, convert)
+  })
 }
 
 /**
@@ -85,12 +95,20 @@ const mapGeoJSON = (geojson, convert) => {
     return geojson
   }
   if (geojson.type === 'FeatureCollection') {
-    return { ...withoutBbox(geojson), features: geojson.features.map(feature => mapGeoJSON(feature, convert)) }
+    return {
+      ...withoutBbox(geojson),
+      features: geojson.features.map((feature) => mapGeoJSON(feature, convert))
+    }
   }
   if (geojson.type === 'Feature') {
-    return { ...withoutBbox(geojson), geometry: mapGeometry(geojson.geometry, convert) }
+    return {
+      ...withoutBbox(geojson),
+      geometry: mapGeometry(geojson.geometry, convert)
+    }
   }
-  return /** @type {T} */ (mapGeometry(/** @type {Geometry} */ (geojson), convert))
+  return /** @type {T} */ (
+    mapGeometry(/** @type {Geometry} */ (geojson), convert)
+  )
 }
 
 /**
@@ -101,7 +119,12 @@ const mapGeoJSON = (geojson, convert) => {
  * @returns {Bbox}
  */
 const mapBbox = ([minX, minY, maxX, maxY], convert) => {
-  const corners = [[minX, minY], [minX, maxY], [maxX, minY], [maxX, maxY]].map(corner => convert(corner))
+  const corners = [
+    [minX, minY],
+    [minX, maxY],
+    [maxX, minY],
+    [maxX, maxY]
+  ].map((corner) => convert(corner))
   const xs = corners.map(([cornerX]) => cornerX)
   const ys = corners.map(([, cornerY]) => cornerY)
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
@@ -112,16 +135,16 @@ const mapBbox = ([minX, minY, maxX, maxY], convert) => {
  * @param {T} value
  * @returns {T}
  */
-const identity = value => value
+const identity = (value) => value
 
 /** @type {CoordinateConverter} */
 const LNG_LAT = {
-  toLngLat: position => /** @type {[number, number]} */ (position),
-  fromLngLat: position => /** @type {[number, number]} */ (position),
+  toLngLat: (position) => /** @type {[number, number]} */ (position),
+  fromLngLat: (position) => /** @type {[number, number]} */ (position),
   geojsonToLngLat: identity,
   geojsonFromLngLat: identity,
-  bboxToLngLat: bbox => /** @type {Bbox} */ (bbox),
-  bboxFromLngLat: bbox => /** @type {Bbox} */ (bbox)
+  bboxToLngLat: (bbox) => /** @type {Bbox} */ (bbox),
+  bboxFromLngLat: (bbox) => /** @type {Bbox} */ (bbox)
 }
 
 /**
@@ -133,15 +156,17 @@ export const createCoordinateConverter = (projection) => {
     return LNG_LAT
   }
   /** @type {CoordinateConverter['toLngLat']} */
-  const toLngLat = coords => /** @type {[number, number]} */ (projection.inverse(coords))
+  const toLngLat = (coords) =>
+    /** @type {[number, number]} */ (projection.inverse(coords))
   /** @type {CoordinateConverter['fromLngLat']} */
-  const fromLngLat = coords => /** @type {[number, number]} */ (projection.forward(coords))
+  const fromLngLat = (coords) =>
+    /** @type {[number, number]} */ (projection.forward(coords))
   return {
     toLngLat,
     fromLngLat,
-    geojsonToLngLat: geojson => mapGeoJSON(geojson, toLngLat),
-    geojsonFromLngLat: geojson => mapGeoJSON(geojson, fromLngLat),
-    bboxToLngLat: bbox => mapBbox(bbox, toLngLat),
-    bboxFromLngLat: bbox => mapBbox(bbox, fromLngLat)
+    geojsonToLngLat: (geojson) => mapGeoJSON(geojson, toLngLat),
+    geojsonFromLngLat: (geojson) => mapGeoJSON(geojson, fromLngLat),
+    bboxToLngLat: (bbox) => mapBbox(bbox, toLngLat),
+    bboxFromLngLat: (bbox) => mapBbox(bbox, fromLngLat)
   }
 }

@@ -26,13 +26,15 @@ import VectorTileLayer from '@arcgis/core/layers/VectorTileLayer.js'
  * @param {{x: number, y: number}} screenPoint - pixel coordinates relative to the view container
  * @returns {Promise<VectorTileHit[]>} Array of objects with info about each vector tile layer hit
  */
-export async function queryVectorTileFeatures (view, screenPoint) {
+export async function queryVectorTileFeatures(view, screenPoint) {
   if (!view || !screenPoint) {
     return []
   }
 
   // Get all VectorTileLayers in the map (the provider always creates its view with a map)
-  const vectorTileLayers = /** @type {EsriMap} */ (view.map).layers.filter(layer => layer instanceof VectorTileLayer)
+  const vectorTileLayers = /** @type {EsriMap} */ (view.map).layers.filter(
+    (layer) => layer instanceof VectorTileLayer
+  )
 
   if (!vectorTileLayers.length) {
     return []
@@ -45,7 +47,7 @@ export async function queryVectorTileFeatures (view, screenPoint) {
 
   // Map results into a consistent array
   // Only vector tile layers are included, and their hits are graphic hits
-  return /** @type {GraphicHit[]} */ (hitResults.results).map(result => ({
+  return /** @type {GraphicHit[]} */ (hitResults.results).map((result) => ({
     layerId: result.layer.id,
     layerTitle: result.layer.title || result.layer.id,
     type: result.layer.type, // 'vectortile'

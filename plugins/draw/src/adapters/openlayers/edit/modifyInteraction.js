@@ -28,13 +28,21 @@ import { findNearest, PIXEL_TOLERANCE } from './vertexHitTest.js'
  */
 export const deriveModifyOp = (prevCoords, newCoords) => {
   if (newCoords.length > prevCoords.length) {
-    const insertedIdx = newCoords.findIndex((c, i) => c[0] !== prevCoords[i]?.[0])
+    const insertedIdx = newCoords.findIndex(
+      (c, i) => c[0] !== prevCoords[i]?.[0]
+    )
     return { type: 'insert_vertex', vertexIndex: Math.max(0, insertedIdx) }
   }
   if (newCoords.length === prevCoords.length) {
-    const movedIdx = newCoords.findIndex((c, i) => c[0] !== prevCoords[i][0] || c[1] !== prevCoords[i][1])
+    const movedIdx = newCoords.findIndex(
+      (c, i) => c[0] !== prevCoords[i][0] || c[1] !== prevCoords[i][1]
+    )
     if (movedIdx >= 0) {
-      return { type: 'move_vertex', vertexIndex: movedIdx, previousCoord: prevCoords[movedIdx] }
+      return {
+        type: 'move_vertex',
+        vertexIndex: movedIdx,
+        previousCoord: prevCoords[movedIdx]
+      }
     }
   }
   return null
@@ -46,14 +54,21 @@ export const deriveModifyOp = (prevCoords, newCoords) => {
  * @param {{ map: OLMap, getState: () => EditState }} params
  * @returns {(mapBrowserEvent: MapBrowserEvent) => boolean}
  */
-export const buildModifyCondition = ({ map, getState }) => (mapBrowserEvent) => {
-  const { interfaceType, vertices, midpoints } = getState()
-  if (interfaceType === 'touch') {
-    return false
+export const buildModifyCondition =
+  ({ map, getState }) =>
+  (mapBrowserEvent) => {
+    const { interfaceType, vertices, midpoints } = getState()
+    if (interfaceType === 'touch') {
+      return false
+    }
+    const olPixel = map.getEventPixel(mapBrowserEvent.originalEvent)
+    return (
+      findNearest(map, vertices, midpoints, {
+        x: olPixel[0],
+        y: olPixel[1]
+      }) !== null
+    )
   }
-  const olPixel = map.getEventPixel(mapBrowserEvent.originalEvent)
-  return findNearest(map, vertices, midpoints, { x: olPixel[0], y: olPixel[1] }) !== null
-}
 
 /**
  * OL Modify interaction wiring for edit mode.
@@ -67,7 +82,13 @@ export const buildModifyCondition = ({ map, getState }) => (mapBrowserEvent) => 
  *   fixed-radius vertex hit-test.
  * @returns {{ destroy: () => void }}
  */
-export const createModifyInteraction = ({ map, olFeature, getState, onModifyEnd, condition }) => {
+export const createModifyInteraction = ({
+  map,
+  olFeature,
+  getState,
+  onModifyEnd,
+  condition
+}) => {
   const modifyCondition = condition ?? buildModifyCondition({ map, getState })
 
   const modifyInteraction = new Modify({
@@ -85,7 +106,7 @@ export const createModifyInteraction = ({ map, olFeature, getState, onModifyEnd,
     if (getState().interfaceType === 'touch') {
       return
     }
-    startCoords = getState().vertices.map(c => [...c])
+    startCoords = getState().vertices.map((c) => [...c])
   })
 
   modifyInteraction.on('modifyend', () => {
@@ -98,7 +119,7 @@ export const createModifyInteraction = ({ map, olFeature, getState, onModifyEnd,
   })
 
   return {
-    destroy () {
+    destroy() {
       map.removeInteraction(modifyInteraction)
     }
   }

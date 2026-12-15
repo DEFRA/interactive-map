@@ -84,7 +84,8 @@ const setSelectedVertexIndex = (state, payload) => ({
 const setFeature = (state, payload) => ({
   ...state,
   feature: payload.feature === undefined ? state.feature : payload.feature,
-  tempFeature: payload.tempFeature === undefined ? state.tempFeature : payload.tempFeature
+  tempFeature:
+    payload.tempFeature === undefined ? state.tempFeature : payload.tempFeature
 })
 
 /**
@@ -98,21 +99,31 @@ const toggleSnap = (state) => ({ ...state, snap: !state.snap })
  * @param {unknown} payload - whether there are layers to snap to; read as a boolean
  * @returns {DrawStateValues}
  */
-const setHasSnapLayers = (state, payload) => ({ ...state, hasSnapLayers: !!payload })
+const setHasSnapLayers = (state, payload) => ({
+  ...state,
+  hasSnapLayers: !!payload
+})
 
 /**
  * @param {DrawStateValues} state
  * @param {number} payload - the undo stack length
  * @returns {DrawStateValues}
  */
-const setUndoStackLength = (state, payload) => ({ ...state, undoStackLength: payload })
+const setUndoStackLength = (state, payload) => ({
+  ...state,
+  undoStackLength: payload
+})
 
 /**
  * @param {DrawStateValues} state
  * @param {CheckStatus} payload - the status of the latest check
  * @returns {DrawStateValues}
  */
-const setValidationStatus = (state, payload) => ({ ...state, validationStatus: payload, checkSlow: false })
+const setValidationStatus = (state, payload) => ({
+  ...state,
+  validationStatus: payload,
+  checkSlow: false
+})
 
 /**
  * @param {DrawStateValues} state
@@ -139,14 +150,20 @@ const setHolding = (state, payload) => ({ ...state, holding: !!payload })
  * @param {unknown} payload - whether the shape being edited is valid; read as a boolean
  * @returns {DrawStateValues}
  */
-const setPreviewValid = (state, payload) => ({ ...state, previewValid: !!payload })
+const setPreviewValid = (state, payload) => ({
+  ...state,
+  previewValid: !!payload
+})
 
 /**
  * @param {DrawStateValues} state
  * @param {unknown} payload - whether a vertex can be placed; read as a boolean
  * @returns {DrawStateValues}
  */
-const setCanAddPoint = (state, payload) => ({ ...state, canAddPoint: !!payload })
+const setCanAddPoint = (state, payload) => ({
+  ...state,
+  canAddPoint: !!payload
+})
 
 const actions = {
   SET_MODE: setMode,

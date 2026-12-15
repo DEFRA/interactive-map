@@ -8,7 +8,11 @@ import MVT from 'ol/format/MVT.js'
 import TileGrid from 'ol/tilegrid/TileGrid.js'
 import TileState from 'ol/TileState.js'
 import { stylefunction, recordStyleLayer } from 'ol-mapbox-style'
-import { TILE_GRID_RESOLUTIONS, TILE_GRID_ORIGIN, TILE_SIZE } from '../defaults.js'
+import {
+  TILE_GRID_RESOLUTIONS,
+  TILE_GRID_ORIGIN,
+  TILE_SIZE
+} from '../defaults.js'
 
 /**
  * @import ImageTile from 'ol/ImageTile.js'
@@ -85,8 +89,10 @@ const SUPPORTED_MAP_STYLE_TYPES = new Set(['vector', 'raster', 'wms', 'ogc-vt'])
  * @param {MapRequestTransform} [transformRequest]
  * @returns {Promise<Response>}
  */
-export function fetchWithTransform (url, resourceType, transformRequest) {
-  const result = transformRequest ? (transformRequest(url, resourceType) || {}) : {}
+export function fetchWithTransform(url, resourceType, transformRequest) {
+  const result = transformRequest
+    ? transformRequest(url, resourceType) || {}
+    : {}
   return fetch(result.url || url, { headers: result.headers || {} })
 }
 
@@ -99,10 +105,12 @@ const createTileLoadFunction = (transformRequest) => (tile, src) => {
   const url = result.url || src
   const headers = result.headers || {}
   fetch(url, { headers })
-    .then(r => r.blob())
+    .then((r) => r.blob())
     // Raster and WMS sources load image tiles, whose image is an <img> element
-    .then(blob => {
-      const image = /** @type {HTMLImageElement} */ (/** @type {ImageTile} */ (tile).getImage())
+    .then((blob) => {
+      const image = /** @type {HTMLImageElement} */ (
+        /** @type {ImageTile} */ (tile).getImage()
+      )
       image.src = URL.createObjectURL(blob)
     })
     .catch(() => tile.setState(TileState.ERROR))
@@ -112,7 +120,7 @@ const createTileLoadFunction = (transformRequest) => (tile, src) => {
  * @param {Extent} [extent]
  * @returns {TileGrid}
  */
-function createTileGrid (extent) {
+function createTileGrid(extent) {
   return new TileGrid({
     resolutions: TILE_GRID_RESOLUTIONS,
     origin: TILE_GRID_ORIGIN,
@@ -127,7 +135,7 @@ function createTileGrid (extent) {
  * @param {MapRequestTransform} [transformRequest]
  * @returns {TileWMS}
  */
-export function createWMSTileSource (url, params, transformRequest) {
+export function createWMSTileSource(url, params, transformRequest) {
   const tileGrid = createTileGrid()
 
   return new TileWMS({
@@ -135,7 +143,9 @@ export function createWMSTileSource (url, params, transformRequest) {
     params,
     projection: CRS,
     tileGrid,
-    tileLoadFunction: transformRequest ? createTileLoadFunction(transformRequest) : undefined
+    tileLoadFunction: transformRequest
+      ? createTileLoadFunction(transformRequest)
+      : undefined
   })
 }
 
@@ -149,20 +159,23 @@ export function createWMSTileSource (url, params, transformRequest) {
  * @param {Extent} [extent]
  * @returns {XYZ}
  */
-export function createTileSource (url, transformRequest, extent) {
+export function createTileSource(url, transformRequest, extent) {
   const tileGrid = createTileGrid(extent)
 
   /** @param {TileCoord} tileCoord */
-  const tileUrlFunction = ([z, x, y]) => url
-    .replace('{z}', String(z))
-    .replace('{x}', String(x))
-    .replace('{y}', String(y))
+  const tileUrlFunction = ([z, x, y]) =>
+    url
+      .replace('{z}', String(z))
+      .replace('{x}', String(x))
+      .replace('{y}', String(y))
 
   return new XYZ({
     projection: CRS,
     tileGrid,
     tileUrlFunction,
-    tileLoadFunction: transformRequest ? createTileLoadFunction(transformRequest) : undefined
+    tileLoadFunction: transformRequest
+      ? createTileLoadFunction(transformRequest)
+      : undefined
   })
 }
 
@@ -170,18 +183,26 @@ export function createTileSource (url, transformRequest, extent) {
  * @param {MapStyleConfig} mapStyle
  * @param {MapRequestTransform} [transformRequest]
  */
-export async function createMapStyleLayer (mapStyle, transformRequest) {
+export async function createMapStyleLayer(mapStyle, transformRequest) {
   if (mapStyle.type && !SUPPORTED_MAP_STYLE_TYPES.has(mapStyle.type)) {
     throw new Error(`Unsupported map style type: '${mapStyle.type}'`)
   }
 
   if (mapStyle.type === 'wms') {
-    const source = createWMSTileSource(mapStyle.url, mapStyle.params || {}, transformRequest)
+    const source = createWMSTileSource(
+      mapStyle.url,
+      mapStyle.params || {},
+      transformRequest
+    )
     return { layer: new TileLayer({ source }), source }
   }
 
   if (mapStyle.type === 'raster') {
-    const source = createTileSource(mapStyle.url, transformRequest, mapStyle.extent)
+    const source = createTileSource(
+      mapStyle.url,
+      transformRequest,
+      mapStyle.extent
+    )
     return { layer: new TileLayer({ source }), source }
   }
 
@@ -198,12 +219,22 @@ export async function createMapStyleLayer (mapStyle, transformRequest) {
  * @param {MapRequestTransform} [transformRequest]
  * @returns {{ jsonUrl: string, pngUrl: string, fetch: () => Promise<unknown> }}
  */
-function resolveSprite (spriteBase, transformRequest) {
+function resolveSprite(spriteBase, transformRequest) {
   const queryIdx = spriteBase.indexOf('?')
-  const [spritePath, spriteQuery] = queryIdx >= 0 ? [spriteBase.slice(0, queryIdx), spriteBase.slice(queryIdx)] : [spriteBase, '']
+  const [spritePath, spriteQuery] =
+    queryIdx >= 0
+      ? [spriteBase.slice(0, queryIdx), spriteBase.slice(queryIdx)]
+      : [spriteBase, '']
   const jsonUrl = `${spritePath}.json${spriteQuery}`
   const pngUrl = `${spritePath}.png${spriteQuery}`
-  return { jsonUrl, pngUrl, fetch: () => fetchWithTransform(jsonUrl, 'SpriteJSON', transformRequest).then(r => r.json()) }
+  return {
+    jsonUrl,
+    pngUrl,
+    fetch: () =>
+      fetchWithTransform(jsonUrl, 'SpriteJSON', transformRequest).then((r) =>
+        r.json()
+      )
+  }
 }
 
 // The OS VTS styles are designed to work with the limited ArcGIS/ESRI SDK, which does not support
@@ -211,10 +242,13 @@ function resolveSprite (spriteBase, transformRequest) {
 // in the ESRI renderer) so the sprite renders as-is. ol-mapbox-style interprets the colour
 // literally though, making icons invisible. Fix by setting alpha to 1 (opaque tint).
 /** @param {MapboxStyleJson} styleJson */
-function fixIconOpacity (styleJson) {
-  styleJson.layers.forEach(styleLayer => {
+function fixIconOpacity(styleJson) {
+  styleJson.layers.forEach((styleLayer) => {
     if (styleLayer.paint?.['icon-color']) {
-      styleLayer.paint['icon-color'] = styleLayer.paint['icon-color'].replace(',0)', ',1)')
+      styleLayer.paint['icon-color'] = styleLayer.paint['icon-color'].replace(
+        ',0)',
+        ',1)'
+      )
     }
   })
 }
@@ -224,18 +258,37 @@ function fixIconOpacity (styleJson) {
  * @param {MapRequestTransform} [transformRequest]
  * @param {{ renderMode?: 'hybrid' | 'vector' }} [options]
  */
-export async function createVectorTileLayer (url, transformRequest, { renderMode } = {}) {
+export async function createVectorTileLayer(
+  url,
+  transformRequest,
+  { renderMode } = {}
+) {
   /** @type {MapboxStyleJson} */
-  const styleJson = await fetchWithTransform(url, 'Style', transformRequest).then(r => r.json())
+  const styleJson = await fetchWithTransform(
+    url,
+    'Style',
+    transformRequest
+  ).then((r) => r.json())
 
   const sourceId = Object.keys(styleJson.sources)[0]
   const capabilitiesUrl = styleJson.sources[sourceId].url
   /** @type {VectorTileServiceJson} */
-  const serviceJson = await fetchWithTransform(capabilitiesUrl, 'Source', transformRequest).then(r => r.json())
+  const serviceJson = await fetchWithTransform(
+    capabilitiesUrl,
+    'Source',
+    transformRequest
+  ).then((r) => r.json())
 
-  const extent = [serviceJson.fullExtent.xmin, serviceJson.fullExtent.ymin, serviceJson.fullExtent.xmax, serviceJson.fullExtent.ymax]
+  const extent = [
+    serviceJson.fullExtent.xmin,
+    serviceJson.fullExtent.ymin,
+    serviceJson.fullExtent.xmax,
+    serviceJson.fullExtent.ymax
+  ]
   const origin = [serviceJson.tileInfo.origin.x, serviceJson.tileInfo.origin.y]
-  const resolutions = serviceJson.tileInfo.lods.map(l => l.resolution).slice(0, 16)
+  const resolutions = serviceJson.tileInfo.lods
+    .map((l) => l.resolution)
+    .slice(0, 16)
   const tileSize = serviceJson.tileInfo.rows
   const tileUrl = serviceJson.tiles[0]
 
@@ -253,13 +306,24 @@ export async function createVectorTileLayer (url, transformRequest, { renderMode
     projection: CRS,
     tileGrid
   })
-  const layer = new VectorTileLayer({ source, declutter: true, ...(renderMode && { renderMode }) })
+  const layer = new VectorTileLayer({
+    source,
+    declutter: true,
+    ...(renderMode && { renderMode })
+  })
   // Tagged rather than left to `instanceof VectorTileLayer` — a UMD consumer loads this
   // provider and other plugins as independently-bundled scripts, each with its own copy
   // of ol, so a class reference from one bundle never matches an instance from another.
   layer.set('layerType', 'vectorTile')
 
-  stylefunction(layer, styleJson, sourceId, resolutions, spritesJson, sprite.pngUrl)
+  stylefunction(
+    layer,
+    styleJson,
+    sourceId,
+    resolutions,
+    spritesJson,
+    sprite.pngUrl
+  )
 
   return { layer, source }
 }
@@ -269,9 +333,17 @@ export async function createVectorTileLayer (url, transformRequest, { renderMode
  * @param {MapRequestTransform} [transformRequest]
  * @param {{ renderMode?: 'hybrid' | 'vector' }} [options]
  */
-export async function createOGCVectorTileLayer (url, transformRequest, { renderMode } = {}) {
+export async function createOGCVectorTileLayer(
+  url,
+  transformRequest,
+  { renderMode } = {}
+) {
   /** @type {MapboxStyleJson} */
-  const styleJson = await fetchWithTransform(url, 'Style', transformRequest).then(r => r.json())
+  const styleJson = await fetchWithTransform(
+    url,
+    'Style',
+    transformRequest
+  ).then((r) => r.json())
 
   const sourceId = Object.keys(styleJson.sources)[0]
   const tilesUrl = styleJson.sources[sourceId].url
@@ -279,20 +351,32 @@ export async function createOGCVectorTileLayer (url, transformRequest, { renderM
   // Fetch tileset descriptor to get the tile matrix set URL (includes API key), in parallel with sprites
   const sprite = resolveSprite(styleJson.sprite, transformRequest)
   /** @type {{ links?: OgcLink[] }} */
-  const tilesetJson = await fetchWithTransform(tilesUrl, 'Source', transformRequest).then(r => r.json())
+  const tilesetJson = await fetchWithTransform(
+    tilesUrl,
+    'Source',
+    transformRequest
+  ).then((r) => r.json())
   // The code assumes the tileset links its tiling scheme; if it does not, reading `href` throws
   const tmsLink = /** @type {OgcLink} */ (
-    tilesetJson.links?.find(l => l.rel === 'http://www.opengis.net/def/rel/ogc/1.0/tiling-scheme'))
+    tilesetJson.links?.find(
+      (l) => l.rel === 'http://www.opengis.net/def/rel/ogc/1.0/tiling-scheme'
+    )
+  )
   /** @type {[TileMatrixSetJson, unknown]} */
   const [tmsJson, spritesJson] = await Promise.all([
-    fetchWithTransform(tmsLink.href, 'Source', transformRequest).then(r => r.json()),
+    fetchWithTransform(tmsLink.href, 'Source', transformRequest).then((r) =>
+      r.json()
+    ),
     sprite.fetch()
   ])
 
-  const resolutions = tmsJson.tileMatrices.map(m => m.cellSize)
+  const resolutions = tmsJson.tileMatrices.map((m) => m.cellSize)
   const origin = tmsJson.tileMatrices[0].pointOfOrigin
   /** @type {Size} */
-  const tileSize = [tmsJson.tileMatrices[0].tileHeight, tmsJson.tileMatrices[0].tileWidth]
+  const tileSize = [
+    tmsJson.tileMatrices[0].tileHeight,
+    tmsJson.tileMatrices[0].tileWidth
+  ]
 
   // OS NGD returns tiles as 'application/octet-stream' rather than the standard MVT media type
   const format = new MVT()
@@ -303,10 +387,21 @@ export async function createOGCVectorTileLayer (url, transformRequest, { renderM
   /** @type {OGCVectorTileOptions & { tileGrid: TileGrid }} */
   const sourceOptions = { url: tilesUrl, format, tileGrid, projection: CRS }
   const source = new OGCVectorTile(sourceOptions)
-  const layer = new VectorTileLayer({ source, declutter: true, ...(renderMode && { renderMode }) })
+  const layer = new VectorTileLayer({
+    source,
+    declutter: true,
+    ...(renderMode && { renderMode })
+  })
   layer.set('layerType', 'vectorTile')
 
-  stylefunction(layer, styleJson, sourceId, resolutions, spritesJson, sprite.pngUrl)
+  stylefunction(
+    layer,
+    styleJson,
+    sourceId,
+    resolutions,
+    spritesJson,
+    sprite.pngUrl
+  )
 
   return { layer, source }
 }

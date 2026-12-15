@@ -3,4 +3,8 @@ import { startMap } from './app.js'
 
 const { InteractiveMap, datasetsPlugin, drawPlugin } = window.defra
 
-startMap({ InteractiveMap, createDatasetsPlugin: datasetsPlugin, createDrawPlugin: drawPlugin })
+startMap({
+  InteractiveMap,
+  createDatasetsPlugin: datasetsPlugin,
+  createDrawPlugin: drawPlugin
+})

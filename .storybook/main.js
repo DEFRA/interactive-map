@@ -16,7 +16,7 @@ const SOURCE_JS = /\/(src|plugins|providers)\/[^?]*\.js$/
 const jsxInJsPlugin = {
   name: 'interactive-map:jsx-in-js',
   enforce: 'pre',
-  transform (code, id) {
+  transform(code, id) {
     if (!SOURCE_JS.test(id) || id.includes('/node_modules/')) {
       return null
     }
@@ -38,7 +38,10 @@ export default {
     // Canned API responses, such as OS Names search results
     { from: '../test/e2e/fixtures', to: '/e2e-fixtures' },
     // GOV.UK Frontend's fonts, at the path its stylesheet loads them from (see preview.js)
-    { from: '../node_modules/govuk-frontend/dist/govuk/assets/fonts', to: '/assets/fonts' }
+    {
+      from: '../node_modules/govuk-frontend/dist/govuk/assets/fonts',
+      to: '/assets/fonts'
+    }
   ],
   core: { disableTelemetry: true },
   viteFinal: async (config) => ({
@@ -50,9 +53,15 @@ export default {
       alias: [
         ...[config.resolve?.alias ?? []].flat(),
         { find: /^react$/, replacement: nodeModule('preact/compat') },
-        { find: /^react-dom\/client$/, replacement: nodeModule('preact/compat/client') },
+        {
+          find: /^react-dom\/client$/,
+          replacement: nodeModule('preact/compat/client')
+        },
         { find: /^react-dom$/, replacement: nodeModule('preact/compat') },
-        { find: /^react\/jsx-runtime$/, replacement: nodeModule('preact/jsx-runtime') }
+        {
+          find: /^react\/jsx-runtime$/,
+          replacement: nodeModule('preact/jsx-runtime')
+        }
       ]
     },
     // Keeps the app's development-only warnings about misconfigured buttons and panels
@@ -79,7 +88,10 @@ export default {
         'polygon-splitter'
       ],
       // So the dependency scan can read the source's .js files that contain JSX
-      rolldownOptions: { ...config.optimizeDeps?.rolldownOptions, moduleTypes: { '.js': 'jsx' } }
+      rolldownOptions: {
+        ...config.optimizeDeps?.rolldownOptions,
+        moduleTypes: { '.js': 'jsx' }
+      }
     },
     oxc: { ...config.oxc, jsx: JSX_OPTIONS }
   })

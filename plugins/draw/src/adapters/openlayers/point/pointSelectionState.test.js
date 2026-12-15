@@ -6,7 +6,12 @@ const setup = (interfaceType) => {
   const manager = createFakeManager()
   const olFeature = pointFeature([5, 5])
   const store = { toGeoJSON: jest.fn(() => ({ id: 'f1' })) }
-  const selection = createPointSelectionState({ manager, store, olFeature, interfaceType })
+  const selection = createPointSelectionState({
+    manager,
+    store,
+    olFeature,
+    interfaceType
+  })
   return { manager, olFeature, store, selection }
 }
 
@@ -25,8 +30,14 @@ test('defaults to mouse interface when none is given, and is always selected at 
 
 test('claims the D-pad exactly once at construction, never VERTEX_CHANGE', () => {
   const { manager } = setup()
-  expect(manager.emit).toHaveBeenCalledWith(ADAPTER_EVENTS.VERTEX_SELECTION, { index: 0, numVertices: 1 })
-  expect(manager.emit).not.toHaveBeenCalledWith(ADAPTER_EVENTS.VERTEX_CHANGE, expect.anything())
+  expect(manager.emit).toHaveBeenCalledWith(ADAPTER_EVENTS.VERTEX_SELECTION, {
+    index: 0,
+    numVertices: 1
+  })
+  expect(manager.emit).not.toHaveBeenCalledWith(
+    ADAPTER_EVENTS.VERTEX_CHANGE,
+    expect.anything()
+  )
 })
 
 test('populates the initial coordinate at construction', () => {
@@ -40,7 +51,10 @@ test('a selectedVertexIndex/Type write is silently dropped — the point stays a
   selection.setState({ selectedVertexIndex: -1, selectedVertexType: null })
   expect(selection.state.selectedVertexIndex).toBe(0)
   expect(selection.state.selectedVertexType).toBe('vertex')
-  expect(manager.emit).not.toHaveBeenCalledWith(ADAPTER_EVENTS.VERTEX_SELECTION, expect.anything())
+  expect(manager.emit).not.toHaveBeenCalledWith(
+    ADAPTER_EVENTS.VERTEX_SELECTION,
+    expect.anything()
+  )
 })
 
 test('other setState updates apply normally, without firing onUpdate unless vertices changes', () => {
@@ -66,8 +80,14 @@ test('syncGeom derives the coordinate from the geometry and emits UPDATE only (n
   olFeature.getGeometry().setCoordinates([7, 8])
   selection.syncGeom()
   expect(selection.state.vertices).toEqual([[7, 8]])
-  expect(manager.emit).toHaveBeenCalledWith(ADAPTER_EVENTS.UPDATE, store.toGeoJSON())
-  expect(manager.emit).not.toHaveBeenCalledWith(ADAPTER_EVENTS.VERTEX_CHANGE, expect.anything())
+  expect(manager.emit).toHaveBeenCalledWith(
+    ADAPTER_EVENTS.UPDATE,
+    store.toGeoJSON()
+  )
+  expect(manager.emit).not.toHaveBeenCalledWith(
+    ADAPTER_EVENTS.VERTEX_CHANGE,
+    expect.anything()
+  )
 })
 
 test('emitGeometryValidation emits a deferred commit-level geometrychange with the change phase', () => {
@@ -76,7 +96,10 @@ test('emitGeometryValidation emits a deferred commit-level geometrychange with t
   manager.emit.mockClear()
 
   selection.emitGeometryValidation(0)
-  expect(manager.emit).not.toHaveBeenCalledWith(ADAPTER_EVENTS.GEOMETRY_CHANGE, expect.anything())
+  expect(manager.emit).not.toHaveBeenCalledWith(
+    ADAPTER_EVENTS.GEOMETRY_CHANGE,
+    expect.anything()
+  )
 
   jest.runAllTimers()
   expect(manager.emit).toHaveBeenCalledWith(ADAPTER_EVENTS.GEOMETRY_CHANGE, {

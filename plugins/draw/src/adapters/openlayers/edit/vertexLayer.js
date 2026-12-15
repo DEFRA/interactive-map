@@ -25,7 +25,8 @@ export const createVertexLayer = (map, vertexStyle) => {
   let selectedIndex = -1
   const source = new VectorSource()
   /** @param {FeatureLike} feature */
-  const styleFn = (feature) => feature.get('vertexIndex') === selectedIndex ? null : [currentStyle]
+  const styleFn = (feature) =>
+    feature.get('vertexIndex') === selectedIndex ? null : [currentStyle]
   const layer = new VectorLayer({
     source,
     // OL does not render a feature whose style function returns null; its StyleFunction type
@@ -37,7 +38,7 @@ export const createVertexLayer = (map, vertexStyle) => {
 
   return {
     /** @param {PlainGeometry} geom */
-    update (geom) {
+    update(geom) {
       source.clear()
       getCoords(geom).forEach((coord, i) => {
         const f = new Feature({ geometry: new Point(coord) })
@@ -47,18 +48,18 @@ export const createVertexLayer = (map, vertexStyle) => {
     },
 
     /** @param {number} index - the selected vertex, or -1 */
-    setSelected (index) {
+    setSelected(index) {
       selectedIndex = index
       source.changed()
     },
 
     /** @param {Style} newVertexStyle */
-    updateStyle (newVertexStyle) {
+    updateStyle(newVertexStyle) {
       currentStyle = newVertexStyle
       source.changed()
     },
 
-    remove () {
+    remove() {
       source.clear()
       map.removeLayer(layer)
     }

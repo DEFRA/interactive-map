@@ -19,7 +19,9 @@ import { coreShortcuts } from '../controls/keyboardShortcuts.js'
 const _registerKeyboardShortcut = (state, { shortcut }) => {
   const { pluginShortcutHelp, pluginShortcutIds } = state
   if (pluginShortcutIds.has(shortcut.id)) {
-    pluginShortcutHelp[pluginShortcutHelp.findIndex(s => s.id === shortcut.id)] = shortcut
+    pluginShortcutHelp[
+      pluginShortcutHelp.findIndex((s) => s.id === shortcut.id)
+    ] = shortcut
   } else {
     pluginShortcutIds.add(shortcut.id)
     pluginShortcutHelp.push(shortcut)
@@ -40,14 +42,14 @@ const _setProviderSupportedShortcuts = (state, ids = []) => {
  * @returns {KeyboardShortcutDefinition[]}
  */
 const _getKeyboardShortcuts = (state, appConfig = {}) => {
-  const filteredCore = coreShortcuts.filter(s => {
+  const filteredCore = coreShortcuts.filter((s) => {
     // Must be supported by the map provider, unless the shortcut is map-provider-agnostic (no capability dependency, so no adapter needs to declare it).
     if (!s.mapProviderAgnostic && !state.providerSupportedIds.has(s.id)) {
       return false
     }
     // Check requiredConfig - all specified config values must be truthy
     if (s.requiredConfig) {
-      return s.requiredConfig.every(key => appConfig[key])
+      return s.requiredConfig.every((key) => appConfig[key])
     }
     return true
   })
@@ -59,7 +61,7 @@ const _getKeyboardShortcuts = (state, appConfig = {}) => {
 }
 
 // One instance per map — see initialiseApp.js's getOrCreateRegistries.
-export function createKeyboardShortcutRegistry () {
+export function createKeyboardShortcutRegistry() {
   /** @type {KeyboardShortcutState} */
   const state = {
     // Stores the actual shortcut objects in insertion order
@@ -73,7 +75,8 @@ export function createKeyboardShortcutRegistry () {
     /** @param {{ pluginId?: string, shortcut: KeyboardShortcutDefinition }} args */
     registerKeyboardShortcut: (args) => _registerKeyboardShortcut(state, args),
     /** @param {string[]} [ids] */
-    setProviderSupportedShortcuts: (ids) => _setProviderSupportedShortcuts(state, ids),
+    setProviderSupportedShortcuts: (ids) =>
+      _setProviderSupportedShortcuts(state, ids),
     /** @param {Record<string, unknown>} [appConfig] */
     getKeyboardShortcuts: (appConfig) => _getKeyboardShortcuts(state, appConfig)
   }

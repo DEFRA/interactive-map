@@ -28,7 +28,11 @@ describe('search state actions', () => {
   })
 
   it('INPUT_BLUR removes focus and updates areSuggestionsVisible correctly', () => {
-    const state = { ...initialState, areSuggestionsVisible: true, hasKeyboardFocusWithin: true }
+    const state = {
+      ...initialState,
+      areSuggestionsVisible: true,
+      hasKeyboardFocusWithin: true
+    }
 
     // Non-keyboard blur
     const newStateMouse = actions.INPUT_BLUR(state, 'mouse')
@@ -52,21 +56,32 @@ describe('search state actions', () => {
   it('UPDATE_SUGGESTIONS updates the suggestions array and sets hasFetchedSuggestions', () => {
     const state = { ...initialState }
     const suggestions = [{ id: 1 }, { id: 2 }]
-    const newState = actions.UPDATE_SUGGESTIONS(state, { results: suggestions, hasError: false })
+    const newState = actions.UPDATE_SUGGESTIONS(state, {
+      results: suggestions,
+      hasError: false
+    })
     expect(newState.suggestions).toEqual(suggestions)
     expect(newState.hasFetchedSuggestions).toBe(true)
     expect(newState.hasSearchError).toBe(false)
   })
 
   it('SHOW_SUGGESTIONS sets areSuggestionsVisible to true and resets hasFetchedSuggestions', () => {
-    const state = { ...initialState, areSuggestionsVisible: false, hasFetchedSuggestions: true }
+    const state = {
+      ...initialState,
+      areSuggestionsVisible: false,
+      hasFetchedSuggestions: true
+    }
     const newState = actions.SHOW_SUGGESTIONS(state)
     expect(newState.areSuggestionsVisible).toBe(true)
     expect(newState.hasFetchedSuggestions).toBe(false)
   })
 
   it('HIDE_SUGGESTIONS sets areSuggestionsVisible to false and resets hasFetchedSuggestions', () => {
-    const state = { ...initialState, areSuggestionsVisible: true, hasFetchedSuggestions: true }
+    const state = {
+      ...initialState,
+      areSuggestionsVisible: true,
+      hasFetchedSuggestions: true
+    }
     const newState = actions.HIDE_SUGGESTIONS(state)
     expect(newState.areSuggestionsVisible).toBe(false)
     expect(newState.hasFetchedSuggestions).toBe(false)
@@ -75,7 +90,12 @@ describe('search state actions', () => {
   it('Escape sequence (SET_KEYBOARD_FOCUS_WITHIN then HIDE_SUGGESTIONS then SET_SELECTED) restores the ring without reopening the list', () => {
     // Reproduces suggestionHandlers.js's Escape dispatch order: the ring must come back
     // while HIDE_SUGGESTIONS/SET_SELECTED still win on areSuggestionsVisible
-    let state = { ...initialState, areSuggestionsVisible: true, hasKeyboardFocusWithin: false, selectedIndex: 0 }
+    let state = {
+      ...initialState,
+      areSuggestionsVisible: true,
+      hasKeyboardFocusWithin: false,
+      selectedIndex: 0
+    }
     state = actions.SET_KEYBOARD_FOCUS_WITHIN(state, true)
     state = actions.HIDE_SUGGESTIONS(state)
     state = actions.SET_SELECTED(state, -1)

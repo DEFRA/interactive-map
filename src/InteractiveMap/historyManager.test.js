@@ -13,7 +13,12 @@ describe('historyManager', () => {
   beforeEach(() => {
     component1 = {
       id: 'map',
-      config: { behaviour: 'buttonFirst', hybridWidth: null, maxMobileWidth: 640, preserveStateOnClose: false },
+      config: {
+        behaviour: 'buttonFirst',
+        hybridWidth: null,
+        maxMobileWidth: 640,
+        preserveStateOnClose: false
+      },
       rootEl: document.createElement('div'),
       loadApp: jest.fn(),
       removeApp: jest.fn(),
@@ -24,7 +29,12 @@ describe('historyManager', () => {
     }
     component2 = {
       id: 'list',
-      config: { behaviour: 'hybrid', hybridWidth: null, maxMobileWidth: 640, preserveStateOnClose: false },
+      config: {
+        behaviour: 'hybrid',
+        hybridWidth: null,
+        maxMobileWidth: 640,
+        preserveStateOnClose: false
+      },
       rootEl: document.createElement('div'),
       loadApp: jest.fn(),
       removeApp: jest.fn(),
@@ -46,7 +56,10 @@ describe('historyManager', () => {
 
     historyManager.register(component1)
 
-    expect(addEventListenerSpy).toHaveBeenCalledWith('popstate', expect.any(Function))
+    expect(addEventListenerSpy).toHaveBeenCalledWith(
+      'popstate',
+      expect.any(Function)
+    )
     addEventListenerSpy.mockRestore()
   })
 
@@ -144,7 +157,12 @@ describe('historyManager', () => {
   it('skips component when manageHistoryState is false', () => {
     const managedComponent = {
       id: 'managed',
-      config: { behaviour: 'buttonFirst', hybridWidth: null, maxMobileWidth: 640, manageHistoryState: false },
+      config: {
+        behaviour: 'buttonFirst',
+        hybridWidth: null,
+        maxMobileWidth: 640,
+        manageHistoryState: false
+      },
       rootEl: document.createElement('div'),
       loadApp: jest.fn(),
       removeApp: jest.fn(),
@@ -175,7 +193,10 @@ describe('historyManager', () => {
       const freshManager = require('./historyManager.js').default
       freshManager.register(component1)
       freshManager.unregister(component1)
-      expect(removeListenerSpy).toHaveBeenCalledWith('popstate', expect.any(Function))
+      expect(removeListenerSpy).toHaveBeenCalledWith(
+        'popstate',
+        expect.any(Function)
+      )
     })
     removeListenerSpy.mockRestore()
   })

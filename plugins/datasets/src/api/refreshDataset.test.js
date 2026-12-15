@@ -5,7 +5,9 @@ jest.mock('../../../../src/services/logger.js')
 
 describe('refreshDataset', () => {
   const dynamicSource = { refresh: jest.fn() }
-  const mapProvider = { datasets: { dynamicSources: new Map([['parcels', dynamicSource]]) } }
+  const mapProvider = {
+    datasets: { dynamicSources: new Map([['parcels', dynamicSource]]) }
+  }
 
   beforeEach(() => {
     jest.clearAllMocks()
@@ -17,10 +19,12 @@ describe('refreshDataset', () => {
     expect(dynamicSource.refresh).toHaveBeenCalled()
   })
 
-  it('warns and does nothing for a dataset that isn\'t dynamic GeoJSON', () => {
+  it("warns and does nothing for a dataset that isn't dynamic GeoJSON", () => {
     refreshDataset({ mapProvider }, 'monuments')
 
-    expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('monuments'))
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.stringContaining('monuments')
+    )
   })
 
   it('warns and does nothing before the datasets are ready', () => {

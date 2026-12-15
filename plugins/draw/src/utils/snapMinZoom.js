@@ -10,7 +10,9 @@ import { SNAP_ZOOM_IN_HINT_TEXT } from '../defaults.js'
  * @returns {boolean}
  */
 export const isBelowSnapMinZoom = (pluginConfig, zoom) =>
-  typeof pluginConfig?.snapMinZoom === 'number' && typeof zoom === 'number' && zoom < pluginConfig.snapMinZoom
+  typeof pluginConfig?.snapMinZoom === 'number' &&
+  typeof zoom === 'number' &&
+  zoom < pluginConfig.snapMinZoom
 
 /**
  * The hint telling the user to zoom in to use snap
@@ -18,4 +20,5 @@ export const isBelowSnapMinZoom = (pluginConfig, zoom) =>
  * @param {Pick<DrawPluginOptions, 'snapZoomInHintText'> | null | undefined} pluginConfig
  * @returns {string}
  */
-export const getSnapHintText = (pluginConfig) => pluginConfig?.snapZoomInHintText ?? SNAP_ZOOM_IN_HINT_TEXT
+export const getSnapHintText = (pluginConfig) =>
+  pluginConfig?.snapZoomInHintText ?? SNAP_ZOOM_IN_HINT_TEXT

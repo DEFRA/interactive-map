@@ -25,7 +25,7 @@ export class PatternImageCache {
    * @param {string} imageId
    * @returns {Fill | undefined}
    */
-  getFill (imageId) {
+  getFill(imageId) {
     return this.fills.get(imageId)
   }
 
@@ -33,15 +33,18 @@ export class PatternImageCache {
    * @param {string} imageId
    * @param {ImageData} imageData
    */
-  addFill (imageId, imageData) {
+  addFill(imageId, imageData) {
     const source = document.createElement('canvas')
     source.width = imageData.width
     source.height = imageData.height
     // A new canvas always has a 2D context
-    const sourceContext = /** @type {CanvasRenderingContext2D} */ (source.getContext('2d'))
+    const sourceContext = /** @type {CanvasRenderingContext2D} */ (
+      source.getContext('2d')
+    )
     sourceContext.putImageData(imageData, 0, 0)
     const patternContext = /** @type {CanvasRenderingContext2D} */ (
-      document.createElement('canvas').getContext('2d'))
+      document.createElement('canvas').getContext('2d')
+    )
     const pattern = patternContext.createPattern(source, 'repeat')
     this.fills.set(imageId, new Fill({ color: pattern }))
   }
@@ -56,25 +59,36 @@ export class PatternImageCache {
    * @param {number} pixelRatio
    * @returns {Promise<void>}
    */
-  async registerPatterns (styles, mapStyleId, patternRegistry, pixelRatio) {
+  async registerPatterns(styles, mapStyleId, patternRegistry, pixelRatio) {
     /** @type {Map<string, PatternStyle>} */
     const stylesByImageId = new Map()
     styles.forEach((style) => {
-      const imageId = patternRegistry.getPatternImageId(style, mapStyleId, pixelRatio)
+      const imageId = patternRegistry.getPatternImageId(
+        style,
+        mapStyleId,
+        pixelRatio
+      )
       if (imageId && !stylesByImageId.has(imageId)) {
         stylesByImageId.set(imageId, style)
       }
     })
-    await Promise.all(Array.from(stylesByImageId, async ([imageId, style]) => {
-      if (this.fills.has(imageId)) {
-        return
-      }
-      const result = await patternRegistry.rasterisePatternImage(style, mapStyleId, pixelRatio)
-      if (result && !this.fills.has(result.imageId)) {
-        this.addFill(result.imageId, result.imageData)
-      }
-    }))
-    this.recentImageSets.add(`${mapStyleId}|${pixelRatio}`, Array.from(stylesByImageId.keys()))
+    await Promise.all(
+      Array.from(stylesByImageId, async ([imageId, style]) => {
+        if (this.fills.has(imageId)) {
+          return
+        }
+        const result = await patternRegistry.rasterisePatternImage(
+          style,
+          mapStyleId,
+          pixelRatio
+        )
+        if (result && !this.fills.has(result.imageId)) {
+          this.addFill(result.imageId, result.imageData)
+        }
+      })
+    )
+    this.recentImageSets
+      .add(`${mapStyleId}|${pixelRatio}`, Array.from(stylesByImageId.keys()))
       .forEach((imageId) => this.fills.delete(imageId))
   }
 }

@@ -44,8 +44,11 @@ describe('loadDrawAdapter', () => {
   })
 
   test('throws for an unsupported map provider', async () => {
-    await expect(loadDrawAdapter({ name: 'SomethingElse' }, {}))
-      .rejects.toThrow('No draw adapter available for map provider "SomethingElse"')
+    await expect(
+      loadDrawAdapter({ name: 'SomethingElse' }, {})
+    ).rejects.toThrow(
+      'No draw adapter available for map provider "SomethingElse"'
+    )
 
     expect(MaplibreDrawAdapter).not.toHaveBeenCalled()
     expect(OLDrawAdapter).not.toHaveBeenCalled()

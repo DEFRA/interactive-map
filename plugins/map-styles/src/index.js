@@ -36,13 +36,17 @@ import './mapStyles.scss'
  * @param {Partial<MapStylesPluginOptions>} [options]
  * @returns {MapStylesPlugin}
  */
-export default function createPlugin ({ manifest, mapStyles } = {}) {
+export default function createPlugin({ manifest, mapStyles } = {}) {
   return {
     id: 'mapStyles',
     manifest,
     mapStyles,
     load: async () => {
-      const module = (await import(/* webpackChunkName: "im-map-styles-plugin" */ './manifest.js')).manifest
+      const module = (
+        await import(
+          /* webpackChunkName: "im-map-styles-plugin" */ './manifest.js'
+        )
+      ).manifest
       return module
     },
     handlesMapStyle: true,

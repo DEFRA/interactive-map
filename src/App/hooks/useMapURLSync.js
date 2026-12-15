@@ -11,7 +11,7 @@ import { EVENTS as events } from '../../config/events.js'
  * map state changes, allowing the view to be restored on page reload or
  * shared via a link.
  */
-export function useMapURLSync () {
+export function useMapURLSync() {
   const { id, urlPosition } = useConfig()
   const { eventBus } = useService()
 
@@ -29,6 +29,8 @@ export function useMapURLSync () {
     }
 
     eventBus.on(events.MAP_STATE_UPDATED, handleStateUpdate)
-    return () => { eventBus.off(events.MAP_STATE_UPDATED, handleStateUpdate) }
+    return () => {
+      eventBus.off(events.MAP_STATE_UPDATED, handleStateUpdate)
+    }
   }, [id, urlPosition])
 }

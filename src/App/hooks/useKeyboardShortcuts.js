@@ -73,8 +73,9 @@ const createKeyEventHandlers = (actions) => {
    * @param {KeyboardEvent} e
    */
   const runAction = (actionName, e) => {
-    Promise.resolve(actions[actionName](e))
-      .catch((error) => logger.error(`keyboard action "${actionName}" failed`, error))
+    Promise.resolve(actions[actionName](e)).catch((error) =>
+      logger.error(`keyboard action "${actionName}" failed`, error)
+    )
   }
 
   /** @param {KeyboardEvent} e */
@@ -112,8 +113,15 @@ const createKeyEventHandlers = (actions) => {
  * @param {RefObject<HTMLElement | null>} containerRef
  * @param {{ isEnabled?: boolean }} [options]
  */
-export function useKeyboardShortcuts (containerRef, { isEnabled = true } = {}) {
-  const { mapProvider, panDelta, nudgePanDelta, zoomDelta, nudgeZoomDelta, readMapText } = useConfig()
+export function useKeyboardShortcuts(containerRef, { isEnabled = true } = {}) {
+  const {
+    mapProvider,
+    panDelta,
+    nudgePanDelta,
+    zoomDelta,
+    nudgeZoomDelta,
+    readMapText
+  } = useConfig()
   const { dispatch, layoutRefs } = useApp()
   const { announce } = useService()
 

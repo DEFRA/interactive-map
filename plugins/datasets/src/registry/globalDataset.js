@@ -22,8 +22,17 @@ const calculateLocalOpacity = (globals, opacityValue, parentOpacityValue) => {
  * @param {number} [parentOpacityValue]
  * @returns {number}
  */
-const multiplyOpacities = (globals, opacityValue = 1, parentOpacityValue = 1) => {
-  return Math.round((opacityValue * parentOpacityValue * globals.opacity + Number.EPSILON) * 100) / 100
+const multiplyOpacities = (
+  globals,
+  opacityValue = 1,
+  parentOpacityValue = 1
+) => {
+  return (
+    Math.round(
+      (opacityValue * parentOpacityValue * globals.opacity + Number.EPSILON) *
+        100
+    ) / 100
+  )
 }
 
 /**

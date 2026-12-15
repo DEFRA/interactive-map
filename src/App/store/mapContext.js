@@ -9,7 +9,7 @@ import { MapContext } from './MapProvider.jsx'
  *
  * @returns {MapState}
  */
-export function useMap () {
+export function useMap() {
   // MapProvider always provides the state to the components that call this hook
   return /** @type {MapState} */ (useContext(MapContext))
 }

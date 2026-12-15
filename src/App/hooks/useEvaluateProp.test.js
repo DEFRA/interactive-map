@@ -34,7 +34,10 @@ const withPluginContext = ({ children }) => (
 beforeEach(() => {
   jest.clearAllMocks()
   mockPluginRegistry.registeredPlugins = []
-  configStore.useConfig.mockReturnValue({ mapProvider: { name: 'leaflet' }, pluginRegistry: mockPluginRegistry })
+  configStore.useConfig.mockReturnValue({
+    mapProvider: { name: 'leaflet' },
+    pluginRegistry: mockPluginRegistry
+  })
   appStore.useApp.mockReturnValue({ user: 'alice' })
   mapStore.useMap.mockReturnValue({ zoom: 5 })
   serviceStore.useService.mockReturnValue({ reverseGeocode: jest.fn() })
@@ -49,7 +52,7 @@ describe('useEvaluateProp — basic evaluation', () => {
 
   it('calls prop function with full context when no pluginId provided', () => {
     const { result } = renderHook(() => useEvaluateProp())
-    const fn = jest.fn(ctx => ctx.appState.user)
+    const fn = jest.fn((ctx) => ctx.appState.user)
     expect(result.current(fn)).toBe('alice')
     expect(fn.mock.calls[0][0]).toMatchObject({
       appConfig: { mapProvider: { name: 'leaflet' } },
@@ -76,60 +79,92 @@ describe('useEvaluateProp — basic evaluation', () => {
 
 describe('useEvaluateProp — pluginStates (core/framework buttons)', () => {
   it('includes pluginStates in context when no pluginId provided', () => {
-    const { result } = renderHook(() => useEvaluateProp(), { wrapper: withPluginContext })
-    expect(result.current(ctx => ctx.pluginStates)).toEqual({ myPlugin: { foo: 'bar' } })
+    const { result } = renderHook(() => useEvaluateProp(), {
+      wrapper: withPluginContext
+    })
+    expect(result.current((ctx) => ctx.pluginStates)).toEqual({
+      myPlugin: { foo: 'bar' }
+    })
   })
 
   it('includes pluginStates for appConfig plugin (no reducer, not in state)', () => {
     mockPluginRegistry.registeredPlugins.push({ id: 'appConfig', config: {} })
-    const { result } = renderHook(() => useEvaluateProp(), { wrapper: withPluginContext })
-    expect(result.current(ctx => ctx.pluginStates, 'appConfig')).toEqual({ myPlugin: { foo: 'bar' } })
+    const { result } = renderHook(() => useEvaluateProp(), {
+      wrapper: withPluginContext
+    })
+    expect(result.current((ctx) => ctx.pluginStates, 'appConfig')).toEqual({
+      myPlugin: { foo: 'bar' }
+    })
   })
 
   it('falls back to empty pluginStates when PluginContext is not provided', () => {
     mockPluginRegistry.registeredPlugins.push({ id: 'appConfig', config: {} })
     const { result } = renderHook(() => useEvaluateProp())
-    expect(result.current(ctx => ctx.pluginStates, 'appConfig')).toEqual({})
+    expect(result.current((ctx) => ctx.pluginStates, 'appConfig')).toEqual({})
   })
 })
 
 describe('useEvaluateProp — plugin state isolation', () => {
   it('includes pluginConfig and pluginState for real plugin buttons', () => {
-    mockPluginRegistry.registeredPlugins.push({ id: 'myPlugin', config: { maxResults: 5 } })
-    const { result } = renderHook(() => useEvaluateProp(), { wrapper: withPluginContext })
-    const ctx = result.current(c => c, 'myPlugin')
+    mockPluginRegistry.registeredPlugins.push({
+      id: 'myPlugin',
+      config: { maxResults: 5 }
+    })
+    const { result } = renderHook(() => useEvaluateProp(), {
+      wrapper: withPluginContext
+    })
+    const ctx = result.current((c) => c, 'myPlugin')
     expect(ctx.pluginConfig).toEqual({ pluginId: 'myPlugin', maxResults: 5 })
-    expect(ctx.pluginState).toMatchObject({ foo: 'bar', dispatch: expect.any(Function) })
+    expect(ctx.pluginState).toMatchObject({
+      foo: 'bar',
+      dispatch: expect.any(Function)
+    })
   })
 
   it('scopes pluginState.dispatch to the plugin by injecting pluginId', () => {
     mockPluginRegistry.registeredPlugins.push({ id: 'myPlugin', config: {} })
-    const { result } = renderHook(() => useEvaluateProp(), { wrapper: withPluginContext })
-    const ctx = result.current(c => c, 'myPlugin')
+    const { result } = renderHook(() => useEvaluateProp(), {
+      wrapper: withPluginContext
+    })
+    const ctx = result.current((c) => c, 'myPlugin')
     ctx.pluginState.dispatch({ type: 'DO_THING', payload: 1 })
-    expect(pluginDispatch).toHaveBeenCalledWith({ type: 'DO_THING', payload: 1, pluginId: 'myPlugin' })
+    expect(pluginDispatch).toHaveBeenCalledWith({
+      type: 'DO_THING',
+      payload: 1,
+      pluginId: 'myPlugin'
+    })
   })
 
   it('does not include pluginStates for real plugin buttons', () => {
     mockPluginRegistry.registeredPlugins.push({ id: 'myPlugin', config: {} })
-    const { result } = renderHook(() => useEvaluateProp(), { wrapper: withPluginContext })
-    expect(result.current(ctx => ctx.pluginStates, 'myPlugin')).toBeUndefined()
+    const { result } = renderHook(() => useEvaluateProp(), {
+      wrapper: withPluginContext
+    })
+    expect(
+      result.current((ctx) => ctx.pluginStates, 'myPlugin')
+    ).toBeUndefined()
   })
 
   it('returns empty pluginConfig if plugin not registered', () => {
-    const { result } = renderHook(() => useEvaluateProp(), { wrapper: withPluginContext })
-    expect(result.current(ctx => ctx.pluginConfig, 'unknownPlugin')).toEqual({})
+    const { result } = renderHook(() => useEvaluateProp(), {
+      wrapper: withPluginContext
+    })
+    expect(result.current((ctx) => ctx.pluginConfig, 'unknownPlugin')).toEqual(
+      {}
+    )
   })
 
   it('falls back to empty object when plugin state entry is null', () => {
     mockPluginRegistry.registeredPlugins.push({ id: 'myPlugin', config: {} })
     const wrapper = ({ children }) => (
-      <PluginContext.Provider value={{ state: { myPlugin: null }, dispatch: pluginDispatch }}>
+      <PluginContext.Provider
+        value={{ state: { myPlugin: null }, dispatch: pluginDispatch }}
+      >
         {children}
       </PluginContext.Provider>
     )
     const { result } = renderHook(() => useEvaluateProp(), { wrapper })
-    const ctx = result.current(c => c, 'myPlugin')
+    const ctx = result.current((c) => c, 'myPlugin')
     expect(ctx.pluginState).toMatchObject({ dispatch: expect.any(Function) })
   })
 })

@@ -7,9 +7,7 @@ describe('useApp', () => {
     const value = { user: 'test' }
 
     const wrapper = ({ children }) => (
-      <AppContext.Provider value={value}>
-        {children}
-      </AppContext.Provider>
+      <AppContext.Provider value={value}>{children}</AppContext.Provider>
     )
 
     const { result } = renderHook(() => useApp(), { wrapper })

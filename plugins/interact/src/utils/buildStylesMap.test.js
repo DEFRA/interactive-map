@@ -1,6 +1,9 @@
 import { buildStylesMap } from './buildStylesMap.js'
 import { THEME_COLORS } from '../../../../src/config/mapTheme.js'
-import { SELECTED_STROKE_WIDTH, ACTIVE_STROKE_WIDTH } from '../../../../src/config/symbolConfig.js'
+import {
+  SELECTED_STROKE_WIDTH,
+  ACTIVE_STROKE_WIDTH
+} from '../../../../src/config/symbolConfig.js'
 import { getValueForStyle } from '../../../../src/utils/getValueForStyle.js'
 
 jest.mock('../../../../src/utils/getValueForStyle.js', () => ({
@@ -22,7 +25,13 @@ describe('buildStylesMap', () => {
 
   it('builds correct stylesMap with layer overrides', () => {
     const dataLayers = [
-      { layerId: 'custom1', activeStroke: 'yellow', selectedStroke: 'red', selectedFill: 'blue', selectedStrokeWidth: CUSTOM_STROKE_WIDTH }
+      {
+        layerId: 'custom1',
+        activeStroke: 'yellow',
+        selectedStroke: 'red',
+        selectedFill: 'blue',
+        selectedStrokeWidth: CUSTOM_STROKE_WIDTH
+      }
     ]
     const result = buildStylesMap(dataLayers, { id: 'default-style' })
     expect(result.custom1).toEqual({
@@ -45,7 +54,11 @@ describe('buildStylesMap', () => {
 
   it('uses mapStyle.activeColor and selectedColor when provided', () => {
     const dataLayers = [{ layerId: 'layer1' }]
-    const mapStyle = { id: 'test', activeColor: '#00ff00', selectedColor: '#336699' }
+    const mapStyle = {
+      id: 'test',
+      activeColor: '#00ff00',
+      selectedColor: '#336699'
+    }
     const result = buildStylesMap(dataLayers, mapStyle)
     expect(result.layer1.stroke).toBe('#00ff00')
     expect(result.layer1.selectionStroke).toBe('#336699')
@@ -53,7 +66,10 @@ describe('buildStylesMap', () => {
 
   it('uses dark scheme defaults when mapColorScheme is dark', () => {
     const dataLayers = [{ layerId: 'layer1' }]
-    const result = buildStylesMap(dataLayers, { id: 'dark', mapColorScheme: 'dark' })
+    const result = buildStylesMap(dataLayers, {
+      id: 'dark',
+      mapColorScheme: 'dark'
+    })
     expect(result.layer1.stroke).toBe(THEME_COLORS.dark.activeColor)
     expect(result.layer1.selectionStroke).toBe(THEME_COLORS.dark.selectedColor)
   })
@@ -65,7 +81,9 @@ describe('buildStylesMap', () => {
     buildStylesMap(dataLayers, { id: 'mapStyleId' })
     expect(getValueForStyle).toHaveBeenCalledWith('strokeVal', 'mapStyleId')
     expect(getValueForStyle).toHaveBeenCalledWith('fillVal', 'mapStyleId')
-    const numberCalls = getValueForStyle.mock.calls.filter(call => typeof call[0] === 'number')
+    const numberCalls = getValueForStyle.mock.calls.filter(
+      (call) => typeof call[0] === 'number'
+    )
     expect(numberCalls).toHaveLength(0)
   })
 })

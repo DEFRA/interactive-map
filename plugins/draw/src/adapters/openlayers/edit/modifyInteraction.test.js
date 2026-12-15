@@ -1,35 +1,71 @@
-import { deriveModifyOp, buildModifyCondition, createModifyInteraction } from './modifyInteraction.js'
+import {
+  deriveModifyOp,
+  buildModifyCondition,
+  createModifyInteraction
+} from './modifyInteraction.js'
 import { createFakeMap, polygonFeature } from '../__helpers__/harness.js'
 
-const RING = [[0, 0], [10, 0], [10, 10], [0, 0]]
+const RING = [
+  [0, 0],
+  [10, 0],
+  [10, 10],
+  [0, 0]
+]
 
 describe('deriveModifyOp', () => {
-  const prev = [[0, 0], [10, 0], [10, 10]]
+  const prev = [
+    [0, 0],
+    [10, 0],
+    [10, 10]
+  ]
 
   test('a moved vertex becomes a move_vertex op with its previous coordinate', () => {
-    expect(deriveModifyOp(prev, [[0, 0], [12, 2], [10, 10]]))
-      .toEqual({ type: 'move_vertex', vertexIndex: 1, previousCoord: [10, 0] })
+    expect(
+      deriveModifyOp(prev, [
+        [0, 0],
+        [12, 2],
+        [10, 10]
+      ])
+    ).toEqual({ type: 'move_vertex', vertexIndex: 1, previousCoord: [10, 0] })
   })
 
   test('a grown array becomes an insert_vertex op at the first differing index', () => {
-    expect(deriveModifyOp(prev, [[0, 0], [5, 5], [10, 0], [10, 10]]))
-      .toEqual({ type: 'insert_vertex', vertexIndex: 1 })
-    expect(deriveModifyOp(prev, [...prev, [9, 9]]))
-      .toEqual({ type: 'insert_vertex', vertexIndex: 3 })
+    expect(
+      deriveModifyOp(prev, [
+        [0, 0],
+        [5, 5],
+        [10, 0],
+        [10, 10]
+      ])
+    ).toEqual({ type: 'insert_vertex', vertexIndex: 1 })
+    expect(deriveModifyOp(prev, [...prev, [9, 9]])).toEqual({
+      type: 'insert_vertex',
+      vertexIndex: 3
+    })
   })
 
   test('no coordinate change or a shrunk array yields no op', () => {
-    expect(deriveModifyOp(prev, prev.map(c => [...c]))).toBeNull()
+    expect(
+      deriveModifyOp(
+        prev,
+        prev.map((c) => [...c])
+      )
+    ).toBeNull()
     expect(deriveModifyOp(prev, prev.slice(0, 2))).toBeNull()
   })
 })
 
 describe('buildModifyCondition', () => {
   const event = (x, y) => ({ originalEvent: { clientX: x, clientY: y } })
-  const conditionFor = (interfaceType) => buildModifyCondition({
-    map: createFakeMap(),
-    getState: () => ({ interfaceType, vertices: [[10, 10]], midpoints: [[50, 50]] })
-  })
+  const conditionFor = (interfaceType) =>
+    buildModifyCondition({
+      map: createFakeMap(),
+      getState: () => ({
+        interfaceType,
+        vertices: [[10, 10]],
+        midpoints: [[50, 50]]
+      })
+    })
 
   test('activates on a vertex or midpoint handle but not on empty map', () => {
     const condition = conditionFor('mouse')
@@ -46,18 +82,36 @@ describe('buildModifyCondition', () => {
 describe('createModifyInteraction', () => {
   const setup = (interfaceType = 'mouse') => {
     const map = createFakeMap()
-    const state = { interfaceType, vertices: [[0, 0], [10, 0]], midpoints: [] }
+    const state = {
+      interfaceType,
+      vertices: [
+        [0, 0],
+        [10, 0]
+      ],
+      midpoints: []
+    }
     const onModifyEnd = jest.fn()
-    const modify = createModifyInteraction({ map, olFeature: polygonFeature(RING), getState: () => state, onModifyEnd })
+    const modify = createModifyInteraction({
+      map,
+      olFeature: polygonFeature(RING),
+      getState: () => state,
+      onModifyEnd
+    })
     return { map, state, onModifyEnd, modify, interaction: map.interactions[0] }
   }
 
   test('reports a completed drag with the vertices snapshotted at drag start', () => {
     const { state, onModifyEnd, interaction } = setup()
     interaction.dispatchEvent({ type: 'modifystart' })
-    state.vertices = [[5, 5], [10, 0]] // drag mutates state via geometry change
+    state.vertices = [
+      [5, 5],
+      [10, 0]
+    ] // drag mutates state via geometry change
     interaction.dispatchEvent({ type: 'modifyend' })
-    expect(onModifyEnd).toHaveBeenCalledWith([[0, 0], [10, 0]])
+    expect(onModifyEnd).toHaveBeenCalledWith([
+      [0, 0],
+      [10, 0]
+    ])
   })
 
   test('touch drags are ignored entirely', () => {
@@ -81,11 +135,17 @@ describe('createModifyInteraction', () => {
   // point/editPointMode.js injects its own condition (built around map.forEachFeatureAtPixel)
   // in place of buildModifyCondition's fixed-radius hit-test, since a symbol icon can render
   // far bigger than PIXEL_TOLERANCE covers.
-  test('an injected condition overrides buildModifyCondition\'s own default', () => {
+  test("an injected condition overrides buildModifyCondition's own default", () => {
     const map = createFakeMap()
     const state = { interfaceType: 'mouse', vertices: [[0, 0]], midpoints: [] }
     const customCondition = jest.fn(() => true)
-    createModifyInteraction({ map, olFeature: polygonFeature(RING), getState: () => state, onModifyEnd: jest.fn(), condition: customCondition })
+    createModifyInteraction({
+      map,
+      olFeature: polygonFeature(RING),
+      getState: () => state,
+      onModifyEnd: jest.fn(),
+      condition: customCondition
+    })
     expect(map.interactions[0].condition_).toBe(customCondition)
   })
 })

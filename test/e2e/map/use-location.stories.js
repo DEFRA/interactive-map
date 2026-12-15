@@ -12,7 +12,11 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
 const USER_LOCATION = { longitude: -1.5491, latitude: 53.8008 }
 
 // The options the plugin asks the browser for
-const POSITION_OPTIONS = { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
+const POSITION_OPTIONS = {
+  enableHighAccuracy: true,
+  maximumAge: 0,
+  timeout: 10000
+}
 
 // GeolocationPositionError codes
 const PERMISSION_DENIED = 1
@@ -31,7 +35,9 @@ export default {
   render: () => mountMap({ plugins: [createUseLocationPlugin()] }),
   // args.getCurrentPosition answers the plugin's requests in place of the browser's geolocation
   args: {
-    getCurrentPosition: fn((success) => success({ coords: USER_LOCATION, timestamp: Date.now() }))
+    getCurrentPosition: fn((success) =>
+      success({ coords: USER_LOCATION, timestamp: Date.now() })
+    )
   },
   beforeEach: ({ args }) => {
     // Kept, as a story may take navigator.geolocation away before this cleanup runs
@@ -48,13 +54,17 @@ export default {
   }
 }
 
-const locationButton = (canvas) => canvas.queryByRole('button', { name: 'Use your location' })
+const locationButton = (canvas) =>
+  canvas.queryByRole('button', { name: 'Use your location' })
 // Null when closed, as role queries skip elements hidden from assistive technology
-const errorPanel = (canvas) => canvas.queryByRole('dialog', { name: 'Problem getting your location' })
+const errorPanel = (canvas) =>
+  canvas.queryByRole('dialog', { name: 'Problem getting your location' })
 
 // Clicks the button once the plugin has loaded it, and waits for the location to be asked for
 const useLocation = async (canvas, getCurrentPosition) => {
-  await userEvent.click(await canvas.findByRole('button', { name: 'Use your location' }))
+  await userEvent.click(
+    await canvas.findByRole('button', { name: 'Use your location' })
+  )
   await waitFor(() => expect(getCurrentPosition).toHaveBeenCalledTimes(1))
 }
 
@@ -63,22 +73,36 @@ export const CentresOnYourLocation = {
     const map = await getMap(canvasElement)
     const canvas = within(canvasElement)
 
-    await step('The button is in the map\'s controls', async () => {
-      await expect(await canvas.findByRole('button', { name: 'Use your location' })).toBeVisible()
+    await step("The button is in the map's controls", async () => {
+      await expect(
+        await canvas.findByRole('button', { name: 'Use your location' })
+      ).toBeVisible()
     })
 
-    await step('Clicking it asks the browser for a precise, fresh location', async () => {
-      const moved = nextMoveEnd(map)
-      await useLocation(canvas, args.getCurrentPosition)
-      await expect(args.getCurrentPosition)
-        .toHaveBeenCalledWith(expect.any(Function), expect.any(Function), POSITION_OPTIONS)
-      await moved
-    })
+    await step(
+      'Clicking it asks the browser for a precise, fresh location',
+      async () => {
+        const moved = nextMoveEnd(map)
+        await useLocation(canvas, args.getCurrentPosition)
+        await expect(args.getCurrentPosition).toHaveBeenCalledWith(
+          expect.any(Function),
+          expect.any(Function),
+          POSITION_OPTIONS
+        )
+        await moved
+      }
+    )
 
     await step('The map is centred on the location, at zoom 12', async () => {
       await waitFor(() => expect(map.engineMap.getZoom()).toBeCloseTo(12, 2))
-      await expect(map.engineMap.getCenter().lng).toBeCloseTo(USER_LOCATION.longitude, 3)
-      await expect(map.engineMap.getCenter().lat).toBeCloseTo(USER_LOCATION.latitude, 3)
+      await expect(map.engineMap.getCenter().lng).toBeCloseTo(
+        USER_LOCATION.longitude,
+        3
+      )
+      await expect(map.engineMap.getCenter().lat).toBeCloseTo(
+        USER_LOCATION.latitude,
+        3
+      )
     })
 
     await step('Focus stays on the button, and no error is shown', async () => {
@@ -90,7 +114,9 @@ export const CentresOnYourLocation = {
 
 export const LocationNotFound = {
   args: {
-    getCurrentPosition: fn((success, error) => error(positionError(PERMISSION_DENIED, 'User denied Geolocation')))
+    getCurrentPosition: fn((success, error) =>
+      error(positionError(PERMISSION_DENIED, 'User denied Geolocation'))
+    )
   },
   play: async ({ args, canvasElement, step }) => {
     const map = await getMap(canvasElement)
@@ -98,26 +124,35 @@ export const LocationNotFound = {
     const center = map.engineMap.getCenter()
     const zoom = map.engineMap.getZoom()
 
-    await step('When the location can\'t be found, a panel says so and takes focus', async () => {
-      await useLocation(canvas, args.getCurrentPosition)
-      const panel = await canvas.findByRole('dialog', { name: 'Problem getting your location' })
-      await expect(panel).toBeVisible()
-      await expect(panel).toHaveAttribute('aria-modal', 'true')
-      // Not the message itself: the plugin looks its messages up by name, but errors give a
-      // number, so every error gets the fallback message for now
-      const message = panel.querySelector('.im-c-use-location p')
-      await expect(message).toBeVisible()
-      await expect(message.textContent.trim()).not.toBe('')
-      await waitFor(() => expect(panel).toHaveFocus())
-    })
+    await step(
+      "When the location can't be found, a panel says so and takes focus",
+      async () => {
+        await useLocation(canvas, args.getCurrentPosition)
+        const panel = await canvas.findByRole('dialog', {
+          name: 'Problem getting your location'
+        })
+        await expect(panel).toBeVisible()
+        await expect(panel).toHaveAttribute('aria-modal', 'true')
+        // Not the message itself: the plugin looks its messages up by name, but errors give a
+        // number, so every error gets the fallback message for now
+        const message = panel.querySelector('.im-c-use-location p')
+        await expect(message).toBeVisible()
+        await expect(message.textContent.trim()).not.toBe('')
+        await waitFor(() => expect(panel).toHaveFocus())
+      }
+    )
 
-    await step('The map doesn\'t move', async () => {
+    await step("The map doesn't move", async () => {
       await expect(map.engineMap.getCenter()).toEqual(center)
       await expect(map.engineMap.getZoom()).toBe(zoom)
     })
 
     await step('Closing the panel returns focus to the button', async () => {
-      await userEvent.click(within(errorPanel(canvas)).getByRole('button', { name: 'Close Problem getting your location' }))
+      await userEvent.click(
+        within(errorPanel(canvas)).getByRole('button', {
+          name: 'Close Problem getting your location'
+        })
+      )
       await waitFor(() => expect(errorPanel(canvas)).toBeNull())
       await waitFor(() => expect(locationButton(canvas)).toHaveFocus())
     })
@@ -132,8 +167,12 @@ export const UnknownError = {
     const canvas = within(canvasElement)
 
     await useLocation(canvas, args.getCurrentPosition)
-    const panel = await canvas.findByRole('dialog', { name: 'Problem getting your location' })
-    await expect(within(panel).getByText('Unable to get your location.')).toBeVisible()
+    const panel = await canvas.findByRole('dialog', {
+      name: 'Problem getting your location'
+    })
+    await expect(
+      within(panel).getByText('Unable to get your location.')
+    ).toBeVisible()
   }
 }
 
@@ -144,7 +183,9 @@ export const EscapeClosesTheErrorPanel = {
     const canvas = within(canvasElement)
 
     await useLocation(canvas, args.getCurrentPosition)
-    const panel = await canvas.findByRole('dialog', { name: 'Problem getting your location' })
+    const panel = await canvas.findByRole('dialog', {
+      name: 'Problem getting your location'
+    })
     await waitFor(() => expect(panel).toHaveFocus())
 
     await userEvent.keyboard('{Escape}')
@@ -156,7 +197,10 @@ export const EscapeClosesTheErrorPanel = {
 export const WithoutGeolocation = {
   // Runs after the default beforeEach, so takes away the geolocation that one stubbed
   beforeEach: () => {
-    Object.defineProperty(navigator, 'geolocation', { value: undefined, configurable: true })
+    Object.defineProperty(navigator, 'geolocation', {
+      value: undefined,
+      configurable: true
+    })
     return () => {
       delete navigator.geolocation
     }
@@ -167,8 +211,14 @@ export const WithoutGeolocation = {
 
     // The plugin has loaded its button, which stays mounted but hidden, so it's out of the
     // accessibility tree
-    await waitFor(() => expect(canvasElement.querySelector('.im-c-button-wrapper--use-location')).not.toBeNull())
-    await expect(canvasElement.querySelector('.im-c-button-wrapper--use-location')).not.toBeVisible()
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelector('.im-c-button-wrapper--use-location')
+      ).not.toBeNull()
+    )
+    await expect(
+      canvasElement.querySelector('.im-c-button-wrapper--use-location')
+    ).not.toBeVisible()
     await expect(locationButton(canvas)).toBeNull()
   }
 }

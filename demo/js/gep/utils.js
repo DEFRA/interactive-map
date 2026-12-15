@@ -13,9 +13,9 @@ function createCanvasPattern(patternId, foregroundColor) {
   const colored = svgContent.replaceAll('{{foregroundColor}}', foregroundColor)
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${colored}</svg>`
   const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
-  return new Promise(function(resolve) {
+  return new Promise(function (resolve) {
     const img = new Image()
-    img.onload = function() {
+    img.onload = function () {
       const canvas = document.createElement('canvas')
       canvas.width = size
       canvas.height = size

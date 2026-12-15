@@ -16,12 +16,16 @@ const createFakeMap = (layers = []) => {
   const list = [...layers]
   return {
     _layers: list,
-    getLayers: () => ({ forEach: (cb) => list.forEach(cb), getArray: () => list }),
+    getLayers: () => ({
+      forEach: (cb) => list.forEach(cb),
+      getArray: () => list
+    }),
     addLayer: jest.fn((l) => list.push(l))
   }
 }
 
-const getHighlightLayer = (map) => map._layers.find(l => l.get(HIGHLIGHT_MARKER))
+const getHighlightLayer = (map) =>
+  map._layers.find((l) => l.get(HIGHLIGHT_MARKER))
 
 // features: [[id, properties]] — populates the layer's real VectorSource, since the module
 // under test now reads a selected/active point's CURRENT properties straight off this live
@@ -40,7 +44,11 @@ const drawLayer = (features = []) => {
   return layer
 }
 
-const selEntry = (id, geometry = { type: 'Point', coordinates: [1, 2] }) => ({ layerId: 'draw', featureId: id, geometry })
+const selEntry = (id, geometry = { type: 'Point', coordinates: [1, 2] }) => ({
+  layerId: 'draw',
+  featureId: id,
+  geometry
+})
 
 // The provider's own cache of rasterised symbol images, passed to updateHighlightedFeatures
 let symbolImages
@@ -52,7 +60,9 @@ const addImage = (imageId, imageData) => {
 beforeEach(() => {
   symbolImages = new SymbolImageCache()
   // jsdom has no canvas encoding; registering a normal image makes its data URI
-  HTMLCanvasElement.prototype.toDataURL = jest.fn(() => 'data:image/png;base64,mock')
+  HTMLCanvasElement.prototype.toDataURL = jest.fn(
+    () => 'data:image/png;base64,mock'
+  )
   HTMLCanvasElement.prototype.getContext = jest.fn(function () {
     this._ctx ??= { putImageData: jest.fn() }
     return this._ctx
@@ -74,8 +84,33 @@ describe('updateHighlightedFeatures', () => {
 
   test('clears previous overlay features before adding the current selection', () => {
     const map = createFakeMap([drawLayer([['f1', {}]])])
-    const stylesMap = { draw: { stroke: '#000', selectionStroke: '#000', fill: 'transparent', strokeWidth: 2, activeStrokeWidth: 2 } }
-    updateHighlightedFeatures(map, [{ ...selEntry('f1'), geometry: { type: 'LineString', coordinates: [[0, 0], [1, 1]] } }], [], stylesMap, symbolImages)
+    const stylesMap = {
+      draw: {
+        stroke: '#000',
+        selectionStroke: '#000',
+        fill: 'transparent',
+        strokeWidth: 2,
+        activeStrokeWidth: 2
+      }
+    }
+    updateHighlightedFeatures(
+      map,
+      [
+        {
+          ...selEntry('f1'),
+          geometry: {
+            type: 'LineString',
+            coordinates: [
+              [0, 0],
+              [1, 1]
+            ]
+          }
+        }
+      ],
+      [],
+      stylesMap,
+      symbolImages
+    )
     expect(getHighlightLayer(map).getSource().getFeatures()).toHaveLength(1)
     updateHighlightedFeatures(map, [], [], stylesMap, symbolImages)
     expect(getHighlightLayer(map).getSource().getFeatures()).toHaveLength(0)
@@ -83,26 +118,78 @@ describe('updateHighlightedFeatures', () => {
 
   test('a feature with no geometry is skipped', () => {
     const map = createFakeMap([drawLayer()])
-    const stylesMap = { draw: { stroke: '#000', selectionStroke: '#000', fill: 'transparent', strokeWidth: 2, activeStrokeWidth: 2 } }
-    updateHighlightedFeatures(map, [{ layerId: 'draw' }], [], stylesMap, symbolImages)
+    const stylesMap = {
+      draw: {
+        stroke: '#000',
+        selectionStroke: '#000',
+        fill: 'transparent',
+        strokeWidth: 2,
+        activeStrokeWidth: 2
+      }
+    }
+    updateHighlightedFeatures(
+      map,
+      [{ layerId: 'draw' }],
+      [],
+      stylesMap,
+      symbolImages
+    )
     expect(getHighlightLayer(map).getSource().getFeatures()).toHaveLength(0)
   })
 
   test('a feature whose layerId has no stylesMap entry and no symbol properties renders nothing', () => {
     const map = createFakeMap([drawLayer([['f1', {}]])])
-    updateHighlightedFeatures(map, [{ ...selEntry('f1'), geometry: { type: 'LineString', coordinates: [[0, 0], [1, 1]] } }], [], {}, symbolImages)
+    updateHighlightedFeatures(
+      map,
+      [
+        {
+          ...selEntry('f1'),
+          geometry: {
+            type: 'LineString',
+            coordinates: [
+              [0, 0],
+              [1, 1]
+            ]
+          }
+        }
+      ],
+      [],
+      {},
+      symbolImages
+    )
     expect(getHighlightLayer(map).getSource().getFeatures()).toHaveLength(0)
   })
 
   test('plain (non-symbol) Polygon/LineString selection still styles via Stroke/Fill, unaffected by the symbol path', () => {
     const map = createFakeMap([drawLayer([['f1', {}]])])
-    const stylesMap = { draw: { stroke: '#000', selectionStroke: '#111', fill: '#222', strokeWidth: 3, activeStrokeWidth: 5 } }
-    const feature = { ...selEntry('f1'), geometry: { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] } }
+    const stylesMap = {
+      draw: {
+        stroke: '#000',
+        selectionStroke: '#111',
+        fill: '#222',
+        strokeWidth: 3,
+        activeStrokeWidth: 5
+      }
+    }
+    const feature = {
+      ...selEntry('f1'),
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [0, 0],
+            [1, 0],
+            [1, 1],
+            [0, 0]
+          ]
+        ]
+      }
+    }
     updateHighlightedFeatures(map, [feature], [], stylesMap, symbolImages)
     const [hlFeature] = getHighlightLayer(map).getSource().getFeatures()
     const styles = hlFeature.getStyle()
-    expect(styles.some(s => s.getFill())).toBe(true) // selected polygons get a fill
-    expect(styles.every(s => !s.getImage())).toBe(true) // no Icon involved
+    expect(styles.some((s) => s.getFill())).toBe(true) // selected polygons get a fill
+    expect(styles.every((s) => !s.getImage())).toBe(true) // no Icon involved
   })
 
   describe('symbol-styled points (draw)', () => {
@@ -117,7 +204,9 @@ describe('updateHighlightedFeatures', () => {
 
     test('renders the selected-variant Icon for a selected symbol point, scaled down by symbolPixelRatio', () => {
       const canvas = addImage('sym-sel', { width: 88, height: 88 })
-      const map = createFakeMap([drawLayer([['f1', symbolProperties('sym-sel')]])])
+      const map = createFakeMap([
+        drawLayer([['f1', symbolProperties('sym-sel')]])
+      ])
       updateHighlightedFeatures(map, [selEntry('f1')], [], {}, symbolImages)
       const [hlFeature] = getHighlightLayer(map).getSource().getFeatures()
       const [style] = hlFeature.getStyle()
@@ -128,7 +217,9 @@ describe('updateHighlightedFeatures', () => {
 
     test('renders the active-variant Icon for the keyboard-cursor item', () => {
       const canvas = addImage('sym-act', { width: 44, height: 44 })
-      const map = createFakeMap([drawLayer([['f1', symbolProperties('sym-act')]])])
+      const map = createFakeMap([
+        drawLayer([['f1', symbolProperties('sym-act')]])
+      ])
       updateHighlightedFeatures(map, [], [selEntry('f1')], {}, symbolImages)
       const [hlFeature] = getHighlightLayer(map).getSource().getFeatures()
       const [style] = hlFeature.getStyle()
@@ -146,31 +237,52 @@ describe('updateHighlightedFeatures', () => {
       const map = createFakeMap([layer])
 
       updateHighlightedFeatures(map, [selEntry('f1')], [], {}, symbolImages)
-      const before = getHighlightLayer(map).getSource().getFeatures()[0].getStyle()[0]
+      const before = getHighlightLayer(map)
+        .getSource()
+        .getFeatures()[0]
+        .getStyle()[0]
       expect(before.getImage().getImage(1)).toBe(canvasLight)
 
       // Simulate refreshAllPointSymbols re-resolving the point against a new map style.
-      layer.getSource().getFeatureById('f1').set('symbolSelectedImageId', 'sym-sel-dark')
+      layer
+        .getSource()
+        .getFeatureById('f1')
+        .set('symbolSelectedImageId', 'sym-sel-dark')
       updateHighlightedFeatures(map, [selEntry('f1')], [], {}, symbolImages)
-      const after = getHighlightLayer(map).getSource().getFeatures()[0].getStyle()[0]
+      const after = getHighlightLayer(map)
+        .getSource()
+        .getFeatures()[0]
+        .getStyle()[0]
       expect(after.getImage().getImage(1)).toBe(canvasDark)
     })
 
     test('falls back to no highlight (not a crash) when the variant has not been cached yet', () => {
-      const map = createFakeMap([drawLayer([['f1', symbolProperties('sym-not-cached')]])])
+      const map = createFakeMap([
+        drawLayer([['f1', symbolProperties('sym-not-cached')]])
+      ])
       updateHighlightedFeatures(map, [selEntry('f1')], [], {}, symbolImages)
       expect(getHighlightLayer(map).getSource().getFeatures()).toHaveLength(0)
     })
 
     test('uses the anchor draw resolved for the point', () => {
       addImage('sym-sel', { width: 44, height: 44 })
-      const map = createFakeMap([drawLayer([['f1', { ...symbolProperties('sym-sel'), symbolImageAnchor: [0.25, 0.75] }]])])
+      const map = createFakeMap([
+        drawLayer([
+          [
+            'f1',
+            { ...symbolProperties('sym-sel'), symbolImageAnchor: [0.25, 0.75] }
+          ]
+        ])
+      ])
       updateHighlightedFeatures(map, [selEntry('f1')], [], {}, symbolImages)
-      const [style] = getHighlightLayer(map).getSource().getFeatures()[0].getStyle()
+      const [style] = getHighlightLayer(map)
+        .getSource()
+        .getFeatures()[0]
+        .getStyle()
       expect(style.getImage().getAnchor()).toEqual([11, 33]) // [0.25, 0.75] × 44px
     })
 
-    test('falls back to no highlight until the point\'s anchor has been resolved', () => {
+    test("falls back to no highlight until the point's anchor has been resolved", () => {
       addImage('sym-sel', { width: 44, height: 44 })
       const { symbolImageAnchor, ...unresolved } = symbolProperties('sym-sel')
       const map = createFakeMap([drawLayer([['f1', unresolved]])])
@@ -216,21 +328,48 @@ describe('updateHighlightedFeatures', () => {
 
     const registerDatasetSymbol = async () => {
       const symbolRegistry = {
-        getSymbolImageIds: jest.fn(() => ({ normal: 'ds-symbol-normal', active: 'ds-symbol-active', selected: 'ds-symbol-selected' })),
+        getSymbolImageIds: jest.fn(() => ({
+          normal: 'ds-symbol-normal',
+          active: 'ds-symbol-active',
+          selected: 'ds-symbol-selected'
+        })),
         rasteriseSymbolImage: jest.fn(async (style, mapStyle, variant) => ({
           imageId: `ds-symbol-${variant}`,
           imageData: { width: 30, height: 30 }
         }))
       }
-      await symbolImages.registerSymbol({ symbol: 'square' }, {}, symbolRegistry, 3)
+      await symbolImages.registerSymbol(
+        { symbol: 'square' },
+        {},
+        symbolRegistry,
+        3
+      )
     }
 
     test('renders the selected-variant Icon for a dataset symbol point', async () => {
       await registerDatasetSymbol()
       const selectedCanvas = symbolImages.getImage('ds-symbol-selected')
-      const map = createFakeMap([datasetSymbolLayer([['f1', {}]], { imageId: 'ds-symbol-normal', anchor: [0.5, 1], pixelRatio: 3 })])
+      const map = createFakeMap([
+        datasetSymbolLayer([['f1', {}]], {
+          imageId: 'ds-symbol-normal',
+          anchor: [0.5, 1],
+          pixelRatio: 3
+        })
+      ])
 
-      updateHighlightedFeatures(map, [{ layerId: LAYER_ID, featureId: 'f1', geometry: { type: 'Point', coordinates: [1, 2] } }], [], {}, symbolImages)
+      updateHighlightedFeatures(
+        map,
+        [
+          {
+            layerId: LAYER_ID,
+            featureId: 'f1',
+            geometry: { type: 'Point', coordinates: [1, 2] }
+          }
+        ],
+        [],
+        {},
+        symbolImages
+      )
       const [hlFeature] = getHighlightLayer(map).getSource().getFeatures()
       const [style] = hlFeature.getStyle()
       expect(style.getImage()).toBeInstanceOf(Icon)
@@ -242,9 +381,27 @@ describe('updateHighlightedFeatures', () => {
     test('renders the active-variant Icon for the keyboard-cursor item', async () => {
       await registerDatasetSymbol()
       const activeCanvas = symbolImages.getImage('ds-symbol-active')
-      const map = createFakeMap([datasetSymbolLayer([['f1', {}]], { imageId: 'ds-symbol-normal', anchor: [0.5, 1], pixelRatio: 3 })])
+      const map = createFakeMap([
+        datasetSymbolLayer([['f1', {}]], {
+          imageId: 'ds-symbol-normal',
+          anchor: [0.5, 1],
+          pixelRatio: 3
+        })
+      ])
 
-      updateHighlightedFeatures(map, [], [{ layerId: LAYER_ID, featureId: 'f1', geometry: { type: 'Point', coordinates: [1, 2] } }], {}, symbolImages)
+      updateHighlightedFeatures(
+        map,
+        [],
+        [
+          {
+            layerId: LAYER_ID,
+            featureId: 'f1',
+            geometry: { type: 'Point', coordinates: [1, 2] }
+          }
+        ],
+        {},
+        symbolImages
+      )
       const [hlFeature] = getHighlightLayer(map).getSource().getFeatures()
       const [style] = hlFeature.getStyle()
       expect(style.getImage().getImage(1)).toBe(activeCanvas)
@@ -252,20 +409,66 @@ describe('updateHighlightedFeatures', () => {
 
     test('falls back to no highlight when no symbol image cache is given', async () => {
       await registerDatasetSymbol()
-      const map = createFakeMap([datasetSymbolLayer([['f1', {}]], { imageId: 'ds-symbol-normal', anchor: [0.5, 1], pixelRatio: 3 })])
-      updateHighlightedFeatures(map, [{ layerId: LAYER_ID, featureId: 'f1', geometry: { type: 'Point', coordinates: [1, 2] } }], [], {})
+      const map = createFakeMap([
+        datasetSymbolLayer([['f1', {}]], {
+          imageId: 'ds-symbol-normal',
+          anchor: [0.5, 1],
+          pixelRatio: 3
+        })
+      ])
+      updateHighlightedFeatures(
+        map,
+        [
+          {
+            layerId: LAYER_ID,
+            featureId: 'f1',
+            geometry: { type: 'Point', coordinates: [1, 2] }
+          }
+        ],
+        [],
+        {}
+      )
       expect(getHighlightLayer(map).getSource().getFeatures()).toHaveLength(0)
     })
 
     test('falls back to no highlight when the layer has no symbolMeta (not a symbol dataset)', () => {
       const map = createFakeMap([datasetSymbolLayer([['f1', {}]])])
-      updateHighlightedFeatures(map, [{ layerId: LAYER_ID, featureId: 'f1', geometry: { type: 'Point', coordinates: [1, 2] } }], [], {}, symbolImages)
+      updateHighlightedFeatures(
+        map,
+        [
+          {
+            layerId: LAYER_ID,
+            featureId: 'f1',
+            geometry: { type: 'Point', coordinates: [1, 2] }
+          }
+        ],
+        [],
+        {},
+        symbolImages
+      )
       expect(getHighlightLayer(map).getSource().getFeatures()).toHaveLength(0)
     })
 
     test('falls back to no highlight when the variant has not been rasterised/cached yet', () => {
-      const map = createFakeMap([datasetSymbolLayer([['f1', {}]], { imageId: 'ds-symbol-never-registered', anchor: [0.5, 1] })])
-      updateHighlightedFeatures(map, [{ layerId: LAYER_ID, featureId: 'f1', geometry: { type: 'Point', coordinates: [1, 2] } }], [], {}, symbolImages)
+      const map = createFakeMap([
+        datasetSymbolLayer([['f1', {}]], {
+          imageId: 'ds-symbol-never-registered',
+          anchor: [0.5, 1]
+        })
+      ])
+      updateHighlightedFeatures(
+        map,
+        [
+          {
+            layerId: LAYER_ID,
+            featureId: 'f1',
+            geometry: { type: 'Point', coordinates: [1, 2] }
+          }
+        ],
+        [],
+        {},
+        symbolImages
+      )
       expect(getHighlightLayer(map).getSource().getFeatures()).toHaveLength(0)
     })
   })
@@ -276,10 +479,20 @@ describe('VectorTileLayer style-wrap', () => {
     const vt = new VectorTileLayer({})
     vt.set('layerType', 'vectorTile')
     const map = createFakeMap([vt, drawLayer()])
-    expect(() => updateHighlightedFeatures(map, [], [], {}, symbolImages)).not.toThrow()
+    expect(() =>
+      updateHighlightedFeatures(map, [], [], {}, symbolImages)
+    ).not.toThrow()
   })
 
-  const vtStylesMap = { 'existing-fields': { stroke: '#000', selectionStroke: '#111', fill: 'transparent', strokeWidth: 2, activeStrokeWidth: 2 } }
+  const vtStylesMap = {
+    'existing-fields': {
+      stroke: '#000',
+      selectionStroke: '#111',
+      fill: 'transparent',
+      strokeWidth: 2,
+      activeStrokeWidth: 2
+    }
+  }
 
   // Two different vector-tile producers share the 'vectorTile' layerType tag: draw-ol's
   // basemap MVT tiles (a 'mapbox-layer' object per feature) and the datasets plugin's own
@@ -292,18 +505,30 @@ describe('VectorTileLayer style-wrap', () => {
     return feature
   }
 
-  test('highlights a datasets-plugin tiles-backed feature via the layer\'s own layerId', () => {
+  test("highlights a datasets-plugin tiles-backed feature via the layer's own layerId", () => {
     const vt = new VectorTileLayer({ style: { 'fill-color': '#0000ff' } })
     vt.set('layerType', 'vectorTile')
     vt.set('layerId', 'existing-fields')
     const map = createFakeMap([vt])
     const feature = datasetVtFeature('f1')
 
-    updateHighlightedFeatures(map, [{ layerId: 'existing-fields', featureId: 'f1', geometry: { type: 'Point', coordinates: [1, 2] } }], [], vtStylesMap, symbolImages)
+    updateHighlightedFeatures(
+      map,
+      [
+        {
+          layerId: 'existing-fields',
+          featureId: 'f1',
+          geometry: { type: 'Point', coordinates: [1, 2] }
+        }
+      ],
+      [],
+      vtStylesMap,
+      symbolImages
+    )
 
     const styles = vt.getStyle()(feature, 1)
     expect(Array.isArray(styles)).toBe(true)
-    expect(styles.some(s => s.getStroke()?.getColor() === '#111')).toBe(true) // selectionStroke applied
+    expect(styles.some((s) => s.getStroke()?.getColor() === '#111')).toBe(true) // selectionStroke applied
   })
 
   test('leaves a non-matching datasets-plugin tiles-backed feature unhighlighted', () => {
@@ -313,7 +538,19 @@ describe('VectorTileLayer style-wrap', () => {
     const map = createFakeMap([vt])
     const feature = datasetVtFeature('f2') // not the selected f1
 
-    updateHighlightedFeatures(map, [{ layerId: 'existing-fields', featureId: 'f1', geometry: { type: 'Point', coordinates: [1, 2] } }], [], vtStylesMap, symbolImages)
+    updateHighlightedFeatures(
+      map,
+      [
+        {
+          layerId: 'existing-fields',
+          featureId: 'f1',
+          geometry: { type: 'Point', coordinates: [1, 2] }
+        }
+      ],
+      [],
+      vtStylesMap,
+      symbolImages
+    )
 
     const base = vt._highlightOriginalStyle(feature, 1)
     const styled = vt.getStyle()(feature, 1)
@@ -329,7 +566,13 @@ describe('VectorTileLayer style-wrap', () => {
     vt.set('layerType', 'vectorTile')
     vt.set('layerId', 'existing-fields')
     const map = createFakeMap([vt])
-    const selection = [{ layerId: 'existing-fields', featureId: 'f1', geometry: { type: 'Point', coordinates: [1, 2] } }]
+    const selection = [
+      {
+        layerId: 'existing-fields',
+        featureId: 'f1',
+        geometry: { type: 'Point', coordinates: [1, 2] }
+      }
+    ]
 
     updateHighlightedFeatures(map, selection, [], vtStylesMap, symbolImages)
 
@@ -349,7 +592,19 @@ describe('VectorTileLayer style-wrap', () => {
     vt.set('layerId', 'existing-fields')
     const map = createFakeMap([vt])
 
-    updateHighlightedFeatures(map, [{ layerId: 'existing-fields', featureId: 'f1', geometry: { type: 'Point', coordinates: [1, 2] } }], [], vtStylesMap, symbolImages)
+    updateHighlightedFeatures(
+      map,
+      [
+        {
+          layerId: 'existing-fields',
+          featureId: 'f1',
+          geometry: { type: 'Point', coordinates: [1, 2] }
+        }
+      ],
+      [],
+      vtStylesMap,
+      symbolImages
+    )
     expect(vt._highlightOriginalStyle).toBeDefined()
 
     updateHighlightedFeatures(map, [], [], vtStylesMap, symbolImages)

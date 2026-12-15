@@ -29,13 +29,20 @@ const setup = (overrides = {}) => {
   }
   const capturedHandlers = {}
   const eventBus = {
-    on: jest.fn((event, handler) => { capturedHandlers[event] = handler }),
+    on: jest.fn((event, handler) => {
+      capturedHandlers[event] = handler
+    }),
     off: jest.fn(),
     ...overrides.eventBus
   }
 
   useConfig.mockReturnValue({ mapProvider, eventBus, ...overrides.config })
-  useApp.mockReturnValue({ dispatch, layoutRefs, breakpoint: 'mobile', ...overrides.app })
+  useApp.mockReturnValue({
+    dispatch,
+    layoutRefs,
+    breakpoint: 'mobile',
+    ...overrides.app
+  })
   useMap.mockReturnValue({ mapSize: 'md', ...overrides.map })
 
   getSafeZoneInset.mockReturnValue({ top: 10, right: 5, bottom: 15, left: 5 })
@@ -47,7 +54,7 @@ const setup = (overrides = {}) => {
 describe('useMapProviderOverrides', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    jest.spyOn(global, 'requestAnimationFrame').mockImplementation(cb => cb())
+    jest.spyOn(global, 'requestAnimationFrame').mockImplementation((cb) => cb())
   })
   afterEach(() => {
     global.requestAnimationFrame.mockRestore()
@@ -60,7 +67,9 @@ describe('useMapProviderOverrides', () => {
   })
 
   test('fitToBounds and setView store the safe zone and set it as the padding, keeping the view still', () => {
-    const { mapProvider, dispatch, layoutRefs } = setup({ map: { mapSize: 'lg' } })
+    const { mapProvider, dispatch, layoutRefs } = setup({
+      map: { mapSize: 'lg' }
+    })
     renderHook(() => useMapProviderOverrides())
 
     const safeZone = { top: 10, right: 5, bottom: 15, left: 5 }
@@ -114,7 +123,11 @@ describe('useMapProviderOverrides', () => {
   test('handles missing dispatch or setPadding gracefully', () => {
     const { mapProvider } = setup({
       app: { dispatch: null },
-      mapProvider: { setPadding: null, fitToBounds: jest.fn(), setView: jest.fn() }
+      mapProvider: {
+        setPadding: null,
+        fitToBounds: jest.fn(),
+        setView: jest.fn()
+      }
     })
     renderHook(() => useMapProviderOverrides())
 
@@ -171,7 +184,11 @@ describe('useMapProviderOverrides', () => {
     const safeZoneInset = { top: 0, right: 0, bottom: 0, left: 400 }
 
     // The viewport sits 20px from the top of the page, so panel rects are offset by it
-    const viewport = { offsetWidth: 1000, offsetHeight: 800, getBoundingClientRect: () => ({ left: 0, top: 20 }) }
+    const viewport = {
+      offsetWidth: 1000,
+      offsetHeight: 800,
+      getBoundingClientRect: () => ({ left: 0, top: 20 })
+    }
 
     const makePanel = (rect, { hidden = false } = {}) => {
       const panel = document.createElement('div')
@@ -183,13 +200,15 @@ describe('useMapProviderOverrides', () => {
 
     const makeSlot = (...children) => {
       const slot = document.createElement('div')
-      children.forEach(child => slot.appendChild(child))
+      children.forEach((child) => slot.appendChild(child))
       return { current: slot }
     }
 
     const setupWithViewport = (overrides = {}) => {
       const result = setup({
-        app: { layoutRefs: { viewportRef: { current: viewport }, ...overrides.slots } },
+        app: {
+          layoutRefs: { viewportRef: { current: viewport }, ...overrides.slots }
+        },
         map: { mapSize: 'small' },
         ...overrides,
         mapProvider: {
@@ -199,12 +218,19 @@ describe('useMapProviderOverrides', () => {
         }
       })
       getSafeZoneInset.mockReturnValue(safeZoneInset)
-      scalePoints.mockImplementation(jest.requireActual('../../utils/scalePoints.js').scalePoints)
-      return { ...result, originalFitToBounds: result.mapProvider.fitToBounds, originalSetView: result.mapProvider.setView }
+      scalePoints.mockImplementation(
+        jest.requireActual('../../utils/scalePoints.js').scalePoints
+      )
+      return {
+        ...result,
+        originalFitToBounds: result.mapProvider.fitToBounds,
+        originalSetView: result.mapProvider.setView
+      }
     }
 
     test('leaves the map alone when the bounds are already inside the safe zone', () => {
-      const { mapProvider, originalFitToBounds, dispatch, originalSetView } = setupWithViewport()
+      const { mapProvider, originalFitToBounds, dispatch, originalSetView } =
+        setupWithViewport()
       renderHook(() => useMapProviderOverrides())
 
       mapProvider.fitToBounds([500, 100, 600, 200], { preferPan: true })
@@ -217,21 +243,29 @@ describe('useMapProviderOverrides', () => {
     })
 
     test('pans bounds that fit to the centre of the safe zone, after setting the padding without moving the view', () => {
-      const { mapProvider, originalFitToBounds, dispatch, originalSetView } = setupWithViewport()
+      const { mapProvider, originalFitToBounds, dispatch, originalSetView } =
+        setupWithViewport()
       renderHook(() => useMapProviderOverrides())
 
       // Centre (150, 400), behind the panel
       mapProvider.fitToBounds([100, 300, 200, 500], { preferPan: true })
 
-      expect(dispatch).toHaveBeenCalledWith({ type: 'SET_SAFE_ZONE_INSET', payload: { safeZoneInset, syncMapPadding: false } })
+      expect(dispatch).toHaveBeenCalledWith({
+        type: 'SET_SAFE_ZONE_INSET',
+        payload: { safeZoneInset, syncMapPadding: false }
+      })
       expect(mapProvider.setPadding).toHaveBeenCalledWith(safeZoneInset)
-      expect(mapProvider.setPadding.mock.invocationCallOrder[0]).toBeLessThan(originalSetView.mock.invocationCallOrder[0])
+      expect(mapProvider.setPadding.mock.invocationCallOrder[0]).toBeLessThan(
+        originalSetView.mock.invocationCallOrder[0]
+      )
       expect(originalSetView).toHaveBeenCalledWith({ center: [150, 400] })
       expect(originalFitToBounds).not.toHaveBeenCalled()
     })
 
     test('pans in map pixels at larger map sizes', () => {
-      const { mapProvider, originalSetView } = setupWithViewport({ map: { mapSize: 'large' } })
+      const { mapProvider, originalSetView } = setupWithViewport({
+        map: { mapSize: 'large' }
+      })
       renderHook(() => useMapProviderOverrides())
 
       // Map pixels (50, 200) are CSS pixels (100, 400), 600 left of the safe zone centre
@@ -242,8 +276,17 @@ describe('useMapProviderOverrides', () => {
 
     test('pans bounds inside the safe zone but under a panel too small to narrow it', () => {
       // A 300 × 100 panel at the top right, which the safe zone leaves out
-      const smallPanel = makePanel({ left: 700, top: 20, right: 1000, bottom: 120, width: 300, height: 100 })
-      const { mapProvider, originalSetView } = setupWithViewport({ slots: { rightTopRef: makeSlot(smallPanel) } })
+      const smallPanel = makePanel({
+        left: 700,
+        top: 20,
+        right: 1000,
+        bottom: 120,
+        width: 300,
+        height: 100
+      })
+      const { mapProvider, originalSetView } = setupWithViewport({
+        slots: { rightTopRef: makeSlot(smallPanel) }
+      })
       renderHook(() => useMapProviderOverrides())
 
       mapProvider.fitToBounds([800, 50, 800, 50], { preferPan: true })
@@ -252,9 +295,21 @@ describe('useMapProviderOverrides', () => {
     })
 
     test('checks every open panel in a slot, skipping closed ones', () => {
-      const closedPanel = makePanel({ left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }, { hidden: true })
-      const openPanel = makePanel({ left: 700, top: 20, right: 1000, bottom: 120, width: 300, height: 100 })
-      const { mapProvider, originalSetView } = setupWithViewport({ slots: { rightTopRef: makeSlot(closedPanel, openPanel) } })
+      const closedPanel = makePanel(
+        { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 },
+        { hidden: true }
+      )
+      const openPanel = makePanel({
+        left: 700,
+        top: 20,
+        right: 1000,
+        bottom: 120,
+        width: 300,
+        height: 100
+      })
+      const { mapProvider, originalSetView } = setupWithViewport({
+        slots: { rightTopRef: makeSlot(closedPanel, openPanel) }
+      })
       renderHook(() => useMapProviderOverrides())
 
       mapProvider.fitToBounds([800, 50, 800, 50], { preferPan: true })
@@ -262,10 +317,19 @@ describe('useMapProviderOverrides', () => {
       expect(originalSetView).toHaveBeenCalled()
     })
 
-    test('ignores elements in a slot that aren\'t panels', () => {
+    test("ignores elements in a slot that aren't panels", () => {
       const buttons = document.createElement('div')
-      buttons.getBoundingClientRect = () => ({ left: 700, top: 20, right: 1000, bottom: 120, width: 300, height: 100 })
-      const { mapProvider, originalSetView } = setupWithViewport({ slots: { rightTopRef: makeSlot(buttons) } })
+      buttons.getBoundingClientRect = () => ({
+        left: 700,
+        top: 20,
+        right: 1000,
+        bottom: 120,
+        width: 300,
+        height: 100
+      })
+      const { mapProvider, originalSetView } = setupWithViewport({
+        slots: { rightTopRef: makeSlot(buttons) }
+      })
       renderHook(() => useMapProviderOverrides())
 
       mapProvider.fitToBounds([800, 50, 800, 50], { preferPan: true })
@@ -274,7 +338,8 @@ describe('useMapProviderOverrides', () => {
     })
 
     test('fits bounds too big for the safe zone, setting the padding first', () => {
-      const { mapProvider, originalFitToBounds, originalSetView } = setupWithViewport()
+      const { mapProvider, originalFitToBounds, originalSetView } =
+        setupWithViewport()
       renderHook(() => useMapProviderOverrides())
 
       mapProvider.fitToBounds([0, 0, 900, 100], { preferPan: true })
@@ -290,29 +355,39 @@ describe('useMapProviderOverrides', () => {
 
       mapProvider.fitToBounds([0, 0, 900, 100], { paddingPercent: 10 })
 
-      expect(originalFitToBounds).toHaveBeenCalledWith([0, 0, 900, 100], { padding: { top: 80, right: 60, bottom: 80, left: 60 } })
+      expect(originalFitToBounds).toHaveBeenCalledWith([0, 0, 900, 100], {
+        padding: { top: 80, right: 60, bottom: 80, left: 60 }
+      })
     })
 
     test('passes the extra padding in map pixels at larger map sizes', () => {
-      const { mapProvider, originalFitToBounds } = setupWithViewport({ map: { mapSize: 'large' } })
+      const { mapProvider, originalFitToBounds } = setupWithViewport({
+        map: { mapSize: 'large' }
+      })
       renderHook(() => useMapProviderOverrides())
 
       mapProvider.fitToBounds([0, 0, 900, 100], { paddingPercent: 10 })
 
-      expect(originalFitToBounds).toHaveBeenCalledWith([0, 0, 900, 100], { padding: { top: 40, right: 30, bottom: 40, left: 30 } })
+      expect(originalFitToBounds).toHaveBeenCalledWith([0, 0, 900, 100], {
+        padding: { top: 40, right: 30, bottom: 40, left: 30 }
+      })
     })
 
     test('passes no extra padding when paddingPercent is 0', () => {
       const { mapProvider, originalFitToBounds } = setupWithViewport()
       renderHook(() => useMapProviderOverrides())
 
-      mapProvider.fitToBounds([0, 0, 900, 100], { preferPan: true, paddingPercent: 0 })
+      mapProvider.fitToBounds([0, 0, 900, 100], {
+        preferPan: true,
+        paddingPercent: 0
+      })
 
       expect(originalFitToBounds).toHaveBeenCalledWith([0, 0, 900, 100])
     })
 
-    test('fits as before when the safe zone can\'t be measured', () => {
-      const { mapProvider, originalFitToBounds, originalSetView } = setupWithViewport()
+    test("fits as before when the safe zone can't be measured", () => {
+      const { mapProvider, originalFitToBounds, originalSetView } =
+        setupWithViewport()
       renderHook(() => useMapProviderOverrides())
       getSafeZoneInset.mockReturnValue(undefined)
 
@@ -327,7 +402,9 @@ describe('useMapProviderOverrides', () => {
       const { capturedHandlers, originalSetView } = setupWithViewport()
       renderHook(() => useMapProviderOverrides())
 
-      capturedHandlers[EVENTS.MAP_FIT_TO_BOUNDS]([100, 300, 200, 500], { preferPan: true })
+      capturedHandlers[EVENTS.MAP_FIT_TO_BOUNDS]([100, 300, 200, 500], {
+        preferPan: true
+      })
 
       expect(originalSetView).toHaveBeenCalledWith({ center: [150, 400] })
     })
@@ -337,8 +414,14 @@ describe('useMapProviderOverrides', () => {
     const { eventBus } = setup()
     renderHook(() => useMapProviderOverrides())
 
-    expect(eventBus.on).toHaveBeenCalledWith(EVENTS.MAP_FIT_TO_BOUNDS, expect.any(Function))
-    expect(eventBus.on).toHaveBeenCalledWith(EVENTS.MAP_SET_VIEW, expect.any(Function))
+    expect(eventBus.on).toHaveBeenCalledWith(
+      EVENTS.MAP_FIT_TO_BOUNDS,
+      expect.any(Function)
+    )
+    expect(eventBus.on).toHaveBeenCalledWith(
+      EVENTS.MAP_SET_VIEW,
+      expect.any(Function)
+    )
   })
 
   test('MAP_FIT_TO_BOUNDS event forwards bbox to mapProvider.fitToBounds', () => {
@@ -362,7 +445,9 @@ describe('useMapProviderOverrides', () => {
   })
 
   test('MAP_RESET_VIEW event moves the map to the configured view', () => {
-    const { mapProvider, capturedHandlers } = setup({ config: { center: [1, 2], zoom: 10 } })
+    const { mapProvider, capturedHandlers } = setup({
+      config: { center: [1, 2], zoom: 10 }
+    })
     const originalSetView = mapProvider.setView
     renderHook(() => useMapProviderOverrides())
 
@@ -377,9 +462,18 @@ describe('useMapProviderOverrides', () => {
 
     unmount()
 
-    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_FIT_TO_BOUNDS, expect.any(Function))
-    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_SET_VIEW, expect.any(Function))
-    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_RESET_VIEW, expect.any(Function))
+    expect(eventBus.off).toHaveBeenCalledWith(
+      EVENTS.MAP_FIT_TO_BOUNDS,
+      expect.any(Function)
+    )
+    expect(eventBus.off).toHaveBeenCalledWith(
+      EVENTS.MAP_SET_VIEW,
+      expect.any(Function)
+    )
+    expect(eventBus.off).toHaveBeenCalledWith(
+      EVENTS.MAP_RESET_VIEW,
+      expect.any(Function)
+    )
   })
 
   test('skips event subscriptions when eventBus is null', () => {

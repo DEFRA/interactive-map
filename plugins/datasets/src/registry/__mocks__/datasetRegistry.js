@@ -2,7 +2,9 @@ import { mappedDatasetsReducer } from '../../reducers/mappedDatasetsReducer.js'
 import { datasets as datasetDefinitions } from '../../reducers/__data__/demoDatasets.js'
 import { datasets as esriDatasetDefinitions } from '../../reducers/__data__/esriDatasets.js'
 const { createDatasetRegistry } = jest.requireActual('../datasetRegistry.js')
-const { mappedDatasets, orderedDatasets } = mappedDatasetsReducer({ datasets: datasetDefinitions })
+const { mappedDatasets, orderedDatasets } = mappedDatasetsReducer({
+  datasets: datasetDefinitions
+})
 
 const globalState = {
   opacityMode: 'dataset',
@@ -23,17 +25,20 @@ beforeEach(() => {
   datasetRegistry.attachGlobals(globalState)
 })
 
-datasetRegistry.mockExtend = (extraDatasets) => datasetRegistry.attach(
-  { ...mappedDatasets, ...extraDatasets },
-  [...orderedDatasets, ...Object.keys(extraDatasets)]
-)
+datasetRegistry.mockExtend = (extraDatasets) =>
+  datasetRegistry.attach({ ...mappedDatasets, ...extraDatasets }, [
+    ...orderedDatasets,
+    ...Object.keys(extraDatasets)
+  ])
 
 datasetRegistry.useEsriDatasets = (extraDatasets = {}) => {
-  const { mappedDatasets, orderedDatasets } = mappedDatasetsReducer({ datasets: esriDatasetDefinitions })
-  datasetRegistry.attach(
-    { ...mappedDatasets, ...extraDatasets },
-    [...orderedDatasets, ...Object.keys(extraDatasets)]
-  )
+  const { mappedDatasets, orderedDatasets } = mappedDatasetsReducer({
+    datasets: esriDatasetDefinitions
+  })
+  datasetRegistry.attach({ ...mappedDatasets, ...extraDatasets }, [
+    ...orderedDatasets,
+    ...Object.keys(extraDatasets)
+  ])
 }
 
 export { datasetRegistry, createDatasetRegistry }

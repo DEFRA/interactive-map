@@ -1,4 +1,13 @@
-import { setup, clickAt, clickEvent, firedWith, activeSnap, DrawPolygonMode, DrawLineMode, CENTER } from './__helpers__/harness.js'
+import {
+  setup,
+  clickAt,
+  clickEvent,
+  firedWith,
+  activeSnap,
+  DrawPolygonMode,
+  DrawLineMode,
+  CENTER
+} from './__helpers__/harness.js'
 import { CUSTOM_DRAW_EVENTS, MAPBOX_DRAW_EVENTS } from '../../drawEvents.js'
 
 describe('mouse clicks (polygon)', () => {
@@ -11,7 +20,9 @@ describe('mouse clicks (polygon)', () => {
     expect(state.polygon.coordinates[0]).toHaveLength(3)
     expect(state.polygon.coordinates[0][0]).toEqual([0, 0])
     expect(state.polygon.coordinates[0][1]).toEqual([10, 0])
-    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.VERTEX_CHANGE).pop()).toEqual({ numVertices: 2 })
+    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.VERTEX_CHANGE).pop()).toEqual({
+      numVertices: 2
+    })
     expect(ctx.map._undoStack.length).toBe(2)
   })
 
@@ -39,23 +50,33 @@ describe('mouse clicks (polygon)', () => {
     clickAt(ctx, state, 10, 10)
     clickAt(ctx, state, 10, 0)
     clickAt(ctx, state, 0, 10)
-    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED).pop()).toEqual(expect.objectContaining({
-      phase: 'place',
-      mode: 'draw_polygon',
-      vertexIndex: 3,
-      reason: expect.any(String),
-      feature: expect.objectContaining({ type: 'Feature' })
-    }))
+    expect(
+      firedWith(ctx.map, CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED).pop()
+    ).toEqual(
+      expect.objectContaining({
+        phase: 'place',
+        mode: 'draw_polygon',
+        vertexIndex: 3,
+        reason: expect.any(String),
+        feature: expect.objectContaining({ type: 'Feature' })
+      })
+    )
   })
 
   test('the user callback can veto a mouse placement (and receives phase "place")', () => {
     const { ctx, state } = setup(DrawPolygonMode)
     ctx.map._drawPreviewValidator = jest.fn((event) =>
-      event.phase === 'place' ? { valid: false, reason: 'outside region' } : { valid: true })
+      event.phase === 'place'
+        ? { valid: false, reason: 'outside region' }
+        : { valid: true }
+    )
     clickAt(ctx, state, 0, 0)
     expect(state.polygon.coordinates[0]).toHaveLength(0) // first vertex vetoed
-    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED).pop()).toEqual(
-      expect.objectContaining({ reason: 'outside region', vertexIndex: 0 }))
+    expect(
+      firedWith(ctx.map, CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED).pop()
+    ).toEqual(
+      expect.objectContaining({ reason: 'outside region', vertexIndex: 0 })
+    )
   })
 
   test('non-primary buttons, undo-in-progress and off-canvas clicks are ignored', () => {
@@ -69,7 +90,9 @@ describe('mouse clicks (polygon)', () => {
   })
 
   test('with snap active the vertex is placed at the snapped position', () => {
-    const { ctx, state } = setup(DrawPolygonMode, { getSnapEnabled: () => true })
+    const { ctx, state } = setup(DrawPolygonMode, {
+      getSnapEnabled: () => true
+    })
     ctx.map._snapInstance = activeSnap()
     clickAt(ctx, state, 0, 0)
     expect(state.polygon.coordinates[0][0]).toEqual([9, 9])
@@ -87,8 +110,13 @@ describe('mouse clicks (polygon)', () => {
     clickAt(ctx, state, 0, 0)
     clickAt(ctx, state, 10, 0)
     jest.runAllTimers()
-    const geomChange = firedWith(ctx.map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE).pop()
-    expect(geomChange).toEqual(expect.objectContaining({ phase: 'change', feature: expect.any(Object) }))
+    const geomChange = firedWith(
+      ctx.map,
+      CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE
+    ).pop()
+    expect(geomChange).toEqual(
+      expect.objectContaining({ phase: 'change', feature: expect.any(Object) })
+    )
     jest.useRealTimers()
   })
 
@@ -97,7 +125,9 @@ describe('mouse clicks (polygon)', () => {
     const { ctx } = setup(DrawPolygonMode)
     ctx.emitDrawValidation({}) // no polygon on the state
     jest.runAllTimers()
-    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE)).toHaveLength(0)
+    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE)).toHaveLength(
+      0
+    )
     jest.useRealTimers()
   })
 
@@ -119,7 +149,10 @@ describe('mouse clicks (polygon)', () => {
     clickAt(ctx, state, 5, 10)
     ctx.map._drawCanFinish = false
     const lenBefore = state.polygon.coordinates[0].length
-    ctx.onClick(state, { ...clickEvent(ctx, 0, 0), featureTarget: { properties: { meta: 'vertex' } } })
+    ctx.onClick(state, {
+      ...clickEvent(ctx, 0, 0),
+      featureTarget: { properties: { meta: 'vertex' } }
+    })
     expect(state.polygon.coordinates[0].length).toBe(lenBefore) // finish gesture ignored
     expect(firedWith(ctx.map, MAPBOX_DRAW_EVENTS.CREATE)).toHaveLength(0)
   })
@@ -127,7 +160,9 @@ describe('mouse clicks (polygon)', () => {
 
 describe('add-vertex button and doClick', () => {
   test('clicking the add-vertex button places a vertex at map center', () => {
-    const { ctx, state, button } = setup(DrawPolygonMode, { interfaceType: 'keyboard' })
+    const { ctx, state, button } = setup(DrawPolygonMode, {
+      interfaceType: 'keyboard'
+    })
     ctx.vertexButtonClickHandler({ target: button })
     expect(state.polygon.coordinates[0][0]).toEqual([CENTER.lng, CENTER.lat])
     expect(ctx.map._undoStack.length).toBe(1)
@@ -149,7 +184,11 @@ describe('add-vertex button and doClick', () => {
     clickAt(ctx, state, 10, 0)
     ctx.map._drawCanFinish = false
     // Rubber-band duplicates the last placed vertex → a finish gesture.
-    state.line.setCoordinates([[0, 0], [10, 0], [10, 0]])
+    state.line.setCoordinates([
+      [0, 0],
+      [10, 0],
+      [10, 0]
+    ])
     ctx.doClick(state)
     expect(firedWith(ctx.map, MAPBOX_DRAW_EVENTS.CREATE)).toHaveLength(0)
   })
@@ -174,20 +213,30 @@ describe('add-vertex button and doClick', () => {
     const lenBefore = state.polygon.coordinates[0].length
     ctx.doClick(state) // map centre is (5,5): the new edge would cross (0,0)-(10,0)
     expect(state.polygon.coordinates[0].length).toBe(lenBefore)
-    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED).length).toBeGreaterThan(0)
+    expect(
+      firedWith(ctx.map, CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED).length
+    ).toBeGreaterThan(0)
   })
 
   test('the user callback can veto a doClick placement', () => {
     const { ctx, state } = setup(DrawPolygonMode)
-    ctx.map._drawPreviewValidator = () => ({ valid: false, reason: 'outside region' })
+    ctx.map._drawPreviewValidator = () => ({
+      valid: false,
+      reason: 'outside region'
+    })
     ctx.doClick(state)
     expect(state.polygon.coordinates[0]).toHaveLength(0)
-    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED).pop()).toEqual(
-      expect.objectContaining({ reason: 'outside region', phase: 'place' }))
+    expect(
+      firedWith(ctx.map, CUSTOM_DRAW_EVENTS.PLACEMENT_BLOCKED).pop()
+    ).toEqual(
+      expect.objectContaining({ reason: 'outside region', phase: 'place' })
+    )
   })
 
   test('doClick places at the snapped position when snapping', () => {
-    const { ctx, state } = setup(DrawPolygonMode, { getSnapEnabled: () => true })
+    const { ctx, state } = setup(DrawPolygonMode, {
+      getSnapEnabled: () => true
+    })
     ctx.map._snapInstance = activeSnap()
     ctx.doClick(state)
     expect(state.polygon.coordinates[0][0]).toEqual([9, 9])
@@ -199,7 +248,9 @@ describe('add-vertex button and doClick', () => {
     ctx.doClick(state)
     ctx.doClick(state)
     expect(firedWith(ctx.map, MAPBOX_DRAW_EVENTS.CREATE)).toHaveLength(1)
-    expect(ctx.changeMode).toHaveBeenCalledWith('simple_select', { featureIds: [state.line.id] })
+    expect(ctx.changeMode).toHaveBeenCalledWith('simple_select', {
+      featureIds: [state.line.id]
+    })
   })
 
   test('polygon: a repeated add-vertex at the same spot is rejected without finishing', () => {
@@ -219,9 +270,14 @@ describe('line mode mouse interactions', () => {
     clickAt(ctx, state, 10, 10)
     expect(state.line.coordinates.map(([x]) => x)).toEqual([0, 10, 10, 10]) // 3 placed + rubber band
 
-    ctx.onMouseMove(state, { lngLat: { lng: 3, lat: 3 }, point: { x: 3, y: 3 } })
+    ctx.onMouseMove(state, {
+      lngLat: { lng: 3, lat: 3 },
+      point: { x: 3, y: 3 }
+    })
     expect(state.line.coordinates.at(-1)).toEqual([3, 3])
-    expect(firedWith(ctx.map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE).length).toBeGreaterThan(0)
+    expect(
+      firedWith(ctx.map, CUSTOM_DRAW_EVENTS.GEOMETRY_CHANGE).length
+    ).toBeGreaterThan(0)
 
     ctx.map._undoStack.push({ type: 'draw_vertex' })
     ctx.undoVertex(state)
@@ -259,6 +315,8 @@ describe('onCreate (draw.create re-id)', () => {
     ctx.map.fire(MAPBOX_DRAW_EVENTS.CREATE, { features: [feature] })
     expect(ctx._ctx.api.delete).toHaveBeenCalledWith('temp-id')
     expect(feature.id).toBe('shape-1')
-    expect(ctx._ctx.api.add).toHaveBeenCalledWith(feature, { userProperties: true })
+    expect(ctx._ctx.api.add).toHaveBeenCalledWith(feature, {
+      userProperties: true
+    })
   })
 })

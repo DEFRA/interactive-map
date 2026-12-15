@@ -75,11 +75,22 @@ const disable = (state) => {
  * @returns {InteractStateValues}
  */
 const toggleSelectedFeatures = (state, payload) => {
-  const { featureId, multiSelect, layerId, idProperty, addToExisting = true, replaceAll = false, properties, geometry } = payload
-  const currentSelected = Array.isArray(state.selectedFeatures) ? state.selectedFeatures : []
+  const {
+    featureId,
+    multiSelect,
+    layerId,
+    idProperty,
+    addToExisting = true,
+    replaceAll = false,
+    properties,
+    geometry
+  } = payload
+  const currentSelected = Array.isArray(state.selectedFeatures)
+    ? state.selectedFeatures
+    : []
 
   const existingIndex = currentSelected.findIndex(
-    f => f.featureId === featureId && f.layerId === layerId
+    (f) => f.featureId === featureId && f.layerId === layerId
   )
 
   // 1. Handle explicit unselect
@@ -110,7 +121,11 @@ const toggleSelectedFeatures = (state, payload) => {
     nextSelected = isSameSingle ? [] : [featureObj]
   }
 
-  return { ...state, selectedFeatures: nextSelected, selectedMarkers: multiSelect && !replaceAll ? state.selectedMarkers : [] }
+  return {
+    ...state,
+    selectedFeatures: nextSelected,
+    selectedMarkers: multiSelect && !replaceAll ? state.selectedMarkers : []
+  }
 }
 
 /**
@@ -122,7 +137,9 @@ const toggleSelectedMarkers = (state, { markerId, multiSelect }) => {
   const current = state.selectedMarkers
   const exists = current.includes(markerId)
   if (multiSelect) {
-    const next = exists ? current.filter(id => id !== markerId) : [...current, markerId]
+    const next = exists
+      ? current.filter((id) => id !== markerId)
+      : [...current, markerId]
     return { ...state, selectedMarkers: next }
   }
   return {
@@ -149,14 +166,20 @@ const clearSelectedFeatures = (state) => {
  * @param {ListboxActiveFeature | null | undefined} payload
  * @returns {InteractStateValues}
  */
-const setListboxActive = (state, payload) => ({ ...state, listboxActiveItem: payload ?? null })
+const setListboxActive = (state, payload) => ({
+  ...state,
+  listboxActiveItem: payload ?? null
+})
 
 /**
  * @param {InteractStateValues} state
  * @param {boolean} payload - whether focus is in the listbox
  * @returns {InteractStateValues}
  */
-const setListboxFocused = (state, payload) => ({ ...state, listboxFocused: !!payload })
+const setListboxFocused = (state, payload) => ({
+  ...state,
+  listboxFocused: !!payload
+})
 
 /**
  * Explicitly select a marker. Has no effect if already selected.
@@ -194,7 +217,7 @@ const unselectMarker = (state, { markerId }) => {
   }
   return {
     ...state,
-    selectedMarkers: current.filter(id => id !== markerId)
+    selectedMarkers: current.filter((id) => id !== markerId)
   }
 }
 
@@ -221,7 +244,4 @@ const actions = {
   SET_LISTBOX_FOCUSED: setListboxFocused
 }
 
-export {
-  initialState,
-  actions
-}
+export { initialState, actions }

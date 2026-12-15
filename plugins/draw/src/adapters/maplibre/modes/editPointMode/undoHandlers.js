@@ -15,7 +15,7 @@ export const undoHandlers = {
    * @this {EditPointContext}
    * @param {EditPointState} state
    */
-  handleUndo (state) {
+  handleUndo(state) {
     const undoStack = this.map._undoStack
     if (!undoStack || undoStack.length === 0) {
       return
@@ -37,7 +37,7 @@ export const undoHandlers = {
    * @param {EditPointState} state
    * @param {PointUndoOp} op
    */
-  undoMovePoint (state, op) {
+  undoMovePoint(state, op) {
     this.setPointPosition(state, op.featureId, op.previousPosition)
   },
 
@@ -47,13 +47,18 @@ export const undoHandlers = {
    * @param {string} featureId
    * @param {Coord} position
    */
-  setPointPosition (state, featureId, position) {
+  setPointPosition(state, featureId, position) {
     const feature = this.getFeature(featureId)
-    if (!feature) { return }
+    if (!feature) {
+      return
+    }
 
     feature.updateCoordinate('', position[0], position[1])
     this._ctx.store.render()
     this.fireGeometryChange(state)
-    this.updateTouchPointTarget(state, scalePoint(this.map.project(position), state.scale))
+    this.updateTouchPointTarget(
+      state,
+      scalePoint(this.map.project(position), state.scale)
+    )
   }
 }

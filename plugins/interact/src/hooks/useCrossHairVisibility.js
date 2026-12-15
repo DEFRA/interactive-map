@@ -18,7 +18,13 @@ const LISTBOX_SELECTOR = '[role="listbox"], [role="option"]'
  * @param {AppState} options.appState
  * @param {(action: PluginAction) => void} [options.dispatch]
  */
-export function useCrossHairVisibility ({ crossHair, enabled, targetNeeded, appState, dispatch }) {
+export function useCrossHairVisibility({
+  crossHair,
+  enabled,
+  targetNeeded,
+  appState,
+  dispatch
+}) {
   const enabledRef = useRef(enabled)
   enabledRef.current = enabled
   const targetNeededRef = useRef(targetNeeded)
@@ -34,7 +40,8 @@ export function useCrossHairVisibility ({ crossHair, enabled, targetNeeded, appS
   interfaceTypeRef.current = appState.interfaceType
 
   const updateCrossHair = useCallback(() => {
-    const keyboardCanOperateMap = interfaceTypeRef.current === 'keyboard' && mapKeyboardScopedRef.current
+    const keyboardCanOperateMap =
+      interfaceTypeRef.current === 'keyboard' && mapKeyboardScopedRef.current
     // hide() is a no-op while MapControls is open (useCrossHairAPI.js), so listbox focus never hides it then.
     const targetCanShow = targetNeededRef.current && !listboxFocusRef.current
     if (enabledRef.current && (keyboardCanOperateMap || targetCanShow)) {
@@ -50,14 +57,18 @@ export function useCrossHairVisibility ({ crossHair, enabled, targetNeeded, appS
 
   useEffect(() => {
     const container = appState.layoutRefs?.appContainerRef?.current
-    if (!container) { return undefined }
+    if (!container) {
+      return undefined
+    }
     /** @param {boolean} inListbox */
     const setListboxFocus = (inListbox) => {
       listboxFocusRef.current = inListbox
       // Mirrored into plugin state so the Select button (manifest hiddenWhen) hides with the crosshair.
       dispatchRef.current?.({ type: 'SET_LISTBOX_FOCUSED', payload: inListbox })
     }
-    mapKeyboardScopedRef.current = !!document.activeElement?.closest('[data-map-keyboard-scope]')
+    mapKeyboardScopedRef.current = !!document.activeElement?.closest(
+      '[data-map-keyboard-scope]'
+    )
     if (document.activeElement?.closest(LISTBOX_SELECTOR)) {
       setListboxFocus(true)
     }
@@ -68,7 +79,8 @@ export function useCrossHairVisibility ({ crossHair, enabled, targetNeeded, appS
       const inListbox = !!target.closest(LISTBOX_SELECTOR)
       const inMapKeyboardScope = !!target.closest('[data-map-keyboard-scope]')
       const listboxChanged = listboxFocusRef.current !== inListbox
-      const changed = listboxChanged || mapKeyboardScopedRef.current !== inMapKeyboardScope
+      const changed =
+        listboxChanged || mapKeyboardScopedRef.current !== inMapKeyboardScope
       if (listboxChanged) {
         setListboxFocus(inListbox)
       }
@@ -79,6 +91,8 @@ export function useCrossHairVisibility ({ crossHair, enabled, targetNeeded, appS
       }
     }
     container.addEventListener('focusin', handleFocusIn)
-    return () => { container.removeEventListener('focusin', handleFocusIn) }
+    return () => {
+      container.removeEventListener('focusin', handleFocusIn)
+    }
   }, [appState.layoutRefs, updateCrossHair])
 }

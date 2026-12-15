@@ -79,7 +79,10 @@ export const createLiveDrawChecks = ({ onStrokeChange, onPlaceChange }) => {
   let pending = null
 
   const cancelPending = () => {
-    if (frame != null) { cancelFrame(frame); frame = null }
+    if (frame != null) {
+      cancelFrame(frame)
+      frame = null
+    }
     pending = null
   }
 
@@ -94,27 +97,38 @@ export const createLiveDrawChecks = ({ onStrokeChange, onPlaceChange }) => {
    */
   const evaluateGate = (feature, context, rules, floor, flip) => {
     const numVertices = context.numVertices ?? 0
-    const result = numVertices < floor
-      ? { valid: true }
-      : validateGeometry(feature, { ...context, phase: 'preview' }, { rules })
-    flip(!result.valid || customInvalid, result.valid ? customReason : result.reason)
+    const result =
+      numVertices < floor
+        ? { valid: true }
+        : validateGeometry(feature, { ...context, phase: 'preview' }, { rules })
+    flip(
+      !result.valid || customInvalid,
+      result.valid ? customReason : result.reason
+    )
   }
 
   const recompute = () => {
-    if (!pending) { return }
+    if (!pending) {
+      return
+    }
     const { feature, context } = pending
     // Cast: a missing geometry type finds no entry, so the floor is 0
-    const min = MIN_VERTICES[/** @type {string} */ (feature?.geometry?.type)] ?? 0
+    const min =
+      MIN_VERTICES[/** @type {string} */ (feature?.geometry?.type)] ?? 0
     evaluateGate(feature, context, PREVIEW_RULES, min, flipStroke)
     evaluateGate(feature, context, PLACE_RULES, 0, flipPlace)
   }
 
   const runUserRule = () => {
     frame = null
-    if (!pending) { return }
+    if (!pending) {
+      return
+    }
     const { feature, context, onGeometryPreview } = pending
     const result = validateGeometry(
-      feature, { ...context, phase: 'preview' }, { rules: [], onGeometryPreview }
+      feature,
+      { ...context, phase: 'preview' },
+      { rules: [], onGeometryPreview }
     )
     customInvalid = !result.valid
     customReason = result.reason
@@ -123,8 +137,12 @@ export const createLiveDrawChecks = ({ onStrokeChange, onPlaceChange }) => {
 
   return {
     // Re-evaluate the displayed geometry after a rubber-band move.
-    update ({ feature, context = {}, numVertices, onGeometryPreview }) {
-      pending = { feature, context: { ...context, numVertices }, onGeometryPreview }
+    update({ feature, context = {}, numVertices, onGeometryPreview }) {
+      pending = {
+        feature,
+        context: { ...context, numVertices },
+        onGeometryPreview
+      }
       // Built-in rules first, synchronously — immediate feedback either gate.
       recompute()
       // A user rule (if any) decides last, throttled to one frame; its cached
@@ -137,14 +155,14 @@ export const createLiveDrawChecks = ({ onStrokeChange, onPlaceChange }) => {
     // custom validity and drops any pending frame so a previous session's
     // verdict can't leak, and re-asserts both gates back to valid — through
     // the same flip guards, so it only fires what actually changed.
-    reset () {
+    reset() {
       cancelPending()
       customInvalid = false
       customReason = null
       flipStroke(false, null)
       flipPlace(false, null)
     },
-    destroy () {
+    destroy() {
       cancelPending()
     }
   }

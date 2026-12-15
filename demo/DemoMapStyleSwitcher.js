@@ -3,7 +3,13 @@ import BrowserOnly from '@docusaurus/BrowserOnly'
 import outdoorThumb from '../docs/assets/images/outdoor-map-thumb.jpg'
 import darkThumb from '../docs/assets/images/dark-map-thumb.jpg'
 import blackWhiteThumb from '../docs/assets/images/black-and-white-map-thumb.jpg'
-import { OS_VTS_STYLE_URLS, OS_ATTRIBUTION, OS_LOGO_URLS, OS_LOGO_ALT, useOsTransformRequest } from './osMapStyle.js'
+import {
+  OS_VTS_STYLE_URLS,
+  OS_ATTRIBUTION,
+  OS_LOGO_URLS,
+  OS_LOGO_ALT,
+  useOsTransformRequest
+} from './osMapStyle.js'
 
 const MAP_STYLES = [
   {
@@ -39,49 +45,64 @@ const MAP_STYLES = [
   }
 ]
 
-function MapInner () {
+function MapInner() {
   const initialised = useRef(false)
   const transformRequest = useOsTransformRequest()
 
   useEffect(() => {
-    if (initialised.current) { return }
+    if (initialised.current) {
+      return
+    }
     initialised.current = true
 
     Promise.all([
       import('../src/index.js'),
       import('../providers/maplibre/src/index.js'),
       import('../plugins/map-styles/src/index.js')
-    ]).then(([
-      { default: InteractiveMap },
-      { default: maplibreProvider },
-      { default: createMapStylesPlugin }
-    ]) => {
-      const mapStylesPlugin = createMapStylesPlugin({
-        mapStyles: MAP_STYLES,
-        manifest: {
-          buttons: [{ id: 'mapStyles', mobile: { slot: 'top-left', showLabel: true } }]
-        }
-      })
+    ]).then(
+      ([
+        { default: InteractiveMap },
+        { default: maplibreProvider },
+        { default: createMapStylesPlugin }
+      ]) => {
+        const mapStylesPlugin = createMapStylesPlugin({
+          mapStyles: MAP_STYLES,
+          manifest: {
+            buttons: [
+              { id: 'mapStyles', mobile: { slot: 'top-left', showLabel: true } }
+            ]
+          }
+        })
 
-      new InteractiveMap('demo-map-style-switcher', {
-        behaviour: 'inline',
-        mapProvider: maplibreProvider(),
-        transformRequest,
-        center: [-2.9631008, 54.432306],
-        zoom: 15,
-        containerHeight: '516px',
-        plugins: [mapStylesPlugin]
-      })
-    })
+        new InteractiveMap('demo-map-style-switcher', {
+          behaviour: 'inline',
+          mapProvider: maplibreProvider(),
+          transformRequest,
+          center: [-2.9631008, 54.432306],
+          zoom: 15,
+          containerHeight: '516px',
+          plugins: [mapStylesPlugin]
+        })
+      }
+    )
   }, [])
 
-  return <div id='demo-map-style-switcher' className='app-no-prose app-example'></div>
+  return (
+    <div
+      id="demo-map-style-switcher"
+      className="app-no-prose app-example"
+    ></div>
+  )
 }
 
-export default function DemoMapStyleSwitcher () {
+export default function DemoMapStyleSwitcher() {
   return (
     <BrowserOnly
-      fallback={<div className='govuk-inset-text'>The map requires JavaScript to be enabled.</div>}
+      fallback={
+        <div className="govuk-inset-text">
+          The map requires JavaScript to be enabled.
+        </div>
+      }
     >
       {() => <MapInner />}
     </BrowserOnly>

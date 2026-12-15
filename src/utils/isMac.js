@@ -14,5 +14,9 @@ export const isMac = () => {
   if (typeof navigator === 'undefined') {
     return false
   }
-  return /mac/i.test(/** @type {ClientHintsNavigator} */ (navigator).userAgentData?.platform || navigator.platform || '')
+  return /mac/i.test(
+    /** @type {ClientHintsNavigator} */ (navigator).userAgentData?.platform ||
+      navigator.platform ||
+      ''
+  )
 }

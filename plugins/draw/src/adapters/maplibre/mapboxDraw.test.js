@@ -19,32 +19,60 @@ jest.mock('@mapbox/mapbox-gl-draw', () => {
     // Mirrors mapbox-gl-draw's own index.js: `api.options = options` — the fully-processed
     // (cold+hot-duplicated) styles array survives on the public instance regardless of any
     // later map.setStyle() wiping the actual map layers built from it.
-    this.options = { styles: [{ id: 'fill-inactive.cold' }, { id: 'fill-inactive.hot' }] }
+    this.options = {
+      styles: [{ id: 'fill-inactive.cold' }, { id: 'fill-inactive.hot' }]
+    }
     this.set = jest.fn()
-    this.getAll = jest.fn(() => ({ type: 'FeatureCollection', features: [{ type: 'Feature', id: 'f1' }] }))
+    this.getAll = jest.fn(() => ({
+      type: 'FeatureCollection',
+      features: [{ type: 'Feature', id: 'f1' }]
+    }))
   })
   MockDraw.constants = { classes: {} }
   MockDraw.modes = { existing_mode: { id: 'existing' } }
   return { __esModule: true, default: MockDraw }
 })
 
-jest.mock('./modes/disabledMode.js', () => ({ DisabledMode: { id: 'disabled' } }))
-jest.mock('./modes/editVertexMode.js', () => ({ EditVertexMode: { id: 'edit_vertex' } }))
-jest.mock('./modes/drawPolygonMode.js', () => ({ DrawPolygonMode: { id: 'draw_polygon' } }))
-jest.mock('./modes/drawLineMode.js', () => ({ DrawLineMode: { id: 'draw_line' } }))
-jest.mock('./modes/drawPointMode.js', () => ({ DrawPointMode: { id: 'draw_point' } }))
-jest.mock('./pointSymbolImages.js', () => ({ refreshAllPointSymbols: jest.fn(() => Promise.resolve()) }))
-jest.mock('../../../../../src/services/logger.js', () => ({ logger: { error: jest.fn() } }))
+jest.mock('./modes/disabledMode.js', () => ({
+  DisabledMode: { id: 'disabled' }
+}))
+jest.mock('./modes/editVertexMode.js', () => ({
+  EditVertexMode: { id: 'edit_vertex' }
+}))
+jest.mock('./modes/drawPolygonMode.js', () => ({
+  DrawPolygonMode: { id: 'draw_polygon' }
+}))
+jest.mock('./modes/drawLineMode.js', () => ({
+  DrawLineMode: { id: 'draw_line' }
+}))
+jest.mock('./modes/drawPointMode.js', () => ({
+  DrawPointMode: { id: 'draw_point' }
+}))
+jest.mock('./pointSymbolImages.js', () => ({
+  refreshAllPointSymbols: jest.fn(() => Promise.resolve())
+}))
+jest.mock('../../../../../src/services/logger.js', () => ({
+  logger: { error: jest.fn() }
+}))
 jest.mock('./styles.js', () => ({
   createDrawStyles: jest.fn(() => ['style']),
   updateDrawStyles: jest.fn()
 }))
 jest.mock('./mapboxSnap.js', () => ({ initMapLibreSnap: jest.fn() }))
-jest.mock('../../utils/undoStack.js', () => ({ createUndoStack: jest.fn(() => ({ id: 'undo-stack' })) }))
-jest.mock('./utils/touchClickWorkaround.js', () => ({ setupTouchClickWorkaround: jest.fn() }))
-jest.mock('./modes/editVertexMode/touchHandlers.js', () => ({ applyTouchVertexColors: jest.fn() }))
+jest.mock('../../utils/undoStack.js', () => ({
+  createUndoStack: jest.fn(() => ({ id: 'undo-stack' }))
+}))
+jest.mock('./utils/touchClickWorkaround.js', () => ({
+  setupTouchClickWorkaround: jest.fn()
+}))
+jest.mock('./modes/editVertexMode/touchHandlers.js', () => ({
+  applyTouchVertexColors: jest.fn()
+}))
 jest.mock('../../utils/resolveColors.js', () => ({
-  resolveColors: jest.fn(() => ({ snapVertex: 'resolved-vertex', snapEdge: 'resolved-edge' }))
+  resolveColors: jest.fn(() => ({
+    snapVertex: 'resolved-vertex',
+    snapEdge: 'resolved-edge'
+  }))
 }))
 jest.mock('./defaults.js', () => ({
   TOLERANCES: { snapRadius: 12 },
@@ -67,7 +95,12 @@ const createMap = ({ hasDrawSource = true } = {}) => ({
   triggerRepaint: jest.fn()
 })
 
-const setup = ({ existingDraw, existingUndoStack, pluginConfig, hasDrawSource } = {}) => {
+const setup = ({
+  existingDraw,
+  existingUndoStack,
+  pluginConfig,
+  hasDrawSource
+} = {}) => {
   const map = createMap({ hasDrawSource })
   const mapProvider = {
     map,
@@ -150,7 +183,10 @@ describe('createMapboxDraw – setup side effects', () => {
   test('sets up the touch-click workaround and records provider state', () => {
     const { map, mapProvider } = setup()
 
-    expect(setupTouchClickWorkaround).toHaveBeenCalledWith(map, mapProvider.draw)
+    expect(setupTouchClickWorkaround).toHaveBeenCalledWith(
+      map,
+      mapProvider.draw
+    )
     expect(map._drawCurrentMapStyle).toBe('light')
     expect(mapProvider.snapEnabled).toBe(false)
   })
@@ -178,7 +214,9 @@ describe('createMapboxDraw – setup side effects', () => {
     // The callback passed to createUndoStack fires a draw.undochange event
     const undoCallback = createUndoStack.mock.calls[0][0]
     undoCallback(3)
-    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.UNDO_CHANGE, { length: 3 })
+    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.UNDO_CHANGE, {
+      length: 3
+    })
   })
 
   test('reuses an existing undo stack', () => {
@@ -203,9 +241,13 @@ describe('createMapboxDraw – setup side effects', () => {
   test('a pluginConfig.snapRadius overrides the default snap radius', () => {
     const { map, mapProvider } = setup({ pluginConfig: { snapRadius: 20 } })
 
-    expect(initMapLibreSnap).toHaveBeenCalledWith(map, mapProvider.draw, expect.objectContaining({
-      radius: 20
-    }))
+    expect(initMapLibreSnap).toHaveBeenCalledWith(
+      map,
+      mapProvider.draw,
+      expect.objectContaining({
+        radius: 20
+      })
+    )
   })
 
   test('resolves snap colours from mapStyle + pluginConfig', () => {
@@ -242,9 +284,15 @@ describe('createMapboxDraw – event handlers', () => {
     const idleCallback = handlerFor(map.once, 'idle')
     idleCallback()
     expect(updateDrawStyles).toHaveBeenCalledWith(map, 'dark', {})
-    expect(map._drawEditContainer.querySelector).toHaveBeenCalledWith('[data-im-draw-touch-target]')
+    expect(map._drawEditContainer.querySelector).toHaveBeenCalledWith(
+      '[data-im-draw-touch-target]'
+    )
     expect(applyTouchVertexColors).toHaveBeenCalledWith('svg-el', 'dark', {})
-    expect(refreshAllPointSymbols).toHaveBeenCalledWith({ draw: result.draw, mapProvider, map })
+    expect(refreshAllPointSymbols).toHaveBeenCalledWith({
+      draw: result.draw,
+      mapProvider,
+      map
+    })
   })
 
   // A second MAP_STYLE_CHANGE can arrive while the first is still settling — without a dedupe
@@ -290,8 +338,14 @@ describe('createMapboxDraw – event handlers', () => {
     handlerFor(eventBus.on, EVENTS.MAP_STYLE_CHANGE)()
     handlerFor(map.once, 'idle')()
 
-    expect(map.addSource).toHaveBeenCalledWith('mapbox-gl-draw-cold', { data: { type: 'FeatureCollection', features: [] }, type: 'geojson' })
-    expect(map.addSource).toHaveBeenCalledWith('mapbox-gl-draw-hot', { data: { type: 'FeatureCollection', features: [] }, type: 'geojson' })
+    expect(map.addSource).toHaveBeenCalledWith('mapbox-gl-draw-cold', {
+      data: { type: 'FeatureCollection', features: [] },
+      type: 'geojson'
+    })
+    expect(map.addSource).toHaveBeenCalledWith('mapbox-gl-draw-hot', {
+      data: { type: 'FeatureCollection', features: [] },
+      type: 'geojson'
+    })
     // draw.options.styles (mirrors mapbox-gl-draw's own api.options = options) — the fully
     // processed cold+hot layer pairs from construction time, not re-derived from scratch.
     expect(map.addLayer).toHaveBeenCalledWith({ id: 'fill-inactive.cold' })
@@ -366,12 +420,19 @@ describe('createMapboxDraw – event handlers', () => {
     handlerFor(map.once, 'idle')()
 
     expect(updateDrawStyles).toHaveBeenCalledWith(map, 'dark', pluginConfig)
-    expect(applyTouchVertexColors).toHaveBeenCalledWith(undefined, 'dark', pluginConfig)
+    expect(applyTouchVertexColors).toHaveBeenCalledWith(
+      undefined,
+      'dark',
+      pluginConfig
+    )
   })
 
   test('draw.interfacetypechange is not handled here — the adapter normalises it onto the bus', () => {
     const { map } = setup()
-    expect(map.on).not.toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE, expect.any(Function))
+    expect(map.on).not.toHaveBeenCalledWith(
+      CUSTOM_DRAW_EVENTS.INTERFACE_TYPE_CHANGE,
+      expect.any(Function)
+    )
   })
 
   test('MAP_SET_SIZE fires a scale change using the size lookup', () => {
@@ -379,7 +440,9 @@ describe('createMapboxDraw – event handlers', () => {
 
     handlerFor(eventBus.on, EVENTS.MAP_SET_SIZE)('medium')
 
-    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.SCALE_CHANGE, { scale: MAP_SIZE_SCALES.medium })
+    expect(map.fire).toHaveBeenCalledWith(CUSTOM_DRAW_EVENTS.SCALE_CHANGE, {
+      scale: MAP_SIZE_SCALES.medium
+    })
   })
 
   // map.getPixelRatio() never updates itself from a plain map-size change — nothing in this
@@ -393,13 +456,19 @@ describe('createMapboxDraw – event handlers', () => {
     refreshAllPointSymbols.mockReturnValueOnce(Promise.reject(failure))
     handlerFor(eventBus.on, EVENTS.MAP_SET_PIXEL_RATIO)(2)
     await new Promise((resolve) => setTimeout(resolve, 0))
-    expect(logger.error).toHaveBeenCalledWith('[draw] failed to refresh point symbols', failure)
+    expect(logger.error).toHaveBeenCalledWith(
+      '[draw] failed to refresh point symbols',
+      failure
+    )
 
     refreshAllPointSymbols.mockReturnValueOnce(Promise.reject(failure))
     handlerFor(eventBus.on, EVENTS.MAP_STYLE_CHANGE)()
     handlerFor(map.once, 'idle')()
     await new Promise((resolve) => setTimeout(resolve, 0))
-    expect(logger.error).toHaveBeenCalledWith('[draw] failed to refresh point symbols after a style change', failure)
+    expect(logger.error).toHaveBeenCalledWith(
+      '[draw] failed to refresh point symbols after a style change',
+      failure
+    )
   })
 
   test('MAP_SET_SIZE does not refresh point symbols — MAP_SET_PIXEL_RATIO owns that', () => {
@@ -411,7 +480,12 @@ describe('createMapboxDraw – event handlers', () => {
   test('MAP_SET_PIXEL_RATIO refreshes point symbols with the freshly computed pixel ratio', () => {
     const { map, eventBus, mapProvider, result } = setup()
     handlerFor(eventBus.on, EVENTS.MAP_SET_PIXEL_RATIO)(3)
-    expect(refreshAllPointSymbols).toHaveBeenCalledWith({ draw: result.draw, mapProvider, map, pixelRatioOverride: 3 })
+    expect(refreshAllPointSymbols).toHaveBeenCalledWith({
+      draw: result.draw,
+      mapProvider,
+      map,
+      pixelRatioOverride: 3
+    })
   })
 
   test('MAP_SET_PIXEL_RATIO emits MAP_DATA_CHANGE once point symbols have actually finished re-resolving', async () => {
@@ -438,10 +512,22 @@ describe('createMapboxDraw – cleanup', () => {
     result.remove()
 
     expect(removeWorkaround).toHaveBeenCalledTimes(1)
-    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_SET_STYLE, expect.any(Function))
-    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_STYLE_CHANGE, expect.any(Function))
-    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_SET_SIZE, expect.any(Function))
-    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_SET_PIXEL_RATIO, expect.any(Function))
+    expect(eventBus.off).toHaveBeenCalledWith(
+      EVENTS.MAP_SET_STYLE,
+      expect.any(Function)
+    )
+    expect(eventBus.off).toHaveBeenCalledWith(
+      EVENTS.MAP_STYLE_CHANGE,
+      expect.any(Function)
+    )
+    expect(eventBus.off).toHaveBeenCalledWith(
+      EVENTS.MAP_SET_SIZE,
+      expect.any(Function)
+    )
+    expect(eventBus.off).toHaveBeenCalledWith(
+      EVENTS.MAP_SET_PIXEL_RATIO,
+      expect.any(Function)
+    )
     expect(draw.changeMode).toHaveBeenCalledWith('disabled')
     expect(mapProvider.draw).toBeNull()
     expect(mapProvider._mapboxDrawInstance).toBe(draw)
@@ -456,7 +542,10 @@ describe('createMapboxDraw – cleanup', () => {
 
     expect(map.hasControl).toHaveBeenCalledWith(draw)
     expect(draw.changeMode).not.toHaveBeenCalled()
-    expect(eventBus.off).toHaveBeenCalledWith(EVENTS.MAP_SET_STYLE, expect.any(Function))
+    expect(eventBus.off).toHaveBeenCalledWith(
+      EVENTS.MAP_SET_STYLE,
+      expect.any(Function)
+    )
     expect(mapProvider.draw).toBeNull()
   })
 })

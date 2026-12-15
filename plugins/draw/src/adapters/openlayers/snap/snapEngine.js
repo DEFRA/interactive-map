@@ -66,12 +66,19 @@ const MVT_TILE_EXTENT = 4096
 const buildTileBoundaryState = (layer, map) => {
   const source = layer.getSource()
   const tileGrid = source?.getTileGrid()
-  if (!tileGrid) { return null }
+  if (!tileGrid) {
+    return null
+  }
   const viewProj = map.getView().getProjection()
   // source is set, since it has a tile grid
-  const sourceProj = /** @type {NonNullable<typeof source>} */ (source).getProjection() ?? viewProj
+  const sourceProj =
+    /** @type {NonNullable<typeof source>} */ (source).getProjection() ??
+    viewProj
   // Only called from a query, which has already returned when there is no resolution
-  const zoom = tileGrid.getZForResolution(/** @type {number} */ (map.getView().getResolution()), 0)
+  const zoom = tileGrid.getZForResolution(
+    /** @type {number} */ (map.getView().getResolution()),
+    0
+  )
   return { tileGrid, viewProj, sourceProj, zoom }
 }
 
@@ -83,7 +90,9 @@ const buildTileBoundaryState = (layer, map) => {
  * @returns {ClipContext | null}
  */
 const getClipContext = (state, coord) => {
-  if (!state) { return null }
+  if (!state) {
+    return null
+  }
   const { tileGrid, viewProj, sourceProj, zoom } = state
   // Same-code projections need no reprojection — skipping the call also avoids depending
   // on ol/proj's registry having a transform for the pair, which can be missing when the
@@ -92,14 +101,19 @@ const getClipContext = (state, coord) => {
    * @param {Projection | string} projection
    * @returns {string}
    */
-  const codeOf = (projection) => (typeof projection === 'string' ? projection : projection.getCode())
+  const codeOf = (projection) =>
+    typeof projection === 'string' ? projection : projection.getCode()
   /**
    * @param {Coordinate | null | undefined} coordinate
    * @returns {Coordinate | null}
    */
   const toSource = (coordinate) => {
-    if (!coordinate) { return null }
-    return codeOf(sourceProj) === codeOf(viewProj) ? coordinate : projTransform(coordinate, viewProj, sourceProj)
+    if (!coordinate) {
+      return null
+    }
+    return codeOf(sourceProj) === codeOf(viewProj)
+      ? coordinate
+      : projTransform(coordinate, viewProj, sourceProj)
   }
   // coord is never null, so neither is anchor
   const anchor = /** @type {Coordinate} */ (toSource(coord))
@@ -114,7 +128,7 @@ const getClipContext = (state, coord) => {
     // purpose (the axis-alignment test does the real discrimination) so tilers with
     // a non-standard buffer size are still covered. Relative to tile width, so it is
     // projection-unit independent.
-    band: tileWidth * (2 * MVT_BUFFER_UNITS / MVT_TILE_EXTENT),
+    band: tileWidth * ((2 * MVT_BUFFER_UNITS) / MVT_TILE_EXTENT),
     // MVT coordinates are quantized to 1/4096 of the tile extent; two quantization
     // steps of tolerance decides whether a segment is exactly axis-aligned.
     eps: 2 * (tileWidth / MVT_TILE_EXTENT)
@@ -128,7 +142,9 @@ const getClipContext = (state, coord) => {
  * @returns {boolean}
  */
 const isArtefactSegment = (ctx, pa, pb) => {
-  if (!pa || !pb) { return false }
+  if (!pa || !pb) {
+    return false
+  }
   const [minX, minY, maxX, maxY] = ctx.extent
   /**
    * @param {number} v
@@ -136,9 +152,12 @@ const isArtefactSegment = (ctx, pa, pb) => {
    * @param {number} hi
    * @returns {boolean}
    */
-  const nearEdge = (v, lo, hi) => Math.min(Math.abs(v - lo), Math.abs(v - hi)) <= ctx.band
-  const vertical = Math.abs(pa[0] - pb[0]) <= ctx.eps && nearEdge(pa[0], minX, maxX)
-  const horizontal = Math.abs(pa[1] - pb[1]) <= ctx.eps && nearEdge(pa[1], minY, maxY)
+  const nearEdge = (v, lo, hi) =>
+    Math.min(Math.abs(v - lo), Math.abs(v - hi)) <= ctx.band
+  const vertical =
+    Math.abs(pa[0] - pb[0]) <= ctx.eps && nearEdge(pa[0], minX, maxX)
+  const horizontal =
+    Math.abs(pa[1] - pb[1]) <= ctx.eps && nearEdge(pa[1], minY, maxY)
   return vertical || horizontal
 }
 
@@ -152,20 +171,25 @@ const isArtefactSegment = (ctx, pa, pb) => {
  */
 const isClipArtefact = (state, candidate) => {
   const ctx = getClipContext(state, candidate.coord)
-  if (!ctx) { return false }
+  if (!ctx) {
+    return false
+  }
   if (candidate.type === 'edge') {
     // Edge candidates from vector tile features always carry their segment
     const [a, b] = /** @type {[Coordinate, Coordinate]} */ (candidate.seg)
     return isArtefactSegment(ctx, ctx.toSource(a), ctx.toSource(b))
   }
   const [prev, next] = candidate.adjacent ?? []
-  return isArtefactSegment(ctx, ctx.anchor, ctx.toSource(prev)) ||
-        isArtefactSegment(ctx, ctx.anchor, ctx.toSource(next))
+  return (
+    isArtefactSegment(ctx, ctx.anchor, ctx.toSource(prev)) ||
+    isArtefactSegment(ctx, ctx.anchor, ctx.toSource(next))
+  )
 }
 
 // Read at call time so it can be toggled from the console at any point: window.DEBUG_SNAP_VISIBILITY = true
 /** @typedef {typeof globalThis & { DEBUG_SNAP_VISIBILITY?: unknown }} DebugGlobal */
-const isDebugEnabled = () => /** @type {DebugGlobal} */ (globalThis).DEBUG_SNAP_VISIBILITY === true
+const isDebugEnabled = () =>
+  /** @type {DebugGlobal} */ (globalThis).DEBUG_SNAP_VISIBILITY === true
 
 // Two same-style fill polygons share an invisible boundary — snapping to it is confusing.
 // Detect this by projecting a test point slightly past the snap position (away from the cursor)
@@ -183,16 +207,30 @@ const INVISIBLE_FILL_MIN_DIST_SQ = 1 // (1m)² — below this, cursor is on the 
  * @param {number} resolution
  * @returns {boolean}
  */
-const isInvisibleFillBoundary = (edgeCoord, cursorCoord, layerId, map, vtLayers, resolution) => {
+const isInvisibleFillBoundary = (
+  edgeCoord,
+  cursorCoord,
+  layerId,
+  map,
+  vtLayers,
+  resolution
+) => {
   const dx = edgeCoord[0] - cursorCoord[0]
   const dy = edgeCoord[1] - cursorCoord[1]
   const distSq = dx * dx + dy * dy
-  if (distSq < INVISIBLE_FILL_MIN_DIST_SQ) { return false }
+  if (distSq < INVISIBLE_FILL_MIN_DIST_SQ) {
+    return false
+  }
   const dist = Math.sqrt(distSq)
   const step = resolution * 4
-  const testCoord = [edgeCoord[0] + (dx / dist) * step, edgeCoord[1] + (dy / dist) * step]
+  const testCoord = [
+    edgeCoord[0] + (dx / dist) * step,
+    edgeCoord[1] + (dy / dist) * step
+  ]
   const testPixel = map.getPixelFromCoordinate(testCoord)
-  if (!testPixel) { return false }
+  if (!testPixel) {
+    return false
+  }
   return !!map.forEachFeatureAtPixel(
     testPixel,
     (f) => f.get('mapbox-layer')?.id === layerId,
@@ -205,7 +243,9 @@ const isInvisibleFillBoundary = (edgeCoord, cursorCoord, layerId, map, vtLayers,
  * @param {StyleLayer | undefined} mapboxLayer
  */
 const logCandidate = (candidate, mapboxLayer) => {
-  if (!isDebugEnabled()) { return }
+  if (!isDebugEnabled()) {
+    return
+  }
   console.log('[snap-candidate-found]', {
     type: candidate.type,
     layerId: mapboxLayer?.id,
@@ -221,14 +261,36 @@ const logCandidate = (candidate, mapboxLayer) => {
  * @param {{ candidate: SnapCandidate } & FilterContext} params
  * @returns {boolean}
  */
-const shouldFilterCandidate = ({ candidate, cursorCoord, mapboxLayer, boundaryState, map, vtLayers, resolution }) => {
+const shouldFilterCandidate = ({
+  candidate,
+  cursorCoord,
+  mapboxLayer,
+  boundaryState,
+  map,
+  vtLayers,
+  resolution
+}) => {
   if (isClipArtefact(boundaryState, candidate)) {
-    if (isDebugEnabled()) { console.log('[snap-filtered] tile clip artefact', candidate.type) }
+    if (isDebugEnabled()) {
+      console.log('[snap-filtered] tile clip artefact', candidate.type)
+    }
     return true
   }
-  if (candidate.type === 'edge' && mapboxLayer?.type === 'fill' &&
-      isInvisibleFillBoundary(candidate.coord, cursorCoord, mapboxLayer.id, map, vtLayers, resolution)) {
-    if (isDebugEnabled()) { console.log('[snap-filtered] invisible fill boundary') }
+  if (
+    candidate.type === 'edge' &&
+    mapboxLayer?.type === 'fill' &&
+    isInvisibleFillBoundary(
+      candidate.coord,
+      cursorCoord,
+      mapboxLayer.id,
+      map,
+      vtLayers,
+      resolution
+    )
+  ) {
+    if (isDebugEnabled()) {
+      console.log('[snap-filtered] invisible fill boundary')
+    }
     return true
   }
   return false
@@ -264,8 +326,10 @@ const pickVisibleCandidates = (best, candidates, context) => {
 const getVTLayers = (map) => {
   /** @type {BaseLayer[]} */
   const layers = []
-  map.getLayers().forEach(l => {
-    if (l.get('layerType') === 'vectorTile') { layers.push(l) }
+  map.getLayers().forEach((l) => {
+    if (l.get('layerType') === 'vectorTile') {
+      layers.push(l)
+    }
   })
   return layers
 }
@@ -310,10 +374,17 @@ export const createSnapEngine = (map, snapLayers = []) => {
    */
   const query = (coord, radiusPx) => {
     if (isDebugEnabled()) {
-      console.log('[snap-query]', { coord: [coord[0].toFixed(2), coord[1].toFixed(2)], radiusPx, vtLayerCount: vtLayerNames.size, olLayerCount: olLayers.length })
+      console.log('[snap-query]', {
+        coord: [coord[0].toFixed(2), coord[1].toFixed(2)],
+        radiusPx,
+        vtLayerCount: vtLayerNames.size,
+        olLayerCount: olLayers.length
+      })
     }
     const resolution = map.getView().getResolution()
-    if (!resolution) { return null }
+    if (!resolution) {
+      return null
+    }
     const toleranceMapUnits = radiusPx * resolution
     const toleranceSq = toleranceMapUnits * toleranceMapUnits
     const ext = [
@@ -328,7 +399,9 @@ export const createSnapEngine = (map, snapLayers = []) => {
 
     for (const layer of olLayers) {
       const source = layer.getSource()
-      if (!source) { continue }
+      if (!source) {
+        continue
+      }
       for (const feature of source.getFeaturesInExtent(ext)) {
         best = bestOf(best, testOLFeature(feature, coord, toleranceSq))
       }
@@ -336,7 +409,8 @@ export const createSnapEngine = (map, snapLayers = []) => {
 
     if (vtLayerNames.size > 0) {
       const vtLayers = getVTLayers(map)
-      const pixel = vtLayers.length > 0 ? map.getPixelFromCoordinate(coord) : null
+      const pixel =
+        vtLayers.length > 0 ? map.getPixelFromCoordinate(coord) : null
       if (pixel) {
         /** @type {Map<Layer, TileBoundaryState | null>} */
         const tileBoundaryStates = new Map()
@@ -345,15 +419,36 @@ export const createSnapEngine = (map, snapLayers = []) => {
           (feature, layer) => {
             /** @type {StyleLayer | undefined} */
             const mapboxLayer = feature.get('mapbox-layer')
-            if (!vtLayerNames.has(mapboxLayer?.id)) { return }
+            if (!vtLayerNames.has(mapboxLayer?.id)) {
+              return
+            }
             // The layer filter admits only vector tile layers, which render RenderFeatures
-            const candidates = testRenderFeature(/** @type {RenderFeature} */ (feature), coord, toleranceSq)
-            if (!candidates.length) { return }
+            const candidates = testRenderFeature(
+              /** @type {RenderFeature} */ (feature),
+              coord,
+              toleranceSq
+            )
+            if (!candidates.length) {
+              return
+            }
             if (!tileBoundaryStates.has(layer)) {
-              tileBoundaryStates.set(layer, buildTileBoundaryState(/** @type {VectorTileLayer} */ (layer), map))
+              tileBoundaryStates.set(
+                layer,
+                buildTileBoundaryState(
+                  /** @type {VectorTileLayer} */ (layer),
+                  map
+                )
+              )
             }
             const boundaryState = tileBoundaryStates.get(layer)
-            best = pickVisibleCandidates(best, candidates, { cursorCoord: coord, mapboxLayer, boundaryState, map, vtLayers, resolution })
+            best = pickVisibleCandidates(best, candidates, {
+              cursorCoord: coord,
+              mapboxLayer,
+              boundaryState,
+              map,
+              vtLayers,
+              resolution
+            })
           },
           { hitTolerance: radiusPx, layerFilter: (l) => vtLayers.includes(l) }
         )
