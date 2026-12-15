@@ -95,7 +95,7 @@
     "**/*.css"
   ],
   "dependencies": {
-    "@babel/runtime": "^7.28.6",
+    "@babel/runtime": "^7.29.17",
     "@types/geojson": "^7946.0.16",
     "maplibre-gl": "^6.20.0",
     "preact": "^10.27.2"
