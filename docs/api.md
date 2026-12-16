@@ -1102,10 +1102,10 @@ interactiveMap.removeMarker('home')
 
 Add a button to the UI at runtime.
 
-| Argument | Type               | Description                                                                |
-| -------- | ------------------ | -------------------------------------------------------------------------- |
-| `id`     | `string`           | Unique button identifier                                                   |
-| `config` | `ButtonDefinition` | Button configuration. See [`ButtonDefinition`](./api/button-definition.md) |
+| Argument | Type                           | Description                                                                |
+| -------- | ------------------------------ | -------------------------------------------------------------------------- |
+| `id`     | `string`                       | Unique button identifier                                                   |
+| `config` | `Omit<ButtonDefinition, 'id'>` | Button configuration. See [`ButtonDefinition`](./api/button-definition.md) |
 
 <!-- /jsdoc -->
 
@@ -1144,10 +1144,10 @@ interactiveMap.addButton('my-menu', {
 
 Adds a new panel with content to the UI at runtime. Focus is moved to the panel by default — set `focus: false` in the config to suppress this when adding panels on page load.
 
-| Argument | Type              | Description                                                             |
-| -------- | ----------------- | ----------------------------------------------------------------------- |
-| `id`     | `string`          | Unique panel identifier                                                 |
-| `config` | `PanelDefinition` | Panel configuration. See [`PanelDefinition`](./api/panel-definition.md) |
+| Argument | Type                          | Description                                                             |
+| -------- | ----------------------------- | ----------------------------------------------------------------------- |
+| `id`     | `string`                      | Unique panel identifier                                                 |
+| `config` | `Omit<PanelDefinition, 'id'>` | Panel configuration. See [`PanelDefinition`](./api/panel-definition.md) |
 
 <!-- /jsdoc -->
 
@@ -1281,10 +1281,10 @@ Leaves an application mode, removing it from the stack so the mode underneath (i
 
 Add a custom control to the UI at runtime.
 
-| Argument | Type                | Description                                                                                                                                  |
-| -------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`     | `string`            | Unique control identifier. Also the id to list in an application mode's `include`/`exclude`, e.g. in [`applicationModes`](#applicationmodes) |
-| `config` | `ControlDefinition` | Control configuration. See [`ControlDefinition`](./api/control-definition.md)                                                                |
+| Argument | Type                            | Description                                                                                                                                  |
+| -------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`     | `string`                        | Unique control identifier. Also the id to list in an application mode's `include`/`exclude`, e.g. in [`applicationModes`](#applicationmodes) |
+| `config` | `Omit<ControlDefinition, 'id'>` | Control configuration. See [`ControlDefinition`](./api/control-definition.md)                                                                |
 
 <!-- /jsdoc -->
 

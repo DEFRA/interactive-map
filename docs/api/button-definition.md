@@ -365,6 +365,17 @@ busyWhen: (context) => context.pluginState.isChecking
 
 ---
 
+<!-- jsdoc property ButtonDefinition.variant -->
+
+### `variant`
+
+**Type:** `'primary' | 'tertiary'`
+
+Visual style of the button. `'primary'` fills the button with the primary button colour and `'tertiary'` gives it a border. Without a variant the button has the default map button style.
+<!-- /jsdoc -->
+
+---
+
 ## Breakpoint Configuration
 
 Each breakpoint (`mobile`, `tablet`, `desktop`) accepts the following properties:

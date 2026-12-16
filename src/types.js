@@ -280,6 +280,10 @@
  *
  * @property {ButtonBreakpointConfig} tablet
  * Tablet breakpoint configuration. See [Breakpoint Configuration](#breakpoint-configuration) below.
+ *
+ * @property {'primary' | 'tertiary'} [variant]
+ * Visual style of the button. `'primary'` fills the button with the primary button colour and
+ * `'tertiary'` gives it a border. Without a variant the button has the default map button style.
  */
 
 /**
@@ -287,13 +291,16 @@
  *
  * @typedef {Object} ControlDefinition
  *
+ * @property {string} [html]
+ * HTML content to render in the control.
+ *
  * @property {string} id
  * Unique control identifier.
  *
  * @property {string} label
  * Accessible label for the control.
  *
- * @property {ComponentType} render
+ * @property {ComponentType} [render]
  * A React/Preact component to render. Receives [Context](./context.md) as props (or {@link
  * PluginContext} when used in a plugin manifest).
  *
@@ -1325,14 +1332,13 @@
  */
 
 /**
- * A core button definition. Core buttons can also have a `variant`, a function `iconId` and a
- * `label` function that returns nothing. The button renderer also reads `href`, `exclusiveSlot` and
+ * A core button definition. Core buttons can also have a function `iconId` and a `label` function
+ * that returns nothing. The button renderer also reads `href`, `exclusiveSlot` and
  * `expandedWhen`, which the ButtonDefinition docs do not list.
  *
  * @typedef {Omit<ButtonDefinition, 'iconId' | 'label'> & {
  *   iconId?: string | ContextCallback<string>,
  *   label: string | ContextCallback<string | undefined>,
- *   variant?: string,
  *   isExpanded?: boolean,
  *   expandedWhen?: ContextCallback<boolean>,
  *   href?: string | ContextCallback<string>,
@@ -1342,9 +1348,10 @@
 
 /**
  * A button as held in the button registry. CoreButtonDefinition is used because every
- * ButtonDefinition is also a CoreButtonDefinition.
+ * ButtonDefinition is also a CoreButtonDefinition. Buttons added with `addButton()` have no `id`.
  *
- * @typedef {CoreButtonDefinition & { pluginId?: string, isMenuItem?: false }} RegisteredButton
+ * @typedef {Omit<CoreButtonDefinition, 'id'> & { id?: string, pluginId?: string, isMenuItem?: false }}
+ *   RegisteredButton
  */
 
 /**
@@ -1362,10 +1369,11 @@
 
 /**
  * A panel as held in the panel registry. Panels added with `addPanel()` can have `html` and a
- * `render` of `null`. The renderers also read `inline`, as for buttons, which the PanelDefinition docs
+ * `render` of `null`, and have no `id`. The renderers also read `inline`, as for buttons, which the PanelDefinition docs
  * do not list.
  *
- * @typedef {Omit<PanelDefinition, 'render' | 'html' | 'mobile' | 'tablet' | 'desktop'> & {
+ * @typedef {Omit<PanelDefinition, 'id' | 'render' | 'html' | 'mobile' | 'tablet' | 'desktop'> & {
+ *   id?: string,
  *   pluginId?: string,
  *   render?: ComponentType | null,
  *   html?: string | null,
@@ -1380,7 +1388,7 @@
  * A button added with `addButton()`. Host buttons can also set their initial disabled, hidden and
  * expanded states. `isDisabled` and `isHidden` are described in the ButtonDefinition docs page.
  *
- * @typedef {ButtonDefinition & { isDisabled?: boolean, isHidden?: boolean, isExpanded?: boolean }}
+ * @typedef {Omit<ButtonDefinition, 'id'> & { isDisabled?: boolean, isHidden?: boolean, isExpanded?: boolean }}
  *   HostButtonDefinition
  */
 

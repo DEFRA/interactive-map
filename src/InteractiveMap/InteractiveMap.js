@@ -503,7 +503,7 @@ export default class InteractiveMap {
    * Add a button to the UI at runtime.
    *
    * @param {string} id - Unique button identifier.
-   * @param {ButtonDefinition} config - Button configuration. See {@link ButtonDefinition}.
+   * @param {Omit<ButtonDefinition, 'id'>} config - Button configuration. See {@link ButtonDefinition}.
    */
   addButton(id, config) {
     this.eventBus.emit(events.APP_ADD_BUTTON, { id, config })
@@ -538,7 +538,7 @@ export default class InteractiveMap {
    * `focus: false` in the config to suppress this when adding panels on page load.
    *
    * @param {string} id - Unique panel identifier.
-   * @param {PanelDefinition} config - Panel configuration. See {@link PanelDefinition}.
+   * @param {Omit<PanelDefinition, 'id'>} config - Panel configuration. See {@link PanelDefinition}.
    */
   addPanel(id, config) {
     this.eventBus.emit(events.APP_ADD_PANEL, { id, config })
@@ -627,7 +627,7 @@ export default class InteractiveMap {
    * Add a custom control to the UI at runtime.
    *
    * @param {string} id - Unique control identifier. Also the id to list in an application mode's `include`/`exclude`, e.g. in {@link InteractiveMapConfig.applicationModes applicationModes}.
-   * @param {ControlDefinition} config - Control configuration. See {@link ControlDefinition}.
+   * @param {Omit<ControlDefinition, 'id'>} config - Control configuration. See {@link ControlDefinition}.
    */
   addControl(id, config) {
     this.eventBus.emit(events.APP_ADD_CONTROL, { id, config })

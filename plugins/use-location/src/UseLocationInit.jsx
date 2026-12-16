@@ -10,8 +10,8 @@ import { attachEvents } from './events.js'
  * @param {UseLocationInitProps} props
  */
 export function UseLocationInit ({ appConfig, appState, pluginState, mapState, mapProvider, buttonConfig }) {
-  /** @type {UseLocationButton} */
-  const useLocationButton = buttonConfig.useLocation
+  // The button comes from this plugin's manifest, so it has an id
+  const useLocationButton = /** @type {UseLocationButton} */ (buttonConfig.useLocation)
 
   // Attach events when component mounts
   useEffect(() => {
