@@ -31,7 +31,7 @@ const datasetsPlugin = createDatasetsPlugin({
   ]
 })
 
-const interactiveMap = new InteractiveMap({
+const interactiveMap = new InteractiveMap('map', {
   plugins: [datasetsPlugin]
 })
 ```
@@ -381,29 +381,21 @@ Initial visibility of the dataset.
 
 ### `visibleWhen`
 
-**Type:** `boolean | { mapStyleId?: string | string[], menu?: Record<string, Array<string | boolean>> }`
+**Type:** `boolean | { mapStyleId?: string | string[] }`
 
-Shows the dataset only for some map styles or menu choices. Applies on top of `visible`: both must allow it. Sublayers inherit it.
+Shows the dataset only for some map styles. Applies on top of `visible`: both must allow it. Sublayers inherit it.
 <!-- /jsdoc -->
 
 An object's conditions must all be met:
 
-| Property     | Description                                                                                                                                                                                                                                             |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mapStyleId` | The current map style's `id` is this, or one of these                                                                                                                                                                                                   |
-| `menu`       | For each key, the [menu](./menu.md) plugin's state is one of the listed values. For a radio group, the key is the group's `id` and the values are option `id`s. For a checkbox, the key is the checkbox's own `id` and the values are `true` or `false` |
+| Property     | Description                                           |
+| ------------ | ----------------------------------------------------- |
+| `mapStyleId` | The current map style's `id` is this, or one of these |
 
 ```js
 // Only on the dark basemap
 visibleWhen: {
   mapStyleId: 'dark'
-}
-
-// Only while the 'period' radio group has 'medieval' or 'roman' selected
-visibleWhen: {
-  menu: {
-    period: ['medieval', 'roman']
-  }
 }
 ```
 

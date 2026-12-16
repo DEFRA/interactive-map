@@ -10,7 +10,7 @@
 Built to GOV.UK standards, with accessibility at its core, Interactive Map supports a wide range of users across abilities, devices and input methods.
 It is open source and works with multiple mapping engines. The component can be extended through plugins to meet the specific needs of a service.
 
-This package uses [Esri (ArcGIS)](https://developers.arcgis.com/javascript/latest/) to draw the map, and installs it for you. Use it for services that need the ArcGIS SDK. It has fewer features than the other packages, needs a bundler, and does not support a strict Content Security Policy.
+This package uses [Esri (ArcGIS)](https://developers.arcgis.com/javascript/latest/) to draw the map, and installs it for you. Use it for services that need the ArcGIS SDK. It has limited features at the moment, needs a bundler, and does not support a strict Content Security Policy.
 
 It is an alternative to [`@defra/interactive-map`](https://www.npmjs.com/package/@defra/interactive-map), which uses MapLibre and suits most services. The packages work the same way and have the same imports, so only the package name changes.
 
@@ -21,8 +21,6 @@ npm install @defra/interactive-map-esri
 See [examples of InteractiveMap](https://defra.github.io/interactive-map/examples).
 
 See [getting started](https://github.com/DEFRA/interactive-map/blob/main/docs/getting-started.md) developer guide.
-
-**⚠️ This project is currently in beta and is not yet stable.**
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/DEFRA/interactive-map/main/docs/assets/images/screenshot.jpg" alt="Screenshot of map component">
@@ -44,4 +42,8 @@ See [getting started](https://github.com/DEFRA/interactive-map/blob/main/docs/ge
 
 ## Contributing
 
-To follow...
+We'd like to accept contributions in future. We're still setting up how we review and support them, so we're not accepting pull requests yet.
+
+In the meantime, you can [open an issue](https://github.com/DEFRA/interactive-map/issues) to report a bug or suggest a feature.
+
+We'll update this section when we're ready to accept contributions.

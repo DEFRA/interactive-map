@@ -22,8 +22,6 @@ See [examples of InteractiveMap](https://defra.github.io/interactive-map/example
 
 See [getting started](https://github.com/DEFRA/interactive-map/blob/main/docs/getting-started.md) developer guide.
 
-**⚠️ This project is currently in beta and is not yet stable.**
-
 <p align="center">
   <img src="https://raw.githubusercontent.com/DEFRA/interactive-map/main/docs/assets/images/screenshot.jpg" alt="Screenshot of map component">
 </p>
@@ -44,4 +42,8 @@ See [getting started](https://github.com/DEFRA/interactive-map/blob/main/docs/ge
 
 ## Contributing
 
-To follow...
+We'd like to accept contributions in future. We're still setting up how we review and support them, so we're not accepting pull requests yet.
+
+In the meantime, you can [open an issue](https://github.com/DEFRA/interactive-map/issues) to report a bug or suggest a feature.
+
+We'll update this section when we're ready to accept contributions.

@@ -36,7 +36,7 @@ const datasetsPlugin = createDatasetsPlugin({
 
 const mapKeyPlugin = createMapKeyPlugin()
 
-const interactiveMap = new InteractiveMap({
+const interactiveMap = new InteractiveMap('map', {
   plugins: [datasetsPlugin, mapKeyPlugin]
 })
 ```

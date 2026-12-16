@@ -13,7 +13,7 @@ const scaleBarPlugin = createScaleBarPlugin({
   units: 'metric'
 })
 
-const interactiveMap = new InteractiveMap({
+const interactiveMap = new InteractiveMap('map', {
   plugins: [scaleBarPlugin]
 })
 ```

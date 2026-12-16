@@ -26,7 +26,7 @@ const mapStylesPlugin = createMapStylesPlugin({
   ]
 })
 
-const interactiveMap = new InteractiveMap({
+const interactiveMap = new InteractiveMap('map', {
   plugins: [mapStylesPlugin]
 })
 ```

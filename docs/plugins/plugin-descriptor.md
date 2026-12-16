@@ -28,7 +28,7 @@ Any properties passed to the factory (except `id` and `load`) are available as [
 // Registering the plugin with configuration
 import createScaleBarPlugin from '@defra/interactive-map/plugins/scale-bar'
 
-const interactiveMap = new InteractiveMap({
+const interactiveMap = new InteractiveMap('map', {
   plugins: [createScaleBarPlugin({ units: 'imperial' })]
 })
 ```

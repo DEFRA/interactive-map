@@ -2,8 +2,9 @@
 
 <!-- jsdoc-source src/InteractiveMap/InteractiveMap.js -->
 <!-- jsdoc-source src/types.js -->
+<!-- jsdoc-ignore InteractiveMapConfig.mapProvider -->
 
-**InteractiveMap** is a customisable mapping interface, designed for specific use cases and with a focus on accessibiity. It is provided as a high-level API that works in conjunction with a mapping framework such as MapLibre. Alternative mapping frameworks are catered for through the development of a custom provider.
+**InteractiveMap** is a customisable mapping interface, designed for specific use cases and with a focus on accessibility. It is provided as a high-level API over a map engine: MapLibre, OpenLayers or Esri, depending on the [package you install](./getting-started.md#installation).
 
 The `InteractiveMap` object represents an instance of an InteractiveMap on your page. It emits events and provides methods that allow you to programmatically modify the map and trigger behaviour as users interact with it.
 
@@ -525,17 +526,6 @@ Milliseconds after which the loading spinner is removed and the map's controls c
 **Default:** `'Map may not have loaded fully'`
 
 Announced to screen reader users in the map instead of [`mapLoadedText`](#maploadedtext) when [`mapLoadingTimeout`](#maploadingtimeout) has passed before the map finished loading.
-<!-- /jsdoc -->
-
----
-
-<!-- jsdoc property InteractiveMapConfig.mapProvider -->
-
-### `mapProvider`
-
-**Type:** `MapProviderDescriptor`
-
-A factory function that returns a map provider instance, e.g. `maplibreProvider()`.
 <!-- /jsdoc -->
 
 ---
@@ -1132,7 +1122,7 @@ interactiveMap.addButton('my-button', {
   desktop: { slot: 'top-right' }
 })
 
-// Button with a popup menu (experimental: only reliable when centred in the action bar)
+// Button with a popup menu
 interactiveMap.addButton('my-menu', {
   label: 'Options',
   iconId: 'menu',

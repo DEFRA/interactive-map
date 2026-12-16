@@ -39,7 +39,7 @@ The factory pattern allows configuration to be passed when registering the plugi
 ```js
 import createScaleBarPlugin from '@defra/interactive-map/plugins/scale-bar'
 
-const interactiveMap = new InteractiveMap({
+const interactiveMap = new InteractiveMap('map', {
   // ... other options
   plugins: [createScaleBarPlugin({ units: 'imperial' })]
 })
@@ -112,7 +112,7 @@ export function ScaleBar({ mapState, pluginConfig }) {
 // Usage
 import createScaleBarPlugin from '@defra/interactive-map/plugins/scale-bar'
 
-const interactiveMap = new InteractiveMap({
+const interactiveMap = new InteractiveMap('map', {
   plugins: [createScaleBarPlugin({ units: 'imperial' })]
 })
 ```

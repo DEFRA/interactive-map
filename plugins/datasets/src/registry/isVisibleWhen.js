@@ -70,7 +70,7 @@ export const isVisibleWhen = (visibleWhen, { mapStyleId, menuState } = {}) => {
         visibleWhenKey === 'menu' &&
         !_isVisibleWhenMenuCheck(
           /** @type {Record<string, Array<string | boolean>>} */ (
-            visibleWhenValue
+            /** @type {unknown} */ (visibleWhenValue)
           ),
           menuState
         )

@@ -24,10 +24,6 @@ Scale bar display plugin that shows the current map scale.
 
 Location search plugin with autocomplete functionality. Include custom datasets to search.
 
-## Coming soon
-
-The following plugins are in early development. APIs and features may change.
-
 ### [Datasets](./plugins/datasets.md)
 
 Render GeoJSON and vector tile datasets on the map, with a menu for toggling layer visibility. Pair with the [Map Key](./plugins/map-key.md) plugin to render a key of symbols.
@@ -44,13 +40,13 @@ Draw and edit polygon and line features, with snapping and validation; polygons 
 
 Add a regular shaped frame to the map and control its position. Use to generate reports or draw features.
 
-### [Menu](./plugins/menu.md)
-
-Groups of radios and checkboxes, kept in the URL, that control which datasets are shown.
+This plugin is in early development. Its options and features may change.
 
 ### [Use Location](./plugins/use-location.md)
 
 Geolocation plugin that allows users to centre the map on their current location.
+
+This plugin is in early development. Its options and features may change.
 
 ## Using plugins
 
@@ -64,7 +60,7 @@ const highlightPlugin = createHighlightPlugin({
   opacity: 0.5
 })
 
-const interactiveMap = new InteractiveMap({
+const interactiveMap = new InteractiveMap('map', {
   // ... other options
   plugins: [highlightPlugin]
 })
