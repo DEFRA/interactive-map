@@ -27,7 +27,8 @@
  * A registered button whose click handler the plugin sets, and clears with `null`. The core only calls
  * `onClick` when it is a function.
  *
- * @typedef {Omit<RegisteredButton, 'onClick'> & { onClick?: ButtonClickHandler | null }} UseLocationButton
+ * @typedef {Omit<RegisteredButton, 'id' | 'onClick'> & { id: string, onClick?: ButtonClickHandler | null }}
+ *   UseLocationButton
  */
 
 /**

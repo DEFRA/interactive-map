@@ -19,7 +19,7 @@ export const registerPanel = (currentConfig, panel) => {
 /**
  * @param {PanelConfig} currentConfig
  * @param {string} id
- * @param {PanelDefinition} config
+ * @param {Omit<PanelDefinition, 'id'>} config
  * @returns {PanelConfig}
  */
 export const addPanel = (currentConfig, id, config) => {
@@ -63,7 +63,7 @@ export function createPanelRegistry() {
     },
     /**
      * @param {string} id
-     * @param {PanelDefinition} config
+     * @param {Omit<PanelDefinition, 'id'>} config
      */
     addPanel: (id, config) => {
       panelConfig = addPanel(panelConfig, id, config)

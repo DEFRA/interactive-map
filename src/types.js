@@ -1342,9 +1342,10 @@
 
 /**
  * A button as held in the button registry. CoreButtonDefinition is used because every
- * ButtonDefinition is also a CoreButtonDefinition.
+ * ButtonDefinition is also a CoreButtonDefinition. Buttons added with `addButton()` have no `id`.
  *
- * @typedef {CoreButtonDefinition & { pluginId?: string, isMenuItem?: false }} RegisteredButton
+ * @typedef {Omit<CoreButtonDefinition, 'id'> & { id?: string, pluginId?: string, isMenuItem?: false }}
+ *   RegisteredButton
  */
 
 /**
@@ -1362,10 +1363,11 @@
 
 /**
  * A panel as held in the panel registry. Panels added with `addPanel()` can have `html` and a
- * `render` of `null`. The renderers also read `inline`, as for buttons, which the PanelDefinition docs
+ * `render` of `null`, and have no `id`. The renderers also read `inline`, as for buttons, which the PanelDefinition docs
  * do not list.
  *
- * @typedef {Omit<PanelDefinition, 'render' | 'html' | 'mobile' | 'tablet' | 'desktop'> & {
+ * @typedef {Omit<PanelDefinition, 'id' | 'render' | 'html' | 'mobile' | 'tablet' | 'desktop'> & {
+ *   id?: string,
  *   pluginId?: string,
  *   render?: ComponentType | null,
  *   html?: string | null,
@@ -1380,7 +1382,7 @@
  * A button added with `addButton()`. Host buttons can also set their initial disabled, hidden and
  * expanded states. `isDisabled` and `isHidden` are described in the ButtonDefinition docs page.
  *
- * @typedef {ButtonDefinition & { isDisabled?: boolean, isHidden?: boolean, isExpanded?: boolean }}
+ * @typedef {Omit<ButtonDefinition, 'id'> & { isDisabled?: boolean, isHidden?: boolean, isExpanded?: boolean }}
  *   HostButtonDefinition
  */
 
