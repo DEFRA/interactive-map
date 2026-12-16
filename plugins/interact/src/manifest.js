@@ -12,16 +12,8 @@ import { unselectMarker } from './api/unselectMarker.js'
 import { isMac } from '../../../src/utils/isMac.js'
 
 /**
- * @import { ButtonDefinition, PluginManifest } from '../../../src/types.js'
+ * @import { PluginManifest } from '../../../src/types.js'
  * @import { InteractCallbackContext } from './types.js'
- */
-
-/**
- * The interact plugin's manifest. Its button sets `variant`, which the core's button renderer reads,
- * but which `ButtonDefinition` does not declare.
- *
- * @typedef {Omit<PluginManifest, 'buttons'> & { buttons: Array<ButtonDefinition & { variant?: string }> }}
- *   InteractManifest
  */
 
 const SELECT_FEATURES_GROUP = 'Select'
@@ -29,7 +21,7 @@ const SELECT_FEATURES_GROUP = 'Select'
 // same modifier, same Mac-aware label, different subject depending on what has focus.
 const altKeyHtml = isMac() ? '<kbd>Option</kbd>' : '<kbd>Alt</kbd>'
 
-/** @type {InteractManifest} */
+/** @type {PluginManifest} */
 export const manifest = {
   InitComponent: InteractInit,
 

@@ -484,7 +484,7 @@ const registerPanel = (state, payload) => {
 
 /**
  * @param {AppStateValues} state
- * @param {{ id: string, config: PanelDefinition }} payload
+ * @param {{ id: string, config: Omit<PanelDefinition, 'id'> }} payload
  * @returns {AppStateValues}
  */
 const addPanel = (state, payload) => {
