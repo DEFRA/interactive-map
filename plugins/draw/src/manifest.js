@@ -66,7 +66,7 @@ export const manifest = {
     {
       id: 'drawCancel',
       label: 'Cancel',
-      variant: 'tertiary',
+      variant: /** @type {const} */ ('tertiary'),
       exclusiveSlot: true,
       hiddenWhen: (/** @type {DrawCallbackContext} */ { pluginState }) =>
         !pluginState.mode,
@@ -75,7 +75,7 @@ export const manifest = {
     {
       id: 'drawAddPoint',
       label: 'Add point',
-      variant: 'primary',
+      variant: /** @type {const} */ ('primary'),
       exclusiveSlot: true,
       // Shown with the crosshair, using the same needsDrawTarget rule. Not shown for keyboard (Enter places).
       hiddenWhen: (
@@ -94,7 +94,7 @@ export const manifest = {
         isWaitingOnCheck(pluginState) ? 'Checking…' : 'Done',
       busyWhen: (/** @type {DrawCallbackContext} */ { pluginState }) =>
         isWaitingOnCheck(pluginState),
-      variant: 'primary',
+      variant: /** @type {const} */ ('primary'),
       exclusiveSlot: true,
       // Also shown while a new point waits on its check, to read "Checking…"
       hiddenWhen: (/** @type {DrawCallbackContext} */ { pluginState }) =>

@@ -280,6 +280,10 @@
  *
  * @property {ButtonBreakpointConfig} tablet
  * Tablet breakpoint configuration. See [Breakpoint Configuration](#breakpoint-configuration) below.
+ *
+ * @property {'primary' | 'tertiary'} [variant]
+ * Visual style of the button. `'primary'` fills the button with the primary button colour and
+ * `'tertiary'` gives it a border. Without a variant the button has the default map button style.
  */
 
 /**
@@ -1325,14 +1329,13 @@
  */
 
 /**
- * A core button definition. Core buttons can also have a `variant`, a function `iconId` and a
- * `label` function that returns nothing. The button renderer also reads `href`, `exclusiveSlot` and
+ * A core button definition. Core buttons can also have a function `iconId` and a `label` function
+ * that returns nothing. The button renderer also reads `href`, `exclusiveSlot` and
  * `expandedWhen`, which the ButtonDefinition docs do not list.
  *
  * @typedef {Omit<ButtonDefinition, 'iconId' | 'label'> & {
  *   iconId?: string | ContextCallback<string>,
  *   label: string | ContextCallback<string | undefined>,
- *   variant?: string,
  *   isExpanded?: boolean,
  *   expandedWhen?: ContextCallback<boolean>,
  *   href?: string | ContextCallback<string>,
