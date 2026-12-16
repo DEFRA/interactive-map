@@ -37,7 +37,6 @@ Accessible label for the control.
 ### `render`
 
 **Type:** `ComponentType`
-**Required**
 
 A React/Preact component to render. Receives [Context](./context.md) as props (or [`PluginContext`](./context.md#properties) when used in a plugin manifest).
 <!-- /jsdoc -->
@@ -50,6 +49,23 @@ const MyControl = ({ context }) => {
 ```
 
 Core renders the component inside a wrapper element, `<div class="im-c-control-wrapper im-c-control-wrapper--{id}">` (the id kebab-cased), as it does for buttons (`im-c-button-wrapper--{id}`). The wrapper is `display: contents`, so it doesn't affect layout, but your control isn't a direct child of its slot, so write CSS selectors with that in mind.
+
+> [!NOTE]
+> Use `render` when defining controls in a plugin manifest. For API methods like `addControl()`, use `html` instead.
+
+---
+
+<!-- jsdoc property ControlDefinition.html -->
+
+### `html`
+
+**Type:** `string`
+
+HTML content to render in the control.
+<!-- /jsdoc -->
+
+> [!NOTE]
+> Use `html` when adding controls via API methods like `addControl()`. For plugin manifests with dynamic content, use `render` instead.
 
 ---
 

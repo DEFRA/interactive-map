@@ -291,13 +291,16 @@
  *
  * @typedef {Object} ControlDefinition
  *
+ * @property {string} [html]
+ * HTML content to render in the control.
+ *
  * @property {string} id
  * Unique control identifier.
  *
  * @property {string} label
  * Accessible label for the control.
  *
- * @property {ComponentType} render
+ * @property {ComponentType} [render]
  * A React/Preact component to render. Receives [Context](./context.md) as props (or {@link
  * PluginContext} when used in a plugin manifest).
  *
