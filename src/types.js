@@ -1061,7 +1061,7 @@
  * InteractiveMapConfig.enableMapControls enableMapControls} is `true`.
  *
  * @property {MapProviderDescriptor} [mapProvider]
- * A factory function that returns a map provider instance, e.g. `maplibreProvider()`.
+ * Internal. Set by each engine package's `InteractiveMap`, which replaces any value passed in.
  *
  * @property {'small' | 'medium' | 'large'} [mapSize='small']
  * Visual size of text and features in the map itself.

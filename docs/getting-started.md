@@ -2,16 +2,6 @@
 
 ## Installation
 
-:::note
-v1 isn't released yet. Until it is, install the pre-release by adding `@pre-release` to the package name:
-
-```shell
-npm install @defra/interactive-map@pre-release
-```
-
-This works the same way for `@defra/interactive-map-openlayers` and `@defra/interactive-map-esri`.
-:::
-
 ```shell
 npm install @defra/interactive-map
 ```
@@ -20,11 +10,11 @@ This uses [MapLibre](https://maplibre.org) to draw the map, and installs it for 
 
 For a different map engine, install one of the alternatives instead. They work the same way and have the same imports, so only the package name changes.
 
-| Package                             | Map engine    | Use it for                                                                                                                      |
-| ----------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `@defra/interactive-map`            | MapLibre      | Most services                                                                                                                   |
-| `@defra/interactive-map-openlayers` | OpenLayers    | Maps in British National Grid (EPSG:27700)                                                                                      |
-| `@defra/interactive-map-esri`       | Esri (ArcGIS) | Services that need the ArcGIS SDK. It has fewer features, needs a bundler, and doesn't support a strict Content Security Policy |
+| Package                             | Map engine    | Use it for                                                                                                                                      |
+| ----------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@defra/interactive-map`            | MapLibre      | Most services                                                                                                                                   |
+| `@defra/interactive-map-openlayers` | OpenLayers    | Maps in British National Grid (EPSG:27700)                                                                                                      |
+| `@defra/interactive-map-esri`       | Esri (ArcGIS) | Services that need the ArcGIS SDK. It has limited features at the moment, needs a bundler, and doesn't support a strict Content Security Policy |
 
 ## GOV.UK Prototype Kit
 

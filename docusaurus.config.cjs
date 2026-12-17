@@ -201,7 +201,6 @@ const config = {
             // { text: 'Overview', href: '/plugins' },
             // { text: 'Building a Plugin', href: '/building-a-plugin' },
             { text: 'Available Plugins', href: '/plugins#available-plugins' },
-            { text: 'Coming soon', href: '/plugins#coming-soon' },
             { text: 'Using plugins', href: '/plugins#using-plugins' },
             { text: 'Plugin events', href: '/plugins#plugin-events' },
             { text: 'Plugin methods', href: '/plugins#plugin-methods' },
@@ -217,11 +216,6 @@ const config = {
           ]
         }
       ],
-
-      phaseBanner: {
-        phase: 'alpha',
-        text: 'This is a new frontend component. Help us improve it and give your feedback on Slack.'
-      },
 
       footer: {
         meta: [

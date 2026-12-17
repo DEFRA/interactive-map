@@ -9,7 +9,7 @@ Location search with autocomplete, using the OS Names API and any custom dataset
 ```js
 import searchPlugin from '@defra/interactive-map/plugins/search'
 
-const interactiveMap = new InteractiveMap({
+const interactiveMap = new InteractiveMap('map', {
   plugins: [
     searchPlugin({
       osNamesURL: process.env.OS_NAMES_URL,

@@ -15,7 +15,7 @@ const interactPlugin = createInteractPlugin({
   layers: [{ layerId: 'my-layer', idProperty: 'id' }]
 })
 
-const interactiveMap = new InteractiveMap({
+const interactiveMap = new InteractiveMap('map', {
   plugins: [interactPlugin]
 })
 ```

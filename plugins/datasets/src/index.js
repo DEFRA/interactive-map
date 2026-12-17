@@ -71,11 +71,8 @@ import './datasets.scss'
  * When a dataset is shown. `true` or `false`, or an object whose conditions must all be met:
  *
  * - `mapStyleId`: the current map style's id, or one of a list of ids
- * - `menu`: for each key, the menu plugin's state for it is one of the values. A radio group's key
- *   is its id, with the selected option's id as the value; a checkbox's key is its own id, with
- *   `true` or `false` as the value
  *
- * @typedef {boolean | { mapStyleId?: string | string[], menu?: Record<string, Array<string | boolean>> }} DatasetVisibleWhen
+ * @typedef {boolean | { mapStyleId?: string | string[] }} DatasetVisibleWhen
  */
 
 /**
@@ -142,7 +139,7 @@ import './datasets.scss'
  * Initial visibility of the dataset.
  *
  * @property {DatasetVisibleWhen} [visibleWhen]
- * Shows the dataset only for some map styles or menu choices. Applies on top of `visible`: both must
+ * Shows the dataset only for some map styles. Applies on top of `visible`: both must
  * allow it. Sublayers inherit it.
  *
  * @property {boolean} [showInKey=false]

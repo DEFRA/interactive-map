@@ -1,9 +1,5 @@
 # Upgrading to v1
 
-:::note
-v1 isn't released yet. Until it is, install the pre-release by adding `@pre-release` to the package name, for example `npm install @defra/interactive-map@pre-release`.
-:::
-
 In v1, each map engine has its own package, and the package sets up the map engine for you. You no longer pass a map provider or tell your bundler to ignore the engines you don't use.
 
 ## 1. Change package if you use OpenLayers or Esri
@@ -16,7 +12,7 @@ In v1, each map engine has its own package, and the package sets up the map engi
 | `openLayersProvider` | `@defra/interactive-map-openlayers` |
 | `esriProvider`       | `@defra/interactive-map-esri`       |
 
-Each package installs its own map engine, so you no longer need to install `ol`, `proj4` or `@arcgis/core` yourself. The Esri package can only be used with a bundler.
+Each package installs its own map engine, so you no longer need to install `ol`, `proj4` or `@arcgis/core` yourself. Remove them from your dependencies unless your own code uses them. The Esri package can only be used with a bundler.
 
 ## 2. With a bundler
 
@@ -108,3 +104,9 @@ mapProviderOptions: {
   zoomAlignment: 'world'
 }
 ```
+
+## 4. Check your `map:stylechange` listeners
+
+With MapLibre, [`map:stylechange`](./api.md#mapstylechange) now fires once each time the map style is changed, with the new style's `mapStyleId`. It used to fire twice for each change, once without a `mapStyleId`, and also when the map first loaded.
+
+If you used it to run code when the map first loads, listen for [`map:ready`](./api.md#mapready) instead.

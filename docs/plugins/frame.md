@@ -2,6 +2,10 @@
 
 <!-- jsdoc-source plugins/frame/src -->
 
+:::note
+This plugin is in early development. Its options and features may change.
+:::
+
 Adds a regular shaped frame to the map, for the user to position an area by moving the map, e.g. to make a report or draw a feature. The user presses Done when the area is in the frame.
 
 ## Usage

@@ -51,13 +51,13 @@ The core component is the orchestrator of the application. It:
 
 ## 3. Map Provider Abstraction
 
-The framework is **not tied to a specific mapping library.** It uses a `mapProvider` interface defining semantic operations such as:
+The core and plugins are **not tied to a specific mapping library.** They talk to the map through a `mapProvider` interface defining semantic operations such as:
 
 - Fitting the map to bounds
 - Setting the view zoom and centre
 - Querying features
 
-This allows providers to be swapped without rewriting plugins or UI code.
+Each map engine has its own provider, and each package is built with one of them, so the same UI and plugins work with every engine.
 
 ### MapLibre (Recommended)
 
@@ -66,7 +66,7 @@ Our reference provider, offering the most complete and tested experience:
 <table>
   <tr>
     <td><strong>Out of the box</strong></td>
-    <td>Works immediately with no additional</td>
+    <td>Works immediately with no additional setup</td>
   </tr>
   <tr>
     <td><strong>Modern and lightweight</strong></td>
@@ -78,13 +78,17 @@ Our reference provider, offering the most complete and tested experience:
   </tr>
   <tr>
     <td><strong>Enhanced accessibility</strong></td>
-    <td>The most accessbile offering</td>
+    <td>The most accessible offering</td>
   </tr>
 </table>
 
-### Esri (Experimental)
+### Esri
 
-An alternative provider with specific advantages:
+An alternative provider for services that need the ArcGIS SDK.
+
+:::note
+Esri has limited features at the moment. Some options and plugin features that work with MapLibre and OpenLayers don't work with Esri yet. It also needs a bundler and doesn't support a strict Content Security Policy.
+:::
 
 <table>
   <tr>
@@ -93,7 +97,7 @@ An alternative provider with specific advantages:
   </tr>
 </table>
 
-### OpenLayers (Experimental)
+### OpenLayers
 
 Another alternative provider, also BNG-native:
 
