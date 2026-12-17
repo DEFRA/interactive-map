@@ -113,7 +113,7 @@ Markers that are only a text label cannot be reached using a keyboard, screen re
 
 TalkBack on Android 16 reads some map and drawing buttons as unlabelled, because their names come from tooltips hidden from assistive technology. This fails WCAG 2.2 success criterion 4.1.2 (Name, Role, Value).
 
-We plan to fix these issues by **[date to be confirmed]**.
+We plan to fix these issues by January 2027.
 
 The following issues found in the audit have been fixed and will be checked when the component is retested:
 
@@ -137,7 +137,7 @@ The base map styles, such as those from the Ordnance Survey, and the datasets sh
 
 ## What we're doing to improve accessibility
 
-We're fixing the issues listed in [Non-compliance with the accessibility regulations](#non-compliance-with-the-accessibility-regulations), then the component will be retested by the Digital Accessibility Centre. We expect the retest to be done by **[date to be confirmed]**. We'll update this statement with the results.
+We're fixing the issues listed in [Non-compliance with the accessibility regulations](#non-compliance-with-the-accessibility-regulations), then the component will be retested by the Digital Accessibility Centre. We expect the retest to be done by February 2027. We'll update this statement with the results.
 
 We're also looking at feedback from the audit that does not fail WCAG but would make the component easier to use, including:
 
@@ -146,11 +146,11 @@ We're also looking at feedback from the audit that does not fail WCAG but would 
 - instructions for using the map and the drawing tools
 - an option to stop the mouse scroll wheel zooming the map
 
-We plan to make these improvements by **[date to be confirmed]**.
+We plan to make these improvements by April 2027.
 
 ## Preparation of this accessibility statement
 
-This statement was prepared on **[date to be confirmed]**. It was last reviewed on **[date to be confirmed]**.
+This statement was prepared on 17 December 2026. It was last reviewed on 17 December 2026.
 
 The component was last tested on 19 August 2026 against the WCAG 2.2 AA standard.
 
