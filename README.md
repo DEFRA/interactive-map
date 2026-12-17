@@ -30,7 +30,7 @@ See [getting started](./docs/getting-started.md) developer guide.
 
 [Building a Plugin](./docs/building-a-plugin.md)
 
-[Architecture](./docs/architecture.md)
+[Accessibility statement](./docs/accessibility.md)
 
 ## Contributing
 
