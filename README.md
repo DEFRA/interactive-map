@@ -22,6 +22,8 @@ See [getting started](./docs/getting-started.md) developer guide.
 
 [Getting started](./docs/getting-started.md)
 
+[Upgrading to v1](./docs/upgrading-to-v1.md)
+
 [API Reference](./docs/api.md)
 
 [Plugins](./docs/plugins.md)
@@ -29,8 +31,6 @@ See [getting started](./docs/getting-started.md) developer guide.
 [Building a Plugin](./docs/building-a-plugin.md)
 
 [Architecture](./docs/architecture.md)
-
-[Upgrading to v1](./docs/upgrading-to-v1.md)
 
 ## Contributing
 
